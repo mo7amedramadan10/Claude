@@ -105,7 +105,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s2 .dot.n { width: 58px; height: 58px; --rw: 10px; }
   .s2 .n1 { top: 47px; inset-inline-start: 634px; } .s2 .n2 { top: 47px; inset-inline-start: 982px; }
   .s2 .n3 { top: 361px; inset-inline-start: 634px; } .s2 .n4 { top: 361px; inset-inline-start: 982px; }
-  .s2 .ch { position: absolute; width: 260px; }
+  .s2 .ch { position: absolute; width: 240px; }
   .s2 .ch .h { margin-bottom: 18px; }
   .s2 .q1 { top: 150px; inset-inline-start: 636px; } .s2 .q2 { top: 150px; inset-inline-start: 985px; }
   .s2 .q3 { top: 463px; inset-inline-start: 636px; } .s2 .q4 { top: 463px; inset-inline-start: 985px; }
@@ -113,9 +113,9 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   /* ===== 3) من نحن ===== */
   .s3 .panel { position: absolute; top: 15px; inset-inline-start: 614px; width: 650px; height: 675px; background: #FFFFFF; border-radius: 26px; }
   .s3 .dot { top: 71px; inset-inline-start: 565px; width: 90px; height: 90px; --rw: 11px; }
-  .s3 .intro { top: 63px; inset-inline-start: 700px; width: 470px; }
-  .s3 .bh1 { top: 259px; inset-inline-start: 67px; } .s3 .bp1 { top: 295px; inset-inline-start: 68px; width: 480px; }
-  .s3 .bh2 { top: 489px; inset-inline-start: 67px; } .s3 .bp2 { top: 524px; inset-inline-start: 67px; width: 480px; }
+  .s3 .intro { top: 63px; inset-inline-start: 700px; width: 448px; }
+  .s3 .bh1 { top: 259px; inset-inline-start: 67px; } .s3 .bp1 { top: 295px; inset-inline-start: 68px; width: 462px; }
+  .s3 .bh2 { top: 489px; inset-inline-start: 67px; } .s3 .bp2 { top: 524px; inset-inline-start: 67px; width: 462px; }
   .s3 .st { position: absolute; width: 250px; }
   .s3 .st .ico { position: static; margin-inline-start: 4px; margin-bottom: 14px; }
   .s3 .st .big { margin-top: 0; }
@@ -131,21 +131,21 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s4 .quote { top: 314px; inset-inline-start: 72px; width: 420px; font-size: 22.5px; line-height: 32px; font-weight: 700; color: var(--ink); }
   html[lang="ar"] .s4 .quote { font-size: 23px; line-height: 36px; }
   .s4 .pill { top: 556px; inset-inline-start: 73px; width: 281px; height: 63px; }
-  .s4 .bp { top: 314px; inset-inline-start: 606px; width: 600px; }
+  .s4 .bp { top: 314px; inset-inline-start: 606px; width: 588px; }
   .s4 .st { position: absolute; width: 280px; }
   .s4 .st .ico { position: static; margin-inline-start: 4px; margin-bottom: 8px; }
   .s4 .st1 { top: 440px; inset-inline-start: 606px; } .s4 .st2 { top: 440px; inset-inline-start: 924px; }
   .s4 .st .big { font-size: 72px; line-height: 80px; }
 
   /* ===== 5) الخدمات ===== */
-  .s5 .intro { top: 244px; inset-inline-start: 67px; width: 470px; }
+  .s5 .intro { top: 244px; inset-inline-start: 67px; width: 458px; }
   .s5 .ph { top: 33px; inset-inline-start: 600px; width: 658px; height: 319px; }
   .s5 .card { top: 429px; width: 400px; height: 270px; border-radius: 12px; }
   .s5 .c1 { inset-inline-start: 20px; } .s5 .c2 { inset-inline-start: 440px; } .s5 .c3 { inset-inline-start: 860px; }
   .s5 .dot { top: 390px; width: 76px; height: 76px; --rw: 11px; }
   .s5 .dot svg { width: 40px; height: 40px; }
   .s5 .d1 { inset-inline-start: 63px; } .s5 .d2 { inset-inline-start: 483px; } .s5 .d3 { inset-inline-start: 903px; }
-  .s5 .sv { position: absolute; top: 508px; width: 330px; }
+  .s5 .sv { position: absolute; top: 508px; width: 310px; }
   .s5 .sv .h { margin-bottom: 4px; }
   .s5 .v1 { inset-inline-start: 67px; } .s5 .v2 { inset-inline-start: 487px; } .s5 .v3 { inset-inline-start: 907px; }
 
@@ -159,7 +159,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s6 .go { position: absolute; width: 30px; height: 30px; color: var(--blue); }
   html[dir="rtl"] .s6 .go { transform: scaleX(-1); }
   .s6 .a1 { top: 295px; inset-inline-start: 304px; } .s6 .a2 { top: 303px; inset-inline-start: 625px; } .s6 .a3 { top: 310px; inset-inline-start: 947px; }
-  .s6 .gl { position: absolute; top: 329px; width: 225px; }
+  .s6 .gl { position: absolute; top: 329px; width: 205px; }
   .s6 .gl .h { font-size: 20px; line-height: 25px; margin-bottom: 23px; }
   .s6 .g1 { inset-inline-start: 60px; } .s6 .g2 { inset-inline-start: 381px; } .s6 .g3 { inset-inline-start: 703px; } .s6 .g4 { inset-inline-start: 1024px; }
   .s6 .tip { top: 604px; inset-inline-start: 55px; width: 50px; height: 50px; --rw: 0px; }
@@ -175,7 +175,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .pc1 { inset-inline-start: 67px; } .pc2 { inset-inline-start: 366px; } .pc3 { inset-inline-start: 666px; } .pc4 { inset-inline-start: 965px; }
   .s7 .panel { top: 249px; inset-inline-start: 20px; width: 1240px; height: 448px; border-radius: 16px; }
   .s7 .wk { top: 220px; }
-  .s7 .intro { top: 45px; inset-inline-start: 783px; width: 450px; }
+  .s7 .intro { top: 45px; inset-inline-start: 783px; width: 436px; }
   .s7 .ph-col { top: 340px; }
   .s7 .ph-col .h { margin-bottom: 38px; }
   .s7 ul { list-style: none; margin: 0; padding: 0; }
@@ -183,7 +183,8 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   html[lang="ar"] .s7 li { line-height: 27px; margin-bottom: 9px; }
   .s7 li::before { content: ''; position: absolute; inset-inline-start: 2px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.2px #6E9BF0; }
   .s7 .pc1, .s7 .pc2, .s7 .pc3, .s7 .pc4 { width: 250px; }
-  .s7 .pc1 li, .s7 .pc2 li, .s7 .pc3 li, .s7 .pc4 li { margin-inline-start: -10px; }
+  html[lang="en"] .s7 ul { width: 212px; }
+  .s7 .pc1 li, .s7 .pc2 li, .s7 .pc3 li, .s7 .pc4 li { margin-inline-start: -2px; }
 
   /* ===== 8) الأدوار والمسؤوليات ===== */
   .s8 .ca { top: 192px; inset-inline-start: 20px; width: 908px; height: 478px; border-radius: 16px; }
@@ -196,7 +197,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s8 td:first-child { font-weight: 700; color: var(--ink); }
   .s8 th:first-child, .s8 td:first-child { padding-inline-start: 21px; width: 273px; }
   .s8 th:nth-child(2), .s8 td:nth-child(2) { width: 288px; }
-  .s8 .bp { top: 225px; inset-inline-start: 976px; width: 260px; }
+  .s8 .bp { top: 225px; inset-inline-start: 976px; width: 250px; }
   .s8 .st { position: absolute; top: 432px; inset-inline-start: 966px; width: 260px; }
   .s8 .st .ico { position: static; margin-bottom: 18px; }
   .s8 .st .big { margin-inline-start: 13px; font-size: 72px; line-height: 76px; } .s8 .st .lbl { margin-inline-start: 11px; }
@@ -206,16 +207,17 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s9 .panel { top: 227px; inset-inline-start: 20px; width: 1240px; height: 315px; border-radius: 16px; }
   .s9 .wk { top: 197px; }
   .s9 .ph-col { top: 318px; width: 260px; }
+  .s9 .ph-col .p { width: 206px; }
   .s9 .ph-col .h { margin-bottom: 25px; }
   .s9 .pc1 { inset-inline-start: 64px; }
-  .s9 .kp { position: absolute; top: 567px; display: grid; grid-template-columns: 62px auto auto; column-gap: 18px; align-items: center; }
+  .s9 .kp { position: absolute; top: 567px; display: grid; grid-template-columns: 62px auto auto; column-gap: 13px; align-items: center; }
   .s9 .kp .ico { position: static; grid-row: 1; }
   .s9 .kp .v { margin: 0; font-size: 46px; line-height: 50px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.5px; }
   .s9 .kp .k { margin: 0; font-size: 20px; line-height: 25px; font-weight: 700; color: #FFFFFF; }
   .s9 .kp .p { grid-column: 2 / 4; color: #DCE6FD; margin-top: 4px; width: 300px; }
   html[lang="ar"] .s9 .kp .p { margin-top: 2px; }
   .s9 .k1 { inset-inline-start: 57px; } .s9 .k2 { inset-inline-start: 493px; }
-  .s9 .k1 .v { width: 96px; } .s9 .k2 .v { width: 100px; }
+  .s9 .kp .v { white-space: nowrap; }
 
   /* ===== 10) المستندات المطلوبة ===== */
   .s10 .base { position: absolute; top: 298px; inset-inline-start: 0; width: 1280px; height: 422px; background: var(--lime); }
@@ -224,6 +226,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
   .s10 .ph { top: 259px; inset-inline-start: 59px; width: 581px; height: 414px; }
   .s10 .panel { top: 36px; inset-inline-start: 669px; width: 595px; height: 639px; border-radius: 26px; }
   .s10 .dc { position: absolute; width: 230px; }
+  .s10 .dc .p { width: 206px; }
   .s10 .dc .ico { position: static; margin-inline-start: 21px; margin-bottom: 21px; }
   .s10 .dc .h { margin-bottom: 11px; }
   .s10 .dc1 { top: 79px; inset-inline-start: 729px; } .s10 .dc2 { top: 79px; inset-inline-start: 1009px; }
@@ -232,7 +235,7 @@ STYLE = """  /* الخلفيات: أزرق أو رمادي بشبكة خطوطه
 
   /* ===== 11) الأسئلة الشائعة ===== */
   .s11 .ico.t { top: 62px; inset-inline-start: 686px; background: #DDE5F5; }
-  .s11 .intro { top: 67px; inset-inline-start: 779px; width: 450px; }
+  .s11 .intro { top: 67px; inset-inline-start: 779px; width: 428px; }
   .s11 .panel { top: 175px; inset-inline-start: 54px; width: 1180px; height: 522px; border-radius: 22px; }
   .s11 .dot { width: 90px; height: 90px; inset-inline-start: 22px; --rw: 12px; }
   .s11 .f1 { top: 209px; } .s11 .f2 { top: 387px; } .s11 .f3 { top: 566px; }
@@ -339,7 +342,7 @@ S2 = ('''
 
 
 def stat(cls, icon, v, l, icls=''):
-    return '<div class="st %s">%s<p class="big">%s</p><p class="lbl">%s</p></div>' % (cls, ico(icon, icls), v, l)
+    return '<div class="st %s">%s<p class="big"><bdi dir="ltr">%s</bdi></p><p class="lbl">%s</p></div>' % (cls, ico(icon, icls), v, l)
 
 
 S3 = ('''
@@ -427,17 +430,17 @@ S9 = ('''
     <div class="base" aria-hidden="true"></div>
     <div class="card panel"></div>
     %s
-    <div class="ph-col pc1"><h2 class="h">§PH§ 01<br>§C1N§</h2><p class="p">§GP§</p></div>
-    <div class="ph-col pc2"><h2 class="h">§PH§ 02<br>§C2N§</h2><p class="p">§GP§</p></div>
-    <div class="ph-col pc3"><h2 class="h">§PH§ 03<br>§C3N§</h2><p class="p">§GP§</p></div>
-    <div class="ph-col pc4"><h2 class="h">§PH§ 04<br>§C4N§</h2><p class="p">§GP§</p></div>
-    <div class="kp k1">%s<p class="v">98%%</p><p class="k">§K1A§<br>§K1B§</p><p class="p">§KP§</p></div>
+    <div class="ph-col pc1"><h2 class="h">§PH§ 01<br>§C1N§</h2><p class="p">§GP9§</p></div>
+    <div class="ph-col pc2"><h2 class="h">§PH§ 02<br>§C2N§</h2><p class="p">§GP9§</p></div>
+    <div class="ph-col pc3"><h2 class="h">§PH§ 03<br>§C3N§</h2><p class="p">§GP9§</p></div>
+    <div class="ph-col pc4"><h2 class="h">§PH§ 04<br>§C4N§</h2><p class="p">§GP9§</p></div>
+    <div class="kp k1">%s<p class="v"><bdi dir="ltr">98%%</bdi></p><p class="k">§K1A§<br>§K1B§</p><p class="p">§KP§</p></div>
     <div class="kp k2">%s<p class="v">§K2V§</p><p class="k">§K2A§<br>§K2B§</p><p class="p">§KP§</p></div>
   ''' % (weeks(), ico('chat', 't'), ico('truck', 't')))
 
 
 def doc(cls, icon, h1, h2):
-    return '<div class="dc %s">%s<h2 class="h">§%s§<br>§%s§</h2><p class="p">§GP§</p></div>' % (cls, ico(icon), h1, h2)
+    return '<div class="dc %s">%s<h2 class="h">§%s§<br>§%s§</h2><p class="p">§GP9§</p></div>' % (cls, ico(icon), h1, h2)
 
 
 S10 = ('''
@@ -513,7 +516,7 @@ EN = {
     'T2': 'INTRODUCTION', 'WH': 'WELCOME TO THE TEAM',
     'WP1': 'This is a sample text. Add your desired text here. Add text here. Add your text here. This is a sample text. Add your desired text here.',
     'WP2': 'Add your text here. This is a sample text. Add your desired text here. This is a sample text.',
-    'I1H': 'GET CONNECTED', 'I2H': 'ALIGN EXPECTATIONS', 'I3H': 'UNDERSTAND PROCESS', 'I4H': 'START CONFIDENTLY',
+    'I1H': 'GET<br>CONNECTED', 'I2H': 'ALIGN<br>EXPECTATIONS', 'I3H': 'UNDERSTAND<br>PROCESS', 'I4H': 'START<br>CONFIDENTLY',
     'CARDP': 'This is a sample text. Add your desired text here. Add text here. Add text here.',
     'T3': 'ABOUT US',
     'A_INTRO': 'This is a sample text. Add your desired text here. Add text here. Add text here. This is a sample text. Add your desired text here. This is a sample text. This is a sample text. Add your desired text here.',
@@ -533,6 +536,7 @@ EN = {
     'T6': 'ONBOARDING GOALS',
     'G1H1': 'ALIGN', 'G1H2': 'OBJECTIVES', 'G2H1': 'UNDERSTAND', 'G2H2': 'REQUIREMENTS', 'G3H1': 'BUILD', 'G3H2': 'CONNECTIONS', 'G4H1': 'PREPARE', 'G4H2': 'FOR DELIVERY',
     'GP': 'This is a sample text. Add text here. Add text here. Add your text here. Add text here.',
+    'GP9': 'This is a sample text. Add text here. Add text here. Add text here.',
     'G_FOOT': 'This is a sample text. Add your desired text here. Add text here. Add text here. This is a sample text. Add your desired text here. Add your desired text here. This is a sample text. Add your desired text here. This is a sample text. Add your text here.',
     'T7': 'TIMELINE', 'WEEK': 'WEEK', 'PH': 'PHASE',
     'P1N': 'KICKOFF', 'P2N': 'SETUP', 'P3N': 'ENABLEMENT', 'P4N': 'LAUNCH',
@@ -565,7 +569,7 @@ AR = {
     'LOGO1': 'شعار شركتك', 'LOGO2': 'هنا',
     'C1': 'تهيئة', 'C2': 'العملاء', 'C3': 'نموذج عرض تقديمي', 'PRESENTER': 'اسم المقدّم',
     'T2': 'مقدمة', 'WH': 'مرحبًا بك في الفريق',
-    'I1H': 'التواصل والتعارف', 'I2H': 'مواءمة التوقعات', 'I3H': 'فهم الإجراءات', 'I4H': 'البدء بثقة',
+    'I1H': 'التواصل<br>والتعارف', 'I2H': 'مواءمة<br>التوقعات', 'I3H': 'فهم<br>الإجراءات', 'I4H': 'البدء<br>بثقة',
     'T3': 'من نحن', 'STORY': 'قصتنا', 'MISSION': 'رسالتنا',
     'L1': 'سنوات الخبرة في القطاع', 'L2': 'رضا العملاء', 'L3': 'عميلًا خدمناهم', 'L4': 'سوقًا ندعمها',
     'T4': 'أبرز الإنجازات وآراء العملاء',

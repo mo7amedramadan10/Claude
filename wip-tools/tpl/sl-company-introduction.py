@@ -17,9 +17,10 @@ STYLE = """  /* الخلفية الشبكية والطبقات الزخرفية 
   .card { position: absolute; overflow: visible; }
   .t { position: absolute; margin: 0; }
   /* العناوين المشتركة */
-  .ttl { position: absolute; top: 61px; inset-inline-start: 84px; margin: 0; font-size: 53px; font-weight: 700; line-height: 62px; color: var(--ink); letter-spacing: -.3px; white-space: nowrap; }
+  .ttl { position: absolute; top: 61px; inset-inline-start: 84px; margin: 0; font-size: 53px; font-weight: 800; line-height: 62px; color: var(--ink); letter-spacing: 0; white-space: nowrap; }
   .sub { position: absolute; top: 142px; inset-inline-start: 84px; margin: 0; font-size: 22px; font-weight: 700; line-height: 28px; color: var(--blue); }
   .p { font-size: 18px; line-height: 23.3px; color: var(--ink-2); }
+  html[lang="en"] .p { letter-spacing: -.2px; }
   .tri { position: absolute; width: 19px; height: 19px; clip-path: polygon(0 0, 100% 0, 0 100%); }
   html[dir="rtl"] .tri { clip-path: polygon(0 0, 100% 0, 100% 100%); }
   .ic { position: absolute; color: var(--ink-3); }
@@ -27,16 +28,16 @@ STYLE = """  /* الخلفية الشبكية والطبقات الزخرفية 
   /* 1) الغلاف */
   .s1 .logo { position: absolute; top: 111px; inset-inline-start: 243px; width: 44px; height: 48px; }
   .s1 .logot { top: 111px; inset-inline-start: 305px; font-size: 17px; line-height: 26px; letter-spacing: 2.4px; color: #fff; }
-  .s1 .big { top: 283px; inset-inline-start: 236px; font-size: 100px; font-weight: 700; line-height: 100px; color: #fff; letter-spacing: -.5px; white-space: nowrap; }
-  .s1 .sbox, .s10 .btn { position: absolute; display: flex; align-items: center; color: #fff; background: var(--blue); box-shadow: -7px 7px 0 var(--teal); }
+  .s1 .big { top: 285px; inset-inline-start: 236px; font-size: 94px; font-weight: 700; line-height: 100px; color: #fff; letter-spacing: -.5px; white-space: nowrap; }
+  .s1 .sbox, .s10 .btn { position: absolute; display: flex; align-items: center; color: #fff; background: var(--blue); box-shadow: -7px 7px 0 var(--teal); margin: 0; }
   html[dir="rtl"] .s1 .sbox, html[dir="rtl"] .s10 .btn { box-shadow: 7px 7px 0 var(--teal); }
   .s1 .sbox { top: 515px; inset-inline-start: 245px; width: 571px; height: 81px; padding-inline-start: 48px; font-size: 30px; letter-spacing: 3px; font-weight: 400; }
   .s1 .date { top: 642px; inset-inline-start: 261px; font-size: 20px; line-height: 26px; color: var(--teal); }
   .s1 .tag { top: 642px; inset-inline-start: 405px; font-size: 20px; line-height: 26px; color: #E6A316; }
   /* 2) من نحن */
   .s2 .story { top: 242px; inset-inline-start: 84px; width: 460px; }
-  .s2 .rule { position: absolute; top: 358px; inset-inline-start: 82px; width: 533px; height: 2px; background: linear-gradient(90deg, #8C8C8C, #E0E0E0); }
-  html[dir="rtl"] .s2 .rule { background: linear-gradient(-90deg, #8C8C8C, #E0E0E0); }
+  .s2 .rule { position: absolute; top: 358px; inset-inline-start: 82px; width: 533px; height: 2px; background: linear-gradient(90deg, #8C8C8C, #FFFFFF); }
+  html[dir="rtl"] .s2 .rule { background: linear-gradient(-90deg, #8C8C8C, #FFFFFF); }
   .s2 .num, .s7 .num, .s8 .num { font-size: 37px; font-weight: 700; line-height: 46px; color: var(--ink); letter-spacing: -.8px; white-space: nowrap; }
   .s2 .lbl, .s7 .lbl, .s8 .lbl { font-size: 18px; line-height: 22px; color: var(--ink-2); white-space: nowrap; }
   .s2 .photo { position: absolute; top: 62px; inset-inline-start: 654px; width: 596px; height: 627px; object-fit: cover; }
@@ -50,7 +51,7 @@ STYLE = """  /* الخلفية الشبكية والطبقات الزخرفية 
   /* 4) المحطات */
   .s4 .yr { top: 263px; font-size: 54px; font-weight: 700; line-height: 64px; color: #fff; letter-spacing: -1.5px; }
   .s4 .h { top: 481px; font-size: 22px; font-weight: 700; line-height: 29px; color: var(--ink); }
-  .s4 .p { top: 561px; width: 222px; }
+  .s4 .p { top: 561px; width: 214px; }
   /* 5) الخدمات */
   .s5 .no { font-size: 30px; font-weight: 700; line-height: 36px; }
   .s5 .h { font-size: 26px; font-weight: 700; line-height: 35px; color: var(--ink); }
@@ -64,7 +65,7 @@ STYLE = """  /* الخلفية الشبكية والطبقات الزخرفية 
   .s7 .bar { position: absolute; top: 299px; width: 5px; height: 105px; }
   .s7 .h { top: 481px; inset-inline-start: 84px; font-size: 26px; font-weight: 700; line-height: 35px; color: var(--ink); }
   .s7 .p { top: 572px; inset-inline-start: 84px; width: 630px; }
-  .s7 .q { top: 262px; inset-inline-start: 866px; width: 345px; font-size: 36px; font-weight: 300; line-height: 40px; color: #fff; }
+  .s7 .q { top: 262px; inset-inline-start: 866px; width: 330px; font-size: 36px; font-weight: 300; line-height: 40px; color: #fff; }
   .s7 .qrule { position: absolute; top: 542px; inset-inline-start: 855px; width: 315px; height: 1px; background: rgb(255 255 255 / .5); }
   .s7 .who { top: 574px; inset-inline-start: 866px; font-size: 20px; line-height: 26px; color: #fff; }
   .s7 .who b { font-weight: 700; }
@@ -87,7 +88,7 @@ STYLE = """  /* الخلفية الشبكية والطبقات الزخرفية 
   .s9 .gbar { position: absolute; top: 537px; inset-inline-start: 879px; width: 5px; height: 135px; background: var(--gold); }
   .s9 .p { top: 556px; inset-inline-start: 917px; width: 248px; }
   /* 10) الختام */
-  .s10 .end { top: 231px; inset-inline-start: 120px; font-size: 64px; font-weight: 700; line-height: 68px; color: var(--ink); letter-spacing: -.5px; white-space: nowrap; }
+  .s10 .end { top: 231px; inset-inline-start: 120px; font-size: 61px; font-weight: 700; line-height: 68px; color: var(--ink); letter-spacing: -.5px; white-space: nowrap; }
   .s10 .btn { top: 424px; inset-inline-start: 113px; width: 315px; height: 82px; justify-content: center; font-size: 32px; font-weight: 700; letter-spacing: 4px; box-shadow: -7px 8px 0 var(--teal); }
   html[dir="rtl"] .s10 .btn { box-shadow: 7px 8px 0 var(--teal); }
   .s10 .ct { inset-inline-start: 182px; font-size: 18px; font-weight: 700; font-style: italic; line-height: 22px; color: var(--gold); white-space: nowrap; }
@@ -251,9 +252,9 @@ S6 = ('\n    ' + GRID
 S7 = ('\n    ' + GRID + deco(TL_PALE)
       + '\n    <h1 class="ttl">§T7§</h1><p class="sub">§SUB7§</p>'
       + ic('checklist', 88, 247, 32, 40) + ic('network', 335, 247, 44, 40) + ic('handshake', 586, 252, 44, 28)
-      + t('num', '120+', pos(84, 312)) + t('lbl', '§L71§', pos(84, 363))
-      + t('num', '35+', pos(335, 312)) + t('lbl', '§L72§', pos(335, 363))
-      + t('num', '92%', pos(585, 312)) + t('lbl', '§L73§', pos(585, 363))
+      + t('num', '<bdi dir="ltr">120+</bdi>', pos(84, 312)) + t('lbl', '§L71§', pos(84, 363))
+      + t('num', '<bdi dir="ltr">35+</bdi>', pos(335, 312)) + t('lbl', '§L72§', pos(335, 363))
+      + t('num', '<bdi dir="ltr">92%</bdi>', pos(585, 312)) + t('lbl', '§L73§', pos(585, 363))
       + '<span class="bar" style="inset-inline-start:293px;background:%s"></span><span class="bar" style="inset-inline-start:523px;background:%s"></span>' % (GOLD, TEAL)
       + t('h', '§H7§') + t('p', '§P7§')
       + card(812, 91, 426, 581, 'fill', BLUE, 59, (9, 8, 69), TEAL).replace('height="5"', 'height="6"')
@@ -269,7 +270,7 @@ S8 = ('\n    ' + GRID
       + '<circle cx="274" cy="369" r="7.5"/><circle cx="410" cy="337" r="7.5"/><circle cx="500" cy="401" r="7.5"/><circle cx="612" cy="438" r="7.5"/></svg>'
       + t('km', '§KM§') + t('kml', '§KML§')
       + card(870, 137, 360, 524, 'fill', '#F2F2F2', 60, (9, 10, 64), CORAL)
-      + ''.join(tri(925, 208 + 111 * i, c) + t('num', n, pos(960, 198 + 111 * i)) + t('lbl', '§L8%d§' % (i + 1), pos(960, 249 + 111 * i))
+      + ''.join(tri(925, 208 + 111 * i, c) + t('num', '<bdi dir="ltr">%s</bdi>' % n, pos(960, 198 + 111 * i)) + t('lbl', '§L8%d§' % (i + 1), pos(960, 249 + 111 * i))
                 for i, (c, n) in enumerate([(CORAL, '1.325+'), (GOLD, '190'), (TEAL, '2.510'), (BLUE, '12.023+')]))
       + '\n  ')
 S8 = S8.replace('<polygon points="9,10 73,10 9,74" fill="#F2F2F2"/>', '<polygon points="9,10 73,10 9,74" fill="%s"/>' % CORAL)
@@ -279,7 +280,7 @@ S9 = ('\n    ' + GRID
              poly([(1234, 0), (1280, 0), (1280, 72), (1162, 72)], '#20DCA8'), poly([(1162, 72), (1280, 72), (1280, 110), (1124, 110)], TEAL))
       + '\n    <h1 class="ttl">§T9§</h1><p class="sub">§SUB9§</p>'
       + t('rg', '§RG§')
-      + '\n    <svg class="chart" id="rev-chart" viewBox="60 290 460 410" direction="ltr" style="direction:ltr" role="img" aria-label="§RG§"></svg>'
+      + '\n    <svg class="chart" id="rev-chart" viewBox="60 290 460 410" role="img" aria-label="§RG§"></svg>'
       + '\n    <table><colgroup><col style="width:278px"><col style="width:129px"><col style="width:128px"><col></colgroup>'
       + '<thead><tr><th>§TM§</th><th>2026</th><th>2028</th><th>2030</th></tr></thead><tbody>'
       + '<tr><td>§TR1§</td><td>8.4</td><td>10.2</td><td>12.6</td></tr>'
@@ -287,7 +288,7 @@ S9 = ('\n    ' + GRID
       + '<tr><td>§TR3§</td><td>28</td><td>34</td><td>41</td></tr>'
       + '<tr><td>§TR4§</td><td>76</td><td>98</td><td>124</td></tr></tbody></table>'
       + card(582, 488, 650, 232, 'outline', GOLD, 57, (9, 8, 59))
-      + '<div class="t kpi"><b>+23%</b><span>§RG2§</span></div><span class="gbar"></span>' + t('p', '§P9§') + '\n  ')
+      + '<div class="t kpi"><b><bdi dir="ltr">+23%</bdi></b><span>§RG2§</span></div><span class="gbar"></span>' + t('p', '§P9§') + '\n  ')
 
 S10 = ('\n    ' + GRID
        + deco(poly([(684, 720), (1280, 124), (1280, 720)], '#F4F7FE'), TL_COVER,
@@ -320,7 +321,7 @@ EXTRA_SCRIPT = """  // رسم أعمدة نمو الإيرادات من كتلة
       s += '<text x="' + cx + '" y="' + (Y0 - h - 12) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#404040">' + v + '</text>';
       s += '<text x="' + cx + '" y="' + 690 + '" text-anchor="middle" font-size="14" fill="#595959">' + d.labels[i] + '</text>';
     });
-    el.innerHTML = s;
+    el.innerHTML = '<g direction="ltr">' + s + '</g>'; // نصوص المحاور بمرساة هندسية
   }
   drawChart();"""
 
@@ -363,7 +364,7 @@ STR = {
         'CDATE': 'مارس 2040', 'CTAG': 'أضف الشعار النصي للشركة هنا',
         'T2': 'من نحن', 'SUB2': 'تعرّف علينا', 'ALT2': 'اجتماع فريق في مكتب حديث',
         'STORY': 'قصة الشركة هنا. هذا نص توضيحي. أضف النص المطلوب هنا. أضف نصًا هنا. هذا نص توضيحي. أضف نصًا هنا. أضف النص المطلوب هنا',
-        'N21': '18+ عامًا', 'L21': 'خبرة في القطاع', 'N22': '32 سوقًا', 'L22': 'خبرة في القطاع', 'N23': '850+', 'L23': 'مشروعًا منجزًا',
+        'N21': '<bdi dir="ltr">18+</bdi> عامًا', 'L21': 'خبرة في القطاع', 'N22': '32 سوقًا', 'L22': 'خبرة في القطاع', 'N23': '<bdi dir="ltr">850+</bdi>', 'L23': 'مشروعًا منجزًا',
         'T3': 'الرؤية والرسالة', 'SUB3': 'أضف عنوانًا فرعيًا هنا', 'VIS': 'الرؤية', 'MIS': 'الرسالة',
         'VISP': 'أضف رؤية الشركة هنا. هذا نص توضيحي. أضف النص المطلوب هنا. أضف نصًا هنا. هذا نص توضيحي. أضف نصًا هنا. أضف النص المطلوب هنا.',
         'MISP': 'أضف رسالة الشركة هنا. هذا نص توضيحي. أضف النص المطلوب هنا. أضف نصًا هنا. هذا نص توضيحي. أضف نصًا هنا. أضف النص المطلوب هنا.',

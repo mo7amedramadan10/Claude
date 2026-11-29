@@ -7,7 +7,7 @@ TITLE = {'ar': 'خطة العمل', 'en': 'Business Plan'}
 COMMENT = 'نموذج «خطة العمل»: أزرق #1D80F7 وبرتقالي #F98226 ورمادي داكن؛ معظم الشرائح على خلفية ناطحات سحاب داكنة (bg-city.jpg) بعنوان في المنتصف، وتذييل بأيقونات التواصل ورقم الشريحة.'
 VARS = '--ink: #FFFFFF; --accent: #1D80F7; --bg: #262626; --blue: #1D80F7; --blue-d: #0A5FC8; --navy: #123A6B; --orange: #F98226; --slate: #465866; --gray: #404040; --muted: #BFC3C8;'
 FONTS = {'ar': '<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">',
-         'en': '<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Oswald:wght@700&display=swap" rel="stylesheet">'}
+         'en': '<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">'}
 FONT_STACK = {'ar': "'Tajawal', 'Segoe UI', Tahoma, sans-serif", 'en': "'Arimo', Arial, Helvetica, sans-serif"}
 
 # ---------------------------------------------------------------- الأنماط المشتركة
@@ -15,7 +15,7 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .ab { position: absolute; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .bluebg { background: linear-gradient(160deg, #1189F8 0%, #0A78E8 55%, #0064D0 100%); }
-  .t { position: absolute; top: 38px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 44px; font-weight: 400; line-height: 1.25; color: #fff; }
+  .t { position: absolute; top: 38px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 48px; font-weight: 400; line-height: 1.2; color: #fff; }
   html[lang="ar"] .t { font-weight: 500; }
   .sm { font-size: 13px; line-height: 1.25; color: #fff; }
   .flipx { }
@@ -24,12 +24,12 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .ft { position: absolute; top: 666px; inset-inline-start: 62px; display: flex; gap: 14px; align-items: center; color: rgb(255 255 255 / .38); }
   .ft svg { height: 22px; width: auto; }
   .ft .tw { width: 25px; } .ft .fb { width: 11px; } .ft .li { width: 23px; }
-  .pg { position: absolute; top: 656px; inset-inline-end: 0; width: 40px; height: 38px; background: rgb(255 255 255 / .45); color: #fff; font-size: 14px; display: grid; place-items: center; }
+  .pg { position: absolute; top: 656px; inset-inline-end: 0; width: 40px; height: 38px; background: rgb(255 255 255 / .45); color: #fff; font-size: 17px; display: grid; place-items: center; }
   .light .ft { color: #B9B9B9; } .light .pg { background: #B5B5B5; }
   /* شعار الغلاف */
   .logo { position: absolute; top: 162px; inset-inline-start: 514px; width: 246px; height: 246px; }
   .cov1, .cov2 { position: absolute; inset-inline-start: 0; width: 100%; text-align: center; }
-  .cov1 { top: 494px; font-size: 59px; font-weight: 700; color: #fff; line-height: 1.2; letter-spacing: .5px; }
+  .cov1 { top: 492px; font-size: 62px; font-weight: 700; color: #fff; line-height: 1.2; letter-spacing: .5px; }
   .cov2 { top: 568px; font-size: 41px; font-weight: 400; line-height: 1.2; }
   html[lang="ar"] .cov1 { font-weight: 800; }
   .s1 .cov2 { color: var(--blue); } .s2 .cov2 { color: #fff; }
@@ -39,7 +39,8 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   /* 3: الفهرس */
   .toc { position: absolute; display: flex; align-items: center; gap: 0; }
   .toc b { width: 93px; flex: none; font-size: 58px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 2px 3px 4px rgb(0 0 0 / .35); }
-  .toc p { font-size: 20px; line-height: 23px; color: #fff; width: 300px; }
+  .toc p { font-size: 20px; line-height: 23px; color: #fff; width: 300px; letter-spacing: .4px; }
+  html[lang="ar"] .toc p { letter-spacing: 0; }
   /* 4: تواصل */
   .s4 .map { position: absolute; top: 0; inset-inline-start: 0; width: 900px; height: 720px; object-fit: cover; }
   .s4 .pb { position: absolute; top: 0; inset-inline-start: 900px; width: 380px; height: 358px; background: #1F80F7; }
@@ -67,17 +68,19 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .s7 .pn { position: absolute; top: 0; inset-inline-start: 664px; width: 616px; height: 720px; background: linear-gradient(160deg, #1189F8, #0064D0); }
   .s7 .h { position: absolute; top: 79px; inset-inline-start: 733px; font-size: 48px; line-height: 1.2; color: #fff; }
   .s7 .bd { position: absolute; top: 168px; inset-inline-start: 730px; width: 472px; font-size: 20.4px; line-height: 25.6px; color: #fff; }
+  html[lang="en"] .s7 .bd { letter-spacing: .5px; }
   /* 8: الملخص التنفيذي */
   .s8 .ph { position: absolute; top: 0; inset-inline-start: 560px; width: 720px; height: 720px; object-fit: cover; }
   .s8 .pan { position: absolute; top: 0; inset-inline-start: 0; width: 900px; height: 720px; }
-  .s8 .h { position: absolute; top: 40px; inset-inline-start: 65px; font-size: 46px; line-height: 1.25; color: #fff; }
-  .s8 ul { position: absolute; top: 172px; inset-inline-start: 72px; width: 430px; margin: 0; padding: 0; padding-inline-start: 32px; list-style: none; }
-  .s8 li { position: relative; font-size: 23px; line-height: 29px; color: #fff; margin-bottom: 26px; }
-  .s8 li::before { content: '•'; position: absolute; inset-inline-start: -29px; font-size: 18px; }
+  .s8 .h { position: absolute; top: 39px; inset-inline-start: 65px; font-size: 48px; line-height: 1.25; color: #fff; }
+  .s8 ul { position: absolute; top: 170px; inset-inline-start: 72px; width: 430px; margin: 0; padding: 0; padding-inline-start: 32px; list-style: none; }
+  .s8 li { position: relative; font-size: 26.5px; line-height: 29px; color: #fff; margin-bottom: 26px; }
+  .s8 .pg { background: #F2F2F2; color: #444; }
+  .s8 li::before { content: '•'; position: absolute; inset-inline-start: -29px; font-size: 22px; }
   /* 9: عنوان قسم */
   .s9 .ph { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 448px; object-fit: cover; }
   .s9 .dk { position: absolute; top: 448px; inset-inline-start: 0; width: 1280px; height: 272px; background: #262626; }
-  .s9 .h { position: absolute; top: 132px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 100px; font-weight: 700; line-height: 90px; letter-spacing: -4px; color: #fff; text-shadow: 3px 5px 7px rgb(0 0 0 / .35); }
+  .s9 .h { position: absolute; top: 132px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 97px; font-weight: 700; line-height: 90px; letter-spacing: -4px; color: #fff; text-shadow: 3px 5px 7px rgb(0 0 0 / .35); }
   html[lang="ar"] .s9 .h { letter-spacing: 0; font-weight: 800; font-size: 92px; line-height: 96px; top: 126px; }
   .s9 .bd { position: absolute; top: 520px; inset-inline-start: 240px; width: 800px; text-align: center; font-size: 23.5px; line-height: 29px; color: #DDD; }
   /* 10: معلومات أساسية */
@@ -190,11 +193,11 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .s24 .ar { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
   .s24 .bx { position: absolute; top: 144px; inset-inline-start: 527px; width: 632px; height: 64px; border: 1px solid #3A7BD5; display: grid; place-items: center; font-size: 23px; color: #fff; }
   .bc { position: absolute; top: 250px; width: 199px; height: 264px; padding: 18px 22px 0; text-align: center; color: #fff; }
-  .bc h2 { font-size: 20.5px; line-height: 25px; }
+  .bc h2 { font-size: 20.5px; line-height: 25px; min-height: 50px; }
   .bc p { margin-top: 20px; font-size: 18px; line-height: 22.5px; }
   .s24 .sp { position: absolute; top: 211px; inset-inline-start: 216px; width: 128px; height: 128px; border-radius: 50%; border: 1px solid #3A7BD5; display: grid; place-items: center; text-align: center; font-size: 20px; line-height: 24px; color: #fff; }
   .s24 .ci { position: absolute; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 19px; line-height: 23px; color: #fff; }
-  .s24 .it { position: absolute; top: 572px; inset-inline-start: 424px; font-size: 22px; color: #fff; transform: rotate(7deg); transform-origin: left center; white-space: nowrap; }
+  .s24 .it { position: absolute; top: 570px; inset-inline-start: 424px; font-size: 24px; color: #fff; transform: rotate(7deg); transform-origin: left center; white-space: nowrap; }
   html[dir="rtl"] .s24 .it { transform: rotate(-7deg); transform-origin: right center; }
   /* 25: خطة التشغيل */
   .s25 .cv { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
@@ -252,7 +255,7 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .tb td { padding: 0 19px; font-size: 18px; background: rgb(22 52 100 / .58); border-bottom: 1px solid rgb(255 255 255 / .1); border-inline-start: 1px solid rgb(255 255 255 / .1); white-space: nowrap; overflow: hidden; }
   .tb td:first-child { border-inline-start: 0; }
   .tb td + td { text-align: end; }
-  .tb tr.tot td { background: #0A5FC8; font-size: 22px; border: 0; }
+  .tb tr.tot td { background: #0A5FC8; font-size: 23px; border: 0; }
   .tb tr.hi td { background: #0A5FC8; border: 0; } .tb tr.hi2 td { background: #1D80F7; border: 0; }
   .tb tr.hd td { background: transparent; border: 0; padding: 0; }
   .tb tr.hd td.c { background: #7DB6F6; padding: 0 19px; font-size: 19px; }
@@ -261,7 +264,7 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .s31 .lh { position: absolute; top: 126px; font-size: 25px; line-height: 32px; color: #fff; }
   .s31 .cn { position: absolute; top: 128px; width: 40px; height: 40px; color: var(--orange); }
   .s31 .ot { position: absolute; top: 589px; inset-inline-start: 665px; width: 552px; display: flex; justify-content: space-between; color: var(--blue); font-size: 25px; line-height: 32px; text-transform: uppercase; }
-  .s31 .ot b { font-weight: 700; }
+  .s31 .ot b { display: inline; margin: 0; font-size: 26px; line-height: 32px; font-weight: 700; }
   /* 34: نظرة على المخاطر */
   .s34 .bd { position: absolute; top: 157px; inset-inline-start: 240px; width: 800px; text-align: center; font-size: 23.5px; line-height: 29px; color: #fff; }
   .rb { position: absolute; width: 422px; height: 46px; background: var(--blue); color: #fff; font-size: 20px; line-height: 46px; text-align: center; box-shadow: 0 3px 5px rgb(0 0 0 / .45); }
@@ -269,6 +272,7 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .s35 .rg3 { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
   .rl3 { position: absolute; width: 140px; text-align: center; color: #fff; font-size: 18px; line-height: 22px; }
   .rl3 svg { display: block; width: 46px; height: 46px; margin: 0 auto 6px; }
+  .rl3.a svg { width: 78px; height: 78px; margin-bottom: -4px; }
   .s35 .ctr { position: absolute; top: 386px; inset-inline-start: 340px; width: 160px; text-align: center; color: #fff; font-size: 20px; line-height: 25px; }
   .s35 .ctr b { font-size: 19px; font-weight: 700; text-transform: uppercase; }
   .ri { position: absolute; inset-inline-start: 794px; width: 320px; }
@@ -312,11 +316,11 @@ STYLE = """  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font
   .s41 .bd { position: absolute; top: 285px; inset-inline-start: 340px; width: 600px; text-align: center; font-size: 21.8px; line-height: 29px; color: #fff; }
   /* 42: شكرًا */
   .s42 { background: #262626; }
-  .s42 .ty { position: absolute; top: 132px; inset-inline-start: 0; width: 100%; text-align: center; font-family: 'Oswald', var(--font); font-weight: 700; font-size: 70px; line-height: 70px; color: #fff; letter-spacing: 1px; text-shadow: 2px 3px 4px rgb(0 0 0 / .5); }
-  .s42 .ty b { display: block; font-size: 110px; line-height: 108px; color: var(--blue); }
-  html[lang="ar"] .s42 .ty { font-family: var(--font); font-weight: 800; font-size: 72px; line-height: 92px; top: 124px; }
-  html[lang="ar"] .s42 .ty b { font-weight: 800; font-size: 104px; line-height: 120px; }
-  .s42 .bd { position: absolute; top: 562px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 18.5px; line-height: 24px; color: #fff; }"""
+  .s42 .ty { position: absolute; top: 128px; inset-inline-start: 0; width: 100%; text-align: center; font-family: 'Bebas Neue', 'Oswald', var(--font); font-weight: 400; font-size: 132px; line-height: 104px; color: #fff; letter-spacing: 0; text-shadow: 3px 4px 5px rgb(0 0 0 / .55); }
+  .s42 .ty b { display: block; font-weight: 400; font-size: 228px; line-height: 176px; color: var(--blue); }
+  html[lang="ar"] .s42 .ty { font-family: var(--font); font-weight: 800; font-size: 104px; line-height: 124px; top: 112px; }
+  html[lang="ar"] .s42 .ty b { font-weight: 800; font-size: 150px; line-height: 170px; }
+  .s42 .bd { position: absolute; top: 557px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 24px; line-height: 30px; color: #D9D9D9; }"""
 
 # ---------------------------------------------------------------- الأيقونات
 SOC = {
@@ -415,7 +419,7 @@ STR = {
         'DC_T': 'ضبط الوثيقة', 'DC1': 'هذا نص توضيحي. أضف النص المطلوب هنا.', 'DC2': 'هذا نص توضيحي.', 'DC3': 'أضف النص المطلوب هنا.',
         'TEAM_T': 'فريقنا', 'TEAM_B': 'هذا نص توضيحي. أضف النص المطلوب هنا.',
         'DEF_T': 'التعريفات',
-        'LOREM': 'هذا نص توضيحي يمكن استبداله بنص آخر في المساحة نفسها، وقد وُضع هنا ليعطي تصورًا عن شكل الفقرة عند تعبئتها بالمحتوى الحقيقي. يُكتب في هذه المساحة تعريف المصطلحات الرئيسية الواردة في خطة العمل، مثل الإيرادات والتكاليف التشغيلية وهامش الربح ونقطة التعادل، حتى يفهمها القارئ بالمعنى نفسه في كل أقسام الوثيقة. ويمكن إضافة تعريفات أخرى بحسب طبيعة النشاط والسوق المستهدفة، مع الحرص على أن تكون واضحة ومختصرة ومتسقة مع المصطلحات المستخدمة في الشرائح التالية، وأن تُراجع دوريًا كلما تغيّرت الخطة.',
+        'LOREM': 'هذا نص توضيحي يمكن استبداله بنص آخر في المساحة نفسها، وقد وُضع هنا ليعطي تصورًا عن شكل الفقرة عند تعبئتها بالمحتوى الحقيقي. يُكتب في هذه المساحة تعريف المصطلحات الرئيسية الواردة في خطة العمل، مثل الإيرادات والتكاليف التشغيلية وهامش الربح ونقطة التعادل، حتى يفهمها القارئ بالمعنى نفسه في كل أقسام الوثيقة. ويمكن إضافة تعريفات أخرى بحسب طبيعة النشاط والسوق المستهدفة، مع الحرص على أن تكون واضحة ومختصرة ومتسقة مع المصطلحات المستخدمة في الشرائح التالية، وأن تُراجع دوريًا كلما تغيّرت الخطة. ويُستحسن ترتيب التعريفات أبجديًا لتسهيل الرجوع إليها، مع ذكر المصدر عند الاقتباس، وتوحيد استخدام كل مصطلح في أجزاء الخطة جميعها دون التنقّل بين المترادفات، حتى لا يلتبس المعنى على القارئ.',
         'ES_T': 'الملخص التنفيذي', 'B1': 'هذا نص توضيحي. أضف النص المطلوب هنا.', 'B2': 'هذا نص توضيحي.', 'B3': 'أضف النص المطلوب هنا.',
         'ALT_CITY': 'ناطحات سحاب', 'ALT_ROOM': 'قاعة اجتماعات', 'ALT_CORP': 'رجل وامرأة يراجعان مستندًا', 'ALT_SVC1': 'فني يركّب مقبسًا', 'ALT_SVC2': 'رجل يكتب على أريكة', 'ALT_SVC3': 'يد تكتب على لوحة مفاتيح',
     },
@@ -465,7 +469,7 @@ SL.append('\n    <img class="bg" src="' + A + 'bg-vision.jpg" alt="§ALT_CITY§"
           + '\n    ' + ft(11) + '\n  ')
 # 12 تاريخنا
 YR = [(148, '#0A5FC8', '#fff', '2019'), (289, '#1D80F7', '#fff', '2018'), (430, '#7DB6F6', '#fff', '2017'), (572, '#B7D7FB', '#3A4552', '2016')]
-SL.append('\n    <img class="bg" src="' + A + 'history.jpg" alt="§ALT_ROOM§">'
+SL.append('\n    <img class="bg flipx" src="' + A + 'history.jpg" alt="§ALT_ROOM§">'
           '\n    <h1 class="h1">§S12_T1§</h1>\n    <h1 class="h2">§S12_T2§</h1>\n    <p class="bd">§S12_B§</p>'
           + ''.join('\n    <div class="yr" style="top:%dpx; background:%s; color:%s">%s</div><div class="yt" style="top:%dpx"><h2>§SAMPLE_t§</h2><p>§S12_I§</p></div>' % (y - 52, bg, fg, yr, y - 39) for y, bg, fg, yr in YR)
           + '\n    ' + ft(12) + '\n  ')
@@ -667,7 +671,7 @@ S24 += ('\n    <svg class="ar flipx" viewBox="0 0 1280 720" aria-hidden="true">'
         '<g fill="%s">' % LA
         + ''.join('<polygon points="%d,218 %d,218 %d,231 %d,231 %d,242 %d,231 %d,231"/>' % (x - 6, x + 6, x + 6, x + 14, x, x - 14, x - 6) for x in (627, 836, 1053))
         + '<polygon points="399,262 428,262 428,250 455,273 428,297 428,285 399,285"/>'
-        + '<polygon points="215,348 228,337 240,350 245,345 247,370 222,368 227,363"/><polygon points="272,346 286,346 286,364 296,364 279,383 262,364 272,364"/><polygon points="325,337 338,348 333,353 341,368 316,370 318,345 323,350" transform="translate(0 0)"/>'
+        + '<polygon points="-6,-18 6,-18 6,0 15,0 0,18 -15,0 -6,0" transform="translate(226 355) rotate(40)"/><polygon points="272,346 286,346 286,364 296,364 279,383 262,364 272,364"/><polygon points="-6,-18 6,-18 6,0 15,0 0,18 -15,0 -6,0" transform="translate(326 355) rotate(-40)"/>'
         + '</g><path d="M1012 545 C860 598 650 600 467 585 L473 540 L375 552 L447 655 L455 618 C700 640 900 602 1012 545 Z" fill="none" stroke="#2F7BF0" stroke-width="1.5"/>'
         '</svg>')
 S24 += '\n    <div class="bc" style="inset-inline-start:528px; background:rgb(13 52 112 / .85)"><h2>§S24_C1§</h2><p>§S24_B§</p></div>'
@@ -851,8 +855,8 @@ def ring(cx, cy, col, gap_at, gap):
 
 
 S35 = CITY + '\n    <h1 class="t">§S35_T§</h1>'
-S35 += ('\n    <svg class="rg3 flipx" viewBox="0 0 1280 720" aria-hidden="true">' + ring(312, 474, '#465866', -45, 70) + ring(420, 285, '#1D80F7', 125, 40) + ring(527, 474, '#F98226', 202, 44) + '</svg>')
-S35 += '\n    <div class="rl3" style="top:244px; inset-inline-start:345px; color:#fff"><span style="color:#1D80F7; display:block">' + ICO['dome'] + '</span>§RA_A§</div>'
+S35 += ('\n    <svg class="rg3 flipx" viewBox="0 0 1280 720" aria-hidden="true">' + ring(312, 474, '#465866', -45, 70) + ring(420, 285, '#1D80F7', 98, 76) + ring(527, 474, '#F98226', 204, 72) + '</svg>')
+S35 += '\n    <div class="rl3 a" style="top:228px; inset-inline-start:345px; color:#fff"><span style="color:#1D80F7; display:block">' + ICO['dome'] + '</span>§RA_A§</div>'
 S35 += '\n    <div class="rl3" style="top:434px; inset-inline-start:243px"><span style="color:#465866; display:block">' + ICO['easel'] + '</span>§RA_C§</div>'
 S35 += '\n    <div class="rl3" style="top:434px; inset-inline-start:458px"><span style="color:#F98226; display:block">' + ICO['power'] + '</span>§RA_X§</div>'
 S35 += '\n    <p class="ctr"><b>§RA_R§</b><br>§RA_M§</p>'

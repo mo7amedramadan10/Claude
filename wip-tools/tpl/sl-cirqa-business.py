@@ -198,7 +198,7 @@ STYLE = """  /* عناصر مشتركة */
   .s8 .big { top: 45px; inset-inline-start: 78px; width: 592px; height: 297px; }
   .s8 .big .ic { top: 68px; inset-inline-start: 40px; width: 54px; height: 54px; }
   .s8 .big h2 { top: 164px; inset-inline-start: 36px; }
-  .s8 .big p { top: 211px; inset-inline-start: 36px; width: 500px; }
+  .s8 .big p { top: 211px; inset-inline-start: 36px; width: 525px; letter-spacing: 0 !important; }
   .s8 .ttl { white-space: normal; inset-inline-start: 729px; width: 520px; }
   .s8 .p18 { top: 229px; inset-inline-start: 729px; width: 410px; }
   .s8 .sm { top: 358px; height: 326px; }
@@ -211,7 +211,7 @@ STYLE = """  /* عناصر مشتركة */
   .s9 .photo { position: absolute; top: 75px; inset-inline-start: 660px; width: 570px; height: 461px; object-fit: cover; }
   .s9 .p18.w { top: 580px; inset-inline-start: 729px; width: 410px; color: rgb(255 255 255 / .86); }
   .s9 .fa { position: absolute; inset-inline-start: 83px; width: 470px; }
-  .s9 .fa .n { position: absolute; top: 2px; inset-inline-start: 0; margin: 0; padding: 0; font-size: 50px; line-height: 52px; letter-spacing: -1px; -webkit-text-stroke-width: 1.5px; }
+  .s9 .fa .n { color: transparent; position: absolute; top: 2px; inset-inline-start: 0; margin: 0; padding: 0; font-size: 50px; line-height: 52px; letter-spacing: -1px; -webkit-text-stroke-width: 1.5px; }
   .s9 .fa h2 { margin: 0 0 10px; padding-inline-start: 74px; font-size: 23px; line-height: 30px; font-weight: 700; color: var(--navy); }
   .s9 .fa p { margin: 0; padding-inline-start: 74px; font-size: 18px; line-height: 26px; color: var(--gray); }
 
@@ -314,17 +314,17 @@ S9 = ('<i class="tealbg" style="top:0;inset-inline-start:805px;width:475px;heigh
                 for k, t in enumerate([157, 294, 430, 567], 1)))
 
 S10 = ('<i class="tealbg" aria-hidden="true"></i><h1 class="ttl">§T10§</h1>'
-       '<p class="stat" style="top:243px;inset-inline-start:85px">+21,96%</p><p class="lab" style="top:317px;inset-inline-start:83px">§K1L§</p><p class="p18" style="top:351px">§K1P§</p>'
-       '<p class="stat" style="top:485px;inset-inline-start:85px">+1.783K</p><p class="lab" style="top:558px;inset-inline-start:83px">§K2L§</p><p class="p18" style="top:592px">§K2P§</p>'
+       '<p class="stat" style="top:243px;inset-inline-start:85px"><bdi dir="ltr">+21,96%</bdi></p><p class="lab" style="top:317px;inset-inline-start:83px">§K1L§</p><p class="p18" style="top:351px">§K1P§</p>'
+       '<p class="stat" style="top:485px;inset-inline-start:85px"><bdi dir="ltr">+1.783K</bdi></p><p class="lab" style="top:558px;inset-inline-start:83px">§K2L§</p><p class="p18" style="top:592px">§K2P§</p>'
        '<svg class="chart" id="bars" role="img" aria-label="§T10§"></svg>'
        '<ul class="legend"><li style="--c:#5A96A0">§LG1§</li><li style="--c:#307A85">§LG2§</li><li style="--c:#CFEBDF">§LG3§</li></ul>')
 
 S11 = (hbands(GR['s11t'], '') + '<h1 class="ttl">§T11§</h1><svg class="chart" id="area" role="img" aria-label="§T11§"></svg>'
        '<i class="tealbg" aria-hidden="true"></i><p class="p18">§P11§</p>'
        + ''.join('<i class="dv" style="inset-inline-start:%dpx" aria-hidden="true"></i>' % x for x in (399, 698, 1004))
-       + '<p class="stat" style="top:570px;inset-inline-start:457px">+38%</p><p class="lab" style="top:645px;inset-inline-start:453px">§S1L§</p>'
-       '<p class="stat" style="top:570px;inset-inline-start:736px">149+</p><p class="lab" style="top:645px;inset-inline-start:734px">§S2L§</p>'
-       '<p class="stat" style="top:570px;inset-inline-start:1041px">52+</p><p class="lab" style="top:645px;inset-inline-start:1040px">§S3L§</p>')
+       + '<p class="stat" style="top:570px;inset-inline-start:457px"><bdi dir="ltr">+38%</bdi></p><p class="lab" style="top:645px;inset-inline-start:453px">§S1L§</p>'
+       '<p class="stat" style="top:570px;inset-inline-start:736px"><bdi dir="ltr">149+</bdi></p><p class="lab" style="top:645px;inset-inline-start:734px">§S2L§</p>'
+       '<p class="stat" style="top:570px;inset-inline-start:1041px"><bdi dir="ltr">52+</bdi></p><p class="lab" style="top:645px;inset-inline-start:1040px">§S3L§</p>')
 
 S12 = ('<i class="tealbg" aria-hidden="true"></i><h1 class="ttl">§T12§</h1>'
        + ''.join('<div class="mem" style="inset-inline-start:%dpx"><img src="%steam-%d.jpg" alt="§M%dN§"><h2>§M%dN§</h2><p>§POS§</p></div>' % (x, A, k, k, k)
@@ -334,7 +334,7 @@ S12 = ('<i class="tealbg" aria-hidden="true"></i><h1 class="ttl">§T12§</h1>'
 S13 = ('<div class="tops" aria-hidden="true">' + ''.join('<i style="%s"></i>' % vg(g) for g in GR['s13']) + '</div>'
        '<p class="kick">§K13§</p><h1>§T13§</h1><p class="p18">§P13§</p>'
        '<span class="ic" style="top:558px;inset-inline-start:809px;width:60px;height:42px">' + IC['mail'] + '</span><p class="ct" style="inset-inline-start:809px">§MAIL§</p>'
-       '<span class="ic" style="top:555px;inset-inline-start:1036px;width:48px;height:48px">' + IC['phone'] + '</span><p class="ct" style="inset-inline-start:1034px">+1 (234) 567-890</p>')
+       '<span class="ic" style="top:555px;inset-inline-start:1036px;width:48px;height:48px">' + IC['phone'] + '</span><p class="ct" style="inset-inline-start:1034px"><bdi dir="ltr">+1 (234) 567-890</bdi></p>')
 
 SLIDES = [S1, S2, S3, '<div class="ch">' + chapter('01', 1) + '</div>', S5, '<div class="ch">' + chapter('02', 2) + '</div>', S7, S8, S9, S10, S11, S12, S13]
 

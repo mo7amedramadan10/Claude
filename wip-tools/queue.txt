@@ -1,0 +1,86 @@
+Q001	5	sl-decide-model-framework|decide-model-framework-powerpoint-template|3 ; sl-decision-grade-analysis-model|decision-grade-analysis-model-powerpoint-template|2
+Q002	14	sl-decision-making-under-uncertainty|decision-making-under-uncertainty-powerpoint-template|14
+Q003	17	sl-decor-store|decor-store-powerpoint-template|13 ; sl-delphi-method|delphi-method-powerpoint-template|4
+Q004	10	sl-digital-agency-portfolio|digital-agency-portfolio-powerpoint-template|10
+Q005	16	sl-digital-transformation-business-process-management|digital-transformation-business-process-management-powerpoint-template|13 ; sl-dmadv-model|dmadv-model-powerpoint-template|2 ; sl-enterprise-business-architecture|enterprise-business-architecture-powerpoint-template|1
+Q006	14	sl-enterprise-business|enterprise-business-powerpoint-template|11 ; sl-facts-options-risks-benefits-model|facts-options-risks-benefits-model-powerpoint-template|3
+Q007	14	sl-field-service-management|field-service-management-powerpoint-templates|14
+Q008	16	sl-fintech-innovation|fintech-innovation-powerpoint-template|16
+Q009	14	sl-formal-company-profile|formal-company-profile-powerpoint-template|13 ; sl-formal-executive-briefing|formal-executive-briefing-powerpoint-template|1
+Q010	13	sl-global-business-strategy|global-business-strategy-powerpoint-template|13
+Q011	15	sl-global-expansion-plan|global-expansion-plan-powerpoint-template|15
+Q012	12	sl-global-shipping|global-shipping-powerpoint-template|12
+Q013	15	sl-golf-tournament-proposal|golf-tournament-proposal-powerpoint-template|9 ; sl-governance-framework-cycle-diagram|governance-framework-cycle-diagram-powerpoint-template|5 ; sl-grade-methodology-approach|grade-methodology-approach-powerpoint-template|1
+Q014	6	sl-heinrichs-safety-triangle|heinrichs-safety-triangle-powerpoint-template|6
+Q015	19	sl-high-stakes-pitch-deck|high-stakes-pitch-deck-powerpoint-template|19
+Q016	12	sl-industrial-engineering|industrial-engineering-powerpoint-template|12
+Q017	12	sl-insurance-agency|insurance-agency-powerpoint-template|12
+Q018	16	sl-intellectual-property-protection-strategy|intellectual-property-protection-strategy-powerpoint-template|16
+Q019	13	sl-investment-opportunity-assessment|investment-opportunity-assessment-powerpoint-template|13
+Q020	21	sl-investor-presentation|investor-presentation-powerpoint-template|21
+Q021	18	sl-investors-relations-overview|investors-relations-overview-powerpoint-template|18
+Q022	14	sl-key-customer-onboarding|key-customer-onboarding-powerpoint-template|14
+Q023	6	sl-ladder-of-inference-model|ladder-of-inference-model-powerpoint-template|6
+Q024	16	sl-lean-construction|lean-construction-powerpoint-template|16
+Q025	12	sl-light-blue-corporate|light-blue-corporate-powerpoint-template|12
+Q026	8	sl-light-company-presentation|light-company-presentation-powerpoint-template|8
+Q027	16	sl-light-geometry-aesthetic|light-geometry-aesthetic-powerpoint-template|12 ; sl-lightweight-tam-sam-som|lightweight-tam-sam-som-powerpoint-template|4
+Q028	10	sl-logo|logo-presentation-template|10
+Q029	19	sl-management-consulting|management-consulting-powerpoint-template|19
+Q030	13	sl-management-review|management-review-presentation-template|13
+Q031	14	sl-market-positioning|market-positioning-powerpoint-template|14
+Q032	6	sl-marketing-funnel-infographic|marketing-funnel-infographic-powerpoint-template|6
+Q033	33	sl-marketing-plan|marketing-plan-presentation-template|33
+Q034	18	sl-marketing-promotion-campaign|marketing-promotion-campaign-powerpoint-template|18
+Q035	4	sl-mckinsey-scr-framework|mckinsey-scr-framework-powerpoint-template|4
+Q036	17	sl-merger-and-acquisition|merger-and-acquisition-powerpoint-template|17
+Q037	13	sl-microbusiness|microbusiness-powerpoint-template|13
+Q038	12	sl-minimal-style-business|minimal-style-business-powerpoint-template|12
+Q039	12	sl-modern-business|modern-business-presentation-template|12
+Q040	13	sl-modern-executive|modern-executive-powerpoint-template|12 ; sl-modern-pitch-deck|modern-pitch-deck-powerpoint-template|1
+Q041	13	sl-nanotech-company-profile|nanotech-company-profile-powerpoint-template|13
+Q042	15	sl-negotiation|negotiation-presentation-template|15
+Q043	11	sl-neurotech|neurotech-powerpoint-template|11
+Q044	13	sl-new-product-launch-powerpoint|new-product-launch-powerpoint-presentation-template|10 ; sl-nice-workforce-framework-circular-diagram|nice-workforce-framework-circular-diagram-powerpoint-template|1 ; sl-nist-framework-diagram|nist-framework-diagram-presentation-template|2
+Q045	14	sl-notary-company-profile|notary-company-profile-powerpoint-template|10 ; sl-now-vs-future|now-vs-future-powerpoint-template|4
+Q046	19	sl-nutraceutical|nutraceutical-powerpoint-template|19
+Q047	5	sl-ogsm-model|ogsm-model-powerpoint-template|3 ; sl-ohmae-3c-model|ohmae-3c-model-powerpoint-template|1 ; sl-one-slide-marketing-plan|one-slide-marketing-plan-powerpoint-template|1
+Q048	17	sl-operational-excellence|operational-excellence-presentation-template|17
+Q049	13	sl-orbit-product-powerpoint|orbit-product-powerpoint-presentation-template|13
+Q050	17	sl-organic-business|organic-business-powerpoint-template|14 ; sl-osar-model|osar-model-powerpoint-template|3
+Q051	17	sl-paip-notes-model|paip-notes-model-powerpoint-template|3 ; sl-pediatric-occupational-therapy-soap|pediatric-occupational-therapy-soap-powerpoint-template|4 ; sl-pest-analysis|pest-analysis-presentation-template|5 ; sl-pie-notes-model|pie-notes-model-powerpoint-template|3 ; sl-plane-metaphor-strategic-direction|plane-metaphor-strategic-direction-powerpoint-template|2
+Q052	13	sl-principle-based-management-triangle|principle-based-management-triangle-powerpoint-template|2 ; sl-product-training|product-training-presentation-template|11
+Q053	14	sl-professional-business-presentation|professional-business-presentation-powerpoint-template|14
+Q054	11	sl-professional-company-profile|professional-company-profile-presentation-template|11
+Q055	9	sl-professional-sales-proposal|professional-sales-proposal-powerpoint-template|9
+Q056	18	sl-purple-white-company|purple-white-company-powerpoint-template|12 ; sl-purpose-scope-decision-framing|purpose-scope-decision-framing-powerpoint-template|3 ; sl-qrqc-model|qrqc-model-powerpoint-template|3
+Q057	11	sl-radical-candor-model|radical-candor-model-powerpoint-template|6 ; sl-rasci-raci|rasci-raci-powerpoint-template|4 ; sl-rebranding-strategy|rebranding-strategy-powerpoint-template|1
+Q058	15	sl-relocation-services|relocation-services-powerpoint-template|15
+Q059	9	sl-research-onion|research-onion-powerpoint-template|7 ; sl-responsibility-map|responsibility-map-powerpoint-template|2
+Q060	17	sl-restaurant-company-profile|restaurant-company-profile-presentation-template|17
+Q061	13	sl-reverse-logistics|reverse-logistics-presentation-template|10 ; sl-rostows-development-stages|rostows-development-stages-powerpoint-template|2 ; sl-rostows-model-of-economic-growth|rostows-model-of-economic-growth-powerpoint-template|1
+Q062	12	sl-saas-company|saas-company-powerpoint-template|12
+Q063	19	sl-sales-playbook|sales-playbook-presentation-slide-deck|19
+Q064	13	sl-sales-rep-presentation|sales-rep-presentation-powerpoint-template|13
+Q065	13	sl-scaling-startup-process|scaling-startup-process-powerpoint-template|10 ; sl-scan-here-qr-code|scan-here-qr-code-powerpoint-template|3
+Q066	12	sl-sculpted-geometry|sculpted-geometry-powerpoint-template|12
+Q067	17	sl-service-brief|service-brief-powerpoint-template|13 ; sl-simple-brand-strategy-canvas|simple-brand-strategy-canvas-powerpoint-template|4
+Q068	14	sl-simple-business-powerpoint|simple-business-powerpoint-presentation-template|14
+Q069	20	sl-small-business-company-profile-presentation|small-business-company-profile-presentation-powerpoint-template|20
+Q070	13	sl-soap-notes-model|soap-notes-model-powerpoint-template|3 ; sl-social-media-marketing-agency|social-media-marketing-agency-powerpoint-template|10
+Q071	12	sl-social-media-marketing|social-media-marketing-presentation-template|12
+Q072	12	sl-soft-squares|soft-squares-powerpoint-template|10 ; sl-source-method-model|source-method-model-powerpoint-template|2
+Q073	15	sl-stakeholder-presentation|stakeholder-presentation-powerpoint-template|15
+Q074	15	sl-startup-fundraising-pitch-deck|startup-fundraising-pitch-deck-powerpoint-template|15
+Q075	15	sl-startup-profile|startup-profile-powerpoint-template|15
+Q076	16	sl-strategic-alliance|strategic-alliance-powerpoint-template|16
+Q077	13	sl-strategic-overview|strategic-overview-powerpoint-template|13
+Q078	18	sl-stratum-business|stratum-business-powerpoint-template|13 ; sl-swot-tows|swot-tows-powerpoint-template|5
+Q079	16	sl-togaf-adm|togaf-adm-powerpoint-template|6 ; sl-tombstone-presentation|tombstone-presentation-powerpoint-template|10
+Q080	11	sl-universal-purpose-business|universal-purpose-business-powerpoint-template|11
+Q081	14	sl-vibrant-company-profile|vibrant-company-profile-slides|12 ; sl-vision-slide|vision-slide-powerpoint-template|2
+Q082	14	sl-vision-strategy-transformation|vision-strategy-transformation-powerpoint-template|14
+Q083	17	sl-visual-corporate-profile|visual-corporate-profile-powerpoint-template|13 ; sl-vmost-analysis|vmost-analysis-powerpoint-template|2 ; sl-vmost-framework|vmost-framework-powerpoint-template|2
+Q084	8	sl-vmost-model|vmost-model-powerpoint-template|2 ; sl-vmost-pyramid|vmost-pyramid-powerpoint-template|6
+Q085	13	sl-wellness-brand-product-presentation|wellness-brand-product-presentation-powerpoint-template|13
+Q086	15	sl-who-we-are|who-we-are-powerpoint-template|15

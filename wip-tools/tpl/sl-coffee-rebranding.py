@@ -33,7 +33,7 @@ STYLE = """  /* الصور بإحداثيات الأصل؛ inset-inline-start ي
   .s1 .c1 { inset-inline-start: 82px; } .s1 .c2 { inset-inline-start: 458px; } .s1 .c3 { inset-inline-start: 856px; }
   /* الشريط البنّي والعنوان */
   .s1 .foot { position: absolute; top: 587px; inset-inline-start: 0; width: 1280px; height: 133px; background: var(--brown); }
-  .s1 .ttl { position: absolute; top: 611px; inset-inline-start: 0; width: 1280px; margin: 0; text-align: center; font-size: 60px; font-weight: 700; line-height: 80px; color: #FFFFFF; letter-spacing: -0.3px; }
+  .s1 .ttl { position: absolute; top: 611px; inset-inline-start: 0; width: 1280px; margin: 0; text-align: center; font-size: 64px; font-weight: 700; line-height: 80px; color: #FFFFFF; letter-spacing: 0; }
   html[lang="ar"] .s1 .ttl { font-size: 58px; line-height: 80px; top: 607px; letter-spacing: 0; }"""
 
 SLIDES = ['''

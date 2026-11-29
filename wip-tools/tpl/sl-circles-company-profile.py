@@ -30,7 +30,10 @@ def T(tag, cls, x, base, F, L, tok, w=None, center=None, extra=''):
     else:
         st += 'inset-inline-start:%dpx;' % x + ('width:%dpx;' % w if w else '')
     st += 'font-size:%gpx;line-height:%gpx;' % (F, L) + extra
-    return '<%s class="t %s" style="%s">§%s§</%s>' % (tag, cls, st, tok, tag)
+    inner = '§%s§' % tok
+    if set(cls.split()) & {'kpi', 'num5', 'num10', 'kc10', 'pct'}:
+        inner = '<bdi dir="ltr">%s</bdi>' % inner  # الأرقام تبقى بترتيبها في العربية
+    return '<%s class="t %s" style="%s">%s</%s>' % (tag, cls, st, inner, tag)
 
 
 def ring(cx, cy, R, r):
@@ -138,7 +141,7 @@ S.append(full(
 cells2 = ''
 for i, (cx, ry) in enumerate([(111, 0), (490, 0), (867, 0), (111, 177), (490, 177), (867, 177)]):
     cells2 += (T('p', 'tocn', cx + 9, 325 + ry, 56, 64, 'N%d' % (i + 1))
-               + T('p', 'body', cx + 105, 290 + ry, 22, 29, 'IY2')
+               + T('p', 'body', cx + 105, 290 + ry, 22, 29, 'IY3')
                + '<i class="pill" style="top:%dpx;inset-inline-start:%dpx"></i><i class="hl" style="top:%dpx;inset-inline-start:%dpx;width:154px"></i>' % (349 + ry, cx, 358 + ry, cx + 149))
 S.append(full(deco() + C(1168, 724, 153, 'url(#gBig)')) + title('TTL2') + cells2)
 
@@ -246,7 +249,7 @@ for i, g in enumerate(['gRib1', 'gRib2', 'gRib3']):
     # شريط مائل من أعلى يمين الحلقة إلى أسفل يسار التالية
     rib9 += '<path fill="url(#%s)" d="M%d,%d L%d,%d L%d,%d L%d,%d Z"/>' % (g, x0 + 48, 315, x0 + 88, 330, x1 - 30, 485, x1 - 75, 482)
 rings9 = ''.join(RING(x, 395, 94, 60, c) + C(x, 395, 60, '#fff') for x, c in [(205, '#1B4865'), (495, '#61B6CB'), (785, '#BFE9E8'), (1083, '#5FA8D3')])
-ic9 = ''.join('<div class="ic9" style="top:370px;inset-inline-start:%dpx;color:%s">%s</div>' % (x - 25, c, icon(n))
+ic9 = ''.join('<div class="ic9" style="top:355px;inset-inline-start:%dpx;color:%s">%s</div>' % (x - 40, c, icon(n))
               for x, c, n in [(205, '#1B4865', 'tree'), (495, '#61B6CB', 'case'), (785, '#61B6CB', 'hub'), (1083, '#5FA8D3', 'inbox')])
 tx9 = ''.join(T('h3', 'h9', 0, 543, 22, 28, 'HH', w=260, center=cx) + T('p', 'body', 0, 592, 18, 22.5, 'IT7', w=210, center=cx)
               for cx in (202, 490, 783, 1079))
@@ -257,7 +260,7 @@ def card10(y, bg, hk, num, sup):
     return ('<div class="card10" style="top:%dpx;background:%s"></div>' % (y, bg)
             + T('h3', 'h10', 136, y + 38, 20, 26, 'HH')
             + T('p', 'num10', 136, y + 106, 50, 58, num).replace('§%s§' % num, '§%s§<sup>%s</sup>' % (num, sup))
-            + T('p', 'wt', 335, y + 80, 18, 23, 'IT2', w=260))
+            + T('p', 'wt', 335, y + 80, 18, 23, 'IT10', w=260))
 
 
 S.append(full(deco() + '<g id="donut1" class="donut"></g>') + title('TTL10')
@@ -294,20 +297,20 @@ S.append(full(deco() + '<g id="donut2" class="donut"></g>') + title('TTL12') + s
          + T('p', 'kpi kc12', 0, 458, 56, 64, 'K3A', w=240, center=285))
 
 # 13) أبرز الإنجازات: قوس بنقاط ودوائر
-arc13 = ('<path d="%s" fill="none" stroke="#1B4865" stroke-width="1.2"/>' % arc(735, 649, 242, 248, 472)
+arc13 = ('<path d="%s" fill="none" stroke="#1B4865" stroke-width="1.2"/>' % arc(735, 649, 242, 291.6, 428.4)
          + '<path d="M0,560 H510 M960,560 H1280" stroke="#1B4865" stroke-width="1.2"/>'
          + ''.join(C(x, y, 15, c) for x, y, c in [(510, 560, '#1B4865'), (600, 450, '#61B6CB'), (735, 407, '#5FA8D3'), (872, 450, '#61B6CB'), (960, 560, '#1B4865')]))
 circ13 = ''
 for cx, cy in [(365, 560), (483, 318), (732, 238), (983, 318), (1110, 560)]:
     circ13 += ('<div class="c13" style="top:%dpx;inset-inline-start:%dpx"></div>' % (cy - 90, cx - 90)
                + T('h3', 'h13', 0, cy - 22, 21, 27, 'HH', w=170, center=cx - 5)
-               + T('p', 'body', 0, cy + 14, 18, 23, 'IY2', w=170, center=cx - 5))
+               + T('p', 'body', 0, cy + 14, 18, 23, 'IY3', w=170, center=cx - 5))
 S.append(full(deco() + arc13) + title('TTL13') + T('p', 'body', 111, 273, 23, 29, 'P7', w=270) + circ13)
 
 # 14) آراء العملاء: ثلاث دوائر متداخلة شفافة
 circ14 = ''.join(C(x, 428, 189, c, ' opacity=".78"') for x, c in [(300, '#1B4865'), (645, '#61B6CB'), (990, '#5FA8D3')])
 q14 = (C(155, 280, 54, '#fff') + '<g fill="#1B4865">'
-       + '<path transform="translate(149 305) rotate(180) scale(.5)" d="%s"/><path transform="translate(183 305) rotate(180) scale(.5)" d="%s"/></g>' % (QSHAPE, QSHAPE))
+       + '<path transform="translate(149 245) scale(-.5 .5)" d="%s"/><path transform="translate(183 245) scale(-.5 .5)" d="%s"/></g>' % (QSHAPE, QSHAPE))
 tx14 = ''
 for cx in (290, 637, 992):
     tx14 += ('<div class="stars" style="top:339px;inset-inline-start:%dpx">%s</div>' % (cx - 82, STAR * 5)
@@ -352,11 +355,10 @@ STYLE = """  .full { position: absolute; inset: 0; width: 1280px; height: 720px;
   html[dir="rtl"] .full { transform: scaleX(-1); }
   .t { position: absolute; margin: 0; }
   .ttl { font-weight: 700; color: var(--navy); letter-spacing: -0.3px; white-space: nowrap; }
-  .ttl.wt { color: #fff; } .ttl.tl { color: var(--teal); }
+  .ttl.wt { color: #fff; font-weight: 700; } .ttl.tl { color: var(--teal); }
   .body { color: var(--ink); font-weight: 400; }
   .wt { color: #fff; font-weight: 400; }
-  .kpi { color: var(--navy); font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
-  html[dir="rtl"] .kpi { text-align: right; }
+  .kpi { color: var(--navy); font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
   .kpi sup, .num5 sup, .num10 sup, .kc10 sup { font-size: .5em; vertical-align: top; position: relative; top: -.05em; margin-inline-end: 1px; }
   .lgt { color: #fff; font-size: 15px; line-height: 19.5px; letter-spacing: 2.2px; text-transform: uppercase; }
   html[lang="ar"] .lgt { letter-spacing: 0; font-size: 16px; }
@@ -384,7 +386,7 @@ STYLE = """  .full { position: absolute; inset: 0; width: 1280px; height: 720px;
   .map { position: absolute; top: 15px; inset-inline-start: 540px; width: 740px; height: 510px; }
   .map .dots { fill: #D3D3D3; }
   .card5 { position: absolute; width: 249px; height: 233px; border-radius: 28px; }
-  .num5 { color: #fff; font-weight: 700; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+  .num5 { color: #fff; font-weight: 700; white-space: nowrap; }
   /* 6 */
   .ph6 { position: absolute; width: 205px; height: 205px; border-radius: 50%; object-fit: cover; }
   .nm6 { color: var(--navy); font-weight: 700; }
@@ -396,17 +398,17 @@ STYLE = """  .full { position: absolute; inset: 0; width: 1280px; height: 720px;
   .h7 { font-weight: 700; } .h7.w, .b7.w { color: #fff; } .h7.k, .b7.k { color: #111; }
   /* 8 */
   .box8 { position: absolute; width: 258px; height: 99px; border: 2.5px solid #0E2233; border-radius: 13px; background: #fff; box-shadow: 4px 6px 8px rgb(0 0 0 / .18); }
+  html[dir="rtl"] .box8 { box-shadow: -4px 6px 8px rgb(0 0 0 / .18); }
   /* 9 */
-  .ic9 { position: absolute; width: 50px; height: 50px; }
+  .ic9 { position: absolute; width: 80px; height: 80px; }
   .h9 { color: #111; font-weight: 700; }
   /* 10 */
   .card10 { position: absolute; inset-inline-start: 108px; width: 503px; height: 139px; border-radius: 20px; }
   html[dir="rtl"] .card10[style*="94C2FF"] { background: linear-gradient(270deg,#5FA8D6 20%,#94C2FF) !important; }
   .h10 { color: #fff; font-weight: 700; }
-  .num10 { color: #fff; font-weight: 700; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
-  html[dir="rtl"] .num10 { text-align: right; }
+  .num10 { color: #fff; font-weight: 700; white-space: nowrap; }
   .pct { font-weight: 700; } .pct.pb { color: var(--blue); } .pct.w { color: #fff; }
-  .kc10 { color: var(--blue); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+  .kc10 { color: var(--blue); font-weight: 700; white-space: nowrap; }
   /* 11 */
   .h11 { color: var(--navy); font-weight: 700; }
   .vl { position: absolute; width: 1px; height: 295px; background: var(--rule); }
@@ -482,10 +484,10 @@ JSON_BLOCKS = {
 STR = {
     'en': {
         'LOGO': 'Your Company<br>Logo Here', 'C1A': 'CIRCLES', 'C1B': 'COMPANY PROFILE', 'C1C': 'PRESENTATION&nbsp; TEMPLATE',
-        'TTL2': 'Table of Contents', 'IY2': 'Insert your desired<br>text here.', 'IY1': 'Insert your desired text here.',
+        'TTL2': 'Table of Contents', 'IY2': 'Insert your desired<br>text here.', 'IY3': 'Insert your<br>desired text here.', 'IY1': 'Insert your desired text here.',
         'N1': '01', 'N2': '02', 'N3': '03', 'N4': '04', 'N5': '05', 'N6': '06',
         'TTL3': 'Company History<br>&amp; Milestones', 'P3': 'Insert your desired text here. This is a sample<br>text. A brief statement about your topic.',
-        'K3A': '<sup>$</sup>4.5B', 'K3B': '300+', 'YEAR': 'YEAR', 'IT2': 'Insert your desired text here.<br>This is a sample text.',
+        'K3A': '<sup>$</sup>4.5B', 'K3B': '300+', 'YEAR': 'YEAR', 'IT2': 'Insert your desired text here.<br>This is a sample text.', 'IT10': 'Insert your desired text<br>here. This is a sample text.',
         'TTL4': 'Our Mission &amp; Vision', 'P4': 'Insert your desired text here. This is a sample text.<br>A brief statement about your topic.',
         'OUR': 'Our', 'VIS': 'Vision', 'OUR2': 'Our', 'MIS': 'Mission',
         'IT4': 'Insert your desired text<br>here. This is a sample<br>text. A brief statement<br>about your topic.',
@@ -513,10 +515,10 @@ STR = {
     },
     'ar': {
         'LOGO': 'ضع شعار<br>شركتك هنا', 'C1A': 'دوائر', 'C1B': 'الملف التعريفي للشركة', 'C1C': 'قالب عرض تقديمي',
-        'TTL2': 'جدول المحتويات', 'IY2': 'أدخل النص<br>المطلوب هنا.', 'IY1': 'أدخل النص المطلوب هنا.',
+        'TTL2': 'جدول المحتويات', 'IY2': 'أدخل النص<br>المطلوب هنا.', 'IY3': 'أدخل النص<br>المطلوب هنا.', 'IY1': 'أدخل النص المطلوب هنا.',
         'N1': '01', 'N2': '02', 'N3': '03', 'N4': '04', 'N5': '05', 'N6': '06',
         'TTL3': 'تاريخ الشركة<br>وأبرز المحطات', 'P3': 'أدخل النص المطلوب هنا. هذا نص توضيحي.<br>عبارة موجزة عن موضوعك.',
-        'K3A': '<sup>$</sup>4.5B', 'K3B': '300+', 'YEAR': 'السنة', 'IT2': 'أدخل النص المطلوب هنا.<br>هذا نص توضيحي.',
+        'K3A': '<sup>$</sup>4.5B', 'K3B': '300+', 'YEAR': 'السنة', 'IT2': 'أدخل النص المطلوب هنا.<br>هذا نص توضيحي.', 'IT10': 'أدخل النص المطلوب هنا.<br>هذا نص توضيحي.',
         'TTL4': 'رسالتنا ورؤيتنا', 'P4': 'أدخل النص المطلوب هنا. هذا نص توضيحي.<br>عبارة موجزة عن موضوعك.',
         'OUR': 'رؤية', 'VIS': 'الشركة', 'OUR2': 'رسالة', 'MIS': 'الشركة',
         'IT4': 'أدخل النص المطلوب هنا.<br>هذا نص توضيحي.<br>عبارة موجزة<br>عن موضوعك.',
