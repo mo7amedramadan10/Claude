@@ -127,8 +127,36 @@
     var f = el.getAttribute('data-fmt'); el.textContent = (isNumeric(v) || typeof v === 'number') ? (el.getAttribute('data-prefix') || '') + fmtNum(v, f || 'number', el.getAttribute('data-unit')) : String(v == null ? '—' : v);
   }
 
+  // رسمة قالب استُبدلت ببلوك داخل SVG مشترك (أكثر من رسمة في عنصر واحد بحجم الشريحة): المنطقة مسجَّلة على الـ SVG
+  // data-jeem-hide='[[x,y,w,h],…]' بوحدات viewBox، وسكربت القالب يعيد رسم أشكاله عند كل تحميل، فتُخفى كل مرة ما يقع فيها.
+  var hideTimer = 0;
+  function hideSoon() { if (hideTimer) return; hideTimer = setTimeout(function () { hideTimer = 0; hideRegions(); }, 0); }
+  function hideRegions() {
+    [].forEach.call(document.querySelectorAll('svg[data-jeem-hide]'), function (v) {
+      if (!v.__jbHide) {
+        v.__jbHide = 1;
+        try { new MutationObserver(hideSoon).observe(v, { childList: true, subtree: true }); } catch (e) { /* متصفح قديم */ }
+        try { if (window.ResizeObserver) new ResizeObserver(hideRegions).observe(v); } catch (e2) { /* بلا مراقبة مقاس */ }
+      }
+      var list; try { list = JSON.parse(v.getAttribute('data-jeem-hide') || '[]'); } catch (e3) { return; }
+      if (!list || !list.length) return;
+      var vr = v.getBoundingClientRect(), m = v.getScreenCTM && v.getScreenCTM(); if (!m || !(vr.width > 0)) return; // شريحة مخفية: تُعالج عند ظهورها
+      m = m.inverse();
+      function pt(x, y) { var p = v.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); }
+      [].forEach.call(v.querySelectorAll('rect,path,circle,ellipse,polyline,line,polygon,text,image'), function (n) {
+        if (n.hasAttribute('data-jeem-replaced') || n.closest('defs,clipPath,mask,pattern,symbol,foreignObject')) return;
+        var r = n.getBoundingClientRect(); if (r.width + r.height <= 0) return;
+        var a = pt(r.left, r.top), b = pt(r.right, r.bottom), x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y), cx = x0 + w / 2, cy = y0 + h / 2;
+        for (var i = 0; i < list.length; i++) {
+          var q = list[i];
+          if (cx >= q[0] && cx <= q[0] + q[2] && cy >= q[1] && cy <= q[1] + q[3] && w <= q[2] * 1.15 + 2 && h <= q[3] * 1.15 + 2) { n.setAttribute('data-jeem-replaced', ''); break; }
+        }
+      });
+    });
+  }
+
   function renderAll() {
-    ensureCss();
+    ensureCss(); hideRegions();
     [].forEach.call(document.querySelectorAll('[data-jeem-chart]'), function (el) { if (!el.closest('#jeem-strip')) renderChart(el); });
     [].forEach.call(document.querySelectorAll('[data-jeem-value]'), renderValue);
   }
@@ -136,5 +164,6 @@
   if (document.getElementById('app-shell')) return; // داخل المنصة نفسها: الواجهة البرمجية فقط (معاينة نافذة «رسمة من بياناتي»)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAll); else renderAll();
   document.addEventListener('jeem:data', renderAll);
+  window.addEventListener('jeem:slide', hideSoon);
   window.addEventListener('load', function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderAll); });
 })();

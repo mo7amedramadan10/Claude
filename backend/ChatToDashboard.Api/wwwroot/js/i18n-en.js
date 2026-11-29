@@ -1270,6 +1270,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   "حاوية": "Container",
   "شكل": "Shape",
   "رسمة من البيانات": "Chart from data",
+  "رسمة من القالب": "Template chart",
   "عنوان الشريحة": "Slide title",
   "اكتب محتوى الشريحة هنا.": "Write the slide content here.",
   "لا توجد شرائح في هذه الصفحة.": "There are no slides on this page.",

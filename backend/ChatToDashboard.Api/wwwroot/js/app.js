@@ -9436,7 +9436,7 @@ const FF_ANCHOR_FIX = "<script id=\"ff-anchor-fix\">document.addEventListener('c
 // عدّة تعديل النص المباشر داخل إطار المعاينة (تُحقن مع صفحة التصميم المفتوحة فقط، خاملة حتى يُفعَّل الوضع من الشريط):
 // الأم ترسل {jeemEdit:1,type:enable|disable|get}، والإطار يجعل العنصر النصي المنقور قابلًا للتحرير ويعيد {type:dirty|html}.
 // قبل الإرجاع يُنظَّف كل أثر للعدّة (السمات والأنماط والسكربتات المحقونة) فتبقى الصفحة المحفوظة كما لو كُتبت يدويًا.
-const FF_EDIT_KIT = "<script id=\"ff-edit-kit\">(function(){var on=false,dirty=0,cur=null,LIVE='input,select,textarea,#jeem-strip,.jm-bar,[data-jeem-chart],[data-jeem-value]',TAGS='P,H1,H2,H3,H4,H5,H6,LI,TD,TH,SPAN,A,BUTTON,LABEL,SMALL,B,STRONG,EM,I,FIGCAPTION,SUMMARY,DT,DD,BLOCKQUOTE,CAPTION,DIV,TIME,LEGEND'.split(',');function textual(e){if(!e||e===document.body||e===document.documentElement)return null;if(e.closest&&e.closest(LIVE))return null;if(TAGS.indexOf(e.tagName)<0)return textual(e.parentElement);var hasText=false;for(var i=0;i<e.childNodes.length;i++){var n=e.childNodes[i];if(n.nodeType===3&&n.textContent.trim())hasText=true;else if(n.nodeType===1&&!/^(B|I|EM|STRONG|SPAN|A|SMALL|BR|SUP|SUB|MARK|U|S)$/.test(n.tagName))return textual(e.parentElement)}return hasText?e:textual(e.parentElement)}var st=document.createElement('style');st.id='ff-edit-style';st.textContent='[data-ff-editing]{outline:2px solid #2A78D6!important;outline-offset:2px;background:rgba(42,120,214,.06)!important;cursor:text!important}body.ff-edit-on [data-ff-hover]{outline:1px dashed #2A78D6;outline-offset:2px;cursor:text}';function post(m){m.jeemEdit=1;parent.postMessage(m,'*')}function stop(){if(cur){cur.removeAttribute('contenteditable');cur.removeAttribute('data-ff-editing');cur=null}}function onClick(e){if(!on)return;var t=textual(e.target);if(!t)return;e.preventDefault();e.stopPropagation();if(cur===t)return;stop();cur=t;t.setAttribute('contenteditable','true');t.setAttribute('data-ff-editing','1');t.focus()}function onMove(e){if(!on)return;var prev=document.querySelector('[data-ff-hover]');if(prev)prev.removeAttribute('data-ff-hover');var t=textual(e.target);if(t&&t!==cur)t.setAttribute('data-ff-hover','1')}function onInput(e){if(on&&cur&&cur.contains(e.target)){if(!cur.hasAttribute('data-ff-dirty')){cur.setAttribute('data-ff-dirty','1');dirty++}post({type:'dirty',count:dirty})}}function onKey(e){if(!on)return;if(e.key==='Escape'){e.preventDefault();stop();return}if(cur&&(e.key===' '||e.key==='Enter')&&cur.closest('button,[role=button],a,summary')){e.preventDefault();e.stopPropagation();if(e.key===' ')document.execCommand('insertText',false,' ');return}if(cur&&/^(Arrow|PageUp|PageDown|Home|End| $)/.test(e.key))e.stopPropagation()}function enable(){on=true;dirty=0;document.body.classList.add('ff-edit-on');document.head.appendChild(st);document.addEventListener('click',onClick,true);document.addEventListener('mouseover',onMove,true);document.addEventListener('input',onInput,true);document.addEventListener('keydown',onKey,true)}function disable(){on=false;stop();document.body.classList.remove('ff-edit-on');var h=document.querySelector('[data-ff-hover]');if(h)h.removeAttribute('data-ff-hover');if(st.parentNode)st.parentNode.removeChild(st);document.removeEventListener('click',onClick,true);document.removeEventListener('mouseover',onMove,true);document.removeEventListener('input',onInput,true);document.removeEventListener('keydown',onKey,true)}function serialize(keep){disable();var clone=document.documentElement.cloneNode(true);clone.querySelectorAll('[data-jeem-chart]').forEach(function(x){x.innerHTML=''});clone.querySelectorAll('[data-ff-sel]').forEach(function(x){x.removeAttribute('data-ff-sel')});clone.querySelectorAll('.jm-in').forEach(function(x){x.classList.remove('jm-in')});clone.querySelectorAll('.jm-bar').forEach(function(x){x.parentNode.removeChild(x)});if(!keep)clone.querySelectorAll('[data-jeem-target]').forEach(function(x){x.removeAttribute('data-jeem-target')});['#ff-viz-kit','#ff-blocks-kit','#jeem-blocks-css','#ff-motion-kit','#jeem-motion-css','#jm-controls','#ff-edit-kit','#ff-design-kit','#ff-design-style','#ff-img-kit','#ff-img-style','#ff-img-badge','#ff-nav-kit','#ff-nav-style','#ff-anchor-fix','#ff-edit-style','#ff-slides-kit','#jeem-strip','#jeem-strip-style'].forEach(function(sel){var x=clone.querySelector(sel);if(x)x.parentNode.removeChild(x)});clone.querySelectorAll('[contenteditable],[data-ff-editing],[data-ff-hover],[data-ff-dirty],[data-ff-img-id],[data-ff-img-hover],[data-ff-img-done],[data-ff-img-kind],[data-ff-navhide]').forEach(function(x){x.removeAttribute('contenteditable');x.removeAttribute('data-ff-editing');x.removeAttribute('data-ff-hover');x.removeAttribute('data-ff-dirty');x.removeAttribute('data-ff-img-id');x.removeAttribute('data-ff-img-hover');x.removeAttribute('data-ff-img-done');x.removeAttribute('data-ff-img-kind');x.removeAttribute('data-ff-navhide')});var dt=document.doctype?'<!DOCTYPE '+document.doctype.name+'>\\n':'<!DOCTYPE html>\\n';return dt+clone.outerHTML}window.addEventListener('message',function(e){var m=e.data;if(!m||m.jeemEdit!==1||e.source!==parent)return;if(m.type==='enable')enable();else if(m.type==='disable')disable();else if(m.type==='get')post({type:'html',html:serialize(m.keepTarget),purpose:m.purpose})})})()<\/script>";
+const FF_EDIT_KIT = "<script id=\"ff-edit-kit\">(function(){var on=false,dirty=0,cur=null,LIVE='input,select,textarea,#jeem-strip,.jm-bar,[data-jeem-chart],[data-jeem-value]',TAGS='P,H1,H2,H3,H4,H5,H6,LI,TD,TH,SPAN,A,BUTTON,LABEL,SMALL,B,STRONG,EM,I,FIGCAPTION,SUMMARY,DT,DD,BLOCKQUOTE,CAPTION,DIV,TIME,LEGEND'.split(',');function textual(e){if(!e||e===document.body||e===document.documentElement)return null;if(e.closest&&e.closest(LIVE))return null;if(TAGS.indexOf(e.tagName)<0)return textual(e.parentElement);var hasText=false;for(var i=0;i<e.childNodes.length;i++){var n=e.childNodes[i];if(n.nodeType===3&&n.textContent.trim())hasText=true;else if(n.nodeType===1&&!/^(B|I|EM|STRONG|SPAN|A|SMALL|BR|SUP|SUB|MARK|U|S)$/.test(n.tagName))return textual(e.parentElement)}return hasText?e:textual(e.parentElement)}var st=document.createElement('style');st.id='ff-edit-style';st.textContent='[data-ff-editing]{outline:2px solid #2A78D6!important;outline-offset:2px;background:rgba(42,120,214,.06)!important;cursor:text!important}body.ff-edit-on [data-ff-hover]{outline:1px dashed #2A78D6;outline-offset:2px;cursor:text}';function post(m){m.jeemEdit=1;parent.postMessage(m,'*')}function stop(){if(cur){cur.removeAttribute('contenteditable');cur.removeAttribute('data-ff-editing');cur=null}}function onClick(e){if(!on)return;var t=textual(e.target);if(!t)return;e.preventDefault();e.stopPropagation();if(cur===t)return;stop();cur=t;t.setAttribute('contenteditable','true');t.setAttribute('data-ff-editing','1');t.focus()}function onMove(e){if(!on)return;var prev=document.querySelector('[data-ff-hover]');if(prev)prev.removeAttribute('data-ff-hover');var t=textual(e.target);if(t&&t!==cur)t.setAttribute('data-ff-hover','1')}function onInput(e){if(on&&cur&&cur.contains(e.target)){if(!cur.hasAttribute('data-ff-dirty')){cur.setAttribute('data-ff-dirty','1');dirty++}post({type:'dirty',count:dirty})}}function onKey(e){if(!on)return;if(e.key==='Escape'){e.preventDefault();stop();return}if(cur&&(e.key===' '||e.key==='Enter')&&cur.closest('button,[role=button],a,summary')){e.preventDefault();e.stopPropagation();if(e.key===' ')document.execCommand('insertText',false,' ');return}if(cur&&/^(Arrow|PageUp|PageDown|Home|End| $)/.test(e.key))e.stopPropagation()}function enable(){on=true;dirty=0;document.body.classList.add('ff-edit-on');document.head.appendChild(st);document.addEventListener('click',onClick,true);document.addEventListener('mouseover',onMove,true);document.addEventListener('input',onInput,true);document.addEventListener('keydown',onKey,true)}function disable(){on=false;stop();document.body.classList.remove('ff-edit-on');var h=document.querySelector('[data-ff-hover]');if(h)h.removeAttribute('data-ff-hover');if(st.parentNode)st.parentNode.removeChild(st);document.removeEventListener('click',onClick,true);document.removeEventListener('mouseover',onMove,true);document.removeEventListener('input',onInput,true);document.removeEventListener('keydown',onKey,true)}function serialize(keep){disable();var clone=document.documentElement.cloneNode(true);clone.querySelectorAll('[data-jeem-chart]').forEach(function(x){x.innerHTML=''});clone.querySelectorAll('[data-ff-sel]').forEach(function(x){x.removeAttribute('data-ff-sel')});clone.querySelectorAll('.jm-in').forEach(function(x){x.classList.remove('jm-in')});clone.querySelectorAll('.jm-bar').forEach(function(x){x.parentNode.removeChild(x)});if(!keep)clone.querySelectorAll('[data-jeem-target]').forEach(function(x){x.removeAttribute('data-jeem-target')});['#ff-viz-kit','#ff-blocks-kit','#jeem-blocks-css','#ff-motion-kit','#jeem-motion-css','#jm-controls','#ff-edit-kit','#ff-design-kit','#ff-design-style','#ff-region-mark','#ff-img-kit','#ff-img-style','#ff-img-badge','#ff-nav-kit','#ff-nav-style','#ff-anchor-fix','#ff-edit-style','#ff-slides-kit','#jeem-strip','#jeem-strip-style'].forEach(function(sel){var x=clone.querySelector(sel);if(x)x.parentNode.removeChild(x)});clone.querySelectorAll('[contenteditable],[data-ff-editing],[data-ff-hover],[data-ff-dirty],[data-ff-img-id],[data-ff-img-hover],[data-ff-img-done],[data-ff-img-kind],[data-ff-navhide]').forEach(function(x){x.removeAttribute('contenteditable');x.removeAttribute('data-ff-editing');x.removeAttribute('data-ff-hover');x.removeAttribute('data-ff-dirty');x.removeAttribute('data-ff-img-id');x.removeAttribute('data-ff-img-hover');x.removeAttribute('data-ff-img-done');x.removeAttribute('data-ff-img-kind');x.removeAttribute('data-ff-navhide')});var dt=document.doctype?'<!DOCTYPE '+document.doctype.name+'>\\n':'<!DOCTYPE html>\\n';return dt+clone.outerHTML}window.addEventListener('message',function(e){var m=e.data;if(!m||m.jeemEdit!==1||e.source!==parent)return;if(m.type==='enable')enable();else if(m.type==='disable')disable();else if(m.type==='get')post({type:'html',html:serialize(m.keepTarget),purpose:m.purpose})})})()<\/script>";
 // الحقن قبل «آخر» </body> لا أوّله: صفحة قد تحمل «</body>» داخل نص JavaScript مقتبس (دالة تعيد بناء الملف مثلًا)،
 // والاستبدال الأعمى يضع سكربتات المنصة داخل سكربت الصفحة فيكسره كله (علّة حقيقية ظهرت مع صفحة مرفوعة كما هي).
 function ffInsertBeforeBodyEnd(html, add) { const i = html.toLowerCase().lastIndexOf('</body>'); return i < 0 ? html + add : html.slice(0, i) + add + html.slice(i); }
@@ -9610,7 +9610,7 @@ const FF_NAV_KIT = '<script id="ff-nav-kit">(' + ffNavKit.toString() + ')()<\/sc
 // (إطار بنفسجي) وإرسال خصائصه للأم {type:'d-sel'}، وتنفيذ أوامرها {type:'d-op'}: تنسيق، إدراج نص/صورة/جدول/شكل، عمليات الجدول،
 // حذف/تكرار/العنصر الأعلى، تراجع، وتعليم العنصر لطلب تعديله من الموديل. العناصر المُدرجة في شريحة تُوضع مطلقة (data-jeem-free) وتُسحب.
 function ffDesignKit() {
-  var on = false, sel = null, undo = [], dirty = 0, drag = null, suppress = false;
+  var on = false, sel = null, undo = [], dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
   var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar';
   var st = document.createElement('style'); st.id = 'ff-design-style';
   st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
@@ -9630,13 +9630,18 @@ function ffDesignKit() {
   }
   // ---- ربط رسوم وأرقام القالب الموجودة ببيانات المستخدم ----
   var CHART_CLS = /(^|[\s_-])(chart|graph|plot|donut|pie|gauge|bars)([\s_-]|$)/i;
+  // أصناف مختصرة تستخدمها قوالبنا لرسوم يرسمها سكربت الصفحة بلا نص داخل الـ SVG (التسميات عناصر HTML مجاورة)
+  var CHART_CLS2 = /(^|\s)(ch|cv|dn|ring|rings|lines|spark)(\s|$)/i;
+  var SHAPES = 'rect,path,circle,ellipse,polyline,line,polygon';
   // معامل تصغير القالب (إطار ثابت يُصغَّر بـ transform): من أقرب عنصر HTML له عرض تخطيطي، فالمقاس يُعاد بوحدات CSS الأصلية
   function scaleOf(e) { var a = e; while (a && !(a.offsetWidth > 0)) a = a.parentElement; return a ? (a.getBoundingClientRect().width / a.offsetWidth) || 1 : 1; }
   function sizeOf(e) { var r = e.getBoundingClientRect(), k = scaleOf(e); return { w: r.width / k, h: r.height / k, r: r, k: k }; }
+  // مساحة المرجع للمقارنة: إطار الشريحة الثابت (.frame) إن وُجد، لا الشريحة بهوامشها حين يُصغَّر الإطار داخلها
+  function refArea(s, e) { var f = e && e.closest ? e.closest('.frame') : null; if (f && s && !s.contains(f)) f = null; var r = (f || s) ? (f || s).getBoundingClientRect() : null; return r ? r.width * r.height : innerWidth * innerHeight; }
   function chartHost(e) {
     // رسم PowerPoint بياني مرسوم داخل SVG الشريحة (قوالب PowerPoint والملفات المرفوعة كما هي): معلَّم من المحرّك بنوعه ومقاسه
     var pc = e && e.closest && e.closest('[data-jeem-chartable]'); if (pc) return pc.hasAttribute('data-jeem-replaced') ? null : pc;
-    var s = slideOf(e), sr = s && s.getBoundingClientRect(), sa = sr ? sr.width * sr.height : innerWidth * innerHeight; // مساحة الشاشة الفعلية للمقارنة
+    var s = slideOf(e), sa = refArea(s, e); // مساحة الشاشة الفعلية للمقارنة
     for (var i = 0, c = e; c && i < 5 && c !== s && c !== document.body; i++, c = c.parentElement) {
       if (c.hasAttribute && (c.hasAttribute('data-jeem-chart') || c.hasAttribute('data-jeem-replaced'))) return null;
       var tag = (c.tagName || '').toLowerCase(), cls = typeof c.className === 'string' ? c.className : (c.getAttribute && c.getAttribute('class')) || '';
@@ -9644,7 +9649,12 @@ function ffDesignKit() {
       var z = sizeOf(c); if (z.w < 90 || z.h < 60 || z.r.width * z.r.height > sa * 0.8) continue;
       if (tag === 'canvas') return c;
       if (CHART_CLS.test(cls)) return c;
-      if (tag === 'svg' && c.querySelectorAll('rect,path,circle,polyline,line,polygon').length >= 3 && c.querySelectorAll('text').length >= 1) return c;
+      if (tag === 'svg' && c.querySelectorAll(SHAPES).length >= 3) {
+        if (c.querySelectorAll('text').length >= 1 || c.id || CHART_CLS2.test(cls)) return c;
+        // حلقة/دائري بلا نص ولا اسم: مربّع تقريبًا وفيه قوسان فأكثر
+        var arcs = [].filter.call(c.querySelectorAll('path'), function (n) { return /[Aa]/.test(n.getAttribute('d') || ''); }).length, ar = z.w / (z.h || 1);
+        if (arcs >= 2 && ar > 0.8 && ar < 1.25) return c;
+      }
     }
     return null;
   }
@@ -9667,6 +9677,143 @@ function ffDesignKit() {
   function fmtOf(t) { return /[%٪]/.test(t) ? 'percent' : /ر\.?\s?س|ريال|SAR/.test(t) ? 'currency' : 'compact'; }
   // رمز العملة كما في القالب: «$3.5B» ← بادئة، و«3.5B$» ← لاحقة
   function symOf(t) { t = (t || '').trim(); var m = /^([$€£¥])/.exec(t); if (m) return { prefix: m[1] }; m = /([$€£¥])$/.exec(t); return m ? { unit: m[1] } : {}; }
+  // ---- رسمة داخل SVG كبير مشترك (بحجم الشريحة، وغالبًا pointer-events:none): سكربت القالب يرسم أكثر من رسمة في عنصر واحد،
+  //      فتُجمَّع أشكاله عناقيد بالتقارب المكاني، والعنقود الذي يقع فيه النقر هو «الرسمة» التي تُربط وحدها ----
+  function svgLeaves(v) {
+    return [].filter.call(v.querySelectorAll(SHAPES + ',text,image'), function (n) { return !n.closest('defs,clipPath,mask,pattern,symbol,foreignObject,[data-jeem-chartable]') && !n.hasAttribute('data-jeem-replaced'); });
+  }
+  function clustersOf(v) {
+    var vr = v.getBoundingClientRect(), va = vr.width * vr.height, gap = Math.max(18, vr.width * 0.035), it = [];
+    svgLeaves(v).forEach(function (n) { var r = n.getBoundingClientRect(); if (r.width + r.height <= 0 || r.width * r.height > va * 0.7) return; it.push({ n: n, r: r, p: it.length }); });
+    function find(i) { while (it[i].p !== i) { it[i].p = it[it[i].p].p; i = it[i].p; } return i; }
+    for (var i = 0; i < it.length; i++) for (var j = i + 1; j < it.length; j++) {
+      var a = it[i].r, b = it[j].r;
+      if (a.left - gap <= b.right && b.left - gap <= a.right && a.top - gap <= b.bottom && b.top - gap <= a.bottom) { var x = find(i), y = find(j); if (x !== y) it[y].p = x; }
+    }
+    var g = {}; it.forEach(function (o, k) { var f = find(k); (g[f] = g[f] || []).push(o); });
+    return Object.keys(g).map(function (k) {
+      var els = g[k], l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+      els.forEach(function (o) { l = Math.min(l, o.r.left); t = Math.min(t, o.r.top); r = Math.max(r, o.r.right); b = Math.max(b, o.r.bottom); });
+      return { svg: v, els: els.map(function (o) { return o.n; }), left: l, top: t, width: r - l, height: b - t };
+    });
+  }
+  // المنطقة تحت نقطة النقر: يُبحث في الـ SVG الذي نُقر داخله، أو في رسوم الشريحة حين يقع النقر على خلفيتها (الإطار/الشريحة)
+  // هل النقطة فوق حروف نص العنصر فعلًا (لا مجرد صندوقه)؟ النقر على نص يبقى لتعديل النص دائمًا
+  function onGlyph(t, x, y) {
+    try {
+      // عقد النص وحدها (نطاق على العنصر كله يعيد صناديق عناصره أيضًا)، وخارج الـ SVG
+      var w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue.trim() || (n.parentElement && n.parentElement.closest('svg,script,style'))) continue;
+        rg.selectNodeContents(n); var rs = rg.getClientRects();
+        for (var i = 0; i < rs.length; i++) if (x >= rs[i].left - 2 && x <= rs[i].right + 2 && y >= rs[i].top - 2 && y <= rs[i].bottom + 2) return true;
+      }
+    } catch (x2) { /* بلا نطاق */ }
+    return false;
+  }
+  function regionAt(e, t) {
+    var s = slideOf(t) || visibleSlide(); if (!s) return null;
+    if (!(t.closest && t.closest('svg')) && !t.contains(s) && onGlyph(t, e.clientX, e.clientY)) return null;
+    // عنصر زخرفي بلا نص تحت الرسمة (مربع لون مثلًا) يُعامل كخلفية الشريحة
+    var own = t.closest && t.closest('svg'), base = !own && !t.contains(s) && !(t.textContent || '').trim() && !/^(img|video|canvas|iframe)$/i.test(t.tagName) ? s : t;
+    // الـ SVG الذي نُقر داخله أولًا، ثم بقية رسوم الشريحة (قد يعلوها SVG زخرفي يستقبل النقر بدلًا منها)
+    var list = [].slice.call(s.querySelectorAll('svg')); if (own) list = [own].concat(list.filter(function (v) { return v !== own; }));
+    // هل النقطة فوق شكل مرسوم فعلًا؟ (اختبار هندسي لا يتأثر بـ pointer-events) — يلزم حين يقع النقر على عنصر نصي صندوقه يغطي الرسمة
+    function hit(v, n) { try { if (!n.isPointInFill) return false; var m = n.getScreenCTM(); if (!m) return false; var p = v.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse()); return n.isPointInFill(p) || n.isPointInStroke(p); } catch (x1) { return false; } }
+    var x = e.clientX, y = e.clientY, best = null;
+    list.forEach(function (v) {
+      if (best || v.closest('[data-jeem-chart],[data-jeem-replaced],#jeem-strip,.deco') || v.querySelector('[data-jeem-chartable]') || v.closest('[data-jeem-chartable]')) return;
+      var cls = v.getAttribute('class') || ''; if (/(^|\s)(deco|dec)(\s|$)/.test(cls)) return;
+      var r = v.getBoundingClientRect(), sa = refArea(s, v); if (x < r.left || x > r.right || y < r.top || y > r.bottom || v.querySelectorAll(SHAPES).length < 3) return;
+      var loose = own ? v === own : base.contains(v); // خلفية الشريحة: يكفي الوقوع داخل حدود الرسمة؛ وفوق عنصر آخر يلزم شكل مرسوم تحت النقطة
+      if (r.width * r.height <= sa * 0.8) { if (v !== own && chartHost(v) === v && (loose || [].some.call(v.querySelectorAll(SHAPES), function (n) { return hit(v, n); }))) best = { whole: v }; return; } // رسمة صغيرة لا تستقبل النقر: تُحدَّد كلها
+      clustersOf(v).forEach(function (c) {
+        if (best || x < c.left - 6 || x > c.left + c.width + 6 || y < c.top - 6 || y > c.top + c.height + 6) return;
+        var k = scaleOf(v.parentElement || v), shapes = c.els.filter(function (n) { return n.tagName.toLowerCase() !== 'text'; }).length;
+        // حلقة نسبة (مسار خلفية + قوس) شكلان فقط: تكفي حين يكون فيها قوس
+        var arc = c.els.some(function (n) { var g = n.tagName.toLowerCase(); return g === 'circle' || (g === 'path' && /[Aa]/.test(n.getAttribute('d') || '')); });
+        if (shapes < (arc ? 2 : 3) || c.width / k < 90 || c.height / k < 60 || c.width * c.height > sa * 0.8) return;
+        if (!loose && !c.els.some(function (n) { return hit(v, n); })) return;
+        best = c;
+      });
+    });
+    return best;
+  }
+  // حدود المنطقة من أشكالها الآن (تتغيّر مع تغيّر مقاس المعاينة عند فتح لوحة الخصائص)
+  function refreshRegion() {
+    if (!region) return; var l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    region.els.forEach(function (n) { var q = n.getBoundingClientRect(); if (q.width + q.height <= 0) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+    if (r > l || b > t) { region.left = l; region.top = t; region.width = r - l; region.height = b - t; } markRegion();
+  }
+  function regionType(c) {
+    var arcs = 0, rects = 0, lines = 0;
+    c.els.forEach(function (n) { var g = n.tagName.toLowerCase(); if (g === 'rect') rects++; else if (g === 'polyline') lines++; else if (g === 'circle' && (n.getAttribute('fill') === 'none' || n.getAttribute('stroke-dasharray'))) arcs++; else if (g === 'path') { var d = n.getAttribute('d') || ''; if (/[Aa]/.test(d)) arcs++; else if (!/[Zz]\s*$/.test(d) && (n.getAttribute('fill') || '') === 'none') lines++; } });
+    return arcs >= 1 && rects < 3 && !lines ? 'donut' : rects >= 3 ? 'bar' : lines ? 'line' : '';
+  }
+  // إطار تحديد المنطقة (عنصر عائم مؤقت يُزال عند الحفظ): الـ SVG كله لا يُحاط لأنه بحجم الشريحة
+  function markRegion() {
+    var o = document.getElementById('ff-region-mark'); if (o) o.parentNode.removeChild(o);
+    if (!region) return;
+    var m = document.createElement('div'); m.id = 'ff-region-mark';
+    m.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;border:2px solid #7C3AED;border-radius:6px;left:' + (region.left - 5) + 'px;top:' + (region.top - 5) + 'px;width:' + (region.width + 10) + 'px;height:' + (region.height + 10) + 'px';
+    document.body.appendChild(m);
+  }
+  // المنطقة بوحدات viewBox للـ SVG (تُحفظ في data-jeem-hide): راسم البلوكات يخفي ما يرسمه سكربت القالب فيها عند كل تحميل
+  function regionBox(c) {
+    var m = c.svg.getScreenCTM && c.svg.getScreenCTM(); if (!m) return null; m = m.inverse();
+    function pt(x, y) { var p = c.svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); }
+    var a = pt(c.left - 4, c.top - 4), b = pt(c.left + c.width + 4, c.top + c.height + 4);
+    return [Math.round(Math.min(a.x, b.x)), Math.round(Math.min(a.y, b.y)), Math.round(Math.abs(b.x - a.x)), Math.round(Math.abs(b.y - a.y))];
+  }
+  // عناصر HTML المجاورة التابعة للرسمة: تسمية في وسطها (داخل حدودها) وشرح الألوان القريب منها
+  var LEGEND_CLS = /(^|[\s_-])(lg\d*|legend|leg|key)([\s_-]|$)/i;
+  function regionExtras(c) {
+    var host = c.svg.parentElement, out = []; if (!host) return out;
+    var all = [].filter.call(host.children, function (x) { return x !== c.svg && !x.hasAttribute('data-jeem-chart') && !x.hasAttribute('data-jeem-replaced') && x.tagName.toLowerCase() !== 'svg'; });
+    var legends = all.filter(function (x) { return /^(ul|ol)$/i.test(x.tagName) || LEGEND_CLS.test(x.getAttribute('class') || ''); }), others = clustersOf(c.svg).filter(function (o) { return o.els[0] !== c.els[0]; });
+    function dist(r, o) { var dx = Math.max(o.left - r.right, r.left - (o.left + o.width), 0), dy = Math.max(o.top - r.bottom, r.top - (o.top + o.height), 0); return Math.sqrt(dx * dx + dy * dy); }
+    all.forEach(function (x) {
+      var r = x.getBoundingClientRect(); if (r.width + r.height <= 0) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (cx >= c.left && cx <= c.left + c.width && cy >= c.top && cy <= c.top + c.height && r.width <= c.width && r.height <= c.height) { out.push(x); return; }
+      if (legends.indexOf(x) < 0) return;
+      var d = dist(r, c), lim = Math.max(90, c.svg.getBoundingClientRect().width * 0.09);
+      if (d <= lim && !others.some(function (o) { return dist(r, o) < d; })) out.push(x); // الشرح يتبع أقرب رسمة إليه
+    });
+    return out;
+  }
+  function colorsFrom(list) {
+    var out = [], seen = {};
+    [].forEach.call(list, function (n) { if (out.length >= 4 || !/^(rect|path|circle|polygon)$/i.test(n.tagName)) return; var c = hex(getComputedStyle(n).fill); if (!c || seen[c]) return; var v = parseInt(c.slice(1), 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 30) return; seen[c] = 1; out.push(c); });
+    return out;
+  }
+  function bindRegion(m) {
+    refreshRegion(); var c = region, v = c.svg, host = v.parentElement; if (!host) return;
+    var cfg = Object.assign({}, m.cfg || {}), cols = colorsFrom(c.els); if (cols.length >= 2 && !cfg.colors) cfg.colors = cols;
+    var b = document.createElement('div'); b.setAttribute('data-jeem-chart', JSON.stringify(cfg)); b.style.boxSizing = 'border-box';
+    var hostPos = host.style.position; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var pr = host.getBoundingClientRect(), pk = scaleOf(host), box = regionBox(c), extras = regionExtras(c), oldHide = v.getAttribute('data-jeem-hide');
+    b.setAttribute('data-jeem-free', ''); b.style.cssText += ';position:absolute;z-index:5;left:' + Math.round((c.left - pr.left) / pk) + 'px;top:' + Math.round((c.top - pr.top) / pk) + 'px;width:' + Math.round(c.width / pk) + 'px;height:' + Math.round(c.height / pk) + 'px';
+    host.appendChild(b);
+    var back = hideRegion(c, box, extras, oldHide);
+    undo.push(function () { if (b.parentNode) b.parentNode.removeChild(b); back(); host.style.position = hostPos || ''; select(null); });
+    select(b); changed(); renderBlock(b);
+  }
+  // أشكال الرسمة وما يتبعها تُخفى لا تُحذف، والمنطقة تُسجَّل على الـ SVG لأن سكربت القالب يعيد رسمها عند كل تحميل. تعيد دالة التراجع.
+  function hideRegion(c, box, extras, oldHide) {
+    var v = c.svg, saved = c.els.concat(extras).map(function (n) { return [n, n.getAttribute('style')]; });
+    saved.forEach(function (p) { p[0].setAttribute('data-jeem-replaced', ''); p[0].style.setProperty('display', 'none', 'important'); });
+    if (box) { var list = []; try { list = JSON.parse(oldHide || '[]'); } catch (e1) { list = []; } list.push(box); v.setAttribute('data-jeem-hide', JSON.stringify(list)); }
+    return function () {
+      saved.forEach(function (p) { p[0].removeAttribute('data-jeem-replaced'); if (p[1] == null) p[0].removeAttribute('style'); else p[0].setAttribute('style', p[1]); });
+      if (oldHide == null) v.removeAttribute('data-jeem-hide'); else v.setAttribute('data-jeem-hide', oldHide);
+    };
+  }
+  // حذف رسمة القالب المحددة وحدها (لا الـ SVG المشترك كله)
+  function deleteRegion() {
+    refreshRegion(); var c = region, back = hideRegion(c, regionBox(c), regionExtras(c), c.svg.getAttribute('data-jeem-hide'));
+    undo.push(function () { back(); select(null); }); select(null); changed();
+  }
   function colorsOf(e) {
     var out = [], seen = {};
     e.querySelectorAll('rect,path,circle,polygon').forEach(function (n) { if (out.length >= 4) return; var c = hex(getComputedStyle(n).fill); if (!c || seen[c]) return; var v = parseInt(c.slice(1), 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 30) return; seen[c] = 1; out.push(c); });
@@ -9682,6 +9829,7 @@ function ffDesignKit() {
       undo.push(function () { BA.forEach(function (a, k) { if (oldA[k] == null) n.removeAttribute(a); else n.setAttribute(a, oldA[k]); }); n.textContent = oldText; select(n); });
       renderBlock(n); select(n); changed(); return;
     }
+    if (region && sel === region.svg) return bindRegion(m);
     var h = chartHost(sel); if (!h) return;
     var z = sizeOf(h), cfg = Object.assign({}, m.cfg || {}), cols = colorsOf(h); if (cols.length >= 2 && !cfg.colors) cfg.colors = cols;
     var b = document.createElement('div'); b.setAttribute('data-jeem-chart', JSON.stringify(cfg)); b.style.boxSizing = 'border-box';
@@ -9728,7 +9876,8 @@ function ffDesignKit() {
     var vb = sel.closest('[data-jeem-value]') || sel.querySelector('[data-jeem-value]');
     if (vb && !cb) { out.value = { ref: vb.getAttribute('data-jeem-value') || '', fmt: vb.getAttribute('data-fmt') || '', agg: vb.getAttribute('data-agg') || '', prefix: vb.getAttribute('data-prefix') || '', unit: vb.getAttribute('data-unit') || '' }; var vd = (window.JEEM_DATA || {})[out.value.ref.split('.')[0]]; out.valueCols = vd && vd.rows && vd.rows[0] ? Object.keys(vd.rows[0]) : []; }
     if (!cb && !vb && !me) {
-      var nh = numTarget(sel), ch = nh ? null : chartHost(sel);
+      var rg = region && sel === region.svg ? region : null, nh = rg ? null : numTarget(sel), ch = nh || rg ? null : chartHost(sel);
+      if (rg) { var rk = scaleOf(rg.svg.parentElement || rg.svg); out.bind = { kind: 'chart', w: Math.round(rg.width / rk), h: Math.round(rg.height / rk), type: regionType(rg) }; out.label = 'رسمة من القالب'; out.inSvg = true; out.region = true; }
       if (nh) out.bind = { kind: 'value', text: (nh.textContent || '').trim(), fmt: fmtOf(nh.textContent || '') };
       else if (ch) out.bind = { kind: 'chart', w: Math.round(sizeOf(ch).w), h: Math.round(sizeOf(ch).h), type: ch.getAttribute('data-jeem-chartable') || '' };
     }
@@ -9737,6 +9886,7 @@ function ffDesignKit() {
   function select(e) {
     var p = document.querySelector('[data-ff-sel]'); if (p) p.removeAttribute('data-ff-sel');
     sel = e && e !== document.body && e !== document.documentElement ? e : null; if (sel) sel.setAttribute('data-ff-sel', '');
+    region = sel && nextRegion && nextRegion.svg === sel ? nextRegion : null; nextRegion = null; if (region) sel.removeAttribute('data-ff-sel'); markRegion();
     post(info());
   }
   function changed() { dirty++; post({ type: 'd-dirty', count: dirty }); }
@@ -10009,7 +10159,7 @@ function ffDesignKit() {
   function op(m) {
     if (m.op === 'insert') return insert(m.kind, m.kind === 'shape' ? m.shape : m);
     if (m.op === 'undo') { var f = undo.pop(); if (f) { f(); dirty = Math.max(0, dirty - 1); post({ type: 'd-dirty', count: dirty }); if (sel && !document.contains(sel)) select(null); else post(info()); } return; }
-    if (m.op === 'palette') { var ph = m.bind === 'chart' && sel ? chartHost(sel) : null, hc = ph ? colorsOf(ph) : [];
+    if (m.op === 'palette') { var prg = m.bind === 'chart' && region && sel === region.svg, ph = !prg && m.bind === 'chart' && sel ? chartHost(sel) : null, hc = prg ? colorsFrom(region.els) : ph ? colorsOf(ph) : [];
       ensureBlocks(function () { post({ type: 'd-palette', colors: hc.length >= 2 ? hc : (window.JEEM_BLOCKS ? window.JEEM_BLOCKS.palette((sel && slideOf(sel)) || visibleSlide() || document.body) : []) }); }); return; }
     if (m.op === 'deselect') return select(null);
     if (m.op === 'slide-add') return slideAdd(m);
@@ -10018,6 +10168,7 @@ function ffDesignKit() {
     if (m.op === 'slide-info') return slideInfo();
     if (!sel) return;
     if (m.op === 'motion-cfg') return motionCfg(m);
+    if (region && sel === region.svg) { if (m.op === 'delete') deleteRegion(); if (m.op === 'delete' || m.op === 'style' || m.op === 'parent' || m.op === 'duplicate') return; } // المنطقة جزء من SVG مشترك: لا تنسيق ولا تكرار للعنصر كله
     if (m.op === 'style') { pushStyle(sel); for (var k in m.props) { var v = m.props[k]; if (v === '' || v == null) sel.style.removeProperty(k); else sel.style.setProperty(k, v); } changed(); post(info()); return; }
     if (m.op === 'parent') { if (sel.parentElement && sel.parentElement !== document.body) select(sel.parentElement); return; }
     if (m.op === 'delete') { var e = sel, p = e.parentNode, nx = e.nextSibling; p.removeChild(e); undo.push(function () { p.insertBefore(e, nx); select(e); }); select(null); changed(); return; }
@@ -10042,6 +10193,8 @@ function ffDesignKit() {
     if (t === document.body || t === document.documentElement) { select(null); return; }
     var blkSel = t.closest('[data-jeem-chart]'); if (blkSel) t = blkSel;
     var mo = motionOf(t); if (mo && !t.isContentEditable) t = mo; // الحركة تُحدَّد كبلوك واحد (نصوصها تُعدَّل بالنقر كالمعتاد)
+    // رسمة قالب لا يصلها النقر (SVG بحجم الشريحة أو pointer-events:none): تُحدَّد بموضع النقر
+    if (!blkSel && !mo && !t.isContentEditable) { var rg = regionAt(e, t); if (rg && rg.whole) t = rg.whole; else if (rg) { nextRegion = rg; select(rg.svg); suppress = true; setTimeout(function () { suppress = false; }, 400); return; } }
     if (sel !== t && !(sel && sel.contains(t) && sel.hasAttribute('data-jeem-free'))) select(t);
     var free = t.closest('[data-jeem-free]');
     if (free && !free.isContentEditable && !e.target.isContentEditable) { var r = free.getBoundingClientRect(); drag = { el: free, x: e.clientX, y: e.clientY, l: px(free.style.left), t: px(free.style.top), k: (r.width / (free.offsetWidth || 1)) || 1, moved: false }; }
@@ -10060,8 +10213,10 @@ function ffDesignKit() {
     if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); op({ op: 'delete' }); return; }
     if (sel && e.key === 'Escape') { select(null); }
   }
-  function enable() { on = true; document.head.appendChild(st); window.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true); window.addEventListener('click', onClick, true); window.addEventListener('keydown', onKey, true); }
-  function disable() { on = false; drag = null; select(null); undo = []; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
+  function enable() { on = true; document.head.appendChild(st); window.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true); window.addEventListener('click', onClick, true); window.addEventListener('keydown', onKey, true); window.addEventListener('resize', onResize); window.addEventListener('jeem:slide', onSlide); }
+  function onResize() { if (region) { setTimeout(refreshRegion, 60); setTimeout(refreshRegion, 320); } }
+  function onSlide() { if (region) select(null); }
+  function disable() { on = false; drag = null; nextRegion = null; window.removeEventListener('resize', onResize); window.removeEventListener('jeem:slide', onSlide); select(null); undo = []; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
   window.addEventListener('message', function (e) {
     var m = e.data; if (!m || m.jeemEdit !== 1 || e.source !== parent) return;
     if (m.type === 'enable') enable(); else if (m.type === 'disable') disable(); else if (m.type === 'd-op' && on) op(m);
@@ -11809,8 +11964,8 @@ function ffdRenderInsp() {
   const box = el('ff-insp'); const i = FFD.info;
   if (!i || !FFD.insp || !FF.edit.on) { box.classList.add('hidden'); return; }
   const s = i.s; let h = `<div class="ffi-head"><b>${esc(i.label)}</b><small class="muted">&lt;${esc(i.tag)}&gt;</small><span class="grow"></span>
-    <button type="button" data-a="parent" title="تحديد العنصر الأعلى" aria-label="تحديد العنصر الأعلى"${i.canParent ? '' : ' disabled'}>↑</button>
-    <button type="button" data-a="duplicate" title="تكرار" aria-label="تكرار العنصر">⧉</button>
+    <button type="button" data-a="parent" title="تحديد العنصر الأعلى" aria-label="تحديد العنصر الأعلى"${i.canParent && !i.region ? '' : ' disabled'}>↑</button>
+    <button type="button" data-a="duplicate" title="تكرار" aria-label="تكرار العنصر"${i.region ? ' disabled' : ''}>⧉</button>
     <button type="button" data-a="delete" title="حذف (Delete)" aria-label="حذف العنصر">🗑</button>
     <button type="button" data-a="close" title="إغلاق" aria-label="إغلاق لوحة الخصائص">✕</button></div>`;
   if (i.chart) {
@@ -11854,7 +12009,7 @@ function ffdRenderInsp() {
   if (i.text) h += `<section><h4>النص</h4>${ffdRow('اللون', ffdColor('color', s.color, 'لون النص'))}${ffdRow('الحجم', ffdNum('font-size', s.fontSize, { u: 'px', label: 'حجم الخط' }, 'min="6" max="300"'))}
     ${ffdRow('الوزن', `<select data-p="font-weight" aria-label="وزن الخط">${[['300', 'خفيف'], ['400', 'عادي'], ['500', 'متوسط'], ['600', 'شبه عريض'], ['700', 'عريض'], ['800', 'أعرض']].map(([v, l]) => `<option value="${v}"${String(s.fontWeight) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
     ${ffdRow('المحاذاة', `<div class="ffi-seg" role="group" aria-label="محاذاة النص">${[['start', 'بداية'], ['center', 'وسط'], ['end', 'نهاية']].map(([v, l]) => `<button type="button" data-align="${v}" aria-pressed="${s.textAlign === v || (v === 'start' && (s.textAlign === 'right' || s.textAlign === 'start')) ? 'true' : 'false'}">${l}</button>`).join('')}</div>`)}</section>`;
-  h += `<section><h4>المظهر</h4>${ffdRow('التعبئة', `${ffdColor('background-color', s.fill, 'لون التعبئة')}<button type="button" class="ffi-x" data-a="nofill" title="بلا تعبئة" aria-label="بلا تعبئة">—</button>`)}
+  if (!i.region) h += `<section><h4>المظهر</h4>${ffdRow('التعبئة', `${ffdColor('background-color', s.fill, 'لون التعبئة')}<button type="button" class="ffi-x" data-a="nofill" title="بلا تعبئة" aria-label="بلا تعبئة">—</button>`)}
     ${ffdRow('الشفافية', `<label class="ffi-num ffi-op"><input type="number" min="0" max="100" data-p="opacity" value="${s.opacity}" aria-label="الشفافية"><span>%</span></label><input type="range" min="0" max="100" data-p="opacity" value="${s.opacity}" aria-label="الشفافية">`)}
     ${ffdRow('الزوايا', ffdNum('border-radius', s.radius, { u: 'px', label: 'استدارة الزوايا' }, 'min="0"'))}
     ${ffdRow('الحد', `<div class="ffi-seg" role="group" aria-label="نوع الحد">${FFD_BORDERS.map(([v, g, l]) => `<button type="button" data-border="${v}" title="${l}" aria-label="${l}" aria-pressed="${s.borderStyle === v ? 'true' : 'false'}">${g}</button>`).join('')}</div>`)}
