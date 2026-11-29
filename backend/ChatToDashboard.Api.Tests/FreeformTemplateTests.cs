@@ -28,11 +28,11 @@ public class FreeformTemplateTests
             Assert.True(t.HasEn, $"نموذج بلا ترجمة إنجليزية كاملة: {t.Key}");
             Assert.False(string.IsNullOrWhiteSpace(t.DescriptionEn), t.Key);
         }
-        var en = FreeformTemplates.Find("sl-qbr")!;
-        Assert.Equal("Quarterly Business Review", en.NameEn);
-        Assert.Equal("Key Results", en.Sections[1].TitleEn);
-        Assert.Contains("(Key Results)", FreeformTemplates.BriefFor(en, "en"));
-        Assert.DoesNotContain("(Key Results)", FreeformTemplates.BriefFor(en));
+        var en = FreeformTemplates.Find("doc-report")!;
+        Assert.Equal("Periodic Performance Report", en.NameEn);
+        Assert.Equal("Key Indicators", en.Sections[1].TitleEn);
+        Assert.Contains("(Key Indicators)", FreeformTemplates.BriefFor(en, "en"));
+        Assert.DoesNotContain("(Key Indicators)", FreeformTemplates.BriefFor(en));
         Assert.Equal("en", FreeformBuilder.LanguageOf(null, "<!doctype html><html lang=\"en\" dir=\"ltr\"><head>"));
         Assert.Equal("ar", FreeformBuilder.LanguageOf(null, "<!doctype html><html lang=\"ar\" dir=\"rtl\">"));
         Assert.Equal("en", FreeformBuilder.LanguageOf("en", null));
