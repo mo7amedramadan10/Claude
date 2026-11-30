@@ -1,0 +1,56 @@
+{
+  "key": "sl-new-product-launch-powerpoint",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "🚀",
+  "name": "إطلاق منتج جديد",
+  "nameEn": "New Product Launch",
+  "description": "عشر شرائح لإطلاق منتج: غلاف، تقديم، ميزات، جمهور، منافسة، خطة، قنوات، تسعير، مؤشرات، وخطوات تالية",
+  "descriptionEn": "Ten launch slides: cover, intro, features, audience, competition, plan, channels, pricing, metrics, next steps",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "تقديم المنتج",
+      "titleEn": "Product Introduction"
+    },
+    {
+      "title": "أبرز الميزات والفوائد",
+      "titleEn": "Key Features & Benefits"
+    },
+    {
+      "title": "الجمهور المستهدف",
+      "titleEn": "Target Audience Personas"
+    },
+    {
+      "title": "المشهد التنافسي",
+      "titleEn": "Competitive Landscape",
+      "needsData": true
+    },
+    {
+      "title": "خطة الإطلاق",
+      "titleEn": "Launch Plan"
+    },
+    {
+      "title": "قنوات التسويق",
+      "titleEn": "Marketing Channels"
+    },
+    {
+      "title": "التسعير",
+      "titleEn": "Pricing",
+      "needsData": true
+    },
+    {
+      "title": "مؤشرات الإطلاق",
+      "titleEn": "Launch Metrics",
+      "needsData": true
+    },
+    {
+      "title": "الخطوات التالية",
+      "titleEn": "Next Steps"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ نسب أشرطة المقارنة في كتلة chart-data ونسب الحلقتين في chart-data-2، والطريق المتعرّج رسم SVG ثابت."
+}

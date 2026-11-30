@@ -1,0 +1,21 @@
+{
+  "key": "sl-nist-framework-diagram",
+  "kind": "slides",
+  "category": "ops",
+  "icon": "🔐",
+  "name": "مخطط إطار نيست",
+  "nameEn": "NIST Framework Diagram",
+  "description": "شريحتان (فاتحة وداكنة) لمخطط إطار نيست بست وظائف: الحوكمة والتحديد والحماية والاكتشاف والاستجابة والتعافي",
+  "descriptionEn": "Two slides (light and dark) of the NIST framework wheel: Govern, Identify, Protect, Detect, Respond, Recovery",
+  "sections": [
+    {
+      "title": "مخطط إطار نيست (فاتح)",
+      "titleEn": "NIST Framework Diagram (Light)"
+    },
+    {
+      "title": "مخطط إطار نيست (داكن)",
+      "titleEn": "NIST Framework Diagram (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ المخطط رسم SVG ثابت بستة قطاعات، والشريحة الثانية نسخة داكنة من الأولى."
+}

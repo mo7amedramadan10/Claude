@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطط دائري لإطار القوى العاملة نايس</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «إطار القوى العاملة نايس»: حلقة SVG من خمسة قطاعات (بنفسجي، أزرق فاتح، أزرق داكن، أصفر، برتقالي) بفواصل بيضاء تُعكس في العربية، أيقونات HTML فوقها، دائرة مركزية رمادية، وأربعة عناصر نصية. الإحداثيات مطلقة داخل إطار 1280×720. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #262626; --ink-2: #404040; --accent: #315B81; --bg: #FFFFFF; --ring: #D9D9D9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .ttl { position: absolute; top: 40px; inset-inline-start: 65px; margin: 0; font-size: 42px; font-weight: 400; line-height: 56px; color: #0D0D0D; white-space: nowrap; letter-spacing: -0.2px; }
+  html[lang="ar"] .ttl { font-size: 42px; font-weight: 500; letter-spacing: 0; top: 36px; }
+  .wheel { position: absolute; top: 137px; inset-inline-start: 380px; width: 520px; height: 520px; }
+  html[dir="rtl"] .wheel { transform: scaleX(-1); }   /* ترتيب القطاعات ينعكس مع اتجاه القراءة */
+  .wheel .seg { stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+  .ico { position: absolute; width: 72px; height: 72px; color: #fff; }
+  .ico svg { width: 100%; height: 100%; display: block; }
+  .core { position: absolute; top: 314px; inset-inline-start: 557px; width: 166px; height: 166px; border-radius: 50%; border: 7px solid var(--ring); display: grid; place-items: center; margin: 0; font-size: 40px; font-weight: 700; color: #0D0D0D; letter-spacing: -0.3px; }
+  html[lang="ar"] .core { font-size: 38px; }
+  .cap { position: absolute; top: 530px; inset-inline-start: 520px; width: 240px; margin: 0; text-align: center; font-size: 19.5px; line-height: 25.5px; color: var(--ink); text-transform: uppercase; }
+  html[lang="ar"] .cap { font-size: 20px; line-height: 28px; top: 534px; }
+  .it { position: absolute; width: 300px; }
+  .it h2 { margin: 0 0 15px; font-size: 25px; font-weight: 700; line-height: 30px; color: var(--ink); white-space: nowrap; }
+  .it p { margin: 0; font-size: 17.5px; line-height: 20.5px; color: var(--ink-2); }
+  html[lang="ar"] .it h2 { margin-bottom: 8px; }
+  html[lang="ar"] .it p { font-size: 17.5px; line-height: 25px; }
+  .it.e { inset-inline-start: 61px; text-align: end; } .it.e p { margin-inline-start: auto; width: 230px; }
+  .it.s { inset-inline-start: 921px; } .it.s p { width: 230px; }
+  .it.t { top: 197px; } .it.b { top: 512px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">مخطط دائري لإطار القوى العاملة نايس</h1>
+    <svg class="wheel" viewBox="0 0 520 520" aria-hidden="true"><circle cx="260" cy="260" r="259" fill="none" stroke="#D9D9D9" stroke-width="2"/><path class="seg" fill="#533D7B" d="M64.9 418.0 A251 251 0 0 1 15.0 205.2 L144.8 234.3 A118 118 0 0 0 168.3 334.3 Z"/><path class="seg" fill="#4795B9" d="M15.0 205.2 A251 251 0 0 1 150.8 34.0 L208.6 153.8 A118 118 0 0 0 144.8 234.3 Z"/><path class="seg" fill="#315B81" d="M150.8 34.0 A251 251 0 0 1 369.2 34.0 L311.4 153.8 A118 118 0 0 0 208.6 153.8 Z"/><path class="seg" fill="#DEB944" d="M369.2 34.0 A251 251 0 0 1 505.0 205.2 L375.2 234.3 A118 118 0 0 0 311.4 153.8 Z"/><path class="seg" fill="#CA7941" d="M505.0 205.2 A251 251 0 0 1 455.1 418.0 L351.7 334.3 A118 118 0 0 0 375.2 234.3 Z"/></svg>
+    <span class="ico" style="top:397px; inset-inline-start:424px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><path d="M3.5 12c2-3.2 5-4.8 8.5-4.8s6.5 1.6 8.5 4.8c-2 3.2-5 4.8-8.5 4.8S5.5 15.2 3.5 12z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M2 12h20"/></svg></span>
+    <span class="ico" style="top:249px; inset-inline-start:467px"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.3 2h3.4l.6 2.6a7.8 7.8 0 0 1 2 1.2l2.6-.9 1.7 2.9-2 1.8a7.8 7.8 0 0 1 0 2.3l2 1.8-1.7 2.9-2.6-.9a7.8 7.8 0 0 1-2 1.2l-.6 2.6h-3.4l-.6-2.6a7.8 7.8 0 0 1-2-1.2l-2.6.9-1.7-2.9 2-1.8a7.8 7.8 0 0 1 0-2.3l-2-1.8 1.7-2.9 2.6.9a7.8 7.8 0 0 1 2-1.2z" transform="translate(0 1)"/><path d="M9.6 10.6 7.9 12.5l1.7 1.9M14.4 10.6l1.7 1.9-1.7 1.9M12.8 10l-1.6 5" fill="none" stroke="#4795B9" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="ico" style="top:179px; inset-inline-start:605px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5 5.5 3l1.8 1.3L8 6l9.5 9.5-1.5 1.5L6.5 7.5 4.8 6.8z" fill="currentColor"/><path d="M15.8 17.3l1.5-1.5 3.3 3.3a1.06 1.06 0 0 1-1.5 1.5z" fill="currentColor"/><path d="M19.6 3.6a3.8 3.8 0 0 0-4.6 4.9L4.3 19.2a1.4 1.4 0 0 0 2 2L17 10.5a3.8 3.8 0 0 0 4.9-4.6l-2.2 2.2-2.1-.6-.6-2.1z" fill="currentColor"/></svg></span>
+    <span class="ico" style="top:246px; inset-inline-start:749px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.6-8 10.2-4.6-1.6-8-5.2-8-10.2v-6z" stroke-width="1.6"/><path d="M12 5 17.6 7.2v4.4c0 3.5-2.3 6.1-5.6 7.4-3.3-1.3-5.6-3.9-5.6-7.4V7.2z" stroke-width="1.1"/><path d="m9.2 12 2 2 3.8-4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="ico" style="top:397px; inset-inline-start:779px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4.2" y="5.6" width="10" height="4.8" rx=".7" transform="rotate(-45 9.2 8)"/><path d="M11 10.4 19.4 18.8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><rect x="3" y="18.8" width="8.4" height="2" rx=".5"/></svg></span>
+    <p class="core">نايس</p>
+    <p class="cap">إطار القوى<br>العاملة للأمن<br>السيبراني</p>
+    <div class="it e t"><h2>عنوان نائب</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="it s t"><h2>عنوان نائب</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="it e b"><h2>عنوان نائب</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="it s b"><h2>عنوان نائب</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 1</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
