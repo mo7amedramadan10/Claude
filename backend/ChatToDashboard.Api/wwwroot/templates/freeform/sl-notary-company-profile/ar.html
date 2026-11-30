@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الملف التعريفي لشركة توثيق</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «الملف التعريفي لشركة توثيق»: غلافان، نظرة عامة، من نحن، المستشارون، الخبرات، ملف المحامي، دراسة حالة، التواصل، والشكر؛ كتل كحلية وصفراء بإحداثيات مطلقة وصور مقصوصة من الأصل. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #2B2B2B; --navy: #022F46; --accent: #E7A41F; --yel: #E7A41F; --bg: #FFFFFF; --muted: #595959; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .b { position: absolute; }
+  .yel { background: var(--yel); } .navy { background: var(--navy); }
+  .ph { position: absolute; object-fit: cover; display: block; }
+  /* الصور التي فيها صندوق مطبوع تُعكس في العربية لتطابق موضع الصندوق المعكوس */
+  html[dir="rtl"] .ph.mir { transform: scaleX(-1); }
+  .ttl, .p, .hd { position: absolute; margin: 0; }
+  .ttl { font-size: 52px; font-weight: 700; line-height: 62px; color: var(--navy); letter-spacing: -0.3px; }
+  .p { font-size: 17.4px; line-height: 25px; color: var(--ink); }
+  .p + .p { margin-top: 0; }
+  .p .gap { display: block; height: 24px; }
+  .hd { font-size: 29px; font-weight: 700; line-height: 32px; color: #262626; }
+  .wh { color: #FFFFFF; }
+  .dots { position: absolute; background-image: radial-gradient(circle, currentColor 2.2px, transparent 2.8px); background-size: 22px 22px; }
+  .ic { position: absolute; display: grid; place-items: center; color: #FFFFFF; }
+  .ic svg { width: 100%; height: 100%; }
+  html[lang="ar"] .ttl { font-weight: 800; letter-spacing: 0; }
+  html[lang="ar"] .p { font-size: 18px; line-height: 26px; }
+  html[lang="ar"] .hd { font-weight: 800; }
+  /* الغلافان */
+  .cv .frm { position: absolute; background: rgb(231 164 31 / .85); }
+  .cv .big { position: absolute; margin: 0; font-size: 70px; font-weight: 700; line-height: 86px; color: var(--navy); letter-spacing: -0.5px; }
+  .cv .big span { display: block; }
+  .cv .sub { position: absolute; margin: 0; font-size: 28px; font-weight: 400; line-height: 34px; letter-spacing: 6.5px; color: #262626; white-space: nowrap; }
+  html[lang="ar"] .cv .big { font-weight: 800; letter-spacing: 0; font-size: 76px; }
+  html[lang="ar"] .cv .sub { letter-spacing: 0; word-spacing: 6px; font-size: 30px; }
+  .s2 .big { color: #FFFFFF; } .s2 .big .y { color: var(--yel); } .s2 .sub { color: #FFFFFF; }
+  /* صندوقا نظرة عامة */
+  .s3 .card { position: absolute; display: flex; align-items: center; color: #FFFFFF; }
+  .s3 .card .cir { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; margin-inline-start: 24px; }
+  .s3 .card .cir svg { width: 54px; height: 54px; }
+  .s3 .card p { margin: 0 0 0 0; margin-inline-start: 29px; font-size: 17.4px; line-height: 25px; width: 245px; }
+  html[lang="ar"] .s3 .card p { font-size: 18px; line-height: 26px; }
+  /* من نحن: بندا الصح */
+  .s4 .chk { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; padding: 6px; }
+  .s4 .p.tight { line-height: 22.5px; }
+  html[lang="ar"] .s4 .p.tight { line-height: 25px; }
+  /* المستشارون */
+  .s5 .num { position: absolute; margin: 0; font-size: 50px; font-weight: 700; line-height: 56px; color: var(--yel); }
+  .s5 .lbl { position: absolute; margin: 0; font-size: 25px; font-weight: 400; line-height: 30px; color: #FFFFFF; }
+  .s5 .rule { position: absolute; height: 1px; background: #33536A; }
+  /* الخبرات */
+  .s6 .hy { color: var(--yel); font-size: 22.4px; line-height: 26px; }
+  .s6 .rule { position: absolute; height: 1px; background: #2F5068; }
+  /* ملف المحامي */
+  .s7 .hs { font-size: 25.3px; line-height: 28px; }
+  /* دراسة حالة */
+  .s8 .bx { position: absolute; background: var(--yel); }
+  .s8 .hd { font-size: 23px; line-height: 29px; }
+  /* التواصل */
+  .s9 .cir { position: absolute; width: 41px; height: 41px; border-radius: 50%; background: var(--navy); color: #fff; padding: 10px; }
+  .s9 .hd { font-size: 23px; line-height: 28px; color: var(--navy); }
+  .s9 .v { position: absolute; margin: 0; font-size: 18px; line-height: 23px; color: var(--muted); }
+  .s9 .v.em { margin-top: 4px; }
+  .s9 .v.tel { font-size: 20px; line-height: 26px; word-spacing: 3px; }
+  html[lang="ar"] .s9 .v { line-height: 26px; }
+  /* الشكر */
+  .s10 .big { position: absolute; margin: 0; font-size: 84px; font-weight: 700; line-height: 104px; color: var(--navy); }
+  html[lang="ar"] .s10 .big { font-weight: 800; font-size: 90px; }
+  .ttl.s5t { line-height: 70px; font-size: 51px; }
+  .ttl.s6t { line-height: 64px; }
+  html[lang="ar"] .ttl.s5t { font-size: 44px; }
+  .s10 .rule { position: absolute; height: 1px; background: #C0C0C0; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><div class="cv"><div class="b navy" style="top:0px;inset-inline-start:821px;width:459px;height:720px;"></div><div class="b yel" style="top:0px;inset-inline-start:0px;width:104px;height:104px;"></div><div class="dots" style="top:46px;inset-inline-start:1002px;width:88px;height:88px;color:#FFFFFF" aria-hidden="true"></div><div class="dots" style="top:586px;inset-inline-start:30px;width:44px;height:88px;color:#DCDCDC" aria-hidden="true"></div><div class="frm" style="top:149px;inset-inline-start:562px;width:385px;height:414px;"></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/cover.jpg" alt="موثّق يختم وثيقة" style="top:175px;inset-inline-start:587px;width:600px;height:363px;"><div class="b yel" style="top:409px;inset-inline-start:1063px;width:104px;height:104px;"></div><h1 class="big" style="top:192px;inset-inline-start:64px;width:520px;"><span>شركة</span><span>التوثيق</span><span class="y">ملف تعريفي</span></h1><p class="sub" style="top:466px;inset-inline-start:66px;width:600px;">قالب عرض تقديمي</p></div></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><div class="cv"><div class="b navy" style="top:0px;inset-inline-start:0px;width:821px;height:720px;"></div><div class="b yel" style="top:0px;inset-inline-start:0px;width:104px;height:104px;"></div><div class="dots" style="top:46px;inset-inline-start:1002px;width:88px;height:88px;color:#C8C8C8" aria-hidden="true"></div><div class="dots" style="top:586px;inset-inline-start:30px;width:44px;height:88px;color:#FFFFFF" aria-hidden="true"></div><div class="frm" style="top:149px;inset-inline-start:562px;width:385px;height:414px;"></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/cover.jpg" alt="موثّق يختم وثيقة" style="top:175px;inset-inline-start:587px;width:600px;height:363px;"><div class="b yel" style="top:409px;inset-inline-start:1063px;width:104px;height:104px;"></div><h1 class="big" style="top:192px;inset-inline-start:64px;width:520px;"><span>شركة</span><span>التوثيق</span><span class="y">ملف تعريفي</span></h1><p class="sub" style="top:466px;inset-inline-start:66px;width:600px;">قالب عرض تقديمي</p></div></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/statue.jpg" alt="تمثال سيدة العدالة" style="top:58px;inset-inline-start:0px;width:602px;height:604px;"><div class="b yel" style="top:0px;inset-inline-start:0px;width:104px;height:360px;"></div><h2 class="ttl" style="top:60px;inset-inline-start:698px;width:540px;">نظرة عامة</h2><div class="p" style="top:142px;inset-inline-start:698px;width:525px;"><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي.</p><span class="gap"></span><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div><div class="card" style="top:481px;inset-inline-start:317px;width:430px;height:121px;background:var(--yel)"><span class="cir" style="background:#B27B17"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18.5c1.5-3 3-4.5 3.6-3.6.6.9-1.6 3.8-.6 4 1 .2 2-2.6 3-2.3.9.3-.3 2.2.6 2.3.8.1 1.6-1.4 2.5-1.6.8-.2.9.9 1.9.8"/><path d="M13 15.5l8-8.5-1.6-1.5-8 8.5-.6 2.1z"/><path d="M18.2 4.8l1.6 1.5M21 7l1.2-1.3"/></svg></span><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div><div class="card" style="top:481px;inset-inline-start:786px;width:430px;height:121px;background:var(--navy)"><span class="cir" style="background:#014C73"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="1"/><path d="M12 5.2V20M7.5 20.5h9M9 20.5v-1h6v1M4 6.5h16"/><path d="M5 6.5L2.3 13h5.4zM19 6.5L16.3 13h5.4z"/><path d="M2.3 13a2.7 2 0 0 0 5.4 0M16.3 13a2.7 2 0 0 0 5.4 0"/></svg></span><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/handshake.jpg" alt="مصافحة" style="top:0px;inset-inline-start:708px;width:572px;height:345px;"><div class="b yel" style="top:241px;inset-inline-start:625px;width:452px;height:104px;"></div><div class="ic" style="top:260px;inset-inline-start:643px;width:66px;height:66px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="1"/><path d="M12 5.2V20M7.5 20.5h9M9 20.5v-1h6v1M4 6.5h16"/><path d="M5 6.5L2.3 13h5.4zM19 6.5L16.3 13h5.4z"/><path d="M2.3 13a2.7 2 0 0 0 5.4 0M16.3 13a2.7 2 0 0 0 5.4 0"/></svg></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/writing.jpg" alt="يد توقّع وثيقة" style="top:375px;inset-inline-start:0px;width:542px;height:345px;"><div class="b yel" style="top:324px;inset-inline-start:0px;width:104px;height:104px;"></div><h2 class="ttl" style="top:56px;inset-inline-start:66px;width:520px;">من نحن</h2><div class="p" style="top:139px;inset-inline-start:66px;width:495px;"><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي.</p><span class="gap"></span><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div><h3 class="hd" style="top:404px;inset-inline-start:625px;width:560px;">عنوان نائب</h3><p class="p" style="top:453px;inset-inline-start:625px;width:560px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="chk" style="top:556px;inset-inline-start:625px;width:30px;height:30px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12.5l3.6 3.4 7.4-7.6"/></svg></div><p class="p tight" style="top:556px;inset-inline-start:694px;width:172px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="chk" style="top:556px;inset-inline-start:943px;width:30px;height:30px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12.5l3.6 3.4 7.4-7.6"/></svg></div><p class="p tight" style="top:556px;inset-inline-start:1011px;width:172px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><h2 class="ttl s5t" style="top:53px;inset-inline-start:64px;width:470px;">مستشارون قانونيون<br>ذوو خبرة</h2><div class="b yel" style="top:190px;inset-inline-start:544px;width:104px;height:104px;"></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/signature.jpg" alt="توقيع عقد" style="top:55px;inset-inline-start:648px;width:568px;height:239px;"><div class="b yel" style="top:0px;inset-inline-start:1176px;width:104px;height:104px;"></div><h3 class="hd" style="top:358px;inset-inline-start:64px;width:340px;">عنوان نائب</h3><p class="p" style="top:408px;inset-inline-start:64px;width:320px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><h3 class="hd" style="top:358px;inset-inline-start:456px;width:340px;">عنوان نائب</h3><p class="p" style="top:408px;inset-inline-start:456px;width:320px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="b navy" style="top:316px;inset-inline-start:882px;width:334px;height:404px;"></div><p class="num" style="top:364px;inset-inline-start:933px;width:250px;"><bdi dir="ltr">751+</bdi></p><p class="lbl" style="top:428px;inset-inline-start:933px;width:250px;">إجمالي العملاء</p><div class="rule" style="top:480px;inset-inline-start:933px;width:222px;height:1px;"></div><p class="p wh" style="top:501px;inset-inline-start:933px;width:218px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="b yel" style="top:616px;inset-inline-start:0px;width:360px;height:104px;"></div></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><div class="b navy" style="top:0px;inset-inline-start:338px;width:423px;height:720px;"></div><img class="ph" src="/templates/freeform/sl-notary-company-profile/assets/expert.jpg" alt="موثّق أثناء العمل" style="top:108px;inset-inline-start:64px;width:351px;height:505px;"><h3 class="hd hy" style="top:140px;inset-inline-start:476px;width:240px;">عنوان نائب</h3><p class="p wh" style="top:179px;inset-inline-start:476px;width:235px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="rule" style="top:276px;inset-inline-start:475px;width:222px;height:1px;"></div><h3 class="hd hy" style="top:308px;inset-inline-start:476px;width:240px;">عنوان نائب</h3><p class="p wh" style="top:347px;inset-inline-start:476px;width:235px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="rule" style="top:444px;inset-inline-start:475px;width:222px;height:1px;"></div><h3 class="hd hy" style="top:476px;inset-inline-start:476px;width:240px;">عنوان نائب</h3><p class="p wh" style="top:515px;inset-inline-start:476px;width:235px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><h2 class="ttl s6t" style="top:47px;inset-inline-start:835px;width:420px;">نظرة عامة على<br>خبراتنا</h2><div class="p" style="top:188px;inset-inline-start:835px;width:332px;"><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><span class="gap"></span><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div><div class="b yel" style="top:616px;inset-inline-start:920px;width:360px;height:104px;"></div></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><div class="b navy" style="top:421px;inset-inline-start:0px;width:1280px;height:299px;"></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/lawyer-1.jpg" alt="صورة محامية" style="top:72px;inset-inline-start:64px;width:325px;height:543px;"><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/lawyer-2.jpg" alt="صورة محامٍ" style="top:72px;inset-inline-start:415px;width:325px;height:543px;"><div class="b yel" style="top:466px;inset-inline-start:61px;width:299px;height:184px;"></div><div class="b yel" style="top:466px;inset-inline-start:415px;width:299px;height:184px;"></div><h3 class="hd wh" style="top:489px;inset-inline-start:93px;width:260px;">عنوان نائب</h3><p class="p wh" style="top:538px;inset-inline-start:93px;width:245px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><h3 class="hd wh" style="top:489px;inset-inline-start:447px;width:260px;">عنوان نائب</h3><p class="p wh" style="top:538px;inset-inline-start:447px;width:245px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="b yel" style="top:0px;inset-inline-start:1176px;width:104px;height:104px;"></div><h2 class="ttl" style="top:88px;inset-inline-start:836px;width:330px;">ملف<br>المحامي</h2><p class="p" style="top:228px;inset-inline-start:835px;width:332px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><h3 class="hd hs wh" style="top:467px;inset-inline-start:835px;width:345px;">عنوان نائب</h3><p class="p wh" style="top:518px;inset-inline-start:835px;width:332px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8"><h2 class="ttl" style="top:55px;inset-inline-start:64px;width:400px;">دراسة حالة</h2><div class="p" style="top:133px;inset-inline-start:64px;width:320px;"><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><span class="gap"></span><p style="margin:0">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/statue-2.jpg" alt="تمثال سيدة العدالة" style="top:191px;inset-inline-start:497px;width:383px;height:355px;"><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/stamp.jpg" alt="موثّق يختم وثيقة" style="top:0px;inset-inline-start:897px;width:383px;height:354px;"><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/pen.jpg" alt="يد توقّع وثيقة" style="top:366px;inset-inline-start:897px;width:383px;height:354px;"><div class="bx" style="top:368px;inset-inline-start:406px;width:300px;height:142px;"></div><h3 class="hd wh" style="top:394px;inset-inline-start:439px;width:250px;">المشكلة</h3><p class="p wh" style="top:430px;inset-inline-start:439px;width:245px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="bx" style="top:34px;inset-inline-start:808px;width:299px;height:141px;"></div><h3 class="hd wh" style="top:60px;inset-inline-start:841px;width:249px;">الحل</h3><p class="p wh" style="top:96px;inset-inline-start:841px;width:245px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="bx" style="top:518px;inset-inline-start:808px;width:299px;height:140px;"></div><h3 class="hd wh" style="top:544px;inset-inline-start:841px;width:249px;">النتيجة</h3><p class="p wh" style="top:580px;inset-inline-start:841px;width:245px;">هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="b navy" style="top:572px;inset-inline-start:64px;width:88px;height:87px;"></div><div class="ic" style="top:591px;inset-inline-start:84px;width:48px;height:48px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="4" height="17"/><rect x="7" y="5" width="4" height="15"/><rect x="11.5" y="6" width="4" height="14"/><rect x="15.5" y="7.5" width="4" height="12.5"/><path d="M2 21.5h20M4.5 6v3M8.5 8v3M13 9v6M17 10v3"/></svg></div><p class="p" style="top:586px;inset-inline-start:175px;width:485px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9"><div class="b yel" style="top:0px;inset-inline-start:1176px;width:104px;height:104px;"></div><div class="b navy" style="top:421px;inset-inline-start:0px;width:511px;height:299px;"></div><div class="b yel" style="top:258px;inset-inline-start:0px;width:104px;height:360px;"></div><h2 class="ttl" style="top:182px;inset-inline-start:164px;width:420px;">تواصل معنا</h2><p class="p" style="top:258px;inset-inline-start:164px;width:385px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p><div class="cir" style="top:202px;inset-inline-start:753px;width:41px;height:41px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></div><h3 class="hd" style="top:190px;inset-inline-start:811px;width:300px;">العنوان</h3><p class="v" style="top:228px;inset-inline-start:811px;width:290px;">أضف النص المطلوب هنا. هذا نص توضيحي.</p><div class="cir" style="top:335px;inset-inline-start:753px;width:41px;height:41px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><path d="M3 6l9 7 9-7M3 18l7-6M21 18l-7-6"/></svg></div><h3 class="hd" style="top:323px;inset-inline-start:811px;width:300px;">البريد الإلكتروني</h3><p class="v em" style="top:361px;inset-inline-start:811px;width:290px;">أدخل عنوان البريد<br>الإلكتروني هنا</p><div class="cir" style="top:461px;inset-inline-start:753px;width:41px;height:41px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l3.2-.5 1.8 4.4-2.2 1.6a11 11 0 0 0 7.2 7.2l1.6-2.2 4.4 1.8-.5 3.2c-.2 1-1 1.5-2 1.5C10.6 20.5 3.5 13.4 3.5 5.5c0-1 .5-1.8 1.5-2z"/></svg></div><h3 class="hd" style="top:449px;inset-inline-start:811px;width:300px;">الهاتف</h3><p class="v tel" style="top:487px;inset-inline-start:811px;width:290px;"><bdi dir="ltr">+1 (212) 999 9090</bdi><br><bdi dir="ltr">+1 (212) 999 0909</bdi></p></div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10"><div class="b navy" style="top:0px;inset-inline-start:0px;width:375px;height:428px;"></div><img class="ph mir" src="/templates/freeform/sl-notary-company-profile/assets/freedom.jpg" alt="شخص يرفع ذراعيه نحو السماء" style="top:125px;inset-inline-start:152px;width:469px;height:512px;"><div class="b yel" style="top:616px;inset-inline-start:0px;width:360px;height:104px;"></div><div class="b yel" style="top:0px;inset-inline-start:1176px;width:104px;height:104px;"></div><h2 class="big" style="top:206px;inset-inline-start:753px;width:480px;">شكرًا<br>لكم</h2><div class="rule" style="top:444px;inset-inline-start:757px;width:523px;height:1px;"></div><p class="p" style="top:480px;inset-inline-start:754px;width:380px;">هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي.</p></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 10</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
