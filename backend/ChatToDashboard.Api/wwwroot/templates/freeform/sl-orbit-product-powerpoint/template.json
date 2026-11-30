@@ -1,0 +1,69 @@
+{
+  "key": "sl-orbit-product-powerpoint",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "🪐",
+  "name": "عرض منتج أوربت",
+  "nameEn": "Orbit Product Presentation",
+  "description": "ثلاث عشرة شريحة لعرض منتج: الفكرة والمشكلة والقيمة والميزات والرحلة والمقارنة وخطة الإطلاق والأهداف",
+  "descriptionEn": "Thirteen product slides: idea, problem, value, features, journey, comparison, go-to-market and goals",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الفكرة الكبرى",
+      "titleEn": "The Big Idea"
+    },
+    {
+      "title": "المشكلة والفرصة",
+      "titleEn": "Problem & Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على المنتج",
+      "titleEn": "Product Overview"
+    },
+    {
+      "title": "عرض القيمة",
+      "titleEn": "Value Proposition"
+    },
+    {
+      "title": "الميزات الرئيسية",
+      "titleEn": "Key Features"
+    },
+    {
+      "title": "رحلة تجربة المستخدم",
+      "titleEn": "User Experience Journey"
+    },
+    {
+      "title": "عرض المنتج",
+      "titleEn": "Product Showcase"
+    },
+    {
+      "title": "التصميم والتقنية",
+      "titleEn": "Design & Technology"
+    },
+    {
+      "title": "السوق المستهدفة والتموضع التنافسي",
+      "titleEn": "Target Market & Competitive Positioning"
+    },
+    {
+      "title": "استراتيجية الدخول إلى السوق",
+      "titleEn": "Go-To-Market Strategy",
+      "needsData": true
+    },
+    {
+      "title": "منظومة المنتج وخارطة الطريق",
+      "titleEn": "Product Ecosystem & Roadmap",
+      "needsData": true
+    },
+    {
+      "title": "أهداف الإطلاق",
+      "titleEn": "Launch Goals",
+      "needsData": true
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط (المؤشرات والأسعار والسنوات وعلامات جدول المقارنة)؛ الشعار الزخرفي رسم SVG ثابت لا يُعدَّل."
+}
