@@ -1,0 +1,60 @@
+{
+  "key": "sl-neurotech",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🧠",
+  "name": "نيوروتك — التقنية العصبية",
+  "nameEn": "Neurotech",
+  "description": "عرض تقني أزرق بخلفيات شبكية: غلاف ومقدّم وجدول أعمال ومشكلة وحل وبنية وبيانات وسوق وخارطة طريق ورؤية",
+  "descriptionEn": "Blue tech deck with network backgrounds: cover, agenda, problem, solution, architecture, data, market, roadmap, vision",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "مقدّم العرض",
+      "titleEn": "Presenter"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "مشهد التقنية العصبية",
+      "titleEn": "The Neurotech Landscape"
+    },
+    {
+      "title": "بيان المشكلة",
+      "titleEn": "Problem Statement"
+    },
+    {
+      "title": "الحل والمفهوم",
+      "titleEn": "Solution & Concept"
+    },
+    {
+      "title": "البنية التقنية",
+      "titleEn": "Technology Architecture"
+    },
+    {
+      "title": "البيانات والرؤى",
+      "titleEn": "Data & Insights",
+      "needsData": true
+    },
+    {
+      "title": "فرصة السوق",
+      "titleEn": "Market Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "خارطة الطريق",
+      "titleEn": "Roadmap",
+      "needsData": true
+    },
+    {
+      "title": "الرؤية المستقبلية",
+      "titleEn": "Future Vision"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ رسم الأعمدة يُقرأ من كتلة chart-data والمنحنى اللوغاريتمي من chart-data-2 فعدّل قيمهما عند تغيير الأرقام، ومؤشرا شريحة البيانات نصوص في الصفحة."
+}
