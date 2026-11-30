@@ -1,0 +1,90 @@
+{
+  "key": "sl-nutraceutical",
+  "kind": "slides",
+  "category": "general",
+  "icon": "💊",
+  "name": "المكمّلات الغذائية",
+  "nameEn": "Nutraceutical",
+  "description": "تسع عشرة شريحة لشركة مكمّلات غذائية: السوق والمنتجات والمكوّنات والأدلة والجودة والمزايا والخلاصة",
+  "descriptionEn": "19 slides for a nutraceutical company: market, products, ingredients, evidence, quality, advantages, next steps",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "نبذة عن الشركة",
+      "titleEn": "About the Company"
+    },
+    {
+      "title": "فرصة السوق",
+      "titleEn": "Market Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "محفظة المنتجات",
+      "titleEn": "Product Portfolio"
+    },
+    {
+      "title": "محفظة المنتجات (بطاقتان)",
+      "titleEn": "Product Portfolio (Two Cards)"
+    },
+    {
+      "title": "شريحة محفظة المنتجات",
+      "titleEn": "Product Portfolio Slide"
+    },
+    {
+      "title": "المكوّنات الرئيسية والتركيبة",
+      "titleEn": "Key Ingredients & Formulation"
+    },
+    {
+      "title": "الفوائد الصحية والأدلة العلمية",
+      "titleEn": "Health Benefits & Scientific Evidence"
+    },
+    {
+      "title": "التصنيع وضمان الجودة",
+      "titleEn": "Manufacturing & Quality Assurance"
+    },
+    {
+      "title": "المزايا التنافسية",
+      "titleEn": "Competitive Advantages"
+    },
+    {
+      "title": "الخلاصة والخطوات التالية",
+      "titleEn": "Conclusion & Next Steps"
+    },
+    {
+      "title": "عنوان مع صورة (١)",
+      "titleEn": "Heading with Image (1)"
+    },
+    {
+      "title": "عنوان مع صورة (٢)",
+      "titleEn": "Heading with Image (2)"
+    },
+    {
+      "title": "عنوان مع صورة (٣)",
+      "titleEn": "Heading with Image (3)"
+    },
+    {
+      "title": "عنوان مع صورة (٤)",
+      "titleEn": "Heading with Image (4)"
+    },
+    {
+      "title": "عنوان مع صورة (٥)",
+      "titleEn": "Heading with Image (5)"
+    },
+    {
+      "title": "أيقونات المكمّلات الغذائية",
+      "titleEn": "Nutraceutical Icons"
+    },
+    {
+      "title": "الخاتمة",
+      "titleEn": "Closing"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والموجات والصور، وغيّر النصوص والأرقام فقط (أرقام فرصة السوق من بيانات المشروع عند طلبها)."
+}
