@@ -3,6 +3,9 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'الدخول كمستخدم': 'Sign in as user', 'العودة لحسابي': 'Back to my account',
+  'ادخل بحساب هذا المستخدم لترى المنصة كما يراها، ثم عُد لحسابك من الشريط العلوي': 'Sign in as this user to see the platform as they do, then return to your account from the top bar',
+
   'إرسال اللوحة بالبريد: صورتها بأرقامها الآن داخل الرسالة مع زر يفتح رابطها الحيّ': 'Email this dashboard: an image with its current figures inside the message, plus a button that opens its live link',
   'تُصوَّر اللوحة بأرقامها الآن وتوضع صورةً داخل نص الرسالة، ومعها زر «افتح اللوحة الحيّة» يفتح رابطها بفلاتره وتحديثه.': 'The dashboard is captured with its current figures and placed as an image in the message body, with an "Open the live dashboard" button that opens its link with filters and refresh.',
   'عند التجهيز يُحدَّث الرابط المنشور بحالة اللوحة الحالية (العناصر والفلاتر) لتطابق الصورةُ الرابط.': 'Preparing updates the published link to the dashboard\'s current state (widgets and filters) so the image matches the link.',
@@ -1945,6 +1948,8 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  'أنت داخل بحساب «{}» — دخلت بصفتك {}': 'You are signed in as "{1}" — entered as {2}',
+
   '✓ الرسالة جاهزة: اللوحة في {} صور بأرقامها الآن': '✓ Message ready: the dashboard in {1} images with its current figures',
 
   "{} مختارة": "{1} selected",

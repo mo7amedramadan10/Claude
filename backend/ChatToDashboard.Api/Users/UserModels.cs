@@ -74,6 +74,8 @@ public class UserInfo
     [JsonPropertyName("allowedScreens")] public List<string>? AllowedScreens { get; set; }
     /// <summary>جلسة «الدخول كمسؤول» من مالك المنصّة: اسمه (null في الجلسات العادية).</summary>
     [JsonPropertyName("impersonatedBy")] public string? ImpersonatedBy { get; set; }
+    /// <summary>owner = مالك المنصّة داخل منظمة؛ admin = مسؤول المنظمة داخل حساب مستخدم.</summary>
+    [JsonPropertyName("impersonationKind")] public string? ImpersonationKind { get; set; }
     /// <summary>اسم المنظمة في جلسة «الدخول كمسؤول» (لشريط العودة).</summary>
     [JsonPropertyName("organizationName")] public string? OrganizationName { get; set; }
 }

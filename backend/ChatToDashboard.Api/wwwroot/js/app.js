@@ -13902,7 +13902,9 @@ function renderCurrentUser() {
   const chip = el('imp-chip');
   if (chip) {
     chip.classList.toggle('hidden', !u.impersonatedBy);
-    if (u.impersonatedBy) el('imp-chip-text').textContent = `أنت داخل «${u.organizationName || 'المنظمة'}» كمسؤول بصفتك مالك المنصّة`;
+    const asUser = u.impersonationKind === 'admin'; // مسؤول المنظمة داخل حساب مستخدم
+    if (u.impersonatedBy) el('imp-chip-text').textContent = asUser ? `أنت داخل بحساب «${u.displayName}» — دخلت بصفتك ${u.impersonatedBy}` : `أنت داخل «${u.organizationName || 'المنظمة'}» كمسؤول بصفتك مالك المنصّة`;
+    el('imp-return').textContent = asUser ? 'العودة لحسابي' : 'العودة لإدارة المنصّة';
   }
   const platform = isPlatformMode();
   el('current-user-name').textContent = platform ? u.displayName : `${u.displayName} (${u.role === 'Admin' ? 'مسؤول' : 'مستخدم'})`;
@@ -15203,7 +15205,7 @@ function renderOrganizations(orgs) {
 el('imp-return')?.addEventListener('click', async () => {
   const btn = el('imp-return'); btn.disabled = true;
   try {
-    const res = await fetch('/api/auth/return-to-platform', { method: 'POST' });
+    const res = await fetch(state.currentUser?.impersonationKind === 'admin' ? '/api/auth/return-to-admin' : '/api/auth/return-to-platform', { method: 'POST' });
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { alert(d.error || `تعذّرت العودة (${res.status})`); return; }
     location.href = d.redirect || '/app';
@@ -16952,6 +16954,7 @@ function renderUsers() {
       <td>${u.allowAllSystems ? 'كل الأنظمة' : `${u.allowedSystems.length} نظام`}<br><small class="muted">${esc(screensSummary(u))}</small></td>
       <td><span class="status-dot${u.isActive ? '' : ' off'}"></span>${u.isActive ? 'نشط' : 'معطّل'}</td>
       <td>
+        ${u.isActive && u.id !== state.currentUser?.id && state.currentUser?.impersonationKind !== 'admin' ? `<button class="edit-btn" data-enter-user="${esc(u.id)}" data-user-name="${esc(u.displayName || u.username)}" title="ادخل بحساب هذا المستخدم لترى المنصة كما يراها، ثم عُد لحسابك من الشريط العلوي">الدخول كمستخدم</button>` : ''}
         <button class="edit-btn" data-edit="${esc(u.id)}">تعديل</button>
         <button class="del-btn" data-del="${esc(u.id)}">حذف</button>
       </td>
@@ -16961,6 +16964,17 @@ function renderUsers() {
     btn.addEventListener('click', () => openUserModal(state.users.find(u => u.id === btn.dataset.edit))));
   el('users-tbody').querySelectorAll('[data-del]').forEach(btn =>
     btn.addEventListener('click', () => deleteUser(btn.dataset.del)));
+  // «الدخول كمستخدم»: الجلسة تتحول إلى حسابه (ما يُفعل فيها يُنسب إليه)، والعودة من شريحة الشريط العلوي
+  el('users-tbody').querySelectorAll('[data-enter-user]').forEach(btn => btn.addEventListener('click', async () => {
+    if (!confirm(`الدخول بحساب «${btn.dataset.userName}»؟ سترى المنصة كما يراها، وكل ما تفعله يُسجَّل باسمه. العودة لحسابك من الشريط العلوي.`)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/auth/enter-user/${encodeURIComponent(btn.dataset.enterUser)}`, { method: 'POST' });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { alert(d.error || `تعذّر الدخول (${res.status})`); return; }
+      location.href = d.redirect || '/app';
+    } finally { btn.disabled = false; }
+  }));
 }
 
 function renderPermChecklist(containerId, items, checkedList, keyFn, labelFn, emptyText) {

@@ -124,7 +124,49 @@ public class AuthController : ControllerBase
         return Ok(new { redirect = "/app" });
     }
 
-    private async Task<IActionResult> SignInAsync(AppUser user, AppUser? impersonator = null)
+    /// <summary>«الدخول كمستخدم» من شاشة المستخدمين: مسؤول المنظمة يدخل بحساب أحد مستخدمي منظمته ليرى المنصة كما يراها،
+    /// ثم يعود لحسابه بلا كلمة مرور. الجلسة تحمل هوية المسؤول، وإن كان هو نفسه مالك المنصّة داخل المنظمة تُحمل هويته الأصلية
+    /// أيضًا (<c>ImpersonationRoot</c>) حتى لا يضيع طريق عودته. كل ما يُفعل في الجلسة يُنسب إلى المستخدم نفسه.</summary>
+    [HttpPost("enter-user/{userId}")]
+    public async Task<IActionResult> EnterUser(string userId, CancellationToken ct)
+    {
+        if (User.FindFirstValue("AuthVia") == "ApiToken") return StatusCode(403, new { error = "غير متاح بمفتاح وصول." });
+        var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var admin = adminId is null ? null : await _users.FindByIdAsync(adminId, ct);
+        if (admin is null || !admin.IsActive || admin.Role != UserRoles.Admin || string.IsNullOrEmpty(admin.OrganizationId))
+            return StatusCode(403, new { error = "الدخول بحساب مستخدم لمسؤول المنظمة فقط." });
+        if (User.FindFirstValue("ImpersonationKind") == "admin")
+            return BadRequest(new { error = "أنت داخل بحساب مستخدم الآن — عُد لحسابك أولًا." });
+        var target = await _users.FindByIdAsync(userId, ct);
+        if (target is null || target.OrganizationId != admin.OrganizationId || UserStore.IsReservedUsername(target.Username))
+            return NotFound(new { error = "المستخدم غير موجود." });
+        if (target.Id == admin.Id) return BadRequest(new { error = "هذا حسابك أنت." });
+        if (!target.IsActive) return BadRequest(new { error = "الحساب معطّل — فعّله أولًا." });
+
+        _logger.LogWarning("Admin {Admin} entered as user {User}", admin.Username, target.Username);
+        await SignInAsync(target, admin, kind: "admin", root: User.FindFirstValue("ImpersonatedBy"));
+        return Ok(new { user = new { id = target.Id, name = target.DisplayName }, redirect = "/app" });
+    }
+
+    /// <summary>العودة من حساب مستخدم إلى حساب المسؤول الذي دخل به (يتحقق أنه ما زال مسؤولًا نشطًا في المنظمة نفسها).</summary>
+    [HttpPost("return-to-admin")]
+    public async Task<IActionResult> ReturnToAdmin(CancellationToken ct)
+    {
+        var currentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var current = currentId is null ? null : await _users.FindByIdAsync(currentId, ct);
+        var adminId = User.FindFirstValue("ImpersonationKind") == "admin" ? User.FindFirstValue("ImpersonatedBy") : null;
+        var admin = string.IsNullOrEmpty(adminId) ? null : await _users.FindByIdAsync(adminId, ct);
+        if (admin is null || current is null || !admin.IsActive || admin.Role != UserRoles.Admin || admin.OrganizationId != current.OrganizationId)
+            return StatusCode(403, new { error = "هذه الجلسة لم تبدأ من حساب مسؤول." });
+        // المسؤول كان مالك المنصّة داخل المنظمة: تُستعاد جلسته كما كانت (بطريق عودته لإدارة المنصّة)
+        var rootId = User.FindFirstValue("ImpersonationRoot");
+        var root = string.IsNullOrEmpty(rootId) ? null : await _users.FindByIdAsync(rootId, ct);
+        if (root is not null && !(root.IsActive && PlatformGate.IsStandaloneOwner(root.IsPlatformOwner, root.OrganizationId))) root = null;
+        await SignInAsync(admin, root);
+        return Ok(new { redirect = "/app" });
+    }
+
+    private async Task<IActionResult> SignInAsync(AppUser user, AppUser? impersonator = null, string? kind = null, string? root = null)
     {
         var claims = new List<Claim>
         {
@@ -139,6 +181,8 @@ public class AuthController : ControllerBase
         {
             claims.Add(new Claim("ImpersonatedBy", impersonator.Id));
             claims.Add(new Claim("ImpersonatedByName", string.IsNullOrWhiteSpace(impersonator.DisplayName) ? impersonator.Username : impersonator.DisplayName));
+            if (kind is not null) claims.Add(new Claim("ImpersonationKind", kind));
+            if (!string.IsNullOrEmpty(root)) claims.Add(new Claim("ImpersonationRoot", root));
         }
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -174,6 +218,7 @@ public class AuthController : ControllerBase
         {
             // جلسة «الدخول كمسؤول» من مالك المنصّة: الواجهة تعرض شريط العودة لإدارة المنصّة
             info.ImpersonatedBy = User.FindFirstValue("ImpersonatedByName") ?? "مالك المنصّة";
+            info.ImpersonationKind = User.FindFirstValue("ImpersonationKind") == "admin" ? "admin" : "owner";
             info.OrganizationName = user.OrganizationId is null ? null : (await _organizations.FindByIdAsync(user.OrganizationId, ct))?.Name;
         }
         return Ok(info);
