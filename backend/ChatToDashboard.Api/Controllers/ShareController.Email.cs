@@ -57,4 +57,46 @@ public partial class ShareController
         foreach (var i in snap.Images) images.Add(await snapshots.ImageAsync(snap.Id, i.Idx, ct) ?? Array.Empty<byte>());
         return File(EmailHtmlBuilder.BuildEml(model, images), "message/rfc822", "dashboard.eml");
     }
+
+    // ---------------- إرسال المنصة: الآن والمجدول ----------------
+    private static readonly Presentations.PresentationAssistantService.RateLimiter SendLimiter = new(10, TimeSpan.FromMinutes(10));
+
+    private async Task<(Users.AppUser? User, SharedDashboard? Share, IActionResult? Error)> SendTargetAsync(string id, CancellationToken ct)
+    {
+        var (share, err) = await OwnShareAsync(id, ct); if (err is not null) return (null, null, err);
+        var user = await _users.FindByIdAsync(UserId, ct);
+        return user is null ? (null, null, Unauthorized()) : (user, share, null);
+    }
+
+    [HttpGet("{id}/email/schedules")]
+    public async Task<IActionResult> EmailSchedules(string id, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, _, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.StatusAsync(svc, u!, "share", id, ct); }
+
+    [HttpPost("{id}/email/schedules")]
+    public async Task<IActionResult> EmailScheduleCreate(string id, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, sh, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.CreateAsync(svc, u!, "share", id, sh!.Question, PublicBaseUrl(), r, ct); }
+
+    [HttpPut("{id}/email/schedules/{scheduleId}")]
+    public async Task<IActionResult> EmailScheduleUpdate(string id, string scheduleId, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, _, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.UpdateAsync(svc, u!, "share", id, scheduleId, PublicBaseUrl(), r, ct); }
+
+    [HttpDelete("{id}/email/schedules/{scheduleId}")]
+    public async Task<IActionResult> EmailScheduleDelete(string id, string scheduleId, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, _, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.DeleteAsync(svc, u!, "share", id, scheduleId, ct); }
+
+    [HttpPost("{id}/email/schedules/{scheduleId}/run")]
+    public async Task<IActionResult> EmailScheduleRun(string id, string scheduleId, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    {
+        var (u, _, e) = await SendTargetAsync(id, ct); if (e is not null) return e;
+        if (!SendLimiter.TryConsume(UserId)) return StatusCode(429, new { error = "أرسلت رسائل كثيرة في وقت قصير — انتظر بضع دقائق." });
+        return await EmailSendEndpoints.RunAsync(svc, u!, "share", id, scheduleId, ct);
+    }
+
+    [HttpPost("{id}/email/send")]
+    public async Task<IActionResult> EmailSend(string id, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    {
+        var (u, _, e) = await SendTargetAsync(id, ct); if (e is not null) return e;
+        if (!SendLimiter.TryConsume(UserId)) return StatusCode(429, new { error = "أرسلت رسائل كثيرة في وقت قصير — انتظر بضع دقائق." });
+        return await EmailSendEndpoints.SendAsync(svc, u!, "share", id, PublicBaseUrl(), r, ct);
+    }
 }

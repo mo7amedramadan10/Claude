@@ -19,7 +19,11 @@ public record RestDataset(string Key, string Name, string Url, string ItemsPath 
 
 /// <summary>تعريف نظام في الكتالوج: حقوله وما يسحبه. <c>Custom</c> = جالب مكتوب خاص (لا يكفيه الوصف).</summary>
 public record SystemDefinition(string Key, string Name, string NameEn, string Category, string Icon, string Description,
-    SystemField[] Fields, RestAuth? Auth, RestDataset[] Datasets, string? Custom = null, string? Help = null);
+    SystemField[] Fields, RestAuth? Auth, RestDataset[] Datasets, string? Custom = null, string? Help = null, string? Service = null)
+{
+    /// <summary>نظام خدمة لا مصدر بيانات (مثل بريد المنصة): لا يُسحب منه شيء ولا يُمنح لكيانات.</summary>
+    public bool IsService => Service is not null;
+}
 
 /// <summary>
 /// كتالوج الأنظمة الخارجية التي تربطها المنظمة ببياناتها: كل نظام تعريف ثابت بحقوله (ما يدخله المسؤول فقط) وجداوله.
@@ -30,7 +34,7 @@ public static class SystemCatalog
     public static readonly (string Key, string Name, string NameEn)[] Categories =
     {
         ("work", "إدارة العمل", "Work management"), ("support", "الدعم والخدمة", "Support"), ("sales", "المبيعات والعملاء", "Sales & CRM"),
-        ("finance", "المالية والمخزون", "Finance & inventory"), ("tables", "الجداول", "Tables"), ("general", "عام", "General"),
+        ("finance", "المالية والمخزون", "Finance & inventory"), ("tables", "الجداول", "Tables"), ("general", "عام", "General"), ("mail", "البريد", "Mail"),
     };
 
     private static SystemField Txt(string key, string label, string? ph = null, string? help = null, bool required = true, string? def = null) => new(key, label, "text", required, ph, help, def);
@@ -170,7 +174,18 @@ public static class SystemCatalog
             new[] { Txt("server", "الخادم", "db.example.com,1433"), Txt("database", "قاعدة البيانات"), Txt("user", "اسم المستخدم", null, "حساب بصلاحية قراءة فقط."), Sec("password", "كلمة المرور"),
                 new SystemField("query", "استعلام القراءة", "textarea", true, "SELECT * FROM dbo.Orders", "جملة SELECT واحدة."), Txt("table_name", "اسم الجدول", "السجلات", null, false, "السجلات") },
             null, new[] { new RestDataset("records", "السجلات", "") }, Custom: "sql_database"),
+
+        // ---------------- البريد (خدمة لا مصدر بيانات) ----------------
+        new(MailKind, "بريد المنصة (SMTP)", "Platform mail (SMTP)", "mail", "send", "الحساب الذي ترسل منه المنصة رسائل منظمتك: الإرسال الآن والإرسال المجدول للوحات والتصاميم.",
+            new[] { Txt("host", "خادم البريد (SMTP)", "smtp.office365.com"), Txt("port", "المنفذ", "587", "587 مع STARTTLS (الأشيع)، أو 465 مع SSL.", true, "587"),
+                Txt("security", "التشفير", "starttls", "starttls أو ssl أو none.", false, "starttls"),
+                Txt("username", "اسم المستخدم", "reports@yourcompany.com", "فارغ = بلا تسجيل دخول.", false), Sec("password", "كلمة المرور", "كلمة مرور الحساب أو كلمة مرور التطبيق (App password).", false),
+                Txt("from_address", "عنوان المرسل", "reports@yourcompany.com"), Txt("from_name", "اسم المرسل", "تقارير الشركة", null, false),
+                Txt("test_to", "عنوان لرسالة تجريبية (اختياري)", "you@yourcompany.com", "«اختبار الاتصال» يرسل إليه رسالة قصيرة؛ فارغ = يكتفي بالاتصال وتسجيل الدخول.", false) },
+            null, Array.Empty<RestDataset>(), Service: "mail", Help: "نظام بريد واحد مفعّل يكفي للمنظمة."),
     };
+
+    public const string MailKind = "email_smtp";
 
     public static SystemDefinition? Find(string? key) => All.FirstOrDefault(d => string.Equals(d.Key, key, StringComparison.OrdinalIgnoreCase));
 }

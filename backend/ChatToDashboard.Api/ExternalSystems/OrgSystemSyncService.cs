@@ -72,6 +72,8 @@ public class OrgSystemSyncService
         {
             var s = await _store.FindAsync(systemId, ct);
             if (s is null) return new(false, "النظام غير موجود.", Array.Empty<SyncedTable>(), 0);
+            // نظام خدمة (بريد المنصة): لا بيانات تُسحب منه
+            if (SystemCatalog.Find(s.Kind) is { IsService: true }) return new(true, null, Array.Empty<SyncedTable>(), 0);
             var allowed = s.Enabled ? await AllowedEntitiesAsync(s, ct) : Array.Empty<Entity>();
             await RemoveFilesAsync(s.Id, keepEntityIds: allowed.Select(e => e.Id).ToHashSet(), ct);
             if (!s.Enabled) return new(true, null, Array.Empty<SyncedTable>(), 0);

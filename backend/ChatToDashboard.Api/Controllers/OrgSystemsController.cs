@@ -33,9 +33,10 @@ public class OrgSystemsController : ControllerBase
     private readonly SystemFetcher _fetcher;
     private readonly EntityStore _entities;
     private readonly PermissionsService _permissions;
+    private readonly ChatToDashboard.Api.Email.MailSender _mail;
 
-    public OrgSystemsController(OrgSystemStore store, OrgSystemSyncService sync, SystemFetcher fetcher, EntityStore entities, PermissionsService permissions)
-    { _store = store; _sync = sync; _fetcher = fetcher; _entities = entities; _permissions = permissions; }
+    public OrgSystemsController(OrgSystemStore store, OrgSystemSyncService sync, SystemFetcher fetcher, EntityStore entities, PermissionsService permissions, ChatToDashboard.Api.Email.MailSender mail)
+    { _mail = mail; _store = store; _sync = sync; _fetcher = fetcher; _entities = entities; _permissions = permissions; }
 
     private async Task<AppUser?> AdminAsync(CancellationToken ct)
     {
@@ -49,7 +50,7 @@ public class OrgSystemsController : ControllerBase
         categories = SystemCatalog.Categories.Select(c => new { key = c.Key, name = c.Name, nameEn = c.NameEn }),
         systems = SystemCatalog.All.Select(d => new
         {
-            key = d.Key, name = d.Name, nameEn = d.NameEn, category = d.Category, icon = d.Icon, description = d.Description, help = d.Help,
+            key = d.Key, name = d.Name, nameEn = d.NameEn, category = d.Category, icon = d.Icon, description = d.Description, help = d.Help, service = d.Service,
             datasets = d.Datasets.Select(x => x.Name),
             fields = d.Fields.Select(f => new { key = f.Key, label = f.Label, type = f.Type, required = f.Required, placeholder = f.Placeholder, help = f.Help, @default = f.Default, secret = f.Secret }),
         }),
@@ -80,7 +81,7 @@ public class OrgSystemsController : ControllerBase
         return new
         {
             id = s.Id, kind = s.Kind, kindName = def?.Name ?? s.Kind, kindNameEn = def?.NameEn ?? s.Kind, icon = def?.Icon ?? "database", name = s.Name,
-            enabled = s.Enabled, allEntities = s.AllEntities, entityIds,
+            enabled = s.Enabled, allEntities = s.AllEntities, entityIds, service = def?.Service,
             // القيم غير السرية فقط؛ للسر: هل هو محفوظ؟ (لا قيمته ولا جزء منها)
             values = def?.Fields.Where(f => !f.Secret).ToDictionary(f => f.Key, f => settings.GetValueOrDefault(f.Key, "")) ?? new(),
             secretsSet = def?.Fields.Where(f => f.Secret && secrets is not null && !string.IsNullOrEmpty(secrets.GetValueOrDefault(f.Key))).Select(f => f.Key).ToList() ?? new(),
@@ -186,6 +187,15 @@ public class OrgSystemsController : ControllerBase
         var def = SystemCatalog.Find(existing?.Kind ?? req.Kind ?? "");
         if (def is null) return BadRequest(new { error = "اختر نوع النظام من القائمة." });
         var (settings, secrets) = Split(def, req.Values, existing);
+        if (def.IsService)
+        {
+            // بريد المنصة: الاختبار اتصال وتسجيل دخول، ورسالة تجريبية إن كُتب عنوانها
+            var all = Merge(settings, secrets);
+            var missingMail = SystemFetcher.Missing(def, all);
+            if (missingMail.Count > 0) return Ok(new { ok = false, error = "حقول مطلوبة ناقصة: " + string.Join("، ", missingMail) });
+            var result = await _mail.TestAsync(ChatToDashboard.Api.Email.MailSettings.From(all), all.GetValueOrDefault("test_to"), ct);
+            return Ok(new { ok = result.Ok, error = result.Error, message = result.Message });
+        }
         try
         {
             var tables = await _fetcher.FetchAsync(def, Merge(settings, secrets), 25, ct);
@@ -214,7 +224,7 @@ public class OrgSystemsController : ControllerBase
         var byEntity = await _store.EntityIdsByOrganizationAsync(user.OrganizationId!, ct);
         return Ok(new
         {
-            systems = systems.Select(s =>
+            systems = systems.Where(s => SystemCatalog.Find(s.Kind) is not { IsService: true }).Select(s =>
             {
                 var def = SystemCatalog.Find(s.Kind);
                 return new { id = s.Id, name = s.Name, kindName = def?.Name ?? s.Kind, kindNameEn = def?.NameEn ?? s.Kind, icon = def?.Icon ?? "database", enabled = s.Enabled,
@@ -234,6 +244,7 @@ public class OrgSystemsController : ControllerBase
         var changed = 0;
         foreach (var s in await _store.ListAsync(user.OrganizationId!, ct))
         {
+            if (SystemCatalog.Find(s.Kind) is { IsService: true }) continue;
             var current = (await _store.EntityIdsAsync(s.Id, ct)).ToHashSet();
             var has = s.AllEntities || current.Contains(entityId);
             var on = want.Contains(s.Id);

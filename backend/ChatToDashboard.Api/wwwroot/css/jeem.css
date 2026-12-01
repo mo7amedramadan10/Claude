@@ -4553,3 +4553,22 @@ body.ff-full-on { overflow: hidden; }
 .filter-dd-check { flex: none; width: 14px; text-align: center; }
 .filter-dd-text { overflow-wrap: anywhere; }
 @media print { .filter-mode { display: none; } }
+
+/* نافذة البريد: «إرسال من المنصة» — الآن أو بجدول */
+.ffem-send { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); }
+.ffem-send > summary { cursor: pointer; padding: 10px 0; font-weight: 700; font-size: var(--fs-sm); color: var(--ink); }
+.ffem-send[open] { padding-bottom: 12px; }
+.ffem-send textarea, .ffem-send select, .ffem-send input { width: 100%; }
+.ffem-sched-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 8px; }
+.ffem-sched-row > div { flex: 1 1 120px; min-width: 0; }
+.ffem-sched-row > .btn { flex: 0 0 auto; }
+.ffem-send-status { min-height: 1.4em; margin-top: 8px; font-size: var(--fs-sm); color: var(--ok); }
+.ffem-send-status.bad { color: var(--danger); }
+.ffem-sched-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ffem-sched-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.ffem-sched-list li.off { opacity: .7; }
+.ffem-sched-list .t { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.ffem-sched-list .t small { color: var(--ink-3); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.ffem-sched-list .t small.bad { color: var(--danger); }
+.ffem-sched-list .t small.to { text-align: start; }
+.ffem-sched-list .a { display: flex; gap: 4px; flex-wrap: wrap; }

@@ -37,7 +37,7 @@ public class ExternalSystemsTests
     [Fact]
     public void Catalog_IsConsistent()
     {
-        Assert.Equal(21, SystemCatalog.All.Count);
+        Assert.Equal(22, SystemCatalog.All.Count); // 21 مصدر بيانات + بريد المنصة (خدمة)
         Assert.Equal(SystemCatalog.All.Count, SystemCatalog.All.Select(d => d.Key).Distinct().Count());
         var cats = SystemCatalog.Categories.Select(c => c.Key).ToHashSet();
         var custom = new[] { "azure_devops", "odoo", "google_sheets", "generic_api", "sql_database" };
@@ -46,7 +46,7 @@ public class ExternalSystemsTests
             Assert.Matches("^[a-z0-9_]+$", d.Key);
             Assert.Contains(d.Category, cats);
             Assert.False(string.IsNullOrWhiteSpace(d.Name)); Assert.False(string.IsNullOrWhiteSpace(d.NameEn));
-            Assert.NotEmpty(d.Fields); Assert.NotEmpty(d.Datasets);
+            Assert.NotEmpty(d.Fields); if (d.IsService) { Assert.Empty(d.Datasets); continue; } Assert.NotEmpty(d.Datasets);
             Assert.Equal(d.Fields.Length, d.Fields.Select(f => f.Key).Distinct().Count());
             if (d.Custom is not null) { Assert.Contains(d.Custom, custom); continue; }
             // كل {حقل} في العناوين والمصادقة معرَّف في حقول النظام

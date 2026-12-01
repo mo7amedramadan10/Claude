@@ -135,4 +135,47 @@ public partial class FreeformController
         foreach (var i in snap.Images) images.Add(await snapshots.ImageAsync(snap.Id, i.Idx, ct) ?? Array.Empty<byte>());
         return File(EmailHtmlBuilder.BuildEml(model, images), "message/rfc822", Slugify(d.Title) + ".eml");
     }
+
+    // ---------------- إرسال المنصة: الآن والمجدول (لمن يرى التصميم) ----------------
+    private static readonly Presentations.PresentationAssistantService.RateLimiter SendLimiter = new(10, TimeSpan.FromMinutes(10));
+
+    private async Task<(Users.AppUser? User, FreeformDesign? Design, IActionResult? Error)> SendTargetAsync(string id, CancellationToken ct)
+    {
+        var cur = await CurrentAsync(ct); if (cur is null) return (null, null, Unauthorized());
+        var (user, selection) = cur.Value;
+        var (d, _, err) = await LoadAsync(id, user, selection, FreeformAccess.View, ct);
+        return err is not null ? (null, null, err) : (user, d, null);
+    }
+
+    [HttpGet("{id}/email/schedules")]
+    public async Task<IActionResult> EmailSchedules(string id, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, d, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.StatusAsync(svc, u!, "design", d!.Id, ct); }
+
+    [HttpPost("{id}/email/schedules")]
+    public async Task<IActionResult> EmailScheduleCreate(string id, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, d, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.CreateAsync(svc, u!, "design", d!.Id, d.Title, PublicBaseUrl(), r, ct); }
+
+    [HttpPut("{id}/email/schedules/{scheduleId}")]
+    public async Task<IActionResult> EmailScheduleUpdate(string id, string scheduleId, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, d, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.UpdateAsync(svc, u!, "design", d!.Id, scheduleId, PublicBaseUrl(), r, ct); }
+
+    [HttpDelete("{id}/email/schedules/{scheduleId}")]
+    public async Task<IActionResult> EmailScheduleDelete(string id, string scheduleId, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    { var (u, d, e) = await SendTargetAsync(id, ct); return e ?? await EmailSendEndpoints.DeleteAsync(svc, u!, "design", d!.Id, scheduleId, ct); }
+
+    [HttpPost("{id}/email/schedules/{scheduleId}/run")]
+    public async Task<IActionResult> EmailScheduleRun(string id, string scheduleId, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    {
+        var (u, d, e) = await SendTargetAsync(id, ct); if (e is not null) return e;
+        if (!SendLimiter.TryConsume(u!.Id)) return StatusCode(429, new { error = "أرسلت رسائل كثيرة في وقت قصير — انتظر بضع دقائق." });
+        return await EmailSendEndpoints.RunAsync(svc, u, "design", d!.Id, scheduleId, ct);
+    }
+
+    [HttpPost("{id}/email/send")]
+    public async Task<IActionResult> EmailSend(string id, [FromBody] EmailScheduleRequest? r, [FromServices] EmailScheduleService svc, CancellationToken ct)
+    {
+        var (u, d, e) = await SendTargetAsync(id, ct); if (e is not null) return e;
+        if (!SendLimiter.TryConsume(u!.Id)) return StatusCode(429, new { error = "أرسلت رسائل كثيرة في وقت قصير — انتظر بضع دقائق." });
+        return await EmailSendEndpoints.SendAsync(svc, u, "design", d!.Id, PublicBaseUrl(), r, ct);
+    }
 }

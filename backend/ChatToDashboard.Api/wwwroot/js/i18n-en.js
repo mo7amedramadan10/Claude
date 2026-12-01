@@ -3,6 +3,18 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  '📨 إرسال من المنصة — الآن أو بجدول': '📨 Send from the platform — now or on a schedule',
+  'المستلمون': 'Recipients', 'متى؟': 'When?', 'مرة واحدة الآن': 'Once, now', 'كل يوم': 'Every day', 'كل أسبوع': 'Every week', 'كل شهر': 'Every month',
+  'اليوم': 'Day', 'يوم الشهر': 'Day of month', 'الساعة': 'Time', '(توقيت الرياض)': '(Riyadh time)', 'إرسال الآن': 'Send now', 'حفظ الجدول': 'Save schedule',
+  'أرسل الآن': 'Send now', 'تشغيل': 'Resume', 'حذف الجدول': 'Delete schedule', 'جداول الإرسال': 'Send schedules', 'لم يُرسل بعد': 'Not sent yet',
+  'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
+  'اكتب عنوان بريد واحدًا على الأقل.': 'Enter at least one email address.', 'جارٍ التصوير والإرسال — قد يأخذ ذلك بضع ثوانٍ…': 'Capturing and sending — this may take a few seconds…',
+  'جارٍ التصوير والإرسال…': 'Capturing and sending…', 'جارٍ الحفظ…': 'Saving…', 'حذف جدول الإرسال هذا؟': 'Delete this send schedule?',
+  'بريد المنصة غير مضبوط لمنظمتك بعد — اضبطه من «الأنظمة الخارجية» ← إضافة نظام ← «بريد المنصة (SMTP)».': 'Platform mail is not set up for your organization yet — set it up from "External systems" → Add system → "Platform mail (SMTP)".',
+  'بريد المنصة غير مضبوط لمنظمتك بعد — اطلب من مسؤول المنظمة ضبطه من «الأنظمة الخارجية».': 'Platform mail is not set up for your organization yet — ask your organization admin to set it up from "External systems".',
+  'التصوير غير متاح على هذا الخادم، فلن تُرسل الرسائل.': 'Rendering is not available on this server, so messages will not be sent.',
+  '✓ جاهز للإرسال': '✓ Ready to send', 'مفعّل': 'Enabled', 'مستلم واحد': 'one recipient',
+
   'الدخول كمستخدم': 'Sign in as user', 'العودة لحسابي': 'Back to my account',
   'ادخل بحساب هذا المستخدم لترى المنصة كما يراها، ثم عُد لحسابك من الشريط العلوي': 'Sign in as this user to see the platform as they do, then return to your account from the top bar',
 
@@ -1948,6 +1960,12 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  '✓ أُرسلت الرسالة إلى {}.': '✓ Message sent to {1}.', '{} مستلمين': '{1} recipients', '✓ حُفظ الجدول: {}.': '✓ Schedule saved: {1}.',
+  'تعذّر الإرسال: {}': 'Could not send: {1}', 'تعذّر الحفظ: {}': 'Could not save: {1}',
+  'كل يوم الساعة {} · {}': 'Every day at {1} · {2}', 'كل شهر يوم {} الساعة {} · {}': 'Monthly on day {1} at {2} · {3}', 'كل {} الساعة {} · {}': 'Every {1} at {2} · {3}',
+  '✓ آخر إرسال {}': '✓ Last sent {1}', '! فشل آخر إرسال: {}': '! Last send failed: {1}',
+  'يُرسل منه: {} — للإرسال الآن والمجدول من نافذة «✉️ بريد».': 'Sends from: {1} — for send-now and scheduled sends from the "✉️ Email" dialog.',
+
   'أنت داخل بحساب «{}» — دخلت بصفتك {}': 'You are signed in as "{1}" — entered as {2}',
 
   '✓ الرسالة جاهزة: اللوحة في {} صور بأرقامها الآن': '✓ Message ready: the dashboard in {1} images with its current figures',

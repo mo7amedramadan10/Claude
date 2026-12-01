@@ -12678,9 +12678,13 @@ function openFfEmailBoard() {
     : 'اللوحة غير منشورة بعد: عند التجهيز تُنشر برابط دائم يفتحه أي شخص معه الرابط (ويمكن إيقافه من «روابط المشاركة»).';
   el('ffem-board-note').classList.remove('hidden');
   el('ffem-slides-row').classList.add('hidden'); el('ffem-mode-row').classList.add('hidden');
+  const link = FF.trackLinks[state.currentHistoryId]; if (link) FFEM.board.shareId = link.id;
   ffemReset();
+  ffemOpenSend();
   el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
 }
+// يهيّئ قسم «إرسال من المنصة» عند فتح النافذة: مطويًّا، ويحمّل جداول هذا الهدف
+function ffemOpenSend() { el('ffem-send').open = false; el('ffem-to').value = ''; el('ffem-freq').value = 'now'; ffemSyncFreq(); ffemLoadSchedules(); }
 function ffemBody() {
   const mode = ffemPaged() ? el('ffem-slides').value : 'all';
   return { slides: mode, index: mode === 'current' ? (FF.nav?.i || 0) : null, count: mode === 'first' ? 5 : null, note: el('ffem-note').value.trim() || null, mode: ffemPaged() ? null : el('ffem-mode').value };
@@ -12707,6 +12711,7 @@ function openFfEmail() {
   el('ffem-mode-row').classList.toggle('hidden', ffemPaged() || FF.design.kind === 'slides' || FF.design.kind === 'motion');
   el('ffem-mode').value = FF.design.kind === 'doc' ? 'text' : 'image';
   ffemReset();
+  ffemOpenSend();
   el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
 }
 function closeFfEmail() { FFEM.seq++; el('ff-email-modal').classList.add('hidden'); (FFEM.board ? el('ff-tk-email') : el('ff-email'))?.focus(); }
@@ -12786,6 +12791,82 @@ async function ffemDraft() {
   } catch (e) { const box = el('ffem-error'); box.textContent = 'تعذّر تنزيل المسودة: ' + e.message; box.classList.remove('hidden'); }
   b.disabled = false;
 }
+// ---- إرسال المنصة: الآن أو بجدول ----
+const FFEM_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function ffemSendBase() { return FFEM.board ? (FFEM.board.shareId ? `/api/share/${encodeURIComponent(FFEM.board.shareId)}/email` : null) : `/api/freeform/${encodeURIComponent(FF.design.id)}/email`; }
+function ffemSendMsg(text, bad) { const n = el('ffem-send-status'); n.textContent = text || ''; n.classList.toggle('bad', !!bad); }
+function ffemSyncFreq() {
+  const f = el('ffem-freq').value;
+  el('ffem-dow-wrap').classList.toggle('hidden', f !== 'weekly'); el('ffem-dom-wrap').classList.toggle('hidden', f !== 'monthly'); el('ffem-time-wrap').classList.toggle('hidden', f === 'now');
+  el('ffem-send-go').textContent = f === 'now' ? 'إرسال الآن' : 'حفظ الجدول';
+}
+function ffemSchedText(x) {
+  const when = x.frequency === 'daily' ? 'كل يوم' : x.frequency === 'monthly' ? `كل شهر يوم ${x.dayOfMonth}` : `كل ${FFEM_DAYS[x.dayOfWeek] || 'أسبوع'}`;
+  const n = (x.recipients || []).length;
+  return `${when} الساعة ${x.time} · ${n === 1 ? 'مستلم واحد' : n + ' مستلمين'}`;
+}
+function ffemRenderSchedules(items) {
+  FFEM.schedules = items || [];
+  el('ffem-sched-list').innerHTML = FFEM.schedules.map(x => {
+    const last = x.lastRunAt ? (x.lastOk ? `✓ آخر إرسال ${relTime(x.lastRunAt)}` : `! فشل آخر إرسال: ${x.lastError || ''}`) : 'لم يُرسل بعد';
+    const next = x.enabled && x.nextRunAt ? ` · التالي ${new Date(x.nextRunAt + (String(x.nextRunAt).endsWith('Z') ? '' : 'Z')).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
+    return `<li class="${x.enabled ? '' : 'off'}" data-sid="${esc(x.id)}">
+      <div class="t"><strong>${esc(ffemSchedText(x))}</strong><small class="${x.lastRunAt && !x.lastOk ? 'bad' : ''}">${esc(x.enabled ? '' : '◌ موقوف · ')}${esc(last)}${esc(next)}</small><small dir="ltr" class="to">${esc((x.recipients || []).join(', '))}</small></div>
+      <div class="a"><button type="button" class="btn btn-sm btn-ghost" data-sch="toggle">${x.enabled ? 'إيقاف' : 'تشغيل'}</button><button type="button" class="btn btn-sm btn-ghost" data-sch="run">أرسل الآن</button><button type="button" class="btn btn-sm btn-ghost" data-sch="del" aria-label="حذف الجدول">حذف</button></div></li>`;
+  }).join('');
+}
+async function ffemLoadSchedules() {
+  const base = ffemSendBase(); const warn = el('ffem-send-warn');
+  warn.classList.add('hidden'); ffemRenderSchedules([]); ffemSendMsg('');
+  if (!base) return; // لوحة لم تُنشر بعد: لا جداول
+  const seq = FFEM.seq;
+  let d; try { const r = await fetch(base + '/schedules'); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch { return; }
+  if (seq !== FFEM.seq) return;
+  el('ffem-tz').textContent = d.timeZone === 'Asia/Riyadh' ? '(توقيت الرياض)' : `(${d.timeZone})`;
+  FFEM.mailReady = !!d.mailReady;
+  if (!d.mailReady) { warn.textContent = d.isAdmin ? 'بريد المنصة غير مضبوط لمنظمتك بعد — اضبطه من «الأنظمة الخارجية» ← إضافة نظام ← «بريد المنصة (SMTP)».' : 'بريد المنصة غير مضبوط لمنظمتك بعد — اطلب من مسؤول المنظمة ضبطه من «الأنظمة الخارجية».'; warn.classList.remove('hidden'); }
+  else if (!d.renderReady) { warn.textContent = 'التصوير غير متاح على هذا الخادم، فلن تُرسل الرسائل.'; warn.classList.remove('hidden'); }
+  ffemRenderSchedules(d.items);
+  if (FFEM.schedules.length) el('ffem-send').open = true;
+}
+async function ffemSendGo() {
+  if (FFEM.sending) return;
+  const f = el('ffem-freq').value, btn = el('ffem-send-go');
+  const recipients = el('ffem-to').value.split(/[\s,;،؛]+/).filter(Boolean);
+  if (!recipients.length) { ffemSendMsg('اكتب عنوان بريد واحدًا على الأقل.', true); el('ffem-to').focus(); return; }
+  FFEM.sending = true; btn.disabled = true; const seq = FFEM.seq;
+  ffemSendMsg(f === 'now' ? 'جارٍ التصوير والإرسال — قد يأخذ ذلك بضع ثوانٍ…' : 'جارٍ الحفظ…');
+  try {
+    if (FFEM.board) { const link = await ffTrackPublishCore(); FFEM.board.shareId = link.id; ffTrackSync(); }
+    const body = { recipients, note: el('ffem-note').value.trim(), options: FFEM.board ? null : ffemBody() };
+    if (f !== 'now') Object.assign(body, { frequency: f, dayOfWeek: +el('ffem-dow').value, dayOfMonth: +el('ffem-dom').value || 1, time: el('ffem-time').value || '08:00' });
+    const r = await fetch(ffemSendBase() + (f === 'now' ? '/send' : '/schedules'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('خطأ ' + r.status));
+    if (seq !== FFEM.seq) return;
+    if (f === 'now') ffemSendMsg(d.warning ? '◐ ' + d.warning : `✓ أُرسلت الرسالة إلى ${d.sent === 1 ? 'مستلم واحد' : d.sent + ' مستلمين'}.`, !!d.warning);
+    else { await ffemLoadSchedules(); ffemSendMsg(`✓ حُفظ الجدول: ${ffemSchedText(d)}.`); el('ffem-freq').value = 'now'; ffemSyncFreq(); }
+  } catch (e) { if (seq === FFEM.seq) ffemSendMsg((f === 'now' ? 'تعذّر الإرسال: ' : 'تعذّر الحفظ: ') + e.message, true); }
+  finally { FFEM.sending = false; btn.disabled = false; }
+}
+el('ffem-freq').addEventListener('change', ffemSyncFreq);
+el('ffem-send-go').addEventListener('click', ffemSendGo);
+el('ffem-sched-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sch]'); if (!b) return;
+  const id = b.closest('li').dataset.sid, x = (FFEM.schedules || []).find(s => s.id === id), base = ffemSendBase(); if (!x || !base) return;
+  const url = `${base}/schedules/${encodeURIComponent(id)}`, act = b.dataset.sch;
+  if (act === 'del' && !confirm('حذف جدول الإرسال هذا؟')) return;
+  b.disabled = true;
+  try {
+    if (act === 'run') ffemSendMsg('جارٍ التصوير والإرسال…');
+    const r = act === 'del' ? await fetch(url, { method: 'DELETE' })
+      : act === 'run' ? await fetch(url + '/run', { method: 'POST' })
+      : await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: !x.enabled }) });
+    const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
+    await ffemLoadSchedules();
+    if (!r.ok) ffemSendMsg((act === 'run' ? 'تعذّر الإرسال: ' : 'تعذّر: ') + (d.error || r.status), true);
+    else if (act === 'run') ffemSendMsg(d.warning ? '◐ ' + d.warning : `✓ أُرسلت الرسالة إلى ${d.sent === 1 ? 'مستلم واحد' : d.sent + ' مستلمين'}.`, !!d.warning);
+  } finally { b.disabled = false; }
+});
 el('ff-email').addEventListener('click', openFfEmail);
 el('ff-tk-email').addEventListener('click', openFfEmailBoard);
 el('ffem-cancel').addEventListener('click', closeFfEmail);
@@ -16587,6 +16668,7 @@ function osCardHtml(x) {
   else if (x.syncing) { st = '⏳ جارٍ السحب'; cls = 'wait'; }
   else if (x.secretsUnreadable) { st = '! أعد إدخال بيانات الدخول'; cls = 'bad'; }
   else if (x.syncError) { st = '! فشل السحب'; cls = 'bad'; }
+  else if (x.service) { st = '✓ جاهز للإرسال'; cls = 'ok'; }
   else if (!entNames) { st = '◐ بلا كيانات'; cls = 'wait'; }
   else if (x.lastSyncedAt) { st = '✓ متصل'; cls = 'ok'; }
   else { st = '◌ لم يُسحب بعد'; cls = ''; }
@@ -16600,10 +16682,10 @@ function osCardHtml(x) {
     <div class="os-meta">
       ${x.syncError && x.enabled ? `<div class="err">${esc(x.syncError)}</div>` : ''}
       ${tables.length ? `<div>${esc(tables.length === 1 ? 'جدول واحد' : tables.length + ' جداول')} · ${esc(rows.toLocaleString('en-US'))} صف${x.lastSyncedAt ? ' · آخر سحب ' + esc(relTime(x.lastSyncedAt)) : ''}</div>` : ''}
-      <div>${entNames ? 'متاح لـ: ' + esc(entNames) : 'لم يُمنح لأي كيان بعد — لن تُسحب بياناته.'}</div>
+      <div>${x.service ? 'يُرسل منه: ' + esc((x.values || {}).from_address || '') + ' — للإرسال الآن والمجدول من نافذة «✉️ بريد».' : entNames ? 'متاح لـ: ' + esc(entNames) : 'لم يُمنح لأي كيان بعد — لن تُسحب بياناته.'}</div>
     </div>
     <div class="os-acts">
-      <button type="button" class="btn btn-sm btn-soft" data-os-act="sync"${x.enabled && entNames ? '' : ' disabled'}>🔄 سحب الآن</button>
+      ${x.service ? '' : `<button type="button" class="btn btn-sm btn-soft" data-os-act="sync"${x.enabled && entNames ? '' : ' disabled'}>🔄 سحب الآن</button>`}
       <button type="button" class="btn btn-sm btn-soft" data-os-act="edit">✎ تعديل</button>
       <button type="button" class="btn btn-sm btn-soft" data-os-act="delete">🗑 حذف</button>
     </div>
@@ -16693,6 +16775,8 @@ function osShowForm(def) {
     : '<div class="empty">لا كيانات في المنظمة بعد.</div>';
   el('os-enabled').checked = x ? !!x.enabled : true;
   osSyncAll();
+  // نظام خدمة (بريد المنصة): لا كيانات تُمنح
+  document.querySelectorAll('#os-form [data-os-entities-block]').forEach(n => n.classList.toggle('hidden', !!def.service));
   el('os-error').classList.add('hidden'); el('os-test-result').classList.add('hidden');
   el('os-name').focus();
 }
@@ -16729,6 +16813,7 @@ el('os-test').addEventListener('click', async () => {
     const d = await res.json().catch(() => ({}));
     if (res.ok && d.ok) {
       box.className = 'os-test ok';
+      if (d.message) box.textContent = '✓ ' + d.message; else
       box.innerHTML = `✓ الاتصال يعمل — «${esc(d.table)}»: عيّنة ${esc(String(d.rows))} صف و${esc(String(d.columnCount))} عمود.<br>الأعمدة: <code>${esc((d.columns || []).join(' · '))}${d.columnCount > (d.columns || []).length ? ' …' : ''}</code>`;
     } else { box.className = 'os-test bad'; box.textContent = '! ' + (d.error || 'تعذّر الاختبار.'); }
   } catch (e) { box.className = 'os-test bad'; box.textContent = '! تعذّر الاتصال بالخادم.'; }

@@ -2850,3 +2850,36 @@ naming policy تلقائية في السيريلايزر.
 - تحقق حي (SQL Server): 12 فحص API (نفسه 400، مجهول 404، العودة بلا جلسة 403، الدخول، المستخدم لا يرى المستخدمين ولا يدخل غيره،
   return-to-platform 403، العودة نظيفة، مستخدم عادي 403) وPlaywright 1400 و390 (16 فحصًا) بلا أخطاء وبلا تمرير أفقي.
 
+## إرسال المنصة: الآن والمجدول — المرحلة 2 من «بريد اللوحات» (2026-12-01) ✅
+
+- **قرارا المستخدم**: بيانات البريد «مع الأنظمة الخارجية ولها إعداداتها» (لكل منظمة لا للمنصّة)، وأي عنوان بريد يستلم.
+- **بريد المنصة نظام خدمة في الكتالوج**: `SystemCatalog.MailKind = "email_smtp"` (**لا يُعاد تسميته**) بـ`SystemDefinition.Service = "mail"`
+  (`IsService`: بلا جداول، لا يُسحب، لا يُمنح لكيانات، ويُستثنى من `for-entity`)، تصنيف `mail`. الحقول: host، port (587)، security
+  (starttls|ssl|none)، username، password (سر مشفّر)، from_address، from_name، test_to. `OrgSystemsController.Test` لنظام خدمة =
+  `MailSender.TestAsync` (اتصال + دخول + رسالة تجريبية إن كُتب `test_to`) ويعيد `message`. الواجهة: البطاقة «✓ جاهز للإرسال» بلا
+  «سحب الآن»، والنموذج بلا قسم الكيانات (`[data-os-entities-block]`).
+- **`Email/MailSender.cs`** (MailKit 5 — `SendAsync(new SendRequest(msg))`): `SettingsAsync(orgId)` = أول نظام بريد مفعّل؛ الاتصال **بمقبس نفتحه
+  نحن** بعد التحقق أن عنوان الخادم عام (`RenderNetworkPolicy.IsPublic`) ما لم يُضبط `ExternalSystems:AllowPrivateNetwork`؛ `Explain` رسائل
+  عربية بلا أسرار؛ `ParseRecipients`/`IsAddress` (يرفض أحرف التحكم)؛ `Build` رسالة multipart بالصور **CID داخلها** (لا روابط للمنصة)؛
+  `SendAsync` رسالة لكل مستلم على حدة ويعيد العدد وأول خطأ.
+- **الجداول** `Email/EmailSchedule.cs`: `dbo.EmailSchedules` (هدف `share`|`design`، مستلمون JSON ≤20، daily|weekly|monthly، اليوم، الساعة،
+  `TimeZone` من `Email:TimeZone`، `OptionsJson` لخيارات تصوير التصميم، `BaseUrl` من طلب الإنشاء إن لم يُضبط `Rendering:PublicBaseUrl`،
+  `NextRunAt`، نتيجة آخر إرسال، `FailCount`). `EmailScheduleMath.Next` (نقية مختبَرة؛ يوم 31 = آخر يوم في الشهر الأقصر). ≤30 جدولًا للمستخدم.
+  **الحجز `ClaimAsync` بشرط `NextRunAt <= @now` لا بالمساواة** — معامل DateTime يُرسل بدقة أقل من DATETIME2 فلم تكن الدورة تعمل.
+- **`Email/EmailScheduleService`** (singleton + HostedService، دورة كل 60 ث، `Email:SchedulerEnabled`): `RunAsync` = مالك نشط ← بريد المنظمة ←
+  تصوير ← بناء ← إرسال. لوحة: `DashboardEmailService.CaptureAsync` (أرقام محدَّثة بصلاحية صاحب الرابط). تصميم: `DesignHtmlAsync` — إن كان
+  منشورًا ببيانات حيّة تُحقن نتائج استعلاماته الآن (`PresentationLiveDataService.GetAsync(force)`)، ثم الهوية والعُدد، واللقطة بمفتاح
+  `sched:<key>` (لا تُعاد لطلب يدوي). خمس إخفاقات متتالية توقف الجدول بسببه. حد يومي للمنظمة في الذاكرة `Email:MaxMessagesPerOrgPerDay` (500).
+  خادم واحد (الحجز في القاعدة يمنع التكرار بين نسخ، والحد اليومي لا).
+- **API** (تحت واجهة البريد لكل هدف؛ المنطق المشترك `Controllers/EmailSendEndpoints.cs`): `/api/share/{id}/email/…` (لصاحب الرابط)
+  و`/api/freeform/{id}/email/…` (لمن يرى التصميم): `GET schedules` (`mailReady, mailFrom, renderReady, timeZone, items`)، `POST schedules`،
+  `PUT|DELETE schedules/{sid}`، `POST schedules/{sid}/run`، `POST send {recipients, note, options}`. 10 إرسالات/10 دقائق للمستخدم. الجدول
+  لصاحبه فقط.
+- **الواجهة**: `<details id="ffem-send">` «📨 إرسال من المنصة — الآن أو بجدول» في `ff-email-modal` (دوال `ffemSendGo/ffemLoadSchedules/
+  ffemRenderSchedules`): المستلمون، «متى؟» (الآن/يومي/أسبوعي/شهري) باليوم والساعة، زر واحد يتبدّل «إرسال الآن/حفظ الجدول»، وقائمة الجداول
+  (إيقاف/تشغيل، أرسل الآن، حذف، آخر إرسال والتالي). للوحة: النشر/تحديث النشر أولًا (`ffTrackPublishCore`). بلا بريد مضبوط: تنبيه يرشد لـ«الأنظمة الخارجية».
+- **تحقق حي** (SQL Server + Chromium + خادم SMTP وهمي في scratchpad `mail/smtp.py`): 37 فحص API (اختبار الاتصال بكلمة خاطئة/صحيحة/رسالة تجريبية،
+  الإرسال الآن لمستلمَين برسالتين منفصلتين وثلاث صور CID وزر الرابط الحيّ، مستلم مرفوض = تحذير جزئي، الجدول وإيقافه وتشغيله، **الدورة الخلفية
+  أرسلت بعد 12 ثانية ونقلت الموعد**، تصميم نصي، مستخدم آخر 404، لا سر في السجل) وPlaywright 1400 و390 (36 فحصًا) بلا أخطاء وبلا تمرير أفقي.
+  `EmailScheduleTests` 430/430. **لم يُجرَّب**: خادم بريد حقيقي (Office 365/Gmail بـSTARTTLS/SSL)، ووصول الرسائل لصناديق حقيقية.
+

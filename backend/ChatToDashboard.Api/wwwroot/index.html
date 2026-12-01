@@ -939,6 +939,26 @@
       <div class="ffem-preview"><iframe id="ffem-preview" title="معاينة الرسالة" sandbox=""></iframe></div>
       <p id="ffem-hint" class="ffem-hint muted"></p>
     </div>
+    <!-- إرسال المنصة نفسها: الآن أو بجدول (يومي/أسبوعي/شهري) عبر بريد المنظمة المضبوط في «الأنظمة الخارجية» -->
+    <details id="ffem-send" class="ffem-send">
+      <summary>📨 إرسال من المنصة — الآن أو بجدول</summary>
+      <div id="ffem-send-warn" class="model-switch-note hidden" role="status"></div>
+      <label class="share-expiry-label" for="ffem-to">المستلمون</label>
+      <textarea id="ffem-to" rows="2" dir="ltr" placeholder="name@example.com, other@example.com"></textarea>
+      <div class="ffem-sched-row">
+        <div><label class="share-expiry-label" for="ffem-freq">متى؟</label>
+          <select id="ffem-freq"><option value="now">مرة واحدة الآن</option><option value="daily">كل يوم</option><option value="weekly">كل أسبوع</option><option value="monthly">كل شهر</option></select></div>
+        <div id="ffem-dow-wrap" class="hidden"><label class="share-expiry-label" for="ffem-dow">اليوم</label>
+          <select id="ffem-dow"><option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option></select></div>
+        <div id="ffem-dom-wrap" class="hidden"><label class="share-expiry-label" for="ffem-dom">يوم الشهر</label>
+          <input id="ffem-dom" type="number" min="1" max="31" value="1" inputmode="numeric"></div>
+        <div id="ffem-time-wrap" class="hidden"><label class="share-expiry-label" for="ffem-time">الساعة <small class="muted" id="ffem-tz"></small></label>
+          <input id="ffem-time" type="time" value="08:00"></div>
+        <button type="button" id="ffem-send-go" class="btn btn-primary">إرسال الآن</button>
+      </div>
+      <div id="ffem-send-status" class="ffem-send-status" role="status" aria-live="polite"></div>
+      <ul id="ffem-sched-list" class="ffem-sched-list" aria-label="جداول الإرسال"></ul>
+    </details>
     <div id="ffem-error" class="model-switch-note bad hidden" role="alert"></div>
     <div class="modal-actions">
       <button type="button" id="ffem-cancel">إغلاق</button>
@@ -1070,12 +1090,12 @@
       <p class="modal-note" id="os-form-note"></p>
       <div class="field"><label for="os-name">الاسم المعروض</label><input id="os-name" type="text" maxlength="120"></div>
       <div id="os-fields"></div>
-      <div class="os-ent">
+      <div class="os-ent" data-os-entities-block>
         <div class="os-ent-head">من يرى بيانات هذا النظام؟</div>
         <label class="um-sw-row"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="um-sw-txt"><strong>كل الكيانات</strong><small>الحالية وأي كيان يُضاف لاحقًا</small></span><span class="switch"><input type="checkbox" role="switch" id="os-all" aria-label="كل الكيانات"><span></span></span></label>
         <div id="os-entities" class="um-sw-list"></div>
       </div>
-      <label class="os-enabled"><input type="checkbox" id="os-enabled" checked> <span>مفعّل (يُسحب ويظهر للكيانات)</span></label>
+      <label class="os-enabled"><input type="checkbox" id="os-enabled" checked> <span>مفعّل</span></label>
       <div id="os-test-result" class="os-test hidden" role="status"></div>
       <div id="os-error" class="roles-error hidden" role="alert"></div>
       <div class="modal-actions">
