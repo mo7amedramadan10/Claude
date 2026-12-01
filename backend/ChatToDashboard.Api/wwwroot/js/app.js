@@ -1265,7 +1265,10 @@ function enableWidgetDragDrop(card, w) {
 function findWidget(id) { return (state.dashboard?.widgets || []).find(w => w.id === id); }
 
 function snapshotDashboard() {
-  return JSON.parse(JSON.stringify({ summary: state.dashboard.summary, widgets: state.dashboard.widgets }));
+  // طريقة عرض كل فلتر (رقائق/قائمة) جزء من التحرير فتدخل التراجع؛ تعريفات الفلاتر نفسها لا تتغيّر بالتحرير
+  const filterDisplay = {};
+  (state.dashboard.filters || []).forEach(f => { if (f.id) filterDisplay[f.id] = f.display || null; });
+  return JSON.parse(JSON.stringify({ summary: state.dashboard.summary, widgets: state.dashboard.widgets, filterDisplay }));
 }
 function updateUndoRedoButtons() {
   el('btn-undo').disabled = !state.editHistory.past.length;
@@ -1280,6 +1283,10 @@ function pushUndo() {
 function applySnapshot(snap) {
   state.dashboard.summary = snap.summary;
   state.dashboard.widgets = snap.widgets;
+  if (snap.filterDisplay) (state.dashboard.filters || []).forEach(f => {
+    if (!(f.id in snap.filterDisplay)) return;
+    if (snap.filterDisplay[f.id]) f.display = snap.filterDisplay[f.id]; else delete f.display;
+  });
   renderDashboard();
   scheduleAutosave();
 }
@@ -3948,10 +3955,8 @@ function buildSelectFilterControl(f) {
   const selected = state.activeFilters[f.id] || [];
   const isMulti = f.type === 'multi_select';
 
-  const label = document.createElement('span');
-  label.className = 'filter-ctl-label';
-  label.textContent = f.label;
-  wrap.appendChild(label);
+  wrap.appendChild(buildFilterLabel(f));
+  if (f.display === 'dropdown') { wrap.classList.add('is-dd'); wrap.appendChild(buildFilterDropdown(f, selected, isMulti)); return wrap; }
 
   const row = document.createElement('div');
   row.className = 'filter-chip-row';
@@ -3986,6 +3991,134 @@ function buildSelectFilterControl(f) {
   wrap.appendChild(row);
   return wrap;
 }
+
+// عنوان الفلتر؛ وفي وضع التحرير يحمل مبدّل طريقة العرض (رقائق / قائمة منسدلة) — يُحفظ مع اللوحة في f.display.
+function buildFilterLabel(f) {
+  const head = document.createElement('span');
+  head.className = 'filter-ctl-label';
+  const name = document.createElement('span');
+  name.textContent = f.label;
+  head.appendChild(name);
+  if (state.editMode && !state.shareId && f.id) {
+    const seg = document.createElement('span');
+    seg.className = 'filter-mode'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', `طريقة عرض فلتر ${f.label}`);
+    [['chips', 'رقائق'], ['dropdown', 'قائمة']].forEach(([mode, text]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text;
+      const on = (f.display === 'dropdown') === (mode === 'dropdown');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = mode === 'dropdown' ? 'اعرضه قائمة منسدلة' : 'اعرض كل القيم رقائق';
+      b.addEventListener('click', () => setFilterDisplay(f.id, mode));
+      seg.appendChild(b);
+    });
+    head.appendChild(seg);
+  }
+  return head;
+}
+
+function setFilterDisplay(filterId, mode) {
+  const f = (state.dashboard?.filters || []).find(x => x.id === filterId);
+  if (!f || (f.display === 'dropdown') === (mode === 'dropdown')) return;
+  pushUndo();
+  if (mode === 'dropdown') f.display = 'dropdown'; else delete f.display;
+  state.filterDdOpen = null;
+  renderDashboard(); scheduleAutosave(); updateUndoRedoButtons();
+}
+
+// فلتر اختيار بشكل قائمة منسدلة: زر يلخّص المختار، ولوحة بخيارات (وبحث عند كثرتها). الاختيار المفرد يغلقها،
+// والمتعدد يبقيها مفتوحة عبر إعادة رسم الشريط (state.filterDdOpen).
+function buildFilterDropdown(f, selected, isMulti) {
+  const opts = f.options || [];
+  const box = document.createElement('div');
+  box.className = 'filter-dd'; box.dataset.filterDd = f.id;
+  const labelOf = v => (opts.find(o => o.value === v) || {}).label ?? v;
+  const summary = !selected.length ? 'الكل' : selected.length === 1 ? labelOf(selected[0]) : `${selected.length} مختارة`;
+
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'filter-dd-btn' + (selected.length ? ' is-on' : '');
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-label', `${f.label}: ${summary}`);
+  btn.innerHTML = `<span class="filter-dd-val">${esc(summary)}</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chev-down"/></svg>`;
+  box.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'filter-dd-panel'; panel.setAttribute('role', 'listbox');
+  if (isMulti) panel.setAttribute('aria-multiselectable', 'true');
+  panel.setAttribute('aria-label', f.label);
+  let search = null;
+  if (opts.length > 8) {
+    search = document.createElement('input');
+    search.type = 'search'; search.className = 'filter-dd-search'; search.placeholder = 'ابحث…'; search.setAttribute('aria-label', `ابحث في ${f.label}`);
+    panel.appendChild(search);
+  }
+  const list = document.createElement('div');
+  list.className = 'filter-dd-list';
+  const addOpt = (text, on, pick) => {
+    const o = document.createElement('button');
+    o.type = 'button'; o.className = 'filter-dd-opt'; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', on ? 'true' : 'false');
+    o.innerHTML = `<span class="filter-dd-check" aria-hidden="true">${on ? '✓' : ''}</span><span class="filter-dd-text">${esc(text)}</span>`;
+    o.addEventListener('click', pick);
+    list.appendChild(o);
+  };
+  addOpt('الكل', !selected.length, () => { state.filterDdOpen = null; setFilterValue(f.id, []); });
+  opts.forEach(o => {
+    const on = selected.includes(o.value);
+    addOpt(o.label, on, () => {
+      if (isMulti) { state.filterDdOpen = f.id; state.filterDdFocus = o.label; setFilterValue(f.id, on ? selected.filter(v => v !== o.value) : [...selected, o.value]); }
+      else { state.filterDdOpen = null; setFilterValue(f.id, on ? [] : [o.value]); }
+    });
+  });
+  panel.appendChild(list);
+  box.appendChild(panel);
+
+  const setOpen = open => {
+    box.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    state.filterDdOpen = open ? f.id : (state.filterDdOpen === f.id ? null : state.filterDdOpen);
+    if (open) {
+      document.querySelectorAll('.filter-dd.open').forEach(x => { if (x !== box) { x.classList.remove('open'); x.querySelector('.filter-dd-btn')?.setAttribute('aria-expanded', 'false'); } });
+      // لا تخرج اللوحة من حافة الحاوية: إن ضاق جانب البداية تمتد من جانب النهاية
+      panel.classList.remove('flip');
+      const clip = (box.closest('#dash-pane') || document.documentElement).getBoundingClientRect();
+      const r = panel.getBoundingClientRect();
+      if (r.left < clip.left + 4 || r.right > clip.right - 4) panel.classList.add('flip');
+    }
+  };
+  btn.addEventListener('click', e => { e.stopPropagation(); setOpen(!box.classList.contains('open')); if (box.classList.contains('open')) (search || list.querySelector('.filter-dd-opt'))?.focus(); });
+  panel.addEventListener('click', e => e.stopPropagation());
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && box.classList.contains('open')) { e.stopPropagation(); setOpen(false); btn.focus(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [...list.querySelectorAll('.filter-dd-opt:not([hidden])')]; if (!items.length) return;
+    e.preventDefault();
+    if (!box.classList.contains('open')) setOpen(true);
+    const i = items.indexOf(document.activeElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+  });
+  if (search) search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    list.querySelectorAll('.filter-dd-opt').forEach((o, i) => { o.hidden = i > 0 && !!q && !o.textContent.toLowerCase().includes(q); });
+  });
+  btn.setAttribute('aria-expanded', 'false');
+  // بعد اختيار في فلتر متعدد يُعاد رسم الشريط: تُفتح اللوحة ثانية ويعود التركيز إلى الخيار نفسه
+  if (state.filterDdOpen === f.id) requestAnimationFrame(() => {
+    if (!box.isConnected) return;
+    setOpen(true);
+    const again = state.filterDdFocus && [...list.querySelectorAll('.filter-dd-opt')].find(o => o.textContent === state.filterDdFocus);
+    (again || search || list.querySelector('.filter-dd-opt'))?.focus({ preventScroll: true });
+    if (again) again.scrollIntoView({ block: 'nearest' });
+  });
+  return box;
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = document.querySelector('.filter-dd.open'); if (!open) return;
+  state.filterDdOpen = null; open.classList.remove('open');
+  const b = open.querySelector('.filter-dd-btn'); b?.setAttribute('aria-expanded', 'false'); b?.focus();
+});
+document.addEventListener('click', () => {
+  state.filterDdOpen = null;
+  document.querySelectorAll('.filter-dd.open').forEach(x => { x.classList.remove('open'); x.querySelector('.filter-dd-btn')?.setAttribute('aria-expanded', 'false'); });
+});
 
 function buildRangeFilterControl(f) {
   const wrap = document.createElement('div');

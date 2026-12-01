@@ -186,6 +186,12 @@ public class DashboardFilter
 
     [JsonPropertyName("appliesTo")]
     public string AppliesTo { get; set; } = "dashboard";
+
+    /// <summary>طريقة عرض فلتر الاختيار في الشريط: null/"chips" = رقائق ظاهرة كلها، "dropdown" = قائمة منسدلة.
+    /// يضبطها المستخدم من وضع التحرير (لا الموديل)، وتُحفظ مع اللوحة.</summary>
+    [JsonPropertyName("display")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Display { get; set; }
 }
 
 public class FilterOption

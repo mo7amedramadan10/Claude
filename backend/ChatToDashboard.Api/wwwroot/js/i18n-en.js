@@ -3,6 +3,11 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  "رقائق": "Chips",
+  "قائمة": "List",
+  "اعرضه قائمة منسدلة": "Show as a dropdown",
+  "اعرض كل القيم رقائق": "Show all values as chips",
+  "ابحث…": "Search…",
   "الأنظمة الخارجية": "External systems",
   "اربط أنظمة منظمتك واسحب بياناتها جداولَ جاهزة للوحات": "Connect your organization's systems and pull their data as tables ready for dashboards",
   "+ ربط نظام": "+ Connect a system",
@@ -1930,6 +1935,9 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  "{} مختارة": "{1} selected",
+  "طريقة عرض فلتر {}": "Display mode for filter {1}",
+  "ابحث في {}": "Search in {1}",
   "الأنظمة الخارجية ({})": "External systems ({1})",
   "متاح لـ: {}": "Available to: {1}",
   "ربط: {}": "Connect: {1}",
