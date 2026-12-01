@@ -4467,8 +4467,9 @@ body.ff-full-on { overflow: hidden; }
 #ff-email-modal .ffem-wait { display: flex; justify-content: center; padding: 26px 8px; border: 1px dashed var(--line); border-radius: 10px; margin-bottom: 12px; }
 #ff-email-modal .ffem-wait.hidden { display: none; }
 #ff-email-modal .ffem-status { font-weight: 700; color: var(--ok); margin-bottom: 8px; }
-#ff-email-modal .ffem-preview { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #F3F5F7; }
-#ff-email-modal .ffem-preview iframe { display: block; width: 100%; height: min(46vh, 430px); border: 0; background: #F3F5F7; }
+/* الرسالة بعرضها الحقيقي (688px) مصغّرة لتلائم النافذة — ffemFitPreview يضبط المقياس */
+#ff-email-modal .ffem-preview { position: relative; height: min(46vh, 430px); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #F3F5F7; }
+#ff-email-modal .ffem-preview iframe { position: absolute; top: 0; inset-inline-start: 0; width: 688px; height: 100%; border: 0; background: #F3F5F7; }
 #ff-email-modal .ffem-hint { font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 12px; }
 #ff-email-modal .modal-actions { flex-wrap: wrap; }
 @media (max-width: 520px) { #ff-email-modal .modal-actions > button { flex: 1 1 auto; } }

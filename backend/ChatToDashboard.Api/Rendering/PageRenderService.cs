@@ -20,6 +20,8 @@ public sealed class PageRenderRequest
     /// <summary>فهارس الشرائح المطلوبة (من صفر)؛ null = الكل حتى <see cref="MaxImages"/>.</summary>
     public List<int>? Slides { get; set; }
     public int MaxImages { get; set; } = 20;
+    /// <summary>نسخة نصية: الصفحة تُقرأ شجرة نص وأنماط (<see cref="EmailDomWalker"/>) وتُصوَّر الرسوم والصور فقط. للصفحات العادية لا الشرائح.</summary>
+    public bool Rich { get; set; }
 }
 
 public sealed class PageRenderResult
@@ -30,6 +32,8 @@ public sealed class PageRenderResult
     /// <summary>هل اقتُطع الناتج (شرائح أكثر من الحد، أو صفحة أطول من الحد).</summary>
     public bool Truncated { get; set; }
     public string Lang { get; set; } = "ar";
+    /// <summary>شجرة النسخة النصية {tree, dir, rootBg} (null = الرسالة صور فقط).</summary>
+    public string? BodyJson { get; set; }
 }
 
 /// <summary>التصوير غير متاح (لا متصفح) أو فشل — برسالة تصلح للعرض على المستخدم.</summary>
@@ -185,6 +189,7 @@ public sealed class PageRenderService
             return result;
         }
 
+        if (request.Rich && await CaptureRichAsync(page, result, scale, ct)) return result;
         // صفحة عادية (مستند، تصميم، لوحة، أو صفحة بلا شرائح): الصفحة كاملة مقطّعة إلى شرائط متتالية.
         const int slice = 1100;
         var height = await page.EvaluateFunctionAsync<double>("() => Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0, window.innerHeight)");
@@ -199,6 +204,32 @@ public sealed class PageRenderService
             result.Images.Add(new RenderedImage(bytes, (int)Math.Round(width * scale), (int)Math.Round(h * scale), n++));
         }
         return result;
+    }
+
+    /// <summary>النسخة النصية: شجرة الصفحة من <see cref="EmailDomWalker"/> + لقطة لكل رسم/صورة فيها. false = الصفحة لا تصلح
+    /// نصًّا (بلا نص يُذكر أو فشل القارئ) فتُصوَّر كاملة كالمعتاد.</summary>
+    private static async Task<bool> CaptureRichAsync(IPage page, PageRenderResult result, double scale, CancellationToken ct)
+    {
+        string json;
+        try { json = await page.EvaluateFunctionAsync<string>(EmailDomWalker.Script).WaitAsync(TimeSpan.FromSeconds(20), ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return false; }
+        if (string.IsNullOrEmpty(json) || json.Length > 3_000_000) return false;
+        System.Text.Json.JsonDocument doc;
+        try { doc = System.Text.Json.JsonDocument.Parse(json, Email.EmailRichRenderer.JsonOptions); } catch (System.Text.Json.JsonException) { return false; }
+        using var _ = doc;
+        var root = doc.RootElement;
+        if (!root.TryGetProperty("tree", out var tree) || tree.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+        if (!root.TryGetProperty("textLen", out var tl) || tl.GetInt32() < 40) return false;
+        foreach (var s in root.GetProperty("shots").EnumerateArray())
+        {
+            ct.ThrowIfCancellationRequested();
+            double x = Math.Max(0, s[0].GetDouble()), y = Math.Max(0, s[1].GetDouble()), w = s[2].GetDouble(), h = s[3].GetDouble();
+            var bytes = await page.ScreenshotDataAsync(new ScreenshotOptions { Type = ScreenshotType.Jpeg, Quality = 88, CaptureBeyondViewport = true, Clip = new Clip { X = (decimal)x, Y = (decimal)y, Width = (decimal)w, Height = (decimal)h } });
+            result.Images.Add(new RenderedImage(bytes, (int)Math.Round(w * scale), (int)Math.Round(h * scale), result.Images.Count));
+        }
+        result.Truncated = root.TryGetProperty("truncated", out var tr) && tr.ValueKind == System.Text.Json.JsonValueKind.True;
+        result.BodyJson = System.Text.Json.JsonSerializer.Serialize(new { tree, dir = root.GetProperty("dir").GetString(), rootBg = root.TryGetProperty("rootBg", out var rb) ? rb.GetString() : null }, new System.Text.Json.JsonSerializerOptions { MaxDepth = 512 });
+        return true;
     }
 
     private static Clip ClipOf(double[]? box, int vw, int vh)

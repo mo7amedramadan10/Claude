@@ -15,6 +15,8 @@ public sealed class EmailSnapshot
     public int Total { get; set; }
     public bool Truncated { get; set; }
     public DateTime CreatedAt { get; set; }
+    /// <summary>شجرة النسخة النصية (null = صور فقط).</summary>
+    public string? BodyJson { get; set; }
     public List<EmailSnapshotImage> Images { get; set; } = new();
 }
 
@@ -52,6 +54,7 @@ public class EmailSnapshotStore
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EmailSnapshots_Design' AND object_id = OBJECT_ID('dbo.EmailSnapshots'))
                 CREATE INDEX IX_EmailSnapshots_Design ON {T} ([DesignId], [Version], [OptionsKey]);
                 """);
+            await c.ExecuteAsync($"IF COL_LENGTH('dbo.EmailSnapshots', 'BodyJson') IS NULL ALTER TABLE {T} ADD [BodyJson] NVARCHAR(MAX) NULL;");
             _ready = true;
         }
         finally { _gate.Release(); }
@@ -61,7 +64,7 @@ public class EmailSnapshotStore
     {
         if (s is null) return null;
         s.Images = (await c.QueryAsync<EmailSnapshotImage>($"SELECT Idx, Width, Height, SourceIndex FROM {TI} WHERE SnapshotId = @id ORDER BY Idx", new { id = s.Id })).ToList();
-        return s.Images.Count == 0 ? null : s;
+        return s.Images.Count == 0 && s.BodyJson is null ? null : s;
     }
 
     /// <summary>أحدث لقطة للتصميم بالإصدار والخيارات نفسها (لإعادة استخدامها بلا تصوير جديد).</summary>
@@ -69,7 +72,7 @@ public class EmailSnapshotStore
     {
         await EnsureAsync(ct);
         await using var c = await _db.OpenConnectionAsync(ct);
-        var s = await c.QueryFirstOrDefaultAsync<EmailSnapshot>($"SELECT TOP 1 Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedAt FROM {T} WHERE DesignId = @designId AND Version = @version AND OptionsKey = @optionsKey ORDER BY CreatedAt DESC", new { designId, version, optionsKey });
+        var s = await c.QueryFirstOrDefaultAsync<EmailSnapshot>($"SELECT TOP 1 Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedAt, BodyJson FROM {T} WHERE DesignId = @designId AND Version = @version AND OptionsKey = @optionsKey ORDER BY CreatedAt DESC", new { designId, version, optionsKey });
         return await WithImagesAsync(c, s);
     }
 
@@ -77,7 +80,7 @@ public class EmailSnapshotStore
     {
         await EnsureAsync(ct);
         await using var c = await _db.OpenConnectionAsync(ct);
-        var s = await c.QueryFirstOrDefaultAsync<EmailSnapshot>($"SELECT Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedAt FROM {T} WHERE Id = @id", new { id });
+        var s = await c.QueryFirstOrDefaultAsync<EmailSnapshot>($"SELECT Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedAt, BodyJson FROM {T} WHERE Id = @id", new { id });
         return await WithImagesAsync(c, s);
     }
 
@@ -87,11 +90,11 @@ public class EmailSnapshotStore
         var s = new EmailSnapshot
         {
             Id = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12)).ToLowerInvariant(),
-            DesignId = designId, Version = version, OptionsKey = optionsKey, Kind = kind, Lang = result.Lang, Total = result.Total, Truncated = result.Truncated, CreatedAt = DateTime.UtcNow,
+            DesignId = designId, Version = version, OptionsKey = optionsKey, Kind = kind, Lang = result.Lang, Total = result.Total, Truncated = result.Truncated, CreatedAt = DateTime.UtcNow, BodyJson = result.BodyJson,
         };
         await using var c = await _db.OpenConnectionAsync(ct);
-        await c.ExecuteAsync($"INSERT INTO {T} (Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedByUserId, CreatedAt) VALUES (@Id, @DesignId, @Version, @OptionsKey, @Kind, @Lang, @Total, @Truncated, @userId, @CreatedAt)",
-            new { s.Id, s.DesignId, s.Version, s.OptionsKey, s.Kind, s.Lang, s.Total, s.Truncated, userId, s.CreatedAt });
+        await c.ExecuteAsync($"INSERT INTO {T} (Id, DesignId, Version, OptionsKey, Kind, Lang, Total, Truncated, CreatedByUserId, CreatedAt, BodyJson) VALUES (@Id, @DesignId, @Version, @OptionsKey, @Kind, @Lang, @Total, @Truncated, @userId, @CreatedAt, @BodyJson)",
+            new { s.BodyJson, s.Id, s.DesignId, s.Version, s.OptionsKey, s.Kind, s.Lang, s.Total, s.Truncated, userId, s.CreatedAt });
         for (var i = 0; i < result.Images.Count; i++)
         {
             var img = result.Images[i];

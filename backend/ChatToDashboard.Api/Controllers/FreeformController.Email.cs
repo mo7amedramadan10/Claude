@@ -14,6 +14,8 @@ public class FreeformEmailRequest
     public int? Index { get; set; }
     public int? Count { get; set; }
     public string? Note { get; set; }
+    /// <summary>شكل الرسالة للصفحات العادية: text (نص حقيقي والرسوم صور — افتراضي للمستند) أو image (الصفحة صورة مطابقة).</summary>
+    public string? Mode { get; set; }
 }
 
 // «نسخة البريد» لتصميم حر: الصفحة تُصوَّر على الخادم (Chromium) وتُبنى منها رسالة HTML تصلح لبرامج البريد.
@@ -33,6 +35,13 @@ public partial class FreeformController
         if (mode == "current" && r?.Index is { } i && i >= 0) return ($"one:{i}", new List<int> { i });
         if (mode == "first" && r?.Count is { } n && n > 0) { n = Math.Min(n, maxSlides); return ($"first:{n}", Enumerable.Range(0, n).ToList()); }
         return ($"all:{maxSlides}", null);
+    }
+
+    /// <summary>هل تُبنى الرسالة نصًّا حقيقيًّا: للصفحات العادية فقط (لا الشرائح والحركة)؛ الافتراضي نص للمستند وصورة لغيره.</summary>
+    internal static bool EmailRich(string? mode, string kind)
+    {
+        if (kind is "slides" or "motion") return false;
+        return (mode ?? "").Trim().ToLowerInvariant() switch { "text" => true, "image" => false, _ => kind == "doc" };
     }
 
     /// <summary>عنوان المنصة كما يراه مستلم الرسالة: <c>Rendering:PublicBaseUrl</c> إن ضُبط، وإلا عنوان الطلب الحالي.</summary>
@@ -55,7 +64,7 @@ public partial class FreeformController
         if (note is { Length: > 2000 }) note = note[..2000];
         return new EmailModel
         {
-            Title = d.Title, Kind = snap.Kind, Lang = snap.Lang, Note = note, Total = snap.Total, Truncated = snap.Truncated, OpenUrl = open,
+            Title = d.Title, Kind = snap.Kind, Lang = snap.Lang, Note = note, Total = snap.Total, Truncated = snap.Truncated, OpenUrl = open, BodyJson = snap.BodyJson,
             Images = snap.Images.Select(i => new EmailImage($"{baseUrl}/api/freeform/email/{snap.Id}/{i.Idx}.jpg", i.Width, i.Height, i.SourceIndex)).ToList(),
         };
     }
@@ -71,6 +80,8 @@ public partial class FreeformController
         var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
         var max = Math.Clamp(config.GetValue("Rendering:EmailMaxSlides", 20), 1, 40);
         var (key, slides) = EmailOptions(request, max);
+        var rich = EmailRich(request?.Mode, d.Kind);
+        if (rich) { key = "text"; slides = null; }
         var snap = await snapshots.FindAsync(d.Id, d.Version, key, ct);
         var cached = snap is not null;
         if (snap is null)
@@ -81,9 +92,9 @@ public partial class FreeformController
             html = FreeformDataBlock.EnsureBlocksKit(html);
             html = FreeformDataBlock.EnsureMotionKit(html);
             PageRenderResult result;
-            try { result = await render.RenderAsync(new PageRenderRequest { Html = html, Kind = d.Kind, Slides = slides, MaxImages = max }, ct); }
+            try { result = await render.RenderAsync(new PageRenderRequest { Html = html, Kind = d.Kind, Slides = slides, MaxImages = max, Rich = rich }, ct); }
             catch (PageRenderException ex) { return StatusCode(502, new { error = ex.Message, code = "render_failed" }); }
-            if (result.Images.Count == 0) return StatusCode(502, new { error = "لم ينتج عن تصوير الصفحة أي صورة.", code = "render_failed" });
+            if (result.Images.Count == 0 && result.BodyJson is null) return StatusCode(502, new { error = "لم ينتج عن تصوير الصفحة أي صورة.", code = "render_failed" });
             snap = await snapshots.SaveAsync(d.Id, d.Version, key, d.Kind, user.Id, result, ct);
         }
         var model = await EmailModelAsync(d, snap, request?.Note, ct);
@@ -92,7 +103,7 @@ public partial class FreeformController
             snapshotId = snap.Id, subject = model.Title, html = EmailHtmlBuilder.BuildFragment(model), text = EmailHtmlBuilder.BuildText(model),
             images = model.Images.Select(i => new { url = i.Url, width = i.Width, height = i.Height, index = i.SourceIndex }),
             total = snap.Total, truncated = snap.Truncated, lang = snap.Lang, kind = snap.Kind, version = snap.Version, cached,
-            publishedUrl = model.OpenUrl, sizeBytes = (string?)null,
+            publishedUrl = model.OpenUrl, mode = snap.BodyJson is null ? "image" : "text", fallback = rich && snap.BodyJson is null,
         });
     }
 

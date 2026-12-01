@@ -12559,7 +12559,7 @@ const FFEM = { data: null, busy: false, seq: 0 };
 function ffemPaged() { const k = FF.design?.kind; return (k === 'slides' || k === 'motion') && (FF.nav?.n || 0) >= 2; }
 function ffemBody() {
   const mode = ffemPaged() ? el('ffem-slides').value : 'all';
-  return { slides: mode, index: mode === 'current' ? (FF.nav?.i || 0) : null, count: mode === 'first' ? 5 : null, note: el('ffem-note').value.trim() || null };
+  return { slides: mode, index: mode === 'current' ? (FF.nav?.i || 0) : null, count: mode === 'first' ? 5 : null, note: el('ffem-note').value.trim() || null, mode: ffemPaged() ? null : el('ffem-mode').value };
 }
 function ffemReset() {
   FFEM.data = null; FFEM.seq++;
@@ -12576,6 +12576,9 @@ function openFfEmail() {
   sel.options[1].textContent = motion ? `المشهد الحالي فقط (${(FF.nav?.i || 0) + 1})` : `الشريحة الحالية فقط (${(FF.nav?.i || 0) + 1})`;
   sel.options[2].hidden = motion || (FF.nav?.n || 0) <= 5; sel.options[2].textContent = 'أول 5 شرائح';
   sel.value = 'all';
+  // الصفحات العادية: نص حقيقي افتراضيًا للمستند، وصورة مطابقة لغيره (تخطيطه أعقد من أن يُضمن نصًّا)
+  el('ffem-mode-row').classList.toggle('hidden', ffemPaged() || FF.design.kind === 'slides' || FF.design.kind === 'motion');
+  el('ffem-mode').value = FF.design.kind === 'doc' ? 'text' : 'image';
   ffemReset();
   el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
 }
@@ -12596,20 +12599,29 @@ async function ffemBuild() {
   if (err) { const box = el('ffem-error'); box.textContent = 'تعذّر تجهيز الرسالة: ' + err; box.classList.remove('hidden'); return; }
   FFEM.data = d;
   const n = (d.images || []).length, paged = (d.total || 0) >= 2, unit = d.kind === 'motion' ? 'مشهد' : 'شريحة';
-  let status = paged ? `✓ الرسالة جاهزة: ${n} ${unit} من ${d.total}` : `✓ الرسالة جاهزة`;
+  let status = paged ? `✓ الرسالة جاهزة: ${n} ${unit} من ${d.total}` : d.mode === 'text' ? (n ? `✓ الرسالة جاهزة: نص حقيقي و${n} صورة للرسوم` : '✓ الرسالة جاهزة: نص حقيقي كلها') : `✓ الرسالة جاهزة`;
+  if (d.fallback) status += ' — تعذّر تحويل هذه الصفحة إلى نص فأُرسلت صورة';
   if (d.truncated) status += paged ? ' (الحد الأقصى للرسالة الواحدة)' : ' — الصفحة طويلة فاقتُصر على أولها';
   el('ffem-status').textContent = status;
   const hints = [];
   if (!d.publishedUrl) hints.push('التصميم غير منشور، فالرسالة بلا زر «افتح النسخة التفاعلية» — انشره ثم جهّز الرسالة من جديد ليظهر.');
   if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) hints.push('في «نسخ كبريد» الصور روابط إلى هذا الخادم، فلا يراها مستلم لا يصل إليه — استخدم «مسودة Outlook» فالصور داخل الملف.');
+  if (d.mode === 'text') hints.push('النص الحقيقي يتبع عرض الرسالة، فقد يختلف ترتيبه قليلًا عن الصفحة؛ وحقول النماذج والأزرار لا تُنقل. للشكل المطابق تمامًا اختر «صورة مطابقة».');
   hints.push('الرسالة من الإصدار المحفوظ للتصميم؛ الأجزاء التفاعلية والحركة تظهر صورًا ثابتة.');
   el('ffem-hint').textContent = hints.join(' ');
   const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"></head><body style="margin:0">${d.html}</body></html>`;
   el('ffem-preview').srcdoc = doc;
-  el('ffem-ready').classList.remove('hidden');
+  el('ffem-ready').classList.remove('hidden'); ffemFitPreview();
   el('ffem-copy').classList.remove('hidden'); el('ffem-eml').classList.remove('hidden'); el('ffem-build').classList.add('hidden');
   el('ffem-copy').focus();
 }
+function ffemFitPreview() {
+  const f = el('ffem-preview'), wrap = f.parentElement; if (!wrap.clientWidth) return;
+  const k = Math.min(1, wrap.clientWidth / 688);
+  f.style.transformOrigin = getComputedStyle(wrap).direction === 'rtl' ? 'top right' : 'top left';
+  f.style.transform = k < 1 ? `scale(${k})` : ''; f.style.height = (wrap.clientHeight / k) + 'px';
+}
+window.addEventListener('resize', () => { if (FFEM.data && !el('ff-email-modal').classList.contains('hidden')) ffemFitPreview(); });
 async function ffemCopy() {
   const d = FFEM.data; if (!d) return;
   let ok = true;
@@ -12646,6 +12658,7 @@ el('ffem-build').addEventListener('click', ffemBuild);
 el('ffem-copy').addEventListener('click', ffemCopy);
 el('ffem-eml').addEventListener('click', ffemDraft);
 el('ffem-slides').addEventListener('change', ffemReset);
+el('ffem-mode').addEventListener('change', ffemReset);
 el('ffem-note').addEventListener('input', () => { if (FFEM.data) ffemReset(); });
 el('ff-email-modal').addEventListener('click', e => { if (e.target === el('ff-email-modal')) closeFfEmail(); });
 el('ff-email-modal').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeFfEmail(); } });

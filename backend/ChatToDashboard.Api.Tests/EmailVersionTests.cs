@@ -133,3 +133,100 @@ public class EmailVersionTests
         Assert.Equal("all:20", FreeformController.EmailOptions(new FreeformEmailRequest { Slides = "current" }, 20).Key);
     }
 }
+
+/// <summary>النسخة النصية للبريد: مُنشئ HTML من شجرة الصفحة لا يثق بما فيها.</summary>
+public class EmailRichRendererTests
+{
+    private static string Render(string json, int images = 2)
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse(json, EmailRichRenderer.JsonOptions);
+        return EmailRichRenderer.Render(doc.RootElement, true, i => $"https://x/{i}.jpg", images);
+    }
+
+    [Fact]
+    public void RendersHeadingsRowsTablesAndImages()
+    {
+        var html = Render("""
+        {"t":"box","s":{"bg":"#eeeeee","pd":[40,48,40,48]},"k":[
+          {"t":"p","h":1,"s":{"c":"#0f6da6","fs":30,"fw":700,"ta":"right","ff":"Cairo"},"r":[{"x":"تقرير"}]},
+          {"t":"row","mt":12,"gap":12,"cells":[{"w":50,"n":{"t":"p","s":{"bg":"#f3f7fb","pd":[14,14,14,14],"rad":10},"r":[{"k":[{"x":"12.4M"}],"fw":700,"fs":26,"c":"#0f6da6"},{"br":1},{"x":"الإيرادات"}]}},{"w":50,"n":{"t":"img","shot":1,"w":900,"h":300,"alt":"اتجاه"}}]},
+          {"t":"table","mt":10,"rows":[[{"th":1,"s":{"bg":"#0f6da6","c":"#ffffff"},"r":[{"x":"البند"}]}],[{"s":{},"cs":2,"r":[{"x":"1,250"}]}]]},
+          {"t":"list","k":[{"t":"p","li":1,"s":{},"r":[{"x":"نقطة"}]}]}
+        ]}
+        """);
+        Assert.Contains("<h1 style=\"margin:0;font-family:'Cairo','Segoe UI'", html);
+        Assert.Contains("color:#0f6da6", html);
+        Assert.Contains("width=\"50%\" valign=\"top\"", html);
+        Assert.Contains("bgcolor=\"#f3f7fb\"", html);
+        Assert.Contains("<br>الإيرادات", html);
+        Assert.Contains("src=\"https://x/1.jpg\" width=\"284\" height=\"95\" alt=\"اتجاه\"", html); // نصف العرض ناقص الفجوة، بنسبة الصورة
+        Assert.Contains("<th bgcolor=\"#0f6da6\"", html);
+        Assert.Contains("colspan=\"2\"", html);
+        Assert.Contains("<li style=\"margin:0 0 6px;", html);
+        Assert.DoesNotContain("#eeeeee", html); // خلفية الصندوق الجذر وحشوته تُهملان: بطاقة الرسالة تحشو
+        Assert.Contains("height:12px", html);   // المسافة قبل الصف
+    }
+
+    [Fact]
+    public void HostileTree_CannotInjectMarkupStylesOrLinks()
+    {
+        var html = Render("""
+        {"t":"box","s":{},"k":[
+          {"t":"p","s":{"c":"red;background:url(javascript:alert(1))","ff":"x';}</style><script>alert(1)</script>","ta":"right\" onmouseover=\"x","fs":9999,"lh":"expression(1)"},
+           "r":[{"x":"<script>alert(1)</script> & \"q\""},
+                {"k":[{"x":"رابط"}],"href":"javascript:alert(1)","c":"#12345"},
+                {"k":[{"x":"سليم"}],"href":"https://ok.example/a?b=1&c=2","bg":"url(x)"},
+                {"k":[{"x":"بريد"}],"href":"mailto:a@b.c\" onclick=\"x"},
+                {"t":"img","shot":7,"w":100,"h":100,"alt":"خارج المدى"},
+                {"t":"img","shot":0,"w":50,"h":50,"alt":"\"><img src=x onerror=alert(1)>"}]},
+          {"t":"script","s":{},"k":[{"x":"alert(1)"}]},
+          {"t":"hr","c":"red"},
+          {"t":"bar","bg":"#ff0000\" onload=\"x","h":4}
+        ]}
+        """);
+        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotContain("javascript:", html);
+        Assert.DoesNotContain("expression", html);
+        Assert.DoesNotContain("url(", html);
+        Assert.DoesNotContain("onmouseover", html);
+        Assert.DoesNotContain("onclick", html);
+        Assert.DoesNotContain("onload", html);
+        Assert.DoesNotContain("<img src=x", html);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;", html);
+        Assert.Contains("font-size:34px", html);                       // الحجم يُقصر
+        Assert.Contains("href=\"https://ok.example/a?b=1&amp;c=2\"", html);
+        Assert.Contains("رابط", html);                                  // النص يبقى بلا الرابط المرفوض
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "<a ").Count);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "<img ").Count);
+        Assert.Contains("border-top:1px solid #d9dfe6", html);          // لون غير صالح ← الافتراضي
+    }
+
+    [Fact]
+    public void DeepOrHugeTree_IsBounded_AndTextIsExtracted()
+    {
+        var deep = string.Concat(Enumerable.Repeat("{\"t\":\"box\",\"s\":{},\"k\":[", 200)) + "{\"t\":\"p\",\"s\":{},\"r\":[{\"x\":\"قاع\"}]}" + string.Concat(Enumerable.Repeat("]}", 200));
+        Assert.DoesNotContain("قاع", Render(deep));
+        using var doc = System.Text.Json.JsonDocument.Parse("""{"t":"box","k":[{"t":"p","r":[{"x":"عنوان"}]},{"t":"table","rows":[[{"r":[{"x":"أ"}]},{"r":[{"x":"ب"}]}]]},{"t":"row","cells":[{"n":{"t":"p","r":[{"x":"خلية"}]}}]}]}""");
+        var text = EmailRichRenderer.Text(doc.RootElement);
+        Assert.Contains("عنوان", text); Assert.Contains("أ | ب", text); Assert.Contains("خلية", text);
+    }
+
+    [Fact]
+    public void Fragment_UsesRichBody_WithoutDuplicateTitle_AndFallsBackOnBadJson()
+    {
+        var m = new EmailModel { Title = "عنوان الرسالة", Kind = "doc", Images = { new EmailImage("https://x/0.jpg", 800, 400, 0) },
+            BodyJson = """{"dir":"rtl","rootBg":"#ffffff","tree":{"t":"box","s":{},"k":[{"t":"p","h":1,"s":{},"r":[{"x":"عنوان الصفحة"}]},{"t":"img","shot":0,"w":800,"h":400,"alt":"رسم"}]}}""" };
+        var html = EmailHtmlBuilder.BuildFragment(m);
+        Assert.Contains("عنوان الصفحة", html); Assert.DoesNotContain("عنوان الرسالة", html);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "<img ").Count);
+        Assert.Contains("عنوان الصفحة", EmailHtmlBuilder.BuildText(m));
+        m.BodyJson = "{not json";
+        var img = EmailHtmlBuilder.BuildFragment(m);
+        Assert.Contains("عنوان الرسالة", img); Assert.Contains("src=\"https://x/0.jpg\"", img);
+    }
+
+    [Theory]
+    [InlineData(null, "doc", true)] [InlineData(null, "design", false)] [InlineData("text", "dashboard", true)] [InlineData("image", "doc", false)]
+    [InlineData("text", "slides", false)] [InlineData("text", "motion", false)]
+    public void EmailRich_DefaultsByKind(string? mode, string kind, bool expected) => Assert.Equal(expected, FreeformController.EmailRich(mode, kind));
+}
