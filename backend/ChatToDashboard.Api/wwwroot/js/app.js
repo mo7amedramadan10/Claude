@@ -724,8 +724,14 @@ function capRows(rows, xKey, yKey) {
  * Widget sources are authored as two sentences: "<where it came from>. <how it was calculated>."
  * Split on the first ". " so each half gets its own labelled block in the ⓘ popover.
  */
+// يحذف اسم مخطط الكيان (ent_<32 hex>. أو proj_… القديم، بأقواس أو بدونها) من أي نص يُعرض للمستخدم،
+// فيبقى اسم الجدول وحده — المعرّف الطويل لا يعني له شيئًا.
+function stripEntitySchema(text) {
+  return String(text || '').replace(/\[?\b(?:ent|proj)_[0-9a-f]{32}\]?\s*\.\s*/gi, '');
+}
+
 function sourcePopover(w) {
-  const source = w.source || '';
+  const source = stripEntitySchema(w.source);
   const at = source.indexOf('. ');
   const from = at > -1 ? source.slice(0, at + 1) : source;
   const method = at > -1 ? source.slice(at + 2) : '';
@@ -819,7 +825,7 @@ function widgetShell(w, extraClass) {
     const src = document.createElement('p');
     src.className = 'widget-src';
     // اسم المخطط الداخلي ent_<id> (proj_<id> قبل 2026-11-25). لا يعني المستخدم شيئًا فيُحذف من السطر المختصر فقط.
-    src.textContent = firstSentence(w.source.replace(/\b(?:ent|proj)_[0-9a-f]{32}\./g, ''), 110);
+    src.textContent = firstSentence(stripEntitySchema(w.source), 110);
     titleWrap.appendChild(src);
   }
   head.appendChild(titleWrap);
@@ -1778,7 +1784,7 @@ async function renderWizardStep() {
       w.result = payload;
       body.innerHTML = `<div class="wizard-preview-card">
         <div class="wizard-preview-title">${esc(payload.title)}</div>
-        <div class="wizard-preview-meta">${esc(payload.source)}</div>
+        <div class="wizard-preview-meta">${esc(stripEntitySchema(payload.source))}</div>
       </div>`;
       el('wizard-next').disabled = false;
       el('wizard-next').onclick = confirmWizardResult;
@@ -4215,7 +4221,7 @@ function computeDashboardSources(widgets) {
   };
   (widgets || []).forEach(collect);
   return [...tables]
-    .map(t => state.tableLabels[t] || t.replace(/\b(?:ent|proj)_[0-9a-f]{32}\./, ''))
+    .map(t => state.tableLabels[t] || stripEntitySchema(t))
     .sort((a, b) => a.localeCompare(b, 'ar'));
 }
 // ---------- Part 2: Active-dashboard status badges (state + role) ----------
@@ -4311,7 +4317,7 @@ function comparisonToPptxInput(base, w) {
 }
 
 async function widgetToPptxInput(w, card) {
-  const base = { type: (w.type || '').toLowerCase(), title: w.title || '', source: w.source || '' };
+  const base = { type: (w.type || '').toLowerCase(), title: w.title || '', source: stripEntitySchema(w.source) };
   if (w.comparison && typeof w.comparison === 'object') return comparisonToPptxInput(base, w);
   if (base.type === 'kpi') {
     const e = Array.isArray(w.data) ? w.data[0] : null;
