@@ -31,6 +31,32 @@
   #loading.frame-pending { position: absolute; inset: 0; z-index: 5; background: #f4f5f7; }
   body { position: relative; }
   .brand b { color: #1f5fbf; font-weight: 700; }
+  /* العرض المباشر: شريط حالة تحت الرأس (المقدّم: عدد المتابعين ورابط المتابعة والإنهاء؛ المتابع: شريحة المقدّم وزر المتابعة) */
+  .live { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 7px 16px; background: #fff6f5; border-bottom: 1px solid #f3d3cf; font-size: 13.5px; line-height: 1.6; }
+  .live.ended { background: #f4f5f7; border-bottom-color: #e3e6ea; }
+  .live .dot { width: 10px; height: 10px; border-radius: 50%; background: #d92d20; flex: none; animation: livepulse 1.6s ease-in-out infinite; }
+  .live.ended .dot, .live.paused .dot { background: #9aa3ad; animation: none; }
+  .live .txt { flex: 1 1 220px; min-width: 0; }
+  .live .txt b { font-weight: 700; }
+  .live button, .bar button.live-start { font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 8px; border: 1px solid #cfd5dc; background: #fff; color: #1f2430; cursor: pointer; white-space: nowrap; }
+  .live button:hover, .bar button.live-start:hover { background: #f4f5f7; }
+  .live button.primary { background: #0F6DA6; border-color: #0F6DA6; color: #fff; }
+  .live button.danger { color: #b42318; border-color: #f0c2bd; }
+  .live button:focus-visible, .bar button.live-start:focus-visible, dialog button:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+  .live a { color: #1f5fbf; font-weight: 600; }
+  @keyframes livepulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .live .dot { animation: none; } }
+  dialog.live-dialog { border: 1px solid #e3e6ea; border-radius: 14px; padding: 20px 22px; width: min(440px, calc(100vw - 32px)); box-sizing: border-box; color: #1f2430; font: inherit; }
+  dialog.live-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+  dialog.live-dialog h2 { margin: 0 0 6px; font-size: 18px; }
+  dialog.live-dialog p { margin: 0 0 14px; color: #5b6573; font-size: 13.5px; line-height: 1.8; }
+  dialog.live-dialog label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid #e3e6ea; border-radius: 10px; margin-bottom: 8px; cursor: pointer; font-size: 14px; line-height: 1.6; }
+  dialog.live-dialog label small { display: block; color: #6b7280; font-size: 12.5px; }
+  dialog.live-dialog .err { color: #b42318; font-size: 13px; min-height: 18px; }
+  dialog.live-dialog .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  dialog.live-dialog button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 9px; border: 1px solid #cfd5dc; background: #fff; cursor: pointer; }
+  dialog.live-dialog button.primary { background: #0F6DA6; border-color: #0F6DA6; color: #fff; }
+  @media (max-width: 480px) { .bar button.live-start span { display: none; } }
   @media (max-width: 480px) { .bar .by, .brand { display: none; } .bar .logo img { height: 24px; } }
 </style>
 </head>
@@ -42,8 +68,25 @@
     <a id="open" href="#" target="_blank" rel="noopener" class="hidden">فتح في نافذة كاملة ↗</a>
     <!-- تصدير لكل الأنواع: PDF = الصفحة نفسها بنافذة الطباعة (content?print=1)، PowerPoint = ملف يبنيه الخادم من المواصفة أو من محتوى الصفحة -->
     <span class="export hidden" id="export"><span class="lbl">تصدير:</span><a id="exp-pdf" href="#" target="_blank" rel="noopener">PDF</a><span class="sep">·</span><a id="exp-pptx" href="#">PowerPoint</a></span>
+    <button type="button" id="live-start" class="live-start hidden" title="اعرض مباشرة: من يفتح رابط المتابعة يرى شريحتك وأنت تتنقّل، بلا مشاركة الشاشة">🎥 <span>عرض مباشر</span></button>
     <span class="brand">عرض مشارك عبر <b>جيم</b></span>
   </header>
+  <div class="live hidden" id="live-bar" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="txt" id="live-text"></span>
+    <button type="button" id="live-follow" class="primary hidden"></button>
+    <button type="button" id="live-copy" class="primary hidden">📋 نسخ رابط المتابعة</button>
+    <button type="button" id="live-end" class="danger hidden">إنهاء العرض المباشر</button>
+    <button type="button" id="live-close" class="hidden" aria-label="إخفاء الشريط">✕</button>
+  </div>
+  <dialog class="live-dialog" id="live-dialog" aria-labelledby="live-dialog-h">
+    <h2 id="live-dialog-h">🎥 عرض مباشر</h2>
+    <p>تحصل على رابط متابعة تشاركه في الاجتماع. من يفتحه يرى العرض نفسه بجودته الكاملة، وتنتقل شريحته مع شريحتك — بلا مشاركة الشاشة.</p>
+    <label><input type="radio" name="live-aud" value="anyone" checked><span>أي شخص معه رابط المتابعة<small>مناسب لضيوف من خارج المنظمة.</small></span></label>
+    <label><input type="radio" name="live-aud" value="members"><span>أعضاء منظمتي المسجَّلون فقط<small>يُطلب من المتابع تسجيل الدخول.</small></span></label>
+    <div class="err" id="live-dialog-err" role="alert"></div>
+    <div class="acts"><button type="button" id="live-dialog-cancel">إلغاء</button><button type="button" id="live-dialog-go" class="primary">ابدأ العرض المباشر</button></div>
+  </dialog>
   <div class="msg" id="loading"><div id="loading-slot"></div></div>
   <div class="msg hidden" id="msg"><div><div class="big" id="msg-big"></div><div class="sub" id="msg-sub"></div></div></div>
   <iframe id="frame" class="hidden" title="محتوى العرض"
@@ -73,16 +116,141 @@
     document.title = `${meta.title} — عرض تقديمي`;
     $('title').textContent = meta.title;
     if (meta.createdByName) $('by').textContent = `من ${meta.createdByName}`;
-    const src = `${apiBase}/content`;
-    $('open').href = src; $('open').classList.remove('hidden');
-    $('exp-pdf').href = `${src}?print=1`; $('exp-pptx').href = `${apiBase}/export/pptx`; $('export').classList.remove('hidden');
+    // العرض المباشر: ?live=<رمز> رابط المتابعة (والمقدّم يفتحه نفسه)، ?present=1 يفتح نافذة البدء لصاحب العرض.
+    const qs = new URLSearchParams(location.search);
+    let access = null; try { const ra = await fetch(`${apiBase}/access`, { cache: 'no-store' }); if (ra.ok) access = await ra.json(); } catch {}
+    let liveCode = qs.get('live') || (qs.get('present') === '1' && access && access.presentCode) || '';
+    let live = null;
+    if (liveCode) { try { const rl = await fetch(`${apiBase}/present/${encodeURIComponent(liveCode)}`, { cache: 'no-store' }); if (rl.ok) live = await rl.json(); } catch {} }
+    const liveOn = !!(live && live.active && (live.presenting || live.canFollow));
+    const baseSrc = `${apiBase}/content`;
+    const src = liveOn ? `${baseSrc}?follow=1` : baseSrc;
+    $('open').href = baseSrc; $('open').classList.remove('hidden');
+    $('exp-pdf').href = `${baseSrc}?print=1`; $('exp-pptx').href = `${apiBase}/export/pptx`; $('export').classList.remove('hidden');
     $('frame').addEventListener('load', () => $('loading').classList.add('hidden'), { once: true });
-    $('frame').src = src; $('frame').classList.remove('hidden'); $('loading').style.top = (document.querySelector('header.bar')?.offsetHeight || 0) + 'px'; $('loading').classList.add('frame-pending');
+    if (liveCode) setupLive(apiBase, liveCode, live, access);
+    else if (access && access.canPresent) setupLiveStart(apiBase, access, qs.get('present') === '1');
+    $('frame').src = src; $('frame').classList.remove('hidden'); $('loading').style.top = ($('frame').offsetTop || document.querySelector('header.bar')?.offsetHeight || 0) + 'px'; $('loading').classList.add('frame-pending');
     installBridge(apiBase);
     // مساعد «جيم»: زر عائم يشرح محتوى الملف كله ويناقشه (صوتًا أو كتابة) — خارج الإطار المعزول (js/jeem-assistant.js)
     if (window.JEEM_ASSISTANT) window.jeemAssistant = JEEM_ASSISTANT.mount({ apiBase, title: meta.title });
   } catch { show('تعذّر تحميل العرض.'); }
 })();
+
+/* ---------------- العرض المباشر ---------------- */
+function liveLink(code) { return location.origin + location.pathname + '?live=' + encodeURIComponent(code); }
+function liveViewersText(n) { return n <= 0 ? 'لا متابعين بعد' : n === 1 ? 'متابع واحد' : n === 2 ? 'متابعان' : n <= 10 ? `${n} متابعين` : `${n} متابعًا`; }
+
+/* صاحب العرض بلا جلسة مفتوحة: زر «عرض مباشر» في الرأس يفتح نافذة اختيار المتابعين ثم يبدأ وينتقل إلى رابط الجلسة. */
+function setupLiveStart(apiBase, access, openNow) {
+  const $ = s => document.getElementById(s), btn = $('live-start'), dlg = $('live-dialog');
+  btn.classList.remove('hidden');
+  if (access.presentCode) { btn.innerHTML = '🔴 <span>عرضك المباشر جارٍ — عُد إليه</span>'; btn.addEventListener('click', () => { location.href = liveLink(access.presentCode); }); return; }
+  btn.addEventListener('click', () => { $('live-dialog-err').textContent = ''; dlg.showModal(); });
+  $('live-dialog-cancel').addEventListener('click', () => dlg.close());
+  $('live-dialog-go').addEventListener('click', async () => {
+    const go = $('live-dialog-go'); go.disabled = true; $('live-dialog-err').textContent = '';
+    try {
+      const audience = (document.querySelector('input[name="live-aud"]:checked') || {}).value || 'anyone';
+      const r = await fetch(`${apiBase}/present`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audience }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || `خطأ (${r.status})`);
+      location.href = liveLink(d.code);
+    } catch (e) { $('live-dialog-err').textContent = 'تعذّر بدء العرض المباشر: ' + e.message; go.disabled = false; }
+  });
+  if (openNow) dlg.showModal();
+}
+
+/* صفحة بها رمز جلسة: المقدّم يرسل شريحته للخادم، والمتابع يستقبلها (SSE) وينقل صفحته إليها. الشريحة الحالية تعلنها
+   عدّة js/jeem-present.js داخل الإطار المعزول، والانتقال يُطلب منها بـ postMessage. */
+function setupLive(apiBase, code, live, access) {
+  const $ = s => document.getElementById(s), frame = $('frame'), bar = $('live-bar'), text = $('live-text');
+  const base = `${apiBase}/present/${encodeURIComponent(code)}`;
+  bar.classList.remove('hidden');
+  const ended = msg => {
+    bar.classList.add('ended'); text.textContent = msg || 'انتهى العرض المباشر — يمكنك متابعة تصفّح العرض.';
+    ['live-follow', 'live-copy', 'live-end'].forEach(id => $(id).classList.add('hidden'));
+    $('live-close').classList.remove('hidden');
+  };
+  $('live-close').addEventListener('click', () => { bar.classList.add('hidden'); try { history.replaceState(null, '', location.pathname); } catch {} });
+  if (!live || !live.active) return ended(live ? null : 'تعذّر الاتصال بالعرض المباشر — تتصفّح العرض الآن بلا متابعة.');
+  if (!live.presenting && !live.canFollow) {
+    bar.classList.add('paused');
+    text.innerHTML = live.block === 'sign_in_required'
+      ? 'هذا العرض المباشر لأعضاء المنظمة — <a href="/app">سجّل الدخول</a> ثم افتح الرابط من جديد. تتصفّح العرض الآن بلا متابعة.'
+      : 'هذا العرض المباشر لأعضاء منظمة صاحبه فقط. تتصفّح العرض الآن بلا متابعة.';
+    return;
+  }
+  let kit = null;                                    // آخر حالة أعلنتها الصفحة {i, n}
+  const tell = m => { try { frame.contentWindow.postMessage(Object.assign({ jeemPresent: 1 }, m), '*'); } catch {} };
+  const slideText = (i, n) => n >= 2 ? ` · الشريحة ${i + 1} من ${n}` : '';
+  let onKit = () => {};
+  window.addEventListener('message', ev => {
+    const m = ev.data; if (!m || m.jeemPresent !== 1 || m.type !== 'state' || ev.source !== frame.contentWindow) return;
+    kit = { i: +m.i || 0, n: +m.n || 0 }; onKit();
+  });
+  frame.addEventListener('load', () => { tell({ type: 'ping' }); setTimeout(() => tell({ type: 'ping' }), 600); });
+
+  if (live.presenting) {
+    // ---- المقدّم ----
+    let viewers = live.viewers || 0, sent = '', busy = false, again = false, stopped = false;
+    const paint = () => { text.innerHTML = `<b>أنت تعرض مباشرة</b>${kit ? slideText(kit.i, kit.n) : ''} · ${liveViewersText(viewers)}${kit && kit.n < 2 ? ' · هذه الصفحة بلا شرائح، فالمتابعون يتصفّحونها بأنفسهم' : ''}`; };
+    const send = async force => {
+      if (stopped || !kit) return; const key = kit.i + '/' + kit.n;
+      if (!force && key === sent) return;
+      if (busy) { again = true; return; }
+      busy = true; sent = key;
+      try {
+        const r = await fetch(`${base}/state`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ index: kit.i, total: kit.n }) });
+        if (r.status === 410) { stopped = true; ended('انتهى العرض المباشر (انتهت مهلته أو بدأت جلسة أخرى).'); }
+        else if (r.ok) { viewers = (await r.json()).viewers || 0; paint(); }
+        else sent = '';
+      } catch { sent = ''; }
+      busy = false; if (again) { again = false; send(false); }
+    };
+    onKit = () => { paint(); send(false); };
+    setInterval(() => send(true), 10000);          // نبضة: تُبقي الجلسة حيّة وتحدّث عدد المتابعين
+    paint();
+    $('live-copy').classList.remove('hidden'); $('live-end').classList.remove('hidden');
+    $('live-copy').addEventListener('click', async () => {
+      const b = $('live-copy'), t = b.textContent; let ok = true;
+      try { await navigator.clipboard.writeText(liveLink(code)); } catch { ok = false; }
+      if (!ok) prompt('انسخ رابط المتابعة:', liveLink(code));
+      b.textContent = ok ? '✓ نُسخ الرابط' : t; setTimeout(() => { b.textContent = t; }, 1800);
+    });
+    $('live-end').addEventListener('click', async () => {
+      if (!confirm('إنهاء العرض المباشر؟ يتوقف رابط المتابعة عند الجميع.')) return;
+      stopped = true; try { await fetch(base, { method: 'DELETE' }); } catch {}
+      location.href = location.pathname;
+    });
+    return;
+  }
+
+  // ---- المتابع ----
+  let target = { index: live.index || 0, total: live.total || 0 }, following = true, es = null, over = false;
+  const who = live.presenterName ? ` ${live.presenterName}` : ' المقدّم';
+  const apply = () => { if (following && kit && kit.n >= 2 && target.total >= 2 && kit.i !== target.index) tell({ type: 'go', index: target.index }); };
+  const paint = () => {
+    if (over) return;
+    bar.classList.toggle('paused', !following);
+    text.innerHTML = following ? `<b>عرض مباشر</b> · تتابع${who}${slideText(target.index, target.total)}` : `<b>عرض مباشر</b> · أوقفت المتابعة — المقدّم على${slideText(target.index, target.total).replace(' · ', ' ')}`;
+    const b = $('live-follow'); b.classList.remove('hidden'); b.textContent = following ? 'إيقاف المتابعة' : '▶ تابع المقدّم'; b.setAttribute('aria-pressed', String(following));
+  };
+  onKit = apply;
+  $('live-follow').addEventListener('click', () => { following = !following; paint(); apply(); });
+  const finish = msg => { over = true; if (es) es.close(); ended(msg); };
+  const connect = () => {
+    es = new EventSource(`${base}/events`);
+    es.addEventListener('state', e => { try { const d = JSON.parse(e.data); target = { index: +d.index || 0, total: +d.total || 0 }; paint(); apply(); } catch {} });
+    es.addEventListener('end', () => finish());
+    es.onerror = async () => {
+      if (over || es.readyState !== 2) return;       // 0 = المتصفح يعيد الاتصال وحده
+      try { const r = await fetch(base, { cache: 'no-store' }); const d = r.ok ? await r.json() : null; if (d && !d.active) return finish(); if (d && d.full) return finish('العرض المباشر ممتلئ الآن — تتصفّح العرض بلا متابعة.'); } catch {}
+      setTimeout(() => { if (!over) connect(); }, 3000);
+    };
+  };
+  paint(); connect();
+}
 
 /* جسر «بيانات العرض»: الصفحة المرفوعة (أصل معتم داخل iframe) ترسل {jeem:1,id,type,payload} بـ postMessage؛
    هنا نتحقق أن المرسل هو إطار العرض نفسه، ننفّذ الطلب على واجهة المنصة بصلاحيات من يفتح الرابط (الكوكي)،

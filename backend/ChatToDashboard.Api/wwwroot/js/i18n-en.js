@@ -203,6 +203,8 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   "حذف الهوية": "Delete identity",
   "مشاركة التصميم": "Share design",
   "✉️ بريد": "✉️ Email",
+  "🎥 عرض مباشر": "🎥 Present live",
+  "عرض مباشر: افتح الصفحة المنشورة وابدأ عرضًا يتابعه الحاضرون برابط، بلا مشاركة الشاشة": "Present live: open the published page and start a session attendees follow by link, without screen sharing",
   "إرسال التصميم بالبريد: نسخة منه داخل نص الرسالة نفسها": "Email the design: a copy of it inside the message body itself",
   "إرسال التصميم بالبريد": "Email the design",
   "تُجهَّز نسخة من التصميم تصلح لبرامج البريد: صور بشكله الفعلي داخل نص الرسالة، ومعها زر يفتح النسخة التفاعلية إن كان التصميم منشورًا.": "A mail-safe copy of the design is prepared: images of how it actually looks inside the message body, with a button that opens the interactive version if the design is published.",

@@ -11084,6 +11084,7 @@ function ffRender() {
   el('ff-meta').textContent = `${(FF_KINDS[kind] || FF_KINDS.design).label} · ${(FF.html.length / 1024).toFixed(0)} كيلوبايت · ${viewingOld ? `تعرض الإصدار ${FF.viewing} (الحالي ${d.version})` : `الإصدار ${d.version}`}${ffAccessMeta()}${FF.publishedUrl ? ' · منشور' : ''}${d && d.queryCount ? ` · بيانات حيّة (${d.queryCount} استعلام${d.dataRefreshedAt ? '، آخر تحديث ' + ffAgo(d.dataRefreshedAt) : ''})` : ''}${FF.sources ? ` · المصادر: ${ffSourcesLabel(FF.sources)}` : ''}`;
   el('ff-refresh').classList.toggle('no-queries', !(d && d.queryCount));
   el('ff-publish').textContent = FF.publishedUrl ? 'تحديث النشر' : 'نشر'; el('ff-publish').title = FF.publishedUrl ? 'إعادة نشر آخر إصدار على الرابط الدائم نفسه' : 'نشر الصفحة برابط عام';
+  el('ff-live').classList.toggle('hidden', !FF.publishedUrl || !(FF.design && (FF.design.kind === 'slides' || FF.design.kind === 'motion')));
   el('ff-link').classList.toggle('hidden', !FF.publishedUrl); if (FF.publishedUrl) el('ff-link').title = `الرابط الدائم: ${location.origin + FF.publishedUrl} — انقر لنسخه`;
   el('ff-stale').classList.toggle('hidden', !(d && d.queryCount && FF.dataChanged));
   el('ff-version').innerHTML = (FF.versions || []).map(v => `<option value="${v.version}"${(FF.viewing ?? d.version) === v.version ? ' selected' : ''}>إصدار ${v.version} — ${esc((v.prompt || '').slice(0, 40) || 'بلا وصف')}</option>`).join('');
@@ -12745,6 +12746,8 @@ function ffStandaloneHtml(html) {
 }
 el('ff-open').addEventListener('click', () => { if (!FF.html) return; const blob = new Blob([ffStandaloneHtml(FF.html)], { type: 'text/html' }); const url = URL.createObjectURL(blob); window.open(url, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(url), 60000); });
 el('ff-download').addEventListener('click', () => { if (!FF.html) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ffStandaloneHtml(FF.html)], { type: 'text/html' })); a.download = (FF.design ? FF.design.title : 'design') + '.html'; document.body.appendChild(a); a.click(); a.remove(); });
+// العرض المباشر: يُدار من الصفحة المنشورة نفسها (presentation.html) — هنا اختصار يفتحها على نافذة البدء.
+el('ff-live').addEventListener('click', () => { if (FF.publishedUrl) window.open(FF.publishedUrl + '?present=1', '_blank', 'noopener'); });
 el('ff-link').addEventListener('click', () => { if (FF.publishedUrl) ffCopyLink(location.origin + FF.publishedUrl, el('ff-link')); });
 el('ff-publish').addEventListener('click', async () => {
   if (!FF.design) return; el('ff-publish').disabled = true;

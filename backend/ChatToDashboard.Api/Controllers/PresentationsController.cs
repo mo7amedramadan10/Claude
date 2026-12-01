@@ -18,7 +18,7 @@ namespace ChatToDashboard.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/presentations")]
-public class PresentationsController : ControllerBase
+public partial class PresentationsController : ControllerBase
 {
     /// <summary>حد حجم الصفحة: 15 ميغابايت تكفي لعرض فيه صور مضمّنة (data URI).</summary>
     public const long MaxBytes = 15L * 1024 * 1024;
@@ -282,6 +282,9 @@ public class PresentationsController : ControllerBase
         await _store.IncrementViewCountAsync(id, ct);
         // ?print=1: تصدير PDF من صفحة العرض — الصفحة نفسها في تبويب جديد تفتح نافذة الطباعة عند التحميل (Save as PDF)؛
         // يبقى العزل كما هو (CSP sandbox مع allow-modals التي تسمح بـ print).
+        // ?follow=1: العرض المباشر — عدّة صغيرة تعلن الشريحة الحالية لصفحة المشاهدة وتنفّذ الانتقال الذي يطلبه المقدّم.
+        if (Request.Query["follow"] == "1")
+            html = FreeformDataBlock.InsertBeforeBodyEnd(html, "<script id=\"jeem-present-kit\" src=\"/js/jeem-present.js\"></script>");
         if (Request.Query["print"] == "1")
             html = FreeformDataBlock.InsertBeforeBodyEnd(html, "<script id=\"jeem-print\">window.addEventListener('load',function(){setTimeout(function(){try{window.print()}catch(e){}},700)});</script>");
         Response.Headers["Content-Security-Policy"] = SandboxCsp;
@@ -437,7 +440,9 @@ public class PresentationsController : ControllerBase
             var v = await RecordsViewerAsync(user, d, ct);
             records = new { policy = FreeformRecordPolicy.Normalize(d.RecordsPolicy), canAdd = FreeformRecordAccess.CanAdd(v, d) is null, seesAll = FreeformRecordAccess.SeesAll(v, d) };
         }
-        return Ok(new { presentationId = p.Id, signedIn = user is not null, name = user?.DisplayName, canEdit, p.EditPolicy, records });
+        // العرض المباشر: هل يستطيع بدءه (صاحبه/المسؤول)، ورمز جلسته الجارية إن وُجدت (له وحده).
+        var canPresent = CanPresent(user, p);
+        return Ok(new { presentationId = p.Id, signedIn = user is not null, name = user?.DisplayName, canEdit, p.EditPolicy, records, canPresent, presentCode = canPresent ? Hub.ActiveFor(p.Id)?.Code : null });
     }
 
     [HttpGet("{id}/data")]

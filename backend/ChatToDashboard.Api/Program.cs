@@ -84,6 +84,7 @@ builder.Services.AddSingleton<ShareStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationLiveDataService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationAssistantService>();
+builder.Services.AddSingleton(sp => new ChatToDashboard.Api.Presentations.PresentationBroadcastHub(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationDataStore>();
 // منشئ العروض (مستوى المشروع): مواصفة JSON + بناء بالموديل + نشر في العروض التقديمية — Decks/
 builder.Services.AddSingleton<ChatToDashboard.Api.Decks.DeckStore>();
