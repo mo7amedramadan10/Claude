@@ -11290,6 +11290,7 @@ function ffApplyAccess() {
   const d = FF.design; const ro = !!(d && FF.access === 'view');
   FF_RO_IDS.forEach(id => { const b = el(id); if (b) b.disabled = ro || (id !== 'ff-restore' && !d); });
   el('ff-share').classList.toggle('hidden', !(d && FF.access === 'owner'));
+  el('ff-email').disabled = !d;
   el('ff-records').disabled = !d; if (d && FFR.countFor !== d.id) { FFR.countFor = d.id; ffrCount(); }
   el('ff-title').contentEditable = ro ? 'false' : 'true';
   el('screen-freeform').classList.toggle('ff-readonly', ro);
@@ -12552,6 +12553,103 @@ async function openFfShare() {
   el('ffs-scope').value = d.scope || 'private'; el('ffs-scope-role').value = d.scopeRole || 'view'; ffsSyncScope();
   ffsRenderUsers(); el('ff-share-modal').classList.remove('hidden'); el('ffs-search').focus();
 }
+// ---------------- نسخة البريد لتصميم حر ----------------
+// الخادم يصوّر الصفحة (Chromium) ويعيد HTML رسالة يصلح لبرامج البريد؛ هنا المعاينة و«نسخ كبريد» ومسودة Outlook.
+const FFEM = { data: null, busy: false, seq: 0 };
+function ffemPaged() { const k = FF.design?.kind; return (k === 'slides' || k === 'motion') && (FF.nav?.n || 0) >= 2; }
+function ffemBody() {
+  const mode = ffemPaged() ? el('ffem-slides').value : 'all';
+  return { slides: mode, index: mode === 'current' ? (FF.nav?.i || 0) : null, count: mode === 'first' ? 5 : null, note: el('ffem-note').value.trim() || null };
+}
+function ffemReset() {
+  FFEM.data = null; FFEM.seq++;
+  el('ffem-ready').classList.add('hidden'); el('ffem-wait').classList.add('hidden'); el('ffem-error').classList.add('hidden');
+  el('ffem-copy').classList.add('hidden'); el('ffem-eml').classList.add('hidden');
+  const b = el('ffem-build'); b.classList.remove('hidden'); b.disabled = false; b.textContent = 'تجهيز الرسالة';
+}
+function openFfEmail() {
+  if (!FF.design) return;
+  const motion = FF.design.kind === 'motion', sel = el('ffem-slides');
+  el('ffem-heading').textContent = `إرسال «${FF.design.title}» بالبريد`;
+  el('ffem-slides-row').classList.toggle('hidden', !ffemPaged());
+  sel.options[0].textContent = motion ? 'كل المشاهد' : 'كل الشرائح';
+  sel.options[1].textContent = motion ? `المشهد الحالي فقط (${(FF.nav?.i || 0) + 1})` : `الشريحة الحالية فقط (${(FF.nav?.i || 0) + 1})`;
+  sel.options[2].hidden = motion || (FF.nav?.n || 0) <= 5; sel.options[2].textContent = 'أول 5 شرائح';
+  sel.value = 'all';
+  ffemReset();
+  el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
+}
+function closeFfEmail() { FFEM.seq++; el('ff-email-modal').classList.add('hidden'); el('ff-email')?.focus(); }
+async function ffemBuild() {
+  if (!FF.design || FFEM.busy) return;
+  const seq = ++FFEM.seq, id = FF.design.id;
+  FFEM.busy = true; el('ffem-error').classList.add('hidden'); el('ffem-ready').classList.add('hidden');
+  el('ffem-build').disabled = true;
+  const wait = el('ffem-wait'); wait.classList.remove('hidden');
+  wait.innerHTML = window.JEEM_LOADER ? JEEM_LOADER.html({ title: 'جارٍ تجهيز الرسالة', hint: 'تُصوَّر الصفحة على الخادم بشكلها الفعلي — قد يأخذ ذلك بضع ثوانٍ.', size: 44 }) : 'جارٍ تجهيز الرسالة…';
+  let d = null, err = null;
+  try { const r = await fetch(`/api/freeform/${encodeURIComponent(id)}/email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ffemBody()) }); d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('خطأ ' + r.status)); }
+  catch (e) { err = e.message; }
+  FFEM.busy = false;
+  if (seq !== FFEM.seq) return;
+  wait.classList.add('hidden'); el('ffem-build').disabled = false;
+  if (err) { const box = el('ffem-error'); box.textContent = 'تعذّر تجهيز الرسالة: ' + err; box.classList.remove('hidden'); return; }
+  FFEM.data = d;
+  const n = (d.images || []).length, paged = (d.total || 0) >= 2, unit = d.kind === 'motion' ? 'مشهد' : 'شريحة';
+  let status = paged ? `✓ الرسالة جاهزة: ${n} ${unit} من ${d.total}` : `✓ الرسالة جاهزة`;
+  if (d.truncated) status += paged ? ' (الحد الأقصى للرسالة الواحدة)' : ' — الصفحة طويلة فاقتُصر على أولها';
+  el('ffem-status').textContent = status;
+  const hints = [];
+  if (!d.publishedUrl) hints.push('التصميم غير منشور، فالرسالة بلا زر «افتح النسخة التفاعلية» — انشره ثم جهّز الرسالة من جديد ليظهر.');
+  if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) hints.push('في «نسخ كبريد» الصور روابط إلى هذا الخادم، فلا يراها مستلم لا يصل إليه — استخدم «مسودة Outlook» فالصور داخل الملف.');
+  hints.push('الرسالة من الإصدار المحفوظ للتصميم؛ الأجزاء التفاعلية والحركة تظهر صورًا ثابتة.');
+  el('ffem-hint').textContent = hints.join(' ');
+  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"></head><body style="margin:0">${d.html}</body></html>`;
+  el('ffem-preview').srcdoc = doc;
+  el('ffem-ready').classList.remove('hidden');
+  el('ffem-copy').classList.remove('hidden'); el('ffem-eml').classList.remove('hidden'); el('ffem-build').classList.add('hidden');
+  el('ffem-copy').focus();
+}
+async function ffemCopy() {
+  const d = FFEM.data; if (!d) return;
+  let ok = true;
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('no-clipboard-item');
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([d.html], { type: 'text/html' }), 'text/plain': new Blob([d.text || ''], { type: 'text/plain' }) })]);
+  } catch {
+    // بديل للمتصفحات بلا ClipboardItem: تحديد نسخة مخفية من الرسالة ونسخها (HTML الرسالة يبنيه الخادم ويهرّب نصوصه).
+    const tmp = document.createElement('div'); tmp.contentEditable = 'true'; tmp.setAttribute('aria-hidden', 'true');
+    tmp.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:0;width:680px;opacity:0;';
+    tmp.innerHTML = d.html; document.body.appendChild(tmp);
+    const range = document.createRange(); range.selectNodeContents(tmp); const selc = getSelection(); selc.removeAllRanges(); selc.addRange(range);
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    selc.removeAllRanges(); tmp.remove();
+  }
+  const b = el('ffem-copy'), t = b.textContent;
+  b.textContent = ok ? '✓ نُسخت — الصقها في رسالة جديدة' : 'تعذّر النسخ'; setTimeout(() => { b.textContent = t; }, 2600);
+  if (!ok) { const box = el('ffem-error'); box.textContent = 'تعذّر النسخ من هذا المتصفح — استخدم «مسودة Outlook».'; box.classList.remove('hidden'); }
+}
+async function ffemDraft() {
+  const d = FFEM.data; if (!d || !FF.design) return;
+  const b = el('ffem-eml'); b.disabled = true;
+  try {
+    const r = await fetch(`/api/freeform/${encodeURIComponent(FF.design.id)}/email/${encodeURIComponent(d.snapshotId)}/eml`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: el('ffem-note').value.trim() || null }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ('خطأ ' + r.status)); }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = (FF.design.title || 'design') + '.eml';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (e) { const box = el('ffem-error'); box.textContent = 'تعذّر تنزيل المسودة: ' + e.message; box.classList.remove('hidden'); }
+  b.disabled = false;
+}
+el('ff-email').addEventListener('click', openFfEmail);
+el('ffem-cancel').addEventListener('click', closeFfEmail);
+el('ffem-build').addEventListener('click', ffemBuild);
+el('ffem-copy').addEventListener('click', ffemCopy);
+el('ffem-eml').addEventListener('click', ffemDraft);
+el('ffem-slides').addEventListener('change', ffemReset);
+el('ffem-note').addEventListener('input', () => { if (FFEM.data) ffemReset(); });
+el('ff-email-modal').addEventListener('click', e => { if (e.target === el('ff-email-modal')) closeFfEmail(); });
+el('ff-email-modal').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeFfEmail(); } });
+
 function closeFfShare() { el('ff-share-modal').classList.add('hidden'); el('ff-share')?.focus(); }
 el('ff-share').addEventListener('click', openFfShare);
 el('ffs-cancel').addEventListener('click', closeFfShare);

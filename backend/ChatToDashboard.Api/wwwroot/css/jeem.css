@@ -4458,3 +4458,17 @@ body.ff-full-on { overflow: hidden; }
 #screen-settings .settings-checkbox-row { font-size: 12px; }
 #screen-settings .model-switch-actions button { border: 0; background: var(--brand-blue, var(--accent)); color: #fff; font-weight: 600; padding: 7px 18px; border-radius: 8px; cursor: pointer; }
 #screen-settings .model-switch-actions button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* نسخة البريد لتصميم حر (ff-email-modal) */
+#ff-email-modal .ffem-box { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; }
+#ff-email-modal select, #ff-email-modal textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
+#ff-email-modal textarea { resize: vertical; min-height: 64px; line-height: 1.7; }
+#ff-email-modal select:focus-visible, #ff-email-modal textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+#ff-email-modal .ffem-wait { display: flex; justify-content: center; padding: 26px 8px; border: 1px dashed var(--line); border-radius: 10px; margin-bottom: 12px; }
+#ff-email-modal .ffem-wait.hidden { display: none; }
+#ff-email-modal .ffem-status { font-weight: 700; color: var(--ok); margin-bottom: 8px; }
+#ff-email-modal .ffem-preview { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #F3F5F7; }
+#ff-email-modal .ffem-preview iframe { display: block; width: 100%; height: min(46vh, 430px); border: 0; background: #F3F5F7; }
+#ff-email-modal .ffem-hint { font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 12px; }
+#ff-email-modal .modal-actions { flex-wrap: wrap; }
+@media (max-width: 520px) { #ff-email-modal .modal-actions > button { flex: 1 1 auto; } }

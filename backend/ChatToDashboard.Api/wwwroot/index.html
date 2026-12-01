@@ -909,6 +909,37 @@
   </div>
 </div>
 
+<!-- نسخة البريد: التصميم مصوَّرًا على الخادم داخل نص الرسالة (نسخ ولصق، أو مسودة Outlook) -->
+<div id="ff-email-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ffem-heading">
+  <div class="modal share-modal-box ffem-box">
+    <h3 id="ffem-heading">إرسال التصميم بالبريد</h3>
+    <p class="modal-note">تُجهَّز نسخة من التصميم تصلح لبرامج البريد: صور بشكله الفعلي داخل نص الرسالة، ومعها زر يفتح النسخة التفاعلية إن كان التصميم منشورًا.</p>
+    <div id="ffem-slides-row" class="hidden">
+      <label class="share-expiry-label" for="ffem-slides">ما الذي يُرسل؟</label>
+      <select id="ffem-slides">
+        <option value="all">كل الشرائح</option>
+        <option value="current">الشريحة الحالية فقط</option>
+        <option value="first">أول 5 شرائح</option>
+      </select>
+    </div>
+    <label class="share-expiry-label" for="ffem-note">رسالة قصيرة أعلى البريد (اختياري)</label>
+    <textarea id="ffem-note" rows="3" maxlength="2000" placeholder="مثال: مرفق عرض خطة الربع القادم للاطلاع."></textarea>
+    <div id="ffem-wait" class="ffem-wait hidden" role="status"></div>
+    <div id="ffem-ready" class="hidden">
+      <div id="ffem-status" class="ffem-status" role="status" aria-live="polite"></div>
+      <div class="ffem-preview"><iframe id="ffem-preview" title="معاينة الرسالة" sandbox=""></iframe></div>
+      <p id="ffem-hint" class="ffem-hint muted"></p>
+    </div>
+    <div id="ffem-error" class="model-switch-note bad hidden" role="alert"></div>
+    <div class="modal-actions">
+      <button type="button" id="ffem-cancel">إغلاق</button>
+      <button type="button" id="ffem-eml" class="btn hidden" title="ملف رسالة يفتحه Outlook جاهزًا للإرسال، والصور داخله">⬇ مسودة Outlook</button>
+      <button type="button" id="ffem-copy" class="btn btn-primary hidden" title="انسخ ثم الصق في نص رسالة جديدة">📋 نسخ كبريد</button>
+      <button type="button" id="ffem-build" class="btn btn-primary">تجهيز الرسالة</button>
+    </div>
+  </div>
+</div>
+
 <!-- إضافة شريحة: فارغة بتصميم العرض الحالي، أو نسخة من شريحة فيه، أو شريحة من أي نموذج شرائح جاهز (بأنماطها المعزولة) -->
 <div id="ff-slide-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ffsl-heading">
   <div class="modal share-modal-box ffsl-box">
@@ -1423,6 +1454,7 @@
           <div id="ff-convert-panel" class="dropdown-panel hidden"></div>
         </div>
         <button type="button" id="ff-records" class="btn btn-sm btn-ghost" title="البيانات التي أدخلها المستخدمون في هذه الصفحة (نماذج، طلبات، استبيانات) ومن يستطيع الإدخال في الرابط المنشور">📝 السجلات <span id="ff-records-count" class="ff-rec-count hidden"></span></button>
+        <button type="button" id="ff-email" class="btn btn-sm btn-ghost" title="إرسال التصميم بالبريد: نسخة منه داخل نص الرسالة نفسها">✉️ بريد</button>
         <button type="button" id="ff-share" class="btn btn-sm btn-ghost" title="مشاركة التصميم داخل المنصة مع مستخدمين محددين أو المشروع أو المنظمة">👥 مشاركة</button>
         <button type="button" id="ff-link" class="btn btn-sm btn-ghost hidden" title="الرابط الدائم لهذا التصميم — انقر لنسخه">🔗 الرابط</button>
         <button type="button" id="ff-publish" class="btn btn-sm">نشر</button>

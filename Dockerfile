@@ -12,6 +12,11 @@ RUN dotnet publish ChatToDashboard.Api/ChatToDashboard.Api.csproj -c Release -o 
 
 # ---- Runtime: one container serving the API and the UI ----
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
+# Chromium بلا واجهة لتصوير صفحات التصميم على الخادم (نسخة البريد — Rendering/PageRenderService)، مع خطوط عربية
+# ولاتينية احتياطية للصفحات التي لا تحمّل خطها. يُكتشف تلقائيًا في /usr/bin/chromium.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium fonts-noto-core fonts-liberation \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/publish .
 EXPOSE 8080
