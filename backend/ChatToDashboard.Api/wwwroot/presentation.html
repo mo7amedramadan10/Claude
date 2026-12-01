@@ -131,7 +131,9 @@
     // العرض المباشر: ?live=<رمز> رابط المتابعة (والمقدّم يفتحه نفسه)، ?present=1 يفتح نافذة البدء لصاحب العرض.
     const qs = new URLSearchParams(location.search);
     // وضع Teams: ?teams=panel|stage. مفتاح المقدّم (#pk=…) يتحكم في الجلسة بلا كوكي الدخول (إطار Teams لا يرسلها).
-    const teams = ['panel', 'stage'].includes(qs.get('teams')) ? qs.get('teams') : '';
+    // ?zoom=panel|stage: الوضعان نفساهما داخل إطار تطبيق Zoom (/zoom/app) — الأزرار الخاصة بـ Teams لا تظهر، والعودة تُطلب من الصفحة الأم.
+    const zoom = ['panel', 'stage'].includes(qs.get('zoom')) ? qs.get('zoom') : '';
+    const teams = zoom || (['panel', 'stage'].includes(qs.get('teams')) ? qs.get('teams') : '');
     const pk = (location.hash.match(/pk=([0-9a-f]{32})/) || [])[1] || '';
     if (teams) document.body.classList.add('in-teams', 'teams-' + teams);
     let access = null; try { const ra = await fetch(`${apiBase}/access`, { cache: 'no-store' }); if (ra.ok) access = await ra.json(); } catch {}
@@ -144,7 +146,7 @@
     $('open').href = baseSrc; $('open').classList.remove('hidden');
     $('exp-pdf').href = `${baseSrc}?print=1`; $('exp-pptx').href = `${apiBase}/export/pptx`; $('export').classList.remove('hidden');
     $('frame').addEventListener('load', () => $('loading').classList.add('hidden'), { once: true });
-    if (liveCode) setupLive(apiBase, liveCode, live, access, { teams, pk });
+    if (liveCode) setupLive(apiBase, liveCode, live, access, { teams, pk, zoom: !!zoom });
     else if (access && access.canPresent) setupLiveStart(apiBase, access, qs.get('present') === '1');
     $('frame').src = src; $('frame').classList.remove('hidden'); $('loading').style.top = ($('frame').offsetTop || document.querySelector('header.bar')?.offsetHeight || 0) + 'px'; $('loading').classList.add('frame-pending');
     installBridge(apiBase);
@@ -184,19 +186,22 @@ function setupLive(apiBase, code, live, access, opts) {
   const base = `${apiBase}/present/${encodeURIComponent(code)}`;
   const teams = (opts && opts.teams) || '', pk = (opts && opts.pk) || '';
   const keyHead = pk ? { 'X-Jeem-Present-Key': pk } : {};
-  const home = teams ? '/teams/panel.html' : location.pathname;      // أين نذهب بعد الإنهاء أو إخفاء الشريط
+  const inZoom = !!(opts && opts.zoom);
+  // أين نذهب بعد الإنهاء أو إخفاء الشريط: داخل Zoom الصفحة الأم (/zoom/app) هي التي تعود لرئيسيتها
+  const goHome = ended => { if (inZoom) { try { parent.postMessage({ jeemHost: 1, type: 'home', ended: !!ended }, location.origin); } catch {} } else location.href = teams ? '/teams/panel.html' : location.pathname; };
   const note = (msg, bad) => { const n = $('live-note'); n.textContent = msg || ''; n.classList.toggle('hidden', !msg); n.classList.toggle('bad', !!bad); };
   bar.classList.remove('hidden');
-  if (teams === 'panel' && live && live.active) setupTeamsStage(liveLink(code) + '&teams=stage', note);
+  if (teams === 'panel' && !inZoom && live && live.active) setupTeamsStage(liveLink(code) + '&teams=stage', note);
   const ended = msg => {
     bar.classList.add('ended'); text.textContent = msg || 'انتهى العرض المباشر — يمكنك متابعة تصفّح العرض.';
     ['live-follow', 'live-copy', 'live-end', 'live-teams', 'live-stage', 'live-prev', 'live-next'].forEach(id => $(id).classList.add('hidden'));
     note('');
+    if (inZoom) { try { parent.postMessage({ jeemHost: 1, type: 'ended' }, location.origin); } catch {} }
     $('live-close').classList.remove('hidden');
     if (teams === 'panel') { $('live-close').textContent = '↩ عرض آخر'; $('live-close').removeAttribute('aria-label'); }
   };
   $('live-close').addEventListener('click', () => {
-    if (teams === 'panel') { location.href = home; return; }
+    if (teams === 'panel') { goHome(true); return; }
     bar.classList.add('hidden'); try { history.replaceState(null, '', location.pathname); } catch {}
   });
   if (!live || !live.active) return ended(live ? null : 'تعذّر الاتصال بالعرض المباشر — تتصفّح العرض الآن بلا متابعة.');
@@ -269,7 +274,7 @@ function setupLive(apiBase, code, live, access, opts) {
       if (teams) { if (Date.now() - endArmed > 4000) { endArmed = Date.now(); $('live-end').textContent = 'اضغط ثانية للتأكيد'; setTimeout(() => { $('live-end').textContent = 'إنهاء العرض المباشر'; }, 4000); return; } }
       else if (!confirm('إنهاء العرض المباشر؟ يتوقف رابط المتابعة عند الجميع.')) return;
       stopped = true; try { await fetch(base, { method: 'DELETE', headers: keyHead }); } catch {}
-      location.href = home;
+      goHome(true);
     });
     return;
   }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جيم — العرض المباشر في Zoom</title>
+<style>
+  /* الصفحة الرئيسية لتطبيق «جيم» داخل Zoom (لوحة جانبية ضيقة أو نافذة منبثقة): لصق رابط العرض المباشر، ثم العرض نفسه في إطار
+     تحت شريط أدوات (دعوة الحاضرين، مشاركة النافذة). لا سكربتات مضمّنة: سياسة المحتوى التي يشترطها Zoom تسمح بملفات المنصة فقط. */
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1f2430; background: #fff; line-height: 1.8; font-size: 14px; }
+  .hidden { display: none !important; }
+  #home { padding: 16px; overflow: auto; }
+  img.logo { height: 30px; display: block; margin-bottom: 12px; }
+  h1 { font-size: 17px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; color: #4b5563; }
+  ol { margin: 0 0 14px; padding-inline-start: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 74px; padding: 8px 10px; border: 1px solid #cfd5dc; border-radius: 9px; font: inherit; font-size: 13px; direction: ltr; text-align: left; resize: vertical; }
+  button { font: inherit; font-weight: 600; padding: 8px 14px; min-height: 40px; border-radius: 9px; border: 1px solid #0F6DA6; background: #0F6DA6; color: #fff; cursor: pointer; }
+  button.soft { background: #fff; color: #1f2430; border-color: #cfd5dc; }
+  button:disabled { opacity: .6; cursor: default; }
+  textarea:focus-visible, button:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+  #home button { width: 100%; margin-top: 8px; }
+  .err { color: #b42318; min-height: 20px; margin-top: 6px; font-size: 13px; }
+  .box { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+  .box.info { background: #f4f6f8; color: #4b5563; }
+  .box.warn { background: #fff7e6; color: #8a4b00; border: 1px solid #f5d9a8; }
+  .box.live { background: #fff6f5; border: 1px solid #f3d3cf; color: #1f2430; }
+  .box.live b { display: block; }
+  #stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #e3e6ea; background: #f8fafc; }
+  #tools button { flex: 1 1 auto; min-height: 36px; padding: 5px 10px; font-size: 12.5px; }
+  #note { flex: 1 1 100%; font-size: 12.5px; color: #5b6573; }
+  #note.bad { color: #b42318; }
+  #deck { flex: 1; width: 100%; border: 0; min-height: 0; }
+</style>
+</head>
+<body>
+  <main id="home">
+    <img class="logo" src="/img/logo-lockup.svg" alt="جيم">
+    <h1>العرض المباشر في الاجتماع</h1>
+    <p>اعرض عرضك المنشور للحاضرين بجودته الكاملة: كلٌّ يراه في تطبيق «جيم» عنده ويتبع شريحتك.</p>
+    <div id="env" class="box warn hidden" role="status"></div>
+    <div id="offer" class="box live hidden" role="status">
+      <b id="offer-text"></b>
+      <button type="button" id="offer-join">▶ تابع العرض</button>
+    </div>
+    <ol>
+      <li>افتح عرضك المنشور في جيم من المتصفح واضغط «🎥 عرض مباشر».</li>
+      <li>انسخ «رابط المقدّم» من الشريط أعلى العرض.</li>
+      <li>الصقه هنا واضغط «افتح العرض»، ثم «ادعُ الحاضرين».</li>
+    </ol>
+    <button type="button" id="resume" class="soft hidden">▶ العودة إلى العرض الجاري</button>
+    <form id="form">
+      <label for="link">رابط العرض المباشر</label>
+      <textarea id="link" autocomplete="off" spellcheck="false" placeholder="https://…/p/…?live=…" aria-describedby="err"></textarea>
+      <div class="err" id="err" role="alert"></div>
+      <button type="submit" id="go">افتح العرض</button>
+    </form>
+    <div class="box info" style="margin-top:16px">رابط المقدّم خاص بك: به تتحكم في الشرائح من هنا. لو لصقت «رابط المتابعة» العادي تتحكم أنت من نافذة المتصفح. من لا يفتح التطبيق من الحاضرين يمكنه فتح رابط المتابعة في متصفحه، أو شارك نافذة التطبيق كمشاركة شاشة.</div>
+  </main>
+  <section id="stage" class="hidden">
+    <div id="tools">
+      <button type="button" id="invite" title="يرسل لكل الحاضرين دعوة لفتح تطبيق «جيم»، فيرون العرض نفسه ويتبعون شريحتك">📣 ادعُ الحاضرين</button>
+      <button type="button" id="share" class="soft" aria-pressed="false" title="يعرض نافذة التطبيق للحاضرين كمشاركة شاشة — لمن لا يفتح التطبيق">🖥 شارك النافذة</button>
+      <button type="button" id="back" class="soft">↩ عرض آخر</button>
+      <span id="note" class="hidden" role="status"></span>
+    </div>
+    <iframe id="deck" title="العرض المباشر" allow="fullscreen"></iframe>
+  </section>
+<script type="module" src="/zoom/app.js"></script>
+</body>
+</html>

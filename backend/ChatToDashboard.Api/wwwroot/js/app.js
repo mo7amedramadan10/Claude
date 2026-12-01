@@ -13556,6 +13556,35 @@ el('teams-app-download').addEventListener('click', async () => {
 el('teams-app-close').addEventListener('click', teamsAppClose);
 el('teams-app-modal').addEventListener('click', e => { if (e.target === el('teams-app-modal')) teamsAppClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('teams-app-modal').classList.contains('hidden')) teamsAppClose(); });
+/* ---------------- تطبيق Zoom: خطوات الاستخدام وقيم التسجيل ---------------- */
+function zoomAppClose() { el('zoom-app-modal').classList.add('hidden'); el('btn-zoom-app').focus(); }
+el('btn-zoom-app').addEventListener('click', async () => {
+  const st = el('zoom-app-status'), setup = el('zoom-app-setup'), inst = el('zoom-app-install');
+  st.classList.add('hidden'); st.classList.remove('bad'); setup.classList.add('hidden'); inst.classList.add('hidden');
+  el('zoom-app-modal').classList.remove('hidden'); el('zoom-app-close').focus();
+  try {
+    const r = await fetch('/api/zoom/status'); const d = r.ok ? await r.json() : null;
+    if (!d) throw new Error();
+    if (!d.ready) { st.textContent = '⚠️ ' + d.problem + ' العنوان الحالي: ' + (d.publicUrl || location.origin); st.classList.add('bad'); st.classList.remove('hidden'); }
+    else if (d.installUrl) { inst.href = d.installUrl; inst.classList.remove('hidden'); st.textContent = '✓ التطبيق مسجَّل — أضفه إلى حسابك في Zoom مرة واحدة.'; st.classList.remove('hidden'); }
+    else { st.textContent = 'التطبيق لم يُسجَّل في Zoom بعد — يسجّله مسؤول المنصة مرة واحدة.'; st.classList.remove('hidden'); }
+    if (d.setup) {
+      const v = d.setup;
+      el('zoom-app-values').textContent = ['Home URL: ' + v.homeUrl, 'OAuth Redirect URL: ' + v.redirectUrl, 'OAuth allow list: ' + v.redirectUrl,
+        'Domain allow list: ' + v.domain, 'Scopes: ' + v.scopes.join(', '), 'Zoom App SDK APIs: ' + v.capabilities.join(', '), 'In-client features: Zoom App SDK, Guest Mode',
+        'Server OAuth settings: ' + (d.oauthConfigured ? 'configured' : 'not configured')].join('\n');
+      setup.classList.remove('hidden');
+    }
+  } catch { st.textContent = '⚠️ تعذّر التحقق من جاهزية التطبيق.'; st.classList.add('bad'); st.classList.remove('hidden'); }
+});
+el('zoom-app-copy').addEventListener('click', async () => {
+  const b = el('zoom-app-copy'), t = b.textContent; let ok = true;
+  try { await navigator.clipboard.writeText(el('zoom-app-values').textContent); } catch { ok = false; }
+  b.textContent = ok ? '✓ نُسخت' : t; setTimeout(() => { b.textContent = t; }, 1600);
+});
+el('zoom-app-close').addEventListener('click', zoomAppClose);
+el('zoom-app-modal').addEventListener('click', e => { if (e.target === el('zoom-app-modal')) zoomAppClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('zoom-app-modal').classList.contains('hidden')) zoomAppClose(); });
 el('api-token-close').addEventListener('click', () => el('api-token-modal').classList.add('hidden'));
 el('api-token-modal').addEventListener('click', e => { if (e.target === el('api-token-modal')) el('api-token-modal').classList.add('hidden'); });
 el('api-token-create').addEventListener('click', async () => {

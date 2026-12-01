@@ -165,3 +165,44 @@ public class TeamsAppTests
         Assert.DoesNotContain("cdn", File.ReadAllText(Path.Combine(root, "panel.html")), StringComparison.OrdinalIgnoreCase);
     }
 }
+
+public class ZoomAppTests
+{
+    [Fact]
+    public void SecurityHeaders_AreTheFourZoomRequires_AndCspAllowsOnlyThePlatform()
+    {
+        var h = ZoomApp.SecurityHeaders;
+        foreach (var name in new[] { "Strict-Transport-Security", "X-Content-Type-Options", "Content-Security-Policy", "Referrer-Policy" }) Assert.True(h.ContainsKey(name), name);
+        Assert.Equal("nosniff", h["X-Content-Type-Options"]);
+        var csp = h["Content-Security-Policy"];
+        Assert.Contains("script-src 'self'", csp);
+        Assert.DoesNotContain("unsafe-inline'; img", csp.Split("style-src")[0]);   // لا سكربتات مضمّنة
+        Assert.DoesNotContain("http", csp);                                          // لا أصل خارجي
+        Assert.Contains("frame-src 'self'", csp);
+    }
+
+    [Theory]
+    [InlineData("/zoom/app", true)]
+    [InlineData("/zoom/auth", true)]
+    [InlineData("/zoom/app.js", true)]
+    [InlineData("/ZOOM/app", true)]
+    [InlineData("/zoomer", false)]
+    [InlineData("/p/x/y", false)]
+    [InlineData("/api/zoom/status", false)]
+    public void IsZoomPath_CoversOnlyTheAppFolder(string path, bool expected) => Assert.Equal(expected, ZoomApp.IsZoomPath(path));
+
+    [Fact]
+    public void AppFiles_Exist_AndPageHasNoInlineScript_AndCapabilitiesMatchTheClient()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "ChatToDashboard.Api", "wwwroot", "zoom"));
+        foreach (var f in new[] { "app.html", "app.js", "installed.html", "zoom-sdk.es.js" }) Assert.True(File.Exists(Path.Combine(root, f)), f);
+        var html = File.ReadAllText(Path.Combine(root, "app.html"));
+        // سياسة المحتوى تمنع السكربت المضمّن ومعالجات الأحداث في الوسوم
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<script"));
+        Assert.Contains("<script type=\"module\" src=\"/zoom/app.js\"></script>", html);
+        Assert.DoesNotMatch(@"\son[a-z]+\s*=", html);
+        var js = File.ReadAllText(Path.Combine(root, "app.js"));
+        foreach (var cap in ZoomApp.Capabilities) Assert.Contains("'" + cap + "'", js);
+        Assert.DoesNotContain("appssdk.zoom.us", js);
+    }
+}

@@ -296,6 +296,17 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 // الملفات الثابتة تُعاد مصادقتها عند كل تحميل (ETag → 304 رخيصة) حتى لا يبقى المتصفح على نسخة قديمة من app.css/app.js
 // بعد نشر جديد — ظهر ذلك كصفحة مشاركة بقائمة جانبية وشريط قديم لأن app.css المخزَّن لم يحمل قواعد is-shared.
 // تطبيق الجوال (/m): ملف البيان بنوعه الصحيح لتثبيت التطبيق (application/manifest+json).
+// تطبيق Zoom (/zoom/*): ترويسات OWASP التي يشترطها Zoom على الصفحة الرئيسية — بدونها لا يعرض التطبيق داخل Zoom.
+app.Use(async (ctx, next) =>
+{
+    if (ChatToDashboard.Api.Presentations.ZoomApp.IsZoomPath(ctx.Request.Path.Value))
+        ctx.Response.OnStarting(() =>
+        {
+            foreach (var h in ChatToDashboard.Api.Presentations.ZoomApp.SecurityHeaders) ctx.Response.Headers[h.Key] = h.Value;
+            return Task.CompletedTask;
+        });
+    await next();
+});
 var staticContentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 staticContentTypes.Mappings[".webmanifest"] = "application/manifest+json";
 app.UseStaticFiles(new StaticFileOptions
@@ -393,6 +404,12 @@ app.MapGet("/usage", (IWebHostEnvironment env) =>
 app.MapGet("/p/{id}", (IWebHostEnvironment env) =>
     Results.File(Path.Combine(env.WebRootPath, "presentation.html"), "text/html"))
     .AllowAnonymous();
+// الصفحة الرئيسية لتطبيق Zoom (Home URL في تسجيل التطبيق): تُفتح داخل متصفح Zoom المضمَّن في الاجتماع.
+app.MapGet(ChatToDashboard.Api.Presentations.ZoomApp.HomePath, (HttpContext ctx, IWebHostEnvironment env) =>
+{
+    ctx.Response.Headers.CacheControl = "no-cache";
+    return Results.File(Path.Combine(env.WebRootPath, "zoom", "app.html"), "text/html; charset=utf-8");
+}).AllowAnonymous();
 // دليل «بيانات العرض» لمؤلفي الصفحات (نص عادي من docs/ في المستودع، يُنسخ مع النشر إن وُجد).
 app.MapGet("/docs/presentations-data.md", (IWebHostEnvironment env) =>
 {

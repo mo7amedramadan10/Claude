@@ -2721,3 +2721,36 @@ naming policy تلقائية في السيريلايزر.
   الشريحة 4، الإنهاء بضغطتين، المكتبة الحقيقية خارج Teams برسالة واضحة، النافذة والتنزيل؛ واختبار العرض المباشر السابق بلا تراجع.
   `TeamsAppTests` 390/390. **لم يُجرَّب داخل Teams حقيقي** (قبول ملف التطبيق بقيمه — ومنها `groupChat` والإصدار 1.17 — واعتماد
   المسؤول وسلوك المنصة الفعلي). تطبيق Zoom لم يبدأ.
+
+## تطبيق «جيم» في Zoom — العرض المباشر داخل الاجتماع (2026-12-01) ✅ (المرحلة 3 من العرض المباشر)
+
+- **الفكرة**: Zoom App (صفحة ويب في متصفح Zoom المضمَّن) حول رابط المتابعة. بخلاف Teams لا «منصة اجتماع» مشتركة: كل حاضر يفتح
+  التطبيق عنده، ونسخ التطبيق تتبادل رابط المتابعة عبر `zoomSdk.sendMessage/onMessage` (بثّ بين نسخ التطبيق نفسه لكل المشاركين، ≤1KB).
+- **الصفحة** `/zoom/app` (Program.cs ← `wwwroot/zoom/app.html` + `app.js` وحدة ES؛ **لا سكربت مضمَّن** لأن CSP تمنعه): صفحة واحدة لا
+  تتنقّل (رمز `config` مربوط بعنوان الفتح) — العرض في `<iframe id="deck">` من الأصل نفسه: المقدّم `…?live=<رمز>&zoom=panel#pk=…`
+  والمتابع `…&zoom=stage`. `zoomSdk.config({capabilities})` بمهلة 7 ث (خارج Zoom: تنبيه)، `runningContext` خارج الاجتماع: إرشاد.
+  **المقدّم**: يلصق الرابط (القبول نفسه في لوحة Teams: `/p/…?live=` من أصل المنصة فقط)، «📣 ادعُ الحاضرين»
+  (`sendAppInvitationToAllParticipants` ثم بثّ `{jeem:1,t:'link',u:<مسار المتابعة بلا مفتاح>,n:<اسمه>}` كل 6 ث وعند `hello` من نسخة
+  جديدة)، «🖥 شارك النافذة» (`shareApp start/stop`)، «↩ عرض آخر». **المتابع**: أول رابط يصله يفتح المتابعة تلقائيًّا؛ الخروج يُبقي
+  شريط «يعرض الآن — تابع العرض». الرسالة الواردة تُفحص بـ`parse` ويُصفَّر مفتاحها (لا يُقبل مفتاح مقدّم ولا أصل آخر من رسالة).
+  الإنهاء يبثّ `end`. آخر رابط في localStorage `jeem.zoom.link`.
+- **`presentation.html`**: `?zoom=panel|stage` = وضعا Teams نفساهما (`in-teams`/`teams-panel|stage`) بلا زر منصة Teams، و`goHome`
+  يطلب من الصفحة الأم (`parent.postMessage({jeemHost:1,type:'home'|'ended'}, origin)`) بدل التنقّل.
+- **المكتبة** `wwwroot/zoom/zoom-sdk.es.js` = `@zoom/appssdk` 0.16.43 (MIT) مضمَّنة — الحزمة ES فقط، فتُستورد وحدةً؛ بلا CDN فلا يلزم
+  `version` في `config` ولا `appssdk.zoom.us` في CSP.
+- **الخادم**: `Presentations/ZoomApp.cs` (`Capabilities` السبع — **تُطابق `CAPS` في app.js وما يُعلَّم في التسجيل**، `Scopes`
+  `zoomapp:inmeeting`، `SecurityHeaders`: الترويسات الأربع التي يشترطها Zoom على Home URL — HSTS، nosniff، Referrer-Policy، وCSP
+  `script-src 'self'`/`frame-src 'self'`)؛ وسيط في Program.cs يضعها على كل `/zoom/*` (لا على غيرها). `Controllers/ZoomController.cs`:
+  `GET /api/zoom/status` (`ready/problem/publicUrl/installUrl/oauthConfigured` + `setup` للمسؤول: Home URL، Redirect URL، النطاق، الواجهات،
+  النطاقات — **بلا أي سر**)، و`GET /zoom/auth` (OAuth Redirect URL، بلا دخول): مع `Zoom:ClientId/ClientSecret` يبادل الرمز في
+  `zoom.us/oauth/token` ويطلب `api.zoom.us/v2/zoomapp/deeplink` ويحوّل إليه (إلى `*.zoom.us` فقط)، وأي تعذّر أو بلا ضبط ←
+  `/zoom/installed.html`. **لا يُخزَّن رمز وصول**. الإعدادات `Zoom:ClientId`، `Zoom:ClientSecret` (user-secrets/متغير بيئة — لا في
+  المستودع)، `Zoom:InstallUrl` (رابط الإضافة من Zoom بعد التسجيل).
+- **الواجهة**: زر «🎦 تطبيق Zoom» في «العروض التقديمية» ← `zoom-app-modal`: خطوات الاجتماع، «➕ أضف جيم إلى Zoom» إن ضُبط الرابط،
+  ولمسؤول المنظمة قيم التسجيل للنسخ. **لا ملف manifest**: توثيق Zoom يدعم رفع manifest لكن مفاتيحه الداخلية لم تُتحقَّق فلم يُختلق.
+- **تحقق** (SQL Server + Playwright بوحدة SDK وهمية تبثّ بـBroadcastChannel، 360/390/1400): 43 فحصًا — الترويسات الأربع على `/zoom/*`
+  لا على `/p`، `auth` يعود لصفحة «أُضيف»، أخطاء اللصق، المقدّم بمفتاحه داخل الإطار، مشارك قبل الدعوة لا يصله شيء، بعد الدعوة يتابع
+  (الإعلان بلا مفتاح وأقل من 1KB)، متأخر يصله عبر `hello`، المتابع على الشريحة 3، مشاركة النافذة، روابط معادية مُهمَلة، الإنهاء يُعلَن،
+  خارج الاجتماع/خارج Zoom برسالة، النافذة؛ واختبارا Teams والعرض المباشر بلا تراجع. `ZoomAppTests` 399/399.
+  **لم يُجرَّب داخل Zoom حقيقي**: قبول الترويسات والنطاقات، وصول الدعوة ووضع الضيف، `sendMessage` بين مشاركين فعليين، وصيغة طلب
+  deeplink (من الذاكرة لا من التوثيق المقروء؛ فشلها ينتهي بصفحة «أُضيف»). وضع Collaborate غير منفَّذ.

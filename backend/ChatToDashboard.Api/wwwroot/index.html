@@ -1686,6 +1686,7 @@
     <span class="count" id="presentations-count">العروض التقديمية</span>
     <button type="button" class="btn btn-sm btn-soft" id="btn-claude-link" style="margin-inline-start:auto">🔑 ربط Claude</button>
     <button type="button" class="btn btn-sm btn-soft" id="btn-teams-app">🟦 تطبيق Teams</button>
+    <button type="button" class="btn btn-sm btn-soft" id="btn-zoom-app">🎦 تطبيق Zoom</button>
     <button class="new-btn" id="btn-new-presentation" style="margin-inline-start:0">+ رفع عرض HTML</button>
   </div>
   <div class="file-list-head">
@@ -1985,6 +1986,38 @@
     <div class="api-token-list-head">المفاتيح الحالية</div>
     <div id="api-token-list" class="api-token-list"></div>
     <div class="modal-actions"><button type="button" id="api-token-close">إغلاق</button></div>
+  </div>
+</div>
+
+<!-- تطبيق Zoom: خطوات الاستخدام في الاجتماع، رابط إضافة التطبيق، وقيم تسجيله في Zoom Marketplace (للمسؤول) -->
+<div id="zoom-app-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="zoom-app-title">
+  <div class="modal share-modal-box teams-app-box">
+    <h3 id="zoom-app-title">تطبيق جيم في Zoom</h3>
+    <p class="modal-note">اعرض أي عرض منشور داخل اجتماع Zoom: من يفتح تطبيق «جيم» من الحاضرين يرى العرض نفسه بجودته الكاملة
+      ويتبع شريحتك لحظيًّا.</p>
+    <div id="zoom-app-status" class="model-switch-note hidden" role="status"></div>
+    <div class="api-token-list-head">في كل اجتماع</div>
+    <ol class="api-token-steps">
+      <li>افتح عرضك المنشور في المتصفح واضغط «🎥 عرض مباشر»، ثم انسخ «رابط المقدّم».</li>
+      <li>في اجتماع Zoom: «التطبيقات» (Apps) ← «جيم»، والصق الرابط.</li>
+      <li>اضغط «📣 ادعُ الحاضرين»، وتنقّل بين الشرائح من التطبيق.</li>
+    </ol>
+    <p class="modal-note">من لا يفتح التطبيق من الحاضرين: أرسل له «رابط المتابعة» ليفتحه في المتصفح، أو اضغط «🖥 شارك النافذة» داخل
+      التطبيق. والعرض المباشر المقصور على «أعضاء منظمتي» يتطلب أن يسجّل المتابع دخوله إلى جيم.</p>
+    <details id="zoom-app-setup" class="api-token-setup hidden">
+      <summary>تسجيل التطبيق في Zoom Marketplace (مرة واحدة، لمسؤول المنصة)</summary>
+      <ol class="api-token-steps">
+        <li>في marketplace.zoom.us: Develop ← Build App ← General App (User-managed).</li>
+        <li>أدخل القيم التالية، وفعّل Zoom App SDK وعلّم الواجهات المذكورة، وفعّل Guest Mode ليفتحه المدعوون بلا إضافة مسبقة.</li>
+        <li>ضع معرّف التطبيق وسرّه في إعدادات الخادم (<code>Zoom:ClientId</code> و<code>Zoom:ClientSecret</code>) ورابط الإضافة في <code>Zoom:InstallUrl</code>.</li>
+      </ol>
+      <pre id="zoom-app-values" dir="ltr"></pre>
+      <button type="button" id="zoom-app-copy" class="btn btn-sm btn-soft">نسخ القيم</button>
+    </details>
+    <div class="modal-actions">
+      <a id="zoom-app-install" class="btn primary hidden" target="_blank" rel="noopener">➕ أضف «جيم» إلى Zoom</a>
+      <button type="button" id="zoom-app-close">إغلاق</button>
+    </div>
   </div>
 </div>
 
