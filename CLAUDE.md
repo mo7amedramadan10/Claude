@@ -2684,3 +2684,40 @@ naming policy تلقائية في السيريلايزر.
   المتابعة يثبّته ثم العودة تنقله، الداخل متأخرًا يبدأ على شريحة المقدّم، المتابع 401 على التحكم، الإنهاء يظهر عند المتابع والرابط القديم «انتهى»،
   جمهور الأعضاء يمنع المجهول، ومشاهد الحركة تُتابَع؛ بلا أخطاء JS وبلا تمرير أفقي. `PresentationBroadcastTests` 381/381.
   **لم يُجرَّب**: اجتماع فعلي عبر الإنترنت، وSSE خلف وسيط Azure (إن خُزّن الرد مؤقتًا هناك تتأخر الأحداث — الترويسات `no-cache`/`X-Accel-Buffering` مضبوطة).
+
+## تطبيق «جيم» في Microsoft Teams — العرض المباشر على منصة الاجتماع (2026-12-01) ✅ (المرحلة 2 من العرض المباشر)
+
+- **الفكرة**: غلاف حول رابط المتابعة. تبويب قابل للإعداد بسياق `meetingSidePanel` + `meetingStage`: اللوحة الجانبية يلصق فيها المقدّم
+  رابط جلسته، و«📺 اعرض للجميع» ينادي `microsoftTeams.meeting.shareAppContentToStage(cb, <رابط المتابعة>&teams=stage)` فتعرض
+  منصة الاجتماع صفحة المتابعة لكل الحاضرين.
+- **مفتاح المقدّم** (إطار Teams طرف ثالث فلا يحمل كوكي الدخول): `BroadcastSession.PresenterKey` (32 hex، لكل جلسة) يعيده `POST …/present`
+  و`GET …/present/{code}` للمقدّم فقط؛ الترويسة `X-Jeem-Present-Key` (`PresentationBroadcastHub.KeyMatches` بزمن ثابت) تقوم مقام الكوكي في
+  `GET info` (`presenting`) و`POST state` و`DELETE` (صارت `[AllowAnonymous]` والتحقق في `PresenterAsync`: مفتاح أو حساب؛ بلا أيهما 401).
+  **رابط المقدّم** = رابط المتابعة + `#pk=<المفتاح>` (بعد # فلا يُرسل للخادم ولا يدخل رابط المتابعة ولا رابط المنصة)؛ يعمل أيضًا في متصفح
+  عادي على جهاز آخر.
+- **الصفحات** `wwwroot/teams/`: `teams-js.min.js` (**مكتبة `@microsoft/teams-js` 2.59.0 مضمَّنة**، MIT، لا CDN)، `config.html` (صفحة الإعداد:
+  `pages.config.registerOnSaveHandler` ← `setConfig {entityId:'jeem-live', contentUrl:<origin>/teams/panel.html}` و`setValidityState(true)`)،
+  `panel.html` (لصق الرابط: يُقبل فقط رابط `/p/…?live=<رمز>` من أصل المنصة نفسه، يُتحقق من الجلسة ثم ينتقل إلى
+  `<المسار>?live=<رمز>&teams=panel#pk=…`؛ آخر رابط في localStorage `jeem.teams.link` بزر «العودة إلى العرض الجاري»)، `color.png` 192
+  و`outline.png` 32 شفافة.
+- **`presentation.html`**: `?teams=panel|stage` ← أصناف `in-teams`/`teams-panel`/`teams-stage` (تُخفى الروابط التي تُخرج من الإطار والتصدير
+  ومساعد جيم؛ في `stage` الرأس والشريط مخفيان إلا عند الانتهاء/المنع). في اللوحة: `#live-stage` (`setupTeamsStage`: يحمّل المكتبة في
+  هذا الوضع فقط، مهلة 5 ث، `getAppContentStageSharingCapabilities` يعطّل الزر لغير المقدِّمين)، `#live-prev/#live-next` للمقدّم (الهدف من
+  آخر طلب فلا تضيع الضغطات السريعة)، الإنهاء بضغطتين (confirm قد يُحجب في Teams)، والعودة إلى `/teams/panel.html`. في المتصفح: زر
+  `#live-teams` «🟦 رابط المقدّم لـ Teams» وملاحظة `#live-note`.
+- **الحزمة** `Presentations/TeamsAppPackage.cs` (ساكن، مختبَر) + `Controllers/TeamsController.cs`: `GET /api/teams/status`
+  (`ready/problem/publicUrl/canDownload`) و`GET /api/teams/app-package` (مسؤول المنظمة؛ zip فيه manifest.json والأيقونتان في الجذر).
+  ملف التطبيق بإصدار 1.17: `configurableTabs` (scopes `groupChat`، السياقات الأربعة)، `validDomains` = نطاق المنصة،
+  `authorization.permissions.resourceSpecific: MeetingStage.Write.Chat/Delegated`، `meetingExtensionDefinition.supportsAnonymousGuestUsers`.
+  العنوان من `Rendering:PublicBaseUrl` أو عنوان الطلب، ويُرفض (400) إن لم يكن HTTPS باسم نطاق عام (`Problem`). معرّف التطبيق GUID مشتق من
+  نطاق المنصة (`AppId`) فإعادة التنزيل تحدّث التطبيق نفسه.
+- **الواجهة**: زر «🟦 تطبيق Teams» في «العروض التقديمية» ← `teams-app-modal` (خطوات التركيب والاستخدام، حالة الجاهزية، تنزيل الحزمة).
+- **لا ترويسات تمنع التضمين** في المنصة (لا `X-Frame-Options` ولا `frame-ancestors`) — **لو أضافها وسيط أو أُضيفت لاحقًا يلزم السماح بنطاقات
+  Teams** وإلا لا تظهر الصفحات داخله.
+- **قيود** (من توثيق Microsoft): المدعوون المجهولون لا يرون محتوى المنصة؛ المشاركة للمنظِّم والمقدِّمين؛ سطح المكتب (الويب بمعاينة
+  المطوّرين). جمهور `members` لا يعمل داخل Teams.
+- **تحقق** (SQL Server + Playwright بمحاكاة `microsoftTeams` على 320/390/1280/1400): 43 فحصًا — الحزمة، رابط المقدّم بلا تسرب المفتاح
+  لرابط المتابعة أو المنصة، 401 بلا مفتاح/بمفتاح خاطئ، صفحة الإعداد، أخطاء اللصق الأربعة، اللوحة مقدّمًا ومتابعًا، المنصة تتبع
+  الشريحة 4، الإنهاء بضغطتين، المكتبة الحقيقية خارج Teams برسالة واضحة، النافذة والتنزيل؛ واختبار العرض المباشر السابق بلا تراجع.
+  `TeamsAppTests` 390/390. **لم يُجرَّب داخل Teams حقيقي** (قبول ملف التطبيق بقيمه — ومنها `groupChat` والإصدار 1.17 — واعتماد
+  المسؤول وسلوك المنصة الفعلي). تطبيق Zoom لم يبدأ.

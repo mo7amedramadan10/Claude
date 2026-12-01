@@ -15,6 +15,8 @@ public static class BroadcastAudience
 public sealed class BroadcastSession
 {
     public string Code { get; init; } = "";
+    /// <summary>مفتاح المقدّم: يتحكم به في الجلسة من مكان بلا كوكي الدخول (لوحة Teams الجانبية، أو جهاز آخر). لا يدخل رابط المتابعة أبدًا.</summary>
+    public string PresenterKey { get; init; } = "";
     public string PresentationId { get; init; } = "";
     public string? OrganizationId { get; init; }
     public string PresenterUserId { get; init; } = "";
@@ -59,6 +61,7 @@ public class PresentationBroadcastHub
         var s = new BroadcastSession
         {
             Code = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)).ToLowerInvariant(),
+            PresenterKey = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
             PresentationId = p.Id, OrganizationId = p.OrganizationId, PresenterUserId = userId, PresenterName = userName,
             Audience = BroadcastAudience.Normalize(audience), StartedAt = Now, LastPresenterAt = Now,
         };
@@ -85,6 +88,11 @@ public class PresentationBroadcastHub
         if (!signedIn) return "sign_in_required";
         return string.Equals(viewerOrganizationId, s.OrganizationId, StringComparison.Ordinal) ? null : "forbidden";
     }
+
+    /// <summary>هل المفتاح المرسل (ترويسة <c>X-Jeem-Present-Key</c>) هو مفتاح مقدّم هذه الجلسة؟ مقارنة بزمن ثابت.</summary>
+    public static bool KeyMatches(BroadcastSession s, string? key) =>
+        !string.IsNullOrEmpty(key) && key.Length == s.PresenterKey.Length && s.PresenterKey.Length > 0 &&
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes(key), System.Text.Encoding.ASCII.GetBytes(s.PresenterKey));
 
     public void SetState(BroadcastSession s, int index, int total)
     {

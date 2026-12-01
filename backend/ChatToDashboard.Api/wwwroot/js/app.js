@@ -13529,6 +13529,33 @@ el('btn-claude-link').addEventListener('click', async () => {
   el('api-token-modal').classList.remove('hidden');
   await loadApiTokens();
 });
+/* ---------------- تطبيق Microsoft Teams: خطوات التركيب وتنزيل الحزمة ---------------- */
+function teamsAppClose() { el('teams-app-modal').classList.add('hidden'); el('btn-teams-app').focus(); }
+el('btn-teams-app').addEventListener('click', async () => {
+  const st = el('teams-app-status'), dl = el('teams-app-download');
+  st.classList.add('hidden'); st.classList.remove('bad'); dl.disabled = true;
+  el('teams-app-modal').classList.remove('hidden'); el('teams-app-close').focus();
+  try {
+    const r = await fetch('/api/teams/status'); const d = r.ok ? await r.json() : null;
+    if (!d) throw new Error();
+    if (!d.ready) { st.textContent = '⚠️ ' + d.problem + ' العنوان الحالي: ' + (d.publicUrl || location.origin); st.classList.add('bad'); st.classList.remove('hidden'); }
+    else if (!d.canDownload) { st.textContent = 'تنزيل الحزمة لمسؤول المنظمة — اطلب منه تركيب التطبيق في Teams مرة واحدة.'; st.classList.remove('hidden'); }
+    else { st.textContent = '✓ الحزمة جاهزة لعنوان المنصة ' + d.publicUrl; st.classList.remove('hidden'); dl.disabled = false; }
+  } catch { st.textContent = '⚠️ تعذّر التحقق من جاهزية التطبيق.'; st.classList.add('bad'); st.classList.remove('hidden'); }
+});
+el('teams-app-download').addEventListener('click', async () => {
+  const dl = el('teams-app-download'), st = el('teams-app-status'); dl.disabled = true;
+  try {
+    const r = await fetch('/api/teams/app-package');
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || ('خطأ (' + r.status + ')')); }
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    a.href = url; a.download = 'jeem-teams-app.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) { st.textContent = '⚠️ تعذّر تنزيل الحزمة: ' + e.message; st.classList.add('bad'); st.classList.remove('hidden'); }
+  dl.disabled = false;
+});
+el('teams-app-close').addEventListener('click', teamsAppClose);
+el('teams-app-modal').addEventListener('click', e => { if (e.target === el('teams-app-modal')) teamsAppClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('teams-app-modal').classList.contains('hidden')) teamsAppClose(); });
 el('api-token-close').addEventListener('click', () => el('api-token-modal').classList.add('hidden'));
 el('api-token-modal').addEventListener('click', e => { if (e.target === el('api-token-modal')) el('api-token-modal').classList.add('hidden'); });
 el('api-token-create').addEventListener('click', async () => {

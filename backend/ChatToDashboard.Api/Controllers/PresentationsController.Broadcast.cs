@@ -17,6 +17,9 @@ public partial class PresentationsController
     private static bool CanPresent(AppUser? user, Presentation p) =>
         user is not null && string.Equals(user.OrganizationId, p.OrganizationId, StringComparison.Ordinal) && CanManage(user, p);
 
+    public const string PresentKeyHeader = "X-Jeem-Present-Key";
+    private bool HasPresenterKey(BroadcastSession s) => PresentationBroadcastHub.KeyMatches(s, Request.Headers[PresentKeyHeader].ToString());
+
     private static bool IsPresenter(AppUser? user, BroadcastSession s, Presentation p) =>
         user is not null && (string.Equals(user.Id, s.PresenterUserId, StringComparison.Ordinal) || CanPresent(user, p));
 
@@ -33,7 +36,7 @@ public partial class PresentationsController
         if (user is null) return Unauthorized();
         if (!CanPresent(user, p)) return StatusCode(403, new { error = "العرض المباشر لصاحب العرض أو مسؤول المنظمة." });
         var s = Hub.Start(p, user.Id, string.IsNullOrWhiteSpace(user.DisplayName) ? user.Username : user.DisplayName, request?.Audience);
-        return Ok(new { code = s.Code, audience = s.Audience });
+        return Ok(new { code = s.Code, audience = s.Audience, presenterKey = s.PresenterKey });
     }
 
     [HttpGet("{id}/present/{code}")]
@@ -51,16 +54,19 @@ public partial class PresentationsController
         if (s is null) return Ok(new { active = false });
         var user = await _permissions.GetCurrentUserAsync(User, ct);
         var block = PresentationBroadcastHub.FollowBlock(s, user?.OrganizationId, user is not null);
+        var presenting = HasPresenterKey(s) || IsPresenter(user, s, p);
         return Ok(new
         {
-            active = true, presenting = IsPresenter(user, s, p), presenterName = s.PresenterName, audience = s.Audience,
+            active = true, presenting, presenterKey = presenting ? s.PresenterKey : null, presenterName = s.PresenterName, audience = s.Audience,
             canFollow = block is null, block, index = s.Index, total = s.Total, viewers = s.Viewers, full = s.Viewers >= Hub.MaxViewers,
         });
     }
 
     [HttpPost("{id}/present/{code}/state")]
+    [AllowAnonymous]
     public Task<IActionResult> BroadcastState(string id, string code, [FromBody] BroadcastStateRequest request, CancellationToken ct) => BroadcastStateCore(ById(id, ct), code, request, ct);
     [HttpPost("by/{org}/{slug}/present/{code}/state")]
+    [AllowAnonymous]
     public Task<IActionResult> BroadcastStateBySlug(string org, string slug, string code, [FromBody] BroadcastStateRequest request, CancellationToken ct) => BroadcastStateCore(FindBySlugAsync(org, slug, ct), code, request, ct);
 
     private async Task<(Presentation? P, BroadcastSession? S, IActionResult? Fail)> PresenterAsync(Task<Presentation?> find, string code, CancellationToken ct)
@@ -68,8 +74,10 @@ public partial class PresentationsController
         var p = await find;
         if (p is null || !p.IsActive) return (null, null, NotFound(new { error = "الرابط غير موجود أو غير نشط." }));
         var user = await _permissions.GetCurrentUserAsync(User, ct);
-        if (user is null) return (p, null, Unauthorized());
         var s = Hub.Find(p.Id, code);
+        // بمفتاح المقدّم (لوحة Teams الجانبية بلا كوكي) أو بحساب المقدّم. بلا أيٍّ منهما لا يُكشف هل الجلسة قائمة.
+        if (s is not null && HasPresenterKey(s)) return (p, s, null);
+        if (user is null) return (p, null, Unauthorized());
         if (s is null) return (p, null, StatusCode(410, new { error = "انتهى العرض المباشر.", code = "ended" }));
         if (!IsPresenter(user, s, p)) return (p, s, StatusCode(403, new { error = "التحكم في العرض المباشر لمقدّمه." }));
         return (p, s, null);
@@ -83,8 +91,10 @@ public partial class PresentationsController
     }
 
     [HttpDelete("{id}/present/{code}")]
+    [AllowAnonymous]
     public Task<IActionResult> BroadcastEnd(string id, string code, CancellationToken ct) => BroadcastEndCore(ById(id, ct), code, ct);
     [HttpDelete("by/{org}/{slug}/present/{code}")]
+    [AllowAnonymous]
     public Task<IActionResult> BroadcastEndBySlug(string org, string slug, string code, CancellationToken ct) => BroadcastEndCore(FindBySlugAsync(org, slug, ct), code, ct);
 
     private async Task<IActionResult> BroadcastEndCore(Task<Presentation?> find, string code, CancellationToken ct)

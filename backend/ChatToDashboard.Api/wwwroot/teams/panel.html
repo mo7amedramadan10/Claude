@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جيم — العرض المباشر</title>
+<style>
+  /* اللوحة الجانبية لتطبيق «جيم» في اجتماع Teams (عرضها ضيق ~320px): لصق رابط العرض المباشر ثم الانتقال إلى صفحة العرض بوضع Teams. */
+  html, body { margin: 0; }
+  body { padding: 16px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1f2430; background: #fff; line-height: 1.8; font-size: 14px; }
+  img.logo { height: 30px; display: block; margin-bottom: 12px; }
+  h1 { font-size: 17px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; color: #4b5563; }
+  ol { margin: 0 0 14px; padding-inline-start: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 74px; padding: 8px 10px; border: 1px solid #cfd5dc; border-radius: 9px; font: inherit; font-size: 13px; direction: ltr; text-align: left; resize: vertical; }
+  textarea:focus-visible, button:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; min-height: 40px; border-radius: 9px; border: 1px solid #0F6DA6; background: #0F6DA6; color: #fff; cursor: pointer; width: 100%; margin-top: 8px; }
+  button.soft { background: #fff; color: #1f2430; border-color: #cfd5dc; }
+  button:disabled { opacity: .6; cursor: default; }
+  .err { color: #b42318; min-height: 20px; margin-top: 6px; font-size: 13px; }
+  .note { margin-top: 16px; padding: 10px 12px; background: #f4f6f8; border-radius: 10px; color: #4b5563; font-size: 13px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <img class="logo" src="/img/logo-lockup.svg" alt="جيم">
+  <h1>العرض المباشر في الاجتماع</h1>
+  <p>اعرض عرضك المنشور أمام الحاضرين بجودته الكاملة، بلا مشاركة الشاشة.</p>
+  <ol>
+    <li>افتح عرضك المنشور في جيم من المتصفح واضغط «🎥 عرض مباشر».</li>
+    <li>انسخ «رابط المقدّم لـ Teams» من الشريط أعلى العرض.</li>
+    <li>الصقه هنا واضغط «افتح العرض».</li>
+  </ol>
+  <button type="button" id="resume" class="soft hidden">▶ العودة إلى العرض الجاري</button>
+  <form id="form">
+    <label for="link">رابط العرض المباشر</label>
+    <textarea id="link" autocomplete="off" spellcheck="false" placeholder="https://…/p/…?live=…" aria-describedby="err"></textarea>
+    <div class="err" id="err" role="alert"></div>
+    <button type="submit" id="go">افتح العرض</button>
+  </form>
+  <div class="note">رابط المقدّم خاص بك: به تتحكم في الشرائح من هذه اللوحة. لو لصقت «رابط المتابعة» العادي يُعرض للجميع أيضًا، وتتحكم أنت من نافذة المتصفح. المدعوون المجهولون (بلا حساب Teams) لا يرون ما يُعرض على منصة الاجتماع — أرسل لهم رابط المتابعة ليفتحوه في المتصفح.</div>
+<script src="/teams/teams-js.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = 'jeem.teams.link';
+  try { microsoftTeams.app.initialize().then(() => { try { microsoftTeams.app.notifySuccess(); } catch {} }).catch(() => {}); } catch {}
+  // رابط صالح: من هذه المنصة نفسها، صفحة عرض منشور /p/…، وفيه رمز الجلسة live. مفتاح المقدّم اختياري في الجزء بعد #.
+  const parse = raw => {
+    let u; try { u = new URL(String(raw || '').trim()); } catch { return { error: 'الصق الرابط كاملًا كما نسخته من جيم.' }; }
+    if (u.origin !== location.origin) return { error: 'هذا الرابط ليس من هذه المنصة (' + location.host + ').' };
+    if (!/^\/p\/[^/]+/.test(u.pathname)) return { error: 'الرابط ليس رابط عرض منشور من جيم.' };
+    const code = u.searchParams.get('live') || '';
+    if (!/^[0-9a-f]{8,64}$/.test(code)) return { error: 'هذا رابط العرض لا رابط العرض المباشر — افتحه في المتصفح واضغط «🎥 عرض مباشر» ثم انسخ الرابط من الشريط.' };
+    const pk = (u.hash.match(/pk=([0-9a-f]{32})/) || [])[1] || '';
+    return { target: u.pathname + '?live=' + code + '&teams=panel' + (pk ? '#pk=' + pk : ''), path: u.pathname, code, pk };
+  };
+  const apiOf = path => { const p = path.split('/').filter(Boolean).slice(1); return p.length >= 2 ? `/api/presentations/by/${p[0]}/${p[1]}` : `/api/presentations/${p[0]}`; };
+  const open = async raw => {
+    const r = parse(raw); $('err').textContent = r.error || ''; if (r.error) return;
+    $('go').disabled = true;
+    try {
+      const res = await fetch(`${apiOf(r.path)}/present/${r.code}`, { cache: 'no-store', headers: r.pk ? { 'X-Jeem-Present-Key': r.pk } : {} });
+      const d = res.ok ? await res.json() : null;
+      if (!d) throw new Error('الرابط غير موجود أو تم حذفه.');
+      if (!d.active) throw new Error('انتهى هذا العرض المباشر — ابدأ عرضًا جديدًا من جيم وانسخ رابطه.');
+      try { localStorage.setItem(KEY, raw.trim()); } catch {}
+      location.href = r.target;
+    } catch (e) { $('err').textContent = e.message || 'تعذّر الاتصال بالمنصة.'; $('go').disabled = false; }
+  };
+  $('form').addEventListener('submit', e => { e.preventDefault(); open($('link').value); });
+  let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch {}
+  if (saved && !parse(saved).error) { $('resume').classList.remove('hidden'); $('resume').addEventListener('click', () => { $('link').value = saved; open(saved); }); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جيم — إعداد التطبيق</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1f2430; background: #fff; line-height: 1.9; }
+  img { height: 34px; display: block; margin-bottom: 14px; }
+  h1 { font-size: 19px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; color: #4b5563; font-size: 14.5px; }
+  ol { margin: 0; padding-inline-start: 20px; color: #1f2430; font-size: 14.5px; }
+  .ok { margin-top: 14px; font-weight: 600; color: #067647; }
+  .warn { margin-top: 14px; color: #b54708; }
+</style>
+</head>
+<body>
+  <!-- صفحة إعداد تبويب «جيم» في Teams: لا خيارات — «حفظ» يضيف اللوحة الجانبية للاجتماع، والمقدّم يلصق رابط عرضه فيها لاحقًا. -->
+  <img src="/img/logo-lockup.svg" alt="جيم">
+  <h1>العرض المباشر في الاجتماع</h1>
+  <p>يضيف «جيم» إلى هذا الاجتماع لعرض عروضك المنشورة بجودتها الكاملة بلا مشاركة الشاشة.</p>
+  <ol>
+    <li>اضغط «حفظ» لإضافة التطبيق إلى الاجتماع.</li>
+    <li>في الاجتماع افتح «جيم» من شريط التطبيقات.</li>
+    <li>الصق رابط العرض المباشر من جيم، ثم اضغط «اعرض للجميع».</li>
+  </ol>
+  <div id="state" role="status"></div>
+<script src="/teams/teams-js.min.js"></script>
+<script>
+(async () => {
+  const state = document.getElementById('state');
+  const origin = location.origin;
+  try {
+    await Promise.race([microsoftTeams.app.initialize(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 5000))]);
+    microsoftTeams.pages.config.registerOnSaveHandler(async saveEvent => {
+      try {
+        await microsoftTeams.pages.config.setConfig({
+          suggestedDisplayName: 'جيم', entityId: 'jeem-live',
+          contentUrl: origin + '/teams/panel.html', websiteUrl: origin + '/home',
+        });
+        saveEvent.notifySuccess();
+      } catch (e) { saveEvent.notifyFailure(String(e && e.message || e)); }
+    });
+    microsoftTeams.pages.config.setValidityState(true);
+    state.className = 'ok'; state.textContent = '✓ جاهز — اضغط «حفظ».';
+  } catch {
+    state.className = 'warn'; state.textContent = '⚠️ هذه الصفحة تعمل من داخل Microsoft Teams عند إضافة تطبيق «جيم» إلى اجتماع.';
+  }
+})();
+</script>
+</body>
+</html>

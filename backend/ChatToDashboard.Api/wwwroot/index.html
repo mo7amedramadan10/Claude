@@ -1685,6 +1685,7 @@
   <div class="repo-bar">
     <span class="count" id="presentations-count">العروض التقديمية</span>
     <button type="button" class="btn btn-sm btn-soft" id="btn-claude-link" style="margin-inline-start:auto">🔑 ربط Claude</button>
+    <button type="button" class="btn btn-sm btn-soft" id="btn-teams-app">🟦 تطبيق Teams</button>
     <button class="new-btn" id="btn-new-presentation" style="margin-inline-start:0">+ رفع عرض HTML</button>
   </div>
   <div class="file-list-head">
@@ -1984,6 +1985,33 @@
     <div class="api-token-list-head">المفاتيح الحالية</div>
     <div id="api-token-list" class="api-token-list"></div>
     <div class="modal-actions"><button type="button" id="api-token-close">إغلاق</button></div>
+  </div>
+</div>
+
+<!-- تطبيق Microsoft Teams: خطوات التركيب وتنزيل حزمة التطبيق (المسؤول) — العرض المباشر على منصة الاجتماع بلا مشاركة الشاشة -->
+<div id="teams-app-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="teams-app-title">
+  <div class="modal share-modal-box teams-app-box">
+    <h3 id="teams-app-title">تطبيق جيم في Microsoft Teams</h3>
+    <p class="modal-note">اعرض أي عرض منشور داخل اجتماع Teams بجودته الكاملة بلا مشاركة الشاشة: العرض يظهر على منصة الاجتماع
+      لكل الحاضرين ويتبع شريحتك لحظيًّا.</p>
+    <div id="teams-app-status" class="model-switch-note hidden" role="status"></div>
+    <div class="api-token-list-head">التركيب (مرة واحدة)</div>
+    <ol class="api-token-steps">
+      <li>نزّل حزمة التطبيق من الزر بالأسفل (لمسؤول المنظمة).</li>
+      <li>في Teams: «التطبيقات» ← «إدارة تطبيقاتك» ← «تحميل تطبيق»، واختر الملف. قد يلزم اعتماد مسؤول Teams في جهتك.</li>
+    </ol>
+    <div class="api-token-list-head">في كل اجتماع</div>
+    <ol class="api-token-steps">
+      <li>افتح عرضك المنشور في المتصفح واضغط «🎥 عرض مباشر»، ثم «🟦 رابط المقدّم لـ Teams» لنسخه.</li>
+      <li>في الاجتماع: «التطبيقات» ← «جيم»، والصق الرابط في اللوحة الجانبية.</li>
+      <li>اضغط «📺 اعرض للجميع في الاجتماع»، وتنقّل بين الشرائح من اللوحة.</li>
+    </ol>
+    <p class="modal-note">المدعوون المجهولون (بلا حساب Teams) لا يرون ما يُعرض على منصة الاجتماع — أرسل لهم «رابط المتابعة» ليفتحوه في
+      المتصفح. والعرض المباشر المقصور على «أعضاء منظمتي» لا يعمل داخل Teams.</p>
+    <div class="modal-actions">
+      <button type="button" id="teams-app-download" class="primary">⬇ تنزيل حزمة التطبيق</button>
+      <button type="button" id="teams-app-close">إغلاق</button>
+    </div>
   </div>
 </div>
 

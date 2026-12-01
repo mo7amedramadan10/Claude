@@ -97,3 +97,71 @@ public class PresentationBroadcastTests
         Assert.Equal(expected, PresentationBroadcastHub.FollowBlock(s, viewerOrg, signedIn));
     }
 }
+
+public class TeamsAppTests
+{
+    [Fact]
+    public void PresenterKey_IsSeparateFromFollowCode_AndMatchesOnlyItself()
+    {
+        var hub = new PresentationBroadcastHub(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+        var s = hub.Start(new Presentation { Id = "p1", OrganizationId = "o1" }, "u1", "سارة", null);
+        Assert.Equal(32, s.PresenterKey.Length);
+        Assert.NotEqual(s.Code, s.PresenterKey);
+        Assert.DoesNotContain(s.Code, s.PresenterKey);
+        Assert.True(PresentationBroadcastHub.KeyMatches(s, s.PresenterKey));
+        Assert.False(PresentationBroadcastHub.KeyMatches(s, s.Code));
+        Assert.False(PresentationBroadcastHub.KeyMatches(s, ""));
+        Assert.False(PresentationBroadcastHub.KeyMatches(s, null));
+        Assert.False(PresentationBroadcastHub.KeyMatches(s, new string('0', 32)));
+        var again = hub.Start(new Presentation { Id = "p1", OrganizationId = "o1" }, "u1", "سارة", null);
+        Assert.False(PresentationBroadcastHub.KeyMatches(again, s.PresenterKey));   // جلسة جديدة = مفتاح جديد
+    }
+
+    [Theory]
+    [InlineData("http://jeem.example.com", false)]
+    [InlineData("https://localhost:5001", false)]
+    [InlineData("https://10.0.0.5", false)]
+    [InlineData("https://intranet", false)]
+    [InlineData("https://jeem.example.com", true)]
+    public void Package_RequiresPublicHttpsDomain(string url, bool ok) =>
+        Assert.Equal(ok, TeamsAppPackage.Problem(new Uri(url)) is null);
+
+    [Fact]
+    public void Manifest_HasStageSharing_AndPointsOnlyAtThePlatform()
+    {
+        var uri = new Uri("https://jeem.example.com/anything");
+        using var doc = System.Text.Json.JsonDocument.Parse(TeamsAppPackage.Manifest(uri));
+        var m = doc.RootElement;
+        Assert.Equal(TeamsAppPackage.AppId(uri).ToString(), m.GetProperty("id").GetString());
+        Assert.Equal(TeamsAppPackage.AppId(new Uri("https://JEEM.example.com")), TeamsAppPackage.AppId(uri));
+        Assert.NotEqual(TeamsAppPackage.AppId(new Uri("https://other.example.com")), TeamsAppPackage.AppId(uri));
+        var tab = m.GetProperty("configurableTabs")[0];
+        Assert.Equal("https://jeem.example.com/teams/config.html", tab.GetProperty("configurationUrl").GetString());
+        var ctx = tab.GetProperty("context").EnumerateArray().Select(x => x.GetString()).ToList();
+        Assert.Contains("meetingSidePanel", ctx); Assert.Contains("meetingStage", ctx);
+        Assert.Equal("jeem.example.com", m.GetProperty("validDomains")[0].GetString());
+        var rsc = m.GetProperty("authorization").GetProperty("permissions").GetProperty("resourceSpecific")[0];
+        Assert.Equal("MeetingStage.Write.Chat", rsc.GetProperty("name").GetString());
+        Assert.Equal("Delegated", rsc.GetProperty("type").GetString());
+        Assert.True(m.GetProperty("description").GetProperty("short").GetString()!.Length <= 80);
+        Assert.True(m.GetProperty("name").GetProperty("short").GetString()!.Length <= 30);
+    }
+
+    [Fact]
+    public void Package_IsZip_WithManifestAndIconsAtRoot()
+    {
+        var zip = TeamsAppPackage.Build(new Uri("https://jeem.example.com"), new byte[] { 1, 2 }, new byte[] { 3 });
+        using var archive = new System.IO.Compression.ZipArchive(new MemoryStream(zip));
+        Assert.Equal(new[] { "color.png", "manifest.json", "outline.png" }, archive.Entries.Select(e => e.FullName).OrderBy(x => x).ToArray());
+    }
+
+    [Fact]
+    public void TeamsPages_Exist_AndUseTheBundledLibrary()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "ChatToDashboard.Api", "wwwroot", "teams"));
+        foreach (var f in new[] { "config.html", "panel.html", "teams-js.min.js", "color.png", "outline.png" }) Assert.True(File.Exists(Path.Combine(root, f)), f);
+        Assert.Contains("/teams/teams-js.min.js", File.ReadAllText(Path.Combine(root, "config.html")));
+        Assert.Contains("registerOnSaveHandler", File.ReadAllText(Path.Combine(root, "config.html")));
+        Assert.DoesNotContain("cdn", File.ReadAllText(Path.Combine(root, "panel.html")), StringComparison.OrdinalIgnoreCase);
+    }
+}

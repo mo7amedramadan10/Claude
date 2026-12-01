@@ -4473,3 +4473,7 @@ body.ff-full-on { overflow: hidden; }
 #ff-email-modal .ffem-hint { font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 12px; }
 #ff-email-modal .modal-actions { flex-wrap: wrap; }
 @media (max-width: 520px) { #ff-email-modal .modal-actions > button { flex: 1 1 auto; } }
+
+/* نافذة تطبيق Microsoft Teams (شاشة العروض التقديمية) */
+.jeem-scope .teams-app-box { width: min(600px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.jeem-scope .teams-app-box .api-token-steps { margin: 4px 0 12px; }

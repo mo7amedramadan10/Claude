@@ -57,6 +57,13 @@
   dialog.live-dialog button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 9px; border: 1px solid #cfd5dc; background: #fff; cursor: pointer; }
   dialog.live-dialog button.primary { background: #0F6DA6; border-color: #0F6DA6; color: #fff; }
   @media (max-width: 480px) { .bar button.live-start span { display: none; } }
+  .live .note { flex: 1 1 100%; font-size: 12.5px; color: #5b6573; }
+  .live .note.bad { color: #b42318; }
+  /* داخل Microsoft Teams (?teams=panel اللوحة الجانبية، ?teams=stage منصة الاجتماع): لا روابط تُخرج من الإطار، وعلى المنصة العرض وحده */
+  .in-teams .bar .logo, .in-teams #open, .in-teams #export, .in-teams .brand, .in-teams .bar .by, .in-teams #live-start { display: none !important; }
+  .teams-panel .bar { padding: 6px 12px; min-height: 36px; } .teams-panel .bar h1 { font-size: 14px; }
+  .teams-panel .live { padding: 8px 12px; } .teams-panel .live button { min-height: 36px; flex: 1 1 auto; }
+  .teams-stage header.bar, .teams-stage .live:not(.ended):not(.paused), .teams-stage #live-follow { display: none !important; }
   @media (max-width: 480px) { .bar .by, .brand { display: none; } .bar .logo img { height: 24px; } }
 </style>
 </head>
@@ -75,9 +82,14 @@
     <span class="dot" aria-hidden="true"></span>
     <span class="txt" id="live-text"></span>
     <button type="button" id="live-follow" class="primary hidden"></button>
+    <button type="button" id="live-prev" class="hidden">→ السابقة</button>
+    <button type="button" id="live-next" class="hidden">التالية ←</button>
+    <button type="button" id="live-stage" class="primary hidden" title="يضع العرض على منصة الاجتماع فيراه كل الحاضرين">📺 اعرض للجميع في الاجتماع</button>
     <button type="button" id="live-copy" class="primary hidden">📋 نسخ رابط المتابعة</button>
+    <button type="button" id="live-teams" class="hidden" title="رابط خاص بك تلصقه في لوحة «جيم» داخل اجتماع Teams لتتحكم في الشرائح من هناك — لا تشاركه مع أحد">🟦 رابط المقدّم لـ Teams</button>
     <button type="button" id="live-end" class="danger hidden">إنهاء العرض المباشر</button>
     <button type="button" id="live-close" class="hidden" aria-label="إخفاء الشريط">✕</button>
+    <span class="note hidden" id="live-note"></span>
   </div>
   <dialog class="live-dialog" id="live-dialog" aria-labelledby="live-dialog-h">
     <h2 id="live-dialog-h">🎥 عرض مباشر</h2>
@@ -118,22 +130,26 @@
     if (meta.createdByName) $('by').textContent = `من ${meta.createdByName}`;
     // العرض المباشر: ?live=<رمز> رابط المتابعة (والمقدّم يفتحه نفسه)، ?present=1 يفتح نافذة البدء لصاحب العرض.
     const qs = new URLSearchParams(location.search);
+    // وضع Teams: ?teams=panel|stage. مفتاح المقدّم (#pk=…) يتحكم في الجلسة بلا كوكي الدخول (إطار Teams لا يرسلها).
+    const teams = ['panel', 'stage'].includes(qs.get('teams')) ? qs.get('teams') : '';
+    const pk = (location.hash.match(/pk=([0-9a-f]{32})/) || [])[1] || '';
+    if (teams) document.body.classList.add('in-teams', 'teams-' + teams);
     let access = null; try { const ra = await fetch(`${apiBase}/access`, { cache: 'no-store' }); if (ra.ok) access = await ra.json(); } catch {}
     let liveCode = qs.get('live') || (qs.get('present') === '1' && access && access.presentCode) || '';
     let live = null;
-    if (liveCode) { try { const rl = await fetch(`${apiBase}/present/${encodeURIComponent(liveCode)}`, { cache: 'no-store' }); if (rl.ok) live = await rl.json(); } catch {} }
+    if (liveCode) { try { const rl = await fetch(`${apiBase}/present/${encodeURIComponent(liveCode)}`, { cache: 'no-store', headers: pk ? { 'X-Jeem-Present-Key': pk } : {} }); if (rl.ok) live = await rl.json(); } catch {} }
     const liveOn = !!(live && live.active && (live.presenting || live.canFollow));
     const baseSrc = `${apiBase}/content`;
     const src = liveOn ? `${baseSrc}?follow=1` : baseSrc;
     $('open').href = baseSrc; $('open').classList.remove('hidden');
     $('exp-pdf').href = `${baseSrc}?print=1`; $('exp-pptx').href = `${apiBase}/export/pptx`; $('export').classList.remove('hidden');
     $('frame').addEventListener('load', () => $('loading').classList.add('hidden'), { once: true });
-    if (liveCode) setupLive(apiBase, liveCode, live, access);
+    if (liveCode) setupLive(apiBase, liveCode, live, access, { teams, pk });
     else if (access && access.canPresent) setupLiveStart(apiBase, access, qs.get('present') === '1');
     $('frame').src = src; $('frame').classList.remove('hidden'); $('loading').style.top = ($('frame').offsetTop || document.querySelector('header.bar')?.offsetHeight || 0) + 'px'; $('loading').classList.add('frame-pending');
     installBridge(apiBase);
     // مساعد «جيم»: زر عائم يشرح محتوى الملف كله ويناقشه (صوتًا أو كتابة) — خارج الإطار المعزول (js/jeem-assistant.js)
-    if (window.JEEM_ASSISTANT) window.jeemAssistant = JEEM_ASSISTANT.mount({ apiBase, title: meta.title });
+    if (window.JEEM_ASSISTANT && !teams) window.jeemAssistant = JEEM_ASSISTANT.mount({ apiBase, title: meta.title });
   } catch { show('تعذّر تحميل العرض.'); }
 })();
 
@@ -163,16 +179,26 @@ function setupLiveStart(apiBase, access, openNow) {
 
 /* صفحة بها رمز جلسة: المقدّم يرسل شريحته للخادم، والمتابع يستقبلها (SSE) وينقل صفحته إليها. الشريحة الحالية تعلنها
    عدّة js/jeem-present.js داخل الإطار المعزول، والانتقال يُطلب منها بـ postMessage. */
-function setupLive(apiBase, code, live, access) {
+function setupLive(apiBase, code, live, access, opts) {
   const $ = s => document.getElementById(s), frame = $('frame'), bar = $('live-bar'), text = $('live-text');
   const base = `${apiBase}/present/${encodeURIComponent(code)}`;
+  const teams = (opts && opts.teams) || '', pk = (opts && opts.pk) || '';
+  const keyHead = pk ? { 'X-Jeem-Present-Key': pk } : {};
+  const home = teams ? '/teams/panel.html' : location.pathname;      // أين نذهب بعد الإنهاء أو إخفاء الشريط
+  const note = (msg, bad) => { const n = $('live-note'); n.textContent = msg || ''; n.classList.toggle('hidden', !msg); n.classList.toggle('bad', !!bad); };
   bar.classList.remove('hidden');
+  if (teams === 'panel' && live && live.active) setupTeamsStage(liveLink(code) + '&teams=stage', note);
   const ended = msg => {
     bar.classList.add('ended'); text.textContent = msg || 'انتهى العرض المباشر — يمكنك متابعة تصفّح العرض.';
-    ['live-follow', 'live-copy', 'live-end'].forEach(id => $(id).classList.add('hidden'));
+    ['live-follow', 'live-copy', 'live-end', 'live-teams', 'live-stage', 'live-prev', 'live-next'].forEach(id => $(id).classList.add('hidden'));
+    note('');
     $('live-close').classList.remove('hidden');
+    if (teams === 'panel') { $('live-close').textContent = '↩ عرض آخر'; $('live-close').removeAttribute('aria-label'); }
   };
-  $('live-close').addEventListener('click', () => { bar.classList.add('hidden'); try { history.replaceState(null, '', location.pathname); } catch {} });
+  $('live-close').addEventListener('click', () => {
+    if (teams === 'panel') { location.href = home; return; }
+    bar.classList.add('hidden'); try { history.replaceState(null, '', location.pathname); } catch {}
+  });
   if (!live || !live.active) return ended(live ? null : 'تعذّر الاتصال بالعرض المباشر — تتصفّح العرض الآن بلا متابعة.');
   if (!live.presenting && !live.canFollow) {
     bar.classList.add('paused');
@@ -201,14 +227,21 @@ function setupLive(apiBase, code, live, access) {
       if (busy) { again = true; return; }
       busy = true; sent = key;
       try {
-        const r = await fetch(`${base}/state`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ index: kit.i, total: kit.n }) });
+        const r = await fetch(`${base}/state`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, keyHead), body: JSON.stringify({ index: kit.i, total: kit.n }) });
         if (r.status === 410) { stopped = true; ended('انتهى العرض المباشر (انتهت مهلته أو بدأت جلسة أخرى).'); }
         else if (r.ok) { viewers = (await r.json()).viewers || 0; paint(); }
         else sent = '';
       } catch { sent = ''; }
       busy = false; if (again) { again = false; send(false); }
     };
-    onKit = () => { paint(); send(false); };
+    // في لوحة Teams الضيقة: زرّا تنقّل ظاهران (أزرار الصفحة نفسها صغيرة هناك)
+    const syncNav = () => { if (!teams) return; const many = !!kit && kit.n >= 2; $('live-prev').classList.toggle('hidden', !many); $('live-next').classList.toggle('hidden', !many); if (many) { $('live-prev').disabled = kit.i <= 0; $('live-next').disabled = kit.i >= kit.n - 1; } };
+    // الهدف يُحسب من آخر طلب لا من آخر حالة أعلنتها الصفحة، فالضغطات السريعة المتتالية لا تضيع
+    let want = null;
+    const step = d => { if (!kit) return; want = Math.max(0, Math.min(kit.n - 1, (want === null ? kit.i : want) + d)); tell({ type: 'go', index: want }); };
+    $('live-prev').addEventListener('click', () => step(-1));
+    $('live-next').addEventListener('click', () => step(1));
+    onKit = () => { if (want !== null && kit.i === want) want = null; paint(); syncNav(); send(false); };
     setInterval(() => send(true), 10000);          // نبضة: تُبقي الجلسة حيّة وتحدّث عدد المتابعين
     paint();
     $('live-copy').classList.remove('hidden'); $('live-end').classList.remove('hidden');
@@ -218,10 +251,25 @@ function setupLive(apiBase, code, live, access) {
       if (!ok) prompt('انسخ رابط المتابعة:', liveLink(code));
       b.textContent = ok ? '✓ نُسخ الرابط' : t; setTimeout(() => { b.textContent = t; }, 1800);
     });
+    // رابط المقدّم: رابط المتابعة + مفتاح المقدّم بعد # (لا يُرسل للخادم في الطلب ولا يدخل رابط المتابعة)
+    if (live.presenterKey && !teams) {
+      const presenterLink = liveLink(code) + '#pk=' + live.presenterKey;
+      $('live-teams').classList.remove('hidden');
+      $('live-teams').addEventListener('click', async () => {
+        const b = $('live-teams'), t = b.textContent; let ok = true;
+        try { await navigator.clipboard.writeText(presenterLink); } catch { ok = false; }
+        if (!ok) prompt('انسخ رابط المقدّم (لا تشاركه):', presenterLink);
+        b.textContent = ok ? '✓ نُسخ — الصقه في لوحة «جيم» داخل Teams' : t; setTimeout(() => { b.textContent = t; }, 2600);
+        note('رابط المقدّم خاص بك: الصقه في لوحة «جيم» داخل اجتماع Teams لتتحكم في الشرائح من هناك. للحاضرين أرسل «رابط المتابعة» فقط.');
+      });
+    }
+    let endArmed = 0;
     $('live-end').addEventListener('click', async () => {
-      if (!confirm('إنهاء العرض المباشر؟ يتوقف رابط المتابعة عند الجميع.')) return;
-      stopped = true; try { await fetch(base, { method: 'DELETE' }); } catch {}
-      location.href = location.pathname;
+      // داخل Teams نوافذ confirm قد تُحجب: ضغطتان متتاليتان بدلها
+      if (teams) { if (Date.now() - endArmed > 4000) { endArmed = Date.now(); $('live-end').textContent = 'اضغط ثانية للتأكيد'; setTimeout(() => { $('live-end').textContent = 'إنهاء العرض المباشر'; }, 4000); return; } }
+      else if (!confirm('إنهاء العرض المباشر؟ يتوقف رابط المتابعة عند الجميع.')) return;
+      stopped = true; try { await fetch(base, { method: 'DELETE', headers: keyHead }); } catch {}
+      location.href = home;
     });
     return;
   }
@@ -250,6 +298,44 @@ function setupLive(apiBase, code, live, access) {
     };
   };
   paint(); connect();
+}
+
+/* داخل اجتماع Teams (اللوحة الجانبية): زر «اعرض للجميع» يضع رابط المتابعة على منصة الاجتماع (share to stage) فيراه كل الحاضرين
+   ويتبع شريحة المقدّم. مكتبة TeamsJS مضمَّنة في المنصة (/teams/teams-js.min.js) وتُحمَّل في هذا الوضع فقط. */
+function setupTeamsStage(stageUrl, note) {
+  const btn = document.getElementById('live-stage'), label = btn.textContent;
+  btn.classList.remove('hidden');
+  const ready = new Promise(resolve => {
+    const s = document.createElement('script'); s.src = '/teams/teams-js.min.js';
+    s.onerror = () => resolve(false);
+    s.onload = () => {
+      let done = false; const fin = v => { if (!done) { done = true; resolve(v); } };
+      setTimeout(() => fin(false), 5000);
+      try { microsoftTeams.app.initialize().then(() => { try { microsoftTeams.app.notifySuccess(); } catch {} fin(true); }).catch(() => fin(false)); } catch { fin(false); }
+    };
+    document.head.appendChild(s);
+  });
+  const outside = 'هذا الزر يعمل من داخل اجتماع Microsoft Teams (افتح تطبيق «جيم» من شريط تطبيقات الاجتماع).';
+  ready.then(ok => {
+    if (!ok) return;
+    try {
+      microsoftTeams.meeting.getAppContentStageSharingCapabilities((err, res) => {
+        if (!err && res && res.doesAppHaveSharePermission === false) { btn.disabled = true; note('العرض على منصة الاجتماع لمنظِّم الاجتماع أو المقدِّمين فيه — اطلب دور «مقدِّم» من المنظِّم.', true); }
+      });
+    } catch {}
+  });
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    if (!(await ready)) { btn.disabled = false; return note(outside, true); }
+    try {
+      microsoftTeams.meeting.shareAppContentToStage((err, res) => {
+        btn.disabled = false;
+        if (err) return note('تعذّر العرض على منصة الاجتماع' + (err.message ? ': ' + err.message : '') + ' — يلزم أن تكون منظِّمًا أو مقدِّمًا في الاجتماع.', true);
+        btn.textContent = '✓ يُعرض للجميع الآن'; setTimeout(() => { btn.textContent = label; }, 4000);
+        note('العرض الآن على منصة الاجتماع. المدعوون المجهولون (بلا حساب Teams) لا يرونها — أرسل لهم رابط المتابعة.');
+      }, stageUrl);
+    } catch (e) { btn.disabled = false; note(outside, true); }
+  });
 }
 
 /* جسر «بيانات العرض»: الصفحة المرفوعة (أصل معتم داخل iframe) ترسل {jeem:1,id,type,payload} بـ postMessage؛
