@@ -23,6 +23,8 @@ public sealed class EmailModel
     public string? OpenUrl { get; set; }
     /// <summary>شجرة النسخة النصية {tree, dir, rootBg} من <see cref="Rendering.EmailDomWalker"/> (null = الرسالة صور فقط).</summary>
     public string? BodyJson { get; set; }
+    /// <summary>سطر صغير تحت الصور (مثل «الأرقام كما في…» للوحة متابعة).</summary>
+    public string? Caption { get; set; }
 }
 
 /// <summary>يبني HTML رسالة بريد من صور التصميم: جداول وأنماط مضمّنة فقط (ما تعرضه Outlook وGmail)، بلا سكربت ولا SVG.
@@ -51,10 +53,13 @@ public static class EmailHtmlBuilder
             var unit = m.Kind == "motion" ? (En(m) ? "scenes" : "مشاهد") : (En(m) ? "slides" : "شرائح");
             return En(m) ? $"Showing {m.Images.Count} of {m.Total} {unit}." : $"المعروض {m.Images.Count} من {m.Total} {unit}.";
         }
+        if (m.Kind == "track") return En(m) ? "The dashboard continues — open the live link for the rest." : "للوحة بقية — افتح الرابط الحيّ لرؤيتها كاملة.";
         return En(m) ? "The page continues beyond this point." : "للصفحة بقية بعد هذا الجزء.";
     }
 
-    public static string ButtonText(EmailModel m) => En(m) ? "Open the interactive version" : "افتح النسخة التفاعلية";
+    public static string ButtonText(EmailModel m) => m.Kind == "track"
+        ? (En(m) ? "Open the live dashboard" : "افتح اللوحة الحيّة")
+        : (En(m) ? "Open the interactive version" : "افتح النسخة التفاعلية");
     public static string FooterText(EmailModel m) => En(m) ? "Prepared with Jeem" : "أُعدَّت عبر «جيم»";
 
     /// <summary>جسم الرسالة (مقطع HTML بلا html/body) — هو ما يُنسخ ويُلصق في رسالة جديدة. <paramref name="src"/> يحدد مصدر كل
@@ -86,6 +91,8 @@ public static class EmailHtmlBuilder
             var bg = paged ? "background:#F3F5F7;" : "";
             sb.Append($"<tr><td style=\"padding:{gap};font-size:0;line-height:0;{bg}\"><img src=\"{E(src(img, i))}\" width=\"{Width}\"{(h > 0 ? $" height=\"{h}\"" : "")} alt=\"{E(AltOf(m, img, i))}\" style=\"display:block;width:100%;max-width:{Width}px;height:auto;border:0;outline:none;text-decoration:none;\"></td></tr>");
         }
+        if (!string.IsNullOrWhiteSpace(m.Caption))
+            sb.Append($"<tr><td align=\"center\" style=\"padding:12px 24px 0;font-family:{Font};font-size:13px;line-height:1.7;color:#5B6B7B;text-align:center;\">{E(m.Caption)}</td></tr>");
         if (m.Truncated)
             sb.Append($"<tr><td align=\"center\" style=\"padding:14px 24px 0;font-family:{Font};font-size:13px;line-height:1.7;color:#5B6B7B;text-align:center;\">{E(TruncatedText(m))}</td></tr>");
         if (!string.IsNullOrWhiteSpace(m.OpenUrl))
@@ -138,6 +145,7 @@ public static class EmailHtmlBuilder
         var body = RichText(m);
         if (body is not null) { sb.AppendLine(); sb.AppendLine(body); }
         else if (string.IsNullOrWhiteSpace(m.OpenUrl)) { sb.AppendLine(); sb.AppendLine(En(m) ? "(The content is in the images of the HTML version of this message.)" : "(المحتوى في صور النسخة المنسّقة من هذه الرسالة.)"); }
+        if (!string.IsNullOrWhiteSpace(m.Caption)) { sb.AppendLine(); sb.AppendLine(m.Caption); }
         if (!string.IsNullOrWhiteSpace(m.OpenUrl)) { sb.AppendLine(); sb.AppendLine(ButtonText(m) + ": " + m.OpenUrl); }
         sb.AppendLine(); sb.Append(FooterText(m));
         return sb.ToString();

@@ -106,6 +106,7 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformAssetStore>()
 // نسخة البريد: تصوير الصفحات بـ Chromium على الخادم + مخزن صور الرسائل
 builder.Services.AddSingleton<ChatToDashboard.Api.Rendering.PageRenderService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Email.EmailSnapshotStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Email.DashboardEmailService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformDashboardTemplates>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Data.DataFingerprintService>();
 // محادثة Claude عبر Claude Code CLI على الخادم (ClaudeChat/) — انظر ClaudeCliService.

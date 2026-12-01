@@ -1298,3 +1298,11 @@ body.is-shared #dash-pane{width:100%;max-width:none}
 .wc-learn{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:6px 2px}
 #widget-cols-body .pv-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
 #widget-cols-body .roles-section-title{margin-top:6px}
+/* وضع التصوير لنسخة البريد (?share=…&mailshot=1 يفتحه متصفح الخادم): اللوحة وحدها بطولها الكامل، بلا رأس ولا مساعد ولا قوائم */
+body.is-mailshot{background:#fff !important;height:auto !important;overflow:visible !important}
+body.is-mailshot #shared-banner,body.is-mailshot .ja,body.is-mailshot #dash-loading,body.is-mailshot .widget-menu-btn,body.is-mailshot .filter-mode{display:none !important}
+body.is-mailshot .app,body.is-mailshot .main,body.is-mailshot #screen-chat,body.is-mailshot #dash-pane,body.is-mailshot #dash{height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important}
+body.is-mailshot #dash-pane{padding:16px !important}
+body.is-mailshot .src-btn,body.is-mailshot .forecast-btn,body.is-mailshot .widget-src{display:none !important}
+body.is-mailshot .tbl-wrap{max-height:none !important;overflow:visible !important}
+body.is-mailshot #dash .kpi-row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr)) !important}

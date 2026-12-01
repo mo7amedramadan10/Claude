@@ -22,7 +22,15 @@ public sealed class PageRenderRequest
     public int MaxImages { get; set; } = 20;
     /// <summary>نسخة نصية: الصفحة تُقرأ شجرة نص وأنماط (<see cref="EmailDomWalker"/>) وتُصوَّر الرسوم والصور فقط. للصفحات العادية لا الشرائح.</summary>
     public bool Rich { get; set; }
+    /// <summary>بدل <see cref="Html"/>: مسار على الخادم نفسه يُفتح كما هو (مثل صفحة لوحة متابعة منشورة <c>/?share=…&amp;mailshot=1</c>).
+    /// الصفحة من كودنا لا من المستخدم، ويُسمح لها فقط بما في <see cref="Allow"/> زيادةً على الملفات الثابتة.</summary>
+    public string? SelfPath { get; set; }
+    /// <summary>واجهات الخادم المسموحة لصفحة <see cref="SelfPath"/> بالاسم: (الطريقة، نمط المسار كاملًا).</summary>
+    public List<RenderAllow> Allow { get; set; } = new();
 }
+
+/// <summary>استثناء شبكة لمهمة تصوير واحدة: طريقة HTTP ونمط يطابق المسار كله.</summary>
+public sealed record RenderAllow(string Method, System.Text.RegularExpressions.Regex Path);
 
 public sealed class PageRenderResult
 {
@@ -120,7 +128,7 @@ public sealed class PageRenderService
         var exe = ChromiumPath() ?? throw new PageRenderException(UnavailableMessage);
         if (!await _gate.WaitAsync(TimeSpan.FromSeconds(90), ct)) throw new PageRenderException("خدمة التصوير مشغولة الآن — حاول بعد قليل.");
         var token = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-        _pages[token] = request.Html;
+        if (request.SelfPath is null) _pages[token] = request.Html;
         IBrowser? browser = null;
         try
         {
@@ -150,16 +158,25 @@ public sealed class PageRenderService
     {
         var self = new Uri(SelfBaseUrl());
         var paged = request.Kind is "slides" or "motion";
-        var width = paged ? 1280 : request.Kind == "doc" ? 820 : 760;
+        var board = request.SelfPath is not null;
+        var width = paged ? 1280 : request.Kind == "doc" || board ? 820 : 760;
         var scale = paged ? 1.0 : 2.0;
         await using var page = await browser.NewPageAsync();
         await page.SetViewportAsync(new ViewPortOptions { Width = width, Height = paged ? 720 : 1000, DeviceScaleFactor = scale });
         await page.EmulateMediaFeaturesAsync(new[] { new MediaFeatureValue { MediaFeature = MediaFeature.PrefersReducedMotion, Value = "reduce" } });
         await page.SetRequestInterceptionAsync(true);
-        page.Request += (_, e) => _ = HandleRequestAsync(e.Request, self, token, ct);
+        page.Request += (_, e) => _ = HandleRequestAsync(e.Request, self, token, request, ct);
         page.Dialog += (_, e) => _ = e.Dialog.Dismiss();
 
-        await page.GoToAsync(self + PagePath.TrimStart('/') + token, new NavigationOptions { Timeout = 30000, WaitUntil = new[] { WaitUntilNavigation.Load } }).WaitAsync(ct);
+        await page.GoToAsync(board ? self.GetLeftPart(UriPartial.Authority) + request.SelfPath : self + PagePath.TrimStart('/') + token, new NavigationOptions { Timeout = 30000, WaitUntil = new[] { WaitUntilNavigation.Load } }).WaitAsync(ct);
+        if (board)
+        {
+            // صفحة اللوحة تعلن اكتمالها (بعد جلب اللقطة وتحديث أرقامها) بالعلم __jeemShotReady.
+            try { await page.WaitForFunctionAsync("() => window.__jeemShotReady === true", new WaitForFunctionOptions { Timeout = 45000, PollingInterval = 150 }).WaitAsync(ct); }
+            catch (Exception ex) when (ex is WaitTaskTimeoutException or TimeoutException) { throw new PageRenderException("لم تكتمل اللوحة في المهلة — حاول مرة أخرى."); }
+            var problem = await page.EvaluateFunctionAsync<string>("() => window.__jeemShotError || ''");
+            if (!string.IsNullOrEmpty(problem)) throw new PageRenderException("تعذّر فتح اللوحة المنشورة: " + problem);
+        }
         try { await page.WaitForNetworkIdleAsync(new WaitForNetworkIdleOptions { IdleTime = 400, Timeout = 8000 }).WaitAsync(ct); } catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { }
         try { await page.EvaluateExpressionAsync("document.fonts && document.fonts.ready ? document.fonts.ready.then(() => 1) : 1").WaitAsync(TimeSpan.FromSeconds(6), ct); } catch (TimeoutException) { }
         await page.AddStyleTagAsync(new AddTagOptions { Content = QuietCss });
@@ -189,6 +206,7 @@ public sealed class PageRenderService
             return result;
         }
 
+        if (board) { await CaptureBoardAsync(page, result, width, scale, max, ct); return result; }
         if (request.Rich && await CaptureRichAsync(page, result, scale, ct)) return result;
         // صفحة عادية (مستند، تصميم، لوحة، أو صفحة بلا شرائح): الصفحة كاملة مقطّعة إلى شرائط متتالية.
         const int slice = 1100;
@@ -204,6 +222,63 @@ public sealed class PageRenderService
             result.Images.Add(new RenderedImage(bytes, (int)Math.Round(width * scale), (int)Math.Round(h * scale), n++));
         }
         return result;
+    }
+
+    /// <summary>لوحة متابعة: كل تبويب (صفحة) يُصوَّر كاملًا، والقطع عند حدود العناصر لا في منتصفها. <see cref="RenderedImage.Index"/> = رقم التبويب.</summary>
+    private static async Task CaptureBoardAsync(IPage page, PageRenderResult result, int width, double scale, int max, CancellationToken ct)
+    {
+        var tabs = Math.Max(1, await page.EvaluateFunctionAsync<int>("() => document.querySelectorAll('#dash .dash-tabs button').length"));
+        for (var t = 0; t < Math.Min(tabs, 8); t++)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (t > 0)
+            {
+                await page.EvaluateFunctionAsync("(i) => { var b = document.querySelectorAll('#dash .dash-tabs button')[i]; if (b) b.click(); }", t);
+                await Task.Delay(450, ct);
+            }
+            var info = await page.EvaluateFunctionAsync<double[]>(BoardJs);
+            if (info is not { Length: >= 1 }) continue;
+            foreach (var (y, h) in BoardSlices(info[0], info.Skip(1).ToArray(), 1300))
+            {
+                if (result.Images.Count >= max) { result.Truncated = true; return; }
+                var bytes = await page.ScreenshotDataAsync(new ScreenshotOptions { Type = ScreenshotType.Jpeg, Quality = 86, CaptureBeyondViewport = true, Clip = new Clip { X = 0, Y = (decimal)y, Width = width, Height = (decimal)h } });
+                result.Images.Add(new RenderedImage(bytes, (int)Math.Round(width * scale), (int)Math.Round(h * scale), t));
+            }
+        }
+        if (tabs > 8) result.Truncated = true;
+    }
+
+    /// <summary>ارتفاع الصفحة ثم أسافل صفوف اللوحة (نقاط القطع الممكنة) بإحداثيات الوثيقة.</summary>
+    private const string BoardJs = @"() => {
+      var pane = document.getElementById('dash-pane');
+      var h = pane ? Math.ceil(pane.getBoundingClientRect().bottom + window.scrollY) : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      var out = [h], seen = {};
+      document.querySelectorAll('#dash .grid > *, #dash .kpi-row, #dash .dash-tabs, #dash .filter-bar').forEach(function (el) {
+        var r = el.getBoundingClientRect(); if (r.height < 4) return;
+        var b = Math.round(r.bottom + window.scrollY) + 6; if (!seen[b] && b < h - 4) { seen[b] = 1; out.push(b); }
+      });
+      return out; }";
+
+    /// <summary>يقسم صفحة بارتفاع <paramref name="height"/> إلى مقاطع لا تتجاوز <paramref name="maxSlice"/>، والقطع عند أبعد حدّ
+    /// عنصر يسع المقطع (ما لم يكن قريبًا جدًّا من بدايته، فيُقطع عند الحد الأقصى).</summary>
+    internal static List<(double Y, double H)> BoardSlices(double height, double[] cuts, double maxSlice)
+    {
+        var list = new List<(double, double)>();
+        Array.Sort(cuts);
+        double y = 0;
+        while (height - y > 1 && list.Count < 60)
+        {
+            var end = height;
+            if (height - y > maxSlice)
+            {
+                end = y + maxSlice;
+                var best = cuts.Where(c => c > y + maxSlice * 0.3 && c <= y + maxSlice).DefaultIfEmpty(-1).Max();
+                if (best > 0) end = best;
+            }
+            list.Add((y, end - y));
+            y = end;
+        }
+        return list;
     }
 
     /// <summary>النسخة النصية: شجرة الصفحة من <see cref="EmailDomWalker"/> + لقطة لكل رسم/صورة فيها. false = الصفحة لا تصلح
@@ -289,13 +364,13 @@ public sealed class PageRenderService
 
     // ---- الشبكة ----
 
-    private async Task HandleRequestAsync(IRequest req, Uri self, string token, CancellationToken ct)
+    private async Task HandleRequestAsync(IRequest req, Uri self, string token, PageRenderRequest request, CancellationToken ct)
     {
         try
         {
             if (!Uri.TryCreate(req.Url, UriKind.Absolute, out var url)) { await req.AbortAsync(); return; }
             var isMain = req.IsNavigationRequest && req.Frame?.ParentFrame is null;
-            switch (RenderNetworkPolicy.Decide(url, self, req.Method?.Method ?? "GET", isMain, req.IsNavigationRequest, token))
+            switch (RenderNetworkPolicy.Decide(url, self, req.Method?.Method ?? "GET", isMain, req.IsNavigationRequest, token, request.SelfPath, request.Allow))
             {
                 case RenderNetworkPolicy.Verdict.Local: await req.ContinueAsync(); return;
                 case RenderNetworkPolicy.Verdict.External:
@@ -338,15 +413,20 @@ public static class RenderNetworkPolicy
         "/js/", "/css/", "/img/", "/fonts/", "/templates/", "/api/freeform/assets/", "/api/decks/brand/fonts/", "/api/decks/brand/template/",
     };
 
-    public static Verdict Decide(Uri url, Uri self, string method, bool isMainNavigation, bool isNavigation, string token)
+    /// <param name="selfPath">مهمة تفتح صفحة من الخادم نفسه (لوحة منشورة): المسار والاستعلام المسموحان للتنقّل الرئيسي بدل صفحة المفتاح.</param>
+    /// <param name="allow">واجهات مسموحة لهذه المهمة وحدها (طريقة + نمط المسار)، ومنها غير GET.</param>
+    public static Verdict Decide(Uri url, Uri self, string method, bool isMainNavigation, bool isNavigation, string token, string? selfPath = null, IReadOnlyList<RenderAllow>? allow = null)
     {
         if (url.Scheme is "data" or "blob" or "about") return isNavigation && !isMainNavigation && url.Scheme != "about" ? Verdict.Block : Verdict.Local;
         if (url.Scheme is not ("http" or "https")) return Verdict.Block;
-        if (!string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase)) return Verdict.Block;
         var path = url.AbsolutePath;
+        if (allow is { Count: > 0 } && IsSelf(url, self) && !isNavigation && !path.Contains("..", StringComparison.Ordinal)
+            && allow.Any(a => string.Equals(a.Method, method, StringComparison.OrdinalIgnoreCase) && a.Path.IsMatch(path))) return Verdict.Local;
+        if (!string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase)) return Verdict.Block;
         if (IsSelf(url, self))
         {
-            if (path == PageRenderService.PagePath + token) return isMainNavigation ? Verdict.Local : Verdict.Block;
+            if (selfPath is not null) { if (isMainNavigation) return url.PathAndQuery == selfPath ? Verdict.Local : Verdict.Block; }
+            else if (path == PageRenderService.PagePath + token) return isMainNavigation ? Verdict.Local : Verdict.Block;
             if (isNavigation) return Verdict.Block;
             if (path.Contains("..", StringComparison.Ordinal)) return Verdict.Block;
             return LocalPrefixes.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? Verdict.Local : Verdict.Block;

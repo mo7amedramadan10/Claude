@@ -22,7 +22,7 @@ namespace ChatToDashboard.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/share")]
-public class ShareController : ControllerBase
+public partial class ShareController : ControllerBase
 {
     private readonly ShareStore _store;
     private readonly UserStore _users;

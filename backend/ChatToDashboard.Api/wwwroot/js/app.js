@@ -9399,23 +9399,30 @@ el('ff-tk-convert-panel').addEventListener('click', e => e.stopPropagation());
 el('ff-tk-link').addEventListener('click', () => { const url = ffTrackShareUrl(); if (url) ffCopyLink(url, el('ff-tk-link')); });
 el('ff-tk-publish').addEventListener('click', () => ffTrackPublish());
 // نشر بنقرة واحدة: تفعيل اللوحة إن لزم (رابط المشاركة يحتاج مالكًا) ثم رابط مشاركة بلا انتهاء؛ إعادة النشر تنشئ رابطًا بأحدث نسخة وتوقف القديم
+// نواة النشر: تفعّل اللوحة إن لزم ثم تنشرها (أو تحدّث رابطها في مكانه) وتعيد {id, url, updated}؛ ترمي خطأ برسالته.
+async function ffTrackPublishCore() {
+  const d = state.dashboard;
+  if (!d?.widgets?.length) throw new Error('لا توجد لوحة.');
+  if (d.renderKind) throw new Error('اللوحات التفاعلية تُنشر من شاشة «اللوحات المنشورة» في الوقت الحالي.');
+  if (!state.currentHistoryId) throw new Error('اللوحة لم تُحفظ بعد — انتظر لحظة ثم أعد المحاولة.');
+  if (!state.dashboardIsActive) { await activateHistoryEntry(state.currentHistoryId); if (!state.dashboardIsActive) throw new Error('تعذّر تفعيل اللوحة.'); }
+  const lastQuestion = d.name || [...state.messages].reverse().find(m => m.role === 'user')?.text || 'لوحة متابعة';
+  const res = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: lastQuestion, summary: d.summary, widgets: d.widgets, filters: d.filters || [], activeFilters: state.activeFilters || {}, expiresAt: null, historyId: state.currentHistoryId }) });
+  const saved = await res.json().catch(() => null);
+  if (!res.ok || !saved?.id) throw new Error(saved?.error || `(${res.status})`);
+  FF.trackLinks[state.currentHistoryId] = { id: saved.id, historyId: state.currentHistoryId, url: saved.url || `/?share=${saved.id}` };
+  return { ...FF.trackLinks[state.currentHistoryId], updated: !!saved.updated };
+}
 async function ffTrackPublish() {
   const d = state.dashboard; if (!d?.widgets?.length || state.loading) return;
-  if (d.renderKind) { state.messages.push({ role: 'bot', text: 'اللوحات التفاعلية تُنشر من شاشة «اللوحات المنشورة» في الوقت الحالي.', error: true }); renderMessages(); return; }
-  if (!state.currentHistoryId) { state.messages.push({ role: 'bot', text: 'اللوحة لم تُحفظ بعد — انتظر لحظة ثم أعد المحاولة.', error: true }); renderMessages(); return; }
   const btn = el('ff-tk-publish'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'ينشر…';
   try {
-    if (!state.dashboardIsActive) { await activateHistoryEntry(state.currentHistoryId); if (!state.dashboardIsActive) throw new Error('تعذّر تفعيل اللوحة.'); }
-    const lastQuestion = d.name || [...state.messages].reverse().find(m => m.role === 'user')?.text || 'لوحة متابعة';
-    const res = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: lastQuestion, summary: d.summary, widgets: d.widgets, filters: d.filters || [], activeFilters: state.activeFilters || {}, expiresAt: null, historyId: state.currentHistoryId }) });
-    const saved = await res.json().catch(() => null);
-    if (!res.ok || !saved?.id) throw new Error(saved?.error || `(${res.status})`);
-    FF.trackLinks[state.currentHistoryId] = { id: saved.id, historyId: state.currentHistoryId, url: saved.url || `/?share=${saved.id}` };
-    const url = location.origin + FF.trackLinks[state.currentHistoryId].url;
-    const lead = saved.updated ? 'حُدّثت اللوحة المنشورة على رابطها الدائم نفسه (الأرقام حيّة عند كل فتح):' : 'نُشرت اللوحة — هذا رابطها الدائم (بلا انتهاء، حيّ عند كل فتح، ويظهر أيضًا في «روابط المشاركة»):';
+    const link = await ffTrackPublishCore();
+    const url = location.origin + link.url;
+    const lead = link.updated ? 'حُدّثت اللوحة المنشورة على رابطها الدائم نفسه (الأرقام حيّة عند كل فتح):' : 'نُشرت اللوحة — هذا رابطها الدائم (بلا انتهاء، حيّ عند كل فتح، ويظهر أيضًا في «روابط المشاركة»):';
     state.messages.push({ role: 'bot', text: `${lead} ${url}`, html: `${lead} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>` });
     renderMessages(); renderDashboard();
-  } catch (e) { state.messages.push({ role: 'bot', text: 'تعذّر النشر: ' + e.message, error: true }); renderMessages(); }
+  } catch (e) { state.messages.push({ role: 'bot', text: (/^اللوحات التفاعلية|^اللوحة لم تُحفظ/.test(e.message) ? '' : 'تعذّر النشر: ') + e.message, error: true }); renderMessages(); }
   finally { btn.disabled = false; btn.textContent = label; ffTrackSync(); }
 }
 // تحويل اللوحة إلى تصميم حر (صفحة HTML بالموديل من مواصفة اللوحة وبياناتها) — تصميم جديد يُفتح، واللوحة تبقى في السجل
@@ -12655,8 +12662,25 @@ async function openFfShare() {
 }
 // ---------------- نسخة البريد لتصميم حر ----------------
 // الخادم يصوّر الصفحة (Chromium) ويعيد HTML رسالة يصلح لبرامج البريد؛ هنا المعاينة و«نسخ كبريد» ومسودة Outlook.
-const FFEM = { data: null, busy: false, seq: 0 };
-function ffemPaged() { const k = FF.design?.kind; return (k === 'slides' || k === 'motion') && (FF.nav?.n || 0) >= 2; }
+const FFEM = { data: null, busy: false, seq: 0, board: null };
+function ffemPaged() { if (FFEM.board) return false; const k = FF.design?.kind; return (k === 'slides' || k === 'motion') && (FF.nav?.n || 0) >= 2; }
+// «نسخة البريد» للوحة متابعة: اللوحة تُنشر (أو يُحدَّث نشرها بحالتها الحالية) ثم تُصوَّر صفحة رابطها بأرقام محدَّثة
+function ffemBoardTitle() { const d = state.dashboard; return d?.name || firstSentence(d?.summary || '', 60) || 'لوحة متابعة'; }
+function openFfEmailBoard() {
+  const d = state.dashboard; if (!d?.widgets?.length || state.loading) return;
+  if (d.renderKind) { state.messages.push({ role: 'bot', text: 'اللوحات التفاعلية لا تُرسل بالبريد من هنا في الوقت الحالي.', error: true }); renderMessages(); return; }
+  FFEM.board = { historyId: state.currentHistoryId };
+  const published = !!FF.trackLinks[state.currentHistoryId];
+  el('ffem-heading').textContent = `إرسال «${ffemBoardTitle()}» بالبريد`;
+  el('ffem-intro').textContent = 'تُصوَّر اللوحة بأرقامها الآن وتوضع صورةً داخل نص الرسالة، ومعها زر «افتح اللوحة الحيّة» يفتح رابطها بفلاتره وتحديثه.';
+  el('ffem-board-note').textContent = published
+    ? 'عند التجهيز يُحدَّث الرابط المنشور بحالة اللوحة الحالية (العناصر والفلاتر) لتطابق الصورةُ الرابط.'
+    : 'اللوحة غير منشورة بعد: عند التجهيز تُنشر برابط دائم يفتحه أي شخص معه الرابط (ويمكن إيقافه من «روابط المشاركة»).';
+  el('ffem-board-note').classList.remove('hidden');
+  el('ffem-slides-row').classList.add('hidden'); el('ffem-mode-row').classList.add('hidden');
+  ffemReset();
+  el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
+}
 function ffemBody() {
   const mode = ffemPaged() ? el('ffem-slides').value : 'all';
   return { slides: mode, index: mode === 'current' ? (FF.nav?.i || 0) : null, count: mode === 'first' ? 5 : null, note: el('ffem-note').value.trim() || null, mode: ffemPaged() ? null : el('ffem-mode').value };
@@ -12665,10 +12689,13 @@ function ffemReset() {
   FFEM.data = null; FFEM.seq++;
   el('ffem-ready').classList.add('hidden'); el('ffem-wait').classList.add('hidden'); el('ffem-error').classList.add('hidden');
   el('ffem-copy').classList.add('hidden'); el('ffem-eml').classList.add('hidden');
-  const b = el('ffem-build'); b.classList.remove('hidden'); b.disabled = false; b.textContent = 'تجهيز الرسالة';
+  const b = el('ffem-build'); b.classList.remove('hidden'); b.disabled = false;
+  b.textContent = FFEM.board && !FF.trackLinks[FFEM.board.historyId] ? 'انشر وجهّز الرسالة' : 'تجهيز الرسالة';
 }
 function openFfEmail() {
   if (!FF.design) return;
+  FFEM.board = null; el('ffem-board-note').classList.add('hidden');
+  el('ffem-intro').textContent = 'تُجهَّز نسخة من التصميم تصلح لبرامج البريد: صور بشكله الفعلي داخل نص الرسالة، ومعها زر يفتح النسخة التفاعلية إن كان التصميم منشورًا.';
   const motion = FF.design.kind === 'motion', sel = el('ffem-slides');
   el('ffem-heading').textContent = `إرسال «${FF.design.title}» بالبريد`;
   el('ffem-slides-row').classList.toggle('hidden', !ffemPaged());
@@ -12682,32 +12709,39 @@ function openFfEmail() {
   ffemReset();
   el('ff-email-modal').classList.remove('hidden'); el('ffem-note').focus();
 }
-function closeFfEmail() { FFEM.seq++; el('ff-email-modal').classList.add('hidden'); el('ff-email')?.focus(); }
+function closeFfEmail() { FFEM.seq++; el('ff-email-modal').classList.add('hidden'); (FFEM.board ? el('ff-tk-email') : el('ff-email'))?.focus(); }
+// رابط واجهة البريد للهدف الحالي: تصميم حر أو رابط لوحة متابعة منشورة
+function ffemApi() { return FFEM.board ? `/api/share/${encodeURIComponent(FFEM.board.shareId)}/email` : `/api/freeform/${encodeURIComponent(FF.design.id)}/email`; }
 async function ffemBuild() {
-  if (!FF.design || FFEM.busy) return;
-  const seq = ++FFEM.seq, id = FF.design.id;
+  if (FFEM.busy || (!FFEM.board && !FF.design)) return;
+  const seq = ++FFEM.seq, board = FFEM.board;
   FFEM.busy = true; el('ffem-error').classList.add('hidden'); el('ffem-ready').classList.add('hidden');
   el('ffem-build').disabled = true;
   const wait = el('ffem-wait'); wait.classList.remove('hidden');
   wait.innerHTML = window.JEEM_LOADER ? JEEM_LOADER.html({ title: 'جارٍ تجهيز الرسالة', hint: 'تُصوَّر الصفحة على الخادم بشكلها الفعلي — قد يأخذ ذلك بضع ثوانٍ.', size: 44 }) : 'جارٍ تجهيز الرسالة…';
+  if (board) wait.innerHTML = window.JEEM_LOADER ? JEEM_LOADER.html({ title: 'جارٍ تجهيز الرسالة', hint: 'تُنشر اللوحة بحالتها الحالية ثم تُصوَّر على الخادم بأرقام محدَّثة — قد يأخذ ذلك بضع ثوانٍ.', size: 44 }) : 'جارٍ تجهيز الرسالة…';
   let d = null, err = null;
-  try { const r = await fetch(`/api/freeform/${encodeURIComponent(id)}/email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ffemBody()) }); d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('خطأ ' + r.status)); }
-  catch (e) { err = e.message; }
+  try {
+    if (board) { const link = await ffTrackPublishCore(); board.shareId = link.id; }
+    const r = await fetch(ffemApi(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(board ? { note: el('ffem-note').value.trim() || null } : ffemBody()) }); d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('خطأ ' + r.status));
+  } catch (e) { err = e.message; }
+  if (board) ffTrackSync();
   FFEM.busy = false;
   if (seq !== FFEM.seq) return;
   wait.classList.add('hidden'); el('ffem-build').disabled = false;
   if (err) { const box = el('ffem-error'); box.textContent = 'تعذّر تجهيز الرسالة: ' + err; box.classList.remove('hidden'); return; }
   FFEM.data = d;
   const n = (d.images || []).length, paged = (d.total || 0) >= 2, unit = d.kind === 'motion' ? 'مشهد' : 'شريحة';
-  let status = paged ? `✓ الرسالة جاهزة: ${n} ${unit} من ${d.total}` : d.mode === 'text' ? (n ? `✓ الرسالة جاهزة: نص حقيقي و${n} صورة للرسوم` : '✓ الرسالة جاهزة: نص حقيقي كلها') : `✓ الرسالة جاهزة`;
+  let status = board ? (n > 1 ? `✓ الرسالة جاهزة: اللوحة في ${n} صور بأرقامها الآن` : '✓ الرسالة جاهزة: صورة اللوحة بأرقامها الآن') : paged ? `✓ الرسالة جاهزة: ${n} ${unit} من ${d.total}` : d.mode === 'text' ? (n ? `✓ الرسالة جاهزة: نص حقيقي و${n} صورة للرسوم` : '✓ الرسالة جاهزة: نص حقيقي كلها') : `✓ الرسالة جاهزة`;
   if (d.fallback) status += ' — تعذّر تحويل هذه الصفحة إلى نص فأُرسلت صورة';
-  if (d.truncated) status += paged ? ' (الحد الأقصى للرسالة الواحدة)' : ' — الصفحة طويلة فاقتُصر على أولها';
+  if (d.truncated) status += board ? ' — اللوحة طويلة فاقتُصر على أولها، والباقي في الرابط الحيّ' : paged ? ' (الحد الأقصى للرسالة الواحدة)' : ' — الصفحة طويلة فاقتُصر على أولها';
   el('ffem-status').textContent = status;
   const hints = [];
-  if (!d.publishedUrl) hints.push('التصميم غير منشور، فالرسالة بلا زر «افتح النسخة التفاعلية» — انشره ثم جهّز الرسالة من جديد ليظهر.');
+  if (!d.publishedUrl && !board) hints.push('التصميم غير منشور، فالرسالة بلا زر «افتح النسخة التفاعلية» — انشره ثم جهّز الرسالة من جديد ليظهر.');
   if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) hints.push('في «نسخ كبريد» الصور روابط إلى هذا الخادم، فلا يراها مستلم لا يصل إليه — استخدم «مسودة Outlook» فالصور داخل الملف.');
   if (d.mode === 'text') hints.push('النص الحقيقي يتبع عرض الرسالة، فقد يختلف ترتيبه قليلًا عن الصفحة؛ وحقول النماذج والأزرار لا تُنقل. للشكل المطابق تمامًا اختر «صورة مطابقة».');
-  hints.push('الرسالة من الإصدار المحفوظ للتصميم؛ الأجزاء التفاعلية والحركة تظهر صورًا ثابتة.');
+  if (board) hints.push('الصورة لقطة ثابتة بالفلاتر المحفوظة مع اللوحة؛ المستلم يغيّر الفلاتر ويرى أحدث الأرقام من زر «افتح اللوحة الحيّة».');
+  else hints.push('الرسالة من الإصدار المحفوظ للتصميم؛ الأجزاء التفاعلية والحركة تظهر صورًا ثابتة.');
   el('ffem-hint').textContent = hints.join(' ');
   const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"></head><body style="margin:0">${d.html}</body></html>`;
   el('ffem-preview').srcdoc = doc;
@@ -12742,17 +12776,18 @@ async function ffemCopy() {
   if (!ok) { const box = el('ffem-error'); box.textContent = 'تعذّر النسخ من هذا المتصفح — استخدم «مسودة Outlook».'; box.classList.remove('hidden'); }
 }
 async function ffemDraft() {
-  const d = FFEM.data; if (!d || !FF.design) return;
+  const d = FFEM.data; if (!d || (!FFEM.board && !FF.design)) return;
   const b = el('ffem-eml'); b.disabled = true;
   try {
-    const r = await fetch(`/api/freeform/${encodeURIComponent(FF.design.id)}/email/${encodeURIComponent(d.snapshotId)}/eml`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: el('ffem-note').value.trim() || null }) });
+    const r = await fetch(`${ffemApi()}/${encodeURIComponent(d.snapshotId)}/eml`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: el('ffem-note').value.trim() || null }) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ('خطأ ' + r.status)); }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = (FF.design.title || 'design') + '.eml';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = String((FFEM.board ? (d.subject || ffemBoardTitle()) : FF.design.title) || 'design').replace(/[\\/:*?"<>|]+/g, ' ').replace(/[.\s]+$/, '').slice(0, 80) + '.eml';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   } catch (e) { const box = el('ffem-error'); box.textContent = 'تعذّر تنزيل المسودة: ' + e.message; box.classList.remove('hidden'); }
   b.disabled = false;
 }
 el('ff-email').addEventListener('click', openFfEmail);
+el('ff-tk-email').addEventListener('click', openFfEmailBoard);
 el('ffem-cancel').addEventListener('click', closeFfEmail);
 el('ffem-build').addEventListener('click', ffemBuild);
 el('ffem-copy').addEventListener('click', ffemCopy);
@@ -13715,6 +13750,9 @@ async function bootSharedView(shareId, bySlugApi) {
   // A share is a frozen snapshot (Part 3) — state.shareId only marks "we're in the public
   // share view" (banner, read-only filter display); it no longer routes any live query.
   state.shareId = shareId;
+  // وضع التصوير لنسخة البريد (?mailshot=1، يفتحه متصفح الخادم): بلا رأس ولا مساعد والصفحة بطولها، ويُعلن الاكتمال بـ __jeemShotReady
+  const mailshot = new URLSearchParams(location.search).get('mailshot') === '1';
+  if (mailshot) document.body.classList.add('is-mailshot');
   el('shared-banner').classList.remove('hidden');
   document.body.classList.add('is-shared'); // بلا قائمة جانبية ولا شريط علوي — كصفحة العرض المنشور
   document.querySelector('header').style.display = 'none';
@@ -13725,6 +13763,7 @@ async function bootSharedView(shareId, bySlugApi) {
     if (res.status === 410) {
       const payload = await res.json().catch(() => null);
       el('shared-banner-q').textContent = 'رابط غير نشط';
+      if (mailshot) { window.__jeemShotError = payload?.reason || 'رابط غير نشط'; window.__jeemShotReady = true; }
       document.title = 'رابط غير نشط — لوحة مشاركة';
       // A clear, dedicated message — not the normal empty/loading dashboard placeholder —
       // per the design doc: shows a clear message, not a generic error page.
@@ -13740,7 +13779,7 @@ async function bootSharedView(shareId, bySlugApi) {
     el('shared-banner-q').textContent = shared.question;
     document.title = `${shared.question} — لوحة مشاركة`;
     if (shared.creatorName) el('shared-banner-by').textContent = `من ${shared.creatorName}`;
-    sharedMountAssistant(shareId, shared.question);
+    if (!mailshot) sharedMountAssistant(shareId, shared.question);
     state.dashboard = {
       summary: shared.summary,
       widgets: JSON.parse(shared.widgetsJson || '[]'),
@@ -13754,9 +13793,11 @@ async function bootSharedView(shareId, bySlugApi) {
     if (state.shareLive) sharedSetRefreshNote('يحدّث الأرقام…');
   } catch (err) {
     el('shared-banner-q').textContent = err.message;
+    if (mailshot) window.__jeemShotError = err.message;
   }
   renderDashboard();
-  if (state.shareLive) { await applyFilters(); sharedSetRefreshNote(); }
+  try { if (state.shareLive) { await applyFilters(); sharedSetRefreshNote(); } }
+  finally { if (mailshot) requestAnimationFrame(() => setTimeout(() => { window.__jeemShotReady = true; }, 250)); }
 }
 function sharedSetRefreshNote(text) {
   const n = el('shared-refresh-note'); if (!n) return;

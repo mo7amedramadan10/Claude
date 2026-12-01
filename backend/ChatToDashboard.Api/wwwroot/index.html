@@ -914,7 +914,8 @@
 <div id="ff-email-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ffem-heading">
   <div class="modal share-modal-box ffem-box">
     <h3 id="ffem-heading">إرسال التصميم بالبريد</h3>
-    <p class="modal-note">تُجهَّز نسخة من التصميم تصلح لبرامج البريد: صور بشكله الفعلي داخل نص الرسالة، ومعها زر يفتح النسخة التفاعلية إن كان التصميم منشورًا.</p>
+    <p class="modal-note" id="ffem-intro">تُجهَّز نسخة من التصميم تصلح لبرامج البريد: صور بشكله الفعلي داخل نص الرسالة، ومعها زر يفتح النسخة التفاعلية إن كان التصميم منشورًا.</p>
+    <p class="modal-note hidden" id="ffem-board-note"></p>
     <div id="ffem-slides-row" class="hidden">
       <label class="share-expiry-label" for="ffem-slides">ما الذي يُرسل؟</label>
       <select id="ffem-slides">
@@ -1523,6 +1524,7 @@
           <button type="button" id="ff-tk-convert" class="btn btn-sm btn-ghost" title="إنشاء صفحة HTML (تصميم حر) من هذه اللوحة — اللوحة الأصلية تبقى في السجل" aria-haspopup="true" aria-expanded="false">⇄ تحويل إلى ▾</button>
           <div id="ff-tk-convert-panel" class="dropdown-panel hidden"></div>
         </div>
+        <button type="button" id="ff-tk-email" class="btn btn-sm btn-ghost" title="إرسال اللوحة بالبريد: صورتها بأرقامها الآن داخل الرسالة مع زر يفتح رابطها الحيّ">✉️ بريد</button>
         <button type="button" id="ff-tk-link" class="btn btn-sm btn-ghost hidden" title="رابط المشاركة لهذه اللوحة — انقر لنسخه">🔗 الرابط</button>
         <button type="button" id="ff-tk-publish" class="btn btn-sm" title="نشر اللوحة برابط يمكن مشاركته مع أي شخص (يفعّل اللوحة إن لم تكن مفعّلة)">نشر</button>
       </div>
