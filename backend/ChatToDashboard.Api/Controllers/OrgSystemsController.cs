@@ -53,6 +53,7 @@ public class OrgSystemsController : ControllerBase
         systems = SystemCatalog.All.Select(d => new
         {
             key = d.Key, name = d.Name, nameEn = d.NameEn, category = d.Category, icon = d.Icon, description = d.Description, help = d.Help, service = d.Service,
+            incremental = SystemFetcher.SupportsIncremental(d),
             datasets = d.Datasets.Select(x => x.Name),
             fields = d.Fields.Select(f => new { key = f.Key, label = f.Label, type = f.Type, required = f.Required, placeholder = f.Placeholder, help = f.Help, @default = f.Default, secret = f.Secret }),
         }),

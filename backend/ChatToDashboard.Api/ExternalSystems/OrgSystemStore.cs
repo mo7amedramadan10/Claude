@@ -68,7 +68,9 @@ IF OBJECT_ID('dbo.OrgSystemSeeds') IS NULL
 CREATE TABLE [dbo].[OrgSystemSeeds](SeedKey NVARCHAR(100) NOT NULL PRIMARY KEY, CreatedAt DATETIME2 NOT NULL);");
             await cn.ExecuteAsync(@"
 IF COL_LENGTH('dbo.OrgSystems', 'SyncEveryMinutes') IS NULL ALTER TABLE [dbo].[OrgSystems] ADD SyncEveryMinutes INT NULL;
-IF COL_LENGTH('dbo.OrgSystems', 'NextSyncAt') IS NULL ALTER TABLE [dbo].[OrgSystems] ADD NextSyncAt DATETIME2 NULL;");
+IF COL_LENGTH('dbo.OrgSystems', 'NextSyncAt') IS NULL ALTER TABLE [dbo].[OrgSystems] ADD NextSyncAt DATETIME2 NULL;
+IF OBJECT_ID('dbo.OrgSystemSyncState') IS NULL
+CREATE TABLE [dbo].[OrgSystemSyncState](SystemId NVARCHAR(64) NOT NULL PRIMARY KEY, StateKey NVARCHAR(64) NOT NULL, FullAt DATETIME2 NOT NULL, SyncedAt DATETIME2 NOT NULL, Data VARBINARY(MAX) NOT NULL);");
             _ready = true;
         }
         finally { _schemaLock.Release(); }
@@ -120,6 +122,39 @@ VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntiti
             await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET SyncError=@error WHERE Id=@id", new { id, error = error.Length > 900 ? error[..900] : error });
     }
 
+    // ---------------- حالة سحب المتغيّر (صفوف آخر سحب مضغوطة) ----------------
+    private sealed class StateRow { public string StateKey { get; set; } = ""; public DateTime FullAt { get; set; } public DateTime SyncedAt { get; set; } public byte[] Data { get; set; } = Array.Empty<byte>(); }
+
+    public async Task<FetchState?> GetSyncStateAsync(string systemId, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var cn = await _db.OpenConnectionAsync(ct);
+        var r = await cn.QueryFirstOrDefaultAsync<StateRow>("SELECT StateKey, FullAt, SyncedAt, Data FROM [dbo].[OrgSystemSyncState] WHERE SystemId=@systemId", new { systemId });
+        if (r is null) return null;
+        try
+        {
+            using var gz = new System.IO.Compression.GZipStream(new MemoryStream(r.Data), System.IO.Compression.CompressionMode.Decompress);
+            var rows = await JsonSerializer.DeserializeAsync<List<Dictionary<string, string?>>>(gz, cancellationToken: ct);
+            return rows is null ? null : new FetchState(r.StateKey, DateTime.SpecifyKind(r.FullAt, DateTimeKind.Utc), DateTime.SpecifyKind(r.SyncedAt, DateTimeKind.Utc), rows);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException) { return null; }
+    }
+
+    public async Task SetSyncStateAsync(string systemId, FetchState? state, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var cn = await _db.OpenConnectionAsync(ct);
+        if (state is null) { await cn.ExecuteAsync("DELETE FROM [dbo].[OrgSystemSyncState] WHERE SystemId=@systemId", new { systemId }); return; }
+        using var ms = new MemoryStream();
+        await using (var gz = new System.IO.Compression.GZipStream(ms, System.IO.Compression.CompressionLevel.Fastest, leaveOpen: true))
+            await JsonSerializer.SerializeAsync(gz, state.Rows, cancellationToken: ct);
+        var p = new Dapper.DynamicParameters();
+        p.Add("systemId", systemId); p.Add("key", state.Key); p.Add("fullAt", state.FullAt); p.Add("syncedAt", state.SyncedAt);
+        p.Add("data", ms.ToArray(), System.Data.DbType.Binary, size: -1);
+        await cn.ExecuteAsync(@"UPDATE [dbo].[OrgSystemSyncState] SET StateKey=@key, FullAt=@fullAt, SyncedAt=@syncedAt, Data=@data WHERE SystemId=@systemId;
+IF @@ROWCOUNT = 0 INSERT INTO [dbo].[OrgSystemSyncState](SystemId, StateKey, FullAt, SyncedAt, Data) VALUES(@systemId, @key, @fullAt, @syncedAt, @data);", p);
+    }
+
     /// <summary>الأنظمة المفعّلة التي حان موعد مزامنتها التلقائية (حتى 10 في الدورة).</summary>
     public async Task<IReadOnlyList<OrgSystem>> DueForSyncAsync(DateTime nowUtc, CancellationToken ct = default)
     {
@@ -138,7 +173,7 @@ VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntiti
     public async Task DeleteAsync(string id, CancellationToken ct = default)
     {
         await using var cn = await _db.OpenConnectionAsync(ct);
-        await cn.ExecuteAsync("DELETE FROM [dbo].[OrgSystemEntities] WHERE SystemId=@id; DELETE FROM [dbo].[OrgSystems] WHERE Id=@id;", new { id });
+        await cn.ExecuteAsync("DELETE FROM [dbo].[OrgSystemEntities] WHERE SystemId=@id; DELETE FROM [dbo].[OrgSystemSyncState] WHERE SystemId=@id; DELETE FROM [dbo].[OrgSystems] WHERE Id=@id;", new { id });
     }
 
     // ---------------- الكيانات ----------------

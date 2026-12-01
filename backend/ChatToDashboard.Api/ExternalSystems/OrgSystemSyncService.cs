@@ -8,7 +8,8 @@ using ChatToDashboard.Api.Semantics;
 
 namespace ChatToDashboard.Api.ExternalSystems;
 
-public record SyncedTable(string Key, string Name, int Rows, int Columns);
+/// <param name="Changed">في سحب المتغيّر فقط: عدد العناصر التي جُلبت (متغيّرة وجديدة)؛ null في السحب الكامل.</param>
+public record SyncedTable(string Key, string Name, int Rows, int Columns, int? Changed = null);
 public record SyncOutcome(bool Ok, string? Error, IReadOnlyList<SyncedTable> Tables, int Entities);
 
 /// <summary>
@@ -63,7 +64,12 @@ public class OrgSystemSyncService
         });
     }
 
-    public async Task<SyncOutcome> SyncAsync(string systemId, CancellationToken ct)
+    /// <summary>أقصى مدة بين سحبين كاملين لنظام يُسحب متغيّره فقط (صمام أمان لأي عنصر فات السحب الجزئي).</summary>
+    public static readonly TimeSpan FullEvery = TimeSpan.FromHours(24);
+
+    /// <param name="incremental">سحب المتغيّر فقط إن دعمه النظام ووُجدت حالة سابقة صالحة (المزامنة التلقائية)؛ false = سحب كامل
+    /// (الحفظ و«سحب الآن»).</param>
+    public async Task<SyncOutcome> SyncAsync(string systemId, CancellationToken ct, bool incremental = false)
     {
         var gate = _locks.GetOrAdd(systemId, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(ct);
@@ -82,21 +88,36 @@ public class OrgSystemSyncService
             if (def is null) return await FailAsync(s, "نوع النظام لم يعد مدعومًا.", ct);
             var values = _store.AllValues(s);
             if (values is null) return await FailAsync(s, "تعذّرت قراءة بيانات الدخول المحفوظة — أعد إدخالها.", ct);
-            List<FetchedTable> tables;
-            try { tables = await _fetcher.FetchAsync(def, values, null, ct); }
+            List<FetchedTable> tables; FetchOutcome outcome;
+            try
+            {
+                FetchState? prior = null;
+                if (incremental && SystemFetcher.SupportsIncremental(def))
+                {
+                    prior = await _store.GetSyncStateAsync(s.Id, ct);
+                    if (prior is not null && DateTime.UtcNow - prior.FullAt > FullEvery) prior = null;
+                }
+                outcome = await _fetcher.FetchWithStateAsync(def, values, prior, ct);
+                tables = outcome.Tables;
+            }
             catch (SystemFetchException ex) { return await FailAsync(s, ex.Message, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning(ex, "Fetch failed for system {Kind}", s.Kind); return await FailAsync(s, "تعذّر السحب: خطأ غير متوقع.", ct); }
             tables = tables.Where(t => t.Headers.Count > 0 && t.Rows.Count > 0).ToList();
             if (tables.Count == 0) return await FailAsync(s, "الاتصال نجح لكن النظام لم يُعد أي سجلات.", ct);
-            foreach (var entity in allowed)
-                foreach (var t in tables)
-                    await UpsertAsync(s, entity.Id, t, ct);
+            // لا شيء تغيّر منذ آخر سحب وكل كيان مسموح عنده جدوله: لا إعادة كتابة للجداول
+            var existingFiles = await _repo.FindBySourcePrefixAsync(Scheme + s.Id + "/", ct);
+            var skipWrite = outcome.Delta is { Unchanged: true } && allowed.All(e => tables.All(t => existingFiles.Any(f => f.EntityId == e.Id && f.SourceUrl == SourceUrlOf(s.Id, t.Key))));
+            if (!skipWrite)
+                foreach (var entity in allowed)
+                    foreach (var t in tables)
+                        await UpsertAsync(s, entity.Id, t, ct);
+            if (outcome.State is not null) await _store.SetSyncStateAsync(s.Id, outcome.State, ct);
             // جداول لم تعد تأتي من النظام (جدول اختياري أُلغي) تُحذف
             var keys = tables.Select(t => SourceUrlOf(s.Id, t.Key)).ToHashSet();
             foreach (var f in await _repo.FindBySourcePrefixAsync(Scheme + s.Id + "/", ct))
                 if (f.SourceUrl is not null && !keys.Contains(f.SourceUrl)) await DeleteFileAsync(f, ct);
-            var summary = tables.Select(t => new SyncedTable(t.Key, t.Name, t.Rows.Count, t.Headers.Count)).ToList();
-            await _store.SetSyncResultAsync(s.Id, null, JsonSerializer.Serialize(summary.Select(x => new { key = x.Key, name = x.Name, rows = x.Rows, columns = x.Columns })), ct);
+            var summary = tables.Select(t => new SyncedTable(t.Key, t.Name, t.Rows.Count, t.Headers.Count, outcome.Incremental ? outcome.Delta?.Fetched : null)).ToList();
+            await _store.SetSyncResultAsync(s.Id, null, JsonSerializer.Serialize(summary.Select(x => new { key = x.Key, name = x.Name, rows = x.Rows, columns = x.Columns, changed = x.Changed })), ct);
             return new(true, null, summary, allowed.Count);
         }
         finally { _syncing.TryRemove(systemId, out _); gate.Release(); }

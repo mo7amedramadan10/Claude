@@ -16662,6 +16662,8 @@ async function loadOrgSystems() {
 
 // نص فترة المزامنة التلقائية («كل ساعة»)
 function osEveryText(m) { return m >= 1440 ? 'كل يوم' : m === 60 ? 'كل ساعة' : m > 60 ? `كل ${m / 60} ساعات` : `كل ${m} دقيقة`; }
+// نتيجة آخر سحب جزئي (المتغيّر فقط)
+function osChangedText(n) { return n === 0 ? 'لا تغيير منذ السحب السابق' : n === 1 ? 'تغيّر عنصر واحد' : `تغيّر ${n.toLocaleString('en-US')} عنصر`; }
 function osCardHtml(x) {
   const entNames = x.allEntities ? 'كل الكيانات' : (x.entityIds || []).map(id => (OS.entities.find(e => e.id === id) || {}).name).filter(Boolean).join('، ');
   const tables = Array.isArray(x.tables) ? x.tables : [];
@@ -16683,7 +16685,7 @@ function osCardHtml(x) {
     </div>
     <div class="os-meta">
       ${x.syncError && x.enabled ? `<div class="err">${esc(x.syncError)}</div>` : ''}
-      ${tables.length ? `<div>${esc(tables.length === 1 ? 'جدول واحد' : tables.length + ' جداول')} · ${esc(rows.toLocaleString('en-US'))} صف${x.lastSyncedAt ? ' · آخر سحب ' + esc(relTime(x.lastSyncedAt)) : ''}</div>` : ''}
+      ${tables.length ? `<div>${esc(tables.length === 1 ? 'جدول واحد' : tables.length + ' جداول')} · ${esc(rows.toLocaleString('en-US'))} صف${x.lastSyncedAt ? ' · آخر سحب ' + esc(relTime(x.lastSyncedAt)) : ''}${tables.some(t => t.changed != null) ? ` · ${esc(osChangedText(tables.reduce((n, t) => n + (t.changed || 0), 0)))}` : ''}</div>` : ''}
       ${!x.service && x.syncEveryMinutes ? `<div class="os-auto">🔄 مزامنة تلقائية ${esc(osEveryText(x.syncEveryMinutes))}${x.enabled && x.nextSyncAt ? ' · التالية ' + esc(new Date(x.nextSyncAt + (String(x.nextSyncAt).endsWith('Z') ? '' : 'Z')).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })) : ''}</div>` : (!x.service ? '<div class="muted">السحب يدوي — فعّل المزامنة التلقائية من «تعديل».</div>' : '')}
       <div>${x.service ? 'يُرسل منه: ' + esc((x.values || {}).from_address || '') + ' — للإرسال الآن والمجدول من نافذة «✉️ بريد».' : entNames ? 'متاح لـ: ' + esc(entNames) : 'لم يُمنح لأي كيان بعد — لن تُسحب بياناته.'}</div>
     </div>
@@ -16778,6 +16780,9 @@ function osShowForm(def) {
     : '<div class="empty">لا كيانات في المنظمة بعد.</div>';
   el('os-enabled').checked = x ? !!x.enabled : true;
   el('os-sync-every').value = String(x ? (x.syncEveryMinutes || 0) : 0);
+  el('os-sync-hint').textContent = def.incremental
+    ? 'في كل موعد يُسحب ما تغيّر فقط منذ آخر سحب (وسحب كامل مرة كل يوم للاطمئنان)، فالفترات القصيرة خفيفة على النظام الخارجي.'
+    : 'تُسحب بيانات النظام من جديد في كل موعد فتتحدّث اللوحات المبنية عليه. فترة أقصر = طلبات أكثر على النظام الخارجي.';
   osSyncAll();
   // نظام خدمة (بريد المنصة): لا كيانات تُمنح
   document.querySelectorAll('#os-form [data-os-entities-block]').forEach(n => { n.style.display = def.service ? 'none' : ''; });

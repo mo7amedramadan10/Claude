@@ -15,6 +15,12 @@ public class SystemFetchException : Exception { public SystemFetchException(stri
 /// <summary>جدول مسحوب من نظام: مفتاحه واسمه وأعمدته وصفوفه.</summary>
 public record FetchedTable(string Key, string Name, List<string> Headers, List<string?[]> Rows);
 
+/// <summary>حالة آخر سحب لنظام يدعم سحب المتغيّر: الصفوف الخام بمعرّفاتها، ووقت آخر سحب كامل وآخر سحب.</summary>
+public record FetchState(string Key, DateTime FullAt, DateTime SyncedAt, List<Dictionary<string, string?>> Rows);
+/// <summary>ما غيّره سحب جزئي: المجلوب (متغيّر وجديد)، المحذوف، الإجمالي، وهل لم يتغيّر شيء أصلًا.</summary>
+public record FetchDelta(int Fetched, int Removed, int Total, bool Unchanged);
+public record FetchOutcome(List<FetchedTable> Tables, FetchState? State, bool Incremental, FetchDelta? Delta);
+
 /// <summary>
 /// يسحب جداول نظام خارجي بحسب تعريفه في <see cref="SystemCatalog"/>: محرّك REST وصفي (مصادقة، تقليب صفحات، تسطيح JSON) وجالبون
 /// خاصون (Azure DevOps، Odoo، Google Sheets، API عام، SQL Server). كل طلب HTTP يمر بعميل لا يتصل إلا بعناوين عامة (المنصة عامة،
@@ -28,7 +34,13 @@ public class SystemFetcher
     private readonly bool _allowPrivate;
 
     public SystemFetcher(IConfiguration config) : this(config.GetValue("ExternalSystems:AllowPrivateNetwork", false) ? PlainClient() : RenderNetworkPolicy.CreateGuardedClient(),
-        config.GetValue("ExternalSystems:AllowPrivateNetwork", false)) { }
+        config.GetValue("ExternalSystems:AllowPrivateNetwork", false))
+    {
+        // عنوان Azure DevOps (للاختبار على خادم وهمي؛ الافتراضي الخدمة السحابية)
+        if (config["ExternalSystems:AzureDevOpsBaseUrl"] is { Length: > 0 } b) _azureBase = b.TrimEnd('/');
+    }
+
+    private readonly string _azureBase = "https://dev.azure.com";
 
     /// <summary>للاختبارات: عميل HTTP بمعالج وهمي.</summary>
     public SystemFetcher(HttpClient http, bool allowPrivate = true) { _http = http; _allowPrivate = allowPrivate; _http.Timeout = Timeout.InfiniteTimeSpan; }
@@ -379,19 +391,41 @@ public class SystemFetcher
 
     private async Task<List<FetchedTable>> AzureDevOpsAsync(SystemDefinition def, Dictionary<string, string> v, int cap, CancellationToken ct)
     {
-        var org = Uri.EscapeDataString(v["organization"]); var project = Uri.EscapeDataString(v["project"]);
-        var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(":" + v["pat"]));
-        void Auth(HttpRequestMessage r) => r.Headers.TryAddWithoutValidation("Authorization", "Basic " + basic);
-        var wiql = v["wiql"].Length > 0 ? v["wiql"] : "Select [System.Id] From WorkItems Where [System.TeamProject] = @project Order By [System.ChangedDate] Desc";
+        var a = new AzureCall(v);
+        var ids = await AzureIdsAsync(a, AzureWiql(v), cap, false, ct);
+        var rows = await AzureItemsAsync(a, ids.Take(cap), ct);
+        return new() { AzureTable(def, ids.Take(cap).Select(i => rows.GetValueOrDefault(i.ToString())).Where(r => r is not null).Select(r => r!).ToList()) };
+    }
+
+    private sealed class AzureCall
+    {
+        public readonly string Org, Project; private readonly string _basic;
+        public AzureCall(Dictionary<string, string> v)
+        { Org = Uri.EscapeDataString(v["organization"]); Project = Uri.EscapeDataString(v["project"]); _basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(":" + v["pat"])); }
+        public void Auth(HttpRequestMessage r) => r.Headers.TryAddWithoutValidation("Authorization", "Basic " + _basic);
+    }
+
+    private static string AzureWiql(Dictionary<string, string> v) =>
+        v["wiql"].Length > 0 ? v["wiql"] : "Select [System.Id] From WorkItems Where [System.TeamProject] = @project Order By [System.ChangedDate] Desc";
+
+    /// <summary>معرّفات عناصر استعلام WIQL (طلب واحد خفيف). <paramref name="timePrecision"/> لمقارنة التاريخ بالوقت لا باليوم.</summary>
+    private async Task<List<int>> AzureIdsAsync(AzureCall a, string wiql, int cap, bool timePrecision, CancellationToken ct)
+    {
         var ids = new List<int>();
-        var (doc, _) = await SendAsync(HttpMethod.Post, $"https://dev.azure.com/{org}/{project}/_apis/wit/wiql?api-version=7.1&$top={cap}", Auth, JsonSerializer.Serialize(new { query = wiql }), ct);
+        var (doc, _) = await SendAsync(HttpMethod.Post, $"{_azureBase}/{a.Org}/{a.Project}/_apis/wit/wiql?api-version=7.1&$top={cap}{(timePrecision ? "&timePrecision=true" : "")}", a.Auth, JsonSerializer.Serialize(new { query = wiql }), ct);
         using (doc)
             if (At(doc.RootElement, "workItems") is { ValueKind: JsonValueKind.Array } arr)
                 foreach (var w in arr.EnumerateArray()) if (w.TryGetProperty("id", out var id) && id.TryGetInt32(out var n)) ids.Add(n);
-        var rows = new List<Dictionary<string, string?>>(); var byId = new Dictionary<string, Dictionary<string, string?>>();
-        foreach (var chunk in ids.Take(cap).Chunk(200))
+        return ids;
+    }
+
+    /// <summary>تفاصيل العناصر بدفعات 200، صفوفًا خامًا بمعرّفها (قبل حساب الأب والميزة والملحمة).</summary>
+    private async Task<Dictionary<string, Dictionary<string, string?>>> AzureItemsAsync(AzureCall a, IEnumerable<int> ids, CancellationToken ct)
+    {
+        var byId = new Dictionary<string, Dictionary<string, string?>>();
+        foreach (var chunk in ids.Chunk(200))
         {
-            var (batch, _) = await SendAsync(HttpMethod.Post, $"https://dev.azure.com/{org}/_apis/wit/workitemsbatch?api-version=7.1", Auth,
+            var (batch, _) = await SendAsync(HttpMethod.Post, $"{_azureBase}/{a.Org}/_apis/wit/workitemsbatch?api-version=7.1", a.Auth,
                 JsonSerializer.Serialize(new Dictionary<string, object> { ["ids"] = chunk, ["errorPolicy"] = "Omit" }), ct);
             using (batch)
                 foreach (var item in ItemsAt(batch.RootElement, "value"))
@@ -404,10 +438,18 @@ public class SystemFetcher
                         row[column] = val.ValueKind == JsonValueKind.Object ? NameOf(val) : Scalar(val);
                     }
                     row["المعرّف"] ??= item.TryGetProperty("id", out var iid) ? Scalar(iid) : null;
-                    rows.Add(row); if (row["المعرّف"] is { } key) byId[key] = row;
+                    if (row["المعرّف"] is { } key) byId[key] = row;
                 }
         }
-        // الأب والميزة والملحمة من سلسلة الآباء داخل ما سُحب
+        return byId;
+    }
+
+    /// <summary>الجدول النهائي من الصفوف الخام: الأب والميزة والملحمة من سلسلة الآباء داخل المجموعة كلها (تُعاد في كل مرة،
+    /// فتغيّر عنوان أب ينعكس على أبنائه وإن لم يتغيّروا هم).</summary>
+    internal static FetchedTable AzureTable(SystemDefinition def, List<Dictionary<string, string?>> rows)
+    {
+        var byId = new Dictionary<string, Dictionary<string, string?>>();
+        foreach (var r in rows) if (r.GetValueOrDefault("المعرّف") is { } key) byId[key] = r;
         foreach (var row in rows)
         {
             string? parentTitle = null, feature = null, epic = null; var cur = row; var guard = 0;
@@ -424,7 +466,74 @@ public class SystemFetcher
         var order = AzureColumns.Select(c => c.Column).Concat(new[] { "عنوان الأب", "الميزة", "الملحمة" }).ToList();
         // أعمدة لا قيمة لها في أي صف (حقول إجراء آخر) تُحذف
         order = order.Where(h => h is "المعرّف" or "النوع" or "العنوان" or "الحالة" || rows.Any(r => !string.IsNullOrEmpty(r.GetValueOrDefault(h)))).ToList();
-        return new() { FromRows("work_items", def.Datasets[0].Name, order, rows) };
+        return FromRows("work_items", def.Datasets[0].Name, order, rows);
+    }
+
+    // ---------------- سحب المتغيّر فقط ----------------
+
+    /// <summary>هل يدعم النظام سحب المتغيّر فقط (الباقي يُسحب كاملًا في كل مرة).</summary>
+    public static bool SupportsIncremental(SystemDefinition def) => def.Custom == "azure_devops";
+
+    /// <summary>مفتاح حالة السحب: يتغيّر بتغيّر ما يحدد مجموعة العناصر (المنظمة/المشروع/الاستعلام) فتُهمل الحالة القديمة.</summary>
+    public static string StateKey(SystemDefinition def, IReadOnlyDictionary<string, string> rawValues)
+    {
+        var v = Prepare(def, rawValues);
+        var text = string.Join("\n", def.Fields.Where(f => !f.Secret).Select(f => f.Key + "=" + v.GetValueOrDefault(f.Key, "")));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(def.Key + "\n" + text)))[..32];
+    }
+
+    /// <summary>
+    /// سحب مع حالة سابقة: إن دعم النظام سحب المتغيّر ووُجدت حالة صالحة، يُجلب ما تغيّر منذ آخر سحب فقط ويُدمج مع المحفوظ.
+    /// لـAzure DevOps: طلب واحد لمعرّفات المجموعة الحالية (يكشف المحذوف والخارج من الاستعلام)، وطلب واحد لمعرّفات ما تغيّر
+    /// في المشروع منذ آخر سحب (ناقص هامش 10 دقائق)، ثم تفاصيل المتغيّر والجديد فقط. بلا حالة صالحة أو عند أي تعذّر: سحب كامل.
+    /// </summary>
+    public async Task<FetchOutcome> FetchWithStateAsync(SystemDefinition def, IReadOnlyDictionary<string, string> rawValues, FetchState? prior, CancellationToken ct)
+    {
+        if (!SupportsIncremental(def))
+            return new FetchOutcome(await FetchAsync(def, rawValues, null, ct), null, false, null);
+        var missing = Missing(def, rawValues);
+        if (missing.Count > 0) throw new SystemFetchException("حقول مطلوبة ناقصة: " + string.Join("، ", missing));
+        var v = Prepare(def, rawValues);
+        var key = StateKey(def, rawValues);
+        var a = new AzureCall(v);
+        var started = DateTime.UtcNow;
+        var ids = (await AzureIdsAsync(a, AzureWiql(v), MaxRecords, false, ct)).Take(MaxRecords).ToList();
+
+        if (prior is not null && prior.Key == key && prior.Rows.Count > 0)
+        {
+            try
+            {
+                var since = prior.SyncedAt.AddMinutes(-10).ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+                var changed = await AzureIdsAsync(a, $"Select [System.Id] From WorkItems Where [System.TeamProject] = @project And [System.ChangedDate] >= '{since}'", MaxRecords, true, ct);
+                if (changed.Count < MaxRecords) // بلوغ السقف = لا نثق بأن القائمة كاملة
+                {
+                    var cached = new Dictionary<string, Dictionary<string, string?>>();
+                    foreach (var r in prior.Rows) if (r.GetValueOrDefault("المعرّف") is { } id) cached[id] = r;
+                    var changedSet = changed.ToHashSet();
+                    var need = ids.Where(i => changedSet.Contains(i) || !cached.ContainsKey(i.ToString())).ToList();
+                    var needSet = need.ToHashSet(); var idSet = ids.ToHashSet();
+                    var fresh = need.Count == 0 ? new() : await AzureItemsAsync(a, need, ct);
+                    var merged = new List<Dictionary<string, string?>>(ids.Count);
+                    foreach (var i in ids)
+                    {
+                        var k = i.ToString();
+                        if (fresh.TryGetValue(k, out var f)) merged.Add(f);
+                        else if (!needSet.Contains(i) && cached.TryGetValue(k, out var c)) merged.Add(c);
+                    }
+                    var removed = cached.Keys.Count(k => !int.TryParse(k, out var n) || !idSet.Contains(n));
+                    // هامش الدقائق العشر يعيد جلب ما سُحب قبل قليل: ما طابق المحفوظ حرفيًّا لا يُعدّ تغييرًا
+                    var really = fresh.Count(f => !cached.TryGetValue(f.Key, out var old) || AzureColumns.Any(c => f.Value.GetValueOrDefault(c.Column) != old.GetValueOrDefault(c.Column)));
+                    var unchanged = really == 0 && removed == 0 && merged.Count == prior.Rows.Count;
+                    var table = AzureTable(def, merged);
+                    return new FetchOutcome(new() { table }, new FetchState(key, prior.FullAt, started, merged), true, new FetchDelta(really, removed, merged.Count, unchanged));
+                }
+            }
+            catch (SystemFetchException) { /* الاستعلام الجزئي لم ينجح: يُكمل بسحب كامل */ }
+        }
+
+        var all = await AzureItemsAsync(a, ids, ct);
+        var rows = ids.Select(i => all.GetValueOrDefault(i.ToString())).Where(r => r is not null).Select(r => r!).ToList();
+        return new FetchOutcome(new() { AzureTable(def, rows) }, new FetchState(key, started, started, rows), false, null);
     }
 
     // ---------------- Odoo (JSON-RPC) ----------------

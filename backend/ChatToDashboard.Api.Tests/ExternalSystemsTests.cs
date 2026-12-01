@@ -211,6 +211,77 @@ public class ExternalSystemsTests
         Assert.Equal("Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(":PAT")), fake.Requests[0].Headers.GetValues("Authorization").Single());
     }
 
+    private static string AzItem(int id, string type, string title, int? parent = null, string state = "Active") =>
+        "{\"id\":" + id + ",\"fields\":{\"System.Id\":" + id + ",\"System.WorkItemType\":\"" + type + "\",\"System.Title\":\"" + title + "\",\"System.State\":\"" + state + "\""
+        + (parent is null ? "" : ",\"System.Parent\":" + parent) + "}}";
+
+    [Fact]
+    public async Task AzureDevOps_Incremental_FetchesOnlyChangedAndNew()
+    {
+        var (fetcher, fake) = Make();
+        var d = SystemCatalog.Find("azure_devops")!;
+        var values = new Dictionary<string, string> { ["organization"] = "org", ["project"] = "P", ["pat"] = "PAT" };
+        // 1) سحب كامل يبني الحالة
+        fake.Reply = (r, _) => r.RequestUri!.AbsolutePath.EndsWith("/wiql") ? Json("""{"workItems":[{"id":1},{"id":2},{"id":3}]}""")
+            : Json($$"""{"value":[{{AzItem(1, "Epic", "ملحمة")}},{{AzItem(2, "Feature", "ميزة", 1)}},{{AzItem(3, "Task", "مهمة", 2)}}]}""");
+        var full = await fetcher.FetchWithStateAsync(d, values, null, default);
+        Assert.False(full.Incremental); Assert.Null(full.Delta); Assert.Equal(3, full.State!.Rows.Count); Assert.Equal(3, full.Tables[0].Rows.Count);
+        Assert.True(SystemFetcher.SupportsIncremental(d)); Assert.False(SystemFetcher.SupportsIncremental(SystemCatalog.Find("jira")!));
+
+        // 2) سحب جزئي: المجموعة صارت [1,2,4] (3 حُذف، 4 جديد)، والمتغيّر [2, 99] (99 خارج استعلامنا)
+        fake.Requests.Clear(); fake.Bodies.Clear();
+        fake.Reply = (r, body) =>
+        {
+            if (r.RequestUri!.AbsolutePath.EndsWith("/wiql"))
+                return r.RequestUri!.Query.Contains("timePrecision=true") ? Json("""{"workItems":[{"id":2},{"id":99}]}""") : Json("""{"workItems":[{"id":1},{"id":2},{"id":4}]}""");
+            return Json($$"""{"value":[{{AzItem(2, "Feature", "ميزة معدَّلة", 1)}},{{AzItem(4, "Task", "مهمة جديدة", 2)}}]}""");
+        };
+        var inc = await fetcher.FetchWithStateAsync(d, values, full.State, default);
+        Assert.True(inc.Incremental);
+        Assert.Equal(new FetchDelta(2, 1, 3, false), inc.Delta);
+        var batch = fake.Requests.Select((r, i) => (r, i)).Where(x => x.r.RequestUri!.AbsolutePath.EndsWith("/workitemsbatch")).ToList();
+        Assert.Single(batch);
+        Assert.Contains("\"ids\":[2,4]", fake.Bodies[batch[0].i]);                       // لا 1 (لم يتغيّر) ولا 99 (خارج المجموعة)
+        Assert.Contains(fake.Requests, r => r.RequestUri!.Query.Contains("timePrecision=true"));
+        var t = inc.Tables[0];
+        string? Cell(int row, string col) => t.Rows[row][t.Headers.IndexOf(col)];
+        Assert.Equal(new[] { "1", "2", "4" }, t.Rows.Select(r => r[t.Headers.IndexOf("المعرّف")]).ToArray());
+        Assert.Equal("ملحمة", Cell(0, "العنوان"));                                          // من الحالة المحفوظة
+        Assert.Equal("ميزة معدَّلة", Cell(1, "العنوان"));
+        Assert.Equal("ميزة معدَّلة", Cell(2, "الميزة")); Assert.Equal("ملحمة", Cell(2, "الملحمة"));  // السلسلة تُعاد على المدموج
+        Assert.Equal(full.State.FullAt, inc.State!.FullAt); Assert.True(inc.State.SyncedAt >= full.State.SyncedAt);
+
+        // 3) لا تغيير: بلا أي طلب تفاصيل
+        fake.Requests.Clear(); fake.Bodies.Clear();
+        fake.Reply = (r, body) => r.RequestUri!.Query.Contains("timePrecision=true") ? Json("""{"workItems":[]}""") : Json("""{"workItems":[{"id":1},{"id":2},{"id":4}]}""");
+        var same = await fetcher.FetchWithStateAsync(d, values, inc.State, default);
+        Assert.True(same.Delta!.Unchanged); Assert.Equal(2, fake.Requests.Count);
+        Assert.Equal(3, same.Tables[0].Rows.Count);
+
+        // 3ب) عنصر أُعيد جلبه (ضمن هامش الأمان) بلا أي فرق عن المحفوظ: لا يُعدّ تغييرًا
+        fake.Reply = (r, body) => r.RequestUri!.AbsolutePath.EndsWith("/workitemsbatch") ? Json("{\"value\":[" + AzItem(2, "Feature", "ميزة معدَّلة", 1) + "]}")
+            : r.RequestUri!.Query.Contains("timePrecision=true") ? Json("""{"workItems":[{"id":2}]}""") : Json("""{"workItems":[{"id":1},{"id":2},{"id":4}]}""");
+        var refetched = await fetcher.FetchWithStateAsync(d, values, same.State, default);
+        Assert.Equal(new FetchDelta(0, 0, 3, true), refetched.Delta);
+
+        // 4) تغيّر الإعداد (مشروع آخر) يُهمل الحالة → سحب كامل
+        fake.Reply = (r, _) => r.RequestUri!.AbsolutePath.EndsWith("/wiql") ? Json("""{"workItems":[{"id":7}]}""") : Json($$"""{"value":[{{AzItem(7, "Bug", "علّة")}}]}""");
+        var other = await fetcher.FetchWithStateAsync(d, new Dictionary<string, string>(values) { ["project"] = "Other" }, inc.State, default);
+        Assert.False(other.Incremental); Assert.Single(other.Tables[0].Rows);
+        Assert.NotEqual(inc.State.Key, other.State!.Key);
+
+        // 5) فشل استعلام المتغيّر → سحب كامل لا خطأ
+        fake.Requests.Clear();
+        fake.Reply = (r, body) =>
+        {
+            if (r.RequestUri!.Query.Contains("timePrecision=true")) return new HttpResponseMessage(System.Net.HttpStatusCode.BadRequest) { Content = new StringContent("{}") };
+            return r.RequestUri!.AbsolutePath.EndsWith("/wiql") ? Json("""{"workItems":[{"id":1},{"id":2},{"id":4}]}""")
+                : Json($$"""{"value":[{{AzItem(1, "Epic", "ملحمة")}},{{AzItem(2, "Feature", "ميزة", 1)}},{{AzItem(4, "Task", "مهمة", 2)}}]}""");
+        };
+        var fallback = await fetcher.FetchWithStateAsync(d, values, inc.State, default);
+        Assert.False(fallback.Incremental); Assert.Equal(3, fallback.Tables[0].Rows.Count);
+    }
+
     [Fact]
     public async Task GenericApi_HeaderAndAutoPath()
     {

@@ -3,6 +3,9 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'لا تغيير منذ السحب السابق': 'no change since the last pull', 'تغيّر عنصر واحد': '1 item changed',
+  'في كل موعد يُسحب ما تغيّر فقط منذ آخر سحب (وسحب كامل مرة كل يوم للاطمئنان)، فالفترات القصيرة خفيفة على النظام الخارجي.': 'At each interval only what changed since the last pull is fetched (with one full pull a day as a safety net), so short intervals are light on the external system.',
+
   'المزامنة التلقائية': 'Automatic sync', 'موقوفة — السحب يدوي فقط («سحب الآن»)': 'Off — manual only ("Pull now")',
   'كل 15 دقيقة': 'Every 15 minutes', 'كل 30 دقيقة': 'Every 30 minutes', 'كل ساعة': 'Every hour', 'كل 3 ساعات': 'Every 3 hours', 'كل 6 ساعات': 'Every 6 hours', 'كل 12 ساعة': 'Every 12 hours',
   'تُسحب بيانات النظام من جديد في كل موعد فتتحدّث اللوحات المبنية عليه. فترة أقصر = طلبات أكثر على النظام الخارجي.': 'The system\'s data is pulled again at each interval, so dashboards built on it stay current. A shorter interval means more requests to the external system.',
@@ -1965,6 +1968,8 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  'تغيّر {} عنصر': '{1} items changed',
+
   '🔄 مزامنة تلقائية {} · التالية {}': '🔄 Automatic sync {1} · next {2}', '🔄 مزامنة تلقائية {}': '🔄 Automatic sync {1}',
 
   '✓ أُرسلت الرسالة إلى {}.': '✓ Message sent to {1}.', '{} مستلمين': '{1} recipients', '✓ حُفظ الجدول: {}.': '✓ Schedule saved: {1}.',

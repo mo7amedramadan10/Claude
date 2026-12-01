@@ -38,7 +38,7 @@ public sealed class OrgSystemSyncScheduler : BackgroundService
             if (_sync.IsSyncing(s.Id)) continue; // سحب يدوي جارٍ الآن يكفي
             try
             {
-                var r = await _sync.SyncAsync(s.Id, ct);
+                var r = await _sync.SyncAsync(s.Id, ct, incremental: true);
                 if (!r.Ok) _log.LogInformation("Scheduled sync of system {Id} failed: {Error}", s.Id, r.Error);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { _log.LogWarning(ex, "Scheduled sync of system {Id} threw", s.Id); }
