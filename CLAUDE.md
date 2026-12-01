@@ -2763,3 +2763,36 @@ naming policy تلقائية في السيريلايزر.
   1,420.6م/148 فرصة، مكسوب 312.4م/46، مستهدف 1,100م → 28٪، المراحل 150/21/104/46، ومجاميع الأرباع ومديري الحسابات تطابق الإجماليات)،
   وأسماء مديري الحسابات مختلَقة. البنية والعناوين وملف الكتالوج `BuiltinDashboardsOpportunities.cs` بلا تغيير. **قاعدة: مدخل معاينة يُبنى
   من لوحة عميل لا يحمل أرقامه ولا أسماء أشخاصه.** تحقق Playwright (1400 و390): الصفحات الثلاث بلا أخطاء ولا تمرير أفقي ولا أثر للقيم القديمة.
+
+## الأنظمة الخارجية على مستوى المنظمة: كتالوج 21 نظامًا (`ExternalSystems/`) (2026-12-01) ✅
+
+- **القرار** (المستخدم): الأنظمة تُربط لكل منظمة لا للمنصّة؛ كل نظام يطلب بياناته فقط؛ من يرى البيانات يُحدَّد بمنح الكيانات
+  صلاحية على أنظمة المنظمة (ومن نافذة الكيان أيضًا)؛ القديم يُزال والمشتريات نظام عام يُحذف.
+- **الكتالوج** `SystemCatalog.cs`: `SystemDefinition{Key, Name, NameEn, Category, Icon, Description, Fields[], Auth, Datasets[], Custom}`
+  — **المفاتيح لا يُعاد تسميتها** (تُحفظ في `OrgSystems.Kind`). وصفي: `RestAuth` (bearer/basic/header/oauth_refresh/oauth_client)،
+  `RestPaging` (page/offset/cursor/next_url/link)، قوالب `{حقل}` (مرمَّز) و`{حقل|raw}`. جالبون خاصون: `azure_devops`، `odoo`،
+  `google_sheets`، `generic_api`، `sql_database`. الأيقونات من `icons.js` (اختبار يتحقق). **نظام جديد = بند في `All`** (وجالب في
+  `SystemFetcher` إن لم يكفِ الوصفي).
+- **المحرّك** `SystemFetcher.cs`: عميل محروس (`RenderNetworkPolicy.CreateGuardedClient`: عناوين عامة فقط، https) ما لم يُضبط
+  `ExternalSystems:AllowPrivateNetwork=true`؛ رابط الصفحة التالية على خادم آخر يوقف السحب؛ تسطيح JSON (كائن متداخل ← اسمه،
+  مصفوفة ← قيم مفصولة، ≤120 عمودًا، ≤2000 حرف)؛ حدود 20,000 سجل و400 صفحة ومهلة 60 ث؛ الأخطاء `SystemFetchException` برسالة عربية بلا أسرار.
+  Azure DevOps: WIQL ثم `workitemsbatch` بدفعات 200، أعمدة عربية ثابتة، والميزة/الملحمة من سلسلة الآباء. SQL: `SqlProblem` (SELECT واحدة).
+- **التخزين** `OrgSystemStore.cs`: `dbo.OrgSystems` (الإعدادات JSON، الأسرار `SecretEnc` بـ Data Protection، `AllEntities`، `Enabled`،
+  نتيجة آخر سحب)، `dbo.OrgSystemEntities`، `dbo.OrgSystemSeeds` (بذرة تُزرع مرة ولا تعود بعد الحذف). ≤30 نظامًا للمنظمة.
+- **المزامنة** `OrgSystemSyncService.cs`: سحب واحد ثم ملف في «الملفات» لكل (كيان مسموح، جدول) بمصدر `jeem-system://<id>/<dataset>`
+  وتصنيف «أنظمة خارجية» و**بلا صاحب** (يراه كل أعضاء الكيان)؛ `ProviderOf` يعيد `system`؛ الكيان المسحوبة صلاحيته والنظام الموقوف/المحذوف
+  تُحذف جداوله ومعانيها؛ الفشل يُبقي البيانات ويسجّل `SyncError`. السحب بعد كل حفظ في الخلفية، ومن `POST files/{id}/sync` في «الملفات».
+- **API** `/api/org-systems` (مسؤول المنظمة): `catalog`، قائمة (القيم غير السرية + `secretsSet` فقط)، POST/PUT/DELETE، `test` (عيّنة 25 بلا حفظ؛
+  سر فارغ عند التعديل = المحفوظ)، `{id}/sync`، و`for-entity/{entityId}` GET/PUT (سحب كيان من نظام «لكل الكيانات» يحوّله لقائمة صريحة).
+- **الواجهة**: شاشة `screen-org-systems` («الأنظمة الخارجية» في قائمة الإدارة؛ دوال `os*` في app.js): بطاقات بالحالة (أيقونة+نص)، نافذة
+  `os-modal` (كتالوج ببحث وتصنيفات ← نموذج من الحقول + الكيانات + اختبار الاتصال)، وقسم «الأنظمة الخارجية المتاحة له» في نافذة الكيان
+  (`entLoadSystems/entSaveSystems`)، وشارة «🔌 نظام خارجي» في «الملفات».
+- **إزالة القديم**: `SourceOptions.ActiveSystems` تعيد قائمة فارغة دائمًا و`Sources:Systems` حُذف من appsettings ولا تحميل عند الإقلاع؛
+  «نظام المشتريات» يُزرع مرة نظامَ `generic_api` موقوفًا في المنظمة الافتراضية. **باقٍ كودًا ميتًا** (لم يُحذف): `SystemApiLoader`،
+  `SystemSource`، فروع الأنظمة في `SourcesController/AnalyticsTools/EntityCatalog`، وجدول `dbo.sys_procurement` إن وُجد. تبويب «صلاحية
+  الأنظمة» في نافذة المستخدم باقٍ لأنه يحكم «التكاملات» (IntegrationConnector) أيضًا. `AllowAllSystems/AllowedSystems` لا تحكم الأنظمة الجديدة.
+- **تحقق**: `ExternalSystemsTests` (الكتالوج، القوالب، التقليب بأنواعه، OAuth، Azure DevOps، التسطيح، SQL، الأيقونات) 422/422. حي على SQL Server
+  بواجهة وهمية: 22 فحص API (اختبار، ربط، سحب 40 ثم 45 صفًا على الملف نفسه، منح/سحب كيان، كل الكيانات ← صريح، فشل يبقي البيانات، إيقاف، حذف،
+  لا سر في الرد ولا السجل، المشتريات لا تعود بعد الحذف وإعادة التشغيل) وPlaywright 1400 و390 بلا أخطاء JS ولا تمرير أفقي.
+  **لم يُجرَّب أي موصّل على خدمته الحقيقية.** لاحقًا: مزامنة مجدولة، سجل حالات Azure، دخول Microsoft/Google.
+

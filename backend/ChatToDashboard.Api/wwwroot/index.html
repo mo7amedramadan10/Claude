@@ -149,6 +149,7 @@
         <div class="sb-label"><span>الإدارة</span></div>
         <ul class="nav">
           <li><button type="button" class="nav-link tab" id="tab-users" data-screen="users"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-text">المستخدمون</span></button></li>
+          <li><button type="button" class="nav-link tab" id="tab-org-systems" data-screen="org-systems"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span class="nav-text">الأنظمة الخارجية</span></button></li>
           <li><button type="button" class="nav-link tab" id="tab-integrations" data-screen="integrations"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span class="nav-text">التكاملات الخارجية</span></button></li>
         </ul>
       </div>
@@ -1050,6 +1051,41 @@
 </div>
 
 <!-- إضافة كيان أو تعديل اسمه ونوعه (مشروع/قسم/إدارة…) — العنوان والتسمية من النوع المختار -->
+<div id="os-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="os-modal-title">
+  <div class="modal os-modal">
+    <div class="os-head">
+      <button type="button" class="btn btn-sm btn-soft hidden" id="os-back">→ كل الأنظمة</button>
+      <h3 id="os-modal-title">ربط نظام</h3>
+      <button type="button" class="os-x" id="os-close" aria-label="إغلاق">✕</button>
+    </div>
+    <div id="os-view-catalog">
+      <div class="os-tools">
+        <input type="search" id="os-search" placeholder="ابحث عن نظام…" aria-label="ابحث عن نظام">
+        <div class="os-cats" id="os-cats" role="group" aria-label="التصنيف"></div>
+      </div>
+      <div class="os-grid" id="os-grid"></div>
+    </div>
+    <form id="os-form" class="hidden" autocomplete="off">
+      <p class="modal-note" id="os-form-note"></p>
+      <div class="field"><label for="os-name">الاسم المعروض</label><input id="os-name" type="text" maxlength="120"></div>
+      <div id="os-fields"></div>
+      <div class="os-ent">
+        <div class="os-ent-head">من يرى بيانات هذا النظام؟</div>
+        <label class="um-sw-row"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="um-sw-txt"><strong>كل الكيانات</strong><small>الحالية وأي كيان يُضاف لاحقًا</small></span><span class="switch"><input type="checkbox" role="switch" id="os-all" aria-label="كل الكيانات"><span></span></span></label>
+        <div id="os-entities" class="um-sw-list"></div>
+      </div>
+      <label class="os-enabled"><input type="checkbox" id="os-enabled" checked> <span>مفعّل (يُسحب ويظهر للكيانات)</span></label>
+      <div id="os-test-result" class="os-test hidden" role="status"></div>
+      <div id="os-error" class="roles-error hidden" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" id="os-test">اختبار الاتصال</button>
+        <button type="button" id="os-cancel">إلغاء</button>
+        <button type="submit" id="os-save">حفظ وسحب البيانات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="new-project-modal" class="modal-overlay hidden" data-ent-skip>
   <div class="modal">
     <h3 id="new-project-title">مشروع جديد</h3>
@@ -1057,6 +1093,10 @@
       <input type="hidden" id="new-project-id">
       <div class="field" id="new-project-type-wrap"><label for="new-project-type">النوع</label><select id="new-project-type"></select></div>
       <div class="field"><label for="new-project-name" id="new-project-name-label">اسم المشروع</label><input id="new-project-name" type="text" required maxlength="200" placeholder="مثال: منصة المبيعات"></div>
+      <div id="new-project-systems-wrap" class="os-ent hidden">
+        <div class="os-ent-head">الأنظمة الخارجية المتاحة له</div>
+        <div id="new-project-systems" class="um-sw-list"></div>
+      </div>
       <div id="new-project-error" class="roles-error hidden"></div>
       <div class="modal-actions">
         <button type="button" id="new-project-cancel">إلغاء</button>
@@ -1673,6 +1713,23 @@
 </main>
 
 <!-- العروض التقديمية (صفحات HTML مرفوعة) على مستوى المنظمة — رابط عام /p/{id} في iframe معزول -->
+<!-- الأنظمة الخارجية على مستوى المنظمة (لمسؤول المنظمة): ربط نظام من الكتالوج، ومنح الكيانات صلاحية بياناته -->
+<div id="screen-org-systems" class="screen">
+  <div class="settings-banner">
+    <span class="settings-banner-icon">🔌</span>
+    <div>
+      <div class="settings-banner-title">اربط أنظمة منظمتك واسحب بياناتها جداولَ جاهزة للوحات</div>
+      <div class="settings-banner-text">اختر النظام وأدخل بياناته فقط. البيانات تُسحب وتظهر في «الملفات» و«المصادر» للكيانات التي تمنحها الصلاحية،
+        فتُبنى عليها لوحات المتابعة والتصاميم كأي ملف. بيانات الدخول تُحفظ مشفّرة ولا تُعرض بعد الحفظ.</div>
+    </div>
+  </div>
+  <div class="repo-bar">
+    <span class="count" id="os-count">الأنظمة الخارجية</span>
+    <button class="new-btn" id="os-add" style="margin-inline-start:auto">+ ربط نظام</button>
+  </div>
+  <div id="os-list" class="os-list" aria-live="polite"></div>
+</div>
+
 <div id="screen-presentations" class="screen">
   <div class="settings-banner">
     <span class="settings-banner-icon">📊</span>

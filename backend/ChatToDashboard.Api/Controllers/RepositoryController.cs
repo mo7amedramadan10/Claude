@@ -211,6 +211,18 @@ public class RepositoryController : ControllerBase
             var add0 = after0.Except(before0, StringComparer.OrdinalIgnoreCase).ToList(); var rem0 = before0.Except(after0, StringComparer.OrdinalIgnoreCase).ToList();
             return Ok(new { file = rf, rows = rf.RowCount, columns = rf.ColumnCount, addedColumns = add0, removedColumns = rem0, schemaChanged = add0.Count > 0 || rem0.Count > 0 });
         }
+        // جدول نظام خارجي للمنظمة: تُعاد مزامنة النظام كله (لكل الكيانات المسموح لها).
+        if (ExternalSystems.OrgSystemSyncService.Parse(file?.SourceUrl) is { } sys)
+        {
+            var before1 = await _store.GetColumnsAsync(id, ct);
+            var outcome = await HttpContext.RequestServices.GetRequiredService<ExternalSystems.OrgSystemSyncService>().SyncAsync(sys.SystemId, ct);
+            if (!outcome.Ok) return StatusCode(502, new { error = outcome.Error, keptOld = true });
+            var sf = await _store.FindAsync(id, ct);
+            if (sf is null) return NotFound(new { error = "هذا الجدول لم يعد متاحًا لهذا الكيان." });
+            var after1 = await _store.GetColumnsAsync(id, ct);
+            var add1 = after1.Except(before1, StringComparer.OrdinalIgnoreCase).ToList(); var rem1 = before1.Except(after1, StringComparer.OrdinalIgnoreCase).ToList();
+            return Ok(new { file = sf, rows = sf.RowCount, columns = sf.ColumnCount, addedColumns = add1, removedColumns = rem1, schemaChanged = add1.Count > 0 || rem1.Count > 0 });
+        }
         if (file?.SourceUrl is null) return BadRequest(new { error = "هذا الملف غير مرتبط برابط. استخدم «تحديث البيانات» لرفع نسخة جديدة." });
         var before = await _store.GetColumnsAsync(id, ct);
         var sheet = string.IsNullOrWhiteSpace(request?.Sheet) ? file.SourceSheet : request!.Sheet!.Trim();

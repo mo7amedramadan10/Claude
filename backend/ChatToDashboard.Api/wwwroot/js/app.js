@@ -6942,7 +6942,7 @@ function renderRepo() {
             <div class="fr-line1">
               <span class="fr-name">${esc(f.displayName)}</span>
               <span class="cat-badge">${esc(f.category || 'عام')}</span>
-              ${f.sourceUrl ? `<span class="link-badge${f.syncError ? ' bad' : ''}${f.sourceProvider === 'design' ? ' design' : ''}" title="${esc(f.syncError ? 'فشلت آخر مزامنة: ' + f.syncError : (f.sourceProvider === 'design' ? 'سجلات أدخلتها صفحة تصميم حر — يتحدّث تلقائيًا بعد كل إدخال · آخر تحديث ' : 'مرتبط برابط · آخر مزامنة ') + (f.lastSyncedAt ? relTime(f.lastSyncedAt) : '—'))}">${f.syncError ? '⚠️' : f.sourceProvider === 'design' ? '📝' : '🔗'} ${esc(LINK_PROVIDER_LABEL[f.sourceProvider] || 'رابط')}${f.lastSyncedAt ? ` · ${esc(relTime(f.lastSyncedAt))}` : ''}</span>` : ''}
+              ${f.sourceUrl ? `<span class="link-badge${f.syncError ? ' bad' : ''}${f.sourceProvider === 'design' ? ' design' : f.sourceProvider === 'system' ? ' system' : ''}" title="${esc(f.syncError ? 'فشلت آخر مزامنة: ' + f.syncError : (f.sourceProvider === 'design' ? 'سجلات أدخلتها صفحة تصميم حر — يتحدّث تلقائيًا بعد كل إدخال · آخر تحديث ' : f.sourceProvider === 'system' ? 'بيانات مسحوبة من نظام خارجي ربطته المنظمة · آخر مزامنة ' : 'مرتبط برابط · آخر مزامنة ') + (f.lastSyncedAt ? relTime(f.lastSyncedAt) : '—'))}">${f.syncError ? '⚠️' : f.sourceProvider === 'design' ? '📝' : f.sourceProvider === 'system' ? '🔌' : '🔗'} ${esc(LINK_PROVIDER_LABEL[f.sourceProvider] || 'رابط')}${f.lastSyncedAt ? ` · ${esc(relTime(f.lastSyncedAt))}` : ''}</span>` : ''}
               ${f.sourceUrl && (f.sourceSheets || []).length > 1 ? `<select class="link-sheet-pick" data-id="${esc(f.id)}" title="الورقة المقروءة من الملف — التغيير يزامن فورًا">${f.sourceSheets.map((n, i) => `<option value="${esc(n)}"${(f.sourceSheet ? n === f.sourceSheet : i === 0) ? ' selected' : ''}>📑 ${esc(n)}</option>`).join('')}</select>` : (f.sourceUrl && f.sourceSheet ? `<span class="cat-badge" title="الورقة المقروءة">📑 ${esc(f.sourceSheet)}</span>` : '')}
               ${staleBadge}
             </div>
@@ -7049,7 +7049,7 @@ function linkToast(msg, ms, bad) {
   t.classList.remove('is-on'); void t.offsetWidth; t.classList.add('is-on');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), ms || 2800);
 }
-const LINK_PROVIDER_LABEL = { google: 'Google Sheets', onedrive: 'OneDrive', sharepoint: 'SharePoint', dropbox: 'Dropbox', url: 'رابط', design: 'من تصميم حر' };
+const LINK_PROVIDER_LABEL = { google: 'Google Sheets', onedrive: 'OneDrive', sharepoint: 'SharePoint', dropbox: 'Dropbox', url: 'رابط', design: 'من تصميم حر', system: 'نظام خارجي' };
 el('btn-open-link-modal').addEventListener('click', () => { el('link-form').reset(); el('link-error').classList.add('hidden'); el('link-modal').classList.remove('hidden'); el('link-url').focus(); });
 el('link-cancel').addEventListener('click', () => el('link-modal').classList.add('hidden'));
 el('link-modal').addEventListener('click', e => { if (e.target === el('link-modal')) el('link-modal').classList.add('hidden'); });
@@ -8126,7 +8126,7 @@ const ENTITY_SCOPED_SCREENS = new Set(['chat', 'published', 'analyst', 'decks', 
 const SCREEN_LABELS = {
   chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', sources: 'المصادر', users: 'الصلاحيات', repo: 'الملفات',
   history: 'السجل', active: 'اللوحات النشطة', sharelinks: 'روابط المشاركة',
-  projects: 'المشاريع', presentations: 'العروض التقديمية', viewing: 'للاطلاع', 'claude-chat': 'محادثة Claude', decks: 'منشئ العروض', freeform: 'تصميم حر', settings: 'الإعدادات', 'llm-keys': 'مفاتيح الموديلات', integrations: 'التكاملات الخارجية',
+  projects: 'المشاريع', presentations: 'العروض التقديمية', viewing: 'للاطلاع', 'claude-chat': 'محادثة Claude', decks: 'منشئ العروض', freeform: 'تصميم حر', settings: 'الإعدادات', 'llm-keys': 'مفاتيح الموديلات', integrations: 'التكاملات الخارجية', 'org-systems': 'الأنظمة الخارجية',
   organizations: 'المنظمات', 'templates-admin': 'مكتبة النماذج',
 };
 // Topbar breadcrumb ("تسلسل الصفحات"): المنظمة (or المنصّة for the platform-only
@@ -8240,6 +8240,7 @@ function showScreen(name) {
   if (name === 'users') loadUsers();
   if (name === 'settings') { loadSettingsPage(); setSetTab(SET_TAB); }
   if (name === 'integrations') loadIntegrations();
+  if (name === 'org-systems') loadOrgSystems();
   if (name === 'projects') loadEntities();
   if (name === 'organizations') loadOrganizations();
   if (name === 'templates-admin') loadTemplatesAdmin();
@@ -16231,6 +16232,7 @@ function openNewEntityModal(edit) {
   el('new-project-type').innerHTML = types.map(t => `<option value="${esc(t.id)}">${esc(entShow(t).s)}</option>`).join('');
   el('new-project-type').value = p ? (p.typeId || '') : (types.find(t => t.isDefault) || types[0]).id;
   el('new-project-save').textContent = p ? L('حفظ', 'Save') : L('إنشاء', 'Create');
+  entLoadSystems(p ? p.id : 'new');
   newEntitySyncLabels();
   el('new-project-modal').classList.remove('hidden');
   el('new-project-name').focus();
@@ -16392,6 +16394,7 @@ el('new-project-form').addEventListener('submit', async e => {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'تعذّر الحفظ.');
+    await entSaveSystems(id || data.id);
     el('new-project-modal').classList.add('hidden');
     await loadEntities();
     loadCurrentEntityNav(); // الاسم أو النوع قد تغيّر للكيان الحالي
@@ -16402,6 +16405,239 @@ el('new-project-form').addEventListener('submit', async e => {
     btn.disabled = false;
   }
 });
+
+
+// ---------- الأنظمة الخارجية على مستوى المنظمة: /api/org-systems ----------
+// كتالوج أنواع (21 نظامًا) ← نموذج يتولّد من حقول النوع ← الربط يسحب البيانات جداولَ في «الملفات» للكيانات الممنوحة.
+const OS = { catalog: null, systems: [], entities: [], cat: '', def: null, edit: null, timer: null };
+const osIsEn = () => state.lang === 'en';
+const osName = d => (osIsEn() && d.nameEn) ? d.nameEn : d.name;
+
+async function osCatalog() {
+  if (OS.catalog) return OS.catalog;
+  const res = await fetch('/api/org-systems/catalog');
+  if (!res.ok) throw new Error('تعذّر تحميل قائمة الأنظمة.');
+  OS.catalog = await res.json();
+  return OS.catalog;
+}
+
+async function loadOrgSystems() {
+  clearTimeout(OS.timer);
+  const box = el('os-list');
+  let data;
+  try {
+    const res = await fetch('/api/org-systems');
+    if (!res.ok) { box.innerHTML = `<div class="os-empty">${res.status === 403 ? 'هذه الصفحة لمسؤول المنظمة.' : 'تعذّر تحميل الأنظمة.'}</div>`; return; }
+    data = await res.json();
+  } catch (e) { box.innerHTML = '<div class="os-empty">تعذّر تحميل الأنظمة.</div>'; return; }
+  OS.systems = data.systems || []; OS.entities = data.entities || [];
+  el('os-count').textContent = OS.systems.length ? `الأنظمة الخارجية (${OS.systems.length})` : 'الأنظمة الخارجية';
+  if (!OS.systems.length) { box.innerHTML = '<div class="os-empty">لم يُربط أي نظام بعد. اضغط «+ ربط نظام» واختر من القائمة.</div>'; return; }
+  box.innerHTML = OS.systems.map(osCardHtml).join('');
+  // مزامنة جارية في الخلفية: نعيد التحميل حتى تنتهي
+  if (OS.systems.some(x => x.syncing) && el('screen-org-systems').classList.contains('active')) OS.timer = setTimeout(loadOrgSystems, 3000);
+}
+
+function osCardHtml(x) {
+  const entNames = x.allEntities ? 'كل الكيانات' : (x.entityIds || []).map(id => (OS.entities.find(e => e.id === id) || {}).name).filter(Boolean).join('، ');
+  const tables = Array.isArray(x.tables) ? x.tables : [];
+  let st, cls;
+  if (!x.enabled) { st = '◌ موقوف'; cls = ''; }
+  else if (x.syncing) { st = '⏳ جارٍ السحب'; cls = 'wait'; }
+  else if (x.secretsUnreadable) { st = '! أعد إدخال بيانات الدخول'; cls = 'bad'; }
+  else if (x.syncError) { st = '! فشل السحب'; cls = 'bad'; }
+  else if (!entNames) { st = '◐ بلا كيانات'; cls = 'wait'; }
+  else if (x.lastSyncedAt) { st = '✓ متصل'; cls = 'ok'; }
+  else { st = '◌ لم يُسحب بعد'; cls = ''; }
+  const rows = tables.reduce((a, t) => a + (t.rows || 0), 0);
+  return `<article class="os-card${x.enabled ? '' : ' off'}" data-os-id="${esc(x.id)}">
+    <div class="os-card-top">
+      <span class="os-ico"><svg class="icon" aria-hidden="true"><use href="#i-${esc(x.icon)}"/></svg></span>
+      <span class="os-card-t"><strong title="${esc(x.name)}">${esc(x.name)}</strong><small>${esc(osIsEn() ? x.kindNameEn : x.kindName)}</small></span>
+      <span class="os-st ${cls}">${esc(st)}</span>
+    </div>
+    <div class="os-meta">
+      ${x.syncError && x.enabled ? `<div class="err">${esc(x.syncError)}</div>` : ''}
+      ${tables.length ? `<div>${esc(tables.length === 1 ? 'جدول واحد' : tables.length + ' جداول')} · ${esc(rows.toLocaleString('en-US'))} صف${x.lastSyncedAt ? ' · آخر سحب ' + esc(relTime(x.lastSyncedAt)) : ''}</div>` : ''}
+      <div>${entNames ? 'متاح لـ: ' + esc(entNames) : 'لم يُمنح لأي كيان بعد — لن تُسحب بياناته.'}</div>
+    </div>
+    <div class="os-acts">
+      <button type="button" class="btn btn-sm btn-soft" data-os-act="sync"${x.enabled && entNames ? '' : ' disabled'}>🔄 سحب الآن</button>
+      <button type="button" class="btn btn-sm btn-soft" data-os-act="edit">✎ تعديل</button>
+      <button type="button" class="btn btn-sm btn-soft" data-os-act="delete">🗑 حذف</button>
+    </div>
+  </article>`;
+}
+
+el('os-list').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-os-act]'); if (!btn) return;
+  const x = OS.systems.find(y => y.id === btn.closest('[data-os-id]').dataset.osId); if (!x) return;
+  const act = btn.dataset.osAct;
+  if (act === 'edit') { osOpen(x); return; }
+  if (act === 'delete') {
+    if (!confirm(`حذف النظام «${x.name}»؟ ستُحذف جداوله من كل الكيانات، واللوحات المبنية عليها ستفقد بياناتها.`)) return;
+    btn.disabled = true;
+    await fetch(`/api/org-systems/${encodeURIComponent(x.id)}`, { method: 'DELETE' });
+    osDataChanged(); loadOrgSystems(); return;
+  }
+  if (act === 'sync') {
+    btn.disabled = true; btn.textContent = '⏳ جارٍ السحب…';
+    try {
+      const res = await fetch(`/api/org-systems/${encodeURIComponent(x.id)}/sync`, { method: 'POST' });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.ok) alert('فشل السحب: ' + (d.error || 'خطأ غير متوقع.'));
+    } catch (err) { alert('فشل السحب: تعذّر الاتصال بالخادم.'); }
+    osDataChanged(); loadOrgSystems();
+  }
+});
+
+// بعد أي تغيير في بيانات الأنظمة: ذاكرات الملفات والمصادر والجدوى لم تعد صحيحة
+function osDataChanged() {
+  try { dashGalFeasibility = null; } catch (e) { /* غير معرَّفة بعد */ }
+  try { loadFiles(); loadSources(); } catch (e) { /* لا شيء */ }
+}
+
+async function osOpen(edit) {
+  OS.edit = edit || null; OS.def = null;
+  el('os-error').classList.add('hidden'); el('os-test-result').classList.add('hidden');
+  el('os-modal').classList.remove('hidden');
+  let cat;
+  try { cat = await osCatalog(); } catch (e) { el('os-grid').innerHTML = `<div class="os-empty">${esc(e.message)}</div>`; return; }
+  if (edit) { osShowForm(cat.systems.find(d => d.key === edit.kind)); return; }
+  OS.cat = ''; el('os-search').value = '';
+  osShowCatalog();
+  el('os-search').focus();
+}
+function osClose() { el('os-modal').classList.add('hidden'); OS.def = null; OS.edit = null; }
+
+function osShowCatalog() {
+  el('os-view-catalog').classList.remove('hidden'); el('os-form').classList.add('hidden'); el('os-back').classList.add('hidden');
+  el('os-modal-title').textContent = 'ربط نظام';
+  const cat = OS.catalog;
+  el('os-cats').innerHTML = [{ key: '', name: 'الكل', nameEn: 'All' }].concat(cat.categories).map(c =>
+    `<button type="button" class="os-cat" data-os-cat="${esc(c.key)}" aria-pressed="${OS.cat === c.key}">${esc(osName(c))}</button>`).join('');
+  const q = el('os-search').value.trim().toLowerCase();
+  const list = cat.systems.filter(d => (!OS.cat || d.category === OS.cat)
+    && (!q || (d.name + ' ' + d.nameEn + ' ' + d.description).toLowerCase().includes(q)));
+  el('os-grid').innerHTML = list.length ? list.map(d =>
+    `<button type="button" class="os-pick" data-os-kind="${esc(d.key)}"><span class="os-ico"><svg class="icon" aria-hidden="true"><use href="#i-${esc(d.icon)}"/></svg></span>`
+    + `<span><strong>${esc(osName(d))}</strong><small>${esc(d.description)}</small></span></button>`).join('')
+    : '<div class="os-empty">لا نظام يطابق البحث. جرّب «API عام» لأي نظام يعيد JSON.</div>';
+}
+
+function osShowForm(def) {
+  if (!def) { el('os-grid').innerHTML = '<div class="os-empty">نوع هذا النظام لم يعد مدعومًا — احذفه.</div>'; return; }
+  OS.def = def; const x = OS.edit;
+  el('os-view-catalog').classList.add('hidden'); el('os-form').classList.remove('hidden');
+  el('os-back').classList.toggle('hidden', !!x);
+  el('os-modal-title').textContent = (x ? 'تعديل: ' : 'ربط: ') + osName(def);
+  el('os-form-note').textContent = def.description + (def.datasets && def.datasets.length ? ' الجداول: ' + def.datasets.join('، ') + '.' : '') + (def.help ? ' ' + def.help : '');
+  el('os-name').value = x ? x.name : def.name;
+  el('os-fields').innerHTML = def.fields.map(f => {
+    const id = 'os-f-' + f.key;
+    const val = x ? ((x.values || {})[f.key] || '') : (f.default || '');
+    const saved = x && (x.secretsSet || []).includes(f.key);
+    const ph = f.secret && saved ? 'محفوظ — اتركه فارغًا للإبقاء عليه' : (f.placeholder || '');
+    const req = f.required && !(f.secret && saved);
+    const ltr = f.type !== 'text' || /^[\x00-\x7F]*$/.test(f.placeholder || 'a');
+    const input = f.type === 'textarea'
+      ? `<textarea id="${id}" data-os-field="${esc(f.key)}"${req ? ' required' : ''} placeholder="${esc(ph)}">${esc(val)}</textarea>`
+      : `<input id="${id}" data-os-field="${esc(f.key)}" type="${f.secret ? 'password' : 'text'}"${f.secret ? ' autocomplete="new-password"' : ''}${req ? ' required' : ''}${ltr ? ' dir="ltr"' : ''} value="${f.secret ? '' : esc(val)}" placeholder="${esc(ph)}" maxlength="4000">`;
+    return `<div class="field"><label for="${id}">${esc(f.label)}${f.required ? '' : ' <span class="opt">(اختياري)</span>'}</label>${input}${f.help ? `<span class="hint">${esc(f.help)}</span>` : ''}</div>`;
+  }).join('');
+  el('os-all').checked = x ? !!x.allEntities : OS.entities.length <= 1;
+  const on = new Set(x ? (x.entityIds || []) : []);
+  el('os-entities').innerHTML = OS.entities.length
+    ? OS.entities.map(en => umSwitchRow({ icon: '#i-layers', name: en.name, value: en.id, checked: on.has(en.id) })).join('')
+    : '<div class="empty">لا كيانات في المنظمة بعد.</div>';
+  el('os-enabled').checked = x ? !!x.enabled : true;
+  osSyncAll();
+  el('os-error').classList.add('hidden'); el('os-test-result').classList.add('hidden');
+  el('os-name').focus();
+}
+function osSyncAll() { el('os-entities').classList.toggle('hidden', el('os-all').checked); }
+
+function osBody() {
+  const values = {};
+  el('os-fields').querySelectorAll('[data-os-field]').forEach(i => { values[i.dataset.osField] = i.value; });
+  return {
+    kind: OS.def.key, id: OS.edit ? OS.edit.id : null, name: el('os-name').value.trim(), values,
+    allEntities: el('os-all').checked, enabled: el('os-enabled').checked,
+    entityIds: Array.from(el('os-entities').querySelectorAll('input:checked')).map(i => i.value),
+  };
+}
+
+el('os-add').addEventListener('click', () => osOpen(null));
+el('os-close').addEventListener('click', osClose);
+el('os-cancel').addEventListener('click', osClose);
+el('os-back').addEventListener('click', osShowCatalog);
+el('os-all').addEventListener('change', osSyncAll);
+el('os-search').addEventListener('input', osShowCatalog);
+el('os-cats').addEventListener('click', e => { const b = e.target.closest('[data-os-cat]'); if (b) { OS.cat = b.dataset.osCat; osShowCatalog(); } });
+el('os-grid').addEventListener('click', e => { const b = e.target.closest('[data-os-kind]'); if (b) osShowForm(OS.catalog.systems.find(d => d.key === b.dataset.osKind)); });
+el('os-modal').addEventListener('click', e => { if (e.target === el('os-modal')) osClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('os-modal').classList.contains('hidden')) osClose(); });
+
+el('os-test').addEventListener('click', async () => {
+  if (!OS.def) return;
+  const box = el('os-test-result'), btn = el('os-test');
+  btn.disabled = true; btn.textContent = 'جارٍ الاختبار…';
+  box.className = 'os-test'; box.textContent = 'يتصل بالنظام…';
+  try {
+    const res = await fetch('/api/org-systems/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(osBody()) });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok && d.ok) {
+      box.className = 'os-test ok';
+      box.innerHTML = `✓ الاتصال يعمل — «${esc(d.table)}»: عيّنة ${esc(String(d.rows))} صف و${esc(String(d.columnCount))} عمود.<br>الأعمدة: <code>${esc((d.columns || []).join(' · '))}${d.columnCount > (d.columns || []).length ? ' …' : ''}</code>`;
+    } else { box.className = 'os-test bad'; box.textContent = '! ' + (d.error || 'تعذّر الاختبار.'); }
+  } catch (e) { box.className = 'os-test bad'; box.textContent = '! تعذّر الاتصال بالخادم.'; }
+  btn.disabled = false; btn.textContent = 'اختبار الاتصال';
+});
+
+el('os-form').addEventListener('submit', async e => {
+  e.preventDefault(); if (!OS.def) return;
+  const btn = el('os-save'), err = el('os-error'); err.classList.add('hidden'); btn.disabled = true;
+  try {
+    const x = OS.edit;
+    const res = await fetch(x ? `/api/org-systems/${encodeURIComponent(x.id)}` : '/api/org-systems', {
+      method: x ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(osBody()),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'تعذّر الحفظ.');
+    osClose();
+    await loadOrgSystems();
+    OS.timer = setTimeout(() => { loadOrgSystems(); osDataChanged(); }, 2500);   // السحب يجري في الخلفية
+  } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
+  btn.disabled = false;
+});
+
+// نافذة الكيان: الأنظمة الخارجية المتاحة له (للمسؤول) — تُحفظ بعد حفظ الكيان
+const ENT_SYS = { list: null };
+async function entLoadSystems(entityId) {
+  const wrap = el('new-project-systems-wrap'); wrap.classList.add('hidden'); ENT_SYS.list = null;
+  if (!(state.currentUser && state.currentUser.role === 'Admin')) return;
+  try {
+    const res = await fetch(`/api/org-systems/for-entity/${encodeURIComponent(entityId)}`);
+    if (!res.ok) return;
+    const list = (await res.json()).systems || [];
+    if (!list.length) return;
+    ENT_SYS.list = list;
+    el('new-project-systems').innerHTML = list.map(x => umSwitchRow({
+      icon: '#i-' + x.icon, name: x.name, value: x.id, checked: !!x.allowed,
+      sub: (osIsEn() ? x.kindNameEn : x.kindName) + (x.enabled ? '' : ' · موقوف') + (x.allEntities ? ' · لكل الكيانات' : ''),
+    })).join('');
+    wrap.classList.remove('hidden');
+  } catch (e) { /* القسم اختياري */ }
+}
+async function entSaveSystems(entityId) {
+  if (!ENT_SYS.list || !entityId) return;
+  const ids = Array.from(el('new-project-systems').querySelectorAll('input:checked')).map(i => i.value);
+  const before = ENT_SYS.list.filter(x => x.allowed).map(x => x.id).sort().join(',');
+  if (before === ids.slice().sort().join(',')) return;
+  const res = await fetch(`/api/org-systems/for-entity/${encodeURIComponent(entityId)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemIds: ids }) });
+  if (!res.ok) throw new Error('حُفظ الكيان لكن تعذّر حفظ صلاحيات الأنظمة.');
+  setTimeout(osDataChanged, 2500);
+}
 
 
 // ---------- أنواع الكيانات (للمسؤول): /api/entity-types ----------

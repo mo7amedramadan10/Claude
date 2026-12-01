@@ -67,6 +67,10 @@ public class SourceOptions
 
     public List<SystemSource> Systems { get; set; } = new();
 
-    /// <summary>الأنظمة المفعَّلة فقط — كل الاستهلاك يمر من هنا لا من <see cref="Systems"/> مباشرة.</summary>
-    public IEnumerable<SystemSource> ActiveSystems => Systems.Where(s => s.Enabled);
+    /// <summary>
+    /// أُلغيت الأنظمة الخارجية على مستوى المنصّة (2026-12): صارت تُربط لكل منظمة من «الأنظمة الخارجية»
+    /// (<c>ExternalSystems/</c>) وتدخل بياناتها جداولَ في «الملفات». القائمة فارغة دائمًا مهما كان في الإعدادات،
+    /// فكل مستهلكي الآلية القديمة لا يرون نظامًا.
+    /// </summary>
+    public IEnumerable<SystemSource> ActiveSystems => Enumerable.Empty<SystemSource>();
 }

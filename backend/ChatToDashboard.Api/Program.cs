@@ -98,6 +98,10 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordsService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordTableService>();
+// الأنظمة الخارجية على مستوى المنظمة (كتالوج + ربط + مزامنة إلى «الملفات»)
+builder.Services.AddSingleton(sp => new ChatToDashboard.Api.ExternalSystems.SystemFetcher(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<ChatToDashboard.Api.ExternalSystems.OrgSystemStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.ExternalSystems.OrgSystemSyncService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformBuilder>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformTemplateStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformAssetStore>();
@@ -817,17 +821,26 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "Failed to seed the demo organization/project/users.");
     }
 
+    // «نظام المشتريات» القديم (كان في الإعدادات لكل المنصّة) يُزرع مرة واحدة نظامًا عامًا (API عام) موقوفًا في
+    // المنظمة الافتراضية؛ المسؤول يفعّله ويمنحه للكيانات أو يحذفه، ولا يعود بعد الحذف.
     try
     {
-        var systems = await scope.ServiceProvider.GetRequiredService<SystemApiLoader>().LoadAllAsync();
-        foreach (var system in systems.Where(s => s.Error is not null))
-            logger.LogWarning("System {System} could not be loaded: {Error}", system.System, system.Error);
+        var orgSystems = scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.ExternalSystems.OrgSystemStore>();
+        var firstOrg = await scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.Organizations.OrganizationStore>().FirstAsync();
+        if (firstOrg is not null && await orgSystems.TryClaimSeedAsync("procurement-v1"))
+            await orgSystems.CreateAsync(new ChatToDashboard.Api.ExternalSystems.OrgSystem
+            {
+                OrganizationId = firstOrg.Id, Kind = "generic_api", Name = "نظام المشتريات", Enabled = false, AllEntities = false,
+                SettingsJson = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string>
+                {
+                    ["url"] = "https://platformtest.ahad.sa/api/services/app/ServiceRequests/GetAllServiceRequestsForAi",
+                    ["header_name"] = "", ["items_path"] = "", ["table_name"] = "طلبات المشتريات",
+                }),
+            }, new Dictionary<string, string>());
     }
     catch (Exception ex)
     {
-        logger.LogError(ex,
-            "Startup data load failed. Check ConnectionStrings:DataDb (user-secrets), " +
-            "then call POST /api/data/refresh to retry without restarting.");
+        logger.LogError(ex, "Failed to seed the procurement system into the default organization.");
     }
 }
 

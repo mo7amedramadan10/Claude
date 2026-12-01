@@ -28,6 +28,7 @@ public sealed class LinkedFileFetcher
     public static string ProviderOf(string url)
     {
         if (url.StartsWith(Freeform.FreeformRecordTableService.Scheme, StringComparison.OrdinalIgnoreCase)) return "design";
+        if (url.StartsWith(ExternalSystems.OrgSystemSyncService.Scheme, StringComparison.OrdinalIgnoreCase)) return "system";
         if (GoogleSheetRx.IsMatch(url)) return "google";
         var host = SafeHost(url);
         if (host.EndsWith("sharepoint.com", StringComparison.OrdinalIgnoreCase)) return "sharepoint";
