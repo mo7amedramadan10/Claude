@@ -1593,6 +1593,11 @@ function buildWizardQuery(w) {
   };
 }
 
+// حالة الانتظار داخل معالج إضافة/تعديل العنصر: شعار جيم بأعمدته المتحركة (والنص وحده إن غاب السكربت)
+function wizardLoadingHtml(text) {
+  return `<div class="wizard-loading" role="status" aria-live="polite">${window.JEEM_LOADER ? JEEM_LOADER.html({ title: text, size: 52 }) : esc(text)}</div>`;
+}
+
 function confirmWizardResult() {
   const w = state.wizard;
   if (!w.result) return;
@@ -1653,7 +1658,7 @@ async function renderWizardStep() {
 
   if (w.step === 'loading') {
     el('wizard-title').textContent = 'إضافة عنصر';
-    body.innerHTML = `<div class="wizard-loading">جارٍ التحميل…</div>`;
+    body.innerHTML = wizardLoadingHtml('جارٍ التحميل…');
     return;
   }
 
@@ -1748,7 +1753,7 @@ async function renderWizardStep() {
   if (w.step === 'preview') {
     const isEdit = w.mode === 'edit-period';
     el('wizard-title').textContent = isEdit ? 'تحديث الفترة' : 'إضافة العنصر';
-    body.innerHTML = `<div class="wizard-loading">جارٍ تجهيز المعاينة…</div>`;
+    body.innerHTML = wizardLoadingHtml('جارٍ تجهيز المعاينة…');
     el('wizard-next').classList.remove('hidden');
     el('wizard-next').disabled = true;
     el('wizard-next').textContent = isEdit ? '💾 تحديث' : '➕ إضافة';
