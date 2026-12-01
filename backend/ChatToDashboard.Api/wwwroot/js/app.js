@@ -1510,9 +1510,16 @@ function openFillPlaceholderWizard(w) {
 // question — the system prompt's own "عنصر... noData" rule (see AnalyticsTools.cs) is what
 // actually tells the model to retry building just this one widget instead of leaving it as is.
 function askForPlaceholderWidget(w) {
-  el('q').value = `جرّب تبني عنصر «${w.title}» من مصدر بيانات تاني — `;
-  el('q').focus();
-  el('q').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // داخل «لوحات المتابعة» في تصميم حر صندوق الكتابة الظاهر هو ‎#ff-q‎ (صندوق شاشة المحادثة مخفي هناك)،
+  // وشريط المحادثة قد يكون مخفيًا فيُظهَر أولًا.
+  const inTrack = typeof ffTrackActive === 'function' && ffTrackActive();
+  if (inTrack && typeof ffSetChatHidden === 'function') ffSetChatHidden(false, false);
+  const box = el(inTrack ? 'ff-q' : 'q');
+  box.value = `أعد بناء عنصر «${w.title}» من مصدر بيانات آخر — `;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+  box.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 function closeWizard() { el('wizard-modal').classList.add('hidden'); state.wizard = null; if (typeof awNextRaw === 'function') awNextRaw(); }
