@@ -12809,7 +12809,7 @@ function ffemRenderSchedules(items) {
   FFEM.schedules = items || [];
   el('ffem-sched-list').innerHTML = FFEM.schedules.map(x => {
     const last = x.lastRunAt ? (x.lastOk ? `✓ آخر إرسال ${relTime(x.lastRunAt)}` : `! فشل آخر إرسال: ${x.lastError || ''}`) : 'لم يُرسل بعد';
-    const next = x.enabled && x.nextRunAt ? ` · التالي ${new Date(x.nextRunAt + (String(x.nextRunAt).endsWith('Z') ? '' : 'Z')).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
+    const next = x.enabled && x.nextRunAt ? ` · التالي ${new Date(x.nextRunAt + (String(x.nextRunAt).endsWith('Z') ? '' : 'Z')).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })}` : '';
     return `<li class="${x.enabled ? '' : 'off'}" data-sid="${esc(x.id)}">
       <div class="t"><strong>${esc(ffemSchedText(x))}</strong><small class="${x.lastRunAt && !x.lastOk ? 'bad' : ''}">${esc(x.enabled ? '' : '◌ موقوف · ')}${esc(last)}${esc(next)}</small><small dir="ltr" class="to">${esc((x.recipients || []).join(', '))}</small></div>
       <div class="a"><button type="button" class="btn btn-sm btn-ghost" data-sch="toggle">${x.enabled ? 'إيقاف' : 'تشغيل'}</button><button type="button" class="btn btn-sm btn-ghost" data-sch="run">أرسل الآن</button><button type="button" class="btn btn-sm btn-ghost" data-sch="del" aria-label="حذف الجدول">حذف</button></div></li>`;
@@ -16660,6 +16660,8 @@ async function loadOrgSystems() {
   if (OS.systems.some(x => x.syncing) && el('screen-org-systems').classList.contains('active')) OS.timer = setTimeout(loadOrgSystems, 3000);
 }
 
+// نص فترة المزامنة التلقائية («كل ساعة»)
+function osEveryText(m) { return m >= 1440 ? 'كل يوم' : m === 60 ? 'كل ساعة' : m > 60 ? `كل ${m / 60} ساعات` : `كل ${m} دقيقة`; }
 function osCardHtml(x) {
   const entNames = x.allEntities ? 'كل الكيانات' : (x.entityIds || []).map(id => (OS.entities.find(e => e.id === id) || {}).name).filter(Boolean).join('، ');
   const tables = Array.isArray(x.tables) ? x.tables : [];
@@ -16682,6 +16684,7 @@ function osCardHtml(x) {
     <div class="os-meta">
       ${x.syncError && x.enabled ? `<div class="err">${esc(x.syncError)}</div>` : ''}
       ${tables.length ? `<div>${esc(tables.length === 1 ? 'جدول واحد' : tables.length + ' جداول')} · ${esc(rows.toLocaleString('en-US'))} صف${x.lastSyncedAt ? ' · آخر سحب ' + esc(relTime(x.lastSyncedAt)) : ''}</div>` : ''}
+      ${!x.service && x.syncEveryMinutes ? `<div class="os-auto">🔄 مزامنة تلقائية ${esc(osEveryText(x.syncEveryMinutes))}${x.enabled && x.nextSyncAt ? ' · التالية ' + esc(new Date(x.nextSyncAt + (String(x.nextSyncAt).endsWith('Z') ? '' : 'Z')).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })) : ''}</div>` : (!x.service ? '<div class="muted">السحب يدوي — فعّل المزامنة التلقائية من «تعديل».</div>' : '')}
       <div>${x.service ? 'يُرسل منه: ' + esc((x.values || {}).from_address || '') + ' — للإرسال الآن والمجدول من نافذة «✉️ بريد».' : entNames ? 'متاح لـ: ' + esc(entNames) : 'لم يُمنح لأي كيان بعد — لن تُسحب بياناته.'}</div>
     </div>
     <div class="os-acts">
@@ -16774,9 +16777,10 @@ function osShowForm(def) {
     ? OS.entities.map(en => umSwitchRow({ icon: '#i-layers', name: en.name, value: en.id, checked: on.has(en.id) })).join('')
     : '<div class="empty">لا كيانات في المنظمة بعد.</div>';
   el('os-enabled').checked = x ? !!x.enabled : true;
+  el('os-sync-every').value = String(x ? (x.syncEveryMinutes || 0) : 0);
   osSyncAll();
   // نظام خدمة (بريد المنصة): لا كيانات تُمنح
-  document.querySelectorAll('#os-form [data-os-entities-block]').forEach(n => n.classList.toggle('hidden', !!def.service));
+  document.querySelectorAll('#os-form [data-os-entities-block]').forEach(n => { n.style.display = def.service ? 'none' : ''; });
   el('os-error').classList.add('hidden'); el('os-test-result').classList.add('hidden');
   el('os-name').focus();
 }
@@ -16788,6 +16792,7 @@ function osBody() {
   return {
     kind: OS.def.key, id: OS.edit ? OS.edit.id : null, name: el('os-name').value.trim(), values,
     allEntities: el('os-all').checked, enabled: el('os-enabled').checked,
+    syncEveryMinutes: +el('os-sync-every').value || 0,
     entityIds: Array.from(el('os-entities').querySelectorAll('input:checked')).map(i => i.value),
   };
 }

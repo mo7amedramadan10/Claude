@@ -35,6 +35,18 @@ public class ExternalSystemsTests
     }
 
     [Fact]
+    public void SyncInterval_OnlyAllowedValues()
+    {
+        Assert.Equal(60, OrgSystemStore.NormalizeInterval(60));
+        Assert.Equal(1440, OrgSystemStore.NormalizeInterval(1440));
+        Assert.Equal(0, OrgSystemStore.NormalizeInterval(null));
+        Assert.Equal(0, OrgSystemStore.NormalizeInterval(7));    // ليست من القائمة
+        Assert.Equal(0, OrgSystemStore.NormalizeInterval(1));    // لا مزامنة كل دقيقة
+        Assert.Equal(0, OrgSystemStore.NormalizeInterval(-15));
+        Assert.Equal(15, OrgSystemStore.SyncIntervals.Where(m => m > 0).Min());
+    }
+
+    [Fact]
     public void Catalog_IsConsistent()
     {
         Assert.Equal(22, SystemCatalog.All.Count); // 21 مصدر بيانات + بريد المنصة (خدمة)

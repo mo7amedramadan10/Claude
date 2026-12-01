@@ -24,12 +24,18 @@ public class OrgSystem
     public string? SyncError { get; set; }
     /// <summary>ملخص آخر مزامنة: [{key,name,rows,columns}].</summary>
     public string? ResultJson { get; set; }
+    /// <summary>المزامنة التلقائية: كل كم دقيقة يُسحب النظام (null/0 = يدوي فقط). من <see cref="OrgSystemStore.SyncIntervals"/>.</summary>
+    public int? SyncEveryMinutes { get; set; }
+    public DateTime? NextSyncAt { get; set; }
 }
 
 /// <summary>أنظمة المنظمات الخارجية وصلاحيات الكيانات عليها. الأسرار تُشفَّر بـ Data Protection ولا تُعاد لأي واجهة.</summary>
 public class OrgSystemStore
 {
     public const int MaxPerOrganization = 30;
+    /// <summary>فترات المزامنة التلقائية المسموحة بالدقائق (صفر = موقوفة).</summary>
+    public static readonly int[] SyncIntervals = { 0, 15, 30, 60, 180, 360, 720, 1440 };
+    public static int NormalizeInterval(int? minutes) => minutes is { } m && SyncIntervals.Contains(m) ? m : 0;
     private readonly DataStore _db;
     private readonly IDataProtector _protector;
     private readonly SemaphoreSlim _schemaLock = new(1, 1);
@@ -60,6 +66,9 @@ IF OBJECT_ID('dbo.OrgSystemEntities') IS NULL
 CREATE TABLE [dbo].[OrgSystemEntities](SystemId NVARCHAR(64) NOT NULL, EntityId NVARCHAR(64) NOT NULL, CONSTRAINT PK_OrgSystemEntities PRIMARY KEY (SystemId, EntityId));
 IF OBJECT_ID('dbo.OrgSystemSeeds') IS NULL
 CREATE TABLE [dbo].[OrgSystemSeeds](SeedKey NVARCHAR(100) NOT NULL PRIMARY KEY, CreatedAt DATETIME2 NOT NULL);");
+            await cn.ExecuteAsync(@"
+IF COL_LENGTH('dbo.OrgSystems', 'SyncEveryMinutes') IS NULL ALTER TABLE [dbo].[OrgSystems] ADD SyncEveryMinutes INT NULL;
+IF COL_LENGTH('dbo.OrgSystems', 'NextSyncAt') IS NULL ALTER TABLE [dbo].[OrgSystems] ADD NextSyncAt DATETIME2 NULL;");
             _ready = true;
         }
         finally { _schemaLock.Release(); }
@@ -84,8 +93,8 @@ CREATE TABLE [dbo].[OrgSystemSeeds](SeedKey NVARCHAR(100) NOT NULL PRIMARY KEY, 
         await EnsureSchemaAsync(ct);
         s.Id = Guid.NewGuid().ToString("N"); s.CreatedAt = s.UpdatedAt = DateTime.UtcNow; s.SecretEnc = Protect(secrets);
         await using var cn = await _db.OpenConnectionAsync(ct);
-        await cn.ExecuteAsync(@"INSERT INTO [dbo].[OrgSystems](Id, OrganizationId, Kind, Name, SettingsJson, SecretEnc, AllEntities, Enabled, CreatedBy, CreatedAt, UpdatedAt)
-VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntities, @Enabled, @CreatedBy, @CreatedAt, @UpdatedAt)", s);
+        await cn.ExecuteAsync(@"INSERT INTO [dbo].[OrgSystems](Id, OrganizationId, Kind, Name, SettingsJson, SecretEnc, AllEntities, Enabled, CreatedBy, CreatedAt, UpdatedAt, SyncEveryMinutes, NextSyncAt)
+VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntities, @Enabled, @CreatedBy, @CreatedAt, @UpdatedAt, @SyncEveryMinutes, @NextSyncAt)", s);
         return s;
     }
 
@@ -93,7 +102,7 @@ VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntiti
     {
         s.UpdatedAt = DateTime.UtcNow; s.SecretEnc = Protect(secrets);
         await using var cn = await _db.OpenConnectionAsync(ct);
-        await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET Name=@Name, SettingsJson=@SettingsJson, SecretEnc=@SecretEnc, AllEntities=@AllEntities, Enabled=@Enabled, UpdatedAt=@UpdatedAt WHERE Id=@Id", s);
+        await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET Name=@Name, SettingsJson=@SettingsJson, SecretEnc=@SecretEnc, AllEntities=@AllEntities, Enabled=@Enabled, UpdatedAt=@UpdatedAt, SyncEveryMinutes=@SyncEveryMinutes, NextSyncAt=@NextSyncAt WHERE Id=@Id", s);
     }
 
     public async Task SetAllEntitiesAsync(string id, bool all, CancellationToken ct = default)
@@ -109,6 +118,21 @@ VALUES(@Id, @OrganizationId, @Kind, @Name, @SettingsJson, @SecretEnc, @AllEntiti
             await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET LastSyncedAt=SYSUTCDATETIME(), SyncError=NULL, ResultJson=@resultJson WHERE Id=@id", new { id, resultJson });
         else
             await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET SyncError=@error WHERE Id=@id", new { id, error = error.Length > 900 ? error[..900] : error });
+    }
+
+    /// <summary>الأنظمة المفعّلة التي حان موعد مزامنتها التلقائية (حتى 10 في الدورة).</summary>
+    public async Task<IReadOnlyList<OrgSystem>> DueForSyncAsync(DateTime nowUtc, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var cn = await _db.OpenConnectionAsync(ct);
+        return (await cn.QueryAsync<OrgSystem>("SELECT TOP 10 * FROM [dbo].[OrgSystems] WHERE Enabled = 1 AND SyncEveryMinutes > 0 AND (NextSyncAt IS NULL OR NextSyncAt <= @nowUtc) ORDER BY NextSyncAt", new { nowUtc })).ToList();
+    }
+
+    /// <summary>يحجز دورة المزامنة: ينقل الموعد للتالي فقط إن كان ما زال مستحقًّا (فلا تسحبه نسختان من الخادم معًا).</summary>
+    public async Task<bool> ClaimSyncAsync(string id, DateTime nowUtc, DateTime next, CancellationToken ct = default)
+    {
+        await using var cn = await _db.OpenConnectionAsync(ct);
+        return await cn.ExecuteAsync("UPDATE [dbo].[OrgSystems] SET NextSyncAt=@next WHERE Id=@id AND Enabled = 1 AND SyncEveryMinutes > 0 AND (NextSyncAt IS NULL OR NextSyncAt <= @nowUtc)", new { id, nowUtc, next }) == 1;
     }
 
     public async Task DeleteAsync(string id, CancellationToken ct = default)

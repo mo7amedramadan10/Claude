@@ -1095,6 +1095,15 @@
         <label class="um-sw-row"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="um-sw-txt"><strong>كل الكيانات</strong><small>الحالية وأي كيان يُضاف لاحقًا</small></span><span class="switch"><input type="checkbox" role="switch" id="os-all" aria-label="كل الكيانات"><span></span></span></label>
         <div id="os-entities" class="um-sw-list"></div>
       </div>
+      <div class="field" data-os-entities-block>
+        <label for="os-sync-every">المزامنة التلقائية</label>
+        <select id="os-sync-every">
+          <option value="0">موقوفة — السحب يدوي فقط («سحب الآن»)</option>
+          <option value="15">كل 15 دقيقة</option><option value="30">كل 30 دقيقة</option><option value="60">كل ساعة</option>
+          <option value="180">كل 3 ساعات</option><option value="360">كل 6 ساعات</option><option value="720">كل 12 ساعة</option><option value="1440">كل يوم</option>
+        </select>
+        <span class="hint">تُسحب بيانات النظام من جديد في كل موعد فتتحدّث اللوحات المبنية عليه. فترة أقصر = طلبات أكثر على النظام الخارجي.</span>
+      </div>
       <label class="os-enabled"><input type="checkbox" id="os-enabled" checked> <span>مفعّل</span></label>
       <div id="os-test-result" class="os-test hidden" role="status"></div>
       <div id="os-error" class="roles-error hidden" role="alert"></div>

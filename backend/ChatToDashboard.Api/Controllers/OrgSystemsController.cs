@@ -16,6 +16,8 @@ public class OrgSystemRequest
     public bool? AllEntities { get; set; }
     public List<string>? EntityIds { get; set; }
     public bool? Enabled { get; set; }
+    /// <summary>المزامنة التلقائية بالدقائق (0 = موقوفة)؛ من الفترات المسموحة.</summary>
+    public int? SyncEveryMinutes { get; set; }
     /// <summary>لاختبار نظام محفوظ بقيم معدَّلة قبل الحفظ.</summary>
     public string? Id { get; set; }
 }
@@ -67,7 +69,7 @@ public class OrgSystemsController : ControllerBase
         {
             systems = systems.Select(s => Dto(s, byEntity[s.Id].ToList())),
             entities = entities.Select(e => new { id = e.Id, name = e.Name }),
-            max = OrgSystemStore.MaxPerOrganization,
+            max = OrgSystemStore.MaxPerOrganization, syncIntervals = OrgSystemStore.SyncIntervals,
         });
     }
 
@@ -86,6 +88,7 @@ public class OrgSystemsController : ControllerBase
             values = def?.Fields.Where(f => !f.Secret).ToDictionary(f => f.Key, f => settings.GetValueOrDefault(f.Key, "")) ?? new(),
             secretsSet = def?.Fields.Where(f => f.Secret && secrets is not null && !string.IsNullOrEmpty(secrets.GetValueOrDefault(f.Key))).Select(f => f.Key).ToList() ?? new(),
             secretsUnreadable = secrets is null,
+            syncEveryMinutes = s.SyncEveryMinutes ?? 0, nextSyncAt = s.Enabled && (s.SyncEveryMinutes ?? 0) > 0 ? s.NextSyncAt : null,
             lastSyncedAt = s.LastSyncedAt, syncError = s.SyncError, syncing = _sync.IsSyncing(s.Id), tables,
         };
     }
@@ -131,12 +134,17 @@ public class OrgSystemsController : ControllerBase
         {
             OrganizationId = user.OrganizationId!, Kind = def.Key, Name = name, SettingsJson = JsonSerializer.Serialize(settings),
             AllEntities = req.AllEntities ?? false, Enabled = req.Enabled ?? true, CreatedBy = user.Id,
+            SyncEveryMinutes = Interval(def, req.SyncEveryMinutes), NextSyncAt = NextSync(Interval(def, req.SyncEveryMinutes)),
         }, secrets, ct);
         var ids = await ValidEntitiesAsync(user.OrganizationId!, req.EntityIds, ct);
         await _store.SetEntitiesAsync(s.Id, ids, ct);
         _sync.SyncInBackground(s.Id);
         return Ok(Dto(s, ids));
     }
+
+    /// <summary>فترة المزامنة التلقائية بعد التحقق؛ نظام الخدمة (البريد) لا يُسحب.</summary>
+    private static int Interval(SystemDefinition def, int? minutes) => def.IsService ? 0 : OrgSystemStore.NormalizeInterval(minutes);
+    private static DateTime? NextSync(int minutes) => minutes > 0 ? DateTime.UtcNow.AddMinutes(minutes) : null;
 
     private async Task<OrgSystem?> OwnAsync(string id, AppUser user, CancellationToken ct)
     {
@@ -161,6 +169,9 @@ public class OrgSystemsController : ControllerBase
         if (!string.IsNullOrWhiteSpace(req.Name)) s.Name = req.Name.Trim().Length > 120 ? req.Name.Trim()[..120] : req.Name.Trim();
         if (req.AllEntities is { } all) s.AllEntities = all;
         if (req.Enabled is { } en) s.Enabled = en;
+        if (req.SyncEveryMinutes is not null) s.SyncEveryMinutes = Interval(def, req.SyncEveryMinutes);
+        // الحفظ نفسه يسحب الآن، فالموعد التالي بعد فترة كاملة
+        s.NextSyncAt = NextSync(s.SyncEveryMinutes ?? 0);
         await _store.UpdateAsync(s, secrets, ct);
         if (req.EntityIds is not null) await _store.SetEntitiesAsync(s.Id, await ValidEntitiesAsync(user.OrganizationId!, req.EntityIds, ct), ct);
         _sync.SyncInBackground(s.Id);
