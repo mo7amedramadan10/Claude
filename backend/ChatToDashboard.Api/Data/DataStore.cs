@@ -362,7 +362,7 @@ public class DataStore
     /// <summary>The schema a project's own uploaded-file tables live in. Falls back to the shared
     /// "dbo" schema when <paramref name="entityId"/> is null/blank or doesn't look like one
     /// of this app's own ids (defensive: an unexpected value never flows into a dynamically
-    /// built schema name). System-sourced and data-folder tables (see SystemApiLoader)
+    /// built schema name). Shared tables (no entity)
     /// have no project of their own and always stay in "dbo" — only
     /// RepositoryStore's uploaded files get their own project schema.</summary>
     internal string EntitySchema(string? entityId)
@@ -555,8 +555,7 @@ public class DataStore
     private const int LoadCommandTimeoutSeconds = 120;
 
     /// <summary>Drops and recreates the table under <paramref name="entityId"/>'s own schema
-    /// (or the shared schema when null — used by SystemApiLoader, which has
-    /// no project of their own), then loads every row of <paramref name="table"/>.</summary>
+    /// (or the shared schema when null), then loads every row of <paramref name="table"/>.</summary>
     public async Task RecreateAndLoadAsync(
         DbConnection connection, string? entityId, string tableName, DataTable table, CancellationToken ct = default)
     {

@@ -4,7 +4,6 @@ using ChatToDashboard.Api.Sources;
 using ChatToDashboard.Api.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace ChatToDashboard.Api.Controllers;
 
@@ -12,46 +11,19 @@ namespace ChatToDashboard.Api.Controllers;
 [Route("api/sources")]
 public class SourcesController : ControllerBase
 {
-    private readonly SourceOptions _options;
     private readonly RepositoryStore _store;
-    private readonly SystemApiLoader _systems;
     private readonly PermissionsService _permissions;
     private readonly IntegrationStore _integrations;
     private readonly ChatToDashboard.Api.Semantics.ColumnSemanticsService _semantics;
 
     public SourcesController(
-        IOptions<SourceOptions> options, RepositoryStore store, SystemApiLoader systems,
+        RepositoryStore store,
         PermissionsService permissions, IntegrationStore integrations, ChatToDashboard.Api.Semantics.ColumnSemanticsService semantics)
     {
         _semantics = semantics;
-        _options = options.Value;
         _store = store;
-        _systems = systems;
         _permissions = permissions;
         _integrations = integrations;
-    }
-
-    /// <summary>Re-fetches one system's records from its endpoint, on demand — an operational action, admin only.</summary>
-    [HttpPost("{id}/refresh")]
-    [Authorize(Roles = UserRoles.Admin)]
-    public async Task<IActionResult> Refresh(string id, CancellationToken ct)
-    {
-        var system = _systems.Find(id);
-        if (system is null) return NotFound(new { error = "نظام غير معروف." });
-        if (!system.HasApi)
-            return BadRequest(new { error = $"\"{system.Name}\" غير مربوط بـ endpoint، فمفيش بيانات تُجلب." });
-
-        var result = await _systems.LoadOneAsync(id, ct);
-        if (result?.Error is null)
-        {
-            // بيانات النظام تغيّرت: أعد تحليل معاني أعمدته للمشروع الحالي في الخلفية (جدول النظام لا يمر بمسار الرفع).
-            var user = await _permissions.GetCurrentUserAsync(User, ct);
-            var selection = user is null ? null : await _permissions.GetEffectiveSelectionAsync(user, null, ct);
-            _semantics.AnalyzeInBackground(selection?.EntityId, _systems.TableFor(system));
-        }
-        return result?.Error is null
-            ? Ok(new { system = system.Name, records = result?.Records ?? 0 })
-            : StatusCode(502, new { system = system.Name, error = result.Error });
     }
 
     /// <summary>
@@ -93,22 +65,8 @@ public class SourcesController : ControllerBase
 
         return Ok(new
         {
-            systems = _options.ActiveSystems.Where(s => allowed.AllowsSystem(s.Id)).Select(s =>
-            {
-                var status = _systems.StatusFor(s.Id);
-                return new
-                {
-                    id = s.Id,
-                    name = s.Name,
-                    connected = s.IsConnected,
-                    // Only a system with an endpoint can be refreshed from the UI, and only an admin may.
-                    refreshable = s.HasApi && user.Role == UserRoles.Admin,
-                    lastRefreshed = status.LastRefreshed,
-                    records = status.Records,
-                    error = status.Error,
-                    refreshing = status.Refreshing,
-                };
-            }),
+            // أنظمة المنصّة أُزيلت (أنظمة المنظمة تظهر ملفاتٍ)؛ الحقل باقٍ فارغًا لأن الواجهة تدمج معه التكاملات.
+            systems = Array.Empty<object>(),
             files,
             integrations,
             tableLabels = BuildTableLabels(repoFiles, allowed),
@@ -127,11 +85,6 @@ public class SourcesController : ControllerBase
         IReadOnlyList<RepositoryFile> repoFiles, SourceSelection allowed)
     {
         var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var system in _options.ActiveSystems)
-        {
-            var table = system.HasApi ? _systems.TableFor(system) : null;
-            if (table is not null) labels[table] = system.Name;
-        }
         foreach (var f in repoFiles)
         {
             if (string.IsNullOrWhiteSpace(f.TableName) || !allowed.AllowsFile(f.Id)) continue;

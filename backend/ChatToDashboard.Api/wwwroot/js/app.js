@@ -6610,9 +6610,7 @@ function renderSources() {
       <input type="checkbox" class="sys-cb" data-id="${esc(s.id)}" ${state.onSystems.has(s.id) ? 'checked' : ''}>
       <span class="grow">${esc(s.name)}</span>
       ${s.kind === 'integration' ? '<span class="note">🔗 تكامل خارجي</span>' : (s.connected ? '' : '<span class="note">غير مربوط بعد</span>')}
-      ${s.refreshable ? `<button type="button" class="refresh-btn" data-refresh="${esc(s.id)}">⟳ جلب</button>` : ''}
-    </label>
-    ${s.refreshable ? `<div class="sys-status${s.error ? ' bad' : ''}" data-status="${esc(s.id)}"${s.error ? ` title="${esc(s.error)}"` : ''}>${systemStatusText(s)}</div>` : ''}`).join('');
+    </label>`).join('');
 
   // Each repository file is its own independent source, at the same level as a system —
   // not grouped by category (a small category hint still shown alongside the name, purely
@@ -6625,9 +6623,6 @@ function renderSources() {
           <span class="note">${esc(f.category)}</span>
         </label>`).join('')
     : '<div class="nested-empty">لا يوجد ملفات بعد — ارفع ملفات أولاً</div>';
-
-  el('system-toggles').querySelectorAll('[data-refresh]').forEach(btn =>
-    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); refreshSystem(btn); }));
 
   el('system-toggles').querySelectorAll('.sys-cb').forEach(cb => cb.addEventListener('change', () => {
     cb.checked ? state.onSystems.add(cb.dataset.id) : state.onSystems.delete(cb.dataset.id);
@@ -6667,7 +6662,6 @@ function renderSourcesPage() {
         <div><h3>${esc(s.name)}</h3><span class="type">${s.kind === 'integration' ? 'تكامل خارجي' : 'نظام داخلي'}</span></div>
         <span class="status ${statusClass}">${statusText}</span>
       </div>
-      ${s.refreshable ? `<div class="foot"><button type="button" class="btn btn-sm" data-refresh-source="${esc(s.id)}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-history"/></svg>تحديث الآن</button></div>` : ''}
     </article>`;
   }).join('');
 
@@ -6726,53 +6720,6 @@ function renderSourcesPage() {
     } finally { btn.disabled = false; }
   }));
 
-  el('sources-page-grid').querySelectorAll('[data-refresh-source]').forEach(btn =>
-    btn.addEventListener('click', async () => {
-      const id = btn.dataset.refreshSource;
-      btn.disabled = true;
-      try {
-        const res = await fetch(`/api/sources/${encodeURIComponent(id)}/refresh`, { method: 'POST' });
-        if (!res.ok) {
-          const payload = await res.json().catch(() => ({}));
-          throw new Error(payload.error || `فشل الجلب (${res.status})`);
-        }
-        await loadSources();
-      } catch (err) {
-        alert('تعذّر التحديث: ' + err.message);
-      } finally {
-        renderSourcesPage();
-      }
-    }));
-}
-
-function systemStatusText(s) {
-  // The raw fetch error (often a .NET exception message, in English) goes in the row's
-  // title tooltip instead of inline — dumping it into the list directly mixed English
-  // technical text into the Arabic RTL flow and made the row balloon to several lines.
-  if (s.error) return 'تعذّر الجلب من النظام — مرّر المؤشر لعرض السبب';
-  if (!s.lastRefreshed) return 'لم يتم الجلب بعد — اضغط «جلب»';
-  const when = new Date(s.lastRefreshed + (s.lastRefreshed.endsWith('Z') ? '' : 'Z'));
-  return `${s.records.toLocaleString('en-US')} سجل · آخر جلب ${when.toLocaleTimeString(uiLocale())}`;
-}
-
-async function refreshSystem(btn) {
-  const id = btn.dataset.refresh;
-  const status = el('system-toggles').querySelector(`[data-status="${CSS.escape(id)}"]`);
-  btn.disabled = true; btn.textContent = '⟳ جارٍ الجلب…';
-  if (status) { status.className = 'sys-status'; status.textContent = 'جارٍ الجلب من النظام…'; }
-  try {
-    const res = await fetch(`/api/sources/${encodeURIComponent(id)}/refresh`, { method: 'POST' });
-    const payload = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(payload.error || `فشل الجلب (${res.status})`);
-    await loadSources();
-  } catch (err) {
-    if (status) {
-      status.className = 'sys-status bad';
-      status.textContent = 'تعذّر الجلب من النظام — مرّر المؤشر لعرض السبب';
-      status.title = err.message;
-    }
-    btn.disabled = false; btn.textContent = '⟳ جلب';
-  }
 }
 
 function syncSourceHeaders() {

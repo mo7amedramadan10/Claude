@@ -792,11 +792,6 @@ form#form.composer.hidden { display: none; }
 .source-item.head { font-weight: 500; }
 .source-item .note { margin-inline-start: auto; font-size: var(--fs-xs); color: var(--ink-3); }
 .source-item .grow { flex: 1; }
-.refresh-btn { padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--brand-blue); font-size: var(--fs-xs); line-height: 1.6; }
-.refresh-btn:hover { border-color: var(--brand-blue); background: var(--blue-50); }
-.refresh-btn:disabled { opacity: .5; cursor: progress; }
-.sys-status { padding: 0 9px 6px 31px; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sys-status.bad { color: var(--danger); cursor: help; }
 .nested { padding-inline-start: 22px; }
 .nested-empty { padding: 6px 9px; font-size: var(--fs-xs); color: var(--ink-3); }
 

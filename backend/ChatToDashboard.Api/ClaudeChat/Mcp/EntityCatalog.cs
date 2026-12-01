@@ -10,24 +10,22 @@ using Microsoft.Extensions.Options;
 
 namespace ChatToDashboard.Api.ClaudeChat.Mcp;
 
-/// <summary>جدول متاح لمستخدم محادثة Claude: ملف من مشروعه (<c>ent_&lt;id&gt;.X</c>) أو نظام خارجي مفعَّل (<c>dbo.sys_X</c>).</summary>
+/// <summary>جدول متاح لمستخدم محادثة Claude: جدول من كيانه (<c>ent_&lt;id&gt;.X</c>) — ملف مرفوع أو جدول نظام خارجي ربطته المنظمة.</summary>
 public sealed record McpTable(string Name, string Schema, string Bare, string Kind, string? Source, int? Rows);
 
 /// <summary>
-/// كتالوج مشروع المستخدم لأدوات MCP — منطق مستقل: يقرأ <c>dbo.repo_Files</c> مباشرة (جداول المشروع) و
-/// <c>SourceOptions.ActiveSystems</c> (جداول الأنظمة)، ويصف الأعمدة من <c>INFORMATION_SCHEMA</c> مع معنى كل عمود
+/// كتالوج مشروع المستخدم لأدوات MCP — منطق مستقل: يقرأ <c>dbo.repo_Files</c> مباشرة (جداول الكيان، ومنها جداول الأنظمة الخارجية)،
+/// ويصف الأعمدة من <c>INFORMATION_SCHEMA</c> مع معنى كل عمود
 /// من <c>dbo.ColumnSemantics</c>، وينفّذ استعلامات القراءة بمهلة وسقف صفوف.
 /// </summary>
 public class EntityCatalog
 {
     private readonly DataStore _db;
-    private readonly SourceOptions _sources;
     private readonly IConfiguration _configuration;
 
-    public EntityCatalog(DataStore db, IOptions<SourceOptions> sources, IConfiguration configuration)
+    public EntityCatalog(DataStore db, IConfiguration configuration)
     {
         _db = db;
-        _sources = sources.Value;
         _configuration = configuration;
     }
 
@@ -51,14 +49,6 @@ public class EntityCatalog
                 if (!schema.Equals(_db.EntitySchema(entityId), StringComparison.OrdinalIgnoreCase)) continue; // دفاع: لا جدول خارج مخطط المشروع
                 result.Add(new McpTable($"{schema}.{bare}", schema, bare, "file", r.DisplayName ?? r.OriginalFileName, r.RowCount));
             }
-        }
-        var existing = (await connection.QueryAsync<string>(
-            "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME LIKE 'sys[_]%'")).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var system in _sources.ActiveSystems)
-        {
-            var bare = "sys_" + TabularFileParser.SanitizeTableName(system.Id);
-            if (!existing.Contains(bare)) continue;
-            result.Add(new McpTable($"dbo.{bare}", "dbo", bare, "system", system.Name, null));
         }
         return result;
     }

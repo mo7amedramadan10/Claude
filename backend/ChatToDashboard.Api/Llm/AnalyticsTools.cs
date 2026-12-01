@@ -73,8 +73,6 @@ public class AnalyticsTools
     private readonly DataStore _db;
     private readonly DocumentSearchService _documents;
     private readonly RepositoryStore _repository;
-    private readonly SystemApiLoader _systemLoader;
-    private readonly SourceOptions _sources;
     private readonly Integrations.IntegrationStore _integrations;
     private readonly Integrations.ClientQueryService _clientQuery;
     private readonly ILogger<AnalyticsTools> _logger;
@@ -88,8 +86,6 @@ public class AnalyticsTools
         DataStore db,
         DocumentSearchService documents,
         RepositoryStore repository,
-        SystemApiLoader systemLoader,
-        IOptions<SourceOptions> sources,
         Integrations.IntegrationStore integrations,
         Integrations.ClientQueryService clientQuery,
         IConfiguration configuration,
@@ -98,8 +94,6 @@ public class AnalyticsTools
         _db = db;
         _documents = documents;
         _repository = repository;
-        _systemLoader = systemLoader;
-        _sources = sources.Value;
         _integrations = integrations;
         _clientQuery = clientQuery;
         _suggestFollowUps = configuration.GetValue("Inquiry:SuggestFollowUps", false);
@@ -170,21 +164,7 @@ public class AnalyticsTools
         var unconnected = new List<string>();
         var systemTables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var disabledSystemTables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var system in _sources.ActiveSystems)
-        {
-            // A system with an endpoint owns the staging table its records were loaded into.
-            var table = system.HasApi ? _systemLoader.TableFor(system) : null;
-            if (table is not null) systemTables[table] = system.Name;
-
-            if (!selection.AllowsSystem(system.Id))
-            {
-                disabledSystems.Add(system.Name);
-                if (table is not null) disabledSystemTables[table] = system.Name;
-                continue;
-            }
-            enabledSystems.Add(system.Name);
-            if (!system.IsConnected) unconnected.Add(system.Name);
-        }
+        // الأنظمة على مستوى المنصّة أُزيلت: أنظمة المنظمة تدخل جداولَ في «الملفات»، وما يبقى هنا «أنظمةً» هو التكاملات فقط.
 
         var files = await _repository.ListAsync(selection.EntityId, ct);
         var enabledFiles = new List<string>();

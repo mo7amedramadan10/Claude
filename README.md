@@ -80,11 +80,12 @@ OpenAI tool calling). Change `OpenAI:Model` to pick a different model.
 **No database server?** Install SQL Server Express locally; a SQLite fallback used to exist but
 was removed (the app refuses to start with `"DatabaseProvider": "Sqlite"`).
 
-### 2. Data comes from uploads and systems
+### 2. Data comes from uploads and connected systems
 
 There is no seed data and no data folder: every table comes from a file a user uploads in the
-app (stored under that project's own `proj_<id>` schema) or from an external system in
-`Sources:Systems` (stored under `dbo`).
+app, or from an external system an organization admin connects from the "External systems"
+screen (Azure DevOps, Jira, a generic API…). Both land as tables under the entity's own
+`ent_<id>` schema; nothing is configured in `appsettings.json`.
 
 Supported structured files: `.csv`, `.xlsx`, `.json` (array of objects). Each file becomes a
 table `dbo.<FileName>` — dropped and recreated on every load, so re-running or refreshing

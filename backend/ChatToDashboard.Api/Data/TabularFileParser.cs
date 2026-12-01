@@ -14,7 +14,7 @@ public record TableSchema(string Table, IReadOnlyList<TableColumn> Columns);
 
 /// <summary>
 /// قراءة ملفات CSV/XLSX/JSON إلى DataTable مع استنتاج أنواع الأعمدة وتنقية الأسماء — دوال ساكنة مشتركة
-/// بين رفع الملفات (UploadParser) والأنظمة الخارجية (SystemApiLoader). آلية «مجلد البيانات» التي كانت
+/// بين رفع الملفات (UploadParser) وجداول الأنظمة الخارجية (ExternalSystems/). آلية «مجلد البيانات» التي كانت
 /// تحمّل ملفات مجلد data في المخطط المشترك عند كل إقلاع أُزيلت بقرار المستخدم (2026-11-02).
 /// </summary>
 public static class TabularFileParser

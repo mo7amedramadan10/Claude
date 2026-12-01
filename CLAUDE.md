@@ -2787,10 +2787,13 @@ naming policy تلقائية في السيريلايزر.
 - **الواجهة**: شاشة `screen-org-systems` («الأنظمة الخارجية» في قائمة الإدارة؛ دوال `os*` في app.js): بطاقات بالحالة (أيقونة+نص)، نافذة
   `os-modal` (كتالوج ببحث وتصنيفات ← نموذج من الحقول + الكيانات + اختبار الاتصال)، وقسم «الأنظمة الخارجية المتاحة له» في نافذة الكيان
   (`entLoadSystems/entSaveSystems`)، وشارة «🔌 نظام خارجي» في «الملفات».
-- **إزالة القديم**: `SourceOptions.ActiveSystems` تعيد قائمة فارغة دائمًا و`Sources:Systems` حُذف من appsettings ولا تحميل عند الإقلاع؛
-  «نظام المشتريات» يُزرع مرة نظامَ `generic_api` موقوفًا في المنظمة الافتراضية. **باقٍ كودًا ميتًا** (لم يُحذف): `SystemApiLoader`،
-  `SystemSource`، فروع الأنظمة في `SourcesController/AnalyticsTools/EntityCatalog`، وجدول `dbo.sys_procurement` إن وُجد. تبويب «صلاحية
-  الأنظمة» في نافذة المستخدم باقٍ لأنه يحكم «التكاملات» (IntegrationConnector) أيضًا. `AllowAllSystems/AllowedSystems` لا تحكم الأنظمة الجديدة.
+- **إزالة القديم (كاملة، 2026-12-01)**: حُذف `Sources/SystemApiLoader.cs` و`Sources/SourceOptions.cs` (`SystemSource`/`SystemApi`)، وقسم
+  `Sources:Systems` من appsettings، وعميلا HTTP `SystemApiClients` (ومنهما العميل الذي يقبل أي شهادة TLS)، و`POST /api/sources/{id}/refresh`
+  و`POST /api/data/refresh`، وفروع الأنظمة في `AnalyticsTools.DescribeSourcesAsync` و`SourcesController` و`EntityCatalog` (لم تعد أدوات MCP تعرض
+  `dbo.sys_*`)، وفي الواجهة أزرار «جلب/تحديث الآن» و`refreshSystem`/`systemStatusText` وأنماطها. `GET /api/sources` ما زال يعيد `systems: []`
+  لأن الواجهة تدمج معه التكاملات. «نظام المشتريات» يُزرع مرة نظامَ `generic_api` موقوفًا في المنظمة الافتراضية. **باقٍ عمدًا**: تبويب «صلاحية
+  الأنظمة» في نافذة المستخدم و`AllowAllSystems/AllowedSystems` و`SourceSelection.Systems` لأنها تحكم «التكاملات» (IntegrationConnector)؛ وجدول
+  `dbo.sys_procurement` إن وُجد في قاعدة قائمة لا يُحذف آليًا (بيانات). الأقسام الأقدم في هذا الملف عن `Sources:Systems` تاريخ.
 - **تحقق**: `ExternalSystemsTests` (الكتالوج، القوالب، التقليب بأنواعه، OAuth، Azure DevOps، التسطيح، SQL، الأيقونات) 422/422. حي على SQL Server
   بواجهة وهمية: 22 فحص API (اختبار، ربط، سحب 40 ثم 45 صفًا على الملف نفسه، منح/سحب كيان، كل الكيانات ← صريح، فشل يبقي البيانات، إيقاف، حذف،
   لا سر في الرد ولا السجل، المشتريات لا تعود بعد الحذف وإعادة التشغيل) وPlaywright 1400 و390 بلا أخطاء JS ولا تمرير أفقي.

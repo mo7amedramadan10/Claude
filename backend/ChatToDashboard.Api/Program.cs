@@ -71,12 +71,10 @@ builder.Services.AddSingleton<UploadProgressTracker>();
 builder.Services.AddSingleton<UploadParser>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Repository.LinkedFileFetcher>();
 builder.Services.AddHttpClient("linked-files", c => { c.Timeout = TimeSpan.FromSeconds(60); c.MaxResponseContentBufferSize = ChatToDashboard.Api.Repository.LinkedFileFetcher.MaxBytes; });
-builder.Services.Configure<SourceOptions>(builder.Configuration.GetSection(SourceOptions.SectionName));
 builder.Services.Configure<PricingOptions>(builder.Configuration.GetSection(PricingOptions.SectionName));
 builder.Services.AddSingleton<CostCalculator>();
 builder.Services.AddSingleton<UsageStore>();
 builder.Services.AddSingleton<UsageTracker>();
-builder.Services.AddSingleton<SystemApiLoader>();
 builder.Services.AddSingleton<AnalyticsTools>();
 builder.Services.AddSingleton<HistoryStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.History.DashboardAccessService>();
@@ -188,15 +186,6 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataPr
 builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.SupplyCommandDataProvider>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.FinanceOpsDataProvider>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.InteractiveDataRegistry>();
-
-// Named clients for the back-office endpoints. The "insecure" one exists only for an
-// internal server with a self-signed certificate, and is opt-in per system.
-builder.Services.AddHttpClient(SystemApiClients.Default);
-builder.Services.AddHttpClient(SystemApiClients.Insecure)
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
-    });
 
 // Which LLM answers the questions — "Anthropic" (default), "OpenAI", or "Ollama" (an
 // internal deployment reached through a company API gateway). All three clients are always
