@@ -12915,6 +12915,14 @@ function ffSetChatHidden(hidden, persist = true) {
 el('ff-chat-hide').addEventListener('click', () => ffSetChatHidden(true));
 el('ff-chat-toggle').addEventListener('click', () => ffSetChatHidden(false));
 try { if (localStorage.getItem('ffChatHidden') === '1') ffSetChatHidden(true, false); } catch {}
+// علّة أبلغ عنها المستخدم: بعض التصاميم تظهر بيضاء عند الفتح وتظهر سليمة بعد إخفاء المعاينة وإظهارها (زر «الكود» ثم العودة).
+// التبديل لا يعيد تحميل الصفحة ولا يُحدث حدثًا داخلها، فالمحتوى موجود لكن المتصفح لم يرسمه — إطار معزول (sandbox) يُرسم في
+// عملية مستقلة ويفوته أحيانًا إشعار «صار ظاهرًا» حين تُحمَّل صفحته لحظة إظهار حاويته. بعد كل تحميل نعيد إعلان ظهوره إطارًا واحدًا
+// (visibility لا display حتى لا يتغيّر مقاس الصفحة ولا قياساتها).
+el('ff-preview').addEventListener('load', () => {
+  const f = el('ff-preview'); if (el('ff-preview-wrap').classList.contains('hidden')) return;
+  requestAnimationFrame(() => { f.style.visibility = 'hidden'; requestAnimationFrame(() => { f.style.visibility = ''; }); });
+});
 el('ff-code').addEventListener('click', () => {
   const show = el('ff-code-wrap').classList.contains('hidden');
   el('ff-code-wrap').classList.toggle('hidden', !show); el('ff-preview-wrap').classList.toggle('hidden', show); el('ff-code').setAttribute('aria-pressed', show ? 'true' : 'false');
