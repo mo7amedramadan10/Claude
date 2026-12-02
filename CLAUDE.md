@@ -2948,3 +2948,21 @@ naming policy تلقائية في السيريلايزر.
   `window.jeemSlides = {count, index(), go(i)}` (يُقدَّم على اكتشاف العناصر متى كان `count ≥ 2`). الصفحات المولَّدة بعقد محرّك الحركة لا تحتاجه.
 - تحقق Playwright بإطارين لملف المستخدم بعد إضافة العقد (3 أسطر آخر سكربته): 33 مشهدًا، المتابع ينتقل للمشهد 3 ويتخطّى شاشة البدء، بلا أخطاء.
   **صفحة مرفوعة بمحرّك خاص وبلا هذا العقد لا تُتابَع** (لا اكتشاف آلي).
+
+## تصدير الشرائح من الرابط المنشور بتصميمها: PowerPoint وPDF صورة لكل شريحة (2026-12-02) ✅
+
+- **العلّة** (المستخدم: «بينزل بدون ديزاين»): PowerPoint كان يُبنى من استخراج نصي حتمي (`DeckImporter.Extract` → عناوين ونقاط على قالب أبيض)، وPDF
+  نافذة طباعة المتصفح. الآن لعرض شرائح/حركة منشور (غير عروض منشئ العروض): الخادم يصوّر كل شريحة بمتصفحه (`PageRenderService` بكثافة 2 =
+  2560×1440) ويبني الملفين منها.
+- `Export/SlideImageExport.cs`: `BuildPptx` (شريحة لكل صورة تملؤها، مقاس الشريحة من نسبة الصورة الأولى) و`BuildPdf` (PDF مكتوب يدويًا بلا مكتبة:
+  صفحة 960pt لكل صورة، JPEG كما هي DCTDecode). `Presentations/PresentationSlideExportService.cs` (singleton): `PagedKind(html)` (≥2 شرائح بقاعدة
+  `FreeformScope.FindSlides` أو مسرح حركة)، ذاكرة مؤقتة لكل عرض بمفتاح `UpdatedAt` (`Presentations:ExportCacheMinutes` 15) فطلب PDF بعد PowerPoint بلا
+  تصوير ثانٍ، قفل لكل عرض، سقف 8 تصويرات/ساعة للعرض (المسار عام)، `Presentations:ExportMaxSlides` (120) و`ExportTimeoutSeconds` (300).
+  `PageRenderRequest.Scale`/`TimeoutSeconds` جديدان، وحد الصور الأقصى 200.
+- **API**: `GET /api/presentations/{id}/export/pptx` (الصور أولًا؛ بلا متصفح أو صفحة ليست شرائح ← الاستخراج النصي القديم) و**`…/export/pdf`** جديد (ملف PDF
+  للشرائح، وإلا `{print:true}` فتفتح الواجهة `content?print=1` كما كان)، وبالاسم `by/{org}/{slug}`. فشل التصوير 503 برسالته.
+- **الواجهة** `presentation.html`: الرابطان يجلبان الملف بـfetch مع حالة `#exp-status` («⏳ جارٍ تجهيز… بتصميم الشرائح» ← «✓ نُزِّل الملف» أو الخطأ)، واسم الملف من عنوان العرض.
+- **ثمن واعٍ**: الشرائح صور — النص لا يُعدَّل داخل PowerPoint (التعديل في المنصة ثم إعادة التصدير). صفحة بمحرّكها الخاص (بلا عناصر slide) تبقى على المسار القديم.
+- تحقق حي (SQL Server + Chromium): `sl-ai-business-plan` 16 شريحة في 10 ث (PowerPoint 1.9MB يفتح في LibreOffice بـ16 صفحة، PDF 2.4MB) والثاني من الذاكرة فورًا،
+  قالب ثقة 73 شريحة في 34 ث (8MB)، مستند ← نافذة الطباعة؛ Playwright 1400 و390: التنزيلان والحالة، بلا أخطاء وبلا تمرير أفقي. `SlideImageExportTests` 435/435.
+  **لم يُجرَّب**: الفتح في PowerPoint الحقيقي، وعلى saso-test (يلزم Chromium في الصورة — موجود في الـ Dockerfile).

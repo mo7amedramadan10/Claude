@@ -157,6 +157,13 @@ public partial class PresentationsController : ControllerBase
     {
         var p = await _store.GetAsync(id, ct);
         if (p is null || !p.IsActive) return NotFound(new { error = "الرابط غير موجود أو غير نشط." });
+        // شرائح أو مشاهد حركة: كل شريحة صورة بتصميمها الكامل (متصفح الخادم)؛ وإن تعذّر التصوير يبقى الاستخراج النصي أدناه.
+        if (p.SourceKind != "deck" && await SlideImagesAsync(p, ct) is { } shots)
+        {
+            if (shots.Error is not null) return StatusCode(503, new { error = shots.Error });
+            Response.Headers["Cache-Control"] = "no-store";
+            return File(ChatToDashboard.Api.Export.SlideImageExport.BuildPptx(shots.Images!, p.Title), "application/vnd.openxmlformats-officedocument.presentationml.presentation", SafeFileName(p.Title) + ".pptx");
+        }
         DeckSpec? spec = null; DeckBrand? brand = null;
         if (p.SourceKind == "deck" && !string.IsNullOrWhiteSpace(p.SourceId) && await _decks.GetByIdAsync(p.SourceId, ct) is { } deck)
         {
@@ -176,6 +183,43 @@ public partial class PresentationsController : ControllerBase
         var bytes = DeckPptxBuilder.Build(new DeckPptxRequest { Title = spec.Title, Slides = slides, Brand = brand });
         Response.Headers["Cache-Control"] = "no-store";
         return File(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", SafeFileName(p.Title) + ".pptx");
+    }
+
+    /// <summary>الصفحة المنشورة كما تُقدَّم (ببياناتها الحيّة) مصوَّرة شريحةً شريحة؛ null = ليست شرائح أو لا متصفح على الخادم.</summary>
+    private async Task<(List<ChatToDashboard.Api.Rendering.RenderedImage>? Images, string? Error)?> SlideImagesAsync(Presentation p, CancellationToken ct)
+    {
+        var export = HttpContext.RequestServices.GetRequiredService<PresentationSlideExportService>();
+        var html = await _store.GetHtmlAsync(p.Id, ct) ?? "";
+        if (PresentationLiveDataService.IsLive(p) && await _live.GetAsync(p, force: false, ct) is { } live) html = PresentationLiveDataService.ApplyToHtml(html, p, live);
+        try { return await export.SlidesAsync(p, html, ct) is { } r ? (r.Images, null) : null; }
+        catch (ChatToDashboard.Api.Rendering.PageRenderException ex) { return (null, ex.Message); }
+    }
+
+    /// <summary>
+    /// تصدير PDF: عرض شرائح/حركة → ملف PDF صفحة لكل شريحة بتصميمها؛ غيره (مستند، لوحة، عرض من منشئ العروض، أو خادم بلا متصفح)
+    /// → الصفحة نفسها بنافذة الطباعة كما كان (<c>content?print=1</c>).
+    /// </summary>
+    [HttpGet("{id}/export/pdf")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExportPdf(string id, CancellationToken ct)
+    {
+        var p = await _store.GetAsync(id, ct);
+        if (p is null || !p.IsActive) return NotFound(new { error = "الرابط غير موجود أو غير نشط." });
+        if (p.SourceKind != "deck" && await SlideImagesAsync(p, ct) is { } shots)
+        {
+            if (shots.Error is not null) return StatusCode(503, new { error = shots.Error });
+            Response.Headers["Cache-Control"] = "no-store";
+            return File(ChatToDashboard.Api.Export.SlideImageExport.BuildPdf(shots.Images!), "application/pdf", SafeFileName(p.Title) + ".pdf");
+        }
+        return Ok(new { print = true });
+    }
+
+    [HttpGet("by/{org}/{slug}/export/pdf")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExportPdfBySlug(string org, string slug, CancellationToken ct)
+    {
+        var p = await FindBySlugAsync(org, slug, ct);
+        return p is null ? NotFound() : await ExportPdf(p.Id, ct);
     }
 
     [HttpGet("by/{org}/{slug}/export/pptx")]

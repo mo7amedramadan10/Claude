@@ -20,6 +20,10 @@ public sealed class PageRenderRequest
     /// <summary>فهارس الشرائح المطلوبة (من صفر)؛ null = الكل حتى <see cref="MaxImages"/>.</summary>
     public List<int>? Slides { get; set; }
     public int MaxImages { get; set; } = 20;
+    /// <summary>كثافة لقطة الشرائح (null = 1). التصدير إلى PowerPoint/PDF يطلب 2 لصورة واضحة عند العرض.</summary>
+    public double? Scale { get; set; }
+    /// <summary>مهلة هذه المهمة بالثواني (null = <c>Rendering:TimeoutSeconds</c>) — لعرض طويل يُصدَّر كاملًا.</summary>
+    public int? TimeoutSeconds { get; set; }
     /// <summary>نسخة نصية: الصفحة تُقرأ شجرة نص وأنماط (<see cref="EmailDomWalker"/>) وتُصوَّر الرسوم والصور فقط. للصفحات العادية لا الشرائح.</summary>
     public bool Rich { get; set; }
     /// <summary>بدل <see cref="Html"/>: مسار على الخادم نفسه يُفتح كما هو (مثل صفحة لوحة متابعة منشورة <c>/?share=…&amp;mailshot=1</c>).
@@ -133,7 +137,7 @@ public sealed class PageRenderService
         try
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            limit.CancelAfter(TimeSpan.FromSeconds(_config.GetValue("Rendering:TimeoutSeconds", 120)));
+            limit.CancelAfter(TimeSpan.FromSeconds(request.TimeoutSeconds ?? _config.GetValue("Rendering:TimeoutSeconds", 120)));
             var args = new List<string> { "--disable-dev-shm-usage", "--disable-gpu", "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--mute-audio", "--no-first-run", "--disable-extensions" };
             if (_config.GetValue("Rendering:NoSandbox", !OperatingSystem.IsWindows())) args.Add("--no-sandbox");
             browser = await Puppeteer.LaunchAsync(new LaunchOptions { Headless = true, ExecutablePath = exe, Args = args.ToArray(), AcceptInsecureCerts = true, Timeout = 30000 });
@@ -160,7 +164,7 @@ public sealed class PageRenderService
         var paged = request.Kind is "slides" or "motion";
         var board = request.SelfPath is not null;
         var width = paged ? 1280 : request.Kind == "doc" || board ? 820 : 760;
-        var scale = paged ? 1.0 : 2.0;
+        var scale = paged ? Math.Clamp(request.Scale ?? 1.0, 1.0, 3.0) : 2.0;
         await using var page = await browser.NewPageAsync();
         await page.SetViewportAsync(new ViewPortOptions { Width = width, Height = paged ? 720 : 1000, DeviceScaleFactor = scale });
         await page.EmulateMediaFeaturesAsync(new[] { new MediaFeatureValue { MediaFeature = MediaFeature.PrefersReducedMotion, Value = "reduce" } });
@@ -183,7 +187,7 @@ public sealed class PageRenderService
         await Task.Delay(350, ct);
 
         var result = new PageRenderResult { Lang = await page.EvaluateFunctionAsync<string>("() => ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0 || document.documentElement.dir === 'ltr') ? 'en' : 'ar'") };
-        var max = Math.Clamp(request.MaxImages, 1, 40);
+        var max = Math.Clamp(request.MaxImages, 1, 200);
         var total = paged || request.Kind == "design" ? await page.EvaluateFunctionAsync<int>(SlidesJs + " return slides().length; }") : 0;
         if (total >= 2 && (paged || request.Slides is not null))
         {

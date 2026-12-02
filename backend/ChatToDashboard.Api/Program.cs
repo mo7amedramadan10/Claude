@@ -105,6 +105,7 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformTemplateStore
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformAssetStore>();
 // نسخة البريد: تصوير الصفحات بـ Chromium على الخادم + مخزن صور الرسائل
 builder.Services.AddSingleton<ChatToDashboard.Api.Rendering.PageRenderService>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationSlideExportService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Email.EmailSnapshotStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Email.DashboardEmailService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Email.MailSender>();
