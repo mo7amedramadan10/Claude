@@ -164,7 +164,7 @@ public class AnalyticsTools
         var unconnected = new List<string>();
         var systemTables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var disabledSystemTables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        // الأنظمة على مستوى المنصّة أُزيلت: أنظمة المنظمة تدخل جداولَ في «الملفات»، وما يبقى هنا «أنظمةً» هو التكاملات فقط.
+        // الأنظمة على مستوى المنصّة أُزيلت: أنظمة المنظمة تدخل جداولَ في «البيانات»، وما يبقى هنا «أنظمةً» هو التكاملات فقط.
 
         var files = await _repository.ListAsync(selection.EntityId, ct);
         var enabledFiles = new List<string>();

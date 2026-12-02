@@ -3,6 +3,8 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'التصاميم': 'Designs', 'التصاميم المنشورة': 'Published Designs', 'البيانات': 'Data', '✎ التصاميم فقط (مع البيانات)': '✎ Designs only (with Data)',
+
   'لا تغيير منذ السحب السابق': 'no change since the last pull', 'تغيّر عنصر واحد': '1 item changed',
   'في كل موعد يُسحب ما تغيّر فقط منذ آخر سحب (وسحب كامل مرة كل يوم للاطمئنان)، فالفترات القصيرة خفيفة على النظام الخارجي.': 'At each interval only what changed since the last pull is fetched (with one full pull a day as a safety net), so short intervals are light on the external system.',
 
@@ -1465,7 +1467,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   "كل المصادر": "All sources",
   "بلا مصادر": "No sources",
   "🔗 تكامل": "🔗 Integration",
-  "لا ملفات في المشروع بعد — ارفعها من «الملفات».": "No files in the workspace yet — upload them from \"Files\".",
+  "لا ملفات في المشروع بعد — ارفعها من «البيانات».": "No files in the workspace yet — upload them from \"Files\".",
   "مصادر البيانات": "Data sources",
   "الموديل يستعلم عن المصادر المحددة فقط ويبني عليها؛ والتحديث اللاحق للبيانات يلتزم بها.": "The model queries and builds on the selected sources only; later data refreshes stick to them.",
   "هوية": "Identity",
@@ -1588,7 +1590,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   "📊 تغيير بيانات الرسمة": "📊 Change chart data",
   "تطبيق على الرسمة": "Apply to the chart",
   "يحمّل مصادر بياناتك…": "Loading your data sources…",
-  "لا توجد بيانات متاحة لهذا التصميم — ارفع ملفًا من «الملفات» أو اختر مصادر التصميم.": "No data available for this design — upload a file from \"Files\" or choose the design's sources.",
+  "لا توجد بيانات متاحة لهذا التصميم — ارفع ملفًا من «البيانات» أو اختر مصادر التصميم.": "No data available for this design — upload a file from \"Files\" or choose the design's sources.",
   "يسجّل الاستعلام في التصميم…": "Recording the query in the design…",
   "رسمة": "Chart",
   "مكتبة المؤشرات غير محمّلة.": "KPI library isn't loaded.",
@@ -2123,7 +2125,7 @@ window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {},
   "{} — اطلب تعديلًا بالمحادثة": "{1} — request a change in the chat",
   "{} · {} كيلوبايت · {}{}{}{}{}": "{1} · {2} KB · {3}{4}{5}{6}{7}",
   "إصدار {} — {}": "Version {1} — {2}",
-  "حُفظ في «الملفات»{}": "Saved to \"Files\"{1}",
+  "حُفظ في «البيانات»{}": "Saved to \"Files\"{1}",
   "مرجع · {} حرف": "Reference · {1} characters",
   "استُعيد الإصدار كإصدار {}.": "Version restored as version {1}.",
   "مع {} أشخاص": "With {1} people",

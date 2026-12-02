@@ -15,10 +15,10 @@ public static class ScreenAccess
     public static readonly string[] Screens =
         { "chat", "published", "analyst", "decks", "freeform", "sources", "repo", "users", "history", "active", "sharelinks", "presentations", "projects", "viewing" };
 
-    /// <summary>الاختيار الجاهز «تصميم حر فقط»: الشاشة نفسها و«الملفات» ليرفع بياناته (تعرض ملفاته هو فقط).</summary>
+    /// <summary>الاختيار الجاهز «تصميم حر فقط»: الشاشة نفسها و«البيانات» ليرفع بياناته (تعرض ملفاته هو فقط).</summary>
     public static readonly string[] FreeformOnly = { "freeform", "repo" };
 
-    /// <summary>الاختيار الجاهز «اطلاع فقط» (للمديرين): صفحة «للاطلاع» وحدها — ما شورك معه وله رابط منشور يُفتح في تبويب جديد.</summary>
+    /// <summary>الاختيار الجاهز «اطلاع فقط» (للمديرين): صفحة «التصاميم المنشورة» وحدها — ما شورك معه وله رابط منشور يُفتح في تبويب جديد.</summary>
     public static readonly string[] ViewOnly = { "viewing" };
 
     private static readonly string[] Dashboards = { "chat", "history", "active", "sharelinks", "published", "freeform" };

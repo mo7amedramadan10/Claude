@@ -137,10 +137,10 @@
             <li><button type="button" class="nav-link tab" data-screen="published"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="nav-text">اللوحات المنشورة</span><span class="badge hidden" id="published-badge">0</span></button></li>
             <li><button type="button" class="nav-link tab" data-screen="analyst"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-spark"/></svg><span class="nav-text">المحلل الذكي</span></button></li>
             <li><button type="button" class="nav-link tab" data-screen="decks"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-text">منشئ العروض</span></button></li>
-            <li><button type="button" class="nav-link tab" data-screen="freeform"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg><span class="nav-text">تصميم حر</span></button></li>
-            <li><button type="button" class="nav-link tab" data-screen="viewing"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg><span class="nav-text">للاطلاع</span><span class="badge hidden" id="viewing-badge" aria-label="عناصر جديدة">0</span></button></li>
+            <li><button type="button" class="nav-link tab" data-screen="freeform"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg><span class="nav-text">التصاميم</span></button></li>
+            <li><button type="button" class="nav-link tab" data-screen="viewing"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg><span class="nav-text">التصاميم المنشورة</span><span class="badge hidden" id="viewing-badge" aria-label="عناصر جديدة">0</span></button></li>
             <li><button type="button" class="nav-link tab" data-screen="sources"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg><span class="nav-text">المصادر</span></button></li>
-            <li><button type="button" class="nav-link tab" data-screen="repo"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-text">الملفات</span><span class="badge" id="repo-badge">0</span></button></li>
+            <li><button type="button" class="nav-link tab" data-screen="repo"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-text">البيانات</span><span class="badge" id="repo-badge">0</span></button></li>
           </ul>
         </li>
       </ul>
@@ -1469,7 +1469,7 @@
   <aside id="ff-rail" class="cc-rail">
     <div class="chat-head">
       <span class="ai-ava"><img src="img/logo-mark.svg" alt=""></span>
-      <div class="grow"><h2>تصميم حر</h2><p id="ff-head-desc">اختر نوعًا من اللوحة ثم اكتب طلبك</p></div>
+      <div class="grow"><h2>التصاميم</h2><p id="ff-head-desc">اختر نوعًا من اللوحة ثم اكتب طلبك</p></div>
       <button type="button" id="ff-new-btn" class="btn btn-ghost btn-sm" title="تصميم جديد"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>جديد</button>
       <button type="button" id="ff-chat-hide" class="btn btn-ghost btn-sm" aria-controls="ff-rail" title="إخفاء المحادثة لمساحة عمل أوسع"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sidebar"/></svg>إخفاء المحادثة</button>
     </div>
@@ -1481,7 +1481,7 @@
         <!-- لوحة اختيار المصادر لتصميم حر: الأنظمة والملفات التي يُبنى عليها التصميم (null = كل مصادر المشروع) -->
         <div id="ff-src-panel" class="ff-src-panel hidden" role="dialog" aria-label="مصادر البيانات للتصميم"></div>
         <div id="ff-id-pick" class="ff-src-panel ff-id-pick hidden" role="dialog" aria-label="هوية العرض للتصميم الجديد"></div>
-        <!-- ملفات مرفقة بالرسالة: صور تُوضع في الصفحة، مستندات مرجعية يُقرأ نصها، وملفات بيانات تُحفظ في «الملفات» وتصير مصدرًا -->
+        <!-- ملفات مرفقة بالرسالة: صور تُوضع في الصفحة، مستندات مرجعية يُقرأ نصها، وملفات بيانات تُحفظ في «البيانات» وتصير مصدرًا -->
         <div id="ff-files" class="ff-files hidden" aria-live="polite"></div>
         <!-- نطاق التعديل بالمحادثة لتصميم قائم: الشريحة الحالية (افتراضيًا لصفحة شرائح) أو العنصر المحدد أو العرض كله — الموديل لا يرى إلا النطاق -->
         <div id="ff-scope" class="ff-scope hidden"><label for="ff-scope-sel">🎯 نطاق التعديل</label><select id="ff-scope-sel"></select><small id="ff-scope-hint" class="muted"></small></div>
@@ -1564,7 +1564,7 @@
       <!-- حالة البداية: نسخة من معرض Artifacts في Claude — عنوان، تبويبات (الكل/تصاميمي/مشترك معي)، بحث وتصفية بالنوع وتبديل العرض، بطاقات «اصنع شيئًا جديدًا»، ثم التصاميم السابقة بمعاينات مصغّرة -->
       <div id="ff-start" class="ff-start">
         <div class="ff-gal-head">
-          <h2 class="ff-gal-title">تصميم حر</h2>
+          <h2 class="ff-gal-title">التصاميم</h2>
         </div>
         <div class="ff-make">
           <div class="ff-sec-head"><h3>اصنع شيئًا جديدًا</h3><p>اختر نوع المخرج، ثم نموذجًا أو تصميمًا حرًّا، واكتب طلبك في المحادثة.</p></div>
@@ -1708,7 +1708,7 @@
   </section>
 </main>
 
-<!-- «للاطلاع» داخل المشروع: كل ما له رابط منشور فعّال مما يراه المستخدم (منشوراته وما شورك معه: تصاميم تصميم حر ولوحات المتابعة) — بطاقات كمعرض تصميم حر،
+<!-- «التصاميم المنشورة» داخل المشروع: كل ما له رابط منشور فعّال مما يراه المستخدم (منشوراته وما شورك معه: تصاميم تصميم حر ولوحات المتابعة) — بطاقات كمعرض تصميم حر،
      والنقر يفتح الرابط المنشور نفسه في تبويب جديد. للمديرين باختيار «اطلاع فقط» في صلاحيات الشاشات. -->
 <main id="screen-no-entity" class="screen">
   <div class="noent-card" role="status">
@@ -1722,7 +1722,7 @@
 <main id="screen-viewing" class="screen">
   <div class="ff-start vw-start" id="vw-start">
     <div class="ff-sec-head vw-head">
-      <h2 class="vw-title">للاطلاع</h2>
+      <h2 class="vw-title">التصاميم المنشورة</h2>
       <p id="vw-desc">كل ما نُشر في هذا المشروع مما تراه: منشوراتك وما شاركه زملاؤك معك — اضغط أي بطاقة لفتحها في تبويب جديد.</p>
     </div>
     <div class="ff-sec-head ff-recent-head vw-bar">
@@ -1750,7 +1750,7 @@
     <span class="settings-banner-icon">🔌</span>
     <div>
       <div class="settings-banner-title">اربط أنظمة منظمتك واسحب بياناتها جداولَ جاهزة للوحات</div>
-      <div class="settings-banner-text">اختر النظام وأدخل بياناته فقط. البيانات تُسحب وتظهر في «الملفات» و«المصادر» للكيانات التي تمنحها الصلاحية،
+      <div class="settings-banner-text">اختر النظام وأدخل بياناته فقط. البيانات تُسحب وتظهر في «البيانات» و«المصادر» للكيانات التي تمنحها الصلاحية،
         فتُبنى عليها لوحات المتابعة والتصاميم كأي ملف. بيانات الدخول تُحفظ مشفّرة ولا تُعرض بعد الحفظ.</div>
     </div>
   </div>
@@ -2436,7 +2436,7 @@
             <label class="switch"><input type="checkbox" role="switch" id="user-allow-all-screens" checked aria-label="الوصول لكل الشاشات"><span></span></label>
           </div>
           <div class="um-presets"><span class="um-note">اختيارات جاهزة:</span>
-            <button type="button" id="user-screens-preset" class="btn btn-ghost btn-sm">✎ تصميم حر فقط (مع الملفات)</button>
+            <button type="button" id="user-screens-preset" class="btn btn-ghost btn-sm">✎ التصاميم فقط (مع البيانات)</button>
             <button type="button" id="user-screens-viewonly" class="btn btn-ghost btn-sm">👁 اطلاع فقط (للمديرين)</button>
           </div>
           <div id="user-screens-wrap" class="hidden">

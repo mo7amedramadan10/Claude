@@ -9,7 +9,7 @@ namespace ChatToDashboard.Api.Freeform;
 
 /// <summary>
 /// مرفق رسالة في محادثة تصميم حر: <c>doc</c> (نص مستخرج حتميًا من ملف مرجعي)، <c>image</c> (صورة مخزّنة برابط عام
-/// <c>/api/freeform/assets/{id}</c> يضعها الموديل في الصفحة)، أو <c>data</c> (ملف بيانات حُفظ في «الملفات» وصار مصدرًا يستعلم عنه).
+/// <c>/api/freeform/assets/{id}</c> يضعها الموديل في الصفحة)، أو <c>data</c> (ملف بيانات حُفظ في «البيانات» وصار مصدرًا يستعلم عنه).
 /// </summary>
 public class FreeformAttachment
 {

@@ -13,7 +13,7 @@ public record SyncedTable(string Key, string Name, int Rows, int Columns, int? C
 public record SyncOutcome(bool Ok, string? Error, IReadOnlyList<SyncedTable> Tables, int Entities);
 
 /// <summary>
-/// يسحب بيانات نظام خارجي مرة ويكتب كل جدول ملفًّا في «الملفات» لكل كيان مسموح له، بمصدر داخلي
+/// يسحب بيانات نظام خارجي مرة ويكتب كل جدول ملفًّا في «البيانات» لكل كيان مسموح له، بمصدر داخلي
 /// <c>jeem-system://&lt;systemId&gt;/&lt;dataset&gt;</c> — فيدخل مسار الملفات المعتاد (المصادر، طبقة المعنى، اللوحات، التصاميم) بلا استثناء.
 /// الجداول بلا صاحب فيراها كل أعضاء الكيان. الكيان الذي سُحبت صلاحيته تُحذف جداوله.
 /// </summary>

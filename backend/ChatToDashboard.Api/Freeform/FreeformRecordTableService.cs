@@ -8,7 +8,7 @@ namespace ChatToDashboard.Api.Freeform;
 
 /// <summary>
 /// سجلات تصميم حر كمصدر بيانات (المرحلة 2): كل مجموعة سجلات تُبنى جدولًا حقيقيًا في مخطط الكيان (<c>ent_&lt;id&gt;</c>) عبر مسار
-/// «الملفات» نفسه — ملف مرتبط بمصدر داخلي <c>jeem-design://&lt;designId&gt;/&lt;collection&gt;</c> — فيظهر في «المصادر» وتحلّله طبقة المعنى،
+/// «البيانات» نفسه — ملف مرتبط بمصدر داخلي <c>jeem-design://&lt;designId&gt;/&lt;collection&gt;</c> — فيظهر في «المصادر» وتحلّله طبقة المعنى،
 /// وتعمل عليه المحادثة ولوحات المتابعة و«📊 رسمة من بياناتي» والتحديث الحيّ وتنبيه «تغيّرت البيانات» بلا تغيير. يُعاد بناؤه بعد كل
 /// إدخال/تعديل/حذف بتأخير قصير يجمع الإدخالات المتتالية في إعادة بناء واحدة. صاحب الملف = صاحب التصميم.
 /// </summary>
@@ -40,7 +40,7 @@ public class FreeformRecordTableService
         return (rest[..slash], Uri.UnescapeDataString(rest[(slash + 1)..]));
     }
 
-    /// <summary>اسم الملف في «الملفات»: «سجلات: &lt;المجموعة&gt; — &lt;عنوان التصميم&gt;».</summary>
+    /// <summary>اسم الملف في «البيانات»: «سجلات: &lt;المجموعة&gt; — &lt;عنوان التصميم&gt;».</summary>
     public static string DisplayNameOf(string designTitle, string collection)
     {
         var t = (designTitle ?? "").Trim(); if (t.Length > 80) t = t[..80] + "…";

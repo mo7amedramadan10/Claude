@@ -171,7 +171,7 @@ public class ShareStore
         return rows.ToList();
     }
 
-    /// <summary>صفحة «للاطلاع»: روابط اللوحات الحيّة (غير الملغاة) لمجموعة لوحات محفوظة في منظمة، أيًّا كان من نشرها.</summary>
+    /// <summary>صفحة «التصاميم المنشورة»: روابط اللوحات الحيّة (غير الملغاة) لمجموعة لوحات محفوظة في منظمة، أيًّا كان من نشرها.</summary>
     public async Task<IReadOnlyList<SharedDashboard>> ListByHistoryIdsAsync(string? organizationId, IReadOnlyCollection<string> historyIds, CancellationToken ct = default)
     {
         if (historyIds.Count == 0) return Array.Empty<SharedDashboard>();

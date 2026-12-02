@@ -4770,7 +4770,7 @@ const DASH_GAL_LAYOUTS = {
 // that do instead of spreading `undefined` into the thumbnail (which rendered a literal
 // "t-undefined"/"undefined" glyph for any dashboard with fewer than 10 widgets total).
 // نوع العنصر ← شكل المصغّرة: أنواع اللوحات الحقيقية (bar/pie/area/stages…) لا مقابل لها حرفيًا في DASH_GAL_GLYPH،
-// وكانت تُرسم نصًّا «undefined» في «للاطلاع» وبطاقات «لوحات المتابعة» وبعض نماذج الكتالوج.
+// وكانت تُرسم نصًّا «undefined» في «التصاميم المنشورة» وبطاقات «لوحات المتابعة» وبعض نماذج الكتالوج.
 function dashGalGlyphOf(type) {
   const t = String(type || '').toLowerCase();
   if (DASH_GAL_GLYPH[t]) return t;
@@ -8222,9 +8222,9 @@ const ENTITY_SCOPED_SCREENS = new Set(['chat', 'published', 'analyst', 'decks', 
 // target of more than one nav link (e.g. "users" is both "الصلاحيات" under the project and
 // "المستخدمون" under الإدارة).
 const SCREEN_LABELS = {
-  chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', sources: 'المصادر', users: 'الصلاحيات', repo: 'الملفات',
+  chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', sources: 'المصادر', users: 'الصلاحيات', repo: 'البيانات',
   history: 'السجل', active: 'اللوحات النشطة', sharelinks: 'روابط المشاركة',
-  projects: 'المشاريع', presentations: 'العروض التقديمية', viewing: 'للاطلاع', 'claude-chat': 'محادثة Claude', decks: 'منشئ العروض', freeform: 'تصميم حر', settings: 'الإعدادات', 'llm-keys': 'مفاتيح الموديلات', integrations: 'التكاملات الخارجية', 'org-systems': 'الأنظمة الخارجية',
+  projects: 'المشاريع', presentations: 'العروض التقديمية', viewing: 'التصاميم المنشورة', 'claude-chat': 'محادثة Claude', decks: 'منشئ العروض', freeform: 'التصاميم', settings: 'الإعدادات', 'llm-keys': 'مفاتيح الموديلات', integrations: 'التكاملات الخارجية', 'org-systems': 'الأنظمة الخارجية',
   organizations: 'المنظمات', 'templates-admin': 'مكتبة النماذج',
 };
 // Topbar breadcrumb ("تسلسل الصفحات"): المنظمة (or المنصّة for the platform-only
@@ -10418,7 +10418,7 @@ el('ff-view-btn').addEventListener('click', () => { FF.gal.list = !FF.gal.list; 
 window.addEventListener('resize', () => { if (!el('ff-start').classList.contains('hidden')) ffScaleThumbs(); });
 function ffKindChip(k) { const info = FF_KINDS[k]; return info ? `<span class="ff-kind-chip">${esc(info.label)}</span>` : ''; }
 
-// ---------- «للاطلاع» داخل المشروع: كل ما له رابط منشور مما يراه المستخدم — منشوراته وما شورك معه (GET /api/viewing) ----------
+// ---------- «التصاميم المنشورة» داخل المشروع: كل ما له رابط منشور مما يراه المستخدم — منشوراته وما شورك معه (GET /api/viewing) ----------
 // بطاقات بأسلوب معرض تصميم حر؛ البطاقة رابط حقيقي يفتح الرابط المنشور نفسه في تبويب جديد (لا عارض داخل المنصة).
 // «جديد» = ما شاركه غيره ولم يفتحه بعد، أو نُشر تحديث له بعد آخر فتح — يُحفظ محليًا لكل مشاهد (localStorage jeemViewSeen)؛
 // منشورات المستخدم نفسه لا تُعدّ جديدة أبدًا.
@@ -10776,7 +10776,7 @@ function ffRenderSourcesPanel() {
     <label class="source-item head"><input type="checkbox" id="ff-src-all" ${!sel ? 'checked' : ''}> كل المصادر</label><hr>
     ${sys.length ? `<div class="source-item head" style="cursor:default">الأنظمة</div><div class="nested">${sys.map(x => `<label class="source-item"><input type="checkbox" class="ff-src-cb" data-kind="systems" data-id="${esc(x.id)}" ${on('systems', x.id) ? 'checked' : ''}><span class="grow">${esc(x.name)}</span>${x.kind === 'integration' ? '<span class="note">🔗 تكامل</span>' : ''}</label>`).join('')}</div>` : ''}
     ${sys.length && files.length ? '<hr>' : ''}
-    ${files.length ? `<div class="source-item head" style="cursor:default">الملفات</div><div class="nested">${files.map(x => `<label class="source-item"><input type="checkbox" class="ff-src-cb" data-kind="files" data-id="${esc(x.id)}" ${on('files', x.id) ? 'checked' : ''}><span class="grow">${esc(x.name)}</span><span class="note">${esc(x.category || '')}</span></label>`).join('')}</div>` : '<div class="nested-empty">لا ملفات في المشروع بعد — ارفعها من «الملفات».</div>'}
+    ${files.length ? `<div class="source-item head" style="cursor:default">الملفات</div><div class="nested">${files.map(x => `<label class="source-item"><input type="checkbox" class="ff-src-cb" data-kind="files" data-id="${esc(x.id)}" ${on('files', x.id) ? 'checked' : ''}><span class="grow">${esc(x.name)}</span><span class="note">${esc(x.category || '')}</span></label>`).join('')}</div>` : '<div class="nested-empty">لا ملفات في المشروع بعد — ارفعها من «البيانات».</div>'}
     <div class="ff-src-foot">الموديل يستعلم عن المصادر المحددة فقط ويبني عليها؛ والتحديث اللاحق للبيانات يلتزم بها.</div>`;
   const read = () => ({ systems: [...panel.querySelectorAll('.ff-src-cb[data-kind="systems"]:checked')].map(c => c.dataset.id), files: [...panel.querySelectorAll('.ff-src-cb[data-kind="files"]:checked')].map(c => c.dataset.id) });
   panel.querySelectorAll('.ff-src-cb').forEach(cb => cb.addEventListener('change', () => { ffSetSources(read()); ffRenderSourcesPanel(); }));
@@ -11255,7 +11255,7 @@ el('ff-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftK
 
 // ===== مرفقات محادثة تصميم حر والإملاء الصوتي =====
 // الصور تُرفع وتعود برابط عام يضعه الموديل في الصفحة؛ المستندات (PDF/PowerPoint/Word/HTML/نص) يُستخرج نصها حتميًا ويُرسل مع الطلب
-// مرجعًا؛ ملفات البيانات (Excel/CSV) تُحفظ في «الملفات» بالمسار المعتاد وتصير مصدرًا يستعلم عنه الموديل. في «لوحات المتابعة» البيانات فقط.
+// مرجعًا؛ ملفات البيانات (Excel/CSV) تُحفظ في «البيانات» بالمسار المعتاد وتصير مصدرًا يستعلم عنه الموديل. في «لوحات المتابعة» البيانات فقط.
 FF.atts = [];
 const FF_DATA_EXT = /\.(csv|xlsx|xls)$/i;
 const FF_ATT_ICON = { image: '🖼️', doc: '📄', data: '📊' };
@@ -11287,7 +11287,7 @@ async function ffUploadAttachment(a, file) {
       const s = await fetch('/api/repository/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: p.token, displayName: file.name.replace(/\.[^.]+$/, ''), description: 'مرفق من محادثة تصميم حر', category: 'مرفقات تصميم حر' }) });
       const saved = await s.json().catch(() => ({}));
       if (!s.ok) throw new Error(saved.error || `(${s.status})`);
-      a.table = saved.tableName || saved.displayName || file.name; a.note = `حُفظ في «الملفات»${p.rowCount ? ` · ${p.rowCount.toLocaleString('en-US')} صف` : ''}`;
+      a.table = saved.tableName || saved.displayName || file.name; a.note = `حُفظ في «البيانات»${p.rowCount ? ` · ${p.rowCount.toLocaleString('en-US')} صف` : ''}`;
       await loadSources().catch(() => {});
       if (!ffTrackSourcesMode() && FF.sources && saved.id && !FF.sources.files.includes(saved.id)) ffSetSources({ systems: FF.sources.systems, files: [...FF.sources.files, saved.id] });
       if (typeof dashGalFeasibility !== 'undefined') dashGalFeasibility = null;
@@ -11580,7 +11580,7 @@ async function ffdmOpen(replace) {
       if (!r.ok) throw new Error(d.error || `(${r.status})`); FFDM.cat = d; FFDM.catFor = FF.design.id;
     }
     const ts = FFDM.cat.tables || [];
-    if (!ts.length && !(FFDM.cat.dashboards || []).length) { el('ffdm-preview').innerHTML = '<div class="ffdm-empty">لا توجد بيانات متاحة لهذا التصميم — ارفع ملفًا من «الملفات» أو اختر مصادر التصميم.</div>'; return; }
+    if (!ts.length && !(FFDM.cat.dashboards || []).length) { el('ffdm-preview').innerHTML = '<div class="ffdm-empty">لا توجد بيانات متاحة لهذا التصميم — ارفع ملفًا من «البيانات» أو اختر مصادر التصميم.</div>'; return; }
     el('ffdm-table').innerHTML = ts.map(t => `<option value="${esc(t.table)}">${esc(t.name)} (${(t.rows >= 0 ? t.rows : 0).toLocaleString('en-US')} صف)</option>`).join('');
     ffdmRenderForm(); ffdmBindPreset(); ffdmRenderDash(); ffdmSetMode(ts.length ? 'table' : 'dash'); el('ffdm-table').focus();
   } catch (e) { el('ffdm-preview').innerHTML = `<div class="ffdm-empty bad">تعذّر تحميل البيانات: ${esc(e.message)}</div>`; }
@@ -14005,7 +14005,7 @@ function renderCurrentUser() {
   // AppUser.IsPlatformOwner and OrganizationsController.
   el('platform-menu').classList.toggle('hidden', !u.isPlatformOwner);
   applyScreenAccess();
-  // «للاطلاع»: عدّاد الجديد في القائمة الجانبية من أول تحميل (لا ينتظر فتح الشاشة)
+  // «التصاميم المنشورة»: عدّاد الجديد في القائمة الجانبية من أول تحميل (لا ينتظر فتح الشاشة)
   if (screenAllowed('viewing')) loadViewingItems().catch(() => {});
   // محادثة Claude: يظهر البند فقط لمن تسمح له إعدادات الخادم (ClaudeCli:AllowedRoles).
   ccLoadStatus();
@@ -16630,7 +16630,7 @@ el('new-project-form').addEventListener('submit', async e => {
 
 
 // ---------- الأنظمة الخارجية على مستوى المنظمة: /api/org-systems ----------
-// كتالوج أنواع (21 نظامًا) ← نموذج يتولّد من حقول النوع ← الربط يسحب البيانات جداولَ في «الملفات» للكيانات الممنوحة.
+// كتالوج أنواع (21 نظامًا) ← نموذج يتولّد من حقول النوع ← الربط يسحب البيانات جداولَ في «البيانات» للكيانات الممنوحة.
 const OS = { catalog: null, systems: [], entities: [], cat: '', def: null, edit: null, timer: null };
 const osIsEn = () => state.lang === 'en';
 const osName = d => (osIsEn() && d.nameEn) ? d.nameEn : d.name;
@@ -17086,7 +17086,7 @@ function togglePermList(listId, allCheckboxId) {
 }
 
 el('user-allow-all-systems').addEventListener('change', () => togglePermList('user-systems-list', 'user-allow-all-systems'));
-const SCREEN_PICK_LABELS = { freeform: 'تصميم حر', repo: 'الملفات', chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', decks: 'منشئ العروض', sources: 'المصادر', users: 'الصلاحيات', history: 'السجل', active: 'اللوحات النشطة', sharelinks: 'روابط المشاركة', presentations: 'العروض التقديمية', projects: 'المشاريع', viewing: 'للاطلاع' };
+const SCREEN_PICK_LABELS = { freeform: 'التصاميم', repo: 'البيانات', chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', decks: 'منشئ العروض', sources: 'المصادر', users: 'الصلاحيات', history: 'السجل', active: 'اللوحات النشطة', sharelinks: 'روابط المشاركة', presentations: 'العروض التقديمية', projects: 'المشاريع', viewing: 'التصاميم المنشورة' };
 // قائمة الشاشات: صف لكل شاشة بأيقونتها من القائمة الجانبية واسمها ومفتاح تشغيل/إيقاف (القيمة في input.value كما كانت للحفظ)
 function umSwitchRow({ icon, name, sub, value, checked, attrs = '' }) {
   return `<label class="um-sw-row"><svg class="icon" aria-hidden="true"><use href="${esc(icon)}"/></svg>`
@@ -17116,7 +17116,7 @@ el('user-screens-preset').addEventListener('click', () => {
   el('user-allow-all-screens').checked = false; renderUserScreens(FREEFORM_ONLY_SCREENS); syncUserScreensUi();
   el('user-allow-all-systems').checked = false; el('user-systems-list').querySelectorAll('input').forEach(i => { i.checked = false; }); togglePermList('user-systems-list', 'user-allow-all-systems');
 });
-// «اطلاع فقط» (للمديرين): صفحة «للاطلاع» وحدها — يفتح ما شورك معه من روابطه المنشورة، بلا أدوات بناء ولا بيانات
+// «اطلاع فقط» (للمديرين): صفحة «التصاميم المنشورة» وحدها — يفتح ما شورك معه من روابطه المنشورة، بلا أدوات بناء ولا بيانات
 el('user-screens-viewonly').addEventListener('click', () => { el('user-allow-all-screens').checked = false; renderUserScreens(VIEW_ONLY_SCREENS); syncUserScreensUi(); });
 function screensSummary(u) {
   if (u.role === 'Admin' || !Array.isArray(u.allowedScreens)) return 'كل الشاشات';

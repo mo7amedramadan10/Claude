@@ -576,7 +576,7 @@ public partial class FreeformController : ControllerBase
     }
 
     /// <summary>مرفقات رسالة المحادثة (بلا موديل): صورة → تُخزَّن وتعاد برابط عام يضعه الموديل في الصفحة؛ ملف مرجعي
-    /// (PDF/PowerPoint/Word/HTML/نص) → يُعاد نصه المستخرج ليُرسل مع الطلب. ملفات البيانات (Excel/CSV) لا تمر من هنا بل من رفع «الملفات».</summary>
+    /// (PDF/PowerPoint/Word/HTML/نص) → يُعاد نصه المستخرج ليُرسل مع الطلب. ملفات البيانات (Excel/CSV) لا تمر من هنا بل من رفع «البيانات».</summary>
     [HttpPost("attachments")]
     [RequestSizeLimit(30 * 1024 * 1024)]
     public async Task<IActionResult> Attach([FromForm] IFormFile? file, [FromServices] FreeformAssetStore assets, CancellationToken ct)
