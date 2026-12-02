@@ -367,7 +367,9 @@
 .field input:focus, .field textarea:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 4px var(--blue-50); }
 
 /* ---------- شاشة الدخول: حاوية كاملة الشاشة فوق كل حاجة ---------- */
-#login-screen.jeem-scope { position: fixed; inset: 0; z-index: 200; overflow-y: auto; background: var(--surface); }
+#login-screen.jeem-scope, #org-picker-screen.jeem-scope { position: fixed; inset: 0; z-index: 200; overflow-y: auto; background: var(--surface); }
+/* شاشة اختيار المنظمة كانت في تدفق الصفحة فيظهر هيكل المنصة تحتها عند التمرير؛ والهيكل نفسه يُخفى ما دامت إحدى الشاشتين ظاهرة */
+body:has(#login-screen:not(.hidden)) #app-shell, body:has(#org-picker-screen:not(.hidden)) #app-shell { display: none !important; }
 
 /* ---------- الاستجابة: القائمة الجانبية وشريط العنوان (موبايل) ---------- */
 @media (max-width: 860px) {
