@@ -1,7 +1,7 @@
 // عدّة «العرض المباشر» داخل الصفحة المنشورة (تُحقن مع content?follow=1): تعلن لصفحة المشاهدة الشريحة الحالية
 // {jeemPresent:1,type:'state',i,n} وتنفّذ الانتقال الذي يطلبه المقدّم {type:'go',index}. الصفحة في إطار معزول فالتواصل
 // بـ postMessage فقط، والأوامر تُقبل من الصفحة الأم وحدها. تكتشف الشرائح بقاعدة المنصة نفسها (صنف slide أو data-slide،
-// غير متداخلة) وتنتقل بـ goToSlide إن عرّفتها الصفحة، وإلا بصنف التفعيل، وإلا بالتمرير.
+// غير متداخلة، أو عقد window.jeemSlides لصفحة بمحرّكها الخاص) وتنتقل بـ goToSlide إن عرّفتها الصفحة، وإلا بصنف التفعيل، وإلا بالتمرير.
 (function () {
   if (window.__jeemPresent || window.parent === window) return;
   window.__jeemPresent = true;
@@ -26,16 +26,25 @@
     if (c) { list.forEach(function (s, k) { s.classList.toggle(c, k === i); }); try { window.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } })); } catch (e) {} return; }
     window.scrollTo(0, list[i].getBoundingClientRect().top + window.scrollY);
   }
+  // عقد اختياري لصفحة تدير مشاهدها بمحرّكها الخاص (بلا عناصر slide): window.jeemSlides = {count, index(), go(i)}.
+  function api() {
+    var a = window.jeemSlides;
+    if (!a || typeof a.go !== 'function' || typeof a.index !== 'function') return null;
+    var n = +(typeof a.count === 'function' ? a.count() : a.count) || 0;
+    return n >= 2 ? { n: n, a: a } : null;
+  }
   var last = -1, lastN = -1;
   function report(force) {
-    var list = slides(), n = list.length, i = n ? current(list) : 0;
+    var p = api(), list = p ? [] : slides(), n = p ? p.n : list.length, i = 0;
+    try { i = p ? Math.max(0, Math.min(n - 1, +p.a.index() || 0)) : (n ? current(list) : 0); } catch (e) {}
     if (!force && i === last && n === lastN) return;
     last = i; lastN = n;
     try { window.parent.postMessage({ jeemPresent: 1, type: 'state', i: i, n: n }, '*'); } catch (e) {}
   }
   window.addEventListener('message', function (e) {
     var m = e.data; if (!m || m.jeemPresent !== 1 || e.source !== window.parent) return;
-    if (m.type === 'go') { var list = slides(); if (list.length) go(list, +m.index || 0); setTimeout(function () { report(true); }, 80); }
+    if (m.type === 'go') { var p = api(), list = p ? [] : slides();
+      if (p) { try { p.a.go(Math.max(0, Math.min(p.n - 1, +m.index || 0))); } catch (e2) {} } else if (list.length) go(list, +m.index || 0); setTimeout(function () { report(true); }, 80); }
     else if (m.type === 'ping') report(true);
   });
   var soon = 0;
