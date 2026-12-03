@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصفوفتا راسكي وراسي للمسؤوليات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «مصفوفة راسكي وراسي»: أعمدة أو صفوف ملونة (رمادي مزرق، أزرق، أزرق فاتح، برتقالي، أخضر) يحمل كل منها حرف الدور الكبير، وشريطًا أغمق للتسمية، وأيقونة خطية بيضاء، ونصًا توضيحيًا. في شرائح الصفوف دائرة بلون أغمق للأيقونة في جهة البداية. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #FFFFFF; --accent: #3598DB; --bg: #FFFFFF; --c1: #44546B; --c2: #1F74AD; --c3: #3598DB; --c4: #ED7D31; --c5: #70AD46; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .k1 { --c: var(--c1); --d: #333E50; } .k2 { --c: var(--c2); --d: #0E4D76; } .k3 { --c: var(--c3); --d: #1F74AB; }
+  .k4 { --c: var(--c4); --d: #C55B11; } .k5 { --c: var(--c5); --d: #ED7D31; }
+  .ico { color: #fff; } .ico svg { width: 100%; height: 100%; display: block; }
+  /* الأعمدة الرأسية */
+  .col { position: absolute; top: 55px; width: 229px; height: 610px; background: var(--c); color: #fff; }
+  .col .lt { position: absolute; top: 40px; inset-inline-start: 0; width: 100%; height: 125px; margin: 0; display: grid; place-items: center; font-size: 112px; font-weight: 700; line-height: 1; }
+  .col .band { position: absolute; top: 197px; inset-inline-start: 0; width: 100%; height: 85px; margin: 0; display: grid; place-items: center; background: rgb(0 0 0 / .2); font-size: 20px; font-weight: 700; letter-spacing: .2px; }
+  html[lang="ar"] .col .band { font-size: 24px; }
+  .col .ico { position: absolute; top: 309px; inset-inline-start: 64px; width: 100px; height: 100px; }
+  .col .tx { position: absolute; top: 440px; inset-inline-start: 26px; width: 177px; margin: 0; text-align: center; font-size: 18px; line-height: 22.5px; }
+  html[lang="ar"] .col .tx { font-size: 19px; line-height: 26px; }
+  /* الصفوف الأفقية */
+  .row { position: absolute; inset-inline-start: 0; width: 1280px; height: 121px; color: #fff; }
+  .row .bar { position: absolute; top: 0; inset-inline-start: 113px; width: 339px; height: 100%; background: var(--c); }
+  .row .rt { position: absolute; top: 0; inset-inline-start: 456px; width: 764px; height: 100%; background: var(--c); }
+  .row .cell { position: absolute; top: 0; inset-inline-start: 456px; width: 157px; height: 100%; margin: 0; display: grid; place-items: center; background: rgb(0 0 0 / .2); font-size: 58px; font-weight: 700; line-height: 1; }
+  .row .lb { position: absolute; top: 0; inset-inline-start: 196px; width: 250px; height: 100%; margin: 0; display: flex; align-items: center; font-size: 22px; font-weight: 700; }
+  html[lang="ar"] .row .lb { font-size: 25px; }
+  .row .tx { position: absolute; top: 0; inset-inline-start: 688px; width: 440px; height: 100%; margin: 0; display: flex; align-items: center; font-size: 19.5px; line-height: 25px; }
+  html[lang="ar"] .row .tx { font-size: 20px; line-height: 30px; }
+  html[lang="ar"] .row .cell { padding-top: 18px; } html[lang="ar"] .col .lt { padding-top: 38px; }
+  html[lang="ar"] .row .lb, html[lang="ar"] .row .tx { padding-top: 6px; }
+  .row .dot { position: absolute; top: -2px; inset-inline-start: 51px; width: 125px; height: 125px; border-radius: 50%; background: var(--d); display: grid; place-items: center; z-index: 1; }
+  .row .dot .ico { width: 84px; height: 84px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <div class="col k1" style="inset-inline-start:63px"><p class="lt">R</p><p class="band">المسؤول</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(48.5 49.5) rotate(45)"><path d="M-50,0 L-46,-2 L-5,-2 L-5,2 L-46,2 Z"/><rect x="-4" y="-4.5" width="52" height="9" rx="4.5"/></g><g transform="translate(46 52) rotate(-45)"><path d="M26,-4.5 H-37.5 A4.5,4.5 0 0 0 -37.5,4.5 H26"/><circle cx="-37" cy="0" r="1.3"/><path d="M26,-4.5 A12.5,12.5 0 0 1 44,-9 L37,-4 L37,4 L44,9 A12.5,12.5 0 0 1 26,4.5"/></g></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k2" style="inset-inline-start:294px"><p class="lt">A</p><p class="band">المُساءَل</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26.7" cy="35" r="7.3"/><circle cx="70" cy="35" r="7.3"/><circle cx="48.3" cy="48.3" r="7.3"/><path d="M11,61 C11,52 18,47 27,47 C31,47 35,48 38,50 M89,61 C89,52 82,47 70,47 C66,47 62,48 59,50 M33,73 C33,65 40,60 48.3,60 C57,60 64,65 64,73"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k3" style="inset-inline-start:526px"><p class="lt">S</p><p class="band">الداعم</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8,43 L22,27 L30,35 L16,50 Z M70,35 L78,27 L92,43 L84,50 Z"/><path d="M24,34 C30,36 36,36 42,34 M71,38 C65,33 59,32 53,34 L41,42 C38,45 41,49 46,46 L54,42 L70,53 C72,56 69,60 66,58 M68,61 C68,65 64,66 62,64 M63,67 C62,70 58,71 56,69 M57,72 C56,74 55,74 54,74"/><ellipse cx="32" cy="55" rx="5.5" ry="3.6" transform="rotate(40 32 55)"/><ellipse cx="38" cy="61" rx="5.5" ry="3.6" transform="rotate(40 38 61)"/><ellipse cx="44" cy="66.5" rx="5.5" ry="3.6" transform="rotate(40 44 66.5)"/><ellipse cx="50" cy="71.5" rx="5" ry="3.4" transform="rotate(40 50 71.5)"/><path d="M18,48 L27,52"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k4" style="inset-inline-start:757px"><p class="lt">C</p><p class="band">المُستشار</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40,57 H33 L24,65 V57 H17 A3,3 0 0 1 14,54 V30 A3,3 0 0 1 17,27 H55 A3,3 0 0 1 58,30 V37"/><path d="M44,37 H83 A3,3 0 0 1 86,40 V67 A3,3 0 0 1 83,70 H77 V77 L70,70 H44 A3,3 0 0 1 41,67 V40 A3,3 0 0 1 44,37 Z"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k5" style="inset-inline-start:989px"><p class="lt">I</p><p class="band">المُطَّلِع</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25,63 L63,22 Q67,19 70,24 L87,57 Q88,61 84,62 L30,76 Z M25,63 L15,69 L21,80 L30,76 M44,71 L48,80 L62,76 L59,67"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <div class="col k1" style="inset-inline-start:178px"><p class="lt">R</p><p class="band">المسؤول</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(48.5 49.5) rotate(45)"><path d="M-50,0 L-46,-2 L-5,-2 L-5,2 L-46,2 Z"/><rect x="-4" y="-4.5" width="52" height="9" rx="4.5"/></g><g transform="translate(46 52) rotate(-45)"><path d="M26,-4.5 H-37.5 A4.5,4.5 0 0 0 -37.5,4.5 H26"/><circle cx="-37" cy="0" r="1.3"/><path d="M26,-4.5 A12.5,12.5 0 0 1 44,-9 L37,-4 L37,4 L44,9 A12.5,12.5 0 0 1 26,4.5"/></g></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k2" style="inset-inline-start:410px"><p class="lt">A</p><p class="band">المُساءَل</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26.7" cy="35" r="7.3"/><circle cx="70" cy="35" r="7.3"/><circle cx="48.3" cy="48.3" r="7.3"/><path d="M11,61 C11,52 18,47 27,47 C31,47 35,48 38,50 M89,61 C89,52 82,47 70,47 C66,47 62,48 59,50 M33,73 C33,65 40,60 48.3,60 C57,60 64,65 64,73"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k3" style="inset-inline-start:641px"><p class="lt">C</p><p class="band">المُستشار</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40,57 H33 L24,65 V57 H17 A3,3 0 0 1 14,54 V30 A3,3 0 0 1 17,27 H55 A3,3 0 0 1 58,30 V37"/><path d="M44,37 H83 A3,3 0 0 1 86,40 V67 A3,3 0 0 1 83,70 H77 V77 L70,70 H44 A3,3 0 0 1 41,67 V40 A3,3 0 0 1 44,37 Z"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+    <div class="col k4" style="inset-inline-start:873px"><p class="lt">I</p><p class="band">المُطَّلِع</p><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25,63 L63,22 Q67,19 70,24 L87,57 Q88,61 84,62 L30,76 Z M25,63 L15,69 L21,80 L30,76 M44,71 L48,80 L62,76 L59,67"/></svg></div><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <div class="row k1" style="top:55px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(48.5 49.5) rotate(45)"><path d="M-50,0 L-46,-2 L-5,-2 L-5,2 L-46,2 Z"/><rect x="-4" y="-4.5" width="52" height="9" rx="4.5"/></g><g transform="translate(46 52) rotate(-45)"><path d="M26,-4.5 H-37.5 A4.5,4.5 0 0 0 -37.5,4.5 H26"/><circle cx="-37" cy="0" r="1.3"/><path d="M26,-4.5 A12.5,12.5 0 0 1 44,-9 L37,-4 L37,4 L44,9 A12.5,12.5 0 0 1 26,4.5"/></g></svg></div></div><p class="lb">المسؤول</p><p class="cell">R</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k2" style="top:177px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26.7" cy="35" r="7.3"/><circle cx="70" cy="35" r="7.3"/><circle cx="48.3" cy="48.3" r="7.3"/><path d="M11,61 C11,52 18,47 27,47 C31,47 35,48 38,50 M89,61 C89,52 82,47 70,47 C66,47 62,48 59,50 M33,73 C33,65 40,60 48.3,60 C57,60 64,65 64,73"/></svg></div></div><p class="lb">المُساءَل</p><p class="cell">A</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k3" style="top:300px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8,43 L22,27 L30,35 L16,50 Z M70,35 L78,27 L92,43 L84,50 Z"/><path d="M24,34 C30,36 36,36 42,34 M71,38 C65,33 59,32 53,34 L41,42 C38,45 41,49 46,46 L54,42 L70,53 C72,56 69,60 66,58 M68,61 C68,65 64,66 62,64 M63,67 C62,70 58,71 56,69 M57,72 C56,74 55,74 54,74"/><ellipse cx="32" cy="55" rx="5.5" ry="3.6" transform="rotate(40 32 55)"/><ellipse cx="38" cy="61" rx="5.5" ry="3.6" transform="rotate(40 38 61)"/><ellipse cx="44" cy="66.5" rx="5.5" ry="3.6" transform="rotate(40 44 66.5)"/><ellipse cx="50" cy="71.5" rx="5" ry="3.4" transform="rotate(40 50 71.5)"/><path d="M18,48 L27,52"/></svg></div></div><p class="lb">الداعم</p><p class="cell">S</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k4" style="top:423px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40,57 H33 L24,65 V57 H17 A3,3 0 0 1 14,54 V30 A3,3 0 0 1 17,27 H55 A3,3 0 0 1 58,30 V37"/><path d="M44,37 H83 A3,3 0 0 1 86,40 V67 A3,3 0 0 1 83,70 H77 V77 L70,70 H44 A3,3 0 0 1 41,67 V40 A3,3 0 0 1 44,37 Z"/></svg></div></div><p class="lb">المُستشار</p><p class="cell">C</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k5" style="top:545px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25,63 L63,22 Q67,19 70,24 L87,57 Q88,61 84,62 L30,76 Z M25,63 L15,69 L21,80 L30,76 M44,71 L48,80 L62,76 L59,67"/></svg></div></div><p class="lb">المُطَّلِع</p><p class="cell">I</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <div class="row k1" style="top:55px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(48.5 49.5) rotate(45)"><path d="M-50,0 L-46,-2 L-5,-2 L-5,2 L-46,2 Z"/><rect x="-4" y="-4.5" width="52" height="9" rx="4.5"/></g><g transform="translate(46 52) rotate(-45)"><path d="M26,-4.5 H-37.5 A4.5,4.5 0 0 0 -37.5,4.5 H26"/><circle cx="-37" cy="0" r="1.3"/><path d="M26,-4.5 A12.5,12.5 0 0 1 44,-9 L37,-4 L37,4 L44,9 A12.5,12.5 0 0 1 26,4.5"/></g></svg></div></div><p class="lb">المسؤول</p><p class="cell">R</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k2" style="top:177px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26.7" cy="35" r="7.3"/><circle cx="70" cy="35" r="7.3"/><circle cx="48.3" cy="48.3" r="7.3"/><path d="M11,61 C11,52 18,47 27,47 C31,47 35,48 38,50 M89,61 C89,52 82,47 70,47 C66,47 62,48 59,50 M33,73 C33,65 40,60 48.3,60 C57,60 64,65 64,73"/></svg></div></div><p class="lb">المُساءَل</p><p class="cell">A</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k3" style="top:300px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40,57 H33 L24,65 V57 H17 A3,3 0 0 1 14,54 V30 A3,3 0 0 1 17,27 H55 A3,3 0 0 1 58,30 V37"/><path d="M44,37 H83 A3,3 0 0 1 86,40 V67 A3,3 0 0 1 83,70 H77 V77 L70,70 H44 A3,3 0 0 1 41,67 V40 A3,3 0 0 1 44,37 Z"/></svg></div></div><p class="lb">الداعم</p><p class="cell">C</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+    <div class="row k4" style="top:423px"><div class="bar"></div><div class="rt"></div><div class="dot"><div class="ico"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25,63 L63,22 Q67,19 70,24 L87,57 Q88,61 84,62 L30,76 Z M25,63 L15,69 L21,80 L30,76 M44,71 L48,80 L62,76 L59,67"/></svg></div></div><p class="lb">المُستشار</p><p class="cell">I</p><p class="tx">أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 4</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

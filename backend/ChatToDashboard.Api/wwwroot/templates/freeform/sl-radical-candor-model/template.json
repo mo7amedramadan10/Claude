@@ -1,0 +1,37 @@
+{
+  "key": "sl-radical-candor-model",
+  "kind": "slides",
+  "category": "hr",
+  "icon": "🗣️",
+  "name": "نموذج الصراحة الجذرية",
+  "nameEn": "Radical Candor Model",
+  "description": "ست شرائح لمصفوفة الصراحة الجذرية: الأرباع ملونة، ثم إبراز كل ربع، ثم المصفوفة المبسطة",
+  "descriptionEn": "Six slides of the Radical Candor matrix: all quadrants, each quadrant highlighted, then a plain matrix",
+  "sections": [
+    {
+      "title": "المصفوفة كاملة",
+      "titleEn": "Full Matrix"
+    },
+    {
+      "title": "التعاطف المدمّر",
+      "titleEn": "Ruinous Empathy"
+    },
+    {
+      "title": "الصراحة الجذرية",
+      "titleEn": "Radical Candor"
+    },
+    {
+      "title": "العدوانية المنفّرة",
+      "titleEn": "Obnoxious Aggression"
+    },
+    {
+      "title": "التظاهر المتلاعب",
+      "titleEn": "Manipulative Insincerity"
+    },
+    {
+      "title": "المصفوفة المبسطة",
+      "titleEn": "Plain Matrix"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ الصنف g يجعل الربع رماديًا في شرائح الإبراز، والأيقونات رسوم SVG خطية."
+}

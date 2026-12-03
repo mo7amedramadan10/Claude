@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج الصراحة الجذرية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «الصراحة الجذرية»: عنوان أعلى، محوران رماديان بسهمين وتسميتين، أربعة مربعات متدرجة الألوان (أزرق، أخضر، أحمر، برتقالي) بدائرة بيضاء رفيعة في المركز وأيقونة خطية لكل ربع. الصنف g يجعل الربع رماديًا والصنف on يُبقيه ملونًا. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #000000; --ink-2: #262626; --gray-t: #595959; --axis: #A6A6A6; --accent: #3D96F2; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .ttl { position: absolute; top: 40px; inset-inline-start: 64px; margin: 0; font-size: 41px; font-weight: 400; line-height: 1.2; color: var(--ink); letter-spacing: -0.2px; }
+  /* المحوران: رسم SVG يُعكس كاملًا في العربية */
+  .axes { position: absolute; top: 120px; inset-inline-start: 124px; width: 1016px; height: 520px; color: var(--axis); }
+  html[dir="rtl"] .axes { transform: scaleX(-1); }
+  .lb-v { position: absolute; top: 366px; inset-inline-start: -10px; width: 200px; margin: 0; text-align: center; font-size: 22.5px; font-weight: 700; color: var(--ink-2); transform: rotate(-90deg); }
+  html[dir="rtl"] .lb-v { transform: rotate(90deg); }
+  .lb-h { position: absolute; top: 643px; inset-inline-start: 440px; width: 400px; margin: 0; text-align: center; font-size: 22.5px; font-weight: 700; color: var(--ink-2); }
+  /* المربعات الأربعة: زوايا خارجية مدوّرة فقط */
+  .q { position: absolute; width: 483px; height: 237px; }
+  .q1 { top: 129px; inset-inline-start: 152px; border-start-start-radius: 18px; background: linear-gradient(to bottom right, #A3CDF8, #3D96F2); }
+  .q2 { top: 129px; inset-inline-start: 645px; border-start-end-radius: 18px; background: linear-gradient(to bottom right, #7CCC73, #48A93A); }
+  .q3 { top: 376px; inset-inline-start: 152px; border-end-start-radius: 18px; background: linear-gradient(to bottom right, #F4646E, #E8121A); }
+  .q4 { top: 376px; inset-inline-start: 645px; border-end-end-radius: 18px; background: linear-gradient(to bottom right, #FCB94F, #F2930D); }
+  html[dir="rtl"] .q1 { background: linear-gradient(to bottom left, #A3CDF8, #3D96F2); }
+  html[dir="rtl"] .q2 { background: linear-gradient(to bottom left, #7CCC73, #48A93A); }
+  html[dir="rtl"] .q3 { background: linear-gradient(to bottom left, #F4646E, #E8121A); }
+  html[dir="rtl"] .q4 { background: linear-gradient(to bottom left, #FCB94F, #F2930D); }
+  .q.g { background: linear-gradient(to bottom right, #F2F2F2, #D9D9D9); }
+  html[dir="rtl"] .q.g { background: linear-gradient(to bottom left, #F2F2F2, #D9D9D9); }
+  .q h2 { position: absolute; top: 80px; width: 260px; margin: 0; text-align: center; font-size: 31px; font-weight: 700; line-height: 1.26; color: #fff; }
+  .q.g h2 { color: var(--gray-t); }
+  .q1 h2 { inset-inline-start: 31px; } .q2 h2 { inset-inline-start: 194px; }
+  .q3 h2 { top: 80px; inset-inline-start: 30px; } .q4 h2 { top: 72px; inset-inline-start: 194px; }
+  .q3 h2, .q4 h2 { width: 260px; }
+  /* الشريحة الأخيرة: التسميات في منتصف المربعات */
+  .plain .q h2 { inset-inline-start: 111px; top: 80px; }
+  .plain .q4 h2 { inset-inline-start: 111px; top: 72px; }
+  /* الدائرة المركزية والأيقونات */
+  .ring { position: absolute; top: 206px; inset-inline-start: 476px; width: 328px; height: 328px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .9); }
+  .ic { position: absolute; color: #fff; }
+  .ic.g { color: var(--gray-t); }
+  .ic svg { width: 100%; height: 100%; overflow: visible; }
+  .ic1 { top: 278px; inset-inline-start: 544px; width: 60px; height: 56px; }
+  .ic2 { top: 276px; inset-inline-start: 675px; width: 60px; height: 59px; }
+  .ic3 { top: 402px; inset-inline-start: 549px; width: 50px; height: 81px; }
+  .ic4 { top: 404px; inset-inline-start: 668px; width: 73px; height: 79px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4"><h2>العدوانية<br>المنفّرة</h2></div>
+    <div class="ring"></div>
+    <div class="ic ic1"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6,31 C1,26 0,21 0,16 C0,7 7,1 15,1 C21,1 26,5 29,10 C32,5 37,1 44,1 C52,1 59,7 59,15 C59,24 53,31 46,38 L29,55 L18,44"/><path d="M43,13 Q44,19 50,20 Q44,21 43,27 Q42,21 36,20 Q42,19 43,13Z"/><path d="M4,41 C4,37 11,37 11,41 C11,44 8,44 8,47"/><circle cx="8" cy="52" r=".6" fill="currentColor"/></svg></div>
+    <div class="ic ic2"><svg viewBox="0 0 60 59" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1,0 V58 H59"/><rect x="8" y="36" width="12" height="16"/><rect x="27" y="20" width="12" height="32"/><rect x="46" y="1" width="12" height="51"/><path d="M8,28 L34,2 M26,2 H34 V9"/></svg></div>
+    <div class="ic ic3"><svg viewBox="0 0 50 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M49,1.5 H40.5 V17 H49 M40.5,5 C32,5 20,10 8,23 L10,26 M40.5,15 C35,16 32,19 32,26"/><path d="M10,26 L1,75 L5,77 M15,25 L12,44 M32,26 L32,48"/><circle cx="21.5" cy="48" r="3.3"/><path d="M19.5,51.5 L16,61 L5,77 M16,61 L22,68 L21,79 M18,52 L12,44 M19,53 L25,55 L31,52 L32,48"/></svg></div>
+    <div class="ic ic4"><svg viewBox="0 0 73 79" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34.7,3 C44,6 50,14 52,24 C53,30 55,34 59,39 L54,43 L56,47 L49,51 L54,56 C52,60 50,63 48,65 L39,68 L32,80"/><path transform="translate(0 24) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path transform="translate(19 7) rotate(18) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path d="M62,50.7 L70.3,50 M60.3,59 L72,63 M58,68 L63.7,75.3"/></svg></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2 g"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3 g"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4 g"><h2>العدوانية<br>المنفّرة</h2></div>
+    <div class="ring"></div>
+    <div class="ic ic1"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6,31 C1,26 0,21 0,16 C0,7 7,1 15,1 C21,1 26,5 29,10 C32,5 37,1 44,1 C52,1 59,7 59,15 C59,24 53,31 46,38 L29,55 L18,44"/><path d="M43,13 Q44,19 50,20 Q44,21 43,27 Q42,21 36,20 Q42,19 43,13Z"/><path d="M4,41 C4,37 11,37 11,41 C11,44 8,44 8,47"/><circle cx="8" cy="52" r=".6" fill="currentColor"/></svg></div>
+    <div class="ic ic2 g"><svg viewBox="0 0 60 59" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1,0 V58 H59"/><rect x="8" y="36" width="12" height="16"/><rect x="27" y="20" width="12" height="32"/><rect x="46" y="1" width="12" height="51"/><path d="M8,28 L34,2 M26,2 H34 V9"/></svg></div>
+    <div class="ic ic3 g"><svg viewBox="0 0 50 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M49,1.5 H40.5 V17 H49 M40.5,5 C32,5 20,10 8,23 L10,26 M40.5,15 C35,16 32,19 32,26"/><path d="M10,26 L1,75 L5,77 M15,25 L12,44 M32,26 L32,48"/><circle cx="21.5" cy="48" r="3.3"/><path d="M19.5,51.5 L16,61 L5,77 M16,61 L22,68 L21,79 M18,52 L12,44 M19,53 L25,55 L31,52 L32,48"/></svg></div>
+    <div class="ic ic4 g"><svg viewBox="0 0 73 79" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34.7,3 C44,6 50,14 52,24 C53,30 55,34 59,39 L54,43 L56,47 L49,51 L54,56 C52,60 50,63 48,65 L39,68 L32,80"/><path transform="translate(0 24) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path transform="translate(19 7) rotate(18) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path d="M62,50.7 L70.3,50 M60.3,59 L72,63 M58,68 L63.7,75.3"/></svg></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1 g"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3 g"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4 g"><h2>العدوانية<br>المنفّرة</h2></div>
+    <div class="ring"></div>
+    <div class="ic ic1 g"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6,31 C1,26 0,21 0,16 C0,7 7,1 15,1 C21,1 26,5 29,10 C32,5 37,1 44,1 C52,1 59,7 59,15 C59,24 53,31 46,38 L29,55 L18,44"/><path d="M43,13 Q44,19 50,20 Q44,21 43,27 Q42,21 36,20 Q42,19 43,13Z"/><path d="M4,41 C4,37 11,37 11,41 C11,44 8,44 8,47"/><circle cx="8" cy="52" r=".6" fill="currentColor"/></svg></div>
+    <div class="ic ic2"><svg viewBox="0 0 60 59" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1,0 V58 H59"/><rect x="8" y="36" width="12" height="16"/><rect x="27" y="20" width="12" height="32"/><rect x="46" y="1" width="12" height="51"/><path d="M8,28 L34,2 M26,2 H34 V9"/></svg></div>
+    <div class="ic ic3 g"><svg viewBox="0 0 50 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M49,1.5 H40.5 V17 H49 M40.5,5 C32,5 20,10 8,23 L10,26 M40.5,15 C35,16 32,19 32,26"/><path d="M10,26 L1,75 L5,77 M15,25 L12,44 M32,26 L32,48"/><circle cx="21.5" cy="48" r="3.3"/><path d="M19.5,51.5 L16,61 L5,77 M16,61 L22,68 L21,79 M18,52 L12,44 M19,53 L25,55 L31,52 L32,48"/></svg></div>
+    <div class="ic ic4 g"><svg viewBox="0 0 73 79" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34.7,3 C44,6 50,14 52,24 C53,30 55,34 59,39 L54,43 L56,47 L49,51 L54,56 C52,60 50,63 48,65 L39,68 L32,80"/><path transform="translate(0 24) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path transform="translate(19 7) rotate(18) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path d="M62,50.7 L70.3,50 M60.3,59 L72,63 M58,68 L63.7,75.3"/></svg></div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1 g"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2 g"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3 g"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4"><h2>العدوانية<br>المنفّرة</h2></div>
+    <div class="ring"></div>
+    <div class="ic ic1 g"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6,31 C1,26 0,21 0,16 C0,7 7,1 15,1 C21,1 26,5 29,10 C32,5 37,1 44,1 C52,1 59,7 59,15 C59,24 53,31 46,38 L29,55 L18,44"/><path d="M43,13 Q44,19 50,20 Q44,21 43,27 Q42,21 36,20 Q42,19 43,13Z"/><path d="M4,41 C4,37 11,37 11,41 C11,44 8,44 8,47"/><circle cx="8" cy="52" r=".6" fill="currentColor"/></svg></div>
+    <div class="ic ic2 g"><svg viewBox="0 0 60 59" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1,0 V58 H59"/><rect x="8" y="36" width="12" height="16"/><rect x="27" y="20" width="12" height="32"/><rect x="46" y="1" width="12" height="51"/><path d="M8,28 L34,2 M26,2 H34 V9"/></svg></div>
+    <div class="ic ic3 g"><svg viewBox="0 0 50 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M49,1.5 H40.5 V17 H49 M40.5,5 C32,5 20,10 8,23 L10,26 M40.5,15 C35,16 32,19 32,26"/><path d="M10,26 L1,75 L5,77 M15,25 L12,44 M32,26 L32,48"/><circle cx="21.5" cy="48" r="3.3"/><path d="M19.5,51.5 L16,61 L5,77 M16,61 L22,68 L21,79 M18,52 L12,44 M19,53 L25,55 L31,52 L32,48"/></svg></div>
+    <div class="ic ic4"><svg viewBox="0 0 73 79" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34.7,3 C44,6 50,14 52,24 C53,30 55,34 59,39 L54,43 L56,47 L49,51 L54,56 C52,60 50,63 48,65 L39,68 L32,80"/><path transform="translate(0 24) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path transform="translate(19 7) rotate(18) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path d="M62,50.7 L70.3,50 M60.3,59 L72,63 M58,68 L63.7,75.3"/></svg></div>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1 g"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2 g"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4 g"><h2>العدوانية<br>المنفّرة</h2></div>
+    <div class="ring"></div>
+    <div class="ic ic1 g"><svg viewBox="0 0 60 56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6,31 C1,26 0,21 0,16 C0,7 7,1 15,1 C21,1 26,5 29,10 C32,5 37,1 44,1 C52,1 59,7 59,15 C59,24 53,31 46,38 L29,55 L18,44"/><path d="M43,13 Q44,19 50,20 Q44,21 43,27 Q42,21 36,20 Q42,19 43,13Z"/><path d="M4,41 C4,37 11,37 11,41 C11,44 8,44 8,47"/><circle cx="8" cy="52" r=".6" fill="currentColor"/></svg></div>
+    <div class="ic ic2 g"><svg viewBox="0 0 60 59" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1,0 V58 H59"/><rect x="8" y="36" width="12" height="16"/><rect x="27" y="20" width="12" height="32"/><rect x="46" y="1" width="12" height="51"/><path d="M8,28 L34,2 M26,2 H34 V9"/></svg></div>
+    <div class="ic ic3"><svg viewBox="0 0 50 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M49,1.5 H40.5 V17 H49 M40.5,5 C32,5 20,10 8,23 L10,26 M40.5,15 C35,16 32,19 32,26"/><path d="M10,26 L1,75 L5,77 M15,25 L12,44 M32,26 L32,48"/><circle cx="21.5" cy="48" r="3.3"/><path d="M19.5,51.5 L16,61 L5,77 M16,61 L22,68 L21,79 M18,52 L12,44 M19,53 L25,55 L31,52 L32,48"/></svg></div>
+    <div class="ic ic4 g"><svg viewBox="0 0 73 79" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34.7,3 C44,6 50,14 52,24 C53,30 55,34 59,39 L54,43 L56,47 L49,51 L54,56 C52,60 50,63 48,65 L39,68 L32,80"/><path transform="translate(0 24) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path transform="translate(19 7) rotate(18) scale(1.25)" d="M0,4 L8,0 L10,6 L16,4 L23,13 L12,9 L9,13 L7,7 Z"/><path d="M62,50.7 L70.3,50 M60.3,59 L72,63 M58,68 L63.7,75.3"/></svg></div>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><div class="plain">
+    <h1 class="ttl">قالب نموذج الصراحة الجذرية</h1>
+    <svg class="axes" viewBox="124 120 1016 520" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M133,130 V632 H1131 M127,136 L133,130 L139,136 M1125,626 L1131,632 L1125,638"/></svg>
+    <p class="lb-v">الاهتمام الشخصي</p><p class="lb-h">التحدي المباشر</p>
+    <div class="q q1"><h2>التعاطف<br>المدمّر</h2></div>
+    <div class="q q2"><h2>الصراحة<br>الجذرية</h2></div>
+    <div class="q q3"><h2>التظاهر<br>المتلاعب</h2></div>
+    <div class="q q4"><h2>العدوانية<br>المنفّرة</h2></div>
+  </div></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 6</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
