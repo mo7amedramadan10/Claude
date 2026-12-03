@@ -1,0 +1,93 @@
+{
+  "key": "sl-sales-playbook",
+  "kind": "slides",
+  "category": "sales",
+  "icon": "📗",
+  "name": "دليل المبيعات",
+  "nameEn": "Sales Playbook",
+  "description": "تسع عشرة شريحة لدليل مبيعات: المحتويات والعميل المثالي وعملية البيع والتأهيل والتسعير والاعتراضات والمؤشرات والفريق",
+  "descriptionEn": "19 sales playbook slides: contents, ideal customer, process, qualification, pricing, objections, KPIs and team",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "رسالة المبيعات وأهدافها",
+      "titleEn": "Sales Mission & Goals"
+    },
+    {
+      "title": "ملف العميل المثالي",
+      "titleEn": "Ideal Customer Profile",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على عملية البيع",
+      "titleEn": "Sales Process Overview"
+    },
+    {
+      "title": "معايير تأهيل العملاء (تشامب)",
+      "titleEn": "Lead Qualification Criteria (CHAMP)"
+    },
+    {
+      "title": "أساليب الاستكشاف وطرح الأسئلة",
+      "titleEn": "Discovery & Questioning Techniques"
+    },
+    {
+      "title": "رسائل المنتج",
+      "titleEn": "Product Messaging"
+    },
+    {
+      "title": "رسائل الخدمة",
+      "titleEn": "Service Messaging"
+    },
+    {
+      "title": "التموضع التنافسي",
+      "titleEn": "Competitive Positioning",
+      "needsData": true
+    },
+    {
+      "title": "أدوات تمكين المبيعات",
+      "titleEn": "Sales Enablement Tools"
+    },
+    {
+      "title": "إرشادات التسعير والعروض",
+      "titleEn": "Pricing & Proposal Guidelines",
+      "needsData": true
+    },
+    {
+      "title": "التعامل مع الاعتراضات",
+      "titleEn": "Handling Objections"
+    },
+    {
+      "title": "استراتيجيات إتمام الصفقات",
+      "titleEn": "Closing Strategies"
+    },
+    {
+      "title": "التسليم بعد البيع",
+      "titleEn": "Post-Sale Handoff"
+    },
+    {
+      "title": "المؤشرات ولوحات المتابعة",
+      "titleEn": "KPIs & Dashboards",
+      "needsData": true
+    },
+    {
+      "title": "أدوار الفريق ومسؤولياته",
+      "titleEn": "Team Roles & Responsibilities"
+    },
+    {
+      "title": "التدريب والتطوير",
+      "titleEn": "Training & Development"
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وزخارف البلاط، وغيّر النصوص والأرقام فقط؛ أرقام جدول العميل المثالي والمؤشرات في HTML، وأعمدة المراحل في كتلة chart-data والحلقة في chart-data-2."
+}
