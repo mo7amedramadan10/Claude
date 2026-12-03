@@ -1,0 +1,67 @@
+{
+  "key": "sl-social-media-marketing",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "📱",
+  "name": "التسويق عبر وسائل التواصل الاجتماعي",
+  "nameEn": "Social Media Marketing",
+  "description": "اثنتا عشرة شريحة: استراتيجية وأهداف، جمهور بخريطة، قنوات ومقاييس برسوم، حملات، منافسون، ميزانية، وخاتمة",
+  "descriptionEn": "Twelve slides: strategy and goals, audience map, channels and metric charts, campaigns, competitors, budget, close",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "استراتيجية التواصل الاجتماعي",
+      "titleEn": "Social Media Strategy"
+    },
+    {
+      "title": "التركيبة السكانية للجمهور",
+      "titleEn": "Audience Demographics",
+      "needsData": true
+    },
+    {
+      "title": "قنوات التواصل الاجتماعي",
+      "titleEn": "Social Media Channels",
+      "needsData": true
+    },
+    {
+      "title": "استراتيجية المحتوى",
+      "titleEn": "Content Strategy"
+    },
+    {
+      "title": "مقاييس التواصل الاجتماعي",
+      "titleEn": "Social Media Metrics",
+      "needsData": true
+    },
+    {
+      "title": "حملات التواصل الاجتماعي",
+      "titleEn": "Social Media Campaigns",
+      "needsData": true
+    },
+    {
+      "title": "التحليل التنافسي",
+      "titleEn": "Competitive Analysis",
+      "needsData": true
+    },
+    {
+      "title": "الميزانية والموارد",
+      "titleEn": "Budget & Resources",
+      "needsData": true
+    },
+    {
+      "title": "الخاتمة",
+      "titleEn": "Conclusion"
+    },
+    {
+      "title": "أسئلة وأجوبة",
+      "titleEn": "Q&A"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ حصص الدائرة وقيم الأعمدة ونسبة المقياس تُعدَّل في كتلة chart-data، ودبابيس الخريطة تبقى على مواضعها الجغرافية ولا تُعكس الخريطة."
+}

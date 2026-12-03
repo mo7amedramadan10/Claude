@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@700;800&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «التسويق عبر وسائل التواصل الاجتماعي»: خلفيات وبطاقات بتدرّج فيروزي إلى أزرق، حلقات زخرفية شفافة، عناوين كحلية عريضة، دائرة للحصص وأعمدة ومقياس نصف دائري من كتل chart-data، وخريطة عالم لا تُعكس. */
+  :root { --font: 'Noto Sans', 'Segoe UI', Tahoma, Arial, sans-serif; --ink: #1A3B66; --accent: #3678CC; --bg: #FFFFFF; --teal: #55CED7; --blue: #3678CC; --purple: #6A17BD; --green: #51CD9B; --navy: #1A3B66; --dark: #0E2841; --txt: #595959; --txt-2: #3F3F3F; --muted: #9E9E9E; --line: #D7E4F5; --pale: #F4F7FC; --stops: #55CED7 0%, #53C6D8 22%, #4CB6D3 40%, #47A9D2 50%, #429CD0 60%, #3D8CCE 72%, #3882CD 83%, #3678CC 100%; --dk: rgba(0, 30, 60, .2); --gdir: to bottom right; --hdir: to right; --hfont: 'Hanken Grotesk', 'Noto Sans', sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  html[dir="rtl"] { --gdir: to bottom left; --hdir: to left; --hfont: 'Tajawal', sans-serif; }
+  .frame p, .frame h1, .frame h2, .frame h3 { margin: 0; }
+  .grad { background: linear-gradient(var(--gdir), var(--stops)); }
+  /* حلقات زخرفية: حدّ عريض بلون شفاف؛ الدوائر متماثلة فتنعكس مواضعها تلقائيًا */
+  .ring { position: absolute; border-radius: 50%; border-style: solid; }
+  .ring.w { border-color: rgba(255, 255, 255, .16); }
+  .ring.p { border-color: var(--pale); }
+  .ring.w2 { border-color: rgba(255, 255, 255, .22); }
+  /* العنوان والعنوان الفرعي المشتركان */
+  .ttl { position: absolute; top: 62px; inset-inline-start: 97px; font-family: var(--hfont); font-weight: 700; font-size: 59px; line-height: 1.1; color: var(--navy); letter-spacing: -0.3px; white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 800; font-size: 50px; top: 60px; letter-spacing: 0; }
+  .sub { position: absolute; top: 136px; inset-inline-start: 98px; font-size: 22px; font-style: italic; color: var(--txt-2); white-space: nowrap; }
+  html[lang="ar"] .sub { font-style: normal; font-size: 22px; }
+  html[lang="ar"] .s3 .ttl { font-size: 37px; top: 70px; }
+  .para { position: absolute; font-size: 20px; line-height: 25.6px; color: var(--txt); }
+  html[lang="ar"] .para { line-height: 27px; font-size: 20px; }
+  .ic { display: grid; place-items: center; border-radius: 50%; }
+  .ic svg { width: 55%; height: 55%; }
+  .logo { position: absolute; width: 94px; height: 104px; }
+  .photo { position: absolute; object-fit: cover; display: block; }
+
+  /* 1 الغلاف */
+  .s1 { background: linear-gradient(var(--gdir), var(--stops)); }
+  .s1 .panel { position: absolute; top: 188px; inset-inline-start: 725px; width: 600px; height: 560px; background: rgba(255, 255, 255, .26); border-start-start-radius: 38px; }
+  .s1 .logo { top: 60px; inset-inline-start: 58px; }
+  .s1 .cv { position: absolute; top: 272px; inset-inline-start: 109px; font-family: var(--hfont); font-weight: 700; font-size: 78px; line-height: 78px; color: #fff; text-transform: uppercase; letter-spacing: .2px; }
+  html[lang="ar"] .s1 .cv { font-weight: 800; font-size: 66px; line-height: 84px; top: 262px; }
+  .s1 .pill { position: absolute; top: 457px; inset-inline-start: 105px; width: 440px; height: 62px; border-radius: 8px; background: var(--dk); color: #fff; display: grid; place-items: center; font-size: 23.5px; letter-spacing: 3.3px; text-transform: uppercase; }
+  html[lang="ar"] .s1 .pill { letter-spacing: 0; font-size: 27px; }
+  html[lang="ar"] .s8 .ms { font-size: 19px; }
+  /* الصورة المقصوصة تتلاشى عند حافتها الداخلية لتندمج بالخلفية، وتُقلب أفقيًا في العربية لتطابق الخلفية المعكوسة */
+  .s1 .photo { top: 0; inset-inline-start: 745px; width: 535px; height: 720px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px); mask-image: linear-gradient(to right, transparent 0, #000 20px); }
+  html[dir="rtl"] .s1 .photo, html[dir="rtl"] .s12 .photo { transform: scaleX(-1); }
+
+  /* 2 جدول الأعمال */
+  .s2 .row { position: absolute; inset-inline-start: 0; width: 694px; height: 106px; }
+  .s2 .num { position: absolute; top: 0; inset-inline-start: 0; width: 185px; height: 106px; background: #F2F2F2; border-start-end-radius: 18px; border-end-end-radius: 18px; padding-inline-start: 48px; display: grid; place-items: center; font-weight: 700; font-size: 34px; color: #BDBDBD; }
+  .s2 .row h2 { position: absolute; top: 22px; inset-inline-start: 211px; font-size: 25px; font-weight: 700; color: #111; line-height: 1.3; }
+  .s2 .row p { position: absolute; top: 57px; inset-inline-start: 211px; font-size: 20px; color: var(--txt); white-space: nowrap; }
+  .s2 .row.on { border: 1px solid var(--blue); border-inline-start: 0; border-start-end-radius: 18px; border-end-end-radius: 18px; background: linear-gradient(var(--hdir), #E2EDFA, #FFFFFF); }
+  .s2 .row.on .num { top: -1px; background: linear-gradient(var(--hdir), #56CCD8, #377BCC); color: #fff; }
+  .s2 .row.on h2 { top: 21px; color: var(--blue); } .s2 .row.on p { top: 57px; }
+  .s2 .photo { top: 60px; inset-inline-start: 794px; width: 428px; height: 600px; border-radius: 22px; }
+
+  /* 3 الاستراتيجية */
+  .s3 .para { top: 190px; inset-inline-start: 98px; width: 560px; }
+  .s3 .gh { position: absolute; top: 312px; inset-inline-start: 98px; font-size: 29px; font-weight: 700; color: var(--navy); }
+  .s3 .gl { position: absolute; top: 331px; inset-inline-start: 202px; width: 480px; height: 3px; background: linear-gradient(var(--hdir), #3A6DB4, #70CCC9); }
+  .s3 .goal { position: absolute; width: 270px; }
+  .s3 .goal .ic { width: 37px; height: 37px; background: #DDF4F7; color: #5CC7CF; font-size: 22px; font-weight: 700; margin-inline-start: -3px; }
+  .s3 .goal h3 { margin-top: 1px; font-size: 23px; font-weight: 700; color: var(--blue); line-height: 1.3; white-space: nowrap; }
+  .s3 .goal p { font-size: 20px; line-height: 24.5px; color: var(--txt); }
+  .s3 .card { position: absolute; top: 58px; inset-inline-start: 774px; width: 442px; height: 604px; border-radius: 16px; overflow: hidden; color: #fff; }
+  .s3 .card .ring { border-color: rgba(255, 255, 255, .12); }
+  .s3 .card h2 { position: absolute; top: 88px; inset-inline-start: 54px; font-size: 31px; font-weight: 700; }
+  .s3 .card > p { position: absolute; top: 79px; inset-inline-start: 54px; width: 330px; font-size: 20px; line-height: 25.6px; }
+  .s3 .ob { position: absolute; inset-inline-start: 53px; display: flex; gap: 16px; align-items: flex-start; }
+  .s3 .ob .ic { flex: none; width: 54px; height: 54px; background: rgba(0, 40, 70, .25); font-size: 22px; font-weight: 700; margin-top: 3px; }
+  .s3 .ob h3 { font-size: 25px; font-weight: 700; line-height: 1.25; }
+  .s3 .ob p { font-size: 20px; line-height: 25.6px; width: 270px; }
+
+  /* 4 الجمهور: الخريطة لا تُعكس (اتجاه ثابت ltr داخلها) وتنتقل فقط */
+  .s4 .map { position: absolute; top: 185px; inset-inline-start: 10px; width: 650px; height: 275px; }
+  .s4 .map .geo { position: absolute; inset: 0; direction: ltr; }
+  .s4 .map svg { position: absolute; inset: 0; }
+  .s4 .pin { position: absolute; width: 62px; height: 102px; }
+  .s4 .pin span { position: absolute; top: 15px; inset-inline-start: 0; width: 62px; text-align: center; color: #fff; font-size: 20px; font-weight: 700; }
+  .s4 .ph { position: absolute; top: 478px; inset-inline-start: 98px; width: 125px; font-size: 20px; font-weight: 700; line-height: 25.6px; color: var(--txt-2); }
+  .s4 .pp { position: absolute; top: 478px; inset-inline-start: 230px; width: 480px; font-size: 20px; line-height: 25.6px; color: var(--txt); }
+  .s4 .pc { position: absolute; top: 69px; inset-inline-start: 843px; width: 406px; height: 480px; border-radius: 14px; background: linear-gradient(to bottom, #D6E4F5, #FFFFFF); }
+  .s4 .pc .tot { position: absolute; top: 28px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 42px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .s4 .pc .tl { position: absolute; top: 79px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 20px; color: var(--txt-2); }
+  .s4 .pie { position: absolute; top: 205px; inset-inline-start: 900px; width: 292px; height: 292px; }
+  .s4 .lg { position: absolute; top: 512px; inset-inline-start: 843px; width: 406px; display: flex; justify-content: center; gap: 12px; font-size: 13px; color: var(--txt-2); }
+  .s4 .lg i { display: inline-block; width: 8px; height: 8px; margin-inline-end: 4px; }
+  .s4 .bar { position: absolute; top: 556px; inset-inline-start: 31px; width: 1218px; height: 132px; border-radius: 14px; color: #fff; }
+  .s4 .st { position: absolute; top: 34px; display: flex; gap: 20px; align-items: flex-start; }
+  .s4 .st .ic { flex: none; width: 62px; height: 62px; background: var(--dk); }
+  .s4 .st p { font-size: 19px; line-height: 1.2; margin-top: -3px; white-space: nowrap; }
+  .s4 .st b { font-size: 34px; line-height: 1.15; }
+  .s4 .st small { font-size: 18px; opacity: .75; font-weight: 400; }
+
+  /* 5 القنوات */
+  .s5 .tb { position: absolute; top: 207px; inset-inline-start: 65px; width: 845px; height: 443px; border: 2px solid var(--line); border-radius: 14px; }
+  .s5 .col { position: absolute; top: 207px; width: 278px; height: 443px; text-align: center; }
+  .s5 .col + .col { border-inline-start: 2px solid var(--line); }
+  .s5 .col h2 { position: absolute; top: 37px; width: 100%; font-size: 26px; font-weight: 700; color: var(--navy); }
+  .s5 .col .k { position: absolute; width: 100%; font-size: 17px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .s5 .col .v { position: absolute; top: 128px; inset-inline-start: 39px; width: 200px; font-size: 20px; line-height: 25.6px; color: #444; }
+  .s5 .col .n { position: absolute; width: 100%; font-size: 44px; font-weight: 700; line-height: 1.2; }
+  .s5 .col .f { position: absolute; top: 335px; width: 100%; font-size: 20px; color: var(--muted); }
+  .s5 .col hr { position: absolute; inset-inline-start: 24px; width: 228px; margin: 0; border: 0; border-top: 1.5px dashed #E3E8EF; }
+  .s5 .tf { position: absolute; top: 159px; inset-inline-start: 897px; width: 319px; height: 505px; border-radius: 12px; color: #fff; text-align: center; }
+  .s5 .tf .a { position: absolute; width: 100%; font-size: 25px; line-height: 1.2; }
+  .s5 .tf .b { position: absolute; width: 100%; font-size: 48px; font-weight: 700; line-height: 1.2; }
+  .s5 .tf hr { position: absolute; top: 292px; inset-inline-start: 35px; width: 250px; margin: 0; border: 0; border-top: 1.5px dashed rgba(255, 255, 255, .6); }
+  .s5 .tf .r { position: absolute; inset-inline-start: 34px; display: flex; align-items: center; height: 40px; }
+  .s5 .tf .r .ic { width: 40px; height: 40px; background: var(--dk); }
+  .s5 .tf .r b { margin-inline-start: 16px; width: 92px; text-align: start; font-size: 25px; }
+  .s5 .tf .r span { font-size: 20px; opacity: .85; }
+
+  /* 6 استراتيجية المحتوى */
+  .s6 .para { top: 190px; inset-inline-start: 98px; width: 980px; font-size: 20.3px; }
+  .s6 .cd { position: absolute; top: 323px; width: 353px; height: 336px; border-radius: 18px; background: linear-gradient(to bottom, #EAF1FA, #FAFBFD); text-align: center; color: var(--navy); }
+  .s6 .cd.grad { color: #fff; background: linear-gradient(var(--gdir), var(--stops)); }
+  .s6 .cd .ic { position: absolute; top: -44px; inset-inline-start: 132px; width: 88px; height: 88px; border: 7px solid #fff; background: var(--line); color: var(--navy); }
+  .s6 .cd.grad .ic { background: var(--teal); color: #fff; }
+  .s6 .cd .ic svg { width: 45%; height: 45%; }
+  .s6 .cd h2 { position: absolute; top: 76px; width: 100%; font-size: 31px; font-weight: 700; }
+  .s6 .cd p { position: absolute; top: 125px; inset-inline-start: 36px; width: 281px; font-size: 20px; line-height: 25.6px; color: var(--txt); }
+  .s6 .cd.grad p { color: #fff; }
+
+  /* 7 المقاييس */
+  .s7 .bx { position: absolute; top: 205px; inset-inline-start: 31px; width: 1218px; height: 483px; border-radius: 18px; background: linear-gradient(to bottom, #EAF1FA, #FAFCFE 70%); }
+  .s7 .ch { position: absolute; font-size: 23px; font-weight: 700; color: var(--navy); }
+  .s7 .bars { position: absolute; top: 280px; inset-inline-start: 93px; width: 523px; height: 180px; }
+  .s7 .gauge { position: absolute; top: 296px; inset-inline-start: 784px; width: 324px; height: 164px; }
+  .s7 .gv { position: absolute; top: 386px; inset-inline-start: 784px; width: 324px; text-align: center; font-size: 34px; font-weight: 700; color: var(--blue); line-height: 1.2; }
+  .s7 .gl { position: absolute; top: 432px; inset-inline-start: 784px; width: 324px; text-align: center; font-size: 20px; color: var(--muted); }
+  .s7 .kp { position: absolute; top: 505px; inset-inline-start: 31px; width: 1218px; height: 183px; border: 2px solid var(--line); border-radius: 16px; background: #fff; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .s7 .kp > div { text-align: center; padding-top: 28px; }
+  .s7 .kp > div + div { border-inline-start: 2px solid var(--line); }
+  .s7 .kp h3 { font-size: 20px; font-weight: 700; color: #444; }
+  .s7 .kp b { display: block; font-size: 55px; line-height: 1.12; font-weight: 700; }
+  .s7 .kp p { font-size: 18px; color: #444; }
+
+  /* 8 الحملات */
+  .s8 { background: #FBFCFE; }
+  .s8 .lo { position: absolute; top: 290px; inset-inline-start: 0; width: 792px; height: 430px; overflow: hidden; }
+  .s8 .card { position: absolute; top: 221px; width: 332px; height: 282px; border-radius: 16px; background: #fff; border: 1px solid #E1E7F0; }
+  .s8 .card h2 { position: absolute; top: 30px; inset-inline-start: 39px; font-size: 25px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .s8 .gi { position: absolute; inset-inline-start: 41px; display: flex; gap: 9px; font-size: 20px; line-height: 25.6px; color: var(--txt); }
+  .s8 .gi::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #9EE0E6; }
+  .s8 .gi b { color: #444; }
+  .s8 .pm { position: absolute; top: 76px; }
+  .s8 .pm svg { width: 44px; height: 44px; color: var(--navy); display: block; margin-inline-start: -2px; }
+  .s8 .pm p { margin-top: 0; font-size: 20px; color: var(--txt); }
+  .s8 .pm b { display: block; margin-top: -4px; font-size: 26px; color: var(--blue); }
+  .s8 .tlh { position: absolute; top: 508px; inset-inline-start: 98px; font-size: 28px; font-weight: 700; color: #fff; }
+  .s8 .tline { position: absolute; top: 577px; inset-inline-start: 101px; width: 521px; height: 1.5px; background: rgba(255, 255, 255, .85); }
+  .s8 .dot { position: absolute; top: 568px; width: 19px; height: 19px; border-radius: 50%; background: #fff; }
+  .s8 .ms { position: absolute; top: 605px; font-size: 20px; line-height: 26px; color: #fff; white-space: nowrap; }
+  .s8 .photo { top: 60px; inset-inline-start: 792px; width: 488px; height: 660px; border-start-start-radius: 22px; }
+
+  /* 9 المقارنة */
+  .s9 .tb { position: absolute; top: 253px; inset-inline-start: 66px; width: 1149px; height: 388px; border: 2px solid var(--line); border-radius: 14px; }
+  .s9 .vl { position: absolute; top: 253px; inset-inline-start: 929px; width: 2px; height: 388px; background: var(--line); }
+  .s9 .ob { position: absolute; top: 205px; inset-inline-start: 366px; width: 280px; height: 455px; border-radius: 10px; }
+  .s9 .hd { position: absolute; top: 232px; height: 42px; border-radius: 6px; background: #D5E3F6; color: var(--navy); font-size: 22px; font-weight: 700; display: grid; place-items: center; padding-inline: 13px; white-space: nowrap; }
+  .s9 .obh { position: absolute; top: 236px; inset-inline-start: 366px; width: 280px; text-align: center; color: #fff; font-size: 26px; font-weight: 700; }
+  .s9 .rw { position: absolute; inset-inline-start: 88px; width: 1104px; height: 63px; }
+  .s9 .rw + .rw::before { content: ''; position: absolute; top: -1px; inset-inline-start: 0; width: 100%; border-top: 1.5px dashed #E3E8EF; }
+  .s9 .rw.l::before { border-top-color: transparent !important; }
+  .s9 .rw span { position: absolute; top: 0; height: 63px; display: grid; align-items: center; font-size: 21px; white-space: nowrap; }
+  .s9 .rw .c0 { inset-inline-start: 6px; font-weight: 700; color: var(--navy); font-size: 22px; }
+  .s9 .rw .c1 { inset-inline-start: 278px; width: 280px; justify-items: center; color: #fff; }
+  .s9 .rw .c2 { inset-inline-start: 558px; width: 284px; justify-items: center; color: #6F6F6F; }
+  .s9 .rw .c3 { inset-inline-start: 843px; width: 282px; justify-items: center; color: #6F6F6F; }
+  .s9 .dsh { position: absolute; inset-inline-start: 366px; width: 280px; border-top: 1.5px dashed rgba(255, 255, 255, .6); }
+
+  /* 10 الميزانية */
+  .s10 .cd { position: absolute; top: 265px; width: 353px; height: 480px; border-radius: 20px; border: 2px solid var(--line); background: #fff; }
+  .s10 .cd.on { border: 0; background: linear-gradient(to bottom, #55CED7, #3678CC); padding: 2px; }
+  .s10 .cd.on .in { position: absolute; inset: 2px 2px 0 2px; border-radius: 18px; background: #EAF0FA; }
+  .s10 .cd .ic { position: absolute; top: -38px; inset-inline-start: 38px; width: 74px; height: 74px; background: var(--line); color: var(--navy); }
+  .s10 .cd.on .ic { background: var(--teal); color: #fff; }
+  .s10 .cd .ic svg { width: 52%; height: 52%; }
+  .s10 .tx { position: absolute; top: 62px; inset-inline-start: 39px; width: 268px; }
+  .s10 h2 { font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.25; white-space: nowrap; }
+  .s10 .it { font-size: 20px; font-style: italic; color: var(--txt); margin-top: 2px; }
+  html[lang="ar"] .s10 .it { font-style: normal; }
+  .s10 .k { margin-top: 36px; font-size: 20px; font-weight: 700; color: var(--blue); letter-spacing: .3px; }
+  .s10 .k.o { color: var(--purple); margin-top: 0; position: absolute; top: 236px; }
+  .s10 .v { margin-top: 6px; font-size: 22px; line-height: 29px; color: var(--txt); }
+  .s10 .v.o { position: absolute; top: 267px; margin-top: 0; width: 268px; }
+
+  /* 11 الخاتمة */
+  .s11 .pn { position: absolute; top: 26px; inset-inline-start: 576px; width: 676px; height: 669px; border-radius: 26px; color: #fff; }
+  .s11 .pn .lead { position: absolute; top: 81px; inset-inline-start: 163px; width: 450px; font-size: 22.5px; line-height: 29px; }
+  .s11 .pn h2 { position: absolute; top: 230px; inset-inline-start: 164px; font-size: 34px; font-weight: 700; }
+  .s11 .vt { position: absolute; top: 312px; inset-inline-start: 174px; width: 0; height: 232px; border-inline-start: 2px dashed rgba(255, 255, 255, .85); }
+  .s11 .stp { position: absolute; inset-inline-start: 166px; display: flex; gap: 16px; }
+  .s11 .stp::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; background: #D9E2F8; box-shadow: 0 0 0 2px #fff; }
+  .s11 .stp h3 { font-size: 23px; font-weight: 700; line-height: 1.2; }
+  .s11 .stp p { font-size: 20px; font-style: italic; line-height: 1.35; }
+  html[lang="ar"] .s11 .stp p { font-style: normal; }
+  .s11 .photo { top: 221px; inset-inline-start: 88px; width: 576px; height: 412px; border-radius: 18px; }
+
+  /* 12 الأسئلة */
+  .s12 { background: linear-gradient(var(--gdir), var(--stops)); color: #fff; }
+  .s12 .disc { position: absolute; border-radius: 50%; }
+  .s12 .logo { top: 55px; inset-inline-start: 1104px; }
+  .s12 .qa { position: absolute; top: 58px; inset-inline-start: 97px; font-size: 88px; font-weight: 700; line-height: 1.2; }
+  .s12 .qs { position: absolute; top: 177px; inset-inline-start: 98px; width: 300px; font-size: 22px; font-style: italic; line-height: 29px; }
+  html[lang="ar"] .s12 .qs { font-style: normal; }
+  html[lang="ar"] .s12 .qa { font-size: 68px; top: 66px; }
+  .s12 .pn { position: absolute; top: 304px; inset-inline-start: 58px; width: 1164px; height: 356px; border-radius: 14px; background: rgba(255, 255, 255, .2); }
+  .s12 h2 { position: absolute; top: 361px; inset-inline-start: 138px; font-size: 36px; font-weight: 700; }
+  .s12 .ct { position: absolute; inset-inline-start: 139px; display: flex; align-items: center; gap: 21px; font-size: 23px; }
+  .s12 .ct .ic { width: 39px; height: 39px; background: var(--dk); }
+  .s12 .ct .ic svg { width: 46%; height: 46%; }
+  .s12 .photo { top: 80px; inset-inline-start: 540px; width: 515px; height: 585px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 8px), transparent 100%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 8px), transparent 100%); mask-composite: intersect; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><div class="ring w" style="top:-301px;inset-inline-start:296px;width:488px;height:488px;border-width:131px"></div><div class="ring w" style="top:569px;inset-inline-start:-188px;width:456px;height:456px;border-width:131px"></div><div class="panel"></div><svg class="logo" viewBox="0 0 94 104" aria-hidden="true"><g fill="#fff"><path opacity=".52" fill-rule="evenodd" d="M20 2C44 0 76 9 88 18c5 5 5 46 1 60-3 9-30 22-70 25C8 104 3 97 2 82 0 60 0 32 5 15 8 6 12 3 20 2zM18 19c-2 18-2 39 0 56 1 8 3 9 9 9 23-2 45-8 51-13 3-8 3-37 0-45-10-5-38-9-54-9-4 0-6 0-6 2z"/><path opacity=".25" d="M17 19C14 37 14 60 17 77c0 5 2 8 6 8l1 0C12 87 5 82 4 70 2 52 3 33 7 17 9 9 14 9 17 19z"/></g></svg><h1 class="cv">Social media<br>marketing</h1><p class="pill">Presentation template</p><img class="photo" src="/templates/freeform/sl-social-media-marketing/assets/woman-phone.jpg" alt="Woman holding a smartphone with social media notifications"></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><h1 class="ttl">Agenda</h1><p class="sub">Table of contents</p><div class="row" style="top:212px"><div class="num">01</div><h2>Agenda title</h2><p>This is a sample text. Insert your desired text here</p></div><div class="row on" style="top:326px"><div class="num">02</div><h2>Agenda title</h2><p>This is a sample text. Insert your desired text here</p></div><div class="row" style="top:440px"><div class="num">03</div><h2>Agenda title</h2><p>This is a sample text. Insert your desired text here</p></div><div class="row" style="top:553px"><div class="num">04</div><h2>Agenda title</h2><p>This is a sample text. Insert your desired text here</p></div><img class="photo" src="/templates/freeform/sl-social-media-marketing/assets/team-meeting.jpg" alt="Team meeting around a table"></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><div class="ring p" style="top:481px;inset-inline-start:-263px;width:530px;height:530px;border-width:97px"></div><div class="ring p" style="top:402px;inset-inline-start:1004px;width:436px;height:436px;border-width:88px"></div><h1 class="ttl">Social Media Strategy</h1><p class="sub">Add sub-headline or description text here.</p><p class="para">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><h2 class="gh">Goals</h2><div class="gl"></div><div class="goal" style="top:374px;inset-inline-start:98px"><div class="ic">+</div><h3>Brand Awareness</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="goal" style="top:374px;inset-inline-start:394px"><div class="ic">+</div><h3>Customer Loyalty</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="goal" style="top:523px;inset-inline-start:98px"><div class="ic">+</div><h3>Follower Growth</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="goal" style="top:523px;inset-inline-start:394px"><div class="ic">+</div><h3>Traffic Generation</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="card grad"><div class="ring" style="top:344px;inset-inline-start:230px;width:436px;height:436px;border-width:88px"></div><h2 style="top:30px">Objectives</h2><p style="top:79px">This is a sample text. Insert your desired text here. This is a sample text</p><div class="ob" style="top:210px"><div class="ic">01</div><div><h3>Reach</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="ob" style="top:324px"><div class="ic">02</div><div><h3>Engagement.</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="ob" style="top:438px"><div class="ic">03</div><div><h3>Conversion</h3><p>This is a sample text. Insert your desired text here.</p></div></div></div></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><h1 class="ttl">Audience Demographics</h1><p class="sub">Add sub-headline or description text here</p><div class="map"><div class="geo"><svg viewBox="10 185 650 275" width="650" height="275" aria-hidden="true"><path fill="#D4D4D4" fill-rule="evenodd" d="M629,427 626,426 620,430 617,434 618,435 623,434ZM583,426 578,427 579,429 581,430 583,428ZM629,416 630,421 628,423 630,423 631,426 635,421 633,421ZM413,377 411,377 407,382 403,384 404,387 403,389 403,397 404,398 408,398 410,394 414,381ZM545,369 544,369 542,372 543,372ZM535,356 533,360 534,361 536,359 539,363 541,363 538,359 538,358 540,357 539,356ZM555,355 554,356 558,358 557,361 563,362 568,365 567,368 569,368 572,371 581,370 583,373 578,380 577,380 574,375 573,375 573,381 571,385 565,383 562,380 563,379 563,376 557,375 555,377 553,376 551,380 545,379 541,384 539,384 537,389 528,390 524,393 524,401 527,408 529,410 527,413 527,415 529,416 536,415 541,413 544,410 548,410 553,408 559,411 561,415 565,412 566,414 570,417 570,419 574,422 577,421 581,422 587,418 591,410 596,409 604,405 607,400 607,396 608,395 608,371 607,370 607,364 604,359 579,359 578,358 577,359 576,358 575,359 572,359 567,357 559,357ZM536,354 541,354 543,353 536,353ZM493,345 493,347 499,352 502,359 509,364 512,368 525,369 522,367 514,367 510,364 510,358ZM530,343 519,352 516,352 517,357 521,360 528,360 528,358 532,352 530,349 532,346ZM546,342 545,339 538,341 542,343 545,343ZM498,338 498,340 502,348 507,352 507,350 504,344ZM466,338 466,343 467,343 468,341ZM545,334 544,333 542,336 539,336 539,337 542,337 542,336ZM168,326 168,329 176,334 178,337 186,342 188,340 190,340 193,344 192,350 187,355 186,364 190,368 195,379 204,385 206,391 205,392 205,402 203,405 203,411 199,419 200,422 199,424 199,431 197,432 196,434 197,436 196,440 198,445 202,449 206,451 213,450 213,449 211,449 206,444 206,443 212,438 212,436 209,435 215,429 213,426 214,425 218,425 219,422 225,422 227,420 227,416 228,415 232,415 236,411 237,408 242,404 242,399 244,397 255,393 258,386 258,382 260,377 264,377 273,372 284,368 286,364 287,355 285,352 281,352 280,353 275,353 269,355 264,355 263,356 256,357 253,359 251,359 247,356 244,356 242,358 241,355 239,356 236,355 239,353 239,350 235,346 233,345 228,345 224,341 220,339 221,336 220,337 217,336 214,337 210,336 209,337 207,335 205,335 203,338 202,337 202,334 200,334 197,336 194,340 192,340 190,338 184,339 182,337 182,330 181,328 178,328 174,326ZM239,358 240,357 242,358 241,359ZM539,323 534,327 537,331 535,335 541,330 539,330 537,328 539,325ZM200,321 201,323 207,323 207,321 205,320ZM186,315 186,316 195,319 188,315ZM349,288 351,290 353,290 353,289ZM343,284 341,284 342,286ZM579,279 573,277 570,280 570,285 568,289 562,293 556,293 552,296 552,298 554,299 556,297 563,296 569,293 571,291 571,288 572,287 571,282 572,281 579,280ZM316,260 315,259 310,260 310,265 313,265 316,262ZM285,240 285,242 289,244 295,244 299,242 298,240 294,240 293,241ZM150,228 155,231 158,229 158,228 156,227ZM167,227 164,226 161,228 167,228ZM146,225 149,223 152,223 153,224 156,223 155,222 147,222ZM446,221 428,223 419,227 416,230 424,232 425,231 424,228 430,224 442,224ZM638,235 637,234 628,234 627,233 624,233 622,235 620,235 618,233 606,234 601,231 588,231 582,228 581,229 575,228 573,226 577,224 576,223 565,223 565,224 569,224 570,225 570,227 567,230 560,230 559,231 552,232 549,226 548,227 547,226 540,228 524,227 523,226 524,222 512,222 508,220 504,220 499,223 490,222 487,224 480,224 473,227 467,227 472,231 471,233 462,228 459,232 457,229 456,229 456,234 462,233 464,236 463,237 457,236 452,240 450,239 453,236 452,233 453,229 450,227 448,227 443,231 446,235 445,236 432,234 430,236 427,235 425,236 416,236 415,237 410,237 407,239 406,238 407,236 404,235 404,239 403,240 400,239 395,243 388,243 387,242 388,239 396,239 398,238 398,237 395,236 391,236 378,232 365,232 364,233 360,233 354,235 347,242 337,247 337,252 339,254 342,254 344,252 346,252 348,257 354,257 359,251 356,247 359,245 361,245 365,240 370,240 371,241 364,246 366,250 376,249 377,251 376,252 368,252 368,254 367,255 364,255 361,260 347,261 345,259 345,256 343,256 341,258 342,260 340,262 337,262 330,266 329,263 325,260 321,253 316,254 315,256 321,261 318,264 320,266 328,266 329,265 330,267 324,270 320,270 320,271 325,274 325,277 323,279 312,279 311,280 311,289 315,291 323,290 326,288 327,284 330,283 333,279 340,279 341,278 344,278 346,281 351,283 356,287 357,284 348,277 348,276 350,275 358,281 362,287 368,286 369,287 380,289 385,291 389,295 387,297 382,299 374,299 373,300 365,300 362,299 357,302 346,297 344,295 346,293 344,290 333,290 332,291 328,291 325,293 316,294 311,298 310,303 304,307 301,311 302,314 300,316 300,319 293,340 293,343 295,345 326,345 333,342 338,347 342,346 345,349 343,353 343,358 348,364 351,373 351,375 348,378 347,383 352,393 353,400 358,408 359,413 360,414 373,413 382,405 383,400 388,396 387,389 394,384 397,379 396,369 397,368 397,362 398,361 397,351 398,350 399,306 402,303 407,303 408,304 412,304 413,305 424,307 433,311 439,311 441,310 445,312 449,318 451,317 453,318 453,324 460,338 461,342 465,335 465,331 468,325 476,318 480,316 486,316 490,321 491,327 493,327 495,325 497,326 497,332 499,336 500,332 502,331 507,337 510,339 513,336 516,335 517,333 516,328 511,323 510,320 515,316 516,317 516,321 515,322 517,323 518,322 518,318 520,316 528,315 538,305 538,299 534,294 536,293 538,290 534,290 532,289 531,287 537,283 538,286 542,285 543,286 543,289 546,289 547,290 546,294 548,295 550,294 551,292 549,285 555,279 558,279 559,280 567,274 570,270 572,264 573,265 573,272 574,274 575,274 575,271 576,270 575,262 572,262 571,261 568,261 567,262 565,260 563,260 562,259 575,251 589,251 590,252 594,252 600,247 604,246 605,249 607,250 597,256 596,258 598,262 597,268 608,258 609,253 611,250 613,249 623,249 631,246 638,246 636,243 638,241ZM383,354 385,356 383,359 382,358 382,355ZM380,248 382,247 384,250 383,251 381,250ZM36,240 36,241 39,243 45,243 46,244 40,246 39,247 40,250 45,250 46,252 51,252 53,254 46,258 44,258 43,260 55,255 60,256 61,255 60,252 63,249 64,251 66,251 71,248 88,252 96,259 96,262 97,263 99,263 98,261 99,259 104,264 105,267 111,272 112,275 111,276 111,283 113,288 118,294 123,297 128,305 127,308 128,307 136,314 137,314 137,313 134,311 131,305 130,305 127,301 129,299 135,307 138,307 143,304 157,299 160,295 163,282 166,278 185,280 186,281 191,281 197,283 204,283 205,282 204,280 207,277 211,277 212,279 214,279 223,276 222,274 219,275 217,273 215,273 214,270 209,271 208,269 211,267 216,267 217,269 226,265 227,267 225,270 225,272 233,272 234,271 231,268 228,267 230,263 227,260 225,260 222,258 215,250 211,253 208,253 206,251 206,249 200,247 193,247 189,252 183,256 179,256 178,255 178,252 180,248 186,244 186,243 178,240 179,239 186,238 184,235 185,234 192,233 194,235 193,238 199,236 200,237 196,241 192,241 191,242 192,243 200,243 206,246 211,246 212,245 215,246 214,244 210,241 211,240 214,241 219,241 220,240 215,237 210,236 208,232 200,231 192,227 184,227 183,228 180,228 179,230 177,230 176,227 171,228 170,230 172,232 175,232 176,233 178,232 179,233 175,238 173,235 169,235 167,232 163,230 164,236 163,239 161,240 159,234 156,234 157,236 152,238 151,237 144,237 143,236 144,235 151,233 150,232 147,232 145,230 145,227 142,226 143,223 140,223 138,221 135,223 131,223 124,220 120,220 115,223 122,222 124,224 123,225 112,226 109,230 112,231 120,230 124,234 123,235 116,234 115,233 109,233 108,234 106,233 96,233 95,234 88,235 87,234 80,234 79,233 59,232 54,230 52,232 48,232 40,235 40,236 44,237 47,240 46,241 44,241 41,239ZM109,267 110,266 113,268 114,270 112,271ZM125,225 126,224 128,224 131,226 138,225 140,228 139,229 137,228 128,228 126,227ZM158,218 159,220 172,225 186,225 187,224 172,224ZM135,218 131,219 131,220 134,220ZM145,218 149,218 154,220 154,219 151,217 146,217ZM295,209 294,208 290,208 286,211 283,211 281,209 278,202 264,203 263,202 264,201 268,201 267,200 261,200 260,199 257,200 248,200 243,202 239,206 236,204 236,206 233,209 230,209 229,208 219,209 217,212 214,212 210,216 205,219 202,219 202,220 207,223 210,221 211,222 219,222 225,224 228,228 228,231 230,232 232,241 241,249 247,250 248,249 248,246 251,244 252,241 260,240 264,237 272,236 277,234 273,231 274,230 276,230 279,233 280,232 279,228 280,227 285,227 285,224 286,223 285,217ZM234,231 235,232 234,235 233,234ZM229,231 231,229 233,231 232,232Z"/></svg><div class="pin" style="top:58px;inset-inline-start:123px"><svg viewBox="0 0 62 102" width="62" height="102" aria-hidden="true"><path fill="#6A17BD" d="M31 0a31 31 0 0 1 31 31c0 14-9 26-14 38L31 102 14 69C9 57 0 45 0 31A31 31 0 0 1 31 0z"/></svg><span>10%</span></div><div class="pin" style="top:129px;inset-inline-start:248px"><svg viewBox="0 0 62 102" width="62" height="102" aria-hidden="true"><path fill="#3678CC" d="M31 0a31 31 0 0 1 31 31c0 14-9 26-14 38L31 102 14 69C9 57 0 45 0 31A31 31 0 0 1 31 0z"/></svg><span>25%</span></div><div class="pin" style="top:79px;inset-inline-start:359px"><svg viewBox="0 0 62 102" width="62" height="102" aria-hidden="true"><path fill="#55CED7" d="M31 0a31 31 0 0 1 31 31c0 14-9 26-14 38L31 102 14 69C9 57 0 45 0 31A31 31 0 0 1 31 0z"/></svg><span>35%</span></div><div class="pin" style="top:139px;inset-inline-start:568px"><svg viewBox="0 0 62 102" width="62" height="102" aria-hidden="true"><path fill="#0E2841" d="M31 0a31 31 0 0 1 31 31c0 14-9 26-14 38L31 102 14 69C9 57 0 45 0 31A31 31 0 0 1 31 0z"/></svg><span>30%</span></div></div></div><p class="ph">Placeholder text here</p><p class="pp">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><div class="pc"><p class="tot">75,520</p><p class="tl">Total views</p></div><svg class="pie" id="pie" viewBox="0 0 292 292" aria-hidden="true"></svg><div class="lg"><span><i style="background:#6A17BD"></i>Like</span><span><i style="background:#3678CC"></i>Comment</span><span><i style="background:#55CED7"></i>Share</span></div><div class="bar grad"><div class="st" style="inset-inline-start:29px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 1.6c.9 0 1.8.2 2.6.5l-.9 1.3-1.6.2-.6 1.4 1.2 1 .1 1.5-1.5.7-1.7-.6-1.4 1-.1 1.8 1.6 1.4 2 .1 1 1.4-.4 2.4-1.2 1.9-1.1.2-.6-2.5-1.3-1.3.3-1.8-1.8-1.1-1.6-1.9.2-2.1A8.4 8.4 0 0 1 12 3.6zm5.3 1.9a8.4 8.4 0 0 1 2.9 5.6l-1.3-.6-.8-1.9-1.1-.3-.4-1.4.7-1.4z"/></svg></div><div><p>Website visits</p><b>23,175</b><small> ↑ 891</small></div></div><div class="st" style="inset-inline-start:342px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V15H4zm1.6.1v7.8h12.8V5.6zM2 16.2h20v1.1a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 17.3z"/><path d="M12 6.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm-.5 1.1v1.4h-1.4a2.2 2.2 0 0 1 1.4-1.4zm1 0a2.2 2.2 0 0 1 1.4 1.4h-1.4zm-2.4 2.4h1.4v1.4a2.2 2.2 0 0 1-1.4-1.4zm2.4 0h1.4a2.2 2.2 0 0 1-1.4 1.4z"/></svg></div><div><p>Page views</p><b>22,491</b><small> ↑ 245</small></div></div><div class="st" style="inset-inline-start:655px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C6.5 5 2.6 9.3 1.5 12c1.1 2.7 5 7 10.5 7s9.4-4.3 10.5-7C21.4 9.3 17.5 5 12 5zm0 2.2c3.7 0 6.7 2.6 7.9 4.8-1.2 2.2-4.2 4.8-7.9 4.8S5.3 14.2 4.1 12C5.3 9.8 8.3 7.2 12 7.2zm0 1.3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></div><div><p>Total active audience</p><b>2,999</b></div></div><div class="st" style="inset-inline-start:967px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.3" r="3"/><circle cx="5.3" cy="8.8" r="2.3"/><circle cx="18.7" cy="8.8" r="2.3"/><path d="M12 11.3c-3 0-5.5 1.8-5.5 4.3v2.6h11v-2.6c0-2.5-2.5-4.3-5.5-4.3z"/><path d="M5.3 12c-2.1 0-3.9 1.3-3.9 3.1v2.1h4v-1.6c0-1.3.6-2.6 1.6-3.4a4 4 0 0 0-1.7-.2z"/><path d="M18.7 12a4 4 0 0 0-1.7.2c1 .8 1.6 2.1 1.6 3.4v1.6h4v-2.1c0-1.8-1.8-3.1-3.9-3.1z"/></svg></div><div><p>Total audience</p><b>10,500</b></div></div></div></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><div class="ring p" style="top:-314px;inset-inline-start:-224px;width:618px;height:618px;border-width:114px"></div><h1 class="ttl">Social Media Channels</h1><p class="sub">Add sub-headline or description text here</p><div class="tb"></div><div class="col" style="inset-inline-start:65px;width:278px"><h2>SnapLink</h2><p class="k" style="top:98px">Role</p><p class="v">Engagement and brand awareness</p><hr style="top:201px"><p class="k" style="top:217px">Engagement Rate</p><p class="n" style="top:251px;color:var(--blue)">7.5%</p><hr style="top:313px"><p class="f">Followers</p><p class="n" style="top:361px;color:var(--teal)">20,000</p></div><div class="col" style="inset-inline-start:343px;width:278px"><h2>FaceNet</h2><p class="k" style="top:98px">Role</p><p class="v">Traffic and community building</p><hr style="top:201px"><p class="k" style="top:217px">Engagement Rate</p><p class="n" style="top:251px;color:var(--blue)">4.2%</p><hr style="top:313px"><p class="f">Followers</p><p class="n" style="top:361px;color:var(--teal)">17,000</p></div><div class="col" style="inset-inline-start:621px;width:288px"><h2>VibeTok</h2><p class="k" style="top:98px">Role</p><p class="v">Viral content for younger audience</p><hr style="top:201px"><p class="k" style="top:217px">Engagement Rate</p><p class="n" style="top:251px;color:var(--blue)">10.5%</p><hr style="top:313px"><p class="f">Followers</p><p class="n" style="top:361px;color:var(--teal)">50,000</p></div><div class="tf grad"><p class="a" style="top:38px;font-weight:700">Total Followers</p><p class="b" style="top:73px">87,000</p><p class="a" style="top:174px">Engagement Rate</p><p class="b" style="top:209px">6.04%</p><hr><div class="r" style="top:334px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm6.2 3.2v2.5H8.7v1.6h2.5v2.5h1.6v-2.5h2.5V9.7h-2.5V7.2z"/></svg></div><b>550K</b><span>Comments</span></div><div class="r" style="top:383px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3.5v10H3zm5 0 3.6-6.6c.3-.6 1-.9 1.6-.7 1 .3 1.6 1.3 1.4 2.3L14.1 9h5.4a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H8z"/></svg></div><b>5.7M</b><span>Likes</span></div><div class="r" style="top:432px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10v2H6.5a.5.5 0 0 0-.5.5v11c0 .3.2.5.5.5h11c.3 0 .5-.2.5-.5V14h2v3.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M15 3.5 21 8.5l-6 5V11c-3.3 0-5.6 1-7 3.3.4-4 2.7-6.9 7-7.4z"/></svg></div><b>250K</b><span>Share</span></div></div></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><div class="ring p" style="top:-230px;inset-inline-start:1035px;width:440px;height:440px;border-width:70px"></div><h1 class="ttl">Content Strategy</h1><p class="sub">Add sub-headline or description text here.</p><p class="para">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><div class="cd grad" style="inset-inline-start:88px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2.5h12A1.5 1.5 0 0 1 19.5 4v16a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5zm.3 1.8v15.4h11.4V4.3z"/><path d="M8 6.5h1.6v1.6H8zm3 .2h5v1.2h-5zM8 10h1.6v1.6H8zm3 .2h5v1.2h-5zM8 13.5h1.6v1.6H8zm3 .2h5v1.2h-5zM8 17h1.6v1.6H8zm3 .2h5v1.2h-5z"/></svg></div><h2>Type of Contents</h2><p>This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="cd" style="inset-inline-start:464px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2.5h1.8v2H15.2v-2H17v2h1.5A2.5 2.5 0 0 1 21 7v11.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5V7a2.5 2.5 0 0 1 2.5-2.5H7zM4.8 9.8v8.7c0 .4.3.7.7.7h13c.4 0 .7-.3.7-.7V9.8zm0-1.8h14.4V7c0-.4-.3-.7-.7-.7h-13c-.4 0-.7.3-.7.7z"/></svg></div><h2>Posting Frequencies</h2><p>This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="cd" style="inset-inline-start:839px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 6A1.5 1.5 0 0 1 4 4.5h5.2l2 2.2H19A1.5 1.5 0 0 1 20.5 8.2V10H7.3a2 2 0 0 0-1.9 1.4L2.5 19z"/><path d="M6.6 11.5h15.2c.6 0 1 .6.8 1.2l-2.4 6.6a1.5 1.5 0 0 1-1.4 1H3.6c-.4 0-.7-.4-.5-.8l2.3-7.1a1.4 1.4 0 0 1 1.2-.9z"/></svg></div><h2>Categories</h2><p>This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p></div></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><h1 class="ttl">Social Media Metrics</h1><p class="sub">Add sub-headline or description text here</p><div class="bx"></div><h2 class="ch" style="top:249px;inset-inline-start:104px">Social Media Reach</h2><svg class="bars" id="bars" viewBox="0 0 523 180" aria-hidden="true"></svg><h2 class="ch" style="top:247px;inset-inline-start:716px;width:460px;text-align:center">Social Media Impression</h2><svg class="gauge" id="gauge" viewBox="0 0 324 164" aria-hidden="true"></svg><p class="gv">178K</p><p class="gl">Impressions</p><div class="kp"><div><h3>SnapLink</h3><b style="color:#51CD9B">22.8K</b><p>Engagements</p></div><div><h3>FaceNet</h3><b style="color:#55CED7">82.1K</b><p>Engagements</p></div><div><h3>VibeTok</h3><b style="color:#3678CC">45.1K</b><p>Engagements</p></div><div><h3>TwiCom</h3><b style="color:#6A17BD">60.1K</b><p>Engagements</p></div></div></div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8"><div class="lo grad"><div class="ring w" style="top:281px;inset-inline-start:-251px;width:502px;height:502px;border-width:64px"></div></div><h1 class="ttl">Social Media Campaigns</h1><p class="sub">Add sub-headline or description text here.</p><div class="card" style="inset-inline-start:63px"><h2>Goals</h2><p class="gi" style="top:76px"><span><b>Objective 1:</b><br>Placeholder</span></p><p class="gi" style="top:135px"><span><b>Objective 2:</b><br>Placeholder</span></p><p class="gi" style="top:194px"><span><b>Objective 2:</b><br>Placeholder</span></p></div><div class="card" style="inset-inline-start:413px"><h2>Performance Metrics</h2><div class="pm" style="inset-inline-start:39px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.3" r="3"/><circle cx="5.3" cy="8.8" r="2.3"/><circle cx="18.7" cy="8.8" r="2.3"/><path d="M12 11.3c-3 0-5.5 1.8-5.5 4.3v2.6h11v-2.6c0-2.5-2.5-4.3-5.5-4.3z"/><path d="M5.3 12c-2.1 0-3.9 1.3-3.9 3.1v2.1h4v-1.6c0-1.3.6-2.6 1.6-3.4a4 4 0 0 0-1.7-.2z"/><path d="M18.7 12a4 4 0 0 0-1.7.2c1 .8 1.6 2.1 1.6 3.4v1.6h4v-2.1c0-1.8-1.8-3.1-3.9-3.1z"/></svg><p>Reach</p><b>200,000</b></div><div class="pm" style="inset-inline-start:169px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="3.2" r="2.2"/><circle cx="20.3" cy="8" r="2.2"/><circle cx="18.6" cy="19.6" r="2.2"/><circle cx="5.4" cy="19.6" r="2.2"/><circle cx="3.7" cy="8" r="2.2"/><path d="M11.3 4h1.4v6h-1.4zM13.5 10.4l6.3-2.9.6 1.2-6.3 2.9zM13.8 13.2l1 -.9 4.4 6.4-1.1.8zM10.2 13.2l-1-.9-4.4 6.4 1.1.8zM10.5 10.4 4.2 7.5l-.6 1.2 6.3 2.9z"/></svg><p>Impressions</p><b>500,000</b></div></div><h2 class="tlh">Timeline</h2><div class="tline"></div><div class="dot" style="inset-inline-start:92px"></div><p class="ms" style="inset-inline-start:92px"><b>Milestone 1</b><br>Aug 1st-15th</p><div class="dot" style="inset-inline-start:266px"></div><p class="ms" style="inset-inline-start:266px"><b>Milestone 1</b><br>Aug 16th-30th</p><div class="dot" style="inset-inline-start:440px"></div><p class="ms" style="inset-inline-start:440px"><b>Milestone 3</b><br>Sep 1st</p><div class="dot" style="inset-inline-start:613px"></div><p class="ms" style="inset-inline-start:613px"><b>Milestone 4</b><br>Sep 2nd-15th</p><img class="photo" src="/templates/freeform/sl-social-media-marketing/assets/woman-office.jpg" alt="Smiling woman using a smartphone in an office"></div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9"><div class="ring p" style="top:-232px;inset-inline-start:821px;width:654px;height:654px;border-width:148px"></div><div class="ring p" style="top:490px;inset-inline-start:-315px;width:670px;height:670px;border-width:104px"></div><h1 class="ttl">Competitive Analysis</h1><p class="sub">Add sub-headline or description text here.</p><div class="tb"></div><div class="vl"></div><div class="ob grad"></div><p class="obh">Our Brand</p><p class="hd" style="inset-inline-start:695px">Competitor A</p><p class="hd" style="inset-inline-start:986px">Competitor B</p><div class="rw" style="top:302px"><span class="c0">Total Followers</span><span class="c1">Total Followers</span><span class="c2">98K</span><span class="c3">210K</span></div><div class="rw" style="top:365px"><span class="c0">Avg. Engagement Rate</span><span class="c1">Avg. Engagement Rate</span><span class="c2">2.1%</span><span class="c3">3.5%</span></div><div class="rw" style="top:429px"><span class="c0">Posting Frequency</span><span class="c1">Posting Frequency</span><span class="c2">3x/week</span><span class="c3">7x/week</span></div><div class="rw" style="top:492px"><span class="c0">Avg. Response Time</span><span class="c1">Avg. Response Time</span><span class="c2">3-5 hours</span><span class="c3">12+ hours</span></div><div class="rw" style="top:556px"><span class="c0">Content Formats</span><span class="c1">Content Formats</span><span class="c2">Image post</span><span class="c3">Image post &amp; Video</span></div><div class="dsh" style="top:365px"></div><div class="dsh" style="top:429px"></div><div class="dsh" style="top:492px"></div><div class="dsh" style="top:556px"></div></div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10"><div class="ring p" style="top:-232px;inset-inline-start:821px;width:654px;height:654px;border-width:148px"></div><h1 class="ttl">Budget &amp; Resources</h1><p class="sub">Add sub-headline or description text here</p><div class="cd on" style="inset-inline-start:88px"><div class="in"></div><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.6" cy="6.2" r="1.9"/><circle cx="10.6" cy="6.2" r="1.9"/><circle cx="16.6" cy="6.2" r="1.9"/><path d="M2.4 9h4.4l.6 6H5.9v5.5H3.3V15H1.8zm6 0h4.4l.6 6h-1.5v5.5H9.3V15H7.8zm6 0h4.4l.3 3-1.2 1.2-1.5-1.5-2.4 2.4z"/><path d="M15.7 15.6 19 12.3l1.6 1.6 1-3.8-3.8 1 1.1 1.1-2.4 2.4-1.6-1.6L12.7 16v2.1z"/></svg></div><div class="tx"><h2>Follower Growth</h2><p class="it">This is a sample text.</p><p class="k">GOALS:</p><p class="v">Increase by 20% over the next 3 months</p><p class="k o">EXPECTED OUTCOME:</p><p class="v o">Higher brand visibility</p></div></div><div class="cd" style="inset-inline-start:464px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 1.6c.9 0 1.8.2 2.6.5l-.9 1.3-1.6.2-.6 1.4 1.2 1 .1 1.5-1.5.7-1.7-.6-1.4 1-.1 1.8 1.6 1.4 2 .1 1 1.4-.4 2.4-1.2 1.9-1.1.2-.6-2.5-1.3-1.3.3-1.8-1.8-1.1-1.6-1.9.2-2.1A8.4 8.4 0 0 1 12 3.6zm5.3 1.9a8.4 8.4 0 0 1 2.9 5.6l-1.3-.6-.8-1.9-1.1-.3-.4-1.4.7-1.4z"/></svg></div><div class="tx"><h2>Website Traffic</h2><p class="it">This is a sample text.</p><p class="k">GOALS:</p><p class="v">Drive 50,000 new visitors</p><p class="k o">EXPECTED OUTCOME:</p><p class="v o">More site engagement</p></div></div><div class="cd" style="inset-inline-start:839px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><circle cx="5" cy="8.6" r="2.3"/><circle cx="19" cy="8.6" r="2.3"/><path d="M1.5 17.5v-1.8c0-1.9 1.6-3.3 3.5-3.3.6 0 1.1.1 1.6.3a6.4 6.4 0 0 0-1 3.3v1.5zM22.5 17.5v-1.8c0-1.9-1.6-3.3-3.5-3.3-.6 0-1.1.1-1.6.3"/><path d="M12 11c1.6 0 3 .5 4 1.4a5 5 0 0 0-5.7 7.2H6.4v-3.2C6.4 13.2 9 11 12 11z"/><path d="M15.4 13.2a3.4 3.4 0 0 1 2.9 5.2l2.6 2.6-1.1 1.1-2.6-2.6a3.4 3.4 0 1 1-1.8-6.3zm0 1.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"/></svg></div><div class="tx"><h2>Engagement Rate</h2><p class="it">This is a sample text.</p><p class="k">GOALS:</p><p class="v">Achieve a 15% engagement rate</p><p class="k o">EXPECTED OUTCOME:</p><p class="v o">Better audience interaction</p></div></div></div></section>
+  <!-- 11 -->
+  <section class="slide"><div class="frame s11"><div class="ring p" style="top:508px;inset-inline-start:-295px;width:594px;height:594px;border-width:77px"></div><h1 class="ttl">Conclusion</h1><p class="sub">Add sub-headline or description text here</p><div class="pn grad"><p class="lead">This is a sample text. Insert your desired text here. This is a sample slide.</p><h2>Next Steps:</h2><div class="vt"></div><div class="stp" style="top:297px"><div><h3>Placeholder text</h3><p>Insert your desired text here.</p></div></div><div class="stp" style="top:375px"><div><h3>Placeholder text</h3><p>Insert your desired text here.</p></div></div><div class="stp" style="top:453px"><div><h3>Placeholder text</h3><p>Insert your desired text here.</p></div></div><div class="stp" style="top:531px"><div><h3>Placeholder text</h3><p>Insert your desired text here.</p></div></div></div><img class="photo" src="/templates/freeform/sl-social-media-marketing/assets/analytics-desk.jpg" alt="Colleagues reviewing analytics charts and a laptop dashboard"></div></section>
+  <!-- 12 -->
+  <section class="slide"><div class="frame s12"><div class="ring w2" style="top:-233px;inset-inline-start:820px;width:656px;height:656px;border-width:149px"></div><div class="disc" style="top:-84px;inset-inline-start:969px;width:358px;height:358px;background:rgba(255,255,255,.07)"></div><svg class="logo" viewBox="0 0 94 104" aria-hidden="true"><g fill="#fff"><path opacity=".52" fill-rule="evenodd" d="M20 2C44 0 76 9 88 18c5 5 5 46 1 60-3 9-30 22-70 25C8 104 3 97 2 82 0 60 0 32 5 15 8 6 12 3 20 2zM18 19c-2 18-2 39 0 56 1 8 3 9 9 9 23-2 45-8 51-13 3-8 3-37 0-45-10-5-38-9-54-9-4 0-6 0-6 2z"/><path opacity=".25" d="M17 19C14 37 14 60 17 77c0 5 2 8 6 8l1 0C12 87 5 82 4 70 2 52 3 33 7 17 9 9 14 9 17 19z"/></g></svg><h1 class="qa">Q&amp;A</h1><p class="qs">This is a sample text. Insert your desired text here</p><div class="pn"></div><h2>Get in touch</h2><div class="ct" style="top:451px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4.4 3.6-7.3 8-7.3s8 2.9 8 7.3z"/></svg></div><span>Your Name</span></div><div class="ct" style="top:508px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 2.5 9.5 6c.4.5.4 1.2 0 1.7L8 9.4a12 12 0 0 0 6.6 6.6l1.7-1.5c.5-.4 1.2-.4 1.7 0l3.5 2.9c.5.4.6 1.2.1 1.7l-1.9 2.1c-.6.6-1.5.9-2.4.7C10.6 20.6 3.4 13.4 2.1 6.7c-.2-.9.1-1.8.7-2.4l2.1-1.9c.5-.5 1.3-.4 1.7.1z"/></svg></div><span>+1 (123) 456-7890</span></div><div class="ct" style="top:565px"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h10A1.5 1.5 0 0 1 16 6.5v.7l-6.5 4.2L3 7.2zm0 2.6 6.5 4.2L16 9.1v7.4a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 16.5z"/><path d="M17.5 4H21v1.6h-1.9V18h-1.6z"/></svg></div><span>Email Address Here</span></div><img class="photo" src="/templates/freeform/sl-social-media-marketing/assets/man-contact.jpg" alt="Smiling man holding a phone"></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 12</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script type="application/json" id="chart-data">{"pie": [{"v": 40, "c": "#6A17BD"}, {"v": 26, "c": "#3678CC"}, {"v": 34, "c": "#55CED7"}], "reach": {"max": 50000, "values": [21000, 45000, 25000, 37000], "colors": ["#51CD9B", "#55CED7", "#3678CC", "#6A17BD"]}, "impression": {"share": 0.7}}</script>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+  // ----- الرسوم: الدائرة والأعمدة والمقياس من كتلة chart-data؛ الفئة الأولى في جهة البداية -----
+  var D = JSON.parse(document.getElementById('chart-data').textContent), NS = 'http://www.w3.org/2000/svg';
+  function E(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  // الدائرة: تبدأ من الأعلى باتجاه عقارب الساعة (عكسها في العربية)
+  (function () {
+    var s = document.getElementById('pie'), cx = 146, cy = 146, r = 143, a0 = -Math.PI / 2, tot = 0, dir = RTL ? -1 : 1;
+    D.pie.forEach(function (d) { tot += d.v; });
+    D.pie.forEach(function (d) {
+      var a1 = a0 + dir * d.v / tot * 2 * Math.PI, large = d.v / tot > .5 ? 1 : 0;
+      E('path', { d: 'M' + cx + ',' + cy + 'L' + (cx + r * Math.cos(a0)) + ',' + (cy + r * Math.sin(a0)) + 'A' + r + ',' + r + ' 0 ' + large + ' ' + (dir > 0 ? 1 : 0) + ' ' + (cx + r * Math.cos(a1)) + ',' + (cy + r * Math.sin(a1)) + 'Z', fill: d.c, stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+      var am = (a0 + a1) / 2, t = E('text', { x: cx + r * .5 * Math.cos(am), y: cy + r * .5 * Math.sin(am) + 7, 'text-anchor': 'middle', fill: '#fff', 'font-size': 20, 'font-weight': 700, direction: 'ltr' }, s);
+      t.textContent = RTL ? d.v + '\u066A' : d.v + '%'; a0 = a1;
+    });
+  })();
+  // الأعمدة: شبكة خفيفة وقيمة بيضاء أسفل كل عمود
+  (function () {
+    var s = document.getElementById('bars'), R = D.reach, base = 178, h = 175, n = R.values.length, gap = 12, w = (523 - 6 - gap * (n - 1)) / n;
+    for (var g = 0; g <= 5; g++) E('line', { x1: 0, x2: 523, y1: base - g * h / 5, y2: base - g * h / 5, stroke: '#DCE5F0', 'stroke-width': 1 }, s);
+    R.values.forEach(function (v, i) {
+      var bh = v / R.max * h, x = 6 + i * (w + gap); if (RTL) x = 523 - x - w;
+      E('rect', { x: x, y: base - bh, width: w, height: bh, fill: R.colors[i] }, s);
+      var t = E('text', { x: x + w / 2, y: base - 13, 'text-anchor': 'middle', fill: '#fff', 'font-size': 18, 'font-weight': 700 }, s); t.textContent = v;
+    });
+  })();
+  // المقياس نصف الدائري: الجزء المملوء يبدأ من جهة البداية
+  (function () {
+    var s = document.getElementById('gauge'), cx = 162, cy = 162, ro = 160, ri = 112, f = D.impression.share;
+    function arc(p0, p1, col) {
+      var a0 = Math.PI * (1 + p0), a1 = Math.PI * (1 + p1);
+      if (RTL) { a0 = -Math.PI * p0; a1 = -Math.PI * p1; }
+      var sw = RTL ? 0 : 1, P = function (r, a) { return (cx + r * Math.cos(a)) + ',' + (cy + r * Math.sin(a)); };
+      E('path', { d: 'M' + P(ro, a0) + 'A' + ro + ',' + ro + ' 0 0 ' + sw + ' ' + P(ro, a1) + 'L' + P(ri, a1) + 'A' + ri + ',' + ri + ' 0 0 ' + (1 - sw) + ' ' + P(ri, a0) + 'Z', fill: col }, s);
+    }
+    arc(f, 1, '#D7E4F5'); arc(0, f, '#3678CC');
+  })();
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
