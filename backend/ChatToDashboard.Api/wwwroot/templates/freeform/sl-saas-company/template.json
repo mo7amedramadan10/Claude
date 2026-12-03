@@ -1,0 +1,67 @@
+{
+  "key": "sl-saas-company",
+  "kind": "slides",
+  "category": "general",
+  "icon": "☁️",
+  "name": "شركة البرمجيات كخدمة",
+  "nameEn": "SaaS Company",
+  "description": "اثنتا عشرة شريحة لشركة برمجيات كخدمة: من نحن، الرؤية، الفريق، المنتجات، التقنيات، السوق، العملاء، والنظرة المالية",
+  "descriptionEn": "Twelve SaaS company slides: about, vision, team, products, tech stack, strategy, market, clients and financials",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us",
+      "needsData": true
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision",
+      "needsData": true
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "منتجاتنا وخدماتنا",
+      "titleEn": "Products & Services"
+    },
+    {
+      "title": "الحزمة التقنية",
+      "titleEn": "Technology Stack"
+    },
+    {
+      "title": "استراتيجية البرمجيات كخدمة",
+      "titleEn": "SaaS Strategy",
+      "needsData": true
+    },
+    {
+      "title": "تحليل السوق",
+      "titleEn": "Market Analysis",
+      "needsData": true
+    },
+    {
+      "title": "كبار العملاء",
+      "titleEn": "Key Clients",
+      "needsData": true
+    },
+    {
+      "title": "استراتيجية النمو",
+      "titleEn": "Growth Strategy"
+    },
+    {
+      "title": "النظرة المالية",
+      "titleEn": "Financial Overview",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والزخارف وغيّر النصوص والأرقام فقط؛ الرسم الخطي في شريحة النظرة المالية يُقرأ من كتلة chart-data (السنوات وقيم السلسلتين)، فعدّل أرقامه هناك."
+}
