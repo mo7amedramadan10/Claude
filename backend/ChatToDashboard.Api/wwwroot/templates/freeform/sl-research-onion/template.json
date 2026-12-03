@@ -1,0 +1,41 @@
+{
+  "key": "sl-research-onion",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧅",
+  "name": "بصلة البحث",
+  "nameEn": "Research Onion",
+  "description": "سبع شرائح لنموذج بصلة البحث: غلاف ثم تكبير متدرّج من جمع البيانات حتى الفلسفات البحثية",
+  "descriptionEn": "Seven research onion slides: cover, then a layer-by-layer zoom from data collection out to philosophies",
+  "sections": [
+    {
+      "title": "بصلة البحث كاملة",
+      "titleEn": "Full Research Onion"
+    },
+    {
+      "title": "جمع البيانات وتحليلها",
+      "titleEn": "Data Collection & Analysis"
+    },
+    {
+      "title": "الأفق الزمني",
+      "titleEn": "Time Horizons"
+    },
+    {
+      "title": "الخيارات المنهجية",
+      "titleEn": "Methodological Choices"
+    },
+    {
+      "title": "الاستراتيجيات البحثية",
+      "titleEn": "Research Strategies"
+    },
+    {
+      "title": "الطبقات الداخلية",
+      "titleEn": "Inner Layers"
+    },
+    {
+      "title": "المقاربات والفلسفات",
+      "titleEn": "Approaches & Philosophies"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ البصلة رسم SVG بطبقات بيضاوية ثابتة لكل شريحة، والتسميات فقرات .lb بمواضع مطلقة على طبقاتها."
+}

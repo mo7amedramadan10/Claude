@@ -1,0 +1,21 @@
+{
+  "key": "sl-responsibility-map",
+  "kind": "slides",
+  "category": "projects",
+  "icon": "🗺️",
+  "name": "خريطة المسؤوليات",
+  "nameEn": "Responsibility Map",
+  "description": "شريحتان لمصفوفة مسؤوليات (خيارات × أدوار) بدوائر ملوّنة ومفتاح ألوان أفقي ثم رأسي",
+  "descriptionEn": "Two responsibility matrix slides (options × roles) with colored markers and a horizontal or vertical key",
+  "sections": [
+    {
+      "title": "المصفوفة بمفتاح أفقي",
+      "titleEn": "Matrix with Horizontal Key"
+    },
+    {
+      "title": "المصفوفة بمفتاح رأسي",
+      "titleEn": "Matrix with Vertical Key"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ نوع كل تقاطع يحدده صنف الدائرة .dot (inf/con/ast/rsp) وموضعها على خطي الخيار والدور."
+}
