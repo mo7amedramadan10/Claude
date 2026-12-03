@@ -1,0 +1,87 @@
+{
+  "key": "sl-restaurant-company-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🍽️",
+  "name": "الملف التعريفي لشركة مطاعم",
+  "nameEn": "Restaurant Company Profile",
+  "description": "سبع عشرة شريحة لملف تعريفي لمطعم: الملخص والمسيرة وقائمة الطعام والضيوف والسوق والفريق والمؤشرات والتوسع",
+  "descriptionEn": "17 slides for a restaurant profile: summary, journey, menu, guests, market, team, KPIs, growth and contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "مسيرتنا",
+      "titleEn": "Our Journey"
+    },
+    {
+      "title": "المفهوم وفلسفة الطهي",
+      "titleEn": "Concept & Culinary Philosophy"
+    },
+    {
+      "title": "أبرز الأطباق والأطباق المميزة",
+      "titleEn": "Menu Highlights and Signature Offerings"
+    },
+    {
+      "title": "تجربة الضيوف والأجواء",
+      "titleEn": "Guest Experience & Ambiance",
+      "needsData": true
+    },
+    {
+      "title": "السوق المستهدفة والتركيبة السكانية للعملاء",
+      "titleEn": "Target Market & Customer Demographics",
+      "needsData": true
+    },
+    {
+      "title": "العمليات والبنية التحتية التقنية",
+      "titleEn": "Operations & Technology Infrastructure"
+    },
+    {
+      "title": "المواقع والانتشار",
+      "titleEn": "Location & Footprint",
+      "needsData": true
+    },
+    {
+      "title": "القيادة وفريق الطهي",
+      "titleEn": "Leadership and Culinary Team"
+    },
+    {
+      "title": "فريق الطهي لدينا",
+      "titleEn": "Our Culinary Team"
+    },
+    {
+      "title": "التسويق وحضور العلامة التجارية",
+      "titleEn": "Marketing & Brand Presence",
+      "needsData": true
+    },
+    {
+      "title": "أبرز المؤشرات المالية",
+      "titleEn": "Financial Highlights",
+      "needsData": true
+    },
+    {
+      "title": "استراتيجية النمو والتوسع المستقبلي",
+      "titleEn": "Future Growth & Expansion Strategy"
+    },
+    {
+      "title": "أسئلة وأجوبة",
+      "titleEn": "Q&A"
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وإطارات «التذكرة» وغيّر النصوص والأرقام فقط؛ الرسمان الدائريان في كتلة chart-data والرسم الخطي في chart-data-2 فعدّل قيمهما هناك (ومن query_data عند طلب بيانات حقيقية)."
+}
