@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المربعات الناعمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «المربعات الناعمة»: غلاف بخلفية مربعات مدوّرة، ثم شرائح تعريف الشركة (من نحن، المدير التنفيذي، الفريق، المهمة، الرؤية، التاريخ، المشاريع) بصور رمادية وبطاقات خضراء متدرّجة، وشريحة شكر بمعلومات التواصل. الصور التي تتقاطع معها بطاقات تُعكس في العربية مع موضعها. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #3C4830; --accent: #809574; --g1: #849873; --g2: #637356; --tx: #333333; --tx2: #4A4A4A; --gray: #F2F2F2; --line: #E7EAE3; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font-weight: 400; }
+  .frame img { position: absolute; display: block; object-fit: cover; }
+  /* الصور المعكوسة في العربية (بطاقة تتقاطع معها أو خلفية زخرفية) */
+  html[dir="rtl"] .flip { transform: scaleX(-1); }
+  .grad { background: linear-gradient(to bottom left, var(--g1), var(--g2)); }
+  html[dir="rtl"] .grad { background: linear-gradient(to bottom right, var(--g1), var(--g2)); }
+  .ttl { position: absolute; font-size: 45px; font-weight: 700; line-height: 57px; color: var(--ink); letter-spacing: -0.3px; }
+  .ttl .g { color: var(--accent); }
+  .ttl.c { inset-inline-start: 0; width: 1280px; text-align: center; font-size: 50px; line-height: 60px; }
+  .bd { position: absolute; font-size: 19.5px; line-height: 25.6px; word-spacing: 1px; color: var(--tx); }
+  .bd p + p { margin-top: 25.6px; }
+  .bd.c { text-align: center; color: var(--tx2); }
+  html[lang="ar"] .bd { font-size: 20px; line-height: 28px; word-spacing: 0; } html[lang="ar"] .bd p + p { margin-top: 22px; }
+  .ico { position: absolute; color: #fff; }
+  .ico svg { width: 100%; height: 100%; }
+  /* التذييل: اسم القالب، رقم الصفحة، والخطّان الجانبيان */
+  .ft { position: absolute; top: 654px; inset-inline-start: 64px; font-size: 19px; color: #949494; white-space: nowrap; }
+  .ft b { color: var(--accent); font-weight: 700; }
+  .pn { position: absolute; top: 638px; inset-inline-end: 64px; font-size: 46px; font-weight: 700; line-height: 60px; color: var(--accent); }
+  .pn.dk { color: var(--ink); }
+  .ln { position: absolute; top: 664px; width: 50px; height: 3px; background: var(--line); }
+  .ln.s { inset-inline-start: 0; } .ln.e { inset-inline-end: 0; width: 54px; }
+  .logo { position: absolute; top: 50px; inset-inline-start: 68px; width: 50px; height: 54px; }
+  .co { position: absolute; top: 56px; inset-inline-start: 142px; font-size: 17.5px; line-height: 23px; letter-spacing: 2.7px; text-transform: uppercase; }
+  html[lang="ar"] .co { letter-spacing: 0; font-size: 18px; }
+
+  /* 1 — الغلاف */
+  .s1 .bg, .s10 .bg { top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
+  .s1 .logo { color: var(--accent); } .s1 .co { color: var(--ink); }
+  .s1 .cv { position: absolute; top: 262px; inset-inline-start: 60px; font-size: 136px; font-weight: 700; line-height: 137px; letter-spacing: -6px; text-transform: uppercase;
+    background: linear-gradient(to top, #3F4C33, #6A7C5E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html[lang="ar"] .s1 .cv { font-size: 124px; line-height: 150px; top: 250px; letter-spacing: 0; padding-bottom: 20px; }
+  .s1 .sub { position: absolute; top: 558px; inset-inline-start: 64px; font-size: 41px; letter-spacing: 5.6px; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .s1 .sub { letter-spacing: 0; font-size: 40px; top: 556px; }
+
+  /* 2 — عن شركتنا */
+  .s2 .ph { top: 0; inset-inline-start: 540px; width: 740px; height: 720px; clip-path: polygon(0 0, 740px 0, 740px 720px, 20px 720px, 330px 378px); }
+  .s2 .chev { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .s2 .chev { transform: scaleX(-1); }
+  .s2 .ttl { top: 66px; inset-inline-start: 64px; }
+  .s2 .bd { top: 208px; inset-inline-start: 64px; width: 432px; }
+  .s2 .cd { position: absolute; top: 406px; width: 258px; height: 206px; border-radius: 28px; color: #fff; text-align: center; }
+  .s2 .cd1 { inset-inline-start: 64px; } .s2 .cd2 { inset-inline-start: 342px; }
+  .s2 .cd .ico { position: static; display: block; width: 70px; height: 70px; margin: 38px auto 0; }
+  .s2 .cd p { margin-top: 14px; padding: 0 36px; font-size: 19px; line-height: 25px; }
+
+  /* 3 — من نحن */
+  .s3 .ph { top: 65px; inset-inline-start: 64px; width: 544px; height: 561px; border-radius: 46px; }
+  .s3 .ttl { top: 125px; inset-inline-start: 667px; }
+  .s3 .bd { top: 208px; inset-inline-start: 667px; width: 550px; }
+  .s3 .bx { position: absolute; top: 475px; inset-inline-start: 452px; width: 764px; height: 151px; border-radius: 28px; background: var(--gray); overflow: hidden; }
+  .s3 .bx .gr { position: absolute; top: 0; inset-inline-start: 0; width: 156px; height: 100%; }
+  .s3 .bx .ico { top: 40px; inset-inline-start: 39px; width: 78px; height: 70px; }
+  .s3 .bx p { position: absolute; top: 44px; inset-inline-start: 215px; width: 500px; font-size: 22px; line-height: 31px; color: var(--tx); }
+
+  /* 4 — المدير التنفيذي */
+  .s4 .band { top: 0; inset-inline-start: 0; width: 1280px; height: 238px; }
+  .s4 .ph { top: 120px; inset-inline-start: 620px; width: 550px; height: 600px; }
+  .s4 .ttl { top: 66px; inset-inline-start: 64px; }
+  .s4 .q { position: absolute; top: 289px; inset-inline-start: 64px; width: 74px; height: 58px; color: var(--accent); }
+  html[dir="rtl"] .s4 .q { transform: scaleX(-1); }
+  .s4 .bd { top: 368px; inset-inline-start: 135px; width: 470px; line-height: 28px; }
+  .s4 .nm { position: absolute; top: 514px; inset-inline-start: 133px; font-size: 29px; font-weight: 700; line-height: 39px; color: var(--accent); }
+
+  /* 5 — فريقنا */
+  .s5 .ttl { top: 40px; }
+  .s5 .bd { top: 103px; inset-inline-start: 240px; width: 800px; }
+  .s5 .band { position: absolute; top: 272px; inset-inline-start: 0; width: 1280px; height: 174px; background: var(--gray); }
+  .s5 .ph { top: 195px; width: 250px; height: 283px; }
+  .s5 .p1 { inset-inline-start: 72px; } .s5 .p2 { inset-inline-start: 366px; } .s5 .p3 { inset-inline-start: 660px; } .s5 .p4 { inset-inline-start: 956px; }
+  .s5 .mb { position: absolute; top: 494px; width: 300px; text-align: center; }
+  .s5 .m1 { inset-inline-start: 47px; } .s5 .m2 { inset-inline-start: 341px; } .s5 .m3 { inset-inline-start: 635px; } .s5 .m4 { inset-inline-start: 931px; }
+  .s5 .mb h3 { font-size: 26px; font-weight: 700; line-height: 36px; color: var(--accent); }
+  .s5 .mb h4 { margin: 0; font-size: 20px; font-weight: 400; line-height: 30px; color: #222; }
+  .s5 .mb p { margin: 10px auto 0; max-width: 250px; font-size: 18px; line-height: 25px; color: var(--tx2); }
+
+  /* 6 و7 — المهمة والرؤية: صورة وبطاقة خضراء بعنصرين */
+  .s6 .ph { top: 0; inset-inline-start: 772px; width: 508px; height: 720px; }
+  .s6 .ttl { top: 66px; inset-inline-start: 64px; }
+  .s6 .bd { top: 208px; inset-inline-start: 64px; width: 560px; }
+  .s7 .ph { top: 0; inset-inline-start: 0; width: 580px; height: 720px; border-top-right-radius: 112px; }
+  .s7 .ttl { top: 66px; inset-inline-start: 663px; }
+  .s7 .bd { top: 208px; inset-inline-start: 663px; width: 560px; }
+  .bar { position: absolute; top: 421px; width: 935px; height: 196px; color: #fff; }
+  .s6 .bar { inset-inline-start: 0; border-start-end-radius: 32px; border-end-end-radius: 32px; }
+  .s7 .bar { inset-inline-start: 345px; border-start-start-radius: 32px; border-end-start-radius: 32px; }
+  .bar .ico { top: 58px; width: 74px; height: 76px; }
+  .bar .it { position: absolute; top: 52px; width: 228px; }
+  .bar h3 { font-size: 22px; font-weight: 700; line-height: 30px; }
+  .bar p { margin-top: 3px; font-size: 18px; line-height: 25px; }
+  .bar .dv { position: absolute; top: 44px; width: 1px; height: 108px; background: rgb(255 255 255 / .22); }
+  .s6 .i1 { inset-inline-start: 67px; } .s6 .t1 { inset-inline-start: 180px; } .s6 .dv { inset-inline-start: 481px; } .s6 .i2 { inset-inline-start: 524px; } .s6 .t2 { inset-inline-start: 634px; }
+  .s7 .i1 { inset-inline-start: 50px; } .s7 .t1 { inset-inline-start: 160px; } .s7 .dv { inset-inline-start: 468px; } .s7 .i2 { inset-inline-start: 500px; width: 84px; } .s7 .t2 { inset-inline-start: 614px; }
+
+  /* 8 — تاريخنا */
+  .s8 .ph { top: 0; inset-inline-start: 0; width: 537px; height: 476px; }
+  .s8 .cd { position: absolute; top: 277px; inset-inline-start: 283px; width: 333px; height: 333px; border-radius: 46px; color: #fff; text-align: center; }
+  .s8 .cd .ico { position: static; display: block; width: 80px; height: 80px; margin: 62px auto 0; }
+  .s8 .cd p { margin-top: 30px; padding: 0 36px; font-size: 24px; line-height: 32px; }
+  .s8 .ttl { top: 66px; inset-inline-start: 667px; }
+  .s8 .bd { top: 214px; inset-inline-start: 667px; width: 560px; }
+  .s8 .yr { position: absolute; top: 454px; width: 118px; height: 42px; border-radius: 8px; color: #fff; font-size: 24px; line-height: 42px; text-align: center; }
+  .s8 .hy { position: absolute; top: 527px; width: 175px; }
+  .s8 .hy h3 { font-size: 22px; font-weight: 700; line-height: 32px; color: #222; }
+  .s8 .hy p { margin-top: 2px; font-size: 18px; line-height: 25px; color: #555; }
+  .s8 .c1 { inset-inline-start: 666px; } .s8 .c2 { inset-inline-start: 857px; } .s8 .c3 { inset-inline-start: 1047px; }
+  .s8 .yr.grad { background: linear-gradient(to right, var(--g2), var(--g1)); }
+  html[dir="rtl"] .s8 .yr.grad { background: linear-gradient(to left, var(--g2), var(--g1)); }
+
+  /* 9 — المشاريع القادمة */
+  .s9 .ttl { top: 40px; }
+  .s9 .bd { top: 118px; inset-inline-start: 165px; width: 950px; }
+  .s9 .pj { position: absolute; top: 212px; height: 405px; }
+  .s9 .pj img { top: 0; inset-inline-start: 0; width: 100%; height: 100%; border-radius: 40px; }
+  .s9 .j1 { inset-inline-start: 64px; width: 377px; } .s9 .j2 { inset-inline-start: 452px; width: 376px; } .s9 .j3 { inset-inline-start: 839px; width: 377px; }
+  .s9 .hd { position: absolute; top: 174px; inset-inline-start: 32px; width: calc(100% - 64px); height: 52px; border-radius: 14px 14px 0 0; color: #fff; font-size: 26px; font-weight: 700; line-height: 52px; text-align: center; }
+  .s9 .wb { position: absolute; top: 225px; inset-inline-start: 32px; width: calc(100% - 64px); height: 143px; border-radius: 0 0 14px 14px; background: #fff; padding: 15px 20px 0; text-align: center; font-size: 18px; line-height: 25px; color: var(--tx2); }
+
+  /* 10 — شكرًا */
+  .s10 .pnl { position: absolute; top: 0; inset-inline-start: 0; width: 736px; height: 461px; border-end-end-radius: 72px; }
+  .s10 .logo { color: #C9D2C0; } .s10 .co { color: #fff; }
+  .s10 .ty { position: absolute; top: 186px; inset-inline-start: 73px; font-size: 74px; font-weight: 700; line-height: 100px; color: #fff; letter-spacing: -0.5px; }
+  .s10 .bd { top: 313px; inset-inline-start: 64px; width: 512px; color: #fff; }
+  .s10 .ct { position: absolute; top: 527px; inset-inline-start: 61px; width: 1155px; height: 145px; border-radius: 28px; background: linear-gradient(to right, #647457, #829671); color: #fff; }
+  html[dir="rtl"] .s10 .ct { background: linear-gradient(to left, #647457, #829671); }
+  .s10 .ci { position: absolute; top: 52px; width: 41px; height: 41px; border-radius: 50%; background: rgb(255 255 255 / .28); padding: 9px; color: #fff; }
+  .s10 .ci svg { width: 100%; height: 100%; display: block; }
+  .s10 .cx { position: absolute; top: 40px; white-space: nowrap; }
+  .s10 .cx h3 { font-size: 22px; font-weight: 700; line-height: 30px; }
+  .s10 .cx p { margin-top: 2px; font-size: 19px; line-height: 28px; }
+  .s10 .cv { position: absolute; top: 25px; width: 1px; height: 96px; background: rgb(255 255 255 / .2); }
+  .s10 .a1 { inset-inline-start: 59px; } .s10 .b1 { inset-inline-start: 118px; } .s10 .v1 { inset-inline-start: 426px; }
+  .s10 .a2 { inset-inline-start: 458px; } .s10 .b2 { inset-inline-start: 517px; } .s10 .v2 { inset-inline-start: 808px; }
+  .s10 .a3 { inset-inline-start: 840px; } .s10 .b3 { inset-inline-start: 900px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><img class="bg flip" src="/templates/freeform/sl-soft-squares/assets/bg.jpg" alt=""><svg class="logo" viewBox="0 0 50 54" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4 C20 1 34 1 42 5 C48 8 49 14 49 26 C49 40 46 48 38 51 C30 53 18 54 10 50 C3 47 1 40 1 28 C1 14 4 7 12 4 Z M15 12 C22 10 33 10 38 13 C41 15 41 20 41 27 C41 36 39 41 34 43 C28 45 20 45 15 42 C10 40 9 35 9 28 C9 19 11 14 15 12 Z"/></svg><p class="co">شعار شركتك<br>هنا</p><h1 class="cv">المربعات<br>الناعمة</h1><p class="sub">قالب عرض تقديمي</p></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/tower.jpg" alt="ناطحة سحاب فوق السحاب"><svg class="chev" viewBox="0 0 1280 720" aria-hidden="true"><path fill="#84987A" d="M465 -2 L735 268 Q845 378 735 488 L501 722 L621 722 L841 502 Q965 378 841 254 L585 -2 Z"/></svg><h1 class="ttl">تعرّف على<br><span class="g">شركتنا</span></h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا.</p></div><div class="cd cd1 grad"><div class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="8.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><circle cx="12" cy="11" r="2"/><path d="M2.5 15.5c0-2 1.8-3.5 4-3.5 1 0 1.9.3 2.6.8"/><path d="M21.5 15.5c0-2-1.8-3.5-4-3.5-1 0-1.9.3-2.6.8"/><path d="M7.8 18.5c0-2.2 1.9-4 4.2-4s4.2 1.8 4.2 4z"/></svg></div><p>أدخل النص المطلوب هنا.</p></div><div class="cd cd2 grad"><div class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V3"/><path d="M3 21h18"/><rect x="5" y="14" width="3.2" height="7"/><rect x="10.4" y="11" width="3.2" height="10"/><rect x="15.8" y="6.5" width="3.2" height="14.5"/><path d="M5 11l5-5 3 2.5L17.5 3"/><path d="M14.8 3h2.7v2.7"/></svg></div><p>أدخل النص المطلوب هنا.</p></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn dk">2</p></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/who.jpg" alt="أبراج مكاتب"><h1 class="ttl">من نحن</h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا.</p></div><div class="bx"><div class="gr grad"></div><div class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="6" height="13"/><rect x="8.5" y="3" width="7" height="18"/><path d="M15.5 6.5l6 1.5V21h-6"/><path d="M4.3 10.5h.01M6.7 10.5h.01M4.3 13.5h.01M6.7 13.5h.01M4.3 16.5h.01M6.7 16.5h.01M10.5 6h.01M13.5 6h.01M10.5 9h.01M13.5 9h.01M10.5 12h.01M13.5 12h.01M10.5 15h.01M13.5 15h.01M17.5 10.5h.01M19.5 10.5h.01M17.5 13.5h.01M19.5 13.5h.01M17.5 16.5h.01M19.5 16.5h.01" stroke-width="1.4"/><path d="M11 21v-3h2v3"/></svg></div><p>أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="ln s"></div><div class="ln e"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn">3</p></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><img class="band flip" src="/templates/freeform/sl-soft-squares/assets/ceo-band.jpg" alt=""><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/ceo.jpg" alt="صورة المدير التنفيذي"><h1 class="ttl">تعرّف على<br>مديرنا التنفيذي</h1><svg class="q" viewBox="0 0 74 58" aria-hidden="true"><path fill="currentColor" d="M0 58V30C0 13 8 3 26 0l4 9C20 12 16 18 16 26h14v32zM44 58V30C44 13 52 3 70 0l4 9c-10 3-14 9-14 17h14v32z"/></svg><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><p class="nm">جاك<br>جونسون</p><div class="ln s"></div><div class="ln e"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn">4</p></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><h1 class="ttl c">فريقنا</h1><div class="bd c"><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="band"></div><img class="ph p1" src="/templates/freeform/sl-soft-squares/assets/team1.jpg" alt="عضو في الفريق"><img class="ph p2" src="/templates/freeform/sl-soft-squares/assets/team2.jpg" alt="عضو في الفريق"><img class="ph p3" src="/templates/freeform/sl-soft-squares/assets/team3.jpg" alt="عضو في الفريق"><img class="ph p4" src="/templates/freeform/sl-soft-squares/assets/team4.jpg" alt="عضو في الفريق"><div class="mb m1"><h3>الاسم</h3><h4>عنوان نائب</h4><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="mb m2"><h3>الاسم</h3><h4>عنوان نائب</h4><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="mb m3"><h3>الاسم</h3><h4>عنوان نائب</h4><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="mb m4"><h3>الاسم</h3><h4>عنوان نائب</h4><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="ln s"></div><div class="ln e"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn">5</p></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/mission.jpg" alt="واجهة مبنى زجاجي"><h1 class="ttl">مهمتنا</h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا.</p></div><div class="bar grad"><div class="ico i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2v.5h4v-.5c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/><path d="M10 19.5h4M10.6 21h2.8"/><path d="M12 1.5v2M4.5 4.5 6 6M19.5 4.5 18 6M2 11.5h2M20 11.5h2M4.5 18.5 6 17M19.5 18.5 18 17"/></svg></div><div class="it t1"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="dv"></div><div class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8.5"/><circle cx="11" cy="13" r="5.5"/><circle cx="11" cy="13" r="2.5"/><path d="M11 13l8-8"/><path d="M17 3.5l.8 2.7 2.7.8 2-2-2.4-.6-.6-2.4z"/></svg></div><div class="it t2"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div></div><div class="ln s"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn dk">6</p></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/vision.jpg" alt="أفق مدينة وطريق"><h1 class="ttl">رؤيتنا</h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="bar grad"><div class="ico i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="14.5" r="1.8"/><circle cx="12" cy="15.5" r="1.8"/><circle cx="18.5" cy="14.5" r="1.8"/><path d="M2 21c0-1.9 1.6-3.3 3.5-3.3S9 19.1 9 21"/><path d="M8.5 22c0-1.9 1.6-3.3 3.5-3.3s3.5 1.4 3.5 3.3"/><path d="M15 21c0-1.9 1.6-3.3 3.5-3.3S22 19.1 22 21"/><path d="M12 1.5a3.3 3.3 0 0 0-2 6c.4.3.6.8.6 1.3v.7h2.8v-.7c0-.5.2-1 .6-1.3a3.3 3.3 0 0 0-2-6z"/><path d="M10.6 11h2.8"/><path d="M12.6 3.5 11.3 5.6h1.4l-1.3 2.1"/></svg></div><div class="it t1"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><div class="dv"></div><div class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5 19 5.5l1.6 3.3L4.1 16.8z"/><path d="M19 5.5l2.2-1 1.6 3.3-2.2 1"/><path d="M9.5 12.8V21M9.5 13.5 5 22M9.5 13.5 14 22"/><circle cx="9.5" cy="12.5" r="1.2"/></svg></div><div class="it t2"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div></div><div class="ln e"></div><p class="pn">7</p></div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8"><img class="ph flip" src="/templates/freeform/sl-soft-squares/assets/history.jpg" alt="عمارة حديثة منحنية"><div class="cd grad"><div class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="17"/><path d="M2.5 8.5h19"/><path d="M6.5 2.5v3M17.5 2.5v3"/><path d="M5 11h14v8H5zM5 13.7h14M5 16.4h14M9.7 11v8M14.3 11v8"/></svg></div><p>أدخل النص المطلوب هنا. هذا نص توضيحي.</p></div><h1 class="ttl">تاريخنا</h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا.</p></div><div class="yr grad c1">2024</div><div class="hy c1"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا.</p></div><div class="yr grad c2">2025</div><div class="hy c2"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا.</p></div><div class="yr grad c3">2026</div><div class="hy c3"><h3>عنوان نائب</h3><p>أدخل النص المطلوب هنا.</p></div><div class="ln s"></div><div class="ln e"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn">8</p></div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9"><h1 class="ttl c">المشاريع القادمة</h1><div class="bd c"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. أدخل النص المطلوب هنا.</p></div><div class="pj j1"><img src="/templates/freeform/sl-soft-squares/assets/proj1.jpg" alt="مبنى المشروع"><div class="hd grad">المشروع <bdi dir="ltr">01</bdi></div><div class="wb">أدخل النص المطلوب هنا. هذا نص توضيحي.</div></div><div class="pj j2"><img src="/templates/freeform/sl-soft-squares/assets/proj2.jpg" alt="مبنى المشروع"><div class="hd grad">المشروع <bdi dir="ltr">02</bdi></div><div class="wb">أدخل النص المطلوب هنا. هذا نص توضيحي.</div></div><div class="pj j3"><img src="/templates/freeform/sl-soft-squares/assets/proj3.jpg" alt="مبنى المشروع"><div class="hd grad">المشروع <bdi dir="ltr">03</bdi></div><div class="wb">أدخل النص المطلوب هنا. هذا نص توضيحي.</div></div><div class="ln s"></div><div class="ln e"></div><p class="ft"><b>المربعات الناعمة</b> قالب عرض تقديمي</p><p class="pn">9</p></div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10"><img class="bg flip" src="/templates/freeform/sl-soft-squares/assets/bg.jpg" alt=""><div class="pnl grad"></div><svg class="logo" viewBox="0 0 50 54" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4 C20 1 34 1 42 5 C48 8 49 14 49 26 C49 40 46 48 38 51 C30 53 18 54 10 50 C3 47 1 40 1 28 C1 14 4 7 12 4 Z M15 12 C22 10 33 10 38 13 C41 15 41 20 41 27 C41 36 39 41 34 43 C28 45 20 45 15 42 C10 40 9 35 9 28 C9 19 11 14 15 12 Z"/></svg><p class="co">شعار شركتك<br>هنا</p><h1 class="ty">شكرًا لكم</h1><div class="bd"><p>أدخل النص المطلوب هنا. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="ct"><div class="ci a1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16"/><path d="M9 8h2M13 8h2M9 11h2M13 11h2M9 14h2M13 14h2M11 20v-3h2v3"/></svg></div><div class="cx b1"><h3>العنوان</h3><p>أدخل النص المطلوب هنا.</p></div><div class="cv v1"></div><div class="ci a2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></div><div class="cx b2"><h3>البريد الإلكتروني</h3><p>أدخل عنوان البريد الإلكتروني هنا</p></div><div class="cv v2"></div><div class="ci a3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c0-3 4-5 9-5s9 2 9 5v1.5h-4.5V9.5c-1.2-.6-2.8-.9-4.5-.9s-3.3.3-4.5.9v2H3z"/><path d="M7 12.5 5.5 19h13L17 12.5z"/><circle cx="12" cy="15.5" r="1.8"/></svg></div><div class="cx b3"><h3>الهاتف</h3><p><bdi dir="ltr">+1 (234) 123 4567</bdi></p></div></div></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 10</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

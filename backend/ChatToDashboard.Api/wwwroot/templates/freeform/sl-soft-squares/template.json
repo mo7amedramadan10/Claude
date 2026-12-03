@@ -1,0 +1,54 @@
+{
+  "key": "sl-soft-squares",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🟩",
+  "name": "المربعات الناعمة",
+  "nameEn": "Soft Squares",
+  "description": "عرض تعريفي بالشركة: غلاف، من نحن، المدير التنفيذي، الفريق، المهمة، الرؤية، التاريخ، المشاريع، وشكر",
+  "descriptionEn": "Company profile deck: cover, about, CEO, team, mission, vision, history, projects and thank-you",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "تعرّف على شركتنا",
+      "titleEn": "About Our Company"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "Who We Are"
+    },
+    {
+      "title": "تعرّف على مديرنا التنفيذي",
+      "titleEn": "Meet Our CEO"
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "مهمتنا",
+      "titleEn": "Our Mission"
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "تاريخنا",
+      "titleEn": "Our History",
+      "needsData": true
+    },
+    {
+      "title": "المشاريع القادمة",
+      "titleEn": "Upcoming Projects"
+    },
+    {
+      "title": "شكرًا ومعلومات التواصل",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والسنوات فقط؛ الخلفية والصور التي تتقاطع معها بطاقات تُعكس في العربية بالصنف flip."
+}

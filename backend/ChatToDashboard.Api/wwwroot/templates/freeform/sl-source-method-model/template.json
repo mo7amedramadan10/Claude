@@ -1,0 +1,21 @@
+{
+  "key": "sl-source-method-model",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🔎",
+  "name": "نموذج منهجية «سورس»",
+  "nameEn": "SOURCE Method Model",
+  "description": "شريحتان لخطوات منهجية «سورس» الست للتحقق من المعلومة: أعمدة ملوّنة بالحروف ثم صفوف أفقية",
+  "descriptionEn": "Two slides of the six SOURCE fact-checking steps: lettered colored columns, then horizontal rows",
+  "sections": [
+    {
+      "title": "الخطوات الست في أعمدة",
+      "titleEn": "Six Steps in Columns"
+    },
+    {
+      "title": "الخطوات الست في صفوف",
+      "titleEn": "Six Steps in Rows"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان وغيّر النصوص فقط؛ الحروف S/O/U/R/C/E ثابتة لكل خطوة بلونها."
+}

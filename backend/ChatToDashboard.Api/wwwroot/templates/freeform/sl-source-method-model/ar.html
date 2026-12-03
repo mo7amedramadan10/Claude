@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج منهجية «سورس»</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «منهجية SOURCE»: الشريحة الأولى ستة أعمدة ملوّنة (حرف كبير، شريط داكن بالعنوان، أيقونة ونص)، والثانية ستة صفوف أفقية بدائرة أيقونة وعنوان وحرف في كتلة داكنة ونص. الحروف المفردة تبقى لاتينية في العربية. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #111111; --accent: #3598DB; --bg: #FFFFFF; --c1: #44546B; --c2: #1F74AD; --c3: #3598DB; --c4: #ED7D31; --c5: #70AD46; --c6: #A5A5A5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  :where(.frame p, .frame h1, .frame h2, .frame h3) { margin: 0; font-weight: 400; }
+  .ttl { position: absolute; top: 39px; inset-inline-start: 64px; font-size: 42.5px; line-height: 56px; color: var(--ink); letter-spacing: -0.3px; white-space: nowrap; }
+  html[lang="ar"] .ttl { font-size: 40px; font-weight: 500; }
+  .k1 { --c: var(--c1); } .k2 { --c: var(--c2); } .k3 { --c: var(--c3); } .k4 { --c: var(--c4); } .k5 { --c: var(--c5); } .k6 { --c: var(--c6); }
+  .ic svg { width: 100%; height: 100%; display: block; }
+  .ic .cut { fill: var(--cut, var(--c)); }
+  .lt { color: #fff; font-weight: 700; text-align: center; }
+
+  /* 1 — ستة أعمدة */
+  .s1 .col { position: absolute; top: 121px; width: 190px; height: 539px; background: var(--c); color: #fff; text-align: center; }
+  .s1 .col .lt { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 181px; font-size: 118px; line-height: 194px; font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; }
+  .s1 .col .lb { position: absolute; top: 181px; inset-inline-start: 0; width: 100%; height: 94px; background: rgb(0 0 0 / .2); display: flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 18.5px; line-height: 20px; text-transform: uppercase; letter-spacing: -0.2px; }
+  html[lang="ar"] .s1 .col .lb { font-size: 19px; line-height: 25px; font-weight: 500; }
+  .s1 .col .ic { position: absolute; top: 307px; inset-inline: 0; margin-inline: auto; height: 58px; }
+  .s1 .col .tx { position: absolute; top: 392px; inset-inline-start: 0; width: 100%; padding: 0 2px; font-size: 18.5px; line-height: 23px; letter-spacing: -0.35px; }
+  html[lang="ar"] .s1 .col .tx { font-size: 18px; line-height: 25px; }
+  .s1 .k1 { inset-inline-start: 63px; } .s1 .k2 { inset-inline-start: 256px; } .s1 .k3 { inset-inline-start: 449px; }
+  .s1 .k4 { inset-inline-start: 642px; } .s1 .k5 { inset-inline-start: 835px; } .s1 .k6 { inset-inline-start: 1028px; }
+  .s1 .k1 .ic { width: 102px; } .s1 .k2 .ic { width: 50px; } .s1 .k3 .ic { width: 46px; } .s1 .k4 .ic { width: 50px; } .s1 .k5 .ic { width: 70px; } .s1 .k6 .ic { width: 66px; }
+
+  /* 2 — ستة صفوف */
+  .s2 .row { position: absolute; inset-inline-start: 96px; width: 1120px; height: 88px; background: var(--c); color: #fff; }
+  .s2 .row .lt { position: absolute; top: 0; inset-inline-start: 310px; width: 115px; height: 100%; background: rgb(0 0 0 / .2); font-size: 60px; line-height: 88px; font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; }
+  .s2 .row .lb { position: absolute; top: 0; inset-inline-start: 61px; width: 196px; height: 100%; display: flex; align-items: center; font-size: 20.5px; line-height: 23px; text-transform: uppercase; }
+  html[lang="ar"] .s2 .row .lb { font-size: 20px; line-height: 27px; font-weight: 500; }
+  .s2 .row .tx { position: absolute; top: 0; inset-inline-start: 467px; width: 495px; height: 100%; display: flex; align-items: center; font-size: 18px; line-height: 25px; }
+  .s2 .ci { position: absolute; inset-inline-start: 51px; width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .s2 .ci .ic { width: 50px; height: 40px; }
+  .s2 .r1 { top: 121px; } .s2 .r2 { top: 213px; } .s2 .r3 { top: 304px; } .s2 .r4 { top: 395px; } .s2 .r5 { top: 487px; } .s2 .r6 { top: 578px; }
+  .s2 .o1 { top: 120px; background: #333F4F; } .s2 .o2 { top: 211px; background: #104E75; } .s2 .o3 { top: 302px; background: #1C75AD; }
+  .s2 .o4 { top: 394px; background: #C35B12; --cut: #C35B12; } .s2 .o5 { top: 485px; background: #EA7E33; } .s2 .o6 { top: 577px; background: #7C7C7C; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><h1 class="ttl">قالب نموذج منهجية «سورس» للتحقق من المصادر</h1><div class="col k1"><p class="lt">S</p><p class="lb">افصل الادعاءات عن الصياغة</p><div class="ic"><svg viewBox="0 0 102 56" aria-hidden="true"><path fill="currentColor" d="M4 4h22l8 8v36H4z" opacity=".55"/><path fill="currentColor" fill-rule="evenodd" d="M1 8h22l8 8v38H1zM4 11v40h24V18h-7v-7z"/><rect x="7" y="22" width="3" height="6" fill="currentColor"/><rect x="12" y="18" width="3" height="10" fill="currentColor"/><rect x="17" y="20" width="3" height="8" fill="currentColor"/><rect x="7" y="32" width="18" height="2" fill="currentColor"/><rect x="7" y="37" width="18" height="2" fill="currentColor"/><rect x="7" y="42" width="18" height="2" fill="currentColor"/><path fill="currentColor" d="M35 27h8v-3l5 4.5-5 4.5v-3h-8z" transform="rotate(180 41.5 28.5)"/><rect x="50" y="0" width="2" height="56" fill="currentColor"/><path fill="currentColor" d="M55 27h8v-3l5 4.5-5 4.5v-3h-8z"/><path fill="currentColor" fill-rule="evenodd" d="M70 16h30v20H82l-8 6v-6h-4zM73 19v14h4v3l4-3h16V19z"/><rect x="76" y="22" width="18" height="2" fill="currentColor"/><rect x="76" y="26" width="18" height="2" fill="currentColor"/><rect x="76" y="30" width="12" height="2" fill="currentColor"/></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="col k2"><p class="lt">O</p><p class="lb">ارجع إلى<br>المصدر الأصلي</p><div class="ic"><svg viewBox="0 0 50 58" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M25 10a13 13 0 0 0-8 23c2 2 3 4 3 6v3h10v-3c0-2 1-4 3-6a13 13 0 0 0-8-23z"/><path d="M25 1v4M8 8l3 3M42 8l-3 3M1 23h4M45 23h4"/></g><rect x="20" y="45" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="21" y="50" width="8" height="3" rx="1.5" fill="currentColor"/><path fill="currentColor" fill-rule="evenodd" d="M23 15h4l.6 2.5 2.3 1 2.2-1.4 2.8 2.8-1.4 2.2 1 2.3 2.5.6v4l-2.5.6-1 2.3 1.4 2.2-2.8 2.8-2.2-1.4-2.3 1-.6 2.5h-4l-.6-2.5-2.3-1-2.2 1.4-2.8-2.8 1.4-2.2-1-2.3-2.5-.6v-4l2.5-.6 1-2.3-1.4-2.2 2.8-2.8 2.2 1.4 2.3-1zM25 22.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" transform="translate(0 -1) scale(1 1)"/></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="col k3"><p class="lt">U</p><p class="lb">فكّك<br>الرقم</p><div class="ic"><svg viewBox="0 0 46 58" aria-hidden="true"><path fill="currentColor" d="M23 3l2-1v14h-3V6l-3 1.5V5z"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 8l3 3M36 8l-3 3M6 18h4M36 18h4"/></g><path fill="currentColor" d="M3 27l20-6 20 6-20 6z"/><path fill="currentColor" d="M3 31l18 6v19L3 50z"/><path fill="currentColor" d="M43 31l-18 6v19l18-6z"/><path fill="currentColor" d="M1 26l9 6 2-1-9-6zM45 26l-9 6-2-1 9-6z" opacity=".7"/></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="col k4"><p class="lt">R</p><p class="lb">أعد تأريخ<br>الادعاء</p><div class="ic"><svg viewBox="0 0 50 58" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 2h22l9 9v14h-3V13h-8V5H7v44h12v3H4z"/><rect x="10" y="14" width="10" height="2.5" fill="currentColor"/><rect x="10" y="20" width="17" height="2.5" fill="currentColor"/><rect x="10" y="26" width="14" height="2.5" fill="currentColor"/><circle cx="33" cy="41" r="15" fill="currentColor"/><rect class="cut" x="25" y="34" width="16" height="14" rx="1"/><g fill="currentColor"><rect x="27" y="38" width="3" height="3"/><rect x="31.5" y="38" width="3" height="3"/><rect x="36" y="38" width="3" height="3"/><rect x="27" y="43" width="3" height="3"/><rect x="31.5" y="43" width="3" height="3"/><rect x="36" y="43" width="3" height="3"/></g></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="col k5"><p class="lt">C</p><p class="lb">تحقّق<br>بشكل مستقل</p><div class="ic"><svg viewBox="0 0 70 58" aria-hidden="true"><path fill="currentColor" d="M3 20h18l6 6v30H3z"/><path fill="currentColor" fill-rule="evenodd" d="M38 26h28v30H38zM41 32v21h22V32z"/><g fill="currentColor"><rect x="44" y="35" width="4" height="4"/><rect x="50" y="35" width="4" height="4"/><rect x="56" y="35" width="4" height="4"/><rect x="44" y="41" width="4" height="4"/><rect x="50" y="41" width="4" height="4"/><rect x="56" y="41" width="4" height="4"/><rect x="44" y="47" width="4" height="4"/><rect x="50" y="47" width="4" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="35" cy="17" r="11"/><path d="M27 25l-8 8"/><path d="M18 8a20 20 0 0 1 32 2M52 26a20 20 0 0 1-8 10" stroke-width="2.4"/><path d="M31 13l8 8M39 13l-8 8" stroke-width="2.4"/></g><path fill="currentColor" d="M50 4l4 7-8 1z"/></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="col k6"><p class="lt">E</p><p class="lb">أدرجه<br>مع الإسناد</p><div class="ic"><svg viewBox="0 0 66 58" aria-hidden="true"><path fill="currentColor" d="M3 22h18l6 6v28H3z"/><path fill="currentColor" fill-rule="evenodd" d="M36 26h27v30H36zM39 32v21h21V32z"/><g fill="currentColor"><rect x="42" y="35" width="4" height="4"/><rect x="48" y="35" width="4" height="4"/><rect x="54" y="35" width="4" height="4"/><rect x="42" y="41" width="4" height="4"/><rect x="48" y="41" width="4" height="4"/><rect x="54" y="41" width="4" height="4"/><rect x="42" y="47" width="4" height="4"/><rect x="48" y="47" width="4" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="17" r="11"/><path d="M24 25l-8 8"/><path d="M15 8a20 20 0 0 1 32 2" stroke-width="2.4"/><circle cx="56" cy="22" r="5" stroke-width="2.2"/></g><path fill="currentColor" d="M27 12h4.5a2.5 2.5 0 0 1 0 5H27zM27 17h5a2.5 2.5 0 0 1 0 5h-5zM35 12l2.5 4.5L40 12h2l-3.5 6v4h-2v-4L33 12z"/><path fill="currentColor" d="M47 4l4 7-8 1z"/></svg></div><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><h1 class="ttl">قالب نموذج منهجية «سورس» للتحقق من المصادر</h1><div class="row k1 r1"><p class="lb">افصل الادعاءات عن الصياغة</p><p class="lt">S</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o1 k1"><div class="ic"><svg viewBox="0 0 102 56" aria-hidden="true"><path fill="currentColor" d="M4 4h22l8 8v36H4z" opacity=".55"/><path fill="currentColor" fill-rule="evenodd" d="M1 8h22l8 8v38H1zM4 11v40h24V18h-7v-7z"/><rect x="7" y="22" width="3" height="6" fill="currentColor"/><rect x="12" y="18" width="3" height="10" fill="currentColor"/><rect x="17" y="20" width="3" height="8" fill="currentColor"/><rect x="7" y="32" width="18" height="2" fill="currentColor"/><rect x="7" y="37" width="18" height="2" fill="currentColor"/><rect x="7" y="42" width="18" height="2" fill="currentColor"/><path fill="currentColor" d="M35 27h8v-3l5 4.5-5 4.5v-3h-8z" transform="rotate(180 41.5 28.5)"/><rect x="50" y="0" width="2" height="56" fill="currentColor"/><path fill="currentColor" d="M55 27h8v-3l5 4.5-5 4.5v-3h-8z"/><path fill="currentColor" fill-rule="evenodd" d="M70 16h30v20H82l-8 6v-6h-4zM73 19v14h4v3l4-3h16V19z"/><rect x="76" y="22" width="18" height="2" fill="currentColor"/><rect x="76" y="26" width="18" height="2" fill="currentColor"/><rect x="76" y="30" width="12" height="2" fill="currentColor"/></svg></div></div><div class="row k2 r2"><p class="lb">ارجع إلى المصدر الأصلي</p><p class="lt">O</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o2 k2"><div class="ic"><svg viewBox="0 0 50 58" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M25 10a13 13 0 0 0-8 23c2 2 3 4 3 6v3h10v-3c0-2 1-4 3-6a13 13 0 0 0-8-23z"/><path d="M25 1v4M8 8l3 3M42 8l-3 3M1 23h4M45 23h4"/></g><rect x="20" y="45" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="21" y="50" width="8" height="3" rx="1.5" fill="currentColor"/><path fill="currentColor" fill-rule="evenodd" d="M23 15h4l.6 2.5 2.3 1 2.2-1.4 2.8 2.8-1.4 2.2 1 2.3 2.5.6v4l-2.5.6-1 2.3 1.4 2.2-2.8 2.8-2.2-1.4-2.3 1-.6 2.5h-4l-.6-2.5-2.3-1-2.2 1.4-2.8-2.8 1.4-2.2-1-2.3-2.5-.6v-4l2.5-.6 1-2.3-1.4-2.2 2.8-2.8 2.2 1.4 2.3-1zM25 22.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" transform="translate(0 -1) scale(1 1)"/></svg></div></div><div class="row k3 r3"><p class="lb">فكّك الرقم</p><p class="lt">U</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o3 k3"><div class="ic"><svg viewBox="0 0 46 58" aria-hidden="true"><path fill="currentColor" d="M23 3l2-1v14h-3V6l-3 1.5V5z"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 8l3 3M36 8l-3 3M6 18h4M36 18h4"/></g><path fill="currentColor" d="M3 27l20-6 20 6-20 6z"/><path fill="currentColor" d="M3 31l18 6v19L3 50z"/><path fill="currentColor" d="M43 31l-18 6v19l18-6z"/><path fill="currentColor" d="M1 26l9 6 2-1-9-6zM45 26l-9 6-2-1 9-6z" opacity=".7"/></svg></div></div><div class="row k4 r4"><p class="lb">أعد تأريخ الادعاء</p><p class="lt">R</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o4 k4"><div class="ic"><svg viewBox="0 0 50 58" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 2h22l9 9v14h-3V13h-8V5H7v44h12v3H4z"/><rect x="10" y="14" width="10" height="2.5" fill="currentColor"/><rect x="10" y="20" width="17" height="2.5" fill="currentColor"/><rect x="10" y="26" width="14" height="2.5" fill="currentColor"/><circle cx="33" cy="41" r="15" fill="currentColor"/><rect class="cut" x="25" y="34" width="16" height="14" rx="1"/><g fill="currentColor"><rect x="27" y="38" width="3" height="3"/><rect x="31.5" y="38" width="3" height="3"/><rect x="36" y="38" width="3" height="3"/><rect x="27" y="43" width="3" height="3"/><rect x="31.5" y="43" width="3" height="3"/><rect x="36" y="43" width="3" height="3"/></g></svg></div></div><div class="row k5 r5"><p class="lb">تحقّق بشكل مستقل</p><p class="lt">C</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o5 k5"><div class="ic"><svg viewBox="0 0 70 58" aria-hidden="true"><path fill="currentColor" d="M3 20h18l6 6v30H3z"/><path fill="currentColor" fill-rule="evenodd" d="M38 26h28v30H38zM41 32v21h22V32z"/><g fill="currentColor"><rect x="44" y="35" width="4" height="4"/><rect x="50" y="35" width="4" height="4"/><rect x="56" y="35" width="4" height="4"/><rect x="44" y="41" width="4" height="4"/><rect x="50" y="41" width="4" height="4"/><rect x="56" y="41" width="4" height="4"/><rect x="44" y="47" width="4" height="4"/><rect x="50" y="47" width="4" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="35" cy="17" r="11"/><path d="M27 25l-8 8"/><path d="M18 8a20 20 0 0 1 32 2M52 26a20 20 0 0 1-8 10" stroke-width="2.4"/><path d="M31 13l8 8M39 13l-8 8" stroke-width="2.4"/></g><path fill="currentColor" d="M50 4l4 7-8 1z"/></svg></div></div><div class="row k6 r6"><p class="lb">أدرجه مع الإسناد</p><p class="lt">E</p><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p></div><div class="ci o6 k6"><div class="ic"><svg viewBox="0 0 66 58" aria-hidden="true"><path fill="currentColor" d="M3 22h18l6 6v28H3z"/><path fill="currentColor" fill-rule="evenodd" d="M36 26h27v30H36zM39 32v21h21V32z"/><g fill="currentColor"><rect x="42" y="35" width="4" height="4"/><rect x="48" y="35" width="4" height="4"/><rect x="54" y="35" width="4" height="4"/><rect x="42" y="41" width="4" height="4"/><rect x="48" y="41" width="4" height="4"/><rect x="54" y="41" width="4" height="4"/><rect x="42" y="47" width="4" height="4"/><rect x="48" y="47" width="4" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="17" r="11"/><path d="M24 25l-8 8"/><path d="M15 8a20 20 0 0 1 32 2" stroke-width="2.4"/><circle cx="56" cy="22" r="5" stroke-width="2.2"/></g><path fill="currentColor" d="M27 12h4.5a2.5 2.5 0 0 1 0 5H27zM27 17h5a2.5 2.5 0 0 1 0 5h-5zM35 12l2.5 4.5L40 12h2l-3.5 6v4h-2v-4L33 12z"/><path fill="currentColor" d="M47 4l4 7-8 1z"/></svg></div></div></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
