@@ -1,0 +1,73 @@
+{
+  "key": "sl-sales-rep-presentation",
+  "kind": "slides",
+  "category": "sales",
+  "icon": "💼",
+  "name": "عرض مندوب المبيعات",
+  "nameEn": "Sales Rep Presentation",
+  "description": "ثلاث عشرة شريحة داكنة لمندوب المبيعات: المحفظة وخط المبيعات والسوق والأهداف والنشاط والفرص والخطة والخطوات التالية",
+  "descriptionEn": "13 dark slides for a sales rep: portfolio, pipeline, territory, goals, activity, opportunities, plan and next steps",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover",
+      "needsData": true
+    },
+    {
+      "title": "تعرّف على مندوب المبيعات",
+      "titleEn": "Meet Your Sales Representative",
+      "needsData": true
+    },
+    {
+      "title": "محفظة العملاء",
+      "titleEn": "Customer Portfolio",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على خط المبيعات",
+      "titleEn": "Sales Pipeline Overview",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على المنطقة والسوق",
+      "titleEn": "Territory & Market Overview",
+      "needsData": true
+    },
+    {
+      "title": "أهداف المبيعات ومستهدفاتها",
+      "titleEn": "Sales Goals & Targets",
+      "needsData": true
+    },
+    {
+      "title": "لوحة نشاط المبيعات",
+      "titleEn": "Sales Activity Dashboard",
+      "needsData": true
+    },
+    {
+      "title": "أبرز الفرص",
+      "titleEn": "Top Opportunities",
+      "needsData": true
+    },
+    {
+      "title": "استراتيجية نمو الحسابات",
+      "titleEn": "Account Growth Strategy"
+    },
+    {
+      "title": "خطة عمل المبيعات",
+      "titleEn": "Sales Action Plan"
+    },
+    {
+      "title": "التحديات والدعم المطلوب",
+      "titleEn": "Challenges & Support Needed"
+    },
+    {
+      "title": "الخطوات التالية",
+      "titleEn": "Next Steps"
+    },
+    {
+      "title": "شريحة الشكر",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ نسب الرسم الحلقي في كتلة chart-data وقيم رسم الأعمدة في كتلة chart-data-2، وأرقام خط المبيعات والجدول والمؤشرات نصوص في HTML."
+}
