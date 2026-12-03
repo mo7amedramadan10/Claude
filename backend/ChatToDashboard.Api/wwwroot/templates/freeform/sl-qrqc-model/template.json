@@ -1,0 +1,25 @@
+{
+  "key": "sl-qrqc-model",
+  "kind": "slides",
+  "category": "ops",
+  "icon": "⚡",
+  "name": "نموذج الاستجابة السريعة لضبط الجودة",
+  "nameEn": "QRQC Model",
+  "description": "ثلاث شرائح لنموذج QRQC مع دورة خطّط-نفّذ-تحقّق-تصرّف: أعمدة بالحروف، صفوف بدوائر أيقونات، وأعمدة بشريط أسهم",
+  "descriptionEn": "Three QRQC model slides with the Plan-Do-Check-Act cycle: letter columns, icon rows, and columns with a chevron band",
+  "sections": [
+    {
+      "title": "أعمدة المراحل الأربع",
+      "titleEn": "Four Stage Columns"
+    },
+    {
+      "title": "صفوف المراحل بالأيقونات",
+      "titleEn": "Stage Rows with Icons"
+    },
+    {
+      "title": "أعمدة بشريط أسهم",
+      "titleEn": "Columns with Chevron Band"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ لكل مرحلة لونها الثابت (كحلي، أزرق، برتقالي، أخضر) وحروف Q وR وQ وC تبقى كما هي."
+}
