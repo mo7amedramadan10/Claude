@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراحل التنمية عند روستو</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «مراحل التنمية عند روستو»: المنحنى والمحوران والأسهم SVG ينعكس في العربية، والدوائر المرقّمة والصناديق HTML بمواضع منطقية؛ الصنف s2 للشريحة الداكنة. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #0D0D0D; --ink-2: #262626; --accent: #4A80D6; --box: #F8F8F8; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .deco { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .deco { transform: scaleX(-1); }
+  .frame.s2 { background: #404040; }
+  .ttl { position: absolute; top: 38px; inset-inline-start: 64px; margin: 0; font-size: 42px; line-height: 60px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 500; }
+  .s2 .ttl { color: #FFFFFF; }
+  /* المحوران والمنحنى */
+  .ax { stroke: #404040; stroke-width: 2; fill: none; } .axh { fill: #404040; }
+  .s2 .ax { stroke: #5A5A5A; } .s2 .axh { fill: #5A5A5A; }
+  .crv { stroke: #BFD4EF; stroke-width: 20; fill: none; } .crvh { fill: #BFD4EF; }
+  .s2 .crv { stroke: #595959; } .s2 .crvh { fill: #595959; }
+  .ar { fill: #253358; } .s2 .ar { fill: #7F7F7F; }
+  .axl { position: absolute; margin: 0; font-size: 22px; line-height: 28px; color: var(--ink-2); white-space: nowrap; letter-spacing: .3px; }
+  .s2 .axl { color: #FFFFFF; }
+  .axl.y { top: 383px; inset-inline-start: 4px; width: 160px; text-align: center; transform: rotate(-90deg); }
+  .axl.x { top: 652px; inset-inline-start: 567px; width: 200px; text-align: center; }
+  /* الدوائر المرقّمة */
+  .dot { position: absolute; width: 88px; height: 88px; border-radius: 50%; border: 4px solid #FFFFFF; display: grid; place-items: center; color: #FFFFFF; font-size: 28px; font-weight: 700; line-height: 1; }
+  /* الصناديق النصية */
+  .bx { position: absolute; height: 68px; border-radius: 8px; background: var(--box); padding: 10px 21px 0; margin: 0; font-size: 17.5px; line-height: 23px; color: var(--ink-2); text-align: start; white-space: nowrap; }
+  html[lang="ar"] .bx { font-size: 19px; }
+  .bx.e { text-align: end; }
+  .s2 .bx { background: #333333; color: #FFFFFF; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">قالب مراحل التنمية عند روستو</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path class="ax" d="M121 632 V154 M121 632 H1206"/><polygon class="axh" points="121,146 115.5,157 126.5,157"/><polygon class="axh" points="1214,632 1203,626.5 1203,637.5"/><path class="crv" d="M121 569 C129.8 569.3 156.8 570.8 174 571 C191.2 571.2 205.8 571.3 224 570 C242.2 568.7 262.2 567.3 283 563 C303.8 558.7 329.7 550.8 349 544 C368.3 537.2 386.5 528.0 399 522 C411.5 516.0 412.5 515.0 424 508 C435.5 501.0 451.3 492.2 468 480 C484.7 467.8 506.3 449.3 524 435 C541.7 420.7 559.8 406.8 574 394 C588.2 381.2 596.5 369.2 609 358 C621.5 346.8 629.8 342.7 649 327 C668.2 311.3 703.5 279.5 724 264 C744.5 248.5 755.3 243.5 772 234 C788.7 224.5 802.8 215.8 824 207 C845.2 198.2 877.0 187.5 899 181 C921.0 174.5 935.2 172.2 956 168 C976.8 163.8 1004.3 159.0 1024 156 C1043.7 153.0 1056.7 151.7 1074 150 C1091.3 148.3 1119.0 146.7 1128 146"/><polygon class="crvh" points="1126,126 1166,145 1126,165"/><g transform="translate(378.0 531.2) rotate(-23.7)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(543.0 419.4) rotate(-39.4)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(688.0 294.2) rotate(-40.0)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(862.0 193.8) rotate(-19.1)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g></svg>
+    <p class="axl y">الاستثمار</p><p class="axl x">الزمن</p>
+    <div class="dot" style="top:519px; inset-inline-start:238px; background:#4B66B5">1</div><div class="dot" style="top:436px; inset-inline-start:424px; background:#4C80D6">2</div><div class="dot" style="top:314px; inset-inline-start:565px; background:#499DDD">3</div><div class="dot" style="top:190px; inset-inline-start:728px; background:#3DCFC2">4</div><div class="dot" style="top:123px; inset-inline-start:912px; background:#23CFA7">5</div>
+    <p class="bx e" style="top:425px; inset-inline-start:170px; width:190px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:521px; inset-inline-start:519px; width:191px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:184px; inset-inline-start:527px; width:191px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:376px; inset-inline-start:675px; width:189px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:232px; inset-inline-start:909px; width:190px">أضف النص<br>المطلوب هنا.</p>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">قالب مراحل التنمية عند روستو</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path class="ax" d="M121 632 V154 M121 632 H1206"/><polygon class="axh" points="121,146 115.5,157 126.5,157"/><polygon class="axh" points="1214,632 1203,626.5 1203,637.5"/><path class="crv" d="M121 569 C129.8 569.3 156.8 570.8 174 571 C191.2 571.2 205.8 571.3 224 570 C242.2 568.7 262.2 567.3 283 563 C303.8 558.7 329.7 550.8 349 544 C368.3 537.2 386.5 528.0 399 522 C411.5 516.0 412.5 515.0 424 508 C435.5 501.0 451.3 492.2 468 480 C484.7 467.8 506.3 449.3 524 435 C541.7 420.7 559.8 406.8 574 394 C588.2 381.2 596.5 369.2 609 358 C621.5 346.8 629.8 342.7 649 327 C668.2 311.3 703.5 279.5 724 264 C744.5 248.5 755.3 243.5 772 234 C788.7 224.5 802.8 215.8 824 207 C845.2 198.2 877.0 187.5 899 181 C921.0 174.5 935.2 172.2 956 168 C976.8 163.8 1004.3 159.0 1024 156 C1043.7 153.0 1056.7 151.7 1074 150 C1091.3 148.3 1119.0 146.7 1128 146"/><polygon class="crvh" points="1126,126 1166,145 1126,165"/><g transform="translate(378.0 531.2) rotate(-23.7)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(543.0 419.4) rotate(-39.4)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(688.0 294.2) rotate(-40.0)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g><g transform="translate(862.0 193.8) rotate(-19.1)"><rect class="ar" x="-21" y="-10" width="21" height="20"/><polygon class="ar" points="-1,-16 21,0 -1,16"/></g></svg>
+    <p class="axl y">الاستثمار</p><p class="axl x">الزمن</p>
+    <div class="dot" style="top:519px; inset-inline-start:238px; background:#4B66B5">1</div><div class="dot" style="top:436px; inset-inline-start:424px; background:#4C80D6">2</div><div class="dot" style="top:314px; inset-inline-start:565px; background:#499DDD">3</div><div class="dot" style="top:190px; inset-inline-start:728px; background:#3DCFC2">4</div><div class="dot" style="top:123px; inset-inline-start:912px; background:#23CFA7">5</div>
+    <p class="bx e" style="top:425px; inset-inline-start:170px; width:190px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:521px; inset-inline-start:519px; width:191px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:184px; inset-inline-start:527px; width:191px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:376px; inset-inline-start:675px; width:189px">أضف النص<br>المطلوب هنا.</p><p class="bx" style="top:232px; inset-inline-start:909px; width:190px">أضف النص<br>المطلوب هنا.</p>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

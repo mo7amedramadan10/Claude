@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج روستو للنمو الاقتصادي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «نموذج روستو للنمو الاقتصادي»: السهم المنحني والأسهم الدائرية والنقاط والخطوط SVG ينعكس في العربية، والتسميات والنصوص HTML بمواضع منطقية. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #0D0D0D; --ink-2: #262626; --muted: #595959; --accent: #0B7680; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .deco { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .deco { transform: scaleX(-1); }
+  .ttl { position: absolute; top: 38px; inset-inline-start: 0; width: 1280px; margin: 0; text-align: center; font-size: 42px; line-height: 60px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 500; }
+  .lbl { position: absolute; margin: 0; font-size: 17px; line-height: 23px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  html[lang="ar"] .lbl { font-size: 19px; line-height: 25px; }
+  .tx { position: absolute; margin: 0; font-size: 17.5px; line-height: 23px; color: var(--muted); white-space: nowrap; }
+  html[lang="ar"] .tx { font-size: 19px; line-height: 24px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="eg-arrow" gradientUnits="userSpaceOnUse" x1="95" y1="0" x2="1196" y2="0"><stop offset="0" stop-color="#0049B0"/><stop offset=".24" stop-color="#004FAC"/><stop offset=".5" stop-color="#0B7680"/><stop offset=".8" stop-color="#15A447"/><stop offset=".9" stop-color="#1CB236"/><stop offset="1" stop-color="#1DB436"/></linearGradient><filter id="eg-blur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><filter id="eg-dot" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">قالب نموذج روستو للنمو الاقتصادي</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M214.5 521.2 A91 91 0 0 1 353.2 404.5" fill="none" stroke="#F2F2F2" stroke-width="22"/><polygon points="368.0,389.7 370.2,421.5 338.4,419.4" fill="#F2F2F2"/><path d="M395.6 398.1 A91 91 0 0 1 557.1 315.6" fill="none" stroke="#F2F2F2" stroke-width="22"/><polygon points="574.9,304.5 569.8,336.0 539.3,326.8" fill="#F2F2F2"/><path d="M595.0 306.9 A91 91 0 0 1 766.4 249.4" fill="none" stroke="#F2F2F2" stroke-width="22"/><polygon points="785.4,240.5 776.6,271.1 747.4,258.3" fill="#F2F2F2"/><path d="M803.1 245.8 A91 91 0 0 1 982.1 218.0" fill="none" stroke="#F2F2F2" stroke-width="22"/><polygon points="1002.4,212.7 988.1,241.3 961.7,223.3" fill="#F2F2F2"/><path d="M300 470 C520 420 800 395 1090 392 L1090 425 C800 430 520 455 300 500 Z" fill="#000" opacity=".13" filter="url(#eg-blur)"/><path d="M95 630 C101.7 623.7 121.7 603.7 135 592 C148.3 580.3 161.7 570.3 175 560 C188.3 549.7 201.7 539.5 215 530 C228.3 520.5 241.7 511.8 255 503 C268.3 494.2 281.7 485.3 295 477 C308.3 468.7 321.7 460.7 335 453 C348.3 445.3 361.7 438.2 375 431 C388.3 423.8 401.7 416.7 415 410 C428.3 403.3 441.7 397.0 455 391 C468.3 385.0 481.7 379.7 495 374 C508.3 368.3 521.7 362.5 535 357 C548.3 351.5 561.7 346.0 575 341 C588.3 336.0 601.7 331.5 615 327 C628.3 322.5 641.7 318.2 655 314 C668.3 309.8 681.7 306.0 695 302 C708.3 298.0 721.7 293.7 735 290 C748.3 286.3 761.7 283.2 775 280 C788.3 276.8 801.7 273.8 815 271 C828.3 268.2 841.7 265.5 855 263 C868.3 260.5 881.7 258.2 895 256 C908.3 253.8 921.7 252.0 935 250 C948.3 248.0 961.7 245.8 975 244 C988.3 242.2 1001.2 240.5 1015 239 C1028.8 237.5 1050.8 235.7 1058 235 L1058 187 L1196 281 L1090 408 L1088 358  C1082.5 358.2 1067.2 358.5 1055 359 C1042.8 359.5 1028.3 360.3 1015 361 C1001.7 361.7 988.3 362.3 975 363 C961.7 363.7 948.3 364.0 935 365 C921.7 366.0 908.3 367.7 895 369 C881.7 370.3 868.3 371.7 855 373 C841.7 374.3 828.3 375.3 815 377 C801.7 378.7 788.3 381.0 775 383 C761.7 385.0 748.3 386.8 735 389 C721.7 391.2 708.3 393.7 695 396 C681.7 398.3 668.3 400.3 655 403 C641.7 405.7 628.3 409.0 615 412 C601.7 415.0 588.3 417.7 575 421 C561.7 424.3 548.3 428.3 535 432 C521.7 435.7 508.3 439.2 495 443 C481.7 446.8 468.3 450.8 455 455 C441.7 459.2 428.3 463.3 415 468 C401.7 472.7 388.3 477.8 375 483 C361.7 488.2 348.3 493.5 335 499 C321.7 504.5 308.3 510.2 295 516 C281.7 521.8 268.3 527.7 255 534 C241.7 540.3 228.3 546.8 215 554 C201.7 561.2 188.3 569.0 175 577 C161.7 585.0 148.3 593.2 135 602 C121.7 610.8 101.7 625.3 95 630 Z" fill="url(#eg-arrow)"/><line x1="211" y1="566" x2="211" y2="602" stroke="#D9D9D9" stroke-width="2"/><line x1="406" y1="484" x2="406" y2="552" stroke="#D9D9D9" stroke-width="2"/><line x1="597" y1="430" x2="597" y2="498" stroke="#D9D9D9" stroke-width="2"/><line x1="801" y1="395" x2="801" y2="448" stroke="#D9D9D9" stroke-width="2"/><line x1="1010" y1="370" x2="1010" y2="432" stroke="#D9D9D9" stroke-width="2"/><circle cx="211" cy="546" r="7" fill="#FFFFFF" filter="url(#eg-dot)"/><circle cx="406" cy="443" r="9.5" fill="#FFFFFF" filter="url(#eg-dot)"/><circle cx="597" cy="372" r="14" fill="#FFFFFF" filter="url(#eg-dot)"/><circle cx="801" cy="325" r="18" fill="#FFFFFF" filter="url(#eg-dot)"/><circle cx="1010" cy="294" r="23" fill="#FFFFFF" filter="url(#eg-dot)"/></svg>
+    <p class="lbl" style="top:617px; inset-inline-start:167px">المجتمع<br>التقليدي</p><p class="lbl" style="top:564px; inset-inline-start:355px">الشروط المسبقة<br>للانطلاق</p><p class="lbl" style="top:514px; inset-inline-start:556px">الانطلاق</p><p class="lbl" style="top:463px; inset-inline-start:765px">الاتجاه نحو<br>النضج</p><p class="lbl" style="top:447px; inset-inline-start:956px">عصر الاستهلاك<br>الجماهيري الواسع</p>
+    <p class="tx" style="top:365px; inset-inline-start:42px">هذا نص توضيحي.<br>عدّل النص هنا.</p><p class="tx" style="top:244px; inset-inline-start:244px">هذا نص توضيحي.<br>عدّل النص هنا.</p><p class="tx" style="top:145px; inset-inline-start:479px">هذا نص توضيحي.<br>عدّل النص هنا.</p><p class="tx" style="top:100px; inset-inline-start:738px">هذا نص توضيحي.<br>عدّل النص هنا.</p>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 1</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

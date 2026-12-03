@@ -1,0 +1,53 @@
+{
+  "key": "sl-reverse-logistics",
+  "kind": "slides",
+  "category": "ops",
+  "icon": "🔄",
+  "name": "اللوجستيات العكسية",
+  "nameEn": "Reverse Logistics",
+  "description": "عشر شرائح عن اللوجستيات العكسية: غلافان ومحتويات ومسار المرتجعات والحلقة الأمامية والعكسية ونموذج 5Rs وختام",
+  "descriptionEn": "Ten reverse logistics slides: two covers, contents, returns flow, forward vs reverse loop, 5 Rs model and closing",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الغلاف بخلفية زرقاء",
+      "titleEn": "Cover (Blue)"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "عنوان ونص بصورة مستودع",
+      "titleEn": "Title & Text with Warehouse Photo"
+    },
+    {
+      "title": "مسار المرتجعات",
+      "titleEn": "Returns Flow"
+    },
+    {
+      "title": "الوارد والصادر والعكسي",
+      "titleEn": "Inbound, Outbound & Reverse"
+    },
+    {
+      "title": "اللوجستيات الأمامية والعكسية",
+      "titleEn": "Forward vs Reverse Logistics"
+    },
+    {
+      "title": "عملية اللوجستيات العكسية",
+      "titleEn": "Reverse Logistics Process"
+    },
+    {
+      "title": "نموذج 5Rs",
+      "titleEn": "5 Rs Model"
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشرطة المائلة وأشكال الأسهم وصور الأيقونات، وغيّر النصوص فقط."
+}

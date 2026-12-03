@@ -1,0 +1,17 @@
+{
+  "key": "sl-rostows-model-of-economic-growth",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🚀",
+  "name": "نموذج روستو للنمو الاقتصادي",
+  "nameEn": "Rostow’s Model of Economic Growth",
+  "description": "شريحة واحدة بسهم منحنٍ متدرّج يعرض مراحل النمو الاقتصادي الخمس عند روستو مع نصوص توضيحية",
+  "descriptionEn": "One slide with a curved gradient arrow showing Rostow’s five stages of economic growth with sample texts",
+  "sections": [
+    {
+      "title": "مراحل النمو الاقتصادي الخمس",
+      "titleEn": "Five Stages of Economic Growth"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والسهم المنحني والنقاط الخمس والأسهم الدائرية، وغيّر النصوص فقط."
+}
