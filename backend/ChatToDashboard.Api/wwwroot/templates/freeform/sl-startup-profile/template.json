@@ -1,0 +1,78 @@
+{
+  "key": "sl-startup-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🚀",
+  "name": "ملف تعريفي لشركة ناشئة",
+  "nameEn": "Startup Profile",
+  "description": "خمس عشرة شريحة لعرض شركة ناشئة: المشكلة والحل، فرصة السوق، نموذج الأعمال، المنافسون، الفريق، المالية والتمويل",
+  "descriptionEn": "15 startup pitch slides: problem, solution, market, business model, competitors, team, financials and funding ask",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "رؤيتنا ورسالتنا",
+      "titleEn": "Our Vision & Mission"
+    },
+    {
+      "title": "المشكلة",
+      "titleEn": "The Problem",
+      "needsData": true
+    },
+    {
+      "title": "الحل",
+      "titleEn": "The Solution"
+    },
+    {
+      "title": "عرض المنتج",
+      "titleEn": "Product Demo"
+    },
+    {
+      "title": "فرصة السوق",
+      "titleEn": "Market Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "نموذج أعمالنا",
+      "titleEn": "Our Business Model"
+    },
+    {
+      "title": "الزخم والمحطات الرئيسية",
+      "titleEn": "Traction & Milestones"
+    },
+    {
+      "title": "المشهد التنافسي",
+      "titleEn": "Competitive Landscape"
+    },
+    {
+      "title": "فريقنا ومستشارونا",
+      "titleEn": "Our Team & Advisors"
+    },
+    {
+      "title": "الملخص المالي",
+      "titleEn": "Financial Summary",
+      "needsData": true
+    },
+    {
+      "title": "الطلب (متطلبات التمويل)",
+      "titleEn": "The Ask (Funding Requirements)",
+      "needsData": true
+    },
+    {
+      "title": "قصة نجاحنا",
+      "titleEn": "Our Success Story",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والكبسولات الزخرفية وغيّر النصوص والأرقام فقط؛ أعمدة الملخص المالي المكدّسة في كتلة chart-data (categories، ولكل سلسلة values ولونها، والحد الأعلى max)، وعلامات المقارنة في جدول المشهد التنافسي خلايا تحوي أيقونة الصح."
+}
