@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قالب ملاحظات P/I/E</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «ملاحظات PIE»: ثلاثة ألوان (كحلي، أزرق، برتقالي) بدرجة داكنة لكل منها؛ الشريحة 1 أعمدة بحرف كبير وشريط عنوان وأيقونة ونقطة، الشريحة 2 صفوف بدائرة أيقونة وحرف ونقطة، الشريحة 3 أعمدة بشريط أسهم في المنتصف. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #262626; --accent: #3498DB; --bg: #FFFFFF; --m1: #44546A; --d1: #333F50; --m2: #3498DB; --d2: #1F70AA; --m3: #ED7D31; --d3: #C55A11; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .k1 { --m: var(--m1); --d: var(--d1); } .k2 { --m: var(--m2); --d: var(--d2); } .k3 { --m: var(--m3); --d: var(--d3); }
+  .ttl { position: absolute; top: 40px; inset-inline-start: 65px; margin: 0; font-size: 41px; font-weight: 400; line-height: 1.3; color: var(--ink); }
+  .ico { color: #fff; }
+  .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .big { margin: 0; color: #fff; font-weight: 700; line-height: 1; text-align: center; font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; }
+  .lab { margin: 0; color: #fff; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: .2px; }
+  html[lang="ar"] .lab { font-size: 26px; }
+  /* نقطة بعلامة صح داخل دائرة شفافة */
+  .bl { position: absolute; margin: 0; padding-inline-start: 31px; font-size: 17px; line-height: 25px; color: #fff; }
+  html[lang="ar"] .bl { font-size: 18px; }
+  .bl .ck { position: absolute; inset-inline-start: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgb(255 255 255 / .42); display: grid; place-items: center; }
+  .bl .ck svg { width: 10px; height: 10px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  /* الشريحة 1: ثلاثة أعمدة */
+  .col { position: absolute; background: var(--m); }
+  .s1 .col { top: 119px; width: 382px; height: 543px; }
+  .s1 .c1 { inset-inline-start: 63px; } .s1 .c2 { inset-inline-start: 450px; } .s1 .c3 { inset-inline-start: 836px; }
+  .s1 .big { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 181px; display: grid; place-items: center; font-size: 116px; padding-top: 8px; }
+  .s1 .hd { position: absolute; top: 181px; inset-inline-start: 0; width: 100%; height: 79px; background: var(--d); display: grid; place-items: center; text-align: center; }
+  .s1 .ico { position: absolute; top: 302px; inset-inline-start: 156px; width: 70px; height: 70px; }
+  .s1 .bl { top: 411px; inset-inline-start: 83px; width: 206px; }
+  /* الشريحة 2: صفوف */
+  .row { position: absolute; inset-inline-start: 233px; width: 880px; height: 131px; background: var(--m); }
+  .row .lab { position: absolute; top: 0; inset-inline-start: 94px; height: 100%; display: flex; align-items: center; font-size: 22px; }
+  html[lang="ar"] .row .lab { font-size: 24px; }
+  .row .sep { position: absolute; top: 0; inset-inline-start: 319px; width: 2px; height: 100%; background: #fff; }
+  .row .big { position: absolute; top: 0; inset-inline-start: 321px; width: 162px; height: 100%; background: var(--d); display: grid; place-items: center; font-size: 92px; }
+  .row .txt { position: absolute; top: 0; inset-inline-start: 559px; width: 231px; height: 100%; display: flex; align-items: center; }
+  .row .txt .bl { position: relative; }
+  .circ { position: absolute; inset-inline-start: 168px; width: 132px; height: 132px; border-radius: 50%; background: var(--d); display: grid; place-items: center; }
+  .circ .ico { width: 66px; height: 66px; }
+  .r1 { top: 194px; } .r2 { top: 328px; } .r3 { top: 462px; }
+  /* الشريحة 3: أعمدة بشريط أسهم */
+  .s3 .col { width: 375px; }
+  .s3 .c1 { inset-inline-start: 63px; } .s3 .c2 { inset-inline-start: 443px; } .s3 .c3 { inset-inline-start: 823px; }
+  .s3 .top { top: 120px; height: 248px; }
+  .s3 .bot { top: 456px; height: 204px; }
+  .s3 .big { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 192px; display: grid; place-items: center; font-size: 116px; padding-top: 10px; }
+  .s3 .tx { position: absolute; top: 163px; inset-inline-start: 90px; width: 195px; margin: 0; color: #fff; font-size: 17px; line-height: 25px; text-align: center; }
+  html[lang="ar"] .s3 .tx { font-size: 18px; }
+  .s3 .bot .ico { position: absolute; top: 57px; inset-inline-start: 153px; width: 70px; height: 70px; }
+  .chev { position: absolute; top: 372px; inset-inline-start: 63px; width: 1150px; height: 82px; }
+  html[dir="rtl"] .chev { transform: scaleX(-1); }
+  .chev .p1 { fill: var(--d1); } .chev .p2 { fill: var(--d2); } .chev .p3 { fill: var(--d3); }
+  .cl { position: absolute; top: 372px; width: 375px; height: 82px; display: grid; place-items: center; text-align: center; }
+  .cl.c1 { inset-inline-start: 63px; } .cl.c2 { inset-inline-start: 443px; } .cl.c3 { inset-inline-start: 823px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">قالب ملاحظات P/I/E</h1>
+    <div class="col c1 k1"><p class="big">P</p><div class="hd"><h2 class="lab">المشكلة</h2></div><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 29 L23 15 L27 20 L32 6 L38 18 L42 13 L49 29"/><path d="M27 20 L30 27 M32 6 L34 17"/><path d="M3 31 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M3 36 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M13 39 L18 50 L26 60 L31 57 L36 59 L47 48 L51 39"/><path d="M5 12 h8 a2.7 2.7 0 0 0 -3.3 -3.8 a2.8 2.8 0 0 0 -4.7 3.8 z"/><path d="M49 10 h9 a2.8 2.8 0 0 0 -3.4 -3.9 a3 3 0 0 0 -5.6 3.9 z"/></svg></div><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>يحدد المخاوف التي يعرضها العميل</p></div>
+    <div class="col c2 k2"><p class="big">I</p><div class="hd"><h2 class="lab">التدخل</h2></div><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50.00,20.00 L52.90,21.63 L52.22,24.45 L48.89,24.57 L47.66,26.43 L48.83,29.54 L46.50,31.26 L43.88,29.22 L41.74,29.85 L40.64,32.98 L37.74,32.80 L37.04,29.55 L35.00,28.66 L32.14,30.35 L30.04,28.36 L31.59,25.42 L30.60,23.42 L27.32,22.88 L27.00,20.00 L30.08,18.75 L30.60,16.58 L28.44,14.06 L30.04,11.64 L33.21,12.66 L35.00,11.34 L34.96,8.02 L37.74,7.20 L39.51,10.01 L41.74,10.15 L43.84,7.58 L46.50,8.74 L46.05,12.03 L47.66,13.57 L50.93,12.96 L52.22,15.55 L49.75,17.78 Z"/><circle cx="40.0" cy="20.0" r="4.0"/><path d="M31.00,43.00 L33.90,44.63 L33.22,47.45 L29.89,47.57 L28.66,49.43 L29.83,52.54 L27.50,54.26 L24.88,52.22 L22.74,52.85 L21.64,55.98 L18.74,55.80 L18.04,52.55 L16.00,51.66 L13.14,53.35 L11.04,51.36 L12.59,48.42 L11.60,46.42 L8.32,45.88 L8.00,43.00 L11.08,41.75 L11.60,39.58 L9.44,37.06 L11.04,34.64 L14.21,35.66 L16.00,34.34 L15.96,31.02 L18.74,30.20 L20.51,33.01 L22.74,33.15 L24.84,30.58 L27.50,31.74 L27.05,35.03 L28.66,36.57 L31.93,35.96 L33.22,38.55 L30.75,40.78 Z"/><circle cx="21.0" cy="43.0" r="4.0"/></svg></div><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>أساليب علاجية محددة</p></div>
+    <div class="col c3 k3"><p class="big">E</p><div class="hd"><h2 class="lab">التقييم</h2></div><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="1" width="46" height="62"/><path d="M16 14 L19 17 L24 11 M16 25 L19 28 L24 22 M16 36 L19 39 L24 33 M16 47 L19 50 L24 44"/><path d="M29 14 H46 M29 25 H46 M29 36 H46 M29 47 H46"/></svg></div><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>استجابة العميل للتدخلات</p></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">قالب ملاحظات P/I/E</h1>
+    <div class="row r1 k1"><h2 class="lab">المشكلة</h2><span class="sep"></span><p class="big">P</p><div class="txt"><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>يحدد المخاوف التي يعرضها العميل</p></div></div><div class="circ r1 k1"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 29 L23 15 L27 20 L32 6 L38 18 L42 13 L49 29"/><path d="M27 20 L30 27 M32 6 L34 17"/><path d="M3 31 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M3 36 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M13 39 L18 50 L26 60 L31 57 L36 59 L47 48 L51 39"/><path d="M5 12 h8 a2.7 2.7 0 0 0 -3.3 -3.8 a2.8 2.8 0 0 0 -4.7 3.8 z"/><path d="M49 10 h9 a2.8 2.8 0 0 0 -3.4 -3.9 a3 3 0 0 0 -5.6 3.9 z"/></svg></div></div>
+    <div class="row r2 k2"><h2 class="lab">التدخل</h2><span class="sep"></span><p class="big">I</p><div class="txt"><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>أساليب علاجية محددة</p></div></div><div class="circ r2 k2"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50.00,20.00 L52.90,21.63 L52.22,24.45 L48.89,24.57 L47.66,26.43 L48.83,29.54 L46.50,31.26 L43.88,29.22 L41.74,29.85 L40.64,32.98 L37.74,32.80 L37.04,29.55 L35.00,28.66 L32.14,30.35 L30.04,28.36 L31.59,25.42 L30.60,23.42 L27.32,22.88 L27.00,20.00 L30.08,18.75 L30.60,16.58 L28.44,14.06 L30.04,11.64 L33.21,12.66 L35.00,11.34 L34.96,8.02 L37.74,7.20 L39.51,10.01 L41.74,10.15 L43.84,7.58 L46.50,8.74 L46.05,12.03 L47.66,13.57 L50.93,12.96 L52.22,15.55 L49.75,17.78 Z"/><circle cx="40.0" cy="20.0" r="4.0"/><path d="M31.00,43.00 L33.90,44.63 L33.22,47.45 L29.89,47.57 L28.66,49.43 L29.83,52.54 L27.50,54.26 L24.88,52.22 L22.74,52.85 L21.64,55.98 L18.74,55.80 L18.04,52.55 L16.00,51.66 L13.14,53.35 L11.04,51.36 L12.59,48.42 L11.60,46.42 L8.32,45.88 L8.00,43.00 L11.08,41.75 L11.60,39.58 L9.44,37.06 L11.04,34.64 L14.21,35.66 L16.00,34.34 L15.96,31.02 L18.74,30.20 L20.51,33.01 L22.74,33.15 L24.84,30.58 L27.50,31.74 L27.05,35.03 L28.66,36.57 L31.93,35.96 L33.22,38.55 L30.75,40.78 Z"/><circle cx="21.0" cy="43.0" r="4.0"/></svg></div></div>
+    <div class="row r3 k3"><h2 class="lab">التقييم</h2><span class="sep"></span><p class="big">E</p><div class="txt"><p class="bl"><i class="ck"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 L4.2 7.3 L8 3"/></svg></i>استجابة العميل للتدخلات</p></div></div><div class="circ r3 k3"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="1" width="46" height="62"/><path d="M16 14 L19 17 L24 11 M16 25 L19 28 L24 22 M16 36 L19 39 L24 33 M16 47 L19 50 L24 44"/><path d="M29 14 H46 M29 25 H46 M29 36 H46 M29 47 H46"/></svg></div></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <h1 class="ttl">قالب ملاحظات P/I/E</h1>
+    <div class="col top c1 k1"><p class="big">P</p><p class="tx">يحدد المخاوف التي يعرضها العميل</p></div><div class="col bot c1 k1"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 29 L23 15 L27 20 L32 6 L38 18 L42 13 L49 29"/><path d="M27 20 L30 27 M32 6 L34 17"/><path d="M3 31 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M3 36 q3.2 -2.6 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0"/><path d="M13 39 L18 50 L26 60 L31 57 L36 59 L47 48 L51 39"/><path d="M5 12 h8 a2.7 2.7 0 0 0 -3.3 -3.8 a2.8 2.8 0 0 0 -4.7 3.8 z"/><path d="M49 10 h9 a2.8 2.8 0 0 0 -3.4 -3.9 a3 3 0 0 0 -5.6 3.9 z"/></svg></div></div>
+    <div class="col top c2 k2"><p class="big">R</p><p class="tx">أساليب علاجية محددة</p></div><div class="col bot c2 k2"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50.00,20.00 L52.90,21.63 L52.22,24.45 L48.89,24.57 L47.66,26.43 L48.83,29.54 L46.50,31.26 L43.88,29.22 L41.74,29.85 L40.64,32.98 L37.74,32.80 L37.04,29.55 L35.00,28.66 L32.14,30.35 L30.04,28.36 L31.59,25.42 L30.60,23.42 L27.32,22.88 L27.00,20.00 L30.08,18.75 L30.60,16.58 L28.44,14.06 L30.04,11.64 L33.21,12.66 L35.00,11.34 L34.96,8.02 L37.74,7.20 L39.51,10.01 L41.74,10.15 L43.84,7.58 L46.50,8.74 L46.05,12.03 L47.66,13.57 L50.93,12.96 L52.22,15.55 L49.75,17.78 Z"/><circle cx="40.0" cy="20.0" r="4.0"/><path d="M31.00,43.00 L33.90,44.63 L33.22,47.45 L29.89,47.57 L28.66,49.43 L29.83,52.54 L27.50,54.26 L24.88,52.22 L22.74,52.85 L21.64,55.98 L18.74,55.80 L18.04,52.55 L16.00,51.66 L13.14,53.35 L11.04,51.36 L12.59,48.42 L11.60,46.42 L8.32,45.88 L8.00,43.00 L11.08,41.75 L11.60,39.58 L9.44,37.06 L11.04,34.64 L14.21,35.66 L16.00,34.34 L15.96,31.02 L18.74,30.20 L20.51,33.01 L22.74,33.15 L24.84,30.58 L27.50,31.74 L27.05,35.03 L28.66,36.57 L31.93,35.96 L33.22,38.55 L30.75,40.78 Z"/><circle cx="21.0" cy="43.0" r="4.0"/></svg></div></div>
+    <div class="col top c3 k3"><p class="big">I</p><p class="tx">استجابة العميل للتدخلات</p></div><div class="col bot c3 k3"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="1" width="46" height="62"/><path d="M16 14 L19 17 L24 11 M16 25 L19 28 L24 22 M16 36 L19 39 L24 33 M16 47 L19 50 L24 44"/><path d="M29 14 H46 M29 25 H46 M29 36 H46 M29 47 H46"/></svg></div></div>
+    <svg class="chev" viewBox="63 372 1150 82" aria-hidden="true"><polygon class="p1" points="63,372 438,372 452,413 438,454 63,454 76,413"/><polygon class="p2" points="443,372 818,372 832,413 818,454 443,454 456,413"/><polygon class="p3" points="823,372 1198,372 1212,413 1198,454 823,454 836,413"/></svg>
+    <div class="cl c1"><h2 class="lab">المشكلة</h2></div>
+    <div class="cl c2"><h2 class="lab">التدخل</h2></div>
+    <div class="cl c3"><h2 class="lab">التقييم</h2></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 3</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

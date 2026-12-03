@@ -1,0 +1,21 @@
+{
+  "key": "sl-plane-metaphor-strategic-direction",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "✈️",
+  "name": "استعارة الطائرة للتوجه الاستراتيجي",
+  "nameEn": "Plane Metaphor Strategic Direction",
+  "description": "شريحتان بطائرة في المنتصف وخمسة عناصر للتوجه الاستراتيجي: الرسالة والخطة والوجهة؛ بخلفية فاتحة ثم زرقاء",
+  "descriptionEn": "Two slides with a central airplane and five strategic-direction points; light and blue backgrounds",
+  "sections": [
+    {
+      "title": "الطائرة على خلفية فاتحة",
+      "titleEn": "Plane on Light Background"
+    },
+    {
+      "title": "الطائرة على خلفية زرقاء",
+      "titleEn": "Plane on Blue Background"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية وصورة الطائرة والنقاط والخطوط المتقطعة والخلفيتين، وغيّر النصوص فقط."
+}
