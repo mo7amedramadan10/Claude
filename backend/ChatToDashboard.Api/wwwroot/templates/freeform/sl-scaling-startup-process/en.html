@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup Scaling Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «عملية توسيع الشركات الناشئة»: غلاف بصورة وعنوان، الرؤية والرسالة، بيان المشكلة، تحليل السوق بدوائر متداخلة، الفريق بصور مائلة، عرض القيمة بمسار مائل، نظرة على المنتج بخلايا سداسية، آراء العملاء، التوقعات المالية برسم خطي، والدعوة إلى اتخاذ إجراء. التدرّج الأساسي من الأزرق إلى السماوي ينعكس اتجاهه في العربية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #000000; --ink-2: #1A1A1A; --accent: #135FCD; --blue: #135FCD; --cyan-blue: #118BCE; --sky: #1189D8; --card: #068EDA; --gray: #F2F2F2; --bg: #FFFFFF; --g1: #0D61DE; --g2: #00BED6; --grad: linear-gradient(90deg, var(--g1), var(--g2)); --grad-r: linear-gradient(90deg, var(--g2), var(--g1)); --grad-d: linear-gradient(135deg, var(--g1), var(--g2)); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .bar { position: absolute; height: 3px; width: 94px; background: var(--blue); }
+  .bar.c { background: var(--cyan-blue); }
+  .t { position: absolute; margin: 0; }
+  .h { position: absolute; margin: 0; font-weight: 700; color: var(--ink); }
+  .ttl { position: absolute; margin: 0; font-size: 47px; line-height: 52px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; }
+  .ttl .lt { font-weight: 400; } .ttl .hl { color: var(--blue); }
+  .p { position: absolute; margin: 0; font-size: 18px; line-height: 23px; color: var(--ink-2); }
+  .p.l { font-size: 19.5px; line-height: 26px; }
+  html[lang="ar"] .p { line-height: 1.45; }
+  .pill { position: absolute; display: grid; place-items: center; border-radius: 999px; background: var(--grad); color: #fff; font-size: 19px; }
+  html[dir="rtl"] .pill, html[dir="rtl"] .gbox { background: linear-gradient(270deg, var(--g1), var(--g2)); }
+  html[lang="ar"] .pill, html[lang="ar"] .s1 .p1 { padding-top: 4px; }
+  .dot { position: absolute; border-radius: 50%; background: var(--grad-d); }
+  html[dir="rtl"] .dot { background: linear-gradient(225deg, var(--g1), var(--g2)); }
+  .ic { position: absolute; display: grid; place-items: center; border-radius: 50%; }
+  .ic svg { width: 58%; height: 58%; }
+  .gic { background: var(--grad-d); color: #fff; }
+  html[dir="rtl"] .gic { background: linear-gradient(225deg, var(--g1), var(--g2)); }
+  .ph { position: absolute; overflow: hidden; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* صور فيها عناصر مطبوعة (شكل أو أيقونة) تنعكس في العربية لتبقى تحت العنصر المرسوم نفسه */
+  html[dir="rtl"] .flip img { transform: scaleX(-1); }
+  html[dir="rtl"] .mir { transform: scaleX(-1); }
+
+  /* 1 — الغلاف */
+  .s1 .logo { position: absolute; top: 76px; inset-inline-start: 88px; width: 64px; height: 68px; }
+  .s1 .logotx { top: 91px; inset-inline-start: 175px; font-size: 13.5px; line-height: 19px; letter-spacing: 1.2px; color: #1A8BDB; }
+  html[lang="ar"] .s1 .logotx { font-size: 15px; letter-spacing: 0; line-height: 20px; }
+  .s1 .kick { top: 185px; inset-inline-start: 90px; font-size: 22.5px; letter-spacing: 3px; color: var(--ink-2); line-height: 28px; }
+  html[lang="ar"] .s1 .kick { letter-spacing: 0; font-size: 25px; }
+  .s1 .kbar { top: 200px; inset-inline-start: 478px; height: 3px; }
+  .s1 .big { top: 243px; inset-inline-start: 82px; font-size: 83px; line-height: 100px; font-weight: 400; color: var(--sky); letter-spacing: -1px; }
+  html[lang="ar"] .s1 .big { font-size: 76px; font-weight: 500; letter-spacing: 0; }
+  .s1 .sub { top: 343px; inset-inline-start: 84px; font-size: 50px; line-height: 66px; font-weight: 700; color: var(--ink); letter-spacing: -0.5px; }
+  html[lang="ar"] .s1 .sub { font-weight: 800; letter-spacing: 0; }
+  .s1 .p1 { position: absolute; top: 451px; inset-inline-start: 83px; width: 152px; height: 48px; border: 1.5px solid #3D5C8F; border-radius: 999px; display: grid; place-items: center; font-size: 22px; color: var(--ink-2); }
+  .s1 .p2 { top: 451px; inset-inline-start: 247px; width: 261px; height: 48px; font-size: 22px; justify-items: start; padding-inline-start: 19px; }
+  .s1 .p2 .cv { position: absolute; top: 7px; inset-inline-end: 8px; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #0D9AD6; display: grid; place-items: center; }
+  .s1 .p2 .cv svg { width: 22px; height: 22px; }
+  html[dir="rtl"] .s1 .p2 .cv svg { transform: scaleX(-1); }
+  .s1 .body { top: 590px; inset-inline-start: 84px; width: 560px; font-size: 19.5px; line-height: 25px; }
+  .s1 .d1 { top: 205px; inset-inline-start: 816px; width: 38px; height: 38px; }
+  .s1 .d2 { top: 523px; inset-inline-start: 672px; width: 57px; height: 57px; }
+  .s1 .man { top: 115px; inset-inline-end: 0; width: 510px; height: 605px; }
+
+  /* 2 — الرؤية والرسالة */
+  .s2 .bar { top: 139px; inset-inline-start: 74px; }
+  .s2 .ttl { top: 171px; inset-inline-start: 72px; font-size: 52px; line-height: 57px; }
+  .s2 .eye { position: absolute; top: 378px; inset-inline-start: 72px; width: 62px; height: 66px; color: #1A8BDB; }
+  .s2 .h1 { top: 470px; inset-inline-start: 74px; font-size: 29px; line-height: 36px; }
+  .s2 .b1 { top: 528px; inset-inline-start: 74px; width: 450px; font-size: 19.5px; line-height: 25.5px; }
+  .s2 .photo { top: 0; inset-inline-end: 0; width: 388px; height: 720px; }
+  .s2 .card { position: absolute; top: 217px; inset-inline-start: 659px; width: 443px; height: 520px; border-radius: 28px; background: var(--grad-d); color: #fff; }
+  html[dir="rtl"] .s2 .card { background: linear-gradient(225deg, var(--g1), var(--g2)); }
+  .s2 .card .ar { position: absolute; top: 20px; inset-inline-end: 20px; width: 26px; height: 26px; }
+  .s2 .card .ci { position: absolute; inset-inline-start: 42px; width: 52px; height: 52px; }
+  .s2 .card .ch { position: absolute; inset-inline-start: 44px; margin: 0; font-size: 25px; font-weight: 700; line-height: 32px; }
+  .s2 .card .cp { position: absolute; inset-inline-start: 44px; width: 360px; margin: 0; font-size: 19.5px; line-height: 25px; color: #F4FBFF; }
+
+  /* 3 — بيان المشكلة */
+  .s3 .im { top: 135px; inset-inline-start: -2px; width: 348px; height: 222px; border: 2px solid #1E5EB8; border-end-end-radius: 46px; }
+  .s3 .im.b { top: 429px; height: 223px; }
+  .s3 .ic { width: 62px; height: 62px; inset-inline-start: 299px; }
+  .s3 .ic svg { width: 32px; height: 32px; }
+  .s3 .h { inset-inline-start: 395px; font-size: 25px; line-height: 32px; }
+  .s3 .p { inset-inline-start: 395px; width: 300px; line-height: 22.5px; }
+  .s3 .pill { inset-inline-start: 395px; width: 156px; height: 42px; }
+  .s3 .bar { top: 111px; inset-inline-start: 772px; }
+  .s3 .ttl { top: 133px; inset-inline-start: 771px; font-size: 47px; }
+  .s3 .p.l { top: 275px; inset-inline-start: 772px; width: 376px; font-size: 19.5px; line-height: 26px; }
+  .s3 .meet { top: 408px; inset-inline-start: 772px; width: 432px; height: 340px; border-radius: 22px; }
+
+  /* 4 — تحليل السوق */
+  .s4 .bar { top: 123px; inset-inline-start: 74px; }
+  .s4 .ttl { top: 143px; inset-inline-start: 73px; font-size: 49px; }
+  .s4 .p.l { top: 243px; inset-inline-start: 73px; width: 480px; font-size: 19px; line-height: 26px; }
+  .s4 .num { position: absolute; inset-inline-start: 72px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid #1A8ADB; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--ink); }
+  .s4 .num.on { background: linear-gradient(160deg, #1E8FE0, #66C4FB); border-color: #8FD0FA; color: #fff; }
+  .s4 .h { inset-inline-start: 194px; font-size: 21px; line-height: 26px; }
+  .s4 .h.on { color: #0F86D2; }
+  .s4 .p { inset-inline-start: 194px; width: 340px; font-size: 17px; line-height: 22.5px; }
+  .s4 .venn { position: absolute; top: 60px; inset-inline-start: 580px; width: 680px; height: 640px; }
+  html[dir="rtl"] .s4 .venn { transform: scaleX(-1); }
+  .s4 .vl { position: absolute; width: 220px; text-align: center; color: #fff; margin: 0; }
+  .s4 .vl b { display: block; font-weight: 400; }
+  .s4 .vl span { display: block; font-size: 21px; line-height: 26px; }
+
+  /* 5 — الفريق */
+  .s5 .bar { top: 124px; inset-inline-start: 74px; }
+  .s5 .ttl { top: 145px; inset-inline-start: 73px; font-size: 50px; }
+  .s5 .d1 { top: 95px; inset-inline-start: 1061px; width: 61px; height: 61px; }
+  .s5 .d2 { top: 621px; inset-inline-start: 61px; width: 59px; height: 59px; }
+  .s5 .pg { width: 279px; height: 183px; top: 275px; clip-path: path('M62.1 20.5Q70.0 0.0 92.0 0.0L257.0 0.0Q279.0 0.0 271.1 20.5L216.9 162.5Q209.0 183.0 187.0 183.0L22.0 183.0Q0.0 183.0 7.9 162.5Z'); }
+  html[dir="rtl"] .s5 .pg { clip-path: path('M216.9 20.5Q209.0 0.0 187.0 0.0L22.0 0.0Q0.0 0.0 7.9 20.5L62.1 162.5Q70.0 183.0 92.0 183.0L257.0 183.0Q279.0 183.0 271.1 162.5Z'); }
+  .s5 .bn { position: absolute; top: 480px; width: 258px; height: 47px; display: grid; place-items: center; color: #fff; font-size: 25px; font-weight: 700; }
+  .s5 .bn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  html[dir="rtl"] .s5 .bn svg { transform: scaleX(-1); }
+  .s5 .bn span { position: relative; }
+  .s5 .role { position: absolute; top: 536px; width: 260px; margin: 0; text-align: center; font-size: 17.5px; font-style: italic; color: var(--ink-2); }
+  html[lang="ar"] .s5 .role { font-style: normal; }
+  .s5 .p { top: 571px; width: 260px; text-align: center; }
+
+  /* 6 — عرض القيمة الفريد */
+  .s6 .bar { top: 85px; inset-inline-start: 74px; background: var(--cyan-blue); }
+  .s6 .ttl { top: 103px; inset-inline-start: 73px; }
+  .s6 .p.l { top: 245px; inset-inline-start: 73px; width: 450px; }
+  .s6 .big { top: 432px; inset-inline-start: 72px; font-size: 47px; line-height: 58px; color: var(--sky); font-weight: 400; }
+  .s6 .h1 { top: 506px; inset-inline-start: 74px; font-size: 25px; line-height: 32px; }
+  .s6 .b1 { top: 552px; inset-inline-start: 74px; width: 360px; }
+  .s6 .art { position: absolute; top: 0; inset-inline-end: 0; width: 810px; height: 720px; }
+  html[dir="rtl"] .s6 .art { transform: scaleX(-1); }
+  .s6 .ic { width: 70px; height: 70px; background: #fff; color: #1A8BDB; }
+  .s6 .ic svg { width: 34px; height: 34px; }
+  .s6 .ic.gic { background: var(--grad-d); color: #fff; }
+  html[dir="rtl"] .s6 .ic.gic { background: linear-gradient(225deg, var(--g1), var(--g2)); }
+  .s6 .h { font-size: 25px; line-height: 32px; }
+  .s6 .p { width: 345px; }
+
+  /* 7 — نظرة على المنتج */
+  .s7 .bar { top: 85px; inset-inline-start: 74px; background: var(--cyan-blue); }
+  .s7 .ttl { top: 103px; inset-inline-start: 73px; }
+  .s7 .p.l { top: 232px; inset-inline-start: 73px; width: 450px; }
+  .s7 .gbox { position: absolute; top: 394px; inset-inline-start: 73px; width: 472px; height: 72px; border-radius: 6px; background: var(--grad); color: #fff; }
+  .s7 .gbox svg { position: absolute; top: 15px; inset-inline-start: 22px; width: 46px; height: 42px; }
+  .s7 .gbox p { position: absolute; top: 12px; inset-inline-start: 94px; width: 360px; margin: 0; font-size: 18px; line-height: 23px; }
+  .s7 .band { position: absolute; top: 562px; inset-inline-start: 0; width: 200px; height: 79px; background: #E8F7FE; }
+  .s7 .hic { position: absolute; top: 562px; inset-inline-start: 80px; width: 89px; height: 79px; background: var(--grad-d); color: #fff; display: grid; place-items: center; clip-path: path('M6.0 49.9Q0.0 39.5 6.0 29.1L16.8 10.4Q22.8 0.0 34.8 0.0L54.2 0.0Q66.2 0.0 72.2 10.4L83.0 29.1Q89.0 39.5 83.0 49.9L72.2 68.6Q66.2 79.0 54.2 79.0L34.8 79.0Q22.8 79.0 16.8 68.6Z'); }
+  html[dir="rtl"] .s7 .hic { background: linear-gradient(225deg, var(--g1), var(--g2)); }
+  .s7 .hic svg { width: 42px; height: 42px; }
+  .s7 .h1 { top: 558px; inset-inline-start: 207px; font-size: 25px; line-height: 32px; }
+  .s7 .b1 { top: 599px; inset-inline-start: 207px; width: 345px; }
+  .s7 .gh { position: absolute; background: #F2F2F2; }
+  .s7 .gh1 { top: 145px; inset-inline-start: 974px; width: 231px; height: 200px; clip-path: path('M15.0 126.0Q0.0 100.0 15.0 74.0L42.7 26.0Q57.7 0.0 87.7 0.0L143.3 0.0Q173.3 0.0 188.3 26.0L216.0 74.0Q231.0 100.0 216.0 126.0L188.3 174.0Q173.3 200.0 143.3 200.0L87.7 200.0Q57.7 200.0 42.7 174.0Z'); }
+  .s7 .gh2 { top: 415px; inset-inline-start: 715px; width: 173px; height: 150px; clip-path: path('M13.0 97.5Q0.0 75.0 13.0 52.5L30.3 22.5Q43.3 0.0 69.3 0.0L103.7 0.0Q129.7 0.0 142.7 22.5L160.0 52.5Q173.0 75.0 160.0 97.5L142.7 127.5Q129.7 150.0 103.7 150.0L69.3 150.0Q43.3 150.0 30.3 127.5Z'); }
+  .s7 .sh { position: absolute; width: 60px; height: 57px; background: var(--grad); clip-path: path('M5.0 37.2Q0.0 28.5 5.0 19.8L11.5 8.7Q16.5 0.0 26.5 0.0L33.5 0.0Q43.5 0.0 48.5 8.7L55.0 19.8Q60.0 28.5 55.0 37.2L48.5 48.3Q43.5 57.0 33.5 57.0L26.5 57.0Q16.5 57.0 11.5 48.3Z'); }
+  html[dir="rtl"] .s7 .sh { background: linear-gradient(270deg, var(--g1), var(--g2)); }
+  .s7 .hx-a { top: 81px; inset-inline-start: 726px; width: 210px; height: 183px; clip-path: path('M9.0 107.1Q0.0 91.5 9.0 75.9L43.8 15.6Q52.8 0.0 70.8 0.0L139.2 0.0Q157.2 0.0 166.2 15.6L201.0 75.9Q210.0 91.5 201.0 107.1L166.2 167.4Q157.2 183.0 139.2 183.0L70.8 183.0Q52.8 183.0 43.8 167.4Z'); }
+  .s7 .hx-b { top: 202px; inset-inline-start: 877px; width: 323px; height: 280px; clip-path: path('M13.0 162.5Q0.0 140.0 13.0 117.5L67.8 22.5Q80.8 0.0 106.8 0.0L216.2 0.0Q242.2 0.0 255.2 22.5L310.0 117.5Q323.0 140.0 310.0 162.5L255.2 257.5Q242.2 280.0 216.2 280.0L106.8 280.0Q80.8 280.0 67.8 257.5Z'); }
+  .s7 .hx-c { top: 278px; inset-inline-start: 706px; width: 290px; height: 262px; clip-path: path('M12.0 151.8Q0.0 131.0 12.0 110.2L63.6 20.8Q75.6 0.0 99.6 0.0L190.4 0.0Q214.4 0.0 226.4 20.8L278.0 110.2Q290.0 131.0 278.0 151.8L226.4 241.2Q214.4 262.0 190.4 262.0L99.6 262.0Q75.6 262.0 63.6 241.2Z'); }
+  .s7 .hx-d { top: 457px; inset-inline-start: 939px; width: 210px; height: 183px; clip-path: path('M9.0 107.1Q0.0 91.5 9.0 75.9L43.8 15.6Q52.8 0.0 70.8 0.0L139.2 0.0Q157.2 0.0 166.2 15.6L201.0 75.9Q210.0 91.5 201.0 107.1L166.2 167.4Q157.2 183.0 139.2 183.0L70.8 183.0Q52.8 183.0 43.8 167.4Z'); }
+  .s7 .hw-c { top: 266px; inset-inline-start: 694px; width: 314px; height: 286px; background: #fff; clip-path: path('M15.0 169.0Q0.0 143.0 15.0 117.0L67.6 26.0Q82.6 0.0 112.6 0.0L201.4 0.0Q231.4 0.0 246.4 26.0L299.0 117.0Q314.0 143.0 299.0 169.0L246.4 260.0Q231.4 286.0 201.4 286.0L112.6 286.0Q82.6 286.0 67.6 260.0Z'); }
+  .s7 .hw-d { top: 445px; inset-inline-start: 927px; width: 234px; height: 207px; background: #fff; clip-path: path('M12.0 124.3Q0.0 103.5 12.0 82.7L47.8 20.8Q59.8 0.0 83.8 0.0L150.2 0.0Q174.2 0.0 186.2 20.8L222.0 82.7Q234.0 103.5 222.0 124.3L186.2 186.2Q174.2 207.0 150.2 207.0L83.8 207.0Q59.8 207.0 47.8 186.2Z'); }
+
+  /* 8 — آراء العملاء */
+  .s8 .pill { top: 112px; inset-inline-start: 86px; width: 145px; height: 40px; font-size: 20px; }
+  .s8 .p.l { top: 228px; inset-inline-start: 80px; width: 330px; }
+  .s8 .hr { position: absolute; top: 370px; inset-inline-start: 87px; width: 286px; height: 1px; background: #A5A5A5; }
+  .s8 .bar { top: 486px; inset-inline-start: 80px; background: var(--cyan-blue); }
+  .s8 .ttl { top: 515px; inset-inline-start: 79px; font-size: 46px; line-height: 53px; }
+  .s8 .cd { position: absolute; top: 113px; width: 227px; height: 229px; border-radius: 9px; background: var(--card); color: #fff; }
+  .s8 .cd.g { background: var(--gray); color: var(--ink-2); }
+  .s8 .cd p { position: absolute; top: 22px; inset-inline-start: 11px; width: 205px; margin: 0; font-size: 18px; line-height: 22.5px; }
+  .s8 .cd h3 { position: absolute; bottom: 21px; inset-inline-end: 12px; margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; }
+  .s8 .tph { top: 394px; inset-inline-start: 506px; width: 445px; height: 280px; border-radius: 10px; }
+  .s8 .ic { top: 403px; inset-inline-start: 514px; width: 27px; height: 27px; }
+  .s8 .ic svg { width: 15px; height: 15px; }
+  html[dir="rtl"] .s8 .ic svg { transform: scaleX(-1); }
+  .s8 .k { top: 467px; inset-inline-start: 981px; font-size: 18px; line-height: 23px; color: var(--ink-2); }
+  .s8 .h1 { top: 498px; inset-inline-start: 981px; font-size: 30px; line-height: 38px; }
+  .s8 .b1 { top: 555px; inset-inline-start: 981px; width: 235px; }
+
+  /* 9 — التوقعات المالية */
+  .s9 .bar { top: 85px; inset-inline-start: 74px; background: var(--cyan-blue); }
+  .s9 .ttl { top: 104px; inset-inline-start: 74px; font-size: 45px; }
+  .s9 .p.l { top: 189px; inset-inline-start: 74px; width: 1030px; font-size: 20.5px; line-height: 29px; }
+  .s9 .panel { position: absolute; top: 293px; inset-inline-start: 74px; width: 501px; height: 460px; border-radius: 28px; background: var(--grad); color: #fff; }
+  html[dir="rtl"] .s9 .panel { background: linear-gradient(270deg, var(--g1), var(--g2)); }
+  .s9 .dn { position: absolute; inset-inline-start: 42px; width: 138px; height: 138px; }
+  .s9 .dn svg { width: 100%; height: 100%; }
+  html[dir="rtl"] .s9 .dn svg { transform: scaleX(-1); }
+  .s9 .dn b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 29px; font-weight: 700; }
+  .s9 .ph3 { position: absolute; inset-inline-start: 218px; margin: 0; font-size: 21px; font-weight: 700; line-height: 26px; }
+  .s9 .pp { position: absolute; inset-inline-start: 218px; width: 260px; margin: 0; font-size: 19.5px; line-height: 26px; color: #F0FBFF; }
+  .s9 .chart { position: absolute; top: 305px; inset-inline-start: 630px; width: 600px; height: 380px; }
+  .s9 .chart text { direction: ltr; }  /* اتجاه هندسي للتسميات حتى يعمل text-anchor كما يُحسب */
+
+  /* 10 — الدعوة إلى اتخاذ إجراء */
+  .s10 .art { position: absolute; top: 0; inset-inline-start: 0; width: 800px; height: 720px; }
+  html[dir="rtl"] .s10 .art { transform: scaleX(-1); }
+  .s10 .cph { top: 0; inset-inline-start: 0; width: 625px; height: 648px; clip-path: path('M0.0 0.0Q0.0 0.0 0.0 0.0L444.0 0.0Q444.0 0.0 444.0 0.0L612.3 280.3Q635.0 318.0 613.2 356.2L466.8 613.2Q447.0 648.0 407.0 648.0L0.0 648.0Q0.0 648.0 0.0 648.0Z'); }
+  html[dir="rtl"] .s10 .cph { transform: scaleX(-1); }
+  html[dir="rtl"] .s10 .cph img { transform: scaleX(-1); }
+  .s10 .ic { top: 451px; inset-inline-start: 659px; width: 76px; height: 76px; background: #fff; color: #0F6FD6; }
+  .s10 .ic svg { width: 44px; height: 44px; }
+  .s10 .bar { top: 85px; inset-inline-start: 784px; background: var(--cyan-blue); }
+  .s10 .ttl { top: 103px; inset-inline-start: 783px; }
+  .s10 .p.l { top: 242px; inset-inline-start: 783px; width: 428px; font-size: 21px; line-height: 29px; }
+  .s10 .h1 { top: 387px; inset-inline-start: 831px; font-size: 25px; line-height: 32px; }
+  .s10 .ad { top: 425px; inset-inline-start: 831px; width: 430px; font-size: 21.5px; line-height: 28.5px; color: var(--ink-2); }
+  .s10 .ct { position: absolute; inset-inline-start: 830px; display: flex; align-items: center; gap: 30px; margin: 0; font-size: 19.5px; color: var(--ink-2); }
+  .s10 .ct svg { width: 36px; height: 36px; color: #1A8BDB; flex: none; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0D61DE"/><stop offset="1" stop-color="#00BED6"/></linearGradient><linearGradient id="gHr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00BED6"/><stop offset="1" stop-color="#0C60DD"/></linearGradient><linearGradient id="gV" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00BED6"/><stop offset="1" stop-color="#0D61DE"/></linearGradient><linearGradient id="gUVP" gradientUnits="userSpaceOnUse" x1="658" y1="0" x2="1280" y2="0"><stop offset="0" stop-color="#0BBAD5"/><stop offset="1" stop-color="#0C60DD"/></linearGradient><linearGradient id="gCTA" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="790" y2="0"><stop offset="0" stop-color="#0D61DE"/><stop offset="1" stop-color="#00BED6"/></linearGradient><linearGradient id="gTAM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B3FA0"/><stop offset="1" stop-color="#66A0F4"/></linearGradient><linearGradient id="gSAM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F6AA6"/><stop offset="1" stop-color="#4FB6F0"/></linearGradient><linearGradient id="gSOM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1585DE"/><stop offset="1" stop-color="#5CC0F8"/></linearGradient><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <svg class="logo" viewBox="0 0 64 68" aria-hidden="true"><g transform="rotate(-8 32 34)"><rect x="7" y="9" width="50" height="50" rx="15" fill="none" stroke="#1A8BDB" stroke-width="10" stroke-dasharray="78 9" stroke-dashoffset="20"/></g></svg><p class="t logotx">YOUR COMPANY<br>LOGO HERE</p><p class="t kick">PRESENTATION TEMPLATE</p><div class="bar kbar"></div><h1 class="t big">STARTUP</h1><p class="t sub">SCALING PROCESS</p><div class="p1">Add Text</div><div class="pill p2"><span>Edit Text Here</span><span class="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.5 15.5 12 10 17.5"/></svg></span></div><p class="p body">This is a sample text. Insert your desired text here.<br>You can add sample text. This is a sample text.</p><div class="dot d1"></div><div class="dot d2"></div><div class="ph man flip"><img src="/templates/freeform/sl-scaling-startup-process/assets/man.jpg" alt="Smiling businessman in a blue suit with arms crossed"></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <div class="bar"></div><h1 class="ttl"><b>Vision</b><br><b>&amp; <span class="hl">Mission</span></b> <span class="lt">Slide</span></h1><div class="eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15c2.6-3.6 5.8-5.4 9.5-5.4s6.9 1.8 9.5 5.4c-2.6 3.6-5.8 5.4-9.5 5.4S5.1 18.6 2.5 15z"/><circle cx="12" cy="15" r="3.4"/><circle cx="11" cy="14.2" r="1"/><path d="M8.6 5.6a5 5 0 0 1 6.8 0M10.2 7.3a2.6 2.6 0 0 1 3.6 0"/></svg></div><h2 class="h h1">Edit Your Text Here!</h2><p class="p b1">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text. Insert your text here. You can add text.</p><div class="ph photo flip"><img src="/templates/freeform/sl-scaling-startup-process/assets/team.jpg" alt="Colleagues smiling while working on a laptop"></div><div class="card"><span class="ar mir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8.5 6H18v9.5"/></svg></span><span class="ci" style="top:52px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c2-2.7 4.4-4 7-4s5 1.3 7 4c-2 2.7-4.4 4-7 4s-5-1.3-7-4z"/><circle cx="12" cy="15" r="2.2"/><path d="M12 9V2.5M10.3 4.2 12 2.5l1.7 1.7M3.5 21v-9M1.8 13.7l1.7-1.7 1.7 1.7M20.5 13V5.5M18.8 7.2l1.7-1.7 1.7 1.7"/><circle cx="3.5" cy="21.6" r=".5"/></svg></span><h3 class="ch" style="top:119px">Vision</h3><p class="cp" style="top:172px">This is a sample text. Insert your desired text here. You can add text.</p><span class="ci" style="top:282px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11.5" cy="12.5" r="9"/><circle cx="11.5" cy="12.5" r="5.6"/><circle cx="11.5" cy="12.5" r="2.2"/><path d="M11.5 12.5 19 5M16.5 4.5V7.5h3L22 5h-3V2z"/></svg></span><h3 class="ch" style="top:345px">Mission</h3><p class="cp" style="top:398px">This is a sample text. Insert your desired text here. You can add text.</p></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <div class="ph im flip"><img src="/templates/freeform/sl-scaling-startup-process/assets/chart.jpg" alt="Businessman looking at a rising bar chart"></div><div class="ic gic" style="top:119px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="1.5"/><path d="M9 20.5h6M12 16.5v4"/><path d="M8.6 7.2a3 3 0 1 0 3 3h-3z"/><path d="M10 6.2a3 3 0 0 1 2.8 2.8H10z"/><path d="M14.5 8h3.5M14.5 10.5h3.5M14.5 13h3.5"/></svg></div><h2 class="h" style="top:150px">Edit Text Here</h2><p class="p" style="top:192px">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text.</p><div class="pill" style="top:300px">Learn More</div><div class="ph im flip b"><img src="/templates/freeform/sl-scaling-startup-process/assets/arrow.jpg" alt="Businessman facing a rising red arrow"></div><div class="ic gic" style="top:411px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 17.5c-2.5-.4-4-2.3-4-4.6 0-1.2.4-2.2 1.2-3-.2-2.6 1.6-4.6 4-4.8C9.6 3.7 11 3 12 3s2.4.7 3.3 2.1c2.4.2 4.2 2.2 4 4.8.8.8 1.2 1.8 1.2 3 0 2.3-1.5 4.2-4 4.6"/><path d="M9.8 13.5a2.8 2.8 0 1 1 4.4 0c-.5.6-.8 1.1-.8 1.8h-2.8c0-.7-.3-1.2-.8-1.8zM10.6 17.3h2.8M11 19.2h2"/></svg></div><h2 class="h" style="top:442px">Edit Text Here</h2><p class="p" style="top:484px">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text.</p><div class="pill" style="top:592px">Learn More</div><div class="bar"></div><h1 class="ttl"><b>Problem</b><br><b class="hl">Statement</b> <span class="lt">Slide</span></h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text. Insert your text here.</p><div class="ph meet"><img src="/templates/freeform/sl-scaling-startup-process/assets/meeting.jpg" alt="Three colleagues smiling at a laptop"></div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <div class="bar"></div><h1 class="ttl">Market Analysis</h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text.</p><div class="num" style="top:349px"><bdi dir="ltr">80%</bdi></div><h2 class="h" style="top:349px">Edit Text Here</h2><p class="p" style="top:384px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="num on" style="top:467px"><bdi dir="ltr">40%</bdi></div><h2 class="h on" style="top:467px">Edit Text Here</h2><p class="p" style="top:502px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="num" style="top:585px"><bdi dir="ltr">20%</bdi></div><h2 class="h" style="top:585px">Edit Text Here</h2><p class="p" style="top:620px">This is a sample text. Insert your desired text here. You can add sample text.</p><svg class="venn" viewBox="580 60 680 640" aria-hidden="true"><circle cx="1036" cy="268" r="196" fill="#B9C2CC" opacity=".35" filter="url(#soft)"/><circle cx="829" cy="424" r="236" fill="#B9C2CC" opacity=".35" filter="url(#soft)"/><circle cx="1080" cy="492" r="140" fill="#B9C2CC" opacity=".35" filter="url(#soft)"/><circle cx="1036" cy="265" r="190" fill="#fff"/><circle cx="829" cy="420" r="230" fill="#fff"/><circle cx="1080" cy="488" r="135" fill="#fff"/><circle cx="1036" cy="265" r="167" fill="url(#gSAM)"/><circle cx="1036" cy="265" r="179" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="24"/><circle cx="829" cy="420" r="203" fill="url(#gTAM)"/><circle cx="829" cy="420" r="215" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="24"/><circle cx="1080" cy="488" r="112" fill="url(#gSOM)"/><circle cx="1080" cy="488" r="124" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="24"/></svg><p class="vl" style="top:343px; inset-inline-start:719px"><b style="font-size:76px; line-height:87px"><bdi dir="ltr">80%</bdi></b><span style="margin-top:12px">TAM</span></p><p class="vl" style="top:163px; inset-inline-start:956px"><b style="font-size:60px; line-height:69px"><bdi dir="ltr">40%</bdi></b><span style="margin-top:0px">SAM</span></p><p class="vl" style="top:437px; inset-inline-start:971px"><b style="font-size:52px; line-height:59px"><bdi dir="ltr">20%</bdi></b><span style="margin-top:8px">SOM</span></p>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <div class="bar"></div><h1 class="ttl">Meet The Team</h1><div class="dot d1"></div><div class="dot d2"></div><div class="ph pg flip" style="inset-inline-start:137px"><img src="/templates/freeform/sl-scaling-startup-process/assets/ceo.jpg" alt="Portrait of a businesswoman"></div><div class="bn" style="inset-inline-start:147px"><svg viewBox="0 0 258 47" aria-hidden="true"><path d="M2.1 5.6Q0.0 0.0 6.0 0.0L234.0 0.0Q240.0 0.0 242.1 5.6L255.9 41.4Q258.0 47.0 252.0 47.0L24.0 47.0Q18.0 47.0 15.9 41.4Z" fill="url(#gHr)"/></svg><span>Edit Text Here</span></div><p class="role" style="inset-inline-start:147px">CEO</p><p class="p" style="inset-inline-start:147px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ph pg flip" style="inset-inline-start:501px"><img src="/templates/freeform/sl-scaling-startup-process/assets/cto.jpg" alt="Portrait of a businessman with a yellow tie"></div><div class="bn" style="inset-inline-start:511px"><svg viewBox="0 0 258 47" aria-hidden="true"><path d="M2.1 5.6Q0.0 0.0 6.0 0.0L234.0 0.0Q240.0 0.0 242.1 5.6L255.9 41.4Q258.0 47.0 252.0 47.0L24.0 47.0Q18.0 47.0 15.9 41.4Z" fill="url(#gHr)"/></svg><span>Edit Text Here</span></div><p class="role" style="inset-inline-start:510px">CTO</p><p class="p" style="inset-inline-start:510px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ph pg flip" style="inset-inline-start:851px"><img src="/templates/freeform/sl-scaling-startup-process/assets/coo.jpg" alt="Portrait of a businessman with glasses"></div><div class="bn" style="inset-inline-start:874px"><svg viewBox="0 0 258 47" aria-hidden="true"><path d="M2.1 5.6Q0.0 0.0 6.0 0.0L234.0 0.0Q240.0 0.0 242.1 5.6L255.9 41.4Q258.0 47.0 252.0 47.0L24.0 47.0Q18.0 47.0 15.9 41.4Z" fill="url(#gHr)"/></svg><span>Edit Text Here</span></div><p class="role" style="inset-inline-start:873px">COO</p><p class="p" style="inset-inline-start:873px">This is a sample text. Insert your desired text here. You can add sample text.</p>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <svg class="art" viewBox="470 0 810 720" aria-hidden="true"><polygon points="658,0 1280,0 1280,170 745,170" fill="url(#gUVP)"/><path d="M758.8 142.4Q791.0 78.0 863.0 78.0L1300.0 78.0Q1300.0 78.0 1300.0 78.0L1300.0 740.0Q1300.0 740.0 1300.0 740.0L565.0 740.0Q460.0 740.0 507.0 646.1Z" fill="#F2F2F2"/><line x1="720.1" y1="178" x2="491.2" y2="606" stroke="#F0F0F0" stroke-width="17" stroke-linecap="round"/><path d="M705.9 185.5Q711.1 177.0 721.1 177.0L722.1 177.0Q732.1 177.0 726.9 185.5L702.1 226.0Q702.1 226.0 702.1 226.0L681.1 226.0Q681.1 226.0 681.1 226.0Z" fill="url(#gV)"/><path d="M644.8 302.0Q644.8 302.0 644.8 302.0L665.8 302.0Q665.8 302.0 665.8 302.0L634.8 353.0Q634.8 353.0 634.8 353.0L613.8 353.0Q613.8 353.0 613.8 353.0Z" fill="url(#gV)"/><path d="M575.9 432.0Q575.9 432.0 575.9 432.0L596.9 432.0Q596.9 432.0 596.9 432.0L567.0 481.0Q567.0 481.0 567.0 481.0L546.0 481.0Q546.0 481.0 546.0 481.0Z" fill="url(#gV)"/><path d="M508.1 560.0Q508.1 560.0 508.1 560.0L529.1 560.0Q529.1 560.0 529.1 560.0L504.3 600.5Q499.1 609.0 489.1 609.0L488.1 609.0Q478.1 609.0 483.3 600.5Z" fill="url(#gV)"/></svg><div class="bar"></div><h1 class="ttl">Unique Value<br>Proposition</h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text. Insert your text here. You can add text.</p><p class="t big"><bdi dir="ltr">900K</bdi></p><h2 class="h h1">Edit Text Here</h2><p class="p b1">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ic" style="top:163px; inset-inline-start:774px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.4 14.3A5.5 5.5 0 1 1 15.6 14.3c-.8.7-1.2 1.5-1.2 2.4H9.6c0-.9-.4-1.7-1.2-2.4zM9.8 19.2h4.4M10.6 21.5h2.8M12 16.6V12l-1.5-1.5M12 12l1.5-1.5"/></svg></div><h2 class="h" style="top:156px; inset-inline-start:884px">Edit Text Here</h2><p class="p" style="top:195px; inset-inline-start:884px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ic gic" style="top:293px; inset-inline-start:703px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.5h8v5a4 4 0 0 1-8 0zM9.3 9.5a2.7 2.7 0 0 1 5.4 0M12 9.5v9M8 12H4.5M16 12h3.5M8 15.5l-3 2M16 15.5l3 2M8.3 9.8 5.5 7.5M15.7 9.8l2.8-2.3M10 6.6 8.8 4.8M14 6.6l1.2-1.8"/></svg></div><h2 class="h" style="top:286px; inset-inline-start:813px">Edit Text Here</h2><p class="p" style="top:325px; inset-inline-start:813px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ic" style="top:422px; inset-inline-start:637px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="5.2" rx="2.4"/><rect x="3.5" y="9.4" width="17" height="5.2" rx="2.4"/><rect x="3.5" y="15.8" width="17" height="5.2" rx="2.4"/><path d="M7 5.6h3M7 12h3M7 18.4h3"/></svg></div><h2 class="h" style="top:415px; inset-inline-start:747px">Edit Text Here</h2><p class="p" style="top:454px; inset-inline-start:747px">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="ic" style="top:551px; inset-inline-start:571px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12.5h6M9 16h4"/></svg></div><h2 class="h" style="top:544px; inset-inline-start:681px">Edit Text Here</h2><p class="p" style="top:583px; inset-inline-start:681px">This is a sample text. Insert your desired text here. You can add sample text.</p>
+  </div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7">
+    <div class="bar"></div><h1 class="ttl">Product<br>Overview</h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text. Insert your text here. You can add text.</p><div class="gbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="5.2" rx="2.4"/><rect x="3.5" y="9.4" width="17" height="5.2" rx="2.4"/><rect x="3.5" y="15.8" width="17" height="5.2" rx="2.4"/><path d="M7 5.6h3M7 12h3M7 18.4h3"/></svg><p>This is a sample text. Insert your desired text here. You can add sample text.</p></div><div class="band"></div><div class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="12" height="11" rx="3"/><path d="M15 17.5v.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3h.5"/><path d="M12.5 8.5a3 3 0 0 0-3 3v5"/><path d="M11.5 12.5l2.5-2.5 2 2 3-3"/></svg></div><h2 class="h h1">Edit Text Here</h2><p class="p b1">This is a sample text. Insert your desired text here. You can add sample text.</p><div class="gh gh1"></div><div class="gh gh2"></div><div class="ph hx-a"><img src="/templates/freeform/sl-scaling-startup-process/assets/hex-a.jpg" alt="Laptop with a glowing digital interface"></div><div class="ph hx-b flip"><img src="/templates/freeform/sl-scaling-startup-process/assets/hex-b.jpg" alt="Laptop showing a futuristic dashboard"></div><div class="hw-c" style="position:absolute"></div><div class="ph hx-c"><img src="/templates/freeform/sl-scaling-startup-process/assets/hex-c.jpg" alt="Laptop with holographic screens"></div><div class="hw-d" style="position:absolute"></div><div class="ph hx-d"><img src="/templates/freeform/sl-scaling-startup-process/assets/hex-d.jpg" alt="Laptop with floating data charts"></div><div class="sh" style="top:172px; inset-inline-start:1089px"></div><div class="sh" style="top:244px; inset-inline-start:702px"></div><div class="sh" style="top:554px; inset-inline-start:875px"></div>
+  </div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8">
+    <div class="pill">Add Text</div><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text.</p><div class="hr"></div><div class="bar"></div><h1 class="ttl">Customer<br>Testimonials</h1><div class="cd g" style="inset-inline-start:496px"><p>This is a sample text. Insert your desired text here. You can add text. This is a sample text.</p><h3>Edit Text Here</h3></div><div class="cd" style="inset-inline-start:735px"><p>This is a sample text. Insert your desired text here. You can add text. This is a sample text.</p><h3>Edit Text Here</h3></div><div class="cd" style="inset-inline-start:973px"><p>This is a sample text. Insert your desired text here. You can add text. This is a sample text.</p><h3>Edit Text Here</h3></div><div class="ph tph flip"><img src="/templates/freeform/sl-scaling-startup-process/assets/testimonial.jpg" alt="Three colleagues laughing together at a laptop"></div><div class="ic gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 8.5V18H8.5"/></svg></div><p class="t k">Add text</p><h2 class="h h1">Edit Text Here</h2><p class="p b1">This is a sample text. Insert your desired text here. You can add sample text.</p>
+  </div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9">
+    <div class="bar"></div><h1 class="ttl"><b>Financial Projections</b> <span class="lt">Slide</span></h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text. This is a sample text. Insert your text here. You can add sample text. This is a sample text. Insert your desired text here.</p><div class="panel"><div class="dn" style="top:51px"><svg viewBox="0 0 138 138" aria-hidden="true"><circle cx="69" cy="69" r="61" fill="none" stroke="#BEE2FF" stroke-width="13"/><circle cx="69" cy="69" r="61" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="256.8 383.3" transform="rotate(-90 69 69)"/></svg><b><bdi dir="ltr">67%</bdi></b></div><h3 class="ph3" style="top:80px">Edit Text Here</h3><p class="pp" style="top:110px">This is a sample text. Insert your desired text here.</p><div class="dn" style="top:242px"><svg viewBox="0 0 138 138" aria-hidden="true"><circle cx="69" cy="69" r="61" fill="none" stroke="#BEE2FF" stroke-width="13"/><circle cx="69" cy="69" r="61" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="191.6 383.3" transform="rotate(-90 69 69)"/></svg><b><bdi dir="ltr">50%</bdi></b></div><h3 class="ph3" style="top:271px">Edit Text Here</h3><p class="pp" style="top:301px">This is a sample text. Insert your desired text here.</p></div><svg class="chart" id="fin-chart" viewBox="0 0 600 380" role="img" aria-label="Line chart of two series from 2020 to 2024"></svg>
+  </div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10">
+    <svg class="art" viewBox="0 0 800 720" aria-hidden="true"><path d="M400.0 600.0Q400.0 600.0 400.0 600.0L530.0 170.0Q530.0 170.0 530.0 170.0L571.0 170.0Q599.0 170.0 613.0 194.2L771.0 467.0Q786.0 493.0 771.2 519.1L657.0 720.0Q657.0 720.0 657.0 720.0L0.0 720.0Q0.0 720.0 0.0 720.0L0.0 600.0Q0.0 600.0 0.0 600.0Z" fill="url(#gCTA)"/></svg><div class="ph cph"><img src="/templates/freeform/sl-scaling-startup-process/assets/cta.jpg" alt="Three colleagues smiling around a laptop in an office"></div><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 4l9 5zM4 9.5h16M5.5 11v6.5M9.8 11v6.5M14.2 11v6.5M18.5 11v6.5M3.5 19h17M3 21h18"/></svg></div><div class="bar"></div><h1 class="ttl"><b>Call To</b><br><b>Action</b> <span class="lt">Slide</span></h1><p class="p l">This is a sample text. Insert your desired text here. You can add sample text.</p><h2 class="h h1">Location</h2><p class="p ad">123 Anywhere St., Any City, ST 12345<br>This is a sample text. Edit text here.</p><p class="ct" style="top:516px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 3.5 9.6 7.6 7.8 9.5c.9 2.4 3.2 4.8 5.7 5.7l1.9-1.8 4.1 2.4-1.2 3.2c-.4.9-1.3 1.3-2.2 1.1C10.4 19 5 13.6 3.9 7.9c-.2-.9.2-1.8 1.1-2.2z"/><path d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 6.5a3.5 3.5 0 0 1 3.5 3.5"/></svg><bdi dir="ltr">+1 (212) 123-4567</bdi></p><p class="ct" style="top:571px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="m3 5.5 9 7.5 9-7.5M3 18.5l6.5-6.3M21 18.5l-6.5-6.3"/></svg><span>Enter your email address here</span></p><p class="ct" style="top:625px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.4 7.2h15.2M4.4 16.8h15.2M12 3v18"/></svg><span>Enter your website here</span></p>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 10</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script type="application/json" id="chart-data">{"categories": ["2020", "2021", "2022", "2023", "2024"], "max": 350, "step": 50, "series": [{"name": "Series 1", "color": "#0A88D8", "values": [0, 170, 110, 210, 300]}, {"name": "Series 2", "color": "#2EAAF0", "values": [50, 40, 250, 70, 50]}]}</script>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+  // رسم خطي ناعم من كتلة chart-data، والفئة الأولى في جهة البداية (اليمين في العربية)
+  function drawChart() {
+    var d = JSON.parse(document.getElementById('chart-data').textContent), svg = document.getElementById('fin-chart');
+    if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg', W = 600, x0 = 75, x1 = 554, yb = 329, yt = 20, n = d.categories.length;
+    function X(i) { var x = x0 + (x1 - x0) * i / (n - 1); return RTL ? W - x : x; }
+    function Y(v) { return yb - (yb - yt) * v / d.max; }
+    function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+    svg.innerHTML = '';
+    for (var v = 0; v <= d.max; v += d.step) {
+      el('line', { x1: RTL ? W - x0 : x0, x2: RTL ? W - x1 : x1, y1: Y(v), y2: Y(v), stroke: '#C9C9C9', 'stroke-width': 1 });
+      el('text', { x: RTL ? W - 56 : 56, y: Y(v) + 6, 'text-anchor': RTL ? 'start' : 'end', 'font-size': 16, fill: '#262626' }, String(v));
+    }
+    d.categories.forEach(function (c, i) { el('text', { x: X(i), y: yb + 34, 'text-anchor': 'middle', 'font-size': 16, fill: '#262626' }, c); });
+    d.series.forEach(function (s) {
+      var p = s.values.map(function (v, i) { return [X(i), Y(v)]; }), dd = 'M' + p[0][0] + ' ' + p[0][1];
+      for (var i = 0; i < p.length - 1; i++) {   // منحنى كاتمول-روم إلى بيزييه
+        var a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)];
+        dd += ' C' + (b[0] + (c[0] - a[0]) / 6) + ' ' + (b[1] + (c[1] - a[1]) / 6) + ' ' + (c[0] - (e[0] - b[0]) / 6) + ' ' + (c[1] - (e[1] - b[1]) / 6) + ' ' + c[0] + ' ' + c[1];
+      }
+      el('path', { d: dd, fill: 'none', stroke: s.color, 'stroke-width': 3 });
+      p.forEach(function (q) { el('circle', { cx: q[0], cy: q[1], r: 4.5, fill: s.color }); });
+    });
+  }
+  drawChart();
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

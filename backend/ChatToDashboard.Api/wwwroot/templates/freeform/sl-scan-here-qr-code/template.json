@@ -1,0 +1,25 @@
+{
+  "key": "sl-scan-here-qr-code",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "📱",
+  "name": "امسح هنا لرمز QR",
+  "nameEn": "Scan Here QR Code",
+  "description": "ثلاث شرائح لدعوة الجمهور إلى مسح رمز QR: هاتف وبطاقة مسح، وعبارة شكر، وبطاقة فارغة لوضع الرمز",
+  "descriptionEn": "Three slides inviting the audience to scan a QR code: phone with scan card, thank-you, and a blank code card",
+  "sections": [
+    {
+      "title": "هاتف وبطاقة المسح",
+      "titleEn": "Phone & Scan Card"
+    },
+    {
+      "title": "امسح هنا وشكرًا",
+      "titleEn": "Scan Here & Thank You"
+    },
+    {
+      "title": "امسح الرمز",
+      "titleEn": "Scan Me"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ رمز QR في الشريحتين الأولى والثانية نمط توضيحي غير قابل للمسح (SVG مولَّد) يُستبدل برمز الجهة الحقيقي داخل البطاقة البيضاء، والشريحة الثالثة بطاقة فارغة بين زوايا المسح لوضع الرمز."
+}
