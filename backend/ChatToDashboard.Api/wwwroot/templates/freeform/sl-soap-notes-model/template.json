@@ -1,0 +1,25 @@
+{
+  "key": "sl-soap-notes-model",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🩺",
+  "name": "نموذج ملاحظات S/O/A/P",
+  "nameEn": "SOAP Notes Model",
+  "description": "ثلاث شرائح لنموذج S/O/A/P: أعمدة بالحروف والنقاط، وصفوف أفقية بالأيقونات، وأشرطة سهمية متتابعة",
+  "descriptionEn": "Three SOAP slides: lettered columns with bullets, horizontal rows with icons, and chevron flow",
+  "sections": [
+    {
+      "title": "أعمدة S/O/A/P بالنقاط",
+      "titleEn": "SOAP Columns with Bullets"
+    },
+    {
+      "title": "صفوف S/O/A/P الأفقية",
+      "titleEn": "SOAP Horizontal Rows"
+    },
+    {
+      "title": "تسلسل S/O/A/P السهمي",
+      "titleEn": "SOAP Chevron Flow"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان الأربعة للأقسام وغيّر النصوص فقط؛ الحروف S/O/A/P والأيقونات ثابتة."
+}
