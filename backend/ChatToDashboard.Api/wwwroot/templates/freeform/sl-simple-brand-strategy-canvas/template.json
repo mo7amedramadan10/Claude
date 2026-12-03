@@ -1,0 +1,29 @@
+{
+  "key": "sl-simple-brand-strategy-canvas",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "🧭",
+  "name": "لوحة استراتيجية العلامة البسيطة",
+  "nameEn": "Simple Brand Strategy Canvas",
+  "description": "لوحة استراتيجية علامة من عشر خانات بملاحظات لاصقة، بنسختين فاتحة وداكنة مع الأيقونات وبدونها",
+  "descriptionEn": "Ten-block brand strategy canvas with sticky notes, in light and dark versions, with and without icons",
+  "sections": [
+    {
+      "title": "اللوحة الفاتحة",
+      "titleEn": "Light Canvas"
+    },
+    {
+      "title": "اللوحة الفاتحة بالأيقونات",
+      "titleEn": "Light Canvas with Icons"
+    },
+    {
+      "title": "اللوحة الداكنة",
+      "titleEn": "Dark Canvas"
+    },
+    {
+      "title": "اللوحة الداكنة بالأيقونات",
+      "titleEn": "Dark Canvas with Icons"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ الشرائح الأربع باللوحة نفسها (الصنف dk للنسخة الداكنة، والأيقونات في الشريحتين الثانية والرابعة)."
+}

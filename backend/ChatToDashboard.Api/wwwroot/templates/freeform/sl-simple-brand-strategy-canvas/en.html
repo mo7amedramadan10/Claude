@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Brand Strategy Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «لوحة استراتيجية العلامة البسيطة»: عنوان أعلى ولوحة من عشر خانات (الفكرة الجوهرية، القنوات، الجمهور، القيم، المنتجات، الوعد، المحتوى، الصوت، الرسالة، الرؤية) بملاحظات لاصقة صفراء؛ الصنف dk للنسخة الداكنة والصنف icons لإظهار الأيقونات. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #262626; --line: #262626; --accent: #F7FA63; --note: #F8FB63; --note-ink: #1A1A1A; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  html[lang="en"] .frame { font-stretch: 92%; }
+  .frame h1, .frame h2, .frame p { margin: 0; }
+  .dkbg { position: absolute; inset: 0; background: #262626; }
+  .ttl { position: absolute; top: 38px; inset-inline-start: 64px; font-size: 45px; font-weight: 400; line-height: 54px; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 500; }
+  .ln { position: absolute; background: var(--line); }
+  .box { position: absolute; top: 116px; inset-inline-start: 62px; width: 1155px; height: 547px; border: 3px solid var(--line); }
+  .hd { position: absolute; font-size: 19.5px; font-weight: 700; line-height: 23.4px; color: var(--ink); text-transform: uppercase; white-space: nowrap; }
+  .nt { position: absolute; background: var(--note); color: var(--note-ink); font-size: 15px; line-height: 17.7px; text-align: center;
+        display: flex; flex-direction: column; justify-content: center; padding: 0 6px; box-shadow: 2px 3px 4px rgb(0 0 0 / .16); }
+  html[dir="rtl"] .nt { box-shadow: -2px 3px 4px rgb(0 0 0 / .16); }
+  html[lang="ar"] .nt { padding: 0 10px; font-size: 15.5px; line-height: 19px; }
+  .nt.t { justify-content: flex-start; padding-top: 6px; }
+  .ic { position: absolute; width: 32px; height: 32px; color: var(--ink); }
+  /* النسخة الداكنة */
+  .dk { --ink: #FFFFFF; --line: #595959; }
+  .dk .nt { box-shadow: none; }
+  .l1 { position: absolute; top: 116px; inset-inline-start: 292px; width: 3px; height: 403px; }
+  .l2 { position: absolute; top: 116px; inset-inline-start: 523px; width: 3px; height: 403px; }
+  .l3 { position: absolute; top: 116px; inset-inline-start: 754px; width: 3px; height: 403px; }
+  .l4 { position: absolute; top: 116px; inset-inline-start: 985px; width: 3px; height: 403px; }
+  .l5 { position: absolute; top: 316px; inset-inline-start: 62px; width: 463px; height: 3px; }
+  .l6 { position: absolute; top: 316px; inset-inline-start: 754px; width: 234px; height: 3px; }
+  .l7 { position: absolute; top: 517px; inset-inline-start: 62px; width: 1155px; height: 3px; }
+  .l8 { position: absolute; top: 517px; inset-inline-start: 638px; width: 3px; height: 146px; }
+  .h-core { position: absolute; top: 129px; inset-inline-start: 76px; }
+  .h-chan { position: absolute; top: 129px; inset-inline-start: 306px; }
+  .h-aud { position: absolute; top: 129px; inset-inline-start: 538px; }
+  .h-val { position: absolute; top: 127px; inset-inline-start: 773px; }
+  .h-prod { position: absolute; top: 127px; inset-inline-start: 997px; }
+  .h-prom { position: absolute; top: 330px; inset-inline-start: 76px; }
+  .h-cont { position: absolute; top: 330px; inset-inline-start: 306px; }
+  .h-voice { position: absolute; top: 330px; inset-inline-start: 767px; }
+  .h-mis { position: absolute; top: 529px; inset-inline-start: 76px; }
+  .h-vis { position: absolute; top: 529px; inset-inline-start: 650px; }
+  .n-core { position: absolute; top: 176px; inset-inline-start: 100px; width: 130px; height: 88px; }
+  .n-chan { position: absolute; top: 165px; inset-inline-start: 309px; width: 132px; height: 87px; }
+  .n-aud { position: absolute; top: 194px; inset-inline-start: 575px; width: 132px; height: 244px; }
+  .n-val { position: absolute; top: 178px; inset-inline-start: 771px; width: 152px; height: 113px; }
+  .n-prod { position: absolute; top: 180px; inset-inline-start: 1019px; width: 162px; height: 150px; }
+  .n-prom { position: absolute; top: 372px; inset-inline-start: 100px; width: 131px; height: 88px; }
+  .n-cont { position: absolute; top: 363px; inset-inline-start: 309px; width: 132px; height: 87px; }
+  .n-voice { position: absolute; top: 364px; inset-inline-start: 771px; width: 151px; height: 141px; }
+  .n-mis { position: absolute; top: 560px; inset-inline-start: 125px; width: 131px; height: 87px; }
+  .n-vis { position: absolute; top: 560px; inset-inline-start: 830px; width: 176px; height: 87px; }
+  .i-core { position: absolute; top: 126px; inset-inline-start: 252px; }
+  .i-chan { position: absolute; top: 126px; inset-inline-start: 482px; }
+  .i-aud { position: absolute; top: 125px; inset-inline-start: 714px; }
+  .i-val { position: absolute; top: 125px; inset-inline-start: 942px; }
+  .i-prod { position: absolute; top: 126px; inset-inline-start: 1172px; }
+  .i-prom { position: absolute; top: 325px; inset-inline-start: 252px; }
+  .i-cont { position: absolute; top: 327px; inset-inline-start: 482px; }
+  .i-voice { position: absolute; top: 327px; inset-inline-start: 941px; }
+  .i-mis { position: absolute; top: 527px; inset-inline-start: 596px; }
+  .i-vis { position: absolute; top: 524px; inset-inline-start: 1174px; }
+
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><div class="cv"><h1 class="ttl">Simple Brand Strategy Canvas PowerPoint Template</h1><div class="box" aria-hidden="true"></div><i class="ln l1" aria-hidden="true"></i><i class="ln l2" aria-hidden="true"></i><i class="ln l3" aria-hidden="true"></i><i class="ln l4" aria-hidden="true"></i><i class="ln l5" aria-hidden="true"></i><i class="ln l6" aria-hidden="true"></i><i class="ln l7" aria-hidden="true"></i><i class="ln l8" aria-hidden="true"></i><h2 class="hd h-core">BRAND CORE IDEA</h2><h2 class="hd h-chan">CHANNELS</h2><h2 class="hd h-aud">AUDIENCE</h2><h2 class="hd h-val">BRAND VALUES</h2><h2 class="hd h-prod">PRODUCTS</h2><h2 class="hd h-prom">BRAND PROMISE</h2><h2 class="hd h-cont">CONTENT</h2><h2 class="hd h-voice">BRAND VOICE</h2><h2 class="hd h-mis">BRAND MISSION</h2><h2 class="hd h-vis">BRAND LONG-TERM VISION</h2><p class="nt n-core">Your brand in<br>one concise,<br>memorable line</p><p class="nt n-chan t">List the brand<br>touch points</p><p class="nt n-aud">Who you serve:<br>their needs,<br>behaviors,<br>motivations and<br>problems</p><p class="nt n-val">Fundamental beliefs<br>that shape your<br>brand’s decisions,<br>behavior and<br>culture</p><p class="nt n-prod">List your core<br>products or services<br>and what each one<br>delivers</p><p class="nt n-prom">Tangible and<br>intangible<br>benefits</p><p class="nt n-cont t">How your brand<br>communicates<br>and tells its story</p><p class="nt n-voice">Describe the tone<br>and stylistic traits<br>that define how<br>your brand<br>expresses itself in<br>writing, visuals and<br>conversation.</p><p class="nt n-mis">Explain what you<br>do and why you<br>do it</p><p class="nt n-vis">Describe the future<br>state your brand is<br>working toward</p></div></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><div class="cv"><h1 class="ttl">Simple Brand Strategy Canvas PowerPoint Template</h1><div class="box" aria-hidden="true"></div><i class="ln l1" aria-hidden="true"></i><i class="ln l2" aria-hidden="true"></i><i class="ln l3" aria-hidden="true"></i><i class="ln l4" aria-hidden="true"></i><i class="ln l5" aria-hidden="true"></i><i class="ln l6" aria-hidden="true"></i><i class="ln l7" aria-hidden="true"></i><i class="ln l8" aria-hidden="true"></i><h2 class="hd h-core">BRAND CORE IDEA</h2><h2 class="hd h-chan">CHANNELS</h2><h2 class="hd h-aud">AUDIENCE</h2><h2 class="hd h-val">BRAND VALUES</h2><h2 class="hd h-prod">PRODUCTS</h2><h2 class="hd h-prom">BRAND PROMISE</h2><h2 class="hd h-cont">CONTENT</h2><h2 class="hd h-voice">BRAND VOICE</h2><h2 class="hd h-mis">BRAND MISSION</h2><h2 class="hd h-vis">BRAND LONG-TERM VISION</h2><svg class="ic i-core" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 6.2a5 5 0 0 0-3 9c.5.4.7 1 .7 1.6v.5h4.6v-.5c0-.6.2-1.2.7-1.6a5 5 0 0 0-3-9z"/><path d="M9.8 19.3h4.4M10.6 21.4h2.8M12 1.2v2.4M4.3 4.4 6 6M19.7 4.4 18 6M1.5 11.2h2.4M20.1 11.2h2.4"/></g></svg><svg class="ic i-chan" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 1h6a1.5 1.5 0 0 1 1.5 1.5v19A1.5 1.5 0 0 1 15 23H9a1.5 1.5 0 0 1-1.5-1.5v-19A1.5 1.5 0 0 1 9 1zm1 3v2h4V4zm0 4v1.6h1.6V8zm2.4 0v1.6H14V8zm-2.4 3v1.6h1.6V11zm2.4 0v1.6H14V11zm-1.2 5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg><svg class="ic i-aud" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="2.9"/><path d="M6.8 16.5c.5-2.7 2.7-4.4 5.2-4.4s4.7 1.7 5.2 4.4z"/><circle cx="12" cy="11" r="7.3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4.3" cy="9.3" r="2.1"/><path d="M.6 15.8c.3-2 1.8-3.3 3.7-3.3.6 0 1.2.1 1.7.4a7 7 0 0 0-1.3 2.9z"/><circle cx="19.7" cy="9.3" r="2.1"/><path d="M23.4 15.8c-.3-2-1.8-3.3-3.7-3.3-.6 0-1.2.1-1.7.4a7 7 0 0 1 1.3 2.9z"/><path d="M5.5 21.5c.8-2.3 3.4-3.8 6.5-3.8s5.7 1.5 6.5 3.8z"/></svg><svg class="ic i-val" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6.2 3.5h11.6L22.5 9 12 21.5 1.5 9z"/><path d="M1.5 9h21M9 3.5 7.8 9 12 21.5 16.2 9 15 3.5M7.8 9 12 3.5 16.2 9"/></g></svg><svg class="ic i-prod" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 21.8 6 12 10.5 2.2 6z"/><path d="M1.6 7.4 11.2 11.9v10.6L1.6 18z"/><path fill-rule="evenodd" d="M22.4 7.4v10.6l-9.6 4.5V11.9zm-6.8 7.3v3.4l4.2-1.9v-3.4z"/></svg><svg class="ic i-prom" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.6l3.6-2.4 3.3 1.3 2.6-1 M22.5 8.6l-3.6-2.4-4.6 1.3-3.3 2.6a1.2 1.2 0 0 0 1.7 1.7l2.2-1.5 4 3.9 M1.5 8.6l3 4.9 M22.5 8.6l-3 4.9 M19.5 13.5l-1.6 1.6 M4.5 13.5l2.6 2.6a1.1 1.1 0 0 0 1.6-1.6 M7.6 15.6l1.9 1.9a1.1 1.1 0 0 0 1.6-1.6 M9.9 17.9l1 1a1.1 1.1 0 0 0 1.6-1.6l-2.4-2.4 M12.3 17.6l.9.9a1.1 1.1 0 0 0 1.6-1.6l-3-3 M14.6 16.6l.9.9a1.1 1.1 0 0 0 1.6-1.6l-1.4-1.4"/></g></svg><svg class="ic i-cont" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4.5 1.5h10.5l4.5 4.5v16.5h-15z"/><path d="M15 1.5V6h4.5M7.5 9.5h9M7.5 12.5h9M7.5 15.5h9M7.5 18.5h6"/></g></svg><svg class="ic i-voice" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9.3h3.6l11.2-6v17.4L6.6 14.7H3a1.5 1.5 0 0 1-1.5-1.5v-2.4A1.5 1.5 0 0 1 3 9.3z"/><path d="M6.8 15.4h3.4l1.3 5.8H8.2zM19.6 8.6c1.4.5 2.4 1.9 2.4 3.4s-1 2.9-2.4 3.4z"/></svg><svg class="ic i-mis" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5.4"/></g><circle cx="11" cy="13" r="2"/><path d="M11 13 20.5 3.5" stroke="currentColor" stroke-width="1.8"/><path d="M18.2 2.2 18 6l3.8-.2 1.7-1.7-2.8-.1-.1-2.8z"/></svg><svg class="ic i-vis" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.5 22.5c5.5-1 8-3.6 10.5-6.2 2.6-2.7 5.6-5 9.5-6.3l1 1.6c-3.3 1.3-5.6 3.4-7.8 6-2.3 2.8-4.3 4.4-7.2 4.9z"/><path d="M5.2 10.2 2.4 15h2V17.6h1.6V15h2zM18 1.8l-2.4 4.1h1.7v2.2h1.4V5.9h1.7zM21.6 3.4l-1.9 3.2h1.3v1.8h1.2V6.6h1.3z"/></svg><p class="nt n-core">Your brand in<br>one concise,<br>memorable line</p><p class="nt n-chan t">List the brand<br>touch points</p><p class="nt n-aud">Who you serve:<br>their needs,<br>behaviors,<br>motivations and<br>problems</p><p class="nt n-val">Fundamental beliefs<br>that shape your<br>brand’s decisions,<br>behavior and<br>culture</p><p class="nt n-prod">List your core<br>products or services<br>and what each one<br>delivers</p><p class="nt n-prom">Tangible and<br>intangible<br>benefits</p><p class="nt n-cont t">How your brand<br>communicates<br>and tells its story</p><p class="nt n-voice">Describe the tone<br>and stylistic traits<br>that define how<br>your brand<br>expresses itself in<br>writing, visuals and<br>conversation.</p><p class="nt n-mis">Explain what you<br>do and why you<br>do it</p><p class="nt n-vis">Describe the future<br>state your brand is<br>working toward</p></div></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><div class="dkbg" aria-hidden="true"></div><div class="cv dk"><h1 class="ttl">Simple Brand Strategy Canvas PowerPoint Template</h1><div class="box" aria-hidden="true"></div><i class="ln l1" aria-hidden="true"></i><i class="ln l2" aria-hidden="true"></i><i class="ln l3" aria-hidden="true"></i><i class="ln l4" aria-hidden="true"></i><i class="ln l5" aria-hidden="true"></i><i class="ln l6" aria-hidden="true"></i><i class="ln l7" aria-hidden="true"></i><i class="ln l8" aria-hidden="true"></i><h2 class="hd h-core">BRAND CORE IDEA</h2><h2 class="hd h-chan">CHANNELS</h2><h2 class="hd h-aud">AUDIENCE</h2><h2 class="hd h-val">BRAND VALUES</h2><h2 class="hd h-prod">PRODUCTS</h2><h2 class="hd h-prom">BRAND PROMISE</h2><h2 class="hd h-cont">CONTENT</h2><h2 class="hd h-voice">BRAND VOICE</h2><h2 class="hd h-mis">BRAND MISSION</h2><h2 class="hd h-vis">BRAND LONG-TERM VISION</h2><p class="nt n-core">Your brand in<br>one concise,<br>memorable line</p><p class="nt n-chan t">List the brand<br>touch points</p><p class="nt n-aud">Who you serve:<br>their needs,<br>behaviors,<br>motivations and<br>problems</p><p class="nt n-val">Fundamental beliefs<br>that shape your<br>brand’s decisions,<br>behavior and<br>culture</p><p class="nt n-prod">List your core<br>products or services<br>and what each one<br>delivers</p><p class="nt n-prom">Tangible and<br>intangible<br>benefits</p><p class="nt n-cont t">How your brand<br>communicates<br>and tells its story</p><p class="nt n-voice">Describe the tone<br>and stylistic traits<br>that define how<br>your brand<br>expresses itself in<br>writing, visuals and<br>conversation.</p><p class="nt n-mis">Explain what you<br>do and why you<br>do it</p><p class="nt n-vis">Describe the future<br>state your brand is<br>working toward</p></div></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><div class="dkbg" aria-hidden="true"></div><div class="cv dk"><h1 class="ttl">Simple Brand Strategy Canvas PowerPoint Template</h1><div class="box" aria-hidden="true"></div><i class="ln l1" aria-hidden="true"></i><i class="ln l2" aria-hidden="true"></i><i class="ln l3" aria-hidden="true"></i><i class="ln l4" aria-hidden="true"></i><i class="ln l5" aria-hidden="true"></i><i class="ln l6" aria-hidden="true"></i><i class="ln l7" aria-hidden="true"></i><i class="ln l8" aria-hidden="true"></i><h2 class="hd h-core">BRAND CORE IDEA</h2><h2 class="hd h-chan">CHANNELS</h2><h2 class="hd h-aud">AUDIENCE</h2><h2 class="hd h-val">BRAND VALUES</h2><h2 class="hd h-prod">PRODUCTS</h2><h2 class="hd h-prom">BRAND PROMISE</h2><h2 class="hd h-cont">CONTENT</h2><h2 class="hd h-voice">BRAND VOICE</h2><h2 class="hd h-mis">BRAND MISSION</h2><h2 class="hd h-vis">BRAND LONG-TERM VISION</h2><svg class="ic i-core" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 6.2a5 5 0 0 0-3 9c.5.4.7 1 .7 1.6v.5h4.6v-.5c0-.6.2-1.2.7-1.6a5 5 0 0 0-3-9z"/><path d="M9.8 19.3h4.4M10.6 21.4h2.8M12 1.2v2.4M4.3 4.4 6 6M19.7 4.4 18 6M1.5 11.2h2.4M20.1 11.2h2.4"/></g></svg><svg class="ic i-chan" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 1h6a1.5 1.5 0 0 1 1.5 1.5v19A1.5 1.5 0 0 1 15 23H9a1.5 1.5 0 0 1-1.5-1.5v-19A1.5 1.5 0 0 1 9 1zm1 3v2h4V4zm0 4v1.6h1.6V8zm2.4 0v1.6H14V8zm-2.4 3v1.6h1.6V11zm2.4 0v1.6H14V11zm-1.2 5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg><svg class="ic i-aud" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="2.9"/><path d="M6.8 16.5c.5-2.7 2.7-4.4 5.2-4.4s4.7 1.7 5.2 4.4z"/><circle cx="12" cy="11" r="7.3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4.3" cy="9.3" r="2.1"/><path d="M.6 15.8c.3-2 1.8-3.3 3.7-3.3.6 0 1.2.1 1.7.4a7 7 0 0 0-1.3 2.9z"/><circle cx="19.7" cy="9.3" r="2.1"/><path d="M23.4 15.8c-.3-2-1.8-3.3-3.7-3.3-.6 0-1.2.1-1.7.4a7 7 0 0 1 1.3 2.9z"/><path d="M5.5 21.5c.8-2.3 3.4-3.8 6.5-3.8s5.7 1.5 6.5 3.8z"/></svg><svg class="ic i-val" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6.2 3.5h11.6L22.5 9 12 21.5 1.5 9z"/><path d="M1.5 9h21M9 3.5 7.8 9 12 21.5 16.2 9 15 3.5M7.8 9 12 3.5 16.2 9"/></g></svg><svg class="ic i-prod" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 21.8 6 12 10.5 2.2 6z"/><path d="M1.6 7.4 11.2 11.9v10.6L1.6 18z"/><path fill-rule="evenodd" d="M22.4 7.4v10.6l-9.6 4.5V11.9zm-6.8 7.3v3.4l4.2-1.9v-3.4z"/></svg><svg class="ic i-prom" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.6l3.6-2.4 3.3 1.3 2.6-1 M22.5 8.6l-3.6-2.4-4.6 1.3-3.3 2.6a1.2 1.2 0 0 0 1.7 1.7l2.2-1.5 4 3.9 M1.5 8.6l3 4.9 M22.5 8.6l-3 4.9 M19.5 13.5l-1.6 1.6 M4.5 13.5l2.6 2.6a1.1 1.1 0 0 0 1.6-1.6 M7.6 15.6l1.9 1.9a1.1 1.1 0 0 0 1.6-1.6 M9.9 17.9l1 1a1.1 1.1 0 0 0 1.6-1.6l-2.4-2.4 M12.3 17.6l.9.9a1.1 1.1 0 0 0 1.6-1.6l-3-3 M14.6 16.6l.9.9a1.1 1.1 0 0 0 1.6-1.6l-1.4-1.4"/></g></svg><svg class="ic i-cont" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4.5 1.5h10.5l4.5 4.5v16.5h-15z"/><path d="M15 1.5V6h4.5M7.5 9.5h9M7.5 12.5h9M7.5 15.5h9M7.5 18.5h6"/></g></svg><svg class="ic i-voice" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9.3h3.6l11.2-6v17.4L6.6 14.7H3a1.5 1.5 0 0 1-1.5-1.5v-2.4A1.5 1.5 0 0 1 3 9.3z"/><path d="M6.8 15.4h3.4l1.3 5.8H8.2zM19.6 8.6c1.4.5 2.4 1.9 2.4 3.4s-1 2.9-2.4 3.4z"/></svg><svg class="ic i-mis" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5.4"/></g><circle cx="11" cy="13" r="2"/><path d="M11 13 20.5 3.5" stroke="currentColor" stroke-width="1.8"/><path d="M18.2 2.2 18 6l3.8-.2 1.7-1.7-2.8-.1-.1-2.8z"/></svg><svg class="ic i-vis" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.5 22.5c5.5-1 8-3.6 10.5-6.2 2.6-2.7 5.6-5 9.5-6.3l1 1.6c-3.3 1.3-5.6 3.4-7.8 6-2.3 2.8-4.3 4.4-7.2 4.9z"/><path d="M5.2 10.2 2.4 15h2V17.6h1.6V15h2zM18 1.8l-2.4 4.1h1.7v2.2h1.4V5.9h1.7zM21.6 3.4l-1.9 3.2h1.3v1.8h1.2V6.6h1.3z"/></svg><p class="nt n-core">Your brand in<br>one concise,<br>memorable line</p><p class="nt n-chan t">List the brand<br>touch points</p><p class="nt n-aud">Who you serve:<br>their needs,<br>behaviors,<br>motivations and<br>problems</p><p class="nt n-val">Fundamental beliefs<br>that shape your<br>brand’s decisions,<br>behavior and<br>culture</p><p class="nt n-prod">List your core<br>products or services<br>and what each one<br>delivers</p><p class="nt n-prom">Tangible and<br>intangible<br>benefits</p><p class="nt n-cont t">How your brand<br>communicates<br>and tells its story</p><p class="nt n-voice">Describe the tone<br>and stylistic traits<br>that define how<br>your brand<br>expresses itself in<br>writing, visuals and<br>conversation.</p><p class="nt n-mis">Explain what you<br>do and why you<br>do it</p><p class="nt n-vis">Describe the future<br>state your brand is<br>working toward</p></div></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 4</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
