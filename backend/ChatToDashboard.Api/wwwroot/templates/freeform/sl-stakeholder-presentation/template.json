@@ -1,0 +1,79 @@
+{
+  "key": "sl-stakeholder-presentation",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🤝",
+  "name": "عرض أصحاب المصلحة",
+  "nameEn": "Stakeholder Presentation",
+  "description": "خمس عشرة شريحة لعرض أصحاب المصلحة: جدول أعمال، رؤية، ملخص، محطات، مؤشرات، مخاطر، موارد وخطوات",
+  "descriptionEn": "15 stakeholder slides: agenda, vision, summary, milestones, metrics, risks, resources, roadmap and next steps",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "الرسالة والرؤية",
+      "titleEn": "Mission & Vision"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "غايات المشروع وأهدافه",
+      "titleEn": "Project Goals & Objectives"
+    },
+    {
+      "title": "أهم المحطات المُنجزة",
+      "titleEn": "Key Milestones Achieved"
+    },
+    {
+      "title": "الوضع الحالي للمشروع",
+      "titleEn": "Current Project Status",
+      "needsData": true
+    },
+    {
+      "title": "مؤشرات البيانات والأداء",
+      "titleEn": "Data & Performance Metrics",
+      "needsData": true
+    },
+    {
+      "title": "نظرة مالية عامة",
+      "titleEn": "Financial Overview",
+      "needsData": true
+    },
+    {
+      "title": "أثر أصحاب المصلحة وآراؤهم",
+      "titleEn": "Stakeholder Impact & Feedback",
+      "needsData": true
+    },
+    {
+      "title": "تقييم المخاطر والحد منها",
+      "titleEn": "Risk Assessment & Mitigation"
+    },
+    {
+      "title": "توزيع الموارد",
+      "titleEn": "Resource Allocation",
+      "needsData": true
+    },
+    {
+      "title": "خارطة الطريق والتطلعات المستقبلية",
+      "titleEn": "Roadmap & Future Outlook"
+    },
+    {
+      "title": "الخطوات التالية",
+      "titleEn": "Next Steps"
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والزخارف الدائرية، وغيّر النصوص والأرقام فقط؛ الرسمان المكدّسان في الشريحتين 9 و12 من كتلتي chart-data وchart-data-2، والحلقتان في الشريحتين 8 و12 من chart-data-3 وchart-data-4."
+}
