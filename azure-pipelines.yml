@@ -57,6 +57,8 @@ extends:
       # وعندها تُنزع صفة مالك المنصّة عن admin (يبقى مسؤول المنظمة الافتراضية).
       Auth__PlatformOwner__Username: owner
       Auth__PlatformOwner__Password: "123qwe"
+      # مفاتيح تشفير «مفاتيح الموديلات» على المساحة الدائمة — بدونها يضيع المفتاح المحفوظ من الصفحة مع كل نشر.
+      DataProtection__KeysPath: /data/dp-keys
       ClaudeCli__Enabled: "false"      # لا Claude Code CLI في الحاوية بعد؛ تُخفى شاشة «محادثة Claude» حتى يتوفر
 
     secrets:                           # container env : Library group 'ai-dashboard'
