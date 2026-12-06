@@ -4574,3 +4574,7 @@ body.ff-full-on { overflow: hidden; }
 .ffem-sched-list .t small.bad { color: var(--danger); }
 .ffem-sched-list .t small.to { text-align: start; }
 .ffem-sched-list .a { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* شاشة الاستهلاك داخل المنصة: إطار يملأ مساحة العمل */
+#screen-usage.active { height: calc(100vh - var(--topbar-h, 68px)); padding: 0; }
+#usage-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--surface-2, #f6f8fa); }
