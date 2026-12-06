@@ -19,7 +19,25 @@ public class UserStore
 
     private string Table => "[dbo].[AppUsers]";
 
+    // التهيئة تُنفَّذ مرة واحدة لكل عملية بعد نجاحها: كانت تعمل مع كل قراءة لمستخدم (أي كل طلب تقريبًا) فتنفّذ
+    // 5 أوامر ALTER و3 UPDATE على AppUsers وخطوة DDL، فتتزاحم الطلبات المتزامنة على الجدول وتبلغ مهلة SQL.
+    private volatile bool _schemaReady;
+    private readonly SemaphoreSlim _schemaGate = new(1, 1);
+
     public async Task EnsureSchemaAsync(CancellationToken ct = default)
+    {
+        if (_schemaReady) return;
+        await _schemaGate.WaitAsync(ct);
+        try
+        {
+            if (_schemaReady) return;
+            await EnsureSchemaCoreAsync(ct);
+            _schemaReady = true;
+        }
+        finally { _schemaGate.Release(); }
+    }
+
+    private async Task EnsureSchemaCoreAsync(CancellationToken ct)
     {
         await using var connection = await _db.OpenConnectionAsync(ct);
         await _db.CreateContainerIfMissingAsync(connection, ct);
@@ -208,6 +226,31 @@ public class UserStore
         var rows = await connection.QueryAsync<AppUser>(
             $"SELECT * FROM {Table} WHERE IsPlatformOwner = 1 AND (OrganizationId IS NULL OR OrganizationId = '') ORDER BY Username");
         return rows.ToList();
+    }
+
+    /// <summary>يضبط كلمة مرور واحدة لكل الحسابات المحلية (لا حسابات Active Directory) **مرة واحدة فقط لكل قيمة**:
+    /// يُسجَّل التطبيق في <c>dbo.StartupMarkers</c> بمفتاح من بصمة القيمة (لا القيمة نفسها)، فالإقلاعات التالية لا تعيد الكتابة،
+    /// وتغيير القيمة في الإعدادات يطبّقها مرة جديدة. يعيد عدد الحسابات، أو null إن كانت طُبّقت قبلًا.
+    /// لبيئة الاختبار فقط (Auth:ResetAllPasswordsTo).</summary>
+    public async Task<int?> SetAllLocalPasswordsOnceAsync(string password, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        var key = "ResetAllPasswordsTo:" + Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password)))[..16];
+        await using var connection = await _db.OpenConnectionAsync(ct);
+        await connection.ExecuteAsync("""
+            IF OBJECT_ID('dbo.StartupMarkers') IS NULL
+                CREATE TABLE dbo.StartupMarkers ([Key] NVARCHAR(200) PRIMARY KEY, AppliedAt DATETIME2 NOT NULL);
+            """);
+        if (await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM dbo.StartupMarkers WHERE [Key] = @key", new { key }) > 0)
+            return null;
+        var count = await connection.ExecuteAsync(
+            // حسابات المنصّة المحجوزة (__platform_owner__ للدعم) لا تُمس: كلمتها عشوائية ولا تدخل من شاشة الدخول
+            $"UPDATE {Table} SET PasswordHash = @passwordHash WHERE AuthMethod = @local AND Username NOT LIKE '[_][_]%'",
+            new { passwordHash = PasswordHasher.Hash(password), local = AuthMethods.Local });
+        await connection.ExecuteAsync(
+            "INSERT INTO dbo.StartupMarkers ([Key], AppliedAt) VALUES (@key, SYSUTCDATETIME())", new { key });
+        return count;
     }
 
     /// <summary>ينزع صفة مالك المنصّة عن كل حساب داخل منظمة (بعد وجود مالك مستقل)؛ يعيد عدد الحسابات المعدَّلة.</summary>

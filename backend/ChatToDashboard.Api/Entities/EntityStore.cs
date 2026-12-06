@@ -16,7 +16,24 @@ public class EntityStore
     /// <summary>الكيان الذي اختاره كل مستخدم مساحةَ عمل حالية (صف لكل مستخدم).</summary>
     private const string ChoiceTable = "[dbo].[UserCurrentEntity]";
 
+    // التهيئة مرة واحدة لكل عملية بعد نجاحها (بوابة الكيانات تقرأ هذا المخزن مع كل طلب) — انظر UserStore.EnsureSchemaAsync.
+    private volatile bool _schemaReady;
+    private readonly SemaphoreSlim _schemaGate = new(1, 1);
+
     public async Task EnsureSchemaAsync(CancellationToken ct = default)
+    {
+        if (_schemaReady) return;
+        await _schemaGate.WaitAsync(ct);
+        try
+        {
+            if (_schemaReady) return;
+            await EnsureSchemaCoreAsync(ct);
+            _schemaReady = true;
+        }
+        finally { _schemaGate.Release(); }
+    }
+
+    private async Task EnsureSchemaCoreAsync(CancellationToken ct)
     {
         await using var connection = await _db.OpenConnectionAsync(ct);
         await _db.CreateContainerIfMissingAsync(connection, ct);

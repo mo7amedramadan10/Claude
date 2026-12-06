@@ -746,6 +746,29 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "Failed to ensure the standalone platform-owner account.");
     }
 
+    // بيئة الاختبار فقط: Auth:ResetAllPasswordsTo يجعل كلمة مرور كل الحسابات المحلية (كل المنظمات + مالك المنصّة) هذه القيمة
+    // **مرة واحدة فقط** (أول إقلاع بعد ضبطها؛ تُسجَّل في dbo.StartupMarkers فلا تتكرر، وتغيير القيمة يطبّقها مرة جديدة) — يُضبط في env
+    // خط نشر سيرفر التيست (azure-pipelines.yml) ولا يُضبط في appsettings ولا محليًا. يعمل بعد كل زرع وإعادة ضبط أعلاه.
+    // حسابات Active Directory لا تُمس، وحالة التفعيل لا تتغيّر.
+    var resetAllTo = builder.Configuration["Auth:ResetAllPasswordsTo"];
+    if (!string.IsNullOrWhiteSpace(resetAllTo))
+    {
+        try
+        {
+            var count = await scope.ServiceProvider.GetRequiredService<UserStore>().SetAllLocalPasswordsOnceAsync(resetAllTo);
+            if (count is null)
+                logger.LogInformation("Auth:ResetAllPasswordsTo was already applied once for this value — passwords left as they are.");
+            else
+                logger.LogWarning(
+                    "Auth:ResetAllPasswordsTo applied once — the password of all {Count} local account(s) was reset. Test environments only.",
+                    count);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Auth:ResetAllPasswordsTo: resetting all passwords failed.");
+        }
+    }
+
     // Demo accounts showing the two non-platform-owner permission shapes this app supports:
     // an org Admin (Role=Admin — sees/manages everything in their own organization, same as
     // any org admin) and a plain "User" account scoped to exactly one project via
