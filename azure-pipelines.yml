@@ -15,6 +15,12 @@ extends:
   template: pipelines/deploy-app.yml@platform
   parameters:
     appName: ai-dashboard
+
+    host: jeem-test.thiqah.sa          # https://jeem-test.thiqah.sa
+    enableTls: true
+    # preserveLegacyHost أُزيل (2026-12-06): اختبار ما بعد النشر للعنوان القديم ai-dashboard.multiapps.local يفشل على
+    # الـ agent بـ«name resolution» (غالبًا proxy في urllib). العنوان http://172.17.131.40:30080 يبقى يعمل عبر nodePort.
+
     healthPath: /index.html            # served before login → safe for probes
     nodePort: 30080                    # http://172.17.131.40:30080
     ingressBodySize: 100m              # file uploads
@@ -41,9 +47,16 @@ extends:
       Ollama__BaseUrl: http://172.17.242.1:8081/api/v1/
       Ollama__Model: qwen3:14b
       Auth__SeedAdmin__Username: admin
-      # مفعَّل مؤقتًا (2026-11-03) لاستعادة كلمة مرور admin من SEED_ADMIN_PASSWORD على قاعدة قائمة (ويُنشأ الحساب
-      # إن لم يوجد). أزله أو اجعله "false" بعد أول نشر ناجح، وإلا أُعيدت الكتابة مع كل إقلاع.
-      Auth__SeedAdmin__ResetPassword: "true"
+      # كان مفعَّلًا مؤقتًا (2026-11-03) لاستعادة كلمة مرور admin من SEED_ADMIN_PASSWORD؛ أُعيد إلى "false" (2026-11-26) لأنه يعيد
+      # كتابة كلمة admin مع كل إقلاع فيُلغي إعادة الضبط لمرة واحدة أدناه. اجعله "true" مؤقتًا فقط عند الحاجة لاستعادة الدخول.
+      Auth__SeedAdmin__ResetPassword: "false"
+      # سيرفر التيست: كلمة مرور كل الحسابات المحلية الموجودة = 123qwe مرة واحدة فقط (أول إقلاع؛ لا تتكرر بعدها — Program.cs).
+      # تغيير القيمة يطبّقها مرة جديدة.
+      Auth__ResetAllPasswordsTo: "123qwe"
+      # سيرفر التيست: حساب مالك المنصّة المستقل «owner» (يدخل من /platform) — يُنشأ عند أول إقلاع بهذه الكلمة،
+      # وعندها تُنزع صفة مالك المنصّة عن admin (يبقى مسؤول المنظمة الافتراضية).
+      Auth__PlatformOwner__Username: owner
+      Auth__PlatformOwner__Password: "123qwe"
       ClaudeCli__Enabled: "false"      # لا Claude Code CLI في الحاوية بعد؛ تُخفى شاشة «محادثة Claude» حتى يتوفر
 
     secrets:                           # container env : Library group 'ai-dashboard'
