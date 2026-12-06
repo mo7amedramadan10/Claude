@@ -506,6 +506,21 @@
   </div>
 </div>
 
+<div id="delete-org-modal" class="modal-overlay hidden" data-ent-skip role="dialog" aria-modal="true" aria-labelledby="delete-org-title">
+  <div class="modal">
+    <h3 id="delete-org-title">حذف المنظمة نهائيًا</h3>
+    <p class="modal-note delete-org-warn"><strong>⚠️ لا يمكن التراجع عن هذا الحذف.</strong> سيُحذف كل ما يخص المنظمة: حسابات مستخدميها، كياناتها، ملفاتها وجداول بياناتها، لوحاتها وتصاميمها وعروضها، روابطها المنشورة، أنظمتها الخارجية وجداول البريد.</p>
+    <p class="modal-note" id="delete-org-summary"></p>
+    <form id="delete-org-form">
+      <div class="field"><label for="delete-org-confirm" id="delete-org-confirm-label">اكتب اسم المنظمة للتأكيد</label><input id="delete-org-confirm" type="text" autocomplete="off" required></div>
+      <div id="delete-org-error" class="roles-error hidden" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" id="delete-org-cancel">إلغاء</button>
+        <button type="submit" id="delete-org-go" class="btn-delete-org" disabled>حذف نهائي</button>
+      </div>
+    </form>
+  </div>
+</div>
 <div id="new-org-modal" class="modal-overlay hidden" data-ent-skip>
   <div class="modal">
     <h3>منظمة جديدة</h3>

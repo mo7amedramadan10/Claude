@@ -56,6 +56,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddSingleton<UserStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Organizations.OrganizationStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Organizations.OrganizationPurge>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Entities.EntityStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Entities.EntityTypeStore>();
 // §4.23 — اللوحات المنشورة داخل المشروع (جدول مستقل عن PublishedDashboardSlots الخاص بالتكاملات).

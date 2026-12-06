@@ -18,9 +18,11 @@ public class OrganizationsController : ControllerBase
     private readonly OrganizationStore _organizations;
     private readonly EntityStore _entities;
     private readonly UserStore _users;
+    private readonly OrganizationPurge _purge;
 
-    public OrganizationsController(OrganizationStore organizations, EntityStore projects, UserStore users)
+    public OrganizationsController(OrganizationStore organizations, EntityStore projects, UserStore users, OrganizationPurge purge)
     {
+        _purge = purge;
         _organizations = organizations;
         _entities = projects;
         _users = users;
@@ -133,5 +135,31 @@ public class OrganizationsController : ControllerBase
         if (org is null) return NotFound(new { error = "المنظمة غير موجودة." });
         await _organizations.SetActiveAsync(id, isActive, ct);
         return NoContent();
+    }
+
+    /// <summary>حذف المنظمة بالكامل (حساباتها وكياناتها وبياناتها وكل ما أُنشئ فيها) — لا تراجع عنه.
+    /// يشترط كتابة اسم المنظمة حرفيًا في <c>confirm</c>، ولا تُحذف المنظمة الأولى (الافتراضية) لأن الإقلاع يعتمد عليها.</summary>
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, [FromBody] DeleteOrganizationRequest? request, CancellationToken ct)
+    {
+        var org = await _organizations.FindByIdAsync(id, ct);
+        if (org is null) return NotFound(new { error = "المنظمة غير موجودة." });
+        var first = await _organizations.FirstAsync(ct);
+        if (first is not null && first.Id == org.Id)
+            return BadRequest(new { error = "المنظمة الأولى (الافتراضية) لا تُحذف — المنصّة تعتمد عليها. يمكنك تعطيلها.", code = "default_org" });
+        if (!string.Equals((request?.Confirm ?? "").Trim(), (org.Name ?? "").Trim(), StringComparison.Ordinal))
+            return BadRequest(new { error = "اكتب اسم المنظمة كما هو لتأكيد الحذف.", code = "confirm_mismatch" });
+
+        try
+        {
+            var result = await _purge.PurgeAsync(org.Id, ct);
+            return Ok(new { deleted = true, users = result.Users, entities = result.Entities, dataTables = result.DataTables });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            HttpContext.RequestServices.GetRequiredService<ILogger<OrganizationsController>>()
+                .LogError(ex, "Purging organization {OrganizationId} failed; nothing was deleted.", org.Id);
+            return StatusCode(500, new { error = "تعذّر حذف المنظمة ولم يُحذف منها شيء. راجع سجل الخادم." });
+        }
     }
 }

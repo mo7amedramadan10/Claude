@@ -3,6 +3,14 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'حذف':'Delete','حذف نهائي':'Delete permanently','جارٍ الحذف…':'Deleting…','حذف المنظمة نهائيًا':'Delete organization permanently',
+  'حذف المنظمة بكل بياناتها نهائيًا':'Permanently delete the organization and all its data',
+  '⚠️ لا يمكن التراجع عن هذا الحذف.':'⚠️ This deletion cannot be undone.',
+  'سيُحذف كل ما يخص المنظمة: حسابات مستخدميها، كياناتها، ملفاتها وجداول بياناتها، لوحاتها وتصاميمها وعروضها، روابطها المنشورة، أنظمتها الخارجية وجداول البريد.':'Everything belonging to the organization will be deleted: user accounts, entities, files and data tables, dashboards, designs and presentations, published links, external systems and email schedules.',
+  'اكتب اسم المنظمة للتأكيد':'Type the organization name to confirm','تعذّر الاتصال بالخادم.':'Could not reach the server.',
+  'اكتب اسم المنظمة كما هو لتأكيد الحذف.':'Type the organization name exactly to confirm deletion.',
+  'المنظمة الأولى (الافتراضية) لا تُحذف — المنصّة تعتمد عليها. يمكنك تعطيلها.':'The first (default) organization cannot be deleted — the platform depends on it. You can suspend it.',
+  'تعذّر حذف المنظمة ولم يُحذف منها شيء. راجع سجل الخادم.':'Could not delete the organization; nothing was deleted. Check the server log.',
   'التصاميم': 'Designs', 'التصاميم المنشورة': 'Published Designs', 'البيانات': 'Data', '✎ التصاميم فقط (مع البيانات)': '✎ Designs only (with Data)',
 
   'لا تغيير منذ السحب السابق': 'no change since the last pull', 'تغيّر عنصر واحد': '1 item changed',
@@ -1969,7 +1977,9 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 });
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
-window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  'حذف «{}» نهائيًا':'Delete "{1}" permanently','في هذه المنظمة الآن: {} مستخدم و{} كيان.':'This organization currently has {1} user(s) and {2} entity(ies).',
+  'اكتب اسم المنظمة «{}» للتأكيد':'Type the organization name "{1}" to confirm','تعذّر الحذف ({})':'Could not delete ({1})',}, {
   'تغيّر {} عنصر': '{1} items changed',
 
   '🔄 مزامنة تلقائية {} · التالية {}': '🔄 Automatic sync {1} · next {2}', '🔄 مزامنة تلقائية {}': '🔄 Automatic sync {1}',

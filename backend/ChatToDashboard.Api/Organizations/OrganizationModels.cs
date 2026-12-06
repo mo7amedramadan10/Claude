@@ -45,3 +45,9 @@ public class CreateOrgAdminRequest
     [JsonPropertyName("displayName")] public string DisplayName { get; set; } = "";
     [JsonPropertyName("password")] public string Password { get; set; } = "";
 }
+
+/// <summary>تأكيد حذف منظمة: اسمها كما هو.</summary>
+public class DeleteOrganizationRequest
+{
+    public string? Confirm { get; set; }
+}

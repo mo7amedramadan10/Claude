@@ -15246,7 +15246,7 @@ function renderOrganizations(orgs) {
   el('org-stat-projects').textContent = orgs.reduce((sum, o) => sum + o.entityCount, 0);
   el('org-stat-users').textContent = orgs.reduce((sum, o) => sum + o.userCount, 0);
 
-  el('organizations-table-body').innerHTML = orgs.map(o => `
+  el('organizations-table-body').innerHTML = orgs.map((o, idx) => `
     <tr>
       <td><div class="cell-user"><span class="org-avatar" style="width:36px;height:36px;font-size:15px">${esc((o.name || '؟').trim().slice(0, 1))}</span><div><strong>${esc(o.name)}</strong><span>${esc(o.slug)}</span></div></div></td>
       <td><span class="status ${o.isActive ? 'ok' : 'off'}">${o.isActive ? 'نشطة' : 'معطّلة'}</span></td>
@@ -15258,6 +15258,7 @@ function renderOrganizations(orgs) {
         <button type="button" class="btn btn-ghost btn-sm" data-copy-login-link="${esc(o.slug)}" title="نسخ رابط تسجيل الدخول الخاص بهذه المنظمة">نسخ رابط الدخول</button>
         <button type="button" class="btn btn-ghost btn-sm" data-assign-admin="${esc(o.id)}" data-org-name="${esc(o.name)}">تعيين مسؤول</button>
         <button type="button" class="btn btn-ghost btn-sm" data-toggle-org="${esc(o.id)}" data-active="${o.isActive}">${o.isActive ? 'تعطيل' : 'تفعيل'}</button>
+        ${idx === 0 ? '' : `<button type="button" class="btn btn-ghost btn-sm org-delete-btn" data-delete-org="${esc(o.id)}" data-org-name="${esc(o.name)}" data-users="${o.userCount}" data-entities="${o.entityCount}" title="حذف المنظمة بكل بياناتها نهائيًا">حذف</button>`}
       </div></td>
     </tr>`).join('');
   el('organizations-count-label').textContent = `عرض ${orgs.length} منظمة`;
@@ -15268,6 +15269,9 @@ function renderOrganizations(orgs) {
       await fetch(`/api/organizations/${btn.dataset.toggleOrg}/${activate ? 'activate' : 'suspend'}`, { method: 'POST' });
       loadOrganizations();
     }));
+  // «حذف»: المنظمة الأولى (الافتراضية) بلا زر — الخادم يرفض حذفها
+  el('organizations-table-body').querySelectorAll('[data-delete-org]').forEach(btn =>
+    btn.addEventListener('click', () => openDeleteOrgModal(btn)));
   el('organizations-table-body').querySelectorAll('[data-assign-admin]').forEach(btn =>
     btn.addEventListener('click', () => openOrgAdminModal(btn.dataset.assignAdmin, btn.dataset.orgName)));
   // «الدخول كمسؤول»: الخادم يدخلك بحساب دعم المنصّة داخل المنظمة (مسؤول كامل الصلاحية) ويحفظ هويتك للعودة
@@ -15301,6 +15305,52 @@ el('imp-return')?.addEventListener('click', async () => {
     if (!res.ok) { alert(d.error || `تعذّرت العودة (${res.status})`); return; }
     location.href = d.redirect || '/app';
   } finally { btn.disabled = false; }
+});
+
+// حذف منظمة بالكامل: لا يُفعَّل الزر إلا بكتابة اسمها حرفيًا، والخادم يتحقق ثانية
+const DELORG = { id: null, name: '', opener: null };
+function openDeleteOrgModal(btn) {
+  DELORG.id = btn.dataset.deleteOrg; DELORG.name = (btn.dataset.orgName || '').trim(); DELORG.opener = btn;
+  el('delete-org-title').textContent = `حذف «${DELORG.name}» نهائيًا`;
+  el('delete-org-summary').textContent = `في هذه المنظمة الآن: ${btn.dataset.users} مستخدم و${btn.dataset.entities} كيان.`;
+  el('delete-org-confirm-label').textContent = `اكتب اسم المنظمة «${DELORG.name}» للتأكيد`;
+  el('delete-org-confirm').value = '';
+  el('delete-org-go').disabled = true;
+  el('delete-org-go').textContent = 'حذف نهائي';
+  el('delete-org-error').classList.add('hidden');
+  el('delete-org-modal').classList.remove('hidden');
+  el('delete-org-confirm').focus();
+}
+function closeDeleteOrgModal() {
+  if (el('delete-org-modal').classList.contains('hidden')) return;
+  el('delete-org-modal').classList.add('hidden');
+  try { DELORG.opener?.focus(); } catch {}
+  DELORG.id = null;
+}
+el('delete-org-confirm').addEventListener('input', () => {
+  el('delete-org-go').disabled = el('delete-org-confirm').value.trim() !== DELORG.name;
+});
+el('delete-org-cancel').addEventListener('click', closeDeleteOrgModal);
+el('delete-org-modal').addEventListener('click', e => { if (e.target === el('delete-org-modal') && !DELORG.busy) closeDeleteOrgModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !DELORG.busy) closeDeleteOrgModal(); });
+el('delete-org-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!DELORG.id || DELORG.busy) return;
+  const go = el('delete-org-go'), err = el('delete-org-error');
+  DELORG.busy = true; go.disabled = true; go.textContent = 'جارٍ الحذف…'; err.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/organizations/${encodeURIComponent(DELORG.id)}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: el('delete-org-confirm').value.trim() }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { err.textContent = d.error || `تعذّر الحذف (${res.status})`; err.classList.remove('hidden'); go.textContent = 'حذف نهائي'; go.disabled = false; return; }
+    DELORG.busy = false; DELORG.opener = null;
+    closeDeleteOrgModal();
+    loadOrganizations();
+  } catch {
+    err.textContent = 'تعذّر الاتصال بالخادم.'; err.classList.remove('hidden'); go.textContent = 'حذف نهائي'; go.disabled = false;
+  } finally { DELORG.busy = false; }
 });
 
 el('new-org-btn').addEventListener('click', () => {

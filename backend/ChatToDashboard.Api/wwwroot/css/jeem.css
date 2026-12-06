@@ -4578,3 +4578,10 @@ body.ff-full-on { overflow: hidden; }
 /* شاشة الاستهلاك داخل المنصة: إطار يملأ مساحة العمل */
 #screen-usage.active { height: calc(100vh - var(--topbar-h, 68px)); padding: 0; }
 #usage-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--surface-2, #f6f8fa); }
+
+/* حذف منظمة (شاشة المنظمات، مالك المنصّة) */
+.jeem-scope .org-delete-btn { color: var(--danger); }
+.jeem-scope .org-delete-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.delete-org-warn { border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 8%, transparent); border-radius: 10px; padding: 10px 12px; line-height: 1.7; }
+.jeem-scope #delete-org-modal button.btn-delete-org { background: var(--danger); color: #fff; border-color: transparent; font-weight: 700; }
+.jeem-scope #delete-org-modal button.btn-delete-org:disabled { opacity: .45; cursor: not-allowed; }
