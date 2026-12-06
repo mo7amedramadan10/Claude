@@ -18,7 +18,8 @@ extends:
 
     host: jeem-test.thiqah.sa          # https://jeem-test.thiqah.sa
     enableTls: true
-    preserveLegacyHost: true           # يبقى العنوان القديم يعمل بجوار الجديد
+    # preserveLegacyHost أُزيل (2026-12-06): اختبار ما بعد النشر للعنوان القديم ai-dashboard.multiapps.local يفشل على
+    # الـ agent بـ«name resolution» (غالبًا proxy في urllib). العنوان http://172.17.131.40:30080 يبقى يعمل عبر nodePort.
 
     healthPath: /index.html            # served before login → safe for probes
     nodePort: 30080                    # http://172.17.131.40:30080
