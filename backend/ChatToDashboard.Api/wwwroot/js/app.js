@@ -8225,7 +8225,7 @@ const SCREEN_LABELS = {
   chat: 'المحادثة واللوحات', published: 'اللوحات المنشورة', analyst: 'المحلل الذكي', sources: 'المصادر', users: 'الصلاحيات', repo: 'البيانات',
   history: 'السجل', active: 'اللوحات النشطة', sharelinks: 'روابط المشاركة',
   projects: 'المشاريع', presentations: 'العروض التقديمية', viewing: 'التصاميم المنشورة', 'claude-chat': 'محادثة Claude', decks: 'منشئ العروض', freeform: 'التصاميم', settings: 'الإعدادات', 'llm-keys': 'مفاتيح الموديلات', integrations: 'التكاملات الخارجية', 'org-systems': 'الأنظمة الخارجية',
-  organizations: 'المنظمات', 'templates-admin': 'مكتبة النماذج',
+  organizations: 'المنظمات', 'templates-admin': 'مكتبة النماذج', usage: 'الاستهلاك',
 };
 // Topbar breadcrumb ("تسلسل الصفحات"): المنظمة (or المنصّة for the platform-only
 // organizations screen) > المشروع الحالي (project-scoped screens only) > الصفحة الحالية.
@@ -8337,6 +8337,8 @@ function showScreen(name) {
   if (name === 'freeform') loadFreeformScreen();
   if (name === 'users') loadUsers();
   if (name === 'settings') { loadSettingsPage(); setSetTab(SET_TAB); }
+  // الاستهلاك: الإطار يُحمَّل عند أول فتح، وبعدها يُحدَّث عند كل عودة للشاشة.
+  if (name === 'usage') { const f = el('usage-frame'); if (!f.getAttribute('src')) f.src = '/usage?embed=1'; else { try { f.contentWindow.location.reload(); } catch {} } }
   if (name === 'integrations') loadIntegrations();
   if (name === 'org-systems') loadOrgSystems();
   if (name === 'projects') loadEntities();
@@ -13981,7 +13983,7 @@ el('login-org-change').addEventListener('click', () => { location.href = '/app';
 el('login-platform-change').addEventListener('click', () => { location.href = '/app'; });
 
 // مالك المنصّة المستقل: حساب بلا منظمة يدير المنصّة فقط (PlatformGate في الخادم) — لا كيانات ولا بيانات منظمات
-const PLATFORM_SCREENS = ['organizations', 'templates-admin', 'settings', 'llm-keys'];
+const PLATFORM_SCREENS = ['organizations', 'templates-admin', 'settings', 'llm-keys', 'usage'];
 function isPlatformMode() { const u = state.currentUser; return !!(u && u.isPlatformOwner && !u.organizationId); }
 
 function renderCurrentUser() {

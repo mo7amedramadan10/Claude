@@ -162,7 +162,7 @@
           <!-- إعدادات الموديلات ومفاتيحها تسري على المنصّة كلها فهي لمالك المنصّة وحده (LlmSettingsController: سياسة PlatformOwner) -->
           <li><button type="button" class="nav-link tab" id="tab-settings" data-screen="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-text">الإعدادات</span></button></li>
           <!-- الاستهلاك يجمع نداءات الموديل لكل المنظمات، فهو لمالك المنصّة وحده (UsageController: سياسة PlatformOwner) -->
-          <li><a class="nav-link" id="usage-link" href="/usage" title="ما أُرسل للموديل وكم استهلك"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="nav-text">الاستهلاك</span></a></li>
+          <li><button type="button" class="nav-link tab" id="usage-link" data-screen="usage" title="ما أُرسل للموديل وكم استهلك"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="nav-text">الاستهلاك</span></button></li>
           <li class="hidden"><!-- صارت تبويبًا في «الإعدادات» --><button type="button" class="nav-link tab" id="tab-llm-keys" data-screen="llm-keys"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="nav-text">مفاتيح الموديلات</span></button></li>
         </ul>
       </div>
@@ -1814,6 +1814,11 @@
       <tbody id="users-tbody"></tbody>
     </table>
   </div>
+</div>
+
+<!-- الاستهلاك داخل المنصة: الصفحة نفسها (usage.html) في إطار من الأصل نفسه بوضع embed، تُحمَّل عند أول فتح -->
+<div id="screen-usage" class="screen">
+  <iframe id="usage-frame" title="استهلاك الذكاء الاصطناعي" loading="lazy"></iframe>
 </div>
 
 <div id="screen-settings" class="screen">
