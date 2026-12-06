@@ -1,0 +1,33 @@
+{
+  "key": "sl-pest-analysis",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "إنفوجرافيك تحليل بيست",
+  "nameEn": "PEST Analysis Infographic",
+  "description": "خمس شرائح لتحليل بيست: العوامل الأربعة حول دائرة مركزية، ثم إبراز كل عامل على حدة",
+  "descriptionEn": "Five PEST analysis slides: four factors around a central circle, then each factor highlighted",
+  "sections": [
+    {
+      "title": "العوامل الأربعة",
+      "titleEn": "All Four Factors"
+    },
+    {
+      "title": "العوامل السياسية",
+      "titleEn": "Political Factors"
+    },
+    {
+      "title": "العوامل الاقتصادية",
+      "titleEn": "Economic Factors"
+    },
+    {
+      "title": "العوامل الاجتماعية",
+      "titleEn": "Social Factors"
+    },
+    {
+      "title": "العوامل التقنية",
+      "titleEn": "Technological Factors"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والألوان والأوتاد والدائرة المركزية، وغيّر النصوص فقط؛ الصنف on يحدد اللوحة الملوّنة وفي الشرائح 2–5 يصير الباقي رماديًا."
+}

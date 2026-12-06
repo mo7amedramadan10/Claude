@@ -1,0 +1,17 @@
+{
+  "key": "sl-one-slide-marketing-plan",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "📣",
+  "name": "خطة تسويق في شريحة واحدة",
+  "nameEn": "One Slide Marketing Plan",
+  "description": "شريحة بثماني بطاقات: السوق والعرض الفريد والأهداف والاستراتيجيات والتكتيكات والميزانية والمقاييس والجدول",
+  "descriptionEn": "One slide with eight cards: market, USP, goals, strategies, tactics, budget, metrics and timeline",
+  "sections": [
+    {
+      "title": "خطة التسويق في ثماني بطاقات",
+      "titleEn": "Marketing Plan in Eight Cards"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط (الخلفية والبطاقات الثماني بتدرّجاتها وأيقوناتها)، وغيّر النصوص فقط."
+}

@@ -1,0 +1,61 @@
+{
+  "key": "sl-professional-company-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "ملف تعريفي احترافي للشركة",
+  "nameEn": "Professional Company Profile",
+  "description": "إحدى عشرة شريحة بالبنفسجي: الغلاف، المشكلة، القيمة، حقائق سريعة، الخط الزمني، المالية، العملاء، الفريق، والختام",
+  "descriptionEn": "11 purple slides: cover, problem, value, quick facts, timeline, financials, customers, team and contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "بيان المشكلة",
+      "titleEn": "Problem Statement"
+    },
+    {
+      "title": "عرض القيمة",
+      "titleEn": "Value Proposition"
+    },
+    {
+      "title": "عنوان بثلاثة عناصر",
+      "titleEn": "Title with Three Items"
+    },
+    {
+      "title": "حقائق سريعة",
+      "titleEn": "Quick Facts",
+      "needsData": true
+    },
+    {
+      "title": "حقائق سريعة بمؤشرين",
+      "titleEn": "Quick Facts with Two Metrics",
+      "needsData": true
+    },
+    {
+      "title": "الخط الزمني",
+      "titleEn": "Timeline",
+      "needsData": true
+    },
+    {
+      "title": "البيانات المالية",
+      "titleEn": "Financials",
+      "needsData": true
+    },
+    {
+      "title": "عملاؤنا وشركاؤنا",
+      "titleEn": "Our Customers"
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والزخارف (طبقة SVG لكل شريحة) وغيّر النصوص والأرقام فقط؛ قيم الخط الزمني والحقائق والمالية نصوص قابلة للاستبدال بأرقام حقيقية من البيانات، والمنحنى زخرفي ثابت."
+}

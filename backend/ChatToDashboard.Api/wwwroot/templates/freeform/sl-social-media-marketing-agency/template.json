@@ -1,0 +1,57 @@
+{
+  "key": "sl-social-media-marketing-agency",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "📣",
+  "name": "وكالة تسويق عبر التواصل الاجتماعي",
+  "nameEn": "Social Media Marketing Agency",
+  "description": "عشر شرائح لوكالة تسويق: غلاف، رسالة، مشهد بالأرقام، خدمات، ركائز، جمهور، خارطة 90 يومًا، أسعار، شهادات، تواصل",
+  "descriptionEn": "Ten agency slides: cover, mission, landscape stats, services, pillars, audience, roadmap, pricing, testimonials",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "المقدمة ورسالتنا",
+      "titleEn": "Introduction & Our Mission",
+      "needsData": true
+    },
+    {
+      "title": "المشهد الحالي",
+      "titleEn": "The Current Landscape",
+      "needsData": true
+    },
+    {
+      "title": "خدماتنا الأساسية",
+      "titleEn": "Our Core Services"
+    },
+    {
+      "title": "إطار الاستراتيجية رباعي الركائز",
+      "titleEn": "The 4-Pillar Strategy Framework"
+    },
+    {
+      "title": "نظرة معمّقة على الجمهور المستهدف",
+      "titleEn": "Target Audience Deep Dive",
+      "needsData": true
+    },
+    {
+      "title": "خارطة الطريق المقترحة لـ90 يومًا",
+      "titleEn": "Proposed 90-day Roadmap"
+    },
+    {
+      "title": "هيكل الاستثمار",
+      "titleEn": "Investment Structure",
+      "needsData": true
+    },
+    {
+      "title": "قصة نجاحنا",
+      "titleEn": "Our Success Story"
+    },
+    {
+      "title": "شكرًا لكم وتواصلوا معنا",
+      "titleEn": "Thank You & Connect With Us"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشكال المائلة وغيّر النصوص والأرقام فقط؛ أرقام الأعمدة المكدّسة في كتلة chart-data وقيم الحلقة في chart-data-2."
+}

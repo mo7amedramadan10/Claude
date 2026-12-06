@@ -1,0 +1,77 @@
+{
+  "key": "sl-relocation-services",
+  "kind": "slides",
+  "category": "ops",
+  "icon": "🚚",
+  "name": "خدمات الانتقال",
+  "nameEn": "Relocation Services",
+  "description": "خمس عشرة شريحة لخدمات انتقال الموظفين: الشركة والتحديات والرحلة والسكن والأسرة والأداء والباقات",
+  "descriptionEn": "15 slides for employee relocation services: company, challenges, journey, housing, family, metrics, packages",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "نبذة عن الشركة",
+      "titleEn": "About Our Company"
+    },
+    {
+      "title": "تحدّي الانتقال الحديث",
+      "titleEn": "The Modern Relocation Challenge"
+    },
+    {
+      "title": "فلسفتنا",
+      "titleEn": "Our Philosophy"
+    },
+    {
+      "title": "رحلة انتقال متكاملة",
+      "titleEn": "End-to-End Relocation Journey"
+    },
+    {
+      "title": "التخطيط والتقييم قبل الانتقال",
+      "titleEn": "Pre-Move Planning & Assessment"
+    },
+    {
+      "title": "خدمات الهجرة والامتثال",
+      "titleEn": "Immigration & Compliance Services",
+      "needsData": true
+    },
+    {
+      "title": "إدارة النقل والخدمات اللوجستية",
+      "titleEn": "Moving & Logistics Management"
+    },
+    {
+      "title": "خدمات السكن والوجهة",
+      "titleEn": "Housing & Destination Services"
+    },
+    {
+      "title": "دعم الأسرة",
+      "titleEn": "Family Support"
+    },
+    {
+      "title": "منصة تقنية الانتقال",
+      "titleEn": "Relocation Technology Platform"
+    },
+    {
+      "title": "تغطية عالمية وخبرة محلية",
+      "titleEn": "Global Coverage & Local Expertise",
+      "needsData": true
+    },
+    {
+      "title": "مؤشرات الأداء",
+      "titleEn": "Performance Metrics",
+      "needsData": true
+    },
+    {
+      "title": "باقات الخدمات",
+      "titleEn": "Service Packages",
+      "needsData": true
+    },
+    {
+      "title": "أيقونات الانتقال",
+      "titleEn": "Relocation Icons"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط؛ أعمدة شريحة الأداء تُرسم من كتلة chart-data (السنوات والقيم والحد الأدنى والأعلى) فعدّل أرقامها هناك، وجدول الباقات يستخدم ✓ للمشمول و— لغير المشمول."
+}

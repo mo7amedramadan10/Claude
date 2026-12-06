@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOAP Notes Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «ملاحظات S/O/A/P»: أربعة أعمدة/صفوف ملوّنة (كحلي، أزرق، برتقالي، أخضر) لكل منها حرف كبير وتسمية على شريط أغمق وأيقونة خطية بيضاء ونقاط بعلامة صح؛ الشريحة الثانية صفوف أفقية بدائرة أيقونة، والثالثة أشرطة سهمية بين صندوقين. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #262626; --accent: #3498DB; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* ألوان الأقسام: --c الجسم، --d الشريط الأغمق */
+  .c1 { --c: #44546A; --d: #333F50; } .c2 { --c: #3498DB; --d: #2272AE; }
+  .c3 { --c: #ED7D31; --d: #C55A11; } .c4 { --c: #70AD47; --d: #548235; }
+  .ico { color: #fff; }
+  .ico svg { width: 100%; height: 100%; }
+  .chk { list-style: none; margin: 0; padding: 0; color: #fff; }
+  .chk li { position: relative; padding-inline-start: 34px; font-size: 18px; line-height: 25px; }
+  .chk li .ck { position: absolute; top: 4px; inset-inline-start: 0; width: 18px; height: 18px; border-radius: 50%; background: rgb(255 255 255 / .38); }
+  .chk li .ck svg { width: 18px; height: 18px; }
+  html[lang="ar"] .chk li { font-size: 18px; line-height: 26px; }
+  .let { margin: 0; color: #fff; font-weight: 700; line-height: 1; text-align: center; }
+  html[lang="ar"] .let { font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; }
+  .lab { margin: 0; color: #fff; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+  html[lang="ar"] .lab { font-size: 24px; }
+
+  /* الشريحة 1: أعمدة رأسية */
+  .s1 .col { position: absolute; top: 55px; width: 286px; height: 610px; background: var(--c); }
+  .s1 .col .let { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 165px; display: grid; place-items: center; font-size: 112px; padding-top: 4px; }
+  .s1 .col .lab { position: absolute; top: 165px; inset-inline-start: 0; width: 100%; height: 80px; background: var(--d); display: grid; place-items: center; text-align: center; }
+  .s1 .col .ico { position: absolute; top: 262px; inset-inline-start: 107px; width: 72px; height: 72px; }
+  .s1 .col .chk { position: absolute; top: 372px; inset-inline-start: 34px; width: 196px; }
+  .s1 .col .chk li + li { margin-top: 20px; }
+  .x1 { inset-inline-start: 63px; } .x2 { inset-inline-start: 353px; } .x3 { inset-inline-start: 642px; } .x4 { inset-inline-start: 932px; }
+
+  /* الشريحة 2: صفوف أفقية */
+  .s2 .ttl { position: absolute; top: 40px; inset-inline-start: 64px; margin: 0; font-size: 40px; font-weight: 400; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+  .s2 .row { position: absolute; inset-inline-start: 48px; width: 1168px; height: 132px; }
+  .s2 .row .bar { position: absolute; top: 0; inset-inline-start: 65px; width: 319px; height: 100%; background: var(--c); }
+  .s2 .row .circ { position: absolute; top: 0; inset-inline-start: 0; width: 132px; height: 132px; border-radius: 50%; background: var(--d); display: grid; place-items: center; }
+  .s2 .row .circ .ico { width: 48px; height: 48px; }
+  .s2 .row .lab { position: absolute; top: 0; inset-inline-start: 161px; height: 100%; display: flex; align-items: center; font-size: 20px; }
+  html[lang="ar"] .s2 .row .lab { font-size: 23px; }
+  .s2 .row .let { position: absolute; top: 0; inset-inline-start: 386px; width: 162px; height: 100%; background: var(--d); display: grid; place-items: center; font-size: 86px; }
+  .s2 .row .rest { position: absolute; top: 0; inset-inline-start: 548px; width: 620px; height: 100%; background: var(--c); }
+  .s2 .row .chk { position: absolute; top: 40px; width: 186px; }
+  .s2 .row .chk.a { inset-inline-start: 74px; } .s2 .row .chk.b { inset-inline-start: 309px; }
+  .r1 { top: 121px; } .r2 { top: 255px; } .r3 { top: 389px; } .r4 { top: 523px; }
+
+  /* الشريحة 3: صندوق علوي، شريط سهمي، صندوق سفلي */
+  .s3 .top { position: absolute; top: 55px; width: 286px; height: 313px; background: var(--c); }
+  .s3 .top .let { position: absolute; top: 94px; inset-inline-start: 0; width: 100%; font-size: 112px; }
+  .s3 .top p { position: absolute; top: 198px; inset-inline-start: 20px; width: 246px; margin: 0; color: #fff; font-size: 18px; line-height: 25px; text-align: center; }
+  .s3 .chev { position: absolute; top: 372px; width: 302px; height: 80px; display: grid; place-items: center; }
+  .s3 .chev::before { content: ''; position: absolute; inset: 0; background: var(--d); clip-path: polygon(0 0, 288px 0, 100% 50%, 288px 100%, 0 100%, 14px 50%); }
+  html[dir="rtl"] .s3 .chev::before { transform: scaleX(-1); }
+  .s3 .chev .lab { position: relative; padding-inline-end: 16px; }
+  .s3 .bot { position: absolute; top: 456px; width: 286px; height: 204px; background: var(--c); }
+  .s3 .bot .ico { position: absolute; top: 61px; inset-inline-start: 102px; width: 82px; height: 82px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <div class="col c1 x1"><p class="let">S</p><h2 class="lab">SUBJECTIVE</h2><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="9" height="55"/><rect x="12" y="10" width="14" height="51"/><rect x="26" y="20" width="10" height="41"/><rect x="36" y="12" width="15" height="49"/><path d="M36 17h15M36 54h15"/><rect x="1" y="61" width="66" height="5"/><rect x="16" y="15" width="4" height="5"/><circle cx="31" cy="30" r="1.2" fill="currentColor"/><circle cx="31" cy="48" r="1.2" fill="currentColor"/></svg></div><ul class="chk"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div>
+    <div class="col c2 x2"><p class="let">O</p><h2 class="lab">OBJECTIVE</h2><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="33" cy="39" r="31"/><circle cx="33" cy="39" r="21"/><circle cx="33" cy="39" r="10"/><path d="M33 39L62 10"/><path d="M58 6l-1 8 8-1M62 10l-1 8 8-1"/><path d="M57 14l8-8"/></svg></div><ul class="chk"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div>
+    <div class="col c3 x3"><p class="let">A</p><h2 class="lab">ASSESSMENT</h2><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="2" width="48" height="68"/><path d="M20 15l4 4 6-7M20 29l4 4 6-7M20 43l4 4 6-7M20 57l4 4 6-7"/><path d="M35 17h16M35 31h16M35 45h16M35 59h16"/></svg></div><ul class="chk"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div>
+    <div class="col c4 x4"><p class="let">P</p><h2 class="lab">PLAN</h2><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M25 2v68M47 2v68M2 25h68M2 47h68"/><circle cx="13" cy="13" r="6"/><path d="M53 8l11 11M64 8L53 19M31 31l10 10M41 31L31 41"/><circle cx="13" cy="59" r="6"/><circle cx="59" cy="59" r="6"/></svg></div><ul class="chk"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">SOAP Notes Model PowerPoint Template</h1>
+    <div class="row c1 r1"><div class="bar"></div><div class="circ"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="9" height="55"/><rect x="12" y="10" width="14" height="51"/><rect x="26" y="20" width="10" height="41"/><rect x="36" y="12" width="15" height="49"/><path d="M36 17h15M36 54h15"/><rect x="1" y="61" width="66" height="5"/><rect x="16" y="15" width="4" height="5"/><circle cx="31" cy="30" r="1.2" fill="currentColor"/><circle cx="31" cy="48" r="1.2" fill="currentColor"/></svg></div></div><h2 class="lab">SUBJECTIVE</h2><p class="let">S</p><div class="rest"><ul class="chk a"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul><ul class="chk b"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div></div>
+    <div class="row c2 r2"><div class="bar"></div><div class="circ"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="33" cy="39" r="31"/><circle cx="33" cy="39" r="21"/><circle cx="33" cy="39" r="10"/><path d="M33 39L62 10"/><path d="M58 6l-1 8 8-1M62 10l-1 8 8-1"/><path d="M57 14l8-8"/></svg></div></div><h2 class="lab">OBJECTIVE</h2><p class="let">O</p><div class="rest"><ul class="chk a"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul><ul class="chk b"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div></div>
+    <div class="row c3 r3"><div class="bar"></div><div class="circ"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="2" width="48" height="68"/><path d="M20 15l4 4 6-7M20 29l4 4 6-7M20 43l4 4 6-7M20 57l4 4 6-7"/><path d="M35 17h16M35 31h16M35 45h16M35 59h16"/></svg></div></div><h2 class="lab">ASSESSMENT</h2><p class="let">A</p><div class="rest"><ul class="chk a"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul><ul class="chk b"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div></div>
+    <div class="row c4 r4"><div class="bar"></div><div class="circ"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M25 2v68M47 2v68M2 25h68M2 47h68"/><circle cx="13" cy="13" r="6"/><path d="M53 8l11 11M64 8L53 19M31 31l10 10M41 31L31 41"/><circle cx="13" cy="59" r="6"/><circle cx="59" cy="59" r="6"/></svg></div></div><h2 class="lab">PLAN</h2><p class="let">P</p><div class="rest"><ul class="chk a"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul><ul class="chk b"><li><span class="ck" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M5.2 9.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Insert your desired text here.</li></ul></div></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <div class="top c1 x1"><p class="let">S</p><p>This is a sample text. Insert your desired text here.</p></div>
+    <div class="chev c1 x1"><h2 class="lab">SUBJECTIVE</h2></div>
+    <div class="bot c1 x1"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="9" height="55"/><rect x="12" y="10" width="14" height="51"/><rect x="26" y="20" width="10" height="41"/><rect x="36" y="12" width="15" height="49"/><path d="M36 17h15M36 54h15"/><rect x="1" y="61" width="66" height="5"/><rect x="16" y="15" width="4" height="5"/><circle cx="31" cy="30" r="1.2" fill="currentColor"/><circle cx="31" cy="48" r="1.2" fill="currentColor"/></svg></div></div>
+    <div class="top c2 x2"><p class="let">O</p><p>This is a sample text. Insert your desired text here.</p></div>
+    <div class="chev c2 x2"><h2 class="lab">OBJECTIVE</h2></div>
+    <div class="bot c2 x2"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="33" cy="39" r="31"/><circle cx="33" cy="39" r="21"/><circle cx="33" cy="39" r="10"/><path d="M33 39L62 10"/><path d="M58 6l-1 8 8-1M62 10l-1 8 8-1"/><path d="M57 14l8-8"/></svg></div></div>
+    <div class="top c3 x3"><p class="let">A</p><p>This is a sample text. Insert your desired text here.</p></div>
+    <div class="chev c3 x3"><h2 class="lab">ASSESSMENT</h2></div>
+    <div class="bot c3 x3"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="2" width="48" height="68"/><path d="M20 15l4 4 6-7M20 29l4 4 6-7M20 43l4 4 6-7M20 57l4 4 6-7"/><path d="M35 17h16M35 31h16M35 45h16M35 59h16"/></svg></div></div>
+    <div class="top c4 x4"><p class="let">P</p><p>This is a sample text. Insert your desired text here.</p></div>
+    <div class="chev c4 x4"><h2 class="lab">PLAN</h2></div>
+    <div class="bot c4 x4"><div class="ico"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M25 2v68M47 2v68M2 25h68M2 47h68"/><circle cx="13" cy="13" r="6"/><path d="M53 8l11 11M64 8L53 19M31 31l10 10M41 31L31 41"/><circle cx="13" cy="59" r="6"/><circle cx="59" cy="59" r="6"/></svg></div></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 3</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

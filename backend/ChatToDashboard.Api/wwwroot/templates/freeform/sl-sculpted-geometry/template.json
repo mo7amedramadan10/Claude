@@ -1,0 +1,61 @@
+{
+  "key": "sl-sculpted-geometry",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏛️",
+  "name": "الهندسة المنحوتة",
+  "nameEn": "Sculpted Geometry",
+  "description": "عرض تعريفي بمجسّمات هندسية: غلاف وجدول أعمال ونبذة وخدمات وفريق ورؤية ورسالة وخط زمني وشهادة وسوات وختام",
+  "descriptionEn": "Company deck with sculpted shapes: cover, agenda, about, services, team, vision, mission, timeline, SWOT, thanks",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us"
+    },
+    {
+      "title": "ماذا نقدّم",
+      "titleEn": "What We Do"
+    },
+    {
+      "title": "خدماتنا",
+      "titleEn": "Our Services"
+    },
+    {
+      "title": "فريقنا الإبداعي",
+      "titleEn": "Our Creative Team"
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "رسالتنا",
+      "titleEn": "Our Mission"
+    },
+    {
+      "title": "الخط الزمني",
+      "titleEn": "Timeline"
+    },
+    {
+      "title": "شهادة عميل",
+      "titleEn": "Testimonial"
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Analysis"
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور والزخارف، وغيّر النصوص فقط."
+}

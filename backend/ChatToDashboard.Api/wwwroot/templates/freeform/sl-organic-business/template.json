@@ -1,0 +1,72 @@
+{
+  "key": "sl-organic-business",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🌱",
+  "name": "الأعمال العضوية",
+  "nameEn": "Organic Business",
+  "description": "أربع عشرة شريحة عن النمو العضوي: ملخص تنفيذي، تحديات، ابتكار، سوات، أداء بالرسم، خارطة طريق وشكر",
+  "descriptionEn": "14 organic-growth slides: summary, challenges, innovation, SWOT, performance chart, roadmap and thanks",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "ما النمو العضوي؟",
+      "titleEn": "What Is Organic Growth?"
+    },
+    {
+      "title": "تحديات النمو",
+      "titleEn": "Growth Challenges"
+    },
+    {
+      "title": "المنتج والابتكار",
+      "titleEn": "Product & Innovation"
+    },
+    {
+      "title": "التوسع في العملاء والأسواق",
+      "titleEn": "Customer & Market Expansion"
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Analysis"
+    },
+    {
+      "title": "استراتيجية النمو",
+      "titleEn": "Growth Strategy"
+    },
+    {
+      "title": "التمكين التقني",
+      "titleEn": "Technology Enablement"
+    },
+    {
+      "title": "أداء النمو",
+      "titleEn": "Growth Performance",
+      "needsData": true
+    },
+    {
+      "title": "التنفيذ التشغيلي",
+      "titleEn": "Operational Execution"
+    },
+    {
+      "title": "خارطة طريق النمو",
+      "titleEn": "Growth Roadmap",
+      "needsData": true
+    },
+    {
+      "title": "نمو مستدام في الأفق",
+      "titleEn": "Sustainable Growth Ahead"
+    },
+    {
+      "title": "شكرًا",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشكال والصور، وغيّر النصوص والأرقام فقط؛ قيم الرسم الخطي في شريحة أداء النمو تُعدَّل في كتلة chart-data."
+}

@@ -1,0 +1,17 @@
+{
+  "key": "sl-ohmae-3c-model",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🔺",
+  "name": "نموذج أوماي للعناصر الثلاثة",
+  "nameEn": "Ohmae 3C Model",
+  "description": "شريحة لنموذج أوماي: مخطط العميل والشركة والمنافس مع جدول للأسئلة والاستراتيجية لكل عنصر",
+  "descriptionEn": "One Ohmae 3C slide: customer, corporation and competitor diagram with a questions and strategy table",
+  "sections": [
+    {
+      "title": "مخطط العناصر الثلاثة وجدولها",
+      "titleEn": "3C Diagram and Table"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط (الحلقة والدوائر الثلاث والجدول)، وغيّر النصوص فقط."
+}

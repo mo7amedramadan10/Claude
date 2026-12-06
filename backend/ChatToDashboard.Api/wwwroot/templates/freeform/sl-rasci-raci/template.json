@@ -1,0 +1,29 @@
+{
+  "key": "sl-rasci-raci",
+  "kind": "slides",
+  "category": "projects",
+  "icon": "🧩",
+  "name": "مصفوفتا راسكي وراسي",
+  "nameEn": "RASCI RACI",
+  "description": "أربع شرائح لتوزيع الأدوار: أعمدة راسكي وراسي ثم صفوف بالحرف والتسمية والأيقونة والوصف",
+  "descriptionEn": "Four role-assignment slides: RASCI and RACI columns, then rows with letter, label, icon and text",
+  "sections": [
+    {
+      "title": "أعمدة راسكي",
+      "titleEn": "RASCI Columns"
+    },
+    {
+      "title": "أعمدة راسي",
+      "titleEn": "RACI Columns"
+    },
+    {
+      "title": "صفوف راسكي",
+      "titleEn": "RASCI Rows"
+    },
+    {
+      "title": "صفوف راسي",
+      "titleEn": "RACI Rows"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ ألوان الأدوار في الأصناف k1–k5 والأيقونات رسوم SVG خطية."
+}

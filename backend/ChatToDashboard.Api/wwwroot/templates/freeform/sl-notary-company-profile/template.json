@@ -1,0 +1,54 @@
+{
+  "key": "sl-notary-company-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "⚖️",
+  "name": "الملف التعريفي لشركة توثيق",
+  "nameEn": "Notary Company Profile",
+  "description": "عشر شرائح لملف شركة توثيق: غلافان، نظرة عامة، من نحن، المستشارون، الخبرات، المحامون، دراسة حالة، التواصل، الشكر",
+  "descriptionEn": "Ten slides for a notary firm: covers, overview, about, advisors, expertise, lawyers, case study, contact, thanks",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الغلاف (خلفية داكنة)",
+      "titleEn": "Cover (Dark)"
+    },
+    {
+      "title": "نظرة عامة",
+      "titleEn": "Overview"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us"
+    },
+    {
+      "title": "مستشارون قانونيون ذوو خبرة",
+      "titleEn": "Knowledgeable Legal Advisors",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على خبراتنا",
+      "titleEn": "Overview of Our Expertise"
+    },
+    {
+      "title": "الملف التعريفي للمحامي",
+      "titleEn": "Lawyer Profile"
+    },
+    {
+      "title": "دراسة حالة",
+      "titleEn": "Case Study"
+    },
+    {
+      "title": "تواصل معنا",
+      "titleEn": "Get in Touch"
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والكتل الكحلية والصفراء والصور ومواضعها، وغيّر النصوص والأرقام فقط (مثل عدد العملاء في شريحة المستشارين)."
+}

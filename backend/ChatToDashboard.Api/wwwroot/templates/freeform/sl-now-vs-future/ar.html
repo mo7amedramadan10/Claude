@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحاضر والمستقبل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «الحاضر والمستقبل»: عنوان أعلى، صفوف «الآن» الزرقاء تقابلها صفوف «المستقبل» الخضراء بسهم متدرّج بينهما فوق شريط فاتح بظل، وشريحة بطاقتين مقارنتين بشريط عنوان وبنود. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #262626; --ink-2: #404040; --accent: #4F67C9; --now: #4F67C9; --fut: #5DCEB0; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .ttl { position: absolute; top: 34px; inset-inline-start: 64px; margin: 0; font-size: 42.4px; font-weight: 400; line-height: 60px; color: var(--ink); letter-spacing: -0.3px; white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 500; letter-spacing: 0; }
+  .hl { position: absolute; inset-inline-start: 64px; width: 1152px; height: 1px; background: #EFEFEF; }
+  .lab { position: absolute; top: 122px; margin: 0; font-size: 31px; font-weight: 700; line-height: 40px; }
+  .lab.now { inset-inline-start: 64px; color: var(--now); }
+  .lab.fut { inset-inline-end: 64px; color: var(--fut); }
+  html[lang="ar"] .lab { font-weight: 800; }
+  /* الصفوف */
+  .rw { position: absolute; height: 110px; width: 485px; display: flex; align-items: center; color: #fff; }
+  .rw.now { inset-inline-start: 64px; background: var(--now); border-start-start-radius: 12px; border-end-start-radius: 12px; padding-inline-start: 28px; }
+  .rw.fut { inset-inline-start: 731px; background: var(--fut); border-start-end-radius: 12px; border-end-end-radius: 12px; justify-content: flex-end; padding-inline-end: 25px; }
+  .rw .n { flex: none; margin: 0; font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
+  .rw.now .n { width: 77px; }
+  .rw.fut .n { margin-inline-start: 22px; }
+  .rw .t { margin: 0; font-size: 19.9px; line-height: 25px; width: 272px; }
+  .rw.fut .t { text-align: end; }
+  html[lang="ar"] .rw .t { font-size: 19px; line-height: 27px; }
+  html[lang="ar"] .rw .n { font-weight: 800; }
+  /* الشريط الفاتح بين العمودين: الظل يقع على الصفوف؛ في الشريحتين 2 و3 يتلاشى أعلاه وأسفله */
+  .strip { position: absolute; inset-inline-start: 549px; width: 182px; background: linear-gradient(180deg, #FEFEFE 0%, #F3F3F3 50%, #FEFEFE 100%); box-shadow: 0 0 14px rgb(0 0 0 / .32); }
+  .fade { position: absolute; inset-inline-start: 519px; width: 242px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 60px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 60px), transparent 100%); }
+  .fade .strip { inset-inline-start: 30px; top: 0; bottom: 0; }
+  .ar1 { position: absolute; inset-inline-start: 592px; width: 96px; height: 56px; }
+  html[dir="rtl"] .ar1, html[dir="rtl"] .ar2 { transform: scaleX(-1); }
+  /* بطاقتا المقارنة */
+  .cd { position: absolute; top: 140px; width: 427px; height: 525px; border: 3px solid var(--c); border-radius: 26px; }
+  .cd.now { inset-inline-start: 165px; --c: var(--now); }
+  .cd.fut { inset-inline-start: 688px; --c: var(--fut); }
+  .cd .notch { position: absolute; top: -3px; inset-inline-start: 191px; width: 40px; height: 26px; }
+  .cd .bar { position: absolute; top: 57px; inset-inline-start: 1px; width: 419px; height: 83px; background: var(--c); display: grid; place-items: center; box-shadow: 0 4px 22px rgb(0 0 0 / .16); }
+  .cd .bar h2 { margin: 0; font-size: 31.5px; font-weight: 700; color: #fff; letter-spacing: .3px; }
+  html[lang="ar"] .cd .bar h2 { font-weight: 800; letter-spacing: 0; }
+  .cd ul { position: absolute; top: 140px; inset-inline-start: 0; width: 421px; margin: 0; padding: 0; list-style: none; }
+  .cd li { height: 63.2px; display: grid; place-items: center; border-bottom: 3px solid var(--c); font-size: 20.2px; color: var(--ink-2); padding-top: 2px; }
+  .ar2 { position: absolute; top: 197px; inset-inline-start: 591px; width: 99px; height: 90px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nfg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="70" y2="0"><stop offset="0" stop-color="#4F67C9"/><stop offset="1" stop-color="#5DCEB0"/></linearGradient><linearGradient id="nfg2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#4F67C9"/><stop offset="1" stop-color="#5DCEB0"/></linearGradient></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">قالب الحاضر والمستقبل</h1>
+    <div class="hl" style="top:113px"></div><div class="hl" style="top:171px"></div>
+    <p class="lab now">الآن</p><p class="lab fut">المستقبل</p>
+    <div class="rw now" style="top:191px"><p class="n">01</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:191px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">01</p></div>
+    <div class="rw now" style="top:312px"><p class="n">02</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:312px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">02</p></div>
+    <div class="rw now" style="top:433px"><p class="n">03</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:433px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">03</p></div>
+    <div class="rw now" style="top:554px"><p class="n">04</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:554px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">04</p></div>
+    <div class="strip" style="top:191px;height:472px"></div>
+    <svg class="ar1" style="top:218px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:339px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:460px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:581px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">قالب الحاضر والمستقبل</h1>
+    <div class="hl" style="top:113px"></div><div class="hl" style="top:171px"></div>
+    <p class="lab now">الآن</p><p class="lab fut">المستقبل</p>
+    <div class="rw now" style="top:237px"><p class="n">01</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:237px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">01</p></div>
+    <div class="rw now" style="top:358px"><p class="n">02</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:358px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">02</p></div>
+    <div class="rw now" style="top:479px"><p class="n">03</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:479px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">03</p></div>
+    <div class="fade" style="top:198px;height:470px"><div class="strip"></div></div>
+    <svg class="ar1" style="top:264px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:385px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:506px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <h1 class="ttl">قالب الحاضر والمستقبل</h1>
+    <div class="hl" style="top:113px"></div><div class="hl" style="top:171px"></div>
+    <p class="lab now">الآن</p><p class="lab fut">المستقبل</p>
+    <div class="rw now" style="top:292px"><p class="n">01</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:292px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">01</p></div>
+    <div class="rw now" style="top:413px"><p class="n">02</p><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p></div>
+    <div class="rw fut" style="top:413px"><p class="t">هذا نص توضيحي. أضف النص المطلوب هنا</p><p class="n">02</p></div>
+    <div class="fade" style="top:198px;height:470px"><div class="strip"></div></div>
+    <svg class="ar1" style="top:319px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+    <svg class="ar1" style="top:440px" viewBox="0 0 96 56" aria-hidden="true"><path fill="url(#nfg)" d="M0 15h68V0l28 28-28 28V41H0z"/></svg>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <h1 class="ttl">قالب الحاضر والمستقبل</h1>
+    <div class="cd now"><span style="color:#4F67C9"><svg class="notch" viewBox="0 0 40 26" aria-hidden="true"><rect x="0" y="0" width="40" height="3.5" fill="#fff"/><path d="M0 1.5L20 23 40 1.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></span><div class="bar"><h2>الآن</h2></div><ul><li>يمكنك تعديل هذا النص</li><li>عنوان نائب</li><li>يمكنك تعديل هذا النص</li><li>يمكنك تعديل هذا النص</li><li>عنوان نائب</li></ul></div>
+    <div class="cd fut"><span style="color:#5DCEB0"><svg class="notch" viewBox="0 0 40 26" aria-hidden="true"><rect x="0" y="0" width="40" height="3.5" fill="#fff"/><path d="M0 1.5L20 23 40 1.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></span><div class="bar"><h2>المستقبل</h2></div><ul><li>يمكنك تعديل هذا النص</li><li>عنوان نائب</li><li>يمكنك تعديل هذا النص</li><li>يمكنك تعديل هذا النص</li><li>عنوان نائب</li></ul></div>
+    <svg class="ar2" viewBox="0 0 99 90" aria-hidden="true"><path fill="url(#nfg2)" d="M0 23h56V0l43 45-43 45V68H0z"/></svg>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 4</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

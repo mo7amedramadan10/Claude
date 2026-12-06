@@ -1,0 +1,29 @@
+{
+  "key": "sl-now-vs-future",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "⏩",
+  "name": "الحاضر والمستقبل",
+  "nameEn": "Now & Future",
+  "description": "أربع شرائح تقارن الوضع الحالي بالمستقبلي: صفوف مرقّمة (4 و3 و2) بأسهم، ثم بطاقتا مقارنة بقوائم بنود",
+  "descriptionEn": "Four slides comparing now and future: numbered rows (4, 3, 2) with arrows, then two comparison cards",
+  "sections": [
+    {
+      "title": "أربع نقاط: الآن مقابل المستقبل",
+      "titleEn": "Four Points: Now vs Future"
+    },
+    {
+      "title": "ثلاث نقاط: الآن مقابل المستقبل",
+      "titleEn": "Three Points: Now vs Future"
+    },
+    {
+      "title": "نقطتان: الآن مقابل المستقبل",
+      "titleEn": "Two Points: Now vs Future"
+    },
+    {
+      "title": "بطاقتا المقارنة",
+      "titleEn": "Comparison Cards"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والألوان (الأزرق للحاضر والأخضر للمستقبل) والأسهم والشريط الفاتح، وغيّر النصوص فقط؛ كل صف «الآن» يقابله صف «المستقبل» بالرقم نفسه."
+}

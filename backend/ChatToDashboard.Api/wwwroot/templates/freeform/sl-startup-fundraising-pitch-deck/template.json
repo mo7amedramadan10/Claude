@@ -1,0 +1,81 @@
+{
+  "key": "sl-startup-fundraising-pitch-deck",
+  "kind": "slides",
+  "category": "finance",
+  "icon": "🚀",
+  "name": "عرض جمع التمويل للشركات الناشئة",
+  "nameEn": "Startup Fundraising Pitch Deck",
+  "description": "خمس عشرة شريحة لعرض الاستثمار: المشكلة والحل والسوق والنمو والمنافسة ونموذج العمل والأموال والفريق والطلب",
+  "descriptionEn": "Fifteen investor pitch slides: problem, solution, market, traction, competition, model, funds, team and ask",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "المشكلة",
+      "titleEn": "The Problem",
+      "needsData": true
+    },
+    {
+      "title": "الحل",
+      "titleEn": "The Solution"
+    },
+    {
+      "title": "توقيت السوق",
+      "titleEn": "Market Timing",
+      "needsData": true
+    },
+    {
+      "title": "حجم السوق",
+      "titleEn": "Market Size",
+      "needsData": true
+    },
+    {
+      "title": "مزايا المنتج",
+      "titleEn": "Product Features"
+    },
+    {
+      "title": "النمو المحقق",
+      "titleEn": "Traction",
+      "needsData": true
+    },
+    {
+      "title": "المنافسة",
+      "titleEn": "The Competition",
+      "needsData": true
+    },
+    {
+      "title": "نموذج العمل",
+      "titleEn": "Business Model",
+      "needsData": true
+    },
+    {
+      "title": "استخدام الأموال",
+      "titleEn": "Use of Funds",
+      "needsData": true
+    },
+    {
+      "title": "فريق القيادة",
+      "titleEn": "Leadership Team"
+    },
+    {
+      "title": "خارطة الطريق",
+      "titleEn": "The Roadmap"
+    },
+    {
+      "title": "المطلوب الرئيسي",
+      "titleEn": "Key Ask",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والمواضع وغيّر النصوص والأرقام فقط؛ رسما الأعمدة في شريحة النمو يُرسمان من كتلة chart-data والحلقتان في شريحة استخدام الأموال من chart-data-2، فعدّل القيم فيهما لا في الرسم."
+}

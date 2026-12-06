@@ -1,0 +1,90 @@
+{
+  "key": "sl-operational-excellence",
+  "kind": "slides",
+  "category": "ops",
+  "icon": "⚙️",
+  "name": "التميّز التشغيلي",
+  "nameEn": "Operational Excellence",
+  "description": "سبع عشرة شريحة للتميّز التشغيلي: ملخص تنفيذي، أهداف، مؤشرات، أداء مالي، جودة، مخاطر، تحسين مستمر وختام",
+  "descriptionEn": "17 slides on operational excellence: summary, objectives, KPIs, finance, quality, risk, improvement",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "فاصل القسم",
+      "titleEn": "Section Divider"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "الأهداف الاستراتيجية",
+      "titleEn": "Strategic Objectives"
+    },
+    {
+      "title": "لوحة مؤشرات الأداء",
+      "titleEn": "KPI Dashboard",
+      "needsData": true
+    },
+    {
+      "title": "الأداء المالي",
+      "titleEn": "Financial Performance",
+      "needsData": true
+    },
+    {
+      "title": "الكفاءة التشغيلية",
+      "titleEn": "Operational Efficiency",
+      "needsData": true
+    },
+    {
+      "title": "ضمان الجودة والامتثال",
+      "titleEn": "Quality Assurance & Compliance",
+      "needsData": true
+    },
+    {
+      "title": "أولويات الدورة القادمة",
+      "titleEn": "Next Cycle Priorities",
+      "needsData": true
+    },
+    {
+      "title": "مبادرات التحسين المستمر",
+      "titleEn": "Continuous Improvement Initiatives"
+    },
+    {
+      "title": "إدارة المخاطر ومراجعة الحوادث",
+      "titleEn": "Risk Management & Incident Review"
+    },
+    {
+      "title": "تجربة العملاء وتقديم الخدمة",
+      "titleEn": "Customer Experience & Service Delivery",
+      "needsData": true
+    },
+    {
+      "title": "سلامة التقنية والبنية التحتية",
+      "titleEn": "Technology & Infrastructure Health",
+      "needsData": true
+    },
+    {
+      "title": "الملخص والخطوات التالية",
+      "titleEn": "Summary & Next Steps",
+      "needsData": true
+    },
+    {
+      "title": "الأسئلة",
+      "titleEn": "Q&A"
+    },
+    {
+      "title": "شكرًا وتواصلوا معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وزخرفة الأشرطة المائلة، وغيّر النصوص والأرقام فقط؛ قيم رسم الأعمدة ونسبة الحلقة في شريحة الأداء المالي تُعدَّل في كتلة chart-data."
+}

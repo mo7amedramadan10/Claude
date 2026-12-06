@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استراتيجية إعادة بناء العلامة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «استراتيجية إعادة بناء العلامة»: عبارة شكر كحلية صغيرة، عنوان كبير أزرق فاتح على سطرين، وأربع خطوات في شبكة 2×2 لكل منها رقم ذهبي وعنوان بأحرف كبيرة ونص توضيحي، وزخرفة SVG في الزاوية تُعكس في العربية. */
+  :root { --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; --ink: #042C2C; --ink-2: #1A2E2E; --navy: #0B2558; --accent: #6797E1; --gold: #D9B12B; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .deco { position: absolute; top: 0; inset-inline-end: 0; width: 380px; height: 470px; }
+  html[dir="rtl"] .deco { transform: scaleX(-1); }
+  .kick { position: absolute; top: 70px; inset-inline-start: 88px; margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--navy); letter-spacing: -0.2px; }
+  .ttl { position: absolute; top: 106px; inset-inline-start: 82px; margin: 0; font-size: 84px; font-weight: 700; line-height: 84px; color: var(--accent); letter-spacing: -1.5px; }
+  html[lang="ar"] .kick { top: 62px; font-size: 26px; }
+  html[lang="ar"] .ttl { top: 98px; font-size: 76px; line-height: 92px; letter-spacing: 0; }
+  .st { position: absolute; width: 470px; }
+  .st .no { position: absolute; top: 0; inset-inline-start: 0; margin: 0; font-size: 24px; font-weight: 700; line-height: 30px; color: var(--gold); }
+  .st h2 { margin: 0 0 11px; margin-inline-start: 62px; font-size: 25.4px; font-weight: 700; line-height: 30px; color: var(--ink); text-transform: uppercase; letter-spacing: -0.3px; }
+  .st p { margin: 0; margin-inline-start: 62px; width: 310px; font-size: 20.2px; line-height: 25px; color: var(--ink-2); }
+  html[lang="ar"] .st h2 { font-size: 25px; letter-spacing: 0; }
+  html[lang="ar"] .st p { font-size: 19px; line-height: 28px; width: 330px; }
+  .st1 { top: 393px; inset-inline-start: 93px; } .st2 { top: 393px; inset-inline-start: 644px; }
+  .st3 { top: 554px; inset-inline-start: 93px; } .st4 { top: 554px; inset-inline-start: 644px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <svg class="deco" viewBox="900 0 380 470" aria-hidden="true"><path d="M952,0 H1280 V462 C1238,461 1206,444 1188,421 Z" fill="#0B2558"/><circle cx="946" cy="-6" r="31" fill="#6797E1"/><rect x="1080" y="95" width="91" height="335" rx="32" fill="#6797E1" transform="rotate(-29 1125.5 262.5)"/></svg>
+    <p class="kick">شكرًا لكم</p>
+    <h1 class="ttl">أسئلة<br>ونقاش</h1>
+    <div class="st st1"><p class="no"><bdi dir="ltr">01.</bdi></p><h2>اعتماد استراتيجية العلامة</h2><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أضف النص هنا.</p></div>
+    <div class="st st2"><p class="no"><bdi dir="ltr">02.</bdi></p><h2>إقرار نظام الهوية</h2><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أضف النص هنا.</p></div>
+    <div class="st st3"><p class="no"><bdi dir="ltr">03.</bdi></p><h2>التحضير لأنشطة الإطلاق</h2><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أضف النص هنا.</p></div>
+    <div class="st st4"><p class="no"><bdi dir="ltr">04.</bdi></p><h2>مواءمة أصحاب المصلحة الداخليين</h2><p>هذا نص توضيحي. أدخل النص المطلوب هنا. أضف النص هنا.</p></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 1</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "key": "sl-simple-business-powerpoint",
+  "kind": "slides",
+  "category": "general",
+  "icon": "💼",
+  "name": "عرض أعمال بسيط",
+  "nameEn": "Simple Business Presentation",
+  "description": "أربع عشرة شريحة لعرض شركة: ترحيب ومحتويات ومن نحن وخدمات ورؤية ورسالة وفريق وسوات ومالية وخط زمني وتواصل",
+  "descriptionEn": "14 company slides: welcome, contents, about, services, vision, mission, team, SWOT, financials, timeline, contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "رسالة ترحيب",
+      "titleEn": "Welcome Message"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us",
+      "needsData": true
+    },
+    {
+      "title": "الملف التعريفي للشركة",
+      "titleEn": "Company Profile",
+      "needsData": true
+    },
+    {
+      "title": "خدماتنا",
+      "titleEn": "Our Services"
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "رسالتنا",
+      "titleEn": "Our Mission"
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Infographic"
+    },
+    {
+      "title": "القوائم المالية",
+      "titleEn": "Financial Statements",
+      "needsData": true
+    },
+    {
+      "title": "شهادة عميل",
+      "titleEn": "Testimonial"
+    },
+    {
+      "title": "الخط الزمني",
+      "titleEn": "Timeline"
+    },
+    {
+      "title": "شكرًا وبيانات التواصل",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط؛ أرقام رسم الأعمدة في كتلة chart-data، وبطاقات المؤشرات وأشرطة المهارات تُعدَّل في مكانها."
+}

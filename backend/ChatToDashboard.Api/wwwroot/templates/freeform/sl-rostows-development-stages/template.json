@@ -1,0 +1,21 @@
+{
+  "key": "sl-rostows-development-stages",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "📈",
+  "name": "مراحل التنمية عند روستو",
+  "nameEn": "Rostow’s Development Stages",
+  "description": "شريحتان (فاتحة وداكنة) لمنحنى مراحل التنمية الخمس عند روستو بين الاستثمار والزمن مع صناديق نصية",
+  "descriptionEn": "Two slides (light and dark) of Rostow’s five development stages on an investment–time curve with text boxes",
+  "sections": [
+    {
+      "title": "مراحل التنمية (خلفية فاتحة)",
+      "titleEn": "Development Stages (Light)"
+    },
+    {
+      "title": "مراحل التنمية (خلفية داكنة)",
+      "titleEn": "Development Stages (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والمنحنى والدوائر الخمس المرقّمة، وغيّر النصوص فقط؛ الشريحة الثانية نسخة داكنة بالصنف s2."
+}

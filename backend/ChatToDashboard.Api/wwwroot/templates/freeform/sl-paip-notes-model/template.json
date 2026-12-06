@@ -1,0 +1,25 @@
+{
+  "key": "sl-paip-notes-model",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🩺",
+  "name": "نموذج ملاحظات P/A/I/P",
+  "nameEn": "PAIP Notes Model",
+  "description": "ثلاث شرائح لنموذج ملاحظات المشكلة والتقييم والتدخل والخطة: أعمدة، وصفوف بأيقونات، وأعمدة بشريط أسهم",
+  "descriptionEn": "Three slides for Problem, Assessment, Intervention and Plan notes: columns, icon rows, and an arrow band",
+  "sections": [
+    {
+      "title": "أعمدة النموذج الأربعة",
+      "titleEn": "Four Model Columns"
+    },
+    {
+      "title": "صفوف النموذج بالأيقونات",
+      "titleEn": "Model Rows with Icons"
+    },
+    {
+      "title": "أعمدة بشريط أسهم",
+      "titleEn": "Columns with Arrow Band"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والألوان الأربعة والأيقونات، وغيّر النصوص فقط (الحروف الكبيرة P/A/I/P هي حروف النموذج)."
+}

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عرض أعمال بسيط</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «عرض أعمال بسيط»: خلفيات بيضاء وكحلية مع أشرطة مائلة صفراء وبرتقالية، رسوم توضيحية وصور مقصوصة من الأصل، وعناوين بجزء غامق وجزء خفيف. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #262626; --ink-2: #404040; --muted: #7F7F7F; --navy: #1D3960; --navy-2: #1F395E; --steel: #3E7095; --yellow: #ECBA47; --orange: #BE762E; --gray: #F2F2F2; --line: #D9D9D9; --accent: #ECBA47; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .a { position: absolute; margin: 0; }
+  .bg-shape { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .bg-shape, html[dir="rtl"] .flip { transform: scaleX(-1); }
+  .t { position: absolute; margin: 0; font-size: 44px; line-height: 1.3; font-weight: 300; color: var(--navy); letter-spacing: -0.2px; }
+  .t b { font-weight: 700; }
+  .tx { position: absolute; margin: 0; font-size: 20px; line-height: 28px; color: var(--ink); }
+  .sm { position: absolute; margin: 0; font-size: 17px; line-height: 24.5px; color: var(--ink-2); }
+  .hd { position: absolute; margin: 0; font-size: 21px; line-height: 1.3; font-weight: 700; color: var(--ink); }
+  .foot { position: absolute; top: 676px; inset-inline-start: 64px; margin: 0; font-size: 18px; line-height: 22px; color: var(--orange); letter-spacing: .2px; }
+  .pn { position: absolute; top: 666px; inset-inline-end: 64px; margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; color: var(--orange); }
+  .ph { position: absolute; display: block; object-fit: cover; }
+  .ic { position: absolute; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .ic svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .hr { position: absolute; height: 1px; background: var(--line); }
+  html[lang="ar"] .t { letter-spacing: 0; }
+
+  /* 1) الغلاف */
+  .s1 { background: var(--navy); }
+  .s1 .big { position: absolute; top: 212px; inset-inline-start: 104px; margin: 0; font-size: 126px; line-height: 150px; font-weight: 700; color: #fff; letter-spacing: -1.5px; }
+  html[lang="ar"] .s1 .big { font-size: 128px; font-weight: 800; letter-spacing: 0; top: 200px; }
+  .s1 .sub { position: absolute; top: 375px; inset-inline-start: 109px; margin: 0; font-size: 29px; line-height: 38px; font-weight: 400; color: #fff; letter-spacing: 4.4px; }
+  html[lang="ar"] .s1 .sub { letter-spacing: 0; font-size: 32px; }
+  .s1 .foot { color: #C27A2F; }
+
+  /* 2) رسالة الترحيب */
+  .s2 .t { top: 76px; inset-inline-start: 750px; width: 360px; font-weight: 700; font-size: 45px; line-height: 58px; }
+  .s2 .tx { top: 212px; inset-inline-start: 751px; width: 418px; font-size: 22.6px; line-height: 31.6px; }
+  .s2 .qm { position: absolute; top: 373px; inset-inline-start: 565px; width: 52px; height: 40px; color: var(--navy); }
+  .s2 .box { position: absolute; top: 402px; inset-inline-start: 525px; width: 585px; height: 153px; border-radius: 16px; background: var(--gray); }
+  .s2 .q { top: 439px; inset-inline-start: 564px; width: 480px; font-size: 18px; line-height: 25px; }
+  .s2 .nm { top: 568px; inset-inline-start: 564px; font-size: 21px; color: #111; }
+  .s2 .rl { position: absolute; margin: 0; top: 600px; inset-inline-start: 564px; font-size: 18px; color: var(--muted); }
+
+  /* 3) المحتويات */
+  .s3 .nv { position: absolute; top: 61px; inset-inline-start: 64px; width: 763px; height: 468px; background: var(--navy); }
+  .s3 .yl { position: absolute; top: 171px; inset-inline-start: 542px; width: 673px; height: 468px; background: var(--yellow); }
+  .s3 .t { top: 101px; inset-inline-start: 113px; color: #fff; font-size: 45px; }
+  .s3 ul { position: absolute; top: 168px; margin: 0; padding: 0; list-style: none; width: 319px; }
+  .s3 ul.c1 { inset-inline-start: 113px; } .s3 ul.c2 { inset-inline-start: 465px; }
+  .s3 li { height: 61px; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgb(255 255 255 / .28); color: #fff; font-size: 20px; line-height: 28px; }
+  .s3 li b { font-size: 26px; font-weight: 700; }
+  .s3 li.on span { font-weight: 700; }
+  .s3 .yt { top: 234px; inset-inline-start: 883px; width: 290px; font-size: 18px; line-height: 24.7px; }
+
+  /* 4) من نحن */
+  .s4 .t { top: 62px; inset-inline-start: 65px; }
+  .s4 .tx { top: 141px; inset-inline-start: 65px; width: 495px; font-size: 22px; line-height: 31.3px; }
+  .s4 .yl { position: absolute; top: 346px; inset-inline-start: 0; width: 391px; height: 286px; background: var(--yellow); }
+  .s4 .nv { position: absolute; top: 313px; inset-inline-start: 391px; width: 302px; height: 407px; background: var(--navy); color: #fff; text-align: center; }
+  .s4 .nv .v { position: absolute; inset-inline: 0; margin: 0; font-size: 44px; line-height: 56px; font-weight: 700; }
+  .s4 .nv .l { position: absolute; inset-inline: 0; margin: 0; font-size: 18px; line-height: 24px; }
+  .s4 .nv .n { position: absolute; inset-inline: 30px; margin: 0; font-size: 17px; line-height: 24px; }
+  .s4 .ic { width: 84px; height: 84px; inset-inline-start: 757px; }
+  .s4 .hd { inset-inline-start: 866px; }
+  .s4 .sm { inset-inline-start: 866px; width: 245px; }
+  .s4 .pt { position: absolute; margin: 0; top: 386px; inset-inline-start: 758px; font-size: 30px; line-height: 40px; font-weight: 700; color: var(--navy); }
+  .s4 .pp { inset-inline-start: 758px; width: 460px; }
+
+  /* 5) الملف التعريفي */
+  .s5 .t { top: 50px; inset-inline-start: 65px; width: 420px; line-height: 57px; }
+  .s5 .tx { top: 184px; inset-inline-start: 65px; width: 430px; line-height: 28px; }
+  .s5 .hd.sk { top: 308px; inset-inline-start: 62px; font-size: 22px; }
+  .s5 .hr { top: 350px; inset-inline-start: 64px; width: 439px; }
+  .s5 .sl { position: absolute; margin: 0; inset-inline-start: 64px; font-size: 17px; line-height: 22px; color: #111; }
+  .s5 .bar { position: absolute; inset-inline-start: 64px; height: 12px; background: var(--navy); }
+  .s5 .yb { position: absolute; top: 58px; inset-inline-start: 587px; width: 213px; height: 574px; background: var(--yellow); }
+  .s5 .nv { position: absolute; top: 154px; inset-inline-start: 800px; width: 416px; height: 136px; background: var(--navy); color: #fff; }
+  .s5 .nv p { position: absolute; margin: 0; top: 40px; inset-inline-start: 37px; font-size: 22px; line-height: 29px; font-weight: 300; }
+  .s5 .nv b { font-weight: 700; }
+  .s5 .hd.pl { top: 318px; inset-inline-start: 837px; font-size: 22px; }
+  .s5 .sm { top: 362px; inset-inline-start: 837px; width: 355px; }
+  .s5 .hr2 { top: 523px; inset-inline-start: 837px; width: 349px; }
+  .s5 .ic { top: 551px; inset-inline-start: 836px; width: 42px; height: 42px; background: var(--orange); }
+  .s5 .hd.em { top: 547px; inset-inline-start: 906px; font-size: 20px; }
+  .s5 .ea { position: absolute; margin: 0; top: 580px; inset-inline-start: 906px; width: 160px; font-size: 18px; line-height: 23.5px; color: var(--ink); }
+
+  /* 6) الخدمات */
+  .s6 .t { top: 62px; inset-inline-start: 65px; }
+  .s6 .tx { top: 140px; inset-inline-start: 65px; width: 570px; font-size: 18px; line-height: 25px; }
+  .s6 .cd { position: absolute; width: 198px; height: 173px; border-radius: 26px; background: var(--gray); }
+  .s6 .cd svg { position: absolute; top: 28px; inset-inline-start: 70px; width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+  .s6 .cd p { position: absolute; margin: 0; top: 103px; inset-inline: 12px; text-align: center; font-size: 17px; line-height: 23px; color: var(--ink-2); }
+  .s6 .r1 { color: #262626; } .s6 .r2 { color: var(--orange); }
+
+  /* 7) الرؤية */
+  .s7 .t { top: 60px; inset-inline-start: 65px; }
+  .s7 .tx { top: 138px; inset-inline-start: 65px; width: 570px; line-height: 27.5px; }
+  .s7 .ic { top: 309px; width: 65px; height: 65px; }
+  .s7 .hd { top: 304px; font-size: 22px; }
+  .s7 .sm { top: 349px; width: 205px; font-size: 18px; line-height: 24.6px; }
+
+  /* 8) الرسالة */
+  .s8 .t { top: 459px; inset-inline-start: 158px; }
+  .s8 .tx { top: 536px; inset-inline-start: 158px; width: 570px; line-height: 28px; }
+  .s8 .ic { inset-inline-start: 883px; width: 64px; height: 64px; }
+  .s8 .hd { inset-inline-start: 883px; font-size: 22px; }
+  .s8 .sm { inset-inline-start: 883px; width: 300px; font-size: 18px; line-height: 25px; }
+
+  /* 9) الفريق */
+  .s9 .t { top: 423px; inset-inline-start: 65px; }
+  .s9 .tx { top: 500px; inset-inline-start: 65px; width: 385px; line-height: 28px; }
+  .s9 .nm { position: absolute; margin: 0; font-size: 21px; line-height: 28px; font-weight: 700; color: var(--navy); }
+  .s9 .ds { position: absolute; margin: 0; font-size: 17px; line-height: 24px; color: #595959; }
+
+  /* 10) سوات */
+  .s10 .t { top: 62px; inset-inline-start: 65px; line-height: 58px; }
+  .s10 .tx { top: 196px; inset-inline-start: 65px; width: 385px; line-height: 28px; }
+  .s10 .lt { position: absolute; margin: 0; font-size: 46px; line-height: 50px; font-weight: 700; color: #fff; }
+  .s10 .si { position: absolute; width: 60px; height: 60px; color: #fff; fill: none; stroke: currentColor; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+  .s10 .sm { width: 170px; font-size: 17px; line-height: 23px; }
+  .s10 .hd { font-size: 21px; }
+
+  /* 11) القوائم المالية */
+  .s11 .t { top: 66px; inset-inline-start: 65px; line-height: 58px; font-weight: 700; }
+  .s11 .tx { top: 196px; inset-inline-start: 65px; width: 385px; line-height: 28px; }
+  .s11 .chart { position: absolute; top: 335px; inset-inline-start: 60px; width: 430px; height: 315px; }
+  .s11 .chart svg { width: 430px; height: 315px; }
+  .s11 .st { position: absolute; inset-inline-start: 851px; width: 365px; height: 128px; background: var(--gray); }
+  .s11 .st b { position: absolute; top: 41px; inset-inline-start: 31px; font-size: 40px; line-height: 46px; font-weight: 700; color: var(--navy); }
+  .s11 .st span { position: absolute; top: 41px; inset-inline-start: 181px; width: 170px; font-size: 17px; line-height: 23px; color: var(--ink-2); }
+
+  /* 12) شهادة عميل */
+  .s12 .yl { position: absolute; top: 0; inset-inline-start: 748px; width: 142px; height: 720px; background: var(--yellow); }
+  .s12 .nv { position: absolute; top: 0; inset-inline-start: 890px; width: 390px; height: 720px; background: var(--navy); }
+  .s12 .t { top: 60px; inset-inline-start: 65px; }
+  .s12 .tx { top: 138px; inset-inline-start: 65px; width: 520px; line-height: 28px; }
+  .s12 .qm { position: absolute; top: 269px; inset-inline-start: 131px; width: 51px; height: 39px; color: var(--yellow); }
+  .s12 .q { top: 352px; inset-inline-start: 131px; width: 380px; font-size: 18px; line-height: 31px; }
+  .s12 .q span { font-size: 20px; }
+  .s12 .nb { position: absolute; top: 528px; inset-inline-start: 479px; width: 269px; height: 48px; background: var(--navy); }
+  .s12 .nb p { position: absolute; margin: 0; top: 9px; inset-inline-start: 18px; font-size: 21px; line-height: 28px; font-weight: 700; color: #fff; }
+  .s12 .nt { top: 591px; inset-inline-start: 496px; width: 170px; font-size: 18px; line-height: 23px; color: var(--ink); }
+
+  /* 13) الخط الزمني */
+  .s13 .nv { position: absolute; top: 0; inset-inline-start: 510px; width: 770px; height: 720px; background: var(--navy-2); }
+  .s13 .t { top: 60px; inset-inline-start: 65px; }
+  .s13 .tx { top: 138px; inset-inline-start: 65px; width: 375px; line-height: 28px; }
+  .s13 .row { position: absolute; inset-inline-start: 460px; width: 750px; height: 98px; }
+  .s13 .pill { position: absolute; top: 0; inset-inline-start: 100px; width: 650px; height: 98px; background: #fff; border-start-end-radius: 49px; border-end-end-radius: 49px; }
+  .s13 .tab { position: absolute; top: 0; inset-inline-start: 0; width: 162px; height: 98px; background: var(--steel); border-start-end-radius: 49px; border-end-end-radius: 49px; color: #fff; display: grid; place-items: center; font-size: 30px; font-weight: 700; padding-inline-end: 0; }
+  .s13 .fold { position: absolute; top: 98px; inset-inline-start: 0; width: 50px; height: 19px; background: #375466; clip-path: polygon(0 0, 100% 0, 100% 100%, 72% 100%); }
+  .s13 .row:last-of-type .fold { height: 25px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  html[dir="rtl"] .s13 .fold { transform: scaleX(-1); }
+  .s13 .row h3 { position: absolute; margin: 0; top: 35px; inset-inline-start: 189px; font-size: 22px; line-height: 28px; font-weight: 700; color: var(--ink); }
+  .s13 .row p { position: absolute; margin: 0; top: 27px; inset-inline-start: 395px; width: 300px; font-size: 17px; line-height: 25px; color: var(--ink-2); }
+  .s13 .pn { color: var(--orange); }
+
+  /* 14) شكرًا */
+  .s14 { background: var(--navy); }
+  .s14 .t { top: 52px; inset-inline-start: 64px; font-size: 60px; line-height: 80px; font-weight: 700; color: #fff; }
+  .s14 .tx { top: 137px; inset-inline-start: 64px; width: 560px; font-size: 18.5px; line-height: 27px; color: #fff; }
+  .s14 .ic { inset-inline-start: 67px; width: 41px; height: 41px; background: #3F6A8C; }
+  .s14 .hd { inset-inline-start: 125px; font-size: 22px; color: #fff; }
+  .s14 .ct { position: absolute; margin: 0; inset-inline-start: 125px; width: 290px; font-size: 18px; line-height: 23.5px; color: #fff; }
+  .s14 .hr { inset-inline-start: 66px; width: 358px; background: rgb(255 255 255 / .18); }
+  .s14 .foot { color: #172B45; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="0,557 808,557 1182,0 1280,0 1280,508 750,720 0,720" fill="#ECBA47"/></svg><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/hero.jpg" alt="رسم توضيحي لرجل يسترخي على كرسي مكتب تحت مصباح" style="top:0px; inset-inline-start:720px; width:560px; height:720px;"><h1 class="big">أعمال</h1><p class="sub">قالب عرض تقديمي بسيط</p><p class="foot">قالب شرائح</p></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="0,0 478,0 97,720 0,720" fill="#1D3960"/><polygon points="478,0 655,0 278,720 97,720" fill="#ECBA47"/></svg><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/presenter.jpg" alt="رسم توضيحي لرجل يقدّم عرضًا بيده المفتوحة" style="top:0px; inset-inline-start:0px; width:520px; height:720px;"><h1 class="t">رسالة ترحيب</h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="qm flip"><svg viewBox="0 0 52 40" aria-hidden="true" fill="currentColor"><path d="M2 40V22C2 9 8 2 20 0l2 6c-6 2-9 6-9 12h9v22z"/><path d="M30 40V22C30 9 36 2 48 0l2 6c-6 2-9 6-9 12h9v22z"/></svg></div><div class="box"></div><p class="tx q">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p><p class="hd nm">أحمد علي</p><p class="rl">المؤسس</p><p class="pn">2</p></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="1221,0 1441,0 1062,720 842,720" fill="#BE762E"/></svg><div class="yl"></div><div class="nv"></div><h1 class="t"><b>جدول المحتويات</b> </h1><ul class="c1"><li><span>من نحن</span><b>01</b></li><li><span>الملف التعريفي لشركتنا</span><b>02</b></li><li><span>خدماتنا</span><b>03</b></li><li><span>رؤيتنا</span><b>04</b></li><li><span>رسالتنا</span><b>05</b></li></ul><ul class="c2"><li><span>فريقنا</span><b>06</b></li><li><span>إنفوجرافيك سوات</span><b>07</b></li><li><span>القوائم المالية</span><b>08</b></li><li><span>شهادة عميل</span><b>09</b></li><li class="on"><span>الخط الزمني</span><b>10</b></li></ul><p class="tx yt">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.<br><br>هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p class="foot">قالب شرائح</p><p class="pn">3</p></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><h1 class="t"><b>من نحن</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="yl"></div><div class="nv"><p class="v" style="top:45px"><bdi dir="ltr">$165K</bdi></p><p class="l" style="top:107px">الإيرادات</p><p class="v" style="top:165px"><bdi dir="ltr">33%</bdi></p><p class="l" style="top:226px">نمو المستخدمين</p><p class="n" style="top:297px">هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="ic" style="top:70px; inset-inline-start:757px; background:#3F729D;"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M6 4.5h12l4 5-10 11-10-11z"/><path d="M2 9.5h20M9 4.5l-2 5 5 11 5-11-2-5M12 4.5l-3 5h6z"/></svg></div><h2 class="hd" style="top:70px">عنوان نائب</h2><p class="sm" style="top:105px">هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="hr" style="top:191px; inset-inline-start:757px; width:418px"></div><div class="ic" style="top:227px; inset-inline-start:757px; background:var(--navy);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><rect x="7" y="3" width="10" height="18"/><path d="M5 21h14M9.5 6h1M13.5 6h1M9.5 9h1M13.5 9h1M9.5 12h1M13.5 12h1M9.5 15h1M13.5 15h1M11 21v-3h2v3"/></svg></div><h2 class="hd" style="top:227px">عنوان نائب</h2><p class="sm" style="top:262px">هذا نص توضيحي. أدخل النص المطلوب هنا.</p><h2 class="pt">عنوان نائب</h2><p class="sm pp" style="top:438px">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p class="sm pp" style="top:537px">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p class="foot">قالب شرائح</p><p class="pn">4</p></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><h1 class="t"><b>الملف التعريفي</b><br><b>لشركتنا</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><h2 class="hd sk">المهارات</h2><div class="hr"></div><p class="sl" style="top:376px">المهارة 01</p><div class="bar" style="top:407px; width:338px"></div><p class="sl" style="top:440px">المهارة 02</p><div class="bar" style="top:471px; width:269px"></div><p class="sl" style="top:504px">المهارة 03</p><div class="bar" style="top:535px; width:338px"></div><p class="sl" style="top:568px">المهارة 04</p><div class="bar" style="top:599px; width:269px"></div><div class="yb"></div><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/director.jpg" alt="صورة لمدير شركة ببدلة رسمية" style="top:58px; inset-inline-start:545px; width:255px; height:574px;"><div class="nv"><p><b>مرحبًا، أنا</b><br>مدير الشركة.</p></div><h2 class="hd pl">عنوان نائب</h2><p class="sm">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="hr hr2"></div><div class="ic" style="top:551px; inset-inline-start:836px; background:var(--orange);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3.5 6.5 12 13l8.5-6.5M3.5 17.5l6.5-6M20.5 17.5l-6.5-6"/></svg></div><h2 class="hd em">البريد الإلكتروني</h2><p class="ea">أدخل عنوان البريد الإلكتروني هنا</p><p class="foot">قالب شرائح</p><p class="pn">5</p></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/meeting.jpg" alt="رسم توضيحي لمقدّم يعرض مخطط نمو على زملائه" style="top:0px; inset-inline-start:640px; width:640px; height:720px;"><h1 class="t"><b>خدماتنا</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="cd r1" style="top:255px; inset-inline-start:64px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><circle cx="15" cy="8" r="2"/><path d="M15 3.5v1.5M15 11v1.5M10.5 8H12M18 8h1.5M11.8 4.8l1 1M17.2 10.2l1 1M18.2 4.8l-1 1M12.8 10.2l-1 1"/><circle cx="8" cy="15.5" r="2.4"/><path d="M8 10.3v1.8M8 18.9v1.8M2.8 15.5h1.8M11.4 15.5h1.8M4.3 11.8l1.3 1.3M10.4 17.9l1.3 1.3M11.7 11.8l-1.3 1.3M5.6 17.9l-1.3 1.3"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><div class="cd r1" style="top:255px; inset-inline-start:277px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M12 2.8a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.3v.6h5v-.6c0-.9.4-1.7 1.1-2.3A6 6 0 0 0 12 2.8z"/><path d="M9.5 18.5h5M10 20.5h4M11 22h2"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><div class="cd r1" style="top:255px; inset-inline-start:490px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><rect x="9.5" y="3" width="5" height="4"/><rect x="3" y="16" width="5" height="4"/><rect x="9.5" y="16" width="5" height="4"/><rect x="16" y="16" width="5" height="4"/><path d="M12 7v5M5.5 16v-4h13v4M12 12v4"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><div class="cd r2" style="top:461px; inset-inline-start:64px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><circle cx="11" cy="9" r="5.5"/><circle cx="11" cy="7.6" r="1.7"/><path d="M8 12.6a3.4 3.4 0 0 1 6 0M15 13l5 5"/><circle cx="4.2" cy="9" r="1.4"/><path d="M1.8 14c.4-1.6 1.4-2.5 2.4-2.5"/><circle cx="19" cy="8" r="1.4"/><path d="M21.5 13c-.4-1.5-1.3-2.3-2.4-2.3"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><div class="cd r2" style="top:461px; inset-inline-start:277px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><ellipse cx="12" cy="13" rx="5.5" ry="3"/><path d="M8 15.4l-1 4.6M16 15.4l1 4.6"/><circle cx="12" cy="5" r="1.3"/><circle cx="7.5" cy="6.5" r="1.3"/><circle cx="16.5" cy="6.5" r="1.3"/><path d="M4.5 9.5c-1.2.4-1.8 1.3-1.8 2.5v3h2.5M19.5 9.5c1.2.4 1.8 1.3 1.8 2.5v3h-2.5"/><circle cx="4.5" cy="8.3" r="1.2"/><circle cx="19.5" cy="8.3" r="1.2"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><div class="cd r2" style="top:461px; inset-inline-start:490px"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M3 8.5 12 3.5l9 5zM4 8.5h16M5.5 10v7.5M9 10v7.5M12 10v7.5M15 10v7.5M18.5 10v7.5M4 17.5h16M3 20.5h18"/><circle cx="12" cy="6.3" r=".8"/></svg><p>أدخل النص<br>المطلوب هنا.</p></div><p class="foot">قالب شرائح</p><p class="pn">6</p></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="1221,0 1441,0 1062,720 842,720" fill="#ECBA47"/></svg><img class="ph" src="/templates/freeform/sl-simple-business-powerpoint/assets/city.jpg" alt="ناطحات سحاب زجاجية على واجهة مائية تحت سماء زرقاء" style="top:62px; inset-inline-start:772px; width:444px; height:589px;"><h1 class="t"><b>رؤيتنا</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="ic" style="top:309px; inset-inline-start:64px; background:var(--navy);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M9.5 3a5 5 0 0 0-3 9c.6.5.9 1.1.9 1.9v.6h4.2v-.6c0-.8.3-1.4.9-1.9a5 5 0 0 0-3-9z"/><path d="M7.6 16.5h3.8M8 18.5h3M15 12.5l3-2.2 3.5.3-1 1.6-2.2.3M18.2 10.4l2.6-1"/></svg></div><h2 class="hd" style="inset-inline-start:152px">عنوان نائب</h2><p class="sm" style="inset-inline-start:152px">هذا نص توضيحي. أدخل النص المطلوب هنا.<br><br>هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="ic" style="top:309px; inset-inline-start:397px; background:var(--steel);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M12 5.4v1.8M11.2 8.7h1.6"/><circle cx="7" cy="14" r="1.6"/><circle cx="12" cy="13.2" r="1.6"/><circle cx="17" cy="14" r="1.6"/><path d="M4.3 19.5c.3-1.8 1.4-2.8 2.7-2.8s2.4 1 2.7 2.8M9.3 18.7c.3-1.8 1.4-2.8 2.7-2.8s2.4 1 2.7 2.8M14.3 19.5c.3-1.8 1.4-2.8 2.7-2.8s2.4 1 2.7 2.8"/></svg></div><h2 class="hd" style="inset-inline-start:484px">عنوان نائب</h2><p class="sm" style="inset-inline-start:484px">هذا نص توضيحي. أدخل النص المطلوب هنا.<br><br>هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p class="foot">قالب شرائح</p><p class="pn">7</p></div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="0,0 362,0 0,683" fill="#ECBA47"/></svg><img class="ph" src="/templates/freeform/sl-simple-business-powerpoint/assets/climb.jpg" alt="متسلقون يساعد بعضهم بعضًا على صعود جبل عند الغروب" style="top:75px; inset-inline-start:64px; width:765px; height:355px;"><h1 class="t"><b>رسالتنا</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="ic" style="top:81px; inset-inline-start:883px; background:var(--navy);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><circle cx="15" cy="8" r="2"/><path d="M15 3.5v1.5M15 11v1.5M10.5 8H12M18 8h1.5M11.8 4.8l1 1M17.2 10.2l1 1M18.2 4.8l-1 1M12.8 10.2l-1 1"/><circle cx="8" cy="15.5" r="2.4"/><path d="M8 10.3v1.8M8 18.9v1.8M2.8 15.5h1.8M11.4 15.5h1.8M4.3 11.8l1.3 1.3M10.4 17.9l1.3 1.3M11.7 11.8l-1.3 1.3M5.6 17.9l-1.3 1.3"/></svg></div><h2 class="hd" style="top:164px">عنوان نائب</h2><p class="sm" style="top:208px">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p><div class="ic" style="top:337px; inset-inline-start:883px; background:var(--steel);"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><circle cx="12" cy="8.5" r="2.6"/><circle cx="6" cy="9.5" r="2"/><circle cx="18" cy="9.5" r="2"/><path d="M7.2 18.5c.4-2.8 2.3-4.4 4.8-4.4s4.4 1.6 4.8 4.4M2.3 17c.3-2 1.7-3.3 3.7-3.3.8 0 1.5.2 2 .6M21.7 17c-.3-2-1.7-3.3-3.7-3.3-.8 0-1.5.2-2 .6"/></svg></div><h2 class="hd" style="top:420px">عنوان نائب</h2><p class="sm" style="top:464px">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي.</p><p class="foot">قالب شرائح</p><p class="pn">8</p></div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9"><h1 class="t"><b>فريقنا</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/team1.jpg" alt="صورة أحد أعضاء الفريق" style="top:68px; inset-inline-start:172px; width:228px; height:252px; clip-path: polygon(0 0, 100% 0, 100% 145.5px, 0 249.7px);"><p class="nm" style="top:284px; inset-inline-start:305px">الاسم</p><p class="ds" style="top:315px; inset-inline-start:305px">الرئيس التنفيذي</p><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/team2.jpg" alt="صورة أحد أعضاء الفريق" style="top:66px; inset-inline-start:533px; width:220px; height:244px; clip-path: polygon(0 0, 100% 0, 100% 147.5px, 0 248.1px);"><p class="nm" style="top:284px; inset-inline-start:665px">الاسم</p><p class="ds" style="top:315px; inset-inline-start:665px">المسمى الوظيفي</p><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/team3.jpg" alt="صورة أحد أعضاء الفريق" style="top:70px; inset-inline-start:889px; width:221px; height:240px; clip-path: polygon(0 0, 100% 0, 100% 143.5px, 0 244.5px);"><p class="nm" style="top:284px; inset-inline-start:999px">الاسم</p><p class="ds" style="top:315px; inset-inline-start:999px">المسمى الوظيفي</p><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/team4.jpg" alt="صورة أحد أعضاء الفريق" style="top:380px; inset-inline-start:533px; width:222px; height:240px; clip-path: polygon(0 0, 100% 0, 100% 141.6px, 0 243.1px);"><p class="nm" style="top:588px; inset-inline-start:665px">الاسم</p><p class="ds" style="top:619px; inset-inline-start:665px">المسمى الوظيفي</p><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/team5.jpg" alt="صورة أحد أعضاء الفريق" style="top:375px; inset-inline-start:882px; width:228px; height:253px; clip-path: polygon(0 0, 100% 0, 100% 147.3px, 0 251.5px);"><p class="nm" style="top:588px; inset-inline-start:999px">الاسم</p><p class="ds" style="top:619px; inset-inline-start:999px">المسمى الوظيفي</p><p class="foot">قالب شرائح</p><p class="pn">9</p></div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10"><svg class="bg-shape" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="1122,0 1280,0 1280,516 913,516" fill="#ECBA47"/><polygon points="1020,0 1153,0 1006,360 872,360" fill="#1D3960"/><polygon points="577,372 761,372 619,720 430,720" fill="#1D3960"/><polygon points="572,218 736,218 679,360 513,360" fill="#3E7095"/><polygon points="751,218 915,218 857,360 693,360" fill="#3E7095"/><polygon points="780,372 941,372 881,516 720,516" fill="#3E7095"/><polygon points="958,372 1121,372 1061,516 899,516" fill="#3E7095"/></svg><h1 class="t"><b>تحليل سوات</b><br>شريحة إنفوجرافيك</h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><p class="lt" style="top:302px; inset-inline-start:549px">S</p><p class="lt" style="top:302px; inset-inline-start:725px">W</p><p class="lt" style="top:456px; inset-inline-start:754px">O</p><p class="lt" style="top:456px; inset-inline-start:938px">T</p><svg viewBox="0 0 24 24" class="si" style="top:232px; inset-inline-start:634px" aria-hidden="true"><circle cx="12" cy="8.5" r="2.6"/><circle cx="6" cy="9.5" r="2"/><circle cx="18" cy="9.5" r="2"/><path d="M7.2 18.5c.4-2.8 2.3-4.4 4.8-4.4s4.4 1.6 4.8 4.4M2.3 17c.3-2 1.7-3.3 3.7-3.3.8 0 1.5.2 2 .6M21.7 17c-.3-2-1.7-3.3-3.7-3.3-.8 0-1.5.2-2 .6"/></svg><svg viewBox="0 0 24 24" class="si" style="top:233px; inset-inline-start:806px" aria-hidden="true"><rect x="8" y="2.5" width="8" height="8" rx="2"/><path d="M6.5 11.5h11M12 11.5v4M8 15.5h8M12 15.5v3M7 18.5h10M7 18.5v1.5M17 18.5v1.5M12 18.5v1.5M5.5 8.5v3M18.5 8.5v3"/><circle cx="7" cy="21" r=".9"/><circle cx="12" cy="21" r=".9"/><circle cx="17" cy="21" r=".9"/></svg><svg viewBox="0 0 24 24" class="si" style="top:390px; inset-inline-start:840px" aria-hidden="true"><path d="M5 21V3h12M17 3v18M3 21h18M5 3l9 2v16"/><path d="M11.5 12h1.5"/></svg><svg viewBox="0 0 24 24" class="si" style="top:390px; inset-inline-start:1018px" aria-hidden="true"><rect x="3" y="6" width="4.5" height="14"/><rect x="9.5" y="9.5" width="4.5" height="10.5"/><rect x="16" y="14" width="4.5" height="6"/><path d="M12 3l9 7.5M21 10.5V6.8M21 10.5h-3.8"/></svg><p class="sm" style="top:115px; inset-inline-start:571px">أدخل النص<br>المطلوب هنا.</p><h2 class="hd" style="top:174px; inset-inline-start:571px">نقاط القوة</h2><p class="sm" style="top:115px; inset-inline-start:752px">أدخل النص<br>المطلوب هنا.</p><h2 class="hd" style="top:174px; inset-inline-start:752px">نقاط الضعف</h2><h2 class="hd" style="top:532px; inset-inline-start:711px">الفرص</h2><p class="sm" style="top:576px; inset-inline-start:711px">أدخل النص<br>المطلوب هنا.</p><h2 class="hd" style="top:532px; inset-inline-start:896px">التهديدات</h2><p class="sm" style="top:576px; inset-inline-start:896px">أدخل النص<br>المطلوب هنا.</p><p class="foot">قالب شرائح</p><p class="pn">10</p></div></section>
+  <!-- 11 -->
+  <section class="slide"><div class="frame s11"><h1 class="t">القوائم<br>المالية</h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="chart"><svg id="fin-chart" viewBox="0 0 430 315" direction="ltr" role="img" aria-label="رسم أعمدة لسلسلتين من 2022 إلى 2025"></svg></div><img class="ph" src="/templates/freeform/sl-simple-business-powerpoint/assets/tower.jpg" alt="برج مكاتب أمام سماء زرقاء" style="top:58px; inset-inline-start:542px; width:258px; height:574px;"><div class="st" style="top:77px"><b><bdi dir="ltr">+38%</bdi></b><span>أدخل النص<br>المطلوب هنا.</span></div><div class="st" style="top:223px"><b><bdi dir="ltr">+22%</bdi></b><span>أدخل النص<br>المطلوب هنا.</span></div><div class="st" style="top:368px"><b><bdi dir="ltr">$68k</bdi></b><span>أدخل النص<br>المطلوب هنا.</span></div><div class="st" style="top:514px"><b><bdi dir="ltr">5M</bdi></b><span>أدخل النص<br>المطلوب هنا.</span></div><p class="foot">قالب شرائح</p><p class="pn">11</p></div></section>
+  <!-- 12 -->
+  <section class="slide"><div class="frame s12"><div class="yl"></div><div class="nv"></div><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/client.jpg" alt="صورة لعميل مبتسم ببدلة رسمية" style="top:205px; inset-inline-start:672px; width:488px; height:515px;"><h1 class="t"><b>شهادة عميل</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="qm flip"><svg viewBox="0 0 52 40" aria-hidden="true" fill="currentColor"><path d="M2 40V22C2 9 8 2 20 0l2 6c-6 2-9 6-9 12h9v22z"/><path d="M30 40V22C30 9 36 2 48 0l2 6c-6 2-9 6-9 12h9v22z"/></svg></div><p class="tx q"><span>هذا نص توضيحي. أدخل النص المطلوب هنا.</span> هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="nb"><p>الاسم</p></div><p class="tx nt">أدخل النص المطلوب هنا.</p><p class="foot">قالب شرائح</p><p class="pn">12</p></div></section>
+  <!-- 13 -->
+  <section class="slide"><div class="frame s13"><div class="nv"></div><h1 class="t"><b>الخط الزمني</b> </h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="row" style="top:62px"><div class="pill"></div><div class="fold"></div><div class="tab">2026</div><h3>عنوان نائب</h3><p>هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="row" style="top:179px"><div class="pill"></div><div class="fold"></div><div class="tab">2027</div><h3>عنوان نائب</h3><p>هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="row" style="top:295px"><div class="pill"></div><div class="fold"></div><div class="tab">2028</div><h3>عنوان نائب</h3><p>هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="row" style="top:411px"><div class="pill"></div><div class="fold"></div><div class="tab">2029</div><h3>عنوان نائب</h3><p>هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><div class="row" style="top:527px"><div class="pill"></div><div class="fold"></div><div class="tab">2029</div><h3>عنوان نائب</h3><p>هذا نص توضيحي. أدخل النص المطلوب هنا.</p></div><p class="foot">قالب شرائح</p><p class="pn">13</p></div></section>
+  <!-- 14 -->
+  <section class="slide"><div class="frame s14"><img class="ph flip" src="/templates/freeform/sl-simple-business-powerpoint/assets/lamp.jpg" alt="رسم توضيحي لمصباح مكتب يلقي ضوءه" style="top:70px; inset-inline-start:465px; width:730px; height:650px;"><h1 class="t">شكرًا لكم.</h1><p class="tx">هذا نص توضيحي. أدخل النص المطلوب هنا. هذا نص توضيحي. هذا نص توضيحي. أدخل النص المطلوب هنا.</p><div class="ic" style="top:285px; inset-inline-start:67px; background:#3F6A8C;"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></div><h2 class="hd" style="top:276px">العنوان</h2><p class="ct" style="top:313px">أدخل النص المطلوب هنا. هذا نص توضيحي.</p><div class="hr" style="top:378px"></div><div class="ic" style="top:412px; inset-inline-start:67px; background:#3F6A8C;"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3.5 6.5 12 13l8.5-6.5M3.5 17.5l6.5-6M20.5 17.5l-6.5-6"/></svg></div><h2 class="hd" style="top:400px">البريد الإلكتروني</h2><p class="ct" style="top:441px; width:140px">أدخل عنوان البريد الإلكتروني هنا</p><div class="hr" style="top:506px"></div><div class="ic" style="top:528px; inset-inline-start:67px; background:#3F6A8C;"><svg viewBox="0 0 24 24" class="" style="" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4-2 1.5a11 11 0 0 0 5.2 5.2l1.5-2 4 1.6V17a2.5 2.5 0 0 1-2.7 2.5C9.6 19 5 14.4 4.5 6.2A2.5 2.5 0 0 1 5 3.5z"/></svg></div><h2 class="hd" style="top:520px">الهاتف</h2><p class="ct" style="top:557px"><bdi dir="ltr">+1 (212) 999 9090</bdi><br><bdi dir="ltr">+1 (212) 999 0909</bdi></p><p class="foot">قالب شرائح</p><p class="pn">14</p></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 14</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script type="application/json" id="chart-data">{"labels": ["2022", "2023", "2024", "2025"], "max": 50, "step": 5, "series": [{"name": "السلسلة 1", "color": "#1D3960", "values": [34, 42, 46, 45]}, {"name": "السلسلة 2", "color": "#3E7095", "values": [23, 17, 27, 26]}]}</script>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+  function drawChart() {
+    var svg = document.getElementById('fin-chart'); if (!svg) return;
+    var d = JSON.parse(document.getElementById('chart-data').textContent), NS = 'http://www.w3.org/2000/svg';
+    var W = 430, base = 269, top = 13, x0 = 40, x1 = 422, bw = 22, gap = 3;
+    function X(x) { return RTL ? W - x : x; }
+    function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.appendChild(e); return e; }
+    var max = d.max || 50, step = d.step || 5;
+    for (var v = 0; v <= max; v += step) {
+      var y = base - (base - top) * v / max;
+      el('text', { x: X(25), y: y + 5, 'text-anchor': RTL ? 'start' : 'end', 'font-size': 14, fill: '#595959' }, String(v));
+    }
+    el('line', { x1: X(x0), x2: X(x1), y1: base + .5, y2: base + .5, stroke: '#D9D9D9', 'stroke-width': 1 });
+    var n = d.labels.length, pitch = (x1 - x0) / n, ns = d.series.length;
+    d.labels.forEach(function (lab, i) {
+      var cx = x0 + pitch * (i + .5), gw = ns * bw + (ns - 1) * gap;
+      d.series.forEach(function (s, j) {
+        var h = (base - top) * s.values[i] / max, bx = cx - gw / 2 + j * (bw + gap);
+        el('rect', { x: RTL ? W - bx - bw : bx, y: base - h, width: bw, height: h, fill: s.color }).appendChild(document.createElementNS(NS, 'title')).textContent = s.name + ' ' + lab + ': ' + s.values[i];
+      });
+      el('text', { x: X(cx), y: base + 30, 'text-anchor': 'middle', 'font-size': 14, fill: '#595959' }, lab);
+    });
+  }
+  drawChart();
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

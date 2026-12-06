@@ -1,0 +1,52 @@
+{
+  "key": "sl-professional-sales-proposal",
+  "kind": "slides",
+  "category": "sales",
+  "icon": "💼",
+  "name": "مقترح مبيعات احترافي",
+  "nameEn": "Professional Sales Proposal",
+  "description": "تسع شرائح لمقترح مبيعات: غلاف، مقدمة، أهداف، فريق، خطط وأسعار، منهجية، جدول أنشطة، خطوات تالية، وشكر",
+  "descriptionEn": "Nine sales-proposal slides: cover, intro, objectives, team, pricing plans, approach, schedule, next steps, thanks",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "المقدمة",
+      "titleEn": "Introduction"
+    },
+    {
+      "title": "أهداف المقترح",
+      "titleEn": "Proposal Objectives",
+      "needsData": true
+    },
+    {
+      "title": "الفريق",
+      "titleEn": "The Team"
+    },
+    {
+      "title": "الخطط والأسعار",
+      "titleEn": "Our Plans",
+      "needsData": true
+    },
+    {
+      "title": "منهجية حل المشكلات",
+      "titleEn": "Approach to Problem-Solving"
+    },
+    {
+      "title": "جدول أنشطة المشروع",
+      "titleEn": "Project Activity Schedule",
+      "needsData": true
+    },
+    {
+      "title": "الخطوات التالية",
+      "titleEn": "Next Steps"
+    },
+    {
+      "title": "شكرًا وبيانات التواصل",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط (النسبة في صندوق الأهداف، أسعار الخطط، وخلايا جدول الأنشطة)."
+}

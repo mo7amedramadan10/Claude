@@ -1,0 +1,68 @@
+{
+  "key": "sl-service-brief",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🤝",
+  "name": "موجز الخدمات",
+  "nameEn": "Service Brief",
+  "description": "ثلاث عشرة شريحة لتقديم خدمات الشركة: القيم والأهداف والفريق والجدول الزمني ومبدأ باريتو وجداول النتائج والتواصل",
+  "descriptionEn": "Thirteen slides presenting company services: values, objectives, team, timeline, Pareto, result tables and contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "مقدمة",
+      "titleEn": "Introduction"
+    },
+    {
+      "title": "قيمنا",
+      "titleEn": "Our Values"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "Who We Are"
+    },
+    {
+      "title": "أهداف المشروع",
+      "titleEn": "Project Objectives"
+    },
+    {
+      "title": "الخدمات",
+      "titleEn": "Services"
+    },
+    {
+      "title": "قصص النجاح",
+      "titleEn": "Success Stories"
+    },
+    {
+      "title": "أعضاء الفريق",
+      "titleEn": "Team Members"
+    },
+    {
+      "title": "الجدول الزمني",
+      "titleEn": "Timeline"
+    },
+    {
+      "title": "مبدأ باريتو",
+      "titleEn": "Pareto Principle",
+      "needsData": true
+    },
+    {
+      "title": "قصة نجاح بالأرقام",
+      "titleEn": "Success Story in Numbers",
+      "needsData": true
+    },
+    {
+      "title": "قصة نجاح بجدولين",
+      "titleEn": "Success Story with Two Tables",
+      "needsData": true
+    },
+    {
+      "title": "لنتحدث",
+      "titleEn": "Let's Talk"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ نسبتا مبدأ باريتو في كتلة chart-data (values) ويُعاد رسم الدائرة منها، وأرقام الجداول والمؤشرات نصوص في الخلايا."
+}

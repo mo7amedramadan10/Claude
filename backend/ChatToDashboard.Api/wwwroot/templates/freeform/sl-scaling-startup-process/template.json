@@ -1,0 +1,56 @@
+{
+  "key": "sl-scaling-startup-process",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🚀",
+  "name": "عملية توسيع الشركات الناشئة",
+  "nameEn": "Startup Scaling Process",
+  "description": "عشر شرائح لعرض شركة ناشئة: الرؤية، المشكلة، السوق، الفريق، القيمة، المنتج، الآراء، التوقعات المالية، والتواصل",
+  "descriptionEn": "Ten startup pitch slides: vision, problem, market, team, value, product, testimonials, financials, contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الرؤية والرسالة",
+      "titleEn": "Vision & Mission"
+    },
+    {
+      "title": "بيان المشكلة",
+      "titleEn": "Problem Statement"
+    },
+    {
+      "title": "تحليل السوق",
+      "titleEn": "Market Analysis",
+      "needsData": true
+    },
+    {
+      "title": "تعرّف على الفريق",
+      "titleEn": "Meet The Team"
+    },
+    {
+      "title": "عرض القيمة الفريد",
+      "titleEn": "Unique Value Proposition",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على المنتج",
+      "titleEn": "Product Overview"
+    },
+    {
+      "title": "آراء العملاء",
+      "titleEn": "Customer Testimonials"
+    },
+    {
+      "title": "التوقعات المالية",
+      "titleEn": "Financial Projections",
+      "needsData": true
+    },
+    {
+      "title": "الدعوة إلى اتخاذ إجراء",
+      "titleEn": "Call To Action"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط؛ نسب السوق الثلاث في الشريحة 4 تُكتب في الدوائر والقائمة معًا، ونسبتا الحلقتين في الشريحة 9 تُضبطان بقيمة stroke-dasharray، وقيم الرسم الخطي في كتلة chart-data."
+}

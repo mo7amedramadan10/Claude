@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professional Sales Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «مقترح مبيعات احترافي»: أزرق مؤسسي (#0070C0) مع أخضر وبرتقالي للتمييز، شريط أزرق صغير على حافة البداية في الشرائح الداخلية، صور فوتوغرافية بتعتيم أزرق، صناديق زرقاء مدوّرة بظل، جداول وبطاقات أسعار. الأشكال غير المتماثلة تُعكس في العربية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #0B0B0B; --ink-2: #1A1A1A; --accent: #0070C0; --blue: #0070C0; --green: #8CC63F; --green-2: #B9DD8C; --green-3: #D4E6B2; --teal: #0C87B0; --orange: #FFA800; --dark: #404040; --steel: #406B8B; --row: #F2F2F2; --cell: #EEEEEE; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .acc { position: absolute; top: 250px; inset-inline-start: 0; width: 13px; height: 102px; background: var(--accent); z-index: 3; }
+  .ttl { position: absolute; top: 102px; inset-inline-start: 93px; margin: 0; font-size: 52px; font-weight: 700; line-height: 68px; color: #000; letter-spacing: -0.6px; white-space: nowrap; }
+  .ttl .lt { display: block; font-weight: 300; }
+  .ttl .bd { display: block; font-weight: 700; }
+  .lead { position: absolute; margin: 0; font-size: 22px; line-height: 29px; color: var(--ink); letter-spacing: -0.2px; }
+  .ph { position: absolute; display: block; object-fit: cover; }
+  .ico { display: block; }
+  html[lang="ar"] .ttl, html[lang="ar"] .lead { letter-spacing: 0; }
+  html[lang="ar"] .ttl .lt { font-weight: 400; }
+  html[lang="ar"] .ttl { font-weight: 800; }
+  /* الصندوق الأزرق العائم (المقدمة والأهداف) */
+  .callout { position: absolute; inset-inline-start: 625px; width: 571px; background: var(--blue); border-radius: 16px; box-shadow: 0 14px 34px rgb(0 0 0 / .28); color: #fff; z-index: 2; }
+  .callout .lead-ic { position: absolute; top: 50%; inset-inline-start: 33px; width: 80px; height: 80px; margin-top: -40px; color: #fff; }
+  .callout .vr { position: absolute; inset-inline-start: 142px; width: 2px; background: rgb(255 255 255 / .55); }
+  .callout p { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 175px; width: 366px; margin: 0; font-size: 20px; line-height: 26px; }
+  .logo { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; }
+  .logo svg { width: 64px; height: 68px; }
+  .logo span { font-size: 15px; font-weight: 600; letter-spacing: 1px; line-height: 1; }
+  html[lang="ar"] .logo span { letter-spacing: 0; font-size: 16px; }
+
+  /* 1) الغلاف — الصورة تشمل الشريط الأزرق الجانبي، فتُعكس كاملة في العربية */
+  .s1 .bgph { position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; }
+  html[dir="rtl"] .s1 .bgph { transform: scaleX(-1); }
+  .s1 .logo { top: 560px; inset-inline-start: 63px; width: 64px; }
+  .s1 .grow { position: absolute; top: 44px; inset-inline-end: 30px; width: 86px; height: 86px; }
+  .s1 h1 { position: absolute; top: 266px; inset-inline-start: 228px; margin: 0; color: #fff; white-space: nowrap; }
+  .s1 h1 .lt { display: block; font-size: 96px; font-weight: 300; line-height: 98px; letter-spacing: -1.5px; }
+  .s1 h1 .bd { display: block; font-size: 94px; font-weight: 700; line-height: 93px; letter-spacing: -1.5px; }
+  .s1 .sub { position: absolute; top: 472px; inset-inline-start: 232px; margin: 0; color: #fff; font-size: 30px; font-weight: 400; line-height: 36px; white-space: nowrap; }
+  .s1 .body { position: absolute; top: 543px; inset-inline-start: 230px; width: 507px; height: 104px; margin: 0; padding-inline-start: 23px; border-inline-start: 4px solid #fff; color: #fff; font-size: 24.3px; line-height: 33px; padding-top: 1px; }
+  .s1 .foot { position: absolute; top: 680px; inset-inline-end: 17px; margin: 0; color: #7C909D; font-size: 17px; line-height: 26px; white-space: nowrap; }
+  html[lang="ar"] .s1 h1 .lt { font-size: 92px; font-weight: 400; letter-spacing: 0; line-height: 112px; }
+  html[lang="ar"] .s1 h1 .bd { font-size: 92px; font-weight: 800; letter-spacing: 0; line-height: 104px; }
+  html[lang="ar"] .s1 h1 { top: 250px; }
+  html[lang="ar"] .s1 .body { font-size: 24px; }
+
+  /* 2) المقدمة */
+  .panel { position: absolute; top: 0; inset-inline-end: 0; height: 720px; background: var(--dark); }
+  .s2 .panel { width: 331px; }
+  .s2 .ph { top: 0; inset-inline-start: 662px; width: 505px; height: 627px; border-end-start-radius: 12px; border-end-end-radius: 12px; }
+  .s2 .lead { top: 183px; inset-inline-start: 93px; width: 488px; }
+  .s2 .lead + .lead { top: 278px; }
+  .num { position: absolute; display: grid; place-items: center; background: #fff; border-radius: 12px; box-shadow: 0 6px 22px rgb(0 0 0 / .12); color: var(--blue); font-weight: 400; }
+  .s2 .num { inset-inline-start: 94px; width: 58px; height: 58px; font-size: 24px; }
+  .s2 .it { position: absolute; inset-inline-start: 175px; width: 360px; }
+  .s2 .it h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 30px; color: #000; }
+  .s2 .it p { margin: 0; font-size: 19px; line-height: 25px; color: var(--ink-2); }
+  .s2 .callout { top: 431px; height: 144px; }
+  .s2 .callout .vr { top: 29px; height: 86px; }
+
+  /* 3) أهداف المقترح */
+  .s3 .ph { top: 0; inset-inline-start: 696px; width: 584px; height: 720px; }
+  /* الصورة تحمل أثر الصندوق تحته؛ تُعكس في العربية ليبقى الأثر تحت الصندوق المنعكس */
+  html[dir="rtl"] .s3 .ph { transform: scaleX(-1); }
+  .s3 .lead { top: 255px; inset-inline-start: 93px; width: 545px; }
+  .s3 .obj { position: absolute; inset-inline-start: 93px; width: 420px; height: 93px; border-inline-start: 9px solid; padding-inline-start: 25px; padding-top: 12px; }
+  .s3 .obj h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 25px; color: #000; }
+  .s3 .obj p { margin: 0; font-size: 18px; line-height: 23px; color: var(--ink-2); }
+  .s3 .o1 { top: 379px; border-color: var(--green); } .s3 .o2 { top: 472px; border-color: var(--blue); } .s3 .o3 { top: 565px; border-color: var(--orange); }
+  .s3 .callout { top: 488px; height: 143px; }
+  .s3 .callout .vr { top: 29px; height: 86px; }
+  .s3 .callout .big { position: absolute; top: 50%; inset-inline-start: 10px; width: 132px; margin: 0; transform: translateY(-50%); text-align: center; font-size: 46px; font-weight: 700; line-height: 1; }
+
+  /* 4) الفريق */
+  .s4 .ttl { inset-inline-start: 0; width: 1280px; text-align: center; top: 76px; }
+  .dots { position: absolute; top: 162px; inset-inline-start: 602px; display: flex; gap: 7px; }
+  .dots i { width: 21px; height: 21px; border-radius: 5px; }
+  .s4 .mem { position: absolute; top: 264px; width: 240px; }
+  .s4 .av { position: absolute; top: 0; inset-inline-start: 34px; width: 172px; height: 172px; border-radius: 50%; overflow: hidden; }
+  .s4 .av svg { width: 172px; height: 172px; }
+  .s4 .num { top: 47px; inset-inline-start: 168px; width: 78px; height: 78px; border-radius: 16px; font-size: 38px; font-weight: 600; box-shadow: 0 8px 26px rgb(0 0 0 / .14); }
+  .s4 .mem h2 { position: absolute; top: 198px; inset-inline-start: 0; width: 240px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; line-height: 30px; color: #000; }
+  .s4 .mem p { position: absolute; top: 239px; inset-inline-start: 0; width: 240px; margin: 0; text-align: center; font-size: 19px; line-height: 25px; color: var(--ink-2); }
+
+  /* 5) الخطط والأسعار */
+  .s5 .band { position: absolute; top: 578px; inset-inline-start: 0; width: 1280px; height: 142px; background: var(--steel); }
+  .plan { position: absolute; background: #fff; border: 1px solid var(--blue); }
+  .plan .hd { position: absolute; top: -1px; inset-inline-start: -1px; inset-inline-end: -1px; background: var(--blue); color: #fff; text-align: center; font-size: 25px; font-weight: 600; }
+  .plan .badge { position: absolute; inset-inline-start: 50%; margin-inline-start: -41px; width: 82px; height: 82px; border-radius: 50%; background: #fff; border: 4px solid var(--blue); color: var(--blue); display: grid; place-items: center; z-index: 1; }
+  .plan .badge svg { width: 46px; height: 46px; }
+  .plan .price { position: absolute; inset-inline-start: 0; width: 100%; margin: 0; text-align: center; font-size: 46px; font-weight: 700; line-height: 56px; color: #000; }
+  .plan ul { position: absolute; margin: 0; padding: 0; list-style: none; }
+  .plan li { position: relative; font-size: 18px; color: var(--ink-2); }
+  .plan li:nth-child(odd) { background: var(--row); }
+  .plan li svg { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; color: var(--blue); }
+  .p1, .p3 { top: 310px; width: 255px; height: 330px; }
+  .p1 { inset-inline-start: 126px; } .p3 { inset-inline-start: 895px; }
+  .p1 .hd, .p3 .hd { height: 88px; padding-top: 42px; line-height: 34px; }
+  .p1 .badge, .p3 .badge { top: -46px; }
+  .p1 .price, .p3 .price { top: 103px; }
+  .p1 ul, .p3 ul { top: 178px; inset-inline-start: 6px; width: 241px; }
+  .p1 li, .p3 li { height: 26px; line-height: 26px; margin-bottom: 6.5px; padding-inline-start: 51px; font-size: 17.5px; }
+  .p1 li svg, .p3 li svg { inset-inline-start: 22px; }
+  .p2 { top: 253px; inset-inline-start: 490px; width: 301px; height: 388px; border-color: var(--green); box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+  .p2 .hd { background: var(--green); height: 103px; padding-top: 49px; line-height: 36px; }
+  .p2 .badge { top: -54px; width: 96px; height: 96px; margin-inline-start: -48px; border-color: var(--green); color: var(--green); }
+  .p2 .badge svg { width: 52px; height: 52px; }
+  .p2 .price { top: 126px; }
+  .p2 ul { top: 208px; inset-inline-start: 8px; width: 283px; }
+  .p2 li { height: 30px; line-height: 30px; margin-bottom: 8px; padding-inline-start: 71px; }
+  .p2 li svg { inset-inline-start: 41px; color: var(--green); }
+
+  /* 6) منهجية حل المشكلات */
+  .s6 .ph { top: 0; inset-inline-start: 0; width: 1280px; height: 277px; }
+  html[dir="rtl"] .s6 .ph { transform: scaleX(-1); }
+  .s6 .ttl { color: #fff; top: 104px; line-height: 66px; }
+  .s6 .ttl .lt { font-weight: 300; }
+  .s6 .vline { position: absolute; top: 360px; width: 2px; height: 250px; background: #000; }
+  .s6 .ci { position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 2px solid #000; background: #fff; color: var(--blue); display: grid; place-items: center; }
+  .s6 .ci.on { background: var(--blue); color: #fff; }
+  .s6 .ci svg { width: 46px; height: 46px; }
+  .s6 .tx { position: absolute; width: 380px; }
+  .s6 .tx h2 { margin: 0 0 1px; font-size: 20px; font-weight: 600; line-height: 26px; color: #000; }
+  .s6 .tx p { margin: 0; font-size: 18px; line-height: 23px; color: var(--ink-2); }
+
+  /* 7) جدول أنشطة المشروع */
+  .s7 .panel { width: 245px; }
+  .s7 .grow { position: absolute; top: 48px; inset-inline-end: 38px; width: 62px; height: 62px; }
+  .s7 table { position: absolute; top: 250px; inset-inline-start: 93px; width: 1007px; border-collapse: collapse; table-layout: fixed; z-index: 1; }
+  .s7 th { height: 83px; background: var(--blue); color: #fff; font-size: 21px; font-weight: 700; line-height: 29px; letter-spacing: 2.2px; text-align: center; padding: 0 40px; border-inline-start: 1px solid #fff; }
+  .s7 td { height: 96px; background: var(--cell); color: #14142B; font-size: 17px; line-height: 23px; text-align: center; padding: 0 20px; border-inline-start: 1px solid #fff; border-top: 1px solid #fff; }
+  .s7 th:first-child, .s7 td:first-child { border-inline-start: 0; }
+  html[lang="ar"] .s7 th { letter-spacing: 0; font-size: 22px; }
+
+  /* 8) الخطوات التالية */
+  .s8 .lead { top: 208px; inset-inline-start: 93px; width: 545px; }
+  .s8 .vline { position: absolute; top: 381px; inset-inline-start: 121px; width: 2px; height: 219px; background: #000; }
+  .s8 .st { position: absolute; inset-inline-start: 93px; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #000; background: #fff; color: #000; display: grid; place-items: center; font-size: 22px; }
+  .s8 .st.on { background: var(--blue); color: #fff; }
+  .s8 .sx { position: absolute; inset-inline-start: 179px; width: 380px; margin: 0; font-size: 19px; line-height: 25px; color: var(--ink-2); }
+  .s8 .deco { position: absolute; top: 290px; inset-inline-start: 646px; width: 634px; height: 430px; }
+  html[dir="rtl"] .s8 .deco { transform: scaleX(-1); }
+  .s8 .bub { position: absolute; top: 386px; inset-inline-start: 695px; width: 252px; margin: 0; text-align: center; font-size: 29px; line-height: 38px; color: #111; }
+
+  /* 9) شكرًا */
+  .s9 .ph { top: 0; inset-inline-start: 640px; width: 640px; height: 720px; clip-path: polygon(8px 0, 640px 0, 640px 720px, 194px 720px); }
+  html[dir="rtl"] .s9 .ph { transform: scaleX(-1); }
+  .s9 .deco { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .s9 .deco { transform: scaleX(-1); }
+  .s9 .logo { top: 44px; inset-inline-end: 40px; width: 100px; }
+  .s9 .logo svg { width: 86px; height: 92px; }
+  .s9 .big { position: absolute; top: 127px; inset-inline-start: 90px; margin: 0; font-size: 86px; font-weight: 700; line-height: 120px; color: #000; letter-spacing: -2px; white-space: nowrap; }
+  html[lang="ar"] .s9 .big { letter-spacing: 0; font-weight: 800; }
+  .s9 h2 { position: absolute; top: 297px; inset-inline-start: 93px; margin: 0; font-size: 28px; font-weight: 700; line-height: 38px; color: #000; }
+  .s9 .lead { top: 342px; inset-inline-start: 93px; width: 520px; font-size: 24px; line-height: 32px; }
+  .s9 .ct { position: absolute; inset-inline-start: 98px; display: flex; align-items: center; gap: 30px; font-size: 25px; line-height: 34px; color: #111; white-space: nowrap; }
+  .s9 .ct svg { width: 36px; height: 36px; color: var(--blue); flex: none; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <img class="bgph" src="/templates/freeform/sl-professional-sales-proposal/assets/cover-office.jpg" alt="Silhouettes of professionals in a high-rise office overlooking the city">
+    <div class="logo"><svg viewBox="0 0 48 52" aria-hidden="true"><path d="M9 7C21 2 34 3 42 9c4 12 3 25-2 37-12 3-24 2-34-3C3 31 4 18 9 7z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg><span>Logo</span></div>
+    <svg class="grow" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"><rect x="3" y="60" width="8" height="10" rx="1.6"/><rect x="19" y="49" width="8" height="21" rx="1.6"/><rect x="35" y="36" width="8" height="34" rx="1.6"/><rect x="51" y="24" width="8" height="46" rx="1.6"/><rect x="67" y="8" width="8" height="62" rx="1.6"/><path d="M1 76h78"/></g><path d="M4 50 L22 36 L36 37 L52 20 L60 18 L72 4" fill="none" stroke="#1F7BD8" stroke-width="3" stroke-linecap="round"/><path d="M64 3 L74 2 L73 12" fill="none" stroke="#1F7BD8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1><span class="lt">Professional</span><span class="bd">Sales Proposal</span></h1>
+    <p class="sub">SLIDE DECK TEMPLATE</p>
+    <p class="body">This is a sample text. Insert your desired text here. This is a sample text. Edit text here. This is a sample text.</p>
+    <p class="foot">PRESENTATION TEMPLATE</p>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <div class="panel"></div>
+    <img class="ph" src="/templates/freeform/sl-professional-sales-proposal/assets/intro-laptop.jpg" alt="Laptop and smartphone on a desk">
+    <span class="acc"></span>
+    <h1 class="ttl">Introduction</h1>
+    <p class="lead">This is a sample text. Edit text here. This is a sample text. Insert your desired text here. This is a sample text.</p><p class="lead">Insert your desired text here. This is a sample text. Edit text here.</p>
+    <span class="num" style="top:444px">01</span><div class="it" style="top:443px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here.<br>Insert your desired text here.</p></div>
+    <span class="num" style="top:563px">02</span><div class="it" style="top:562px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here.<br>Insert your desired text here.</p></div>
+    <div class="callout"><svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.52 4.82 L10.36 2.14 L13.64 2.14 L14.48 4.82 L15.32 5.17 L17.81 3.86 L20.14 6.19 L18.83 8.68 L19.18 9.52 L21.86 10.36 L21.86 13.64 L19.18 14.48 L18.83 15.32 L20.14 17.81 L17.81 20.14 L15.32 18.83 L14.48 19.18 L13.64 21.86 L10.36 21.86 L9.52 19.18 L8.68 18.83 L6.19 20.14 L3.86 17.81 L5.17 15.32 L4.82 14.48 L2.14 13.64 L2.14 10.36 L4.82 9.52 L5.17 8.68 L3.86 6.19 L6.19 3.86 L8.68 5.17Z"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="2.2"/></svg><span class="vr"></span><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here. This is a sample text.</p></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <img class="ph" src="/templates/freeform/sl-professional-sales-proposal/assets/objectives-phone.jpg" alt="Hand holding a smartphone showing a revenue report">
+    <span class="acc"></span>
+    <h1 class="ttl" style="line-height:64px"><span class="bd">Proposal</span><span class="lt">Objectives</span></h1>
+    <p class="lead">This is a sample text. Edit text here. This is a sample text. Insert your desired text here. Edit text here. Insert your desired text here. This is a sample text.</p>
+    <div class="obj o1"><h2>Objectives 01</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <div class="obj o2"><h2>Objectives 02</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <div class="obj o3"><h2>Objectives 03</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <div class="callout"><p class="big"><bdi dir="ltr">99%</bdi></p><span class="vr"></span><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here. This is a sample text.</p></div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <span class="acc"></span>
+    <h1 class="ttl">The Team Slide</h1>
+    <div class="dots"><i style="background:var(--green)"></i><i style="background:var(--green-3)"></i><i style="background:var(--teal)"></i></div>
+    <div class="mem" style="inset-inline-start:114px"><div class="av" style="background:var(--blue)"><svg viewBox="0 0 172 172" aria-hidden="true"><path fill="#0A0A0A" d="M86 36c-19 0-31 12-30 33 1 14 6 25 13 31v12c-14 5-36 9-46 20l-7 40h140l-7-40c-10-11-32-15-46-20v-12c7-6 12-17 13-31 1-21-11-33-30-33z"/></svg></div><span class="num">01</span><h2>Edit text here.</h2><p>This is a sample text. Edit text here. Insert your desired text here.</p></div>
+    <div class="mem" style="inset-inline-start:384px"><div class="av" style="background:var(--green)"><svg viewBox="0 0 172 172" aria-hidden="true"><path fill="#0A0A0A" d="M86 30c-25 0-34 18-34 38 0 16-3 28-13 36 9 5 21 5 30 1v10c-14 4-36 9-44 19l-7 38h136l-7-38c-8-10-30-15-44-19v-10c9 4 21 4 30-1-10-8-13-20-13-36 0-20-9-38-34-38z"/><path fill="var(--green)" d="M72 118l14 34 14-34-6-3-8 16-8-16z"/></svg></div><span class="num">02</span><h2>Edit text here.</h2><p>This is a sample text. Edit text here. Insert your desired text here.</p></div>
+    <div class="mem" style="inset-inline-start:653px"><div class="av" style="background:var(--blue)"><svg viewBox="0 0 172 172" aria-hidden="true"><path fill="#0A0A0A" d="M86 36c-19 0-31 12-30 33 1 14 6 25 13 31v12c-14 5-36 9-46 20l-7 40h140l-7-40c-10-11-32-15-46-20v-12c7-6 12-17 13-31 1-21-11-33-30-33z"/></svg></div><span class="num">03</span><h2>Edit text here.</h2><p>This is a sample text. Edit text here. Insert your desired text here.</p></div>
+    <div class="mem" style="inset-inline-start:923px"><div class="av" style="background:var(--green-2)"><svg viewBox="0 0 172 172" aria-hidden="true"><path fill="#0A0A0A" d="M86 30c-25 0-34 18-34 38 0 16-3 28-13 36 9 5 21 5 30 1v10c-14 4-36 9-44 19l-7 38h136l-7-38c-8-10-30-15-44-19v-10c9 4 21 4 30-1-10-8-13-20-13-36 0-20-9-38-34-38z"/><path fill="var(--green-2)" d="M72 118l14 34 14-34-6-3-8 16-8-16z"/></svg></div><span class="num">04</span><h2>Edit text here.</h2><p>This is a sample text. Edit text here. Insert your desired text here.</p></div>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <div class="band"></div>
+    <span class="acc"></span>
+    <h1 class="ttl">Our Plans Slide</h1>
+    <div class="plan p1"><div class="hd">Edit text here</div><div class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.52 4.82 L10.36 2.14 L13.64 2.14 L14.48 4.82 L15.32 5.17 L17.81 3.86 L20.14 6.19 L18.83 8.68 L19.18 9.52 L21.86 10.36 L21.86 13.64 L19.18 14.48 L18.83 15.32 L20.14 17.81 L17.81 20.14 L15.32 18.83 L14.48 19.18 L13.64 21.86 L10.36 21.86 L9.52 19.18 L8.68 18.83 L6.19 20.14 L3.86 17.81 L5.17 15.32 L4.82 14.48 L2.14 13.64 L2.14 10.36 L4.82 9.52 L5.17 8.68 L3.86 6.19 L6.19 3.86 L8.68 5.17Z"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="2.2"/></svg></div><p class="price"><bdi dir="ltr">$59</bdi></p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li></ul></div>
+    <div class="plan p3"><div class="hd">Edit text here</div><div class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 6.5a8.2 8.2 0 0 0 11.6 11.6z"/><path d="M11.3 12.3l3.9-3.9"/><circle cx="15.6" cy="8" r=".9"/><path d="M9.2 15.6L6.8 21h9.6l-2.6-4.6"/><path d="M15 3.4a3.6 3.6 0 0 1 3.8 3.4M15 1.4a5.6 5.6 0 0 1 5.8 5.4"/></svg></div><p class="price"><bdi dir="ltr">$69</bdi></p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li></ul></div>
+    <div class="plan p2"><div class="hd">Edit text here</div><div class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M5.1 18.9l1.8-1.8M17.1 6.9l1.8-1.8"/></svg></div><p class="price"><bdi dir="ltr">$99</bdi></p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5l6 6L21 5.5"/></svg>This is a sample text.</li></ul></div>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <img class="ph" src="/templates/freeform/sl-professional-sales-proposal/assets/team-meeting.jpg" alt="Colleagues working together on a laptop">
+    <span class="acc"></span>
+    <h1 class="ttl"><span class="lt">Approach to</span><span class="bd">Problem-Solving</span></h1>
+    <span class="vline" style="inset-inline-start:133px"></span>
+    <span class="vline" style="inset-inline-start:669px"></span>
+    <span class="ci on" style="top:323px;inset-inline-start:97px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.52 4.82 L10.36 2.14 L13.64 2.14 L14.48 4.82 L15.32 5.17 L17.81 3.86 L20.14 6.19 L18.83 8.68 L19.18 9.52 L21.86 10.36 L21.86 13.64 L19.18 14.48 L18.83 15.32 L20.14 17.81 L17.81 20.14 L15.32 18.83 L14.48 19.18 L13.64 21.86 L10.36 21.86 L9.52 19.18 L8.68 18.83 L6.19 20.14 L3.86 17.81 L5.17 15.32 L4.82 14.48 L2.14 13.64 L2.14 10.36 L4.82 9.52 L5.17 8.68 L3.86 6.19 L6.19 3.86 L8.68 5.17Z"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="2.2"/></svg></span>
+    <div class="tx" style="top:320px;inset-inline-start:198px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <span class="ci" style="top:448px;inset-inline-start:97px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M5.1 18.9l1.8-1.8M17.1 6.9l1.8-1.8"/></svg></span>
+    <div class="tx" style="top:445px;inset-inline-start:198px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <span class="ci on" style="top:573px;inset-inline-start:97px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 6.5a8.2 8.2 0 0 0 11.6 11.6z"/><path d="M11.3 12.3l3.9-3.9"/><circle cx="15.6" cy="8" r=".9"/><path d="M9.2 15.6L6.8 21h9.6l-2.6-4.6"/><path d="M15 3.4a3.6 3.6 0 0 1 3.8 3.4M15 1.4a5.6 5.6 0 0 1 5.8 5.4"/></svg></span>
+    <div class="tx" style="top:570px;inset-inline-start:198px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <span class="ci" style="top:323px;inset-inline-start:633px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="1.4"/><path d="M8.9 5.4a4.4 4.4 0 0 0 0 6.2M15.1 5.4a4.4 4.4 0 0 1 0 6.2M6.6 3.1a7.6 7.6 0 0 0 0 10.8M17.4 3.1a7.6 7.6 0 0 1 0 10.8"/><path d="M12 10.2L7.6 22M12 10.2l4.4 12M9.3 17.6h5.4"/></svg></span>
+    <div class="tx" style="top:320px;inset-inline-start:735px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <span class="ci on" style="top:448px;inset-inline-start:633px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.4 15.6c0-2.2-3-3.6-3-7.4a6.6 6.6 0 0 1 13.2 0c0 3.8-3 5.2-3 7.4z"/><path d="M8.6 18h6.8M9 20.3h6M10.4 22.4h3.2"/></svg></span>
+    <div class="tx" style="top:445px;inset-inline-start:735px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+    <span class="ci" style="top:573px;inset-inline-start:633px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="1.8" width="4.2" height="4.2" rx=".6"/><circle cx="20" cy="12" r="2.1"/><path d="M12.1 22.2l-2.1-1.2v-2.4l2.1-1.2 2.1 1.2v2.4z"/><path d="M4 9.9l2.2 3.8H1.8z"/><circle cx="12" cy="10.8" r="1.6"/><path d="M9.2 15.6c0-1.6 1.3-2.6 2.8-2.6s2.8 1 2.8 2.6"/><path d="M7.6 3.9H4.8v3.2M16.4 3.9h2.6v3.6M19.8 16.2v3.8h-3.4M7.6 20H4.2v-3.6"/><path d="M6.6 3.9l1.1-1M18.1 6.5l.9 1 .9-1M17.4 19l-1 1 1 1M4.2 15.4l1 1"/></svg></span>
+    <div class="tx" style="top:570px;inset-inline-start:735px"><h2>Edit text here.</h2><p>This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p></div>
+  </div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7">
+    <div class="panel"></div>
+    <svg class="grow" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"><rect x="3" y="60" width="8" height="10" rx="1.6"/><rect x="19" y="49" width="8" height="21" rx="1.6"/><rect x="35" y="36" width="8" height="34" rx="1.6"/><rect x="51" y="24" width="8" height="46" rx="1.6"/><rect x="67" y="8" width="8" height="62" rx="1.6"/><path d="M1 76h78"/></g><path d="M4 50 L22 36 L36 37 L52 20 L60 18 L72 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M64 3 L74 2 L73 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="acc"></span>
+    <h1 class="ttl">Project Activity Schedule</h1>
+    <table><thead><tr><th>Edit Text Here</th><th>Edit Text Here</th><th>Edit Text Here</th><th>Edit Text Here</th></tr></thead><tbody><tr><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td></tr><tr><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td></tr><tr><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td><td>This is a sample text.<br>Edit text here.</td></tr></tbody></table>
+  </div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8">
+    <span class="acc"></span>
+    <h1 class="ttl">Next Steps Slide</h1>
+    <p class="lead">This is a sample text. Edit text here. This is a sample text. Insert your desired text here. Edit text here. Insert your desired text here. This is a sample text.</p>
+    <span class="vline"></span>
+    <span class="st on" style="top:352px">01</span><p class="sx" style="top:353px">This is a sample text. Edit text here.<br>Insert your desired text here.</p>
+    <span class="st" style="top:461px">02</span><p class="sx" style="top:462px">This is a sample text. Edit text here.<br>Insert your desired text here.</p>
+    <span class="st on" style="top:571px">03</span><p class="sx" style="top:572px">This is a sample text. Edit text here.<br>Insert your desired text here.</p>
+    <svg class="deco" viewBox="0 0 634 430" aria-hidden="true"><g transform="translate(-646 -290)"><circle cx="821" cy="465" r="171" fill="#F4F4F4"/><path d="M975 500 L1022 527 L968 548 Z" fill="#F4F4F4"/><path d="M1098 494 L1206 551 L1203 611 L1112 601 Z" fill="#fff"/><path d="M1108 562 L1203 574 L1203 612 L1112 603 Z" fill="#0E8BB5"/><path d="M1200 550 L1249 566 L1246 623 L1197 612 Z" fill="#1C74C9"/><path d="M1200 550 L1249 566 L1248 576 L1200 561 Z" fill="#5AA7DF"/><path d="M1246 565 C1256 566 1260 580 1258 596 C1256 614 1252 626 1244 623 Z" fill="#2A2A3C"/><path d="M1180 598 L1206 607 L1176 672 L1152 662 Z" fill="#2A2A3C"/><path d="M1176 610 C1188 606 1202 612 1205 624 L1206 652 C1204 664 1196 672 1190 676 L1196 720 L1222 720 L1212 660 C1214 640 1212 622 1204 614 Z" fill="#FFC6A6"/><path d="M1178 612 C1170 616 1168 626 1174 630 C1166 634 1166 644 1173 647 C1166 652 1168 660 1176 661 C1172 668 1178 674 1186 670 L1194 640 Z" fill="#FFD4B9"/><path d="M1172 630 L1186 632 M1173 647 L1186 648 M1177 661 L1188 660" stroke="#F0A985" stroke-width="1.4" fill="none"/><ellipse cx="1101" cy="547" rx="33" ry="55" transform="rotate(-10 1101 547)" fill="#0E8BB5"/><path d="M1097 540 L1162 556 L1160 574 L1097 556 Z" fill="#2A2A3C"/><ellipse cx="1097" cy="548" rx="6" ry="8" fill="#1C74C9"/><ellipse cx="1092" cy="552" rx="44" ry="81" transform="rotate(-10 1092 552)" fill="none" stroke="#2A2A3C" stroke-width="8"/></g></svg>
+    <p class="bub">Enter text here. You can edit this text. You can edit this text.</p>
+  </div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M599 0 L700 0 L790 465 L746 465 Q722 465 715 442 Z" fill="#0070C0"/></svg>
+    <img class="ph" src="/templates/freeform/sl-professional-sales-proposal/assets/handshake.jpg" alt="Business handshake">
+    <div class="logo"><svg viewBox="0 0 48 52" aria-hidden="true"><path d="M9 7C21 2 34 3 42 9c4 12 3 25-2 37-12 3-24 2-34-3C3 31 4 18 9 7z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg><span>Logo</span></div>
+    <span class="acc"></span>
+    <h1 class="big">Thank you</h1>
+    <h2>Location</h2>
+    <p class="lead">This is a sample text. Edit text here. This is a sample text. Insert your desired text here.</p>
+    <div class="ct" style="top:446px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 3.2l2.8-.6 1.8 4.4-2 1.4a10.6 10.6 0 0 0 6.6 6.6l1.4-2 4.4 1.8-.6 2.8a2.4 2.4 0 0 1-2.6 1.8A15.6 15.6 0 0 1 3.4 5.8a2.4 2.4 0 0 1 1.8-2.6z"/><path d="M14.2 2.6a7.6 7.6 0 0 1 7.2 7.2M14 5.8a4.4 4.4 0 0 1 4.2 4.2"/></svg><bdi dir="ltr">+1 (212) 123-4567</bdi></div>
+    <div class="ct" style="top:519px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="4.8" width="20.4" height="14.4" rx=".8"/><path d="M2.2 5.4l9.8 8 9.8-8M2.4 18.6l7.4-7M21.6 18.6l-7.4-7"/></svg><span>Enter your email address here</span></div>
+    <div class="ct" style="top:592px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-3 3-4.4 6.4-4.4 10s1.4 7 4.4 10c3-3 4.4-6.4 4.4-10S15 5 12 2z"/><path d="M3.6 7h16.8M3.6 17h16.8"/><path d="M8.2 10.4l.6 3 .8-2.4.8 2.4.6-3M12.4 10.4l.6 3 .8-2.4.8 2.4.6-3" stroke-width=".9"/></svg><span>Enter your website here</span></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 9</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

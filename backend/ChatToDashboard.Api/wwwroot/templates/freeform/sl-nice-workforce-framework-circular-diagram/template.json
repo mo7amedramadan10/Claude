@@ -1,0 +1,17 @@
+{
+  "key": "sl-nice-workforce-framework-circular-diagram",
+  "kind": "slides",
+  "category": "hr",
+  "icon": "🛡️",
+  "name": "إطار القوى العاملة نايس الدائري",
+  "nameEn": "NICE Workforce Framework Diagram",
+  "description": "شريحة بمخطط دائري من خمسة قطاعات بأيقونات حول مركز «نايس» مع أربعة عناصر نصية للأمن السيبراني",
+  "descriptionEn": "One slide: a five-segment circular diagram with icons around a NICE core and four text blocks",
+  "sections": [
+    {
+      "title": "المخطط الدائري لإطار نايس",
+      "titleEn": "NICE Circular Diagram"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ القطاعات الخمسة رسم SVG ثابت والأيقونات فوقها."
+}

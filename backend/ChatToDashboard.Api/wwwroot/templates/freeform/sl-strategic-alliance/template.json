@@ -1,0 +1,82 @@
+{
+  "key": "sl-strategic-alliance",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🤝",
+  "name": "التحالف الاستراتيجي",
+  "nameEn": "Strategic Alliance",
+  "description": "ست عشرة شريحة لعرض تحالف استراتيجي: الملخص والفرصة والشريك والتآزر والمؤشرات والحوكمة والمخاطر والخطوات",
+  "descriptionEn": "16 slides for a strategic alliance: summary, opportunity, partner, synergy, KPIs, governance, risks, next steps",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "فرصة السوق",
+      "titleEn": "Market Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "ملف الشريك",
+      "titleEn": "Partner Profile",
+      "needsData": true
+    },
+    {
+      "title": "التوافق الاستراتيجي",
+      "titleEn": "Strategic Fit"
+    },
+    {
+      "title": "إسهامنا في القيمة",
+      "titleEn": "Our Value Contribution"
+    },
+    {
+      "title": "خريطة التآزر",
+      "titleEn": "Synergy Map"
+    },
+    {
+      "title": "أهداف التحالف ومؤشراته",
+      "titleEn": "Alliance Objectives & KPIs",
+      "needsData": true
+    },
+    {
+      "title": "نموذج التشغيل المشترك والحوكمة",
+      "titleEn": "Joint Operating Model & Governance"
+    },
+    {
+      "title": "الحوكمة",
+      "titleEn": "Governance"
+    },
+    {
+      "title": "الاستراتيجية المشتركة لدخول السوق",
+      "titleEn": "Joint Go-To-Market Strategy"
+    },
+    {
+      "title": "الالتزام المالي وبالموارد",
+      "titleEn": "Financial & Resource Commitment",
+      "needsData": true
+    },
+    {
+      "title": "تحليل المخاطر وخطة التخفيف",
+      "titleEn": "Risk Analysis & Mitigation Plan"
+    },
+    {
+      "title": "الخطوات التالية",
+      "titleEn": "Next Steps"
+    },
+    {
+      "title": "الشكر والتواصل",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ قيم الحلقات والأعمدة في كتلتي chart-data وchart-data-2 (تُملأ من query_data عند طلب بيانات)."
+}

@@ -1,0 +1,25 @@
+{
+  "key": "sl-osar-model",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🎯",
+  "name": "نموذج أوسار",
+  "nameEn": "OSAR Model",
+  "description": "ثلاث شرائح لنموذج أوسار: الهدف والاستراتيجية والتحليل والحل في أعمدة وصفوف وأسهم متتابعة",
+  "descriptionEn": "Three OSAR model slides: Objective, Strategy, Analysis and Resolution as columns, rows and arrows",
+  "sections": [
+    {
+      "title": "أعمدة المراحل الأربع",
+      "titleEn": "Four Stage Columns"
+    },
+    {
+      "title": "صفوف المراحل",
+      "titleEn": "Stage Rows"
+    },
+    {
+      "title": "المراحل بأسهم متتابعة",
+      "titleEn": "Stages with Arrows"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والألوان والحروف O/S/A/R والأيقونات، وغيّر النصوص فقط."
+}

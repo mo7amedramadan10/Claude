@@ -1,0 +1,21 @@
+{
+  "key": "sl-principle-based-management-triangle",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🔺",
+  "name": "مثلث الإدارة القائمة على المبادئ",
+  "nameEn": "Principle-based Management Triangle",
+  "description": "شريحتان (فاتحة وداكنة) لمثلث مبادئ الإدارة بثلاثة أركان: المبادئ، والتوجيه الذاتي، والعدالة والشفافية",
+  "descriptionEn": "Two slides (light and dark) of a management principles triangle with three pillars",
+  "sections": [
+    {
+      "title": "مثلث مبادئ الإدارة (فاتح)",
+      "titleEn": "Management Principles Triangle (Light)"
+    },
+    {
+      "title": "مثلث مبادئ الإدارة (داكن)",
+      "titleEn": "Management Principles Triangle (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ المثلث والدوائر رسم SVG ثابت، والشريحة الثانية نسخة داكنة من الأولى بمتغيرات ألوان على .s2."
+}

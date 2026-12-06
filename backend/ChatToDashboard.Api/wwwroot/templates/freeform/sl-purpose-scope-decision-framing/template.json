@@ -1,0 +1,25 @@
+{
+  "key": "sl-purpose-scope-decision-framing",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🎯",
+  "name": "تأطير الغرض والنطاق والقرار",
+  "nameEn": "Purpose - Scope - Decision Framing",
+  "description": "ثلاث شرائح تؤطّر القرار: الغرض والنطاق والقرار في جدول، ثم بطاقات بأسهم، ثم بطاقات فوق خريطة منقّطة",
+  "descriptionEn": "Three slides framing a decision: purpose, scope and decision as a table, linked cards, and cards over a dotted map",
+  "sections": [
+    {
+      "title": "جدول الغرض والنطاق والقرار",
+      "titleEn": "Purpose, Scope and Decision Table"
+    },
+    {
+      "title": "بطاقات متصلة بأسهم",
+      "titleEn": "Linked Cards"
+    },
+    {
+      "title": "بطاقات فوق خريطة منقّطة",
+      "titleEn": "Cards Over Dotted Map"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ لكل عمود لونه (أزرق للغرض، رمادي للنطاق، برتقالي للقرار)، والخريطة المنقّطة لا تُعكس."
+}

@@ -1,0 +1,29 @@
+{
+  "key": "sl-pediatric-occupational-therapy-soap",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🧸",
+  "name": "ملاحظات العلاج الوظيفي للأطفال",
+  "nameEn": "Pediatric Occupational Therapy SOAP",
+  "description": "أربع شرائح لملاحظات S/O/A/P في العلاج الوظيفي للأطفال: الذاتي، الموضوعي، التقييم، الخطة",
+  "descriptionEn": "Four slides for pediatric OT SOAP notes: Subjective, Objective, Assessment and Plan",
+  "sections": [
+    {
+      "title": "الذاتي",
+      "titleEn": "Subjective"
+    },
+    {
+      "title": "الموضوعي",
+      "titleEn": "Objective"
+    },
+    {
+      "title": "التقييم",
+      "titleEn": "Assessment"
+    },
+    {
+      "title": "الخطة",
+      "titleEn": "Plan"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأشكال العضوية والألوان الأربعة، وغيّر النصوص فقط (الحروف الكبيرة S/O/A/P هي حروف النموذج)."
+}

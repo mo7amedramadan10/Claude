@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Logistics</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «اللوجستيات العكسية»: هوية زرقاء #2039B7 وبرتقالية #EB6039 بأشرطة مائلة، رسوم الأسهم والأشكال SVG تنعكس في العربية، والأيقونات متساوية القياس صور مقصوصة من الأصل. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #262626; --ink-2: #404040; --navy: #142E67; --accent: #2039B7; --orange: #EB6039; --muted: #878787; --circle: #D4E0F8; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* طبقة الأشكال الزخرفية بحجم الإطار كاملًا؛ تنعكس في العربية */
+  .deco { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .deco, html[dir="rtl"] .mir { transform: scaleX(-1); }
+  .abs { position: absolute; margin: 0; }
+  /* التذييل المشترك */
+  .ft { position: absolute; top: 660px; inset-inline-start: 64px; margin: 0; font-size: 19px; line-height: 26px; color: var(--muted); letter-spacing: .2px; }
+  .fl { position: absolute; top: 675px; inset-inline-start: 277px; width: 889px; height: 1px; background: #E3E3E3; }
+  .pg { position: absolute; top: 652px; inset-inline-end: 65px; margin: 0; font-size: 40px; line-height: 44px; font-weight: 800; color: #7F7F7F; }
+  .st { position: absolute; top: 40px; inset-inline-start: 62px; margin: 0; font-size: 42px; line-height: 60px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .st { font-weight: 500; }
+  .h { margin: 0; font-size: 20px; line-height: 25px; font-weight: 700; color: #0D0D0D; }
+  .b { margin: 0; font-size: 18px; line-height: 23px; color: #1F1F1F; }
+  .blk { position: absolute; }
+  .blk .b { margin-top: 10px; }
+  .cen { text-align: center; }
+  .cen .b { width: 175px; margin-inline: auto; }
+  .circ { position: absolute; border-radius: 50%; object-fit: cover; }
+
+  /* 1–2: الغلاف */
+  .cv-art { position: absolute; top: 105px; inset-inline-start: 640px; width: 555px; height: 525px; }
+  .s2 .cv-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent), linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent), linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-composite: intersect; }
+  .cv-ttl { position: absolute; top: 353px; inset-inline-start: 64px; margin: 0; font-size: 88px; line-height: 107px; font-weight: 700; letter-spacing: -1px; }
+  .cv-ttl span { display: block; white-space: nowrap; }
+  .s1 .cv-ttl .l1 { color: #020F8F; } .s1 .cv-ttl .l2 { color: #E45A35; }
+  .s2 .cv-ttl { color: #FFFFFF; }
+  html[lang="ar"] .cv-ttl { font-size: 92px; line-height: 112px; top: 340px; font-weight: 800; letter-spacing: 0; }
+  .cv-sub { position: absolute; top: 584px; inset-inline-start: 65px; margin: 0; font-size: 27px; line-height: 36px; color: #555555; }
+  .s2 .cv-sub { color: #FFFFFF; }
+  html[lang="ar"] .cv-sub { font-size: 30px; }
+  /* نص شاشة الهاتف داخل الرسم: تحويل متساوي القياس، ومرآته في العربية */
+  .phone { position: absolute; top: 304px; inset-inline-start: 893px; width: 210px; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 23px; line-height: 28px; font-weight: 800; letter-spacing: 1.2px; color: #333333; transform: matrix(.866, -.5, .82, .57, 0, 0); }
+  html[dir="rtl"] .phone { transform: matrix(.866, .5, -.82, .57, 0, 0); letter-spacing: 0; font-size: 23px; }
+  .s2 .phone { color: #FFFFFF; }
+
+  /* 2: الخلفية الزرقاء المتدرجة */
+  .frame.s2 { background: linear-gradient(33.7deg, #2337B1, #7186EA); }
+  html[dir="rtl"] .frame.s2 { background: linear-gradient(-33.7deg, #2337B1, #7186EA); }
+
+  /* 3–4: صورة بأشرطة مائلة */
+  .ph { position: absolute; top: 0; height: 720px; object-fit: cover; }
+  .s3 .ph { inset-inline-start: 0; width: 440px; clip-path: polygon(0 0, 440px 0, 272px 720px, 0 720px); }
+  .s4 .ph { inset-inline-start: 660px; width: 620px; clip-path: polygon(164px 0, 620px 0, 620px 720px, 0 720px); }
+  .bt { position: absolute; margin: 0; font-size: 64px; line-height: 70px; font-weight: 700; color: var(--navy); letter-spacing: -.5px; }
+  html[lang="ar"] .bt { font-weight: 800; letter-spacing: 0; line-height: 78px; }
+  .s3 .bt { top: 70px; inset-inline-start: 671px; width: 520px; }
+  .toc { position: absolute; top: 214px; inset-inline-start: 673px; width: 473px; margin: 0; padding: 0; list-style: none; }
+  .toc li { display: flex; align-items: center; height: 78.5px; border-bottom: 1px solid #D9D9D9; }
+  .toc li:first-child { height: 96px; }
+  .toc li:last-child { border-bottom: 0; }
+  .toc b { width: 98px; font-size: 34px; font-weight: 800; color: #0D0D0D; }
+  .toc span { font-size: 25px; color: var(--ink); }
+  .s3 .ft { inset-inline-start: 471px; }
+  .s3 .pg { inset-inline-end: 37px; }
+  .s4 .bt { top: 69px; inset-inline-start: 71px; width: 420px; line-height: 76px; }
+  .s4 .tx { position: absolute; top: 271px; inset-inline-start: 72px; width: 425px; margin: 0; font-size: 20px; line-height: 30.5px; color: var(--ink-2); }
+  .s4 .ft { inset-inline-start: 66px; }
+  .s4 .pg { inset-inline-end: auto; inset-inline-start: 399px; }
+
+  /* 6: سلسلة الوارد والصادر */
+  .s6 .lbl { position: absolute; margin: 0; width: 170px; text-align: center; font-size: 20px; line-height: 26px; font-weight: 700; color: #0D0D0D; }
+  .s6 .b { position: absolute; width: 160px; text-align: center; }
+
+  /* 7: الحلقة الأمامية والعكسية */
+  .ov { position: absolute; width: 166px; height: 138px; border-radius: 50%; background: linear-gradient(135deg, #D9D9D9, #F3F3F3); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 18px; line-height: 23px; font-weight: 700; color: #0D0D0D; padding: 0 10px; }
+  .s7 .big { position: absolute; margin: 0; width: 500px; text-align: center; font-size: 24px; line-height: 30px; font-weight: 700; color: #0D0D0D; }
+
+  /* 8: العملية */
+  .pill { position: absolute; top: 313px; inset-inline-start: 65px; width: 801px; height: 136px; border-radius: 68px; }
+  .s8 .big { position: absolute; top: 242px; inset-inline-start: 187px; width: 500px; margin: 0; text-align: center; font-size: 20px; line-height: 26px; font-weight: 700; color: #0D0D0D; }
+  .s8 .stp { position: absolute; top: 473px; width: 130px; text-align: center; }
+  .s8 .stp .b { margin-top: 9px; }
+  .s8 .ol { position: absolute; width: 140px; text-align: center; }
+  .s8 .ob { position: absolute; inset-inline-start: 1097px; width: 125px; }
+
+  /* 9: نموذج 5Rs */
+  .s9 .ctr { position: absolute; top: 465px; inset-inline-start: 515px; width: 250px; margin: 0; text-align: center; font-size: 31px; line-height: 38px; font-weight: 700; color: #0D0D0D; }
+  .s9 .blk .b { margin-top: 12px; }
+  .s9 .end { text-align: end; }
+
+  /* 10: الختام */
+  .s10 .vl { position: absolute; top: 118px; inset-inline-start: 517px; width: 3px; height: 147px; background: #BFBFBF; }
+  .s10 .bt { top: 278px; inset-inline-start: 515px; width: 600px; font-size: 82px; line-height: 95px; font-weight: 800; }
+  html[lang="ar"] .s10 .bt { line-height: 100px; top: 270px; }
+  .s10 .tx { position: absolute; top: 494px; inset-inline-start: 518px; width: 545px; margin: 0; font-size: 20px; line-height: 28px; color: var(--ink-2); }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rl-lb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2F5FD"/><stop offset="1" stop-color="#7C9DE8"/></linearGradient><linearGradient id="rl-lb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0F3FD"/><stop offset=".55" stop-color="#E4EAFB"/><stop offset="1" stop-color="#86A3EC"/></linearGradient><linearGradient id="rl-pr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F8FAFF"/><stop offset="1" stop-color="#A6BDF2"/></linearGradient><linearGradient id="rl-gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4CC52F"/><stop offset="1" stop-color="#E2F5DA"/></linearGradient><linearGradient id="rl-gr2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4CC52F"/><stop offset=".55" stop-color="#C4E7C0"/><stop offset="1" stop-color="#F0F3FC"/></linearGradient><linearGradient id="rl-tb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCE5FA"/><stop offset="1" stop-color="#8FAAEE"/></linearGradient><linearGradient id="rl-bb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FAAEE"/><stop offset="1" stop-color="#DCE5FA"/></linearGradient><linearGradient id="rl-vd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C9DE8"/><stop offset="1" stop-color="#DCE6FA"/></linearGradient><linearGradient id="rl-vu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE6FA"/><stop offset="1" stop-color="#7C9DE8"/></linearGradient><linearGradient id="rl-up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9BFF2"/><stop offset="1" stop-color="#EEF2FC"/></linearGradient><linearGradient id="rl-dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9BFF2"/><stop offset="1" stop-color="#7C9DE8"/></linearGradient><linearGradient id="rl-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2039B7"/><stop offset="1" stop-color="#182B89"/></linearGradient><linearGradient id="rl-st2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#192C88"/><stop offset="1" stop-color="#2039B7"/></linearGradient><linearGradient id="rl-thin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23348F"/><stop offset="1" stop-color="#6B80E8"/></linearGradient><linearGradient id="rl-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C83A16"/><stop offset="1" stop-color="#EB6039"/></linearGradient></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="364,0 673,0 328,720 16,720" fill="#F8F8F8"/><polygon points="214,0 526,0 376,309 64,309" fill="#EB6039"/><polygon points="432,628 526,628 481,720 387,720" fill="#2039B7"/></svg>
+    <img class="cv-art mir" src="/templates/freeform/sl-reverse-logistics/assets/cover-light.jpg" alt="Isometric illustration of containers, a truck, a warehouse, parcels and a customer linked to a phone">
+    <p class="phone"><span>REVERSE</span><span>LOGISTICS</span></p>
+    <h1 class="cv-ttl"><span class="l1">REVERSE</span><span class="l2">LOGISTICS</span></h1>
+    <p class="cv-sub">PowerPoint Template</p>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="364,0 673,0 328,720 16,720" fill="rgb(20 30 120 / .3)"/><polygon points="214,0 526,0 376,309 64,309" fill="#C83A14"/><polygon points="432,628 526,628 481,720 387,720" fill="rgb(20 30 120 / .3)"/></svg>
+    <img class="cv-art mir" src="/templates/freeform/sl-reverse-logistics/assets/cover-blue.jpg" alt="Isometric illustration of containers, a truck, a warehouse, parcels and a customer linked to a phone">
+    <p class="phone"><span>REVERSE</span><span>LOGISTICS</span></p>
+    <h1 class="cv-ttl"><span class="l1">REVERSE</span><span class="l2">LOGISTICS</span></h1>
+    <p class="cv-sub">PowerPoint Template</p>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <img class="ph mir" src="/templates/freeform/sl-reverse-logistics/assets/worker.jpg" alt="Warehouse worker in a safety vest using a tablet">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="345,150 389,150 256,720 212,720" fill="url(#rl-st)"/><polygon points="436,0 592,0 424,720 268,720" fill="url(#rl-st)"/><polygon points="463,0 550,0 457,401 370,401" fill="rgb(255 255 255 / .17)"/></svg>
+    <h1 class="bt">Table of Contents</h1>
+    <ol class="toc"><li><b>01</b><span>Placeholder</span></li><li><b>02</b><span>Placeholder</span></li><li><b>03</b><span>Placeholder</span></li><li><b>04</b><span>Placeholder</span></li><li><b>05</b><span>Placeholder</span></li></ol>
+    <p class="ft">REVERSE LOGISTICS</p><p class="pg">3</p>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <img class="ph mir" src="/templates/freeform/sl-reverse-logistics/assets/warehouse.jpg" alt="Large warehouse with shelves, forklifts and trucks">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="580,150 624,150 491,720 447,720" fill="url(#rl-st)"/><polygon points="671,0 827,0 659,720 503,720" fill="url(#rl-st)"/><polygon points="698,0 785,0 692,401 605,401" fill="rgb(255 255 255 / .17)"/></svg>
+    <h1 class="bt">Place Your Title Here.</h1>
+    <p class="tx">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p>
+    <p class="ft">REVERSE LOGISTICS</p><p class="pg">4</p>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <h1 class="st">Reverse Logistics PowerPoint Template</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="240,325 602,325 602,317 630,338 602,359 602,352 240,352" fill="url(#rl-lb2)"/><path d="M750 345 L896 345 A30 30 0 0 1 926 375 L926 420 L900 420 L900 380 Q900 371 891 371 L750 371 Z" fill="#EEF2FC"/><path d="M750 311 L833 311 Q839 311 839 305 L839 302 L832 302 L854 274 L876 302 L865 302 L865 307 A31 31 0 0 1 834 338 L750 338 Z" fill="url(#rl-lb)"/><polygon points="918,527 940,501 930,501 930,478 906,478 906,501 896,501" fill="url(#rl-dn)"/></svg>
+    <img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-1.jpg" alt="Courier handing a parcel to a customer" style="top:278px; inset-inline-start:122px; width:120px; height:120px"><img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-2.jpg" alt="Delivery truck" style="top:278px; inset-inline-start:289px; width:120px; height:120px"><img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-3.jpg" alt="Warehouse" style="top:278px; inset-inline-start:454px; width:120px; height:120px"><img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-4.jpg" alt="Delivery truck" style="top:278px; inset-inline-start:633px; width:120px; height:120px"><img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-5.jpg" alt="Recycling symbol" style="top:156px; inset-inline-start:793px; width:120px; height:120px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/flow-6.jpg" alt="Store" style="top:361px; inset-inline-start:858px; width:120px; height:120px"><img class="circ mir" src="/templates/freeform/sl-reverse-logistics/assets/flow-7.jpg" alt="Courier handing a parcel to a customer" style="top:506px; inset-inline-start:858px; width:120px; height:120px">
+    <div class="blk cen" style="top:168px; inset-inline-start:94px; width:180px"><p class="h">End<br>Customer</p><p class="b">Insert your desired text here.</p></div><div class="blk cen" style="top:168px; inset-inline-start:415px; width:200px"><p class="h">Returns Collection<br>Centre</p><p class="b">Insert your desired text here.</p></div><div class="blk cen" style="top:407px; inset-inline-start:249px; width:200px"><p class="h">Returns<br>Reclaimed</p><p class="b">Insert your desired text here.</p></div><div class="blk cen" style="top:426px; inset-inline-start:583px; width:220px"><p class="h">Distribution to<br>Secondary Outlet</p><p class="b">Insert your desired text here.</p></div><div class="blk " style="top:177px; inset-inline-start:938px; width:205px"><p class="h">Product Recycled</p><p class="b">Insert your desired text here.</p></div><div class="blk " style="top:384px; inset-inline-start:1007px; width:165px"><p class="h">Resale</p><p class="b">Insert your desired text here.</p></div><div class="blk " style="top:526px; inset-inline-start:1007px; width:165px"><p class="h">End Customer</p><p class="b">Insert your desired text here.</p></div>
+    <p class="ft">REVERSE LOGISTICS</p><div class="fl"></div><p class="pg">5</p>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <h1 class="st">Reverse Logistics PowerPoint Template</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="333,341 503,341 503,333.5 530,360.5 503,387.5 503,380 333,380" fill="url(#rl-lb)"/><polygon points="750,341 919,341 919,333.5 946,360.5 919,387.5 919,380 750,380" fill="url(#rl-lb)"/><polygon points="946,428 360,428 360,418.5 333,445.5 360,472.5 360,463 946,463" fill="#D9D9D9"/><polygon points="946,428 777,428 777,419.5 750,445.5 777,471.5 777,463 946,463" fill="url(#rl-gr)"/></svg>
+    <img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/chain-1.jpg" alt="Factory" style="top:237px; inset-inline-start:119px; width:206px; height:206px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/chain-2.jpg" alt="Factory" style="top:237px; inset-inline-start:537px; width:206px; height:206px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/chain-3.jpg" alt="Store" style="top:237px; inset-inline-start:954px; width:206px; height:206px">
+    <p class="lbl" style="top:347px; inset-inline-start:349px">Inbound</p><p class="lbl" style="top:347px; inset-inline-start:752px">Outbound</p><p class="lbl" style="top:432px; inset-inline-start:770px">Reverse</p>
+    <p class="b" style="top:152px; inset-inline-start:560px">Insert your desired text here.</p><p class="b" style="top:496px; inset-inline-start:142px">Insert your desired text here.</p><p class="b" style="top:496px; inset-inline-start:977px">Insert your desired text here.</p>
+    <p class="ft">REVERSE LOGISTICS</p><div class="fl"></div><p class="pg">6</p>
+  </div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7">
+    <h1 class="st">Reverse Logistics PowerPoint Template</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="286,155 1135,155 1135,141.5 1171,178.5 1135,215.5 1135,202 286,202" fill="url(#rl-lb)"/><polygon points="993,536 145,536 145,522 108,560 145,598 145,584 993,584" fill="url(#rl-gr2)"/><rect x="286" y="280" width="884" height="25" fill="url(#rl-tb)"/><rect x="120" y="446" width="873" height="25" fill="url(#rl-bb)"/><path d="M290 292 L261 269 L261 279 L104 279 A30 30 0 0 0 74 309 L74 441 A30 30 0 0 0 104 471 L140 471 L140 445 L106 445 Q100 445 100 439 L100 311 Q100 305 106 305 L261 305 L261 314 Z" fill="url(#rl-vd)"/><path d="M1150 280 L1176 280 A30 30 0 0 1 1206 310 L1206 442 A30 30 0 0 1 1176 472 L1018 472 L1018 483 L993 459 L1018 436 L1018 446 L1174 446 Q1180 446 1180 440 L1180 312 Q1180 306 1174 306 L1150 306 Z" fill="url(#rl-vu)"/></svg>
+    <div class="ov" style="top:221px; inset-inline-start:287px">Part<br>Fabrication</div><div class="ov" style="top:221px; inset-inline-start:462px">Modules<br>Subassembly</div><div class="ov" style="top:221px; inset-inline-start:638px">Part<br>Assembly</div><div class="ov" style="top:221px; inset-inline-start:822px">Remanufacture</div><div class="ov" style="top:221px; inset-inline-start:1005px">Customer</div><div class="ov" style="top:382px; inset-inline-start:108px">Raw<br>Materials</div><div class="ov" style="top:382px; inset-inline-start:284px">Part<br>Fabrication</div><div class="ov" style="top:382px; inset-inline-start:460px">Remanufacture</div><div class="ov" style="top:382px; inset-inline-start:643px">Repair</div><div class="ov" style="top:382px; inset-inline-start:827px">Reuse</div>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="367,333 397,365 381,365 381,388 353,388 353,365 337,365" fill="url(#rl-up)"/><polygon points="543,333 573,365 557,365 557,388 529,388 529,365 513,365" fill="url(#rl-up)"/><polygon points="720,333 750,365 734,365 734,388 706,388 706,365 690,365" fill="url(#rl-up)"/><polygon points="906,333 936,365 920,365 920,388 892,388 892,365 876,365" fill="url(#rl-up)"/></svg>
+    <p class="big" style="top:163px; inset-inline-start:493px">FORWARD LOGISTICS</p><p class="big" style="top:546px; inset-inline-start:285px">REVERSE LOGISTICS</p>
+    <p class="ft">REVERSE LOGISTICS</p><div class="fl"></div><p class="pg">7</p>
+  </div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8">
+    <h1 class="st">Reverse Logistics PowerPoint Template</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="65,234 775,234 775,222.5 808,255.5 775,288.5 775,277 65,277" fill="url(#rl-pr)"/><path d="M826 252 A30 30 0 0 1 856 222 L907 222 L907 212 L936 237 L907 262 L907 252 L864 252 Q858 252 858 258 L858 365 L907 365 L907 355 L936 380 L907 405 L907 395 L858 395 L858 495 Q858 501 864 501 L907 501 L907 491 L936 516 L907 541 L907 531 L856 531 A30 30 0 0 1 826 501 Z" fill="#D9D9D9"/></svg>
+    <img class="pill mir" src="/templates/freeform/sl-reverse-logistics/assets/process.jpg" alt="Hand truck, truck, customer handover, parcel and warehouse">
+    <p class="big">REVERSE LOGISTICS PROCESS</p>
+    <div class="stp" style="inset-inline-start:101px"><p class="h">Retrieve</p><p class="b">Insert your desired text here.</p></div><div class="stp" style="inset-inline-start:255px"><p class="h">Transport</p><p class="b">Insert your desired text here.</p></div><div class="stp" style="inset-inline-start:389px"><p class="h">Receive</p><p class="b">Insert your desired text here.</p></div><div class="stp" style="inset-inline-start:518px"><p class="h">Inspect</p><p class="b">Insert your desired text here.</p></div><div class="stp" style="inset-inline-start:684px"><p class="h">Sort</p><p class="b">Insert your desired text here.</p></div>
+    <img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/out-1.jpg" alt="Store" style="top:110px; inset-inline-start:938px; width:140px; height:140px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/out-2.jpg" alt="Recycling symbol" style="top:308px; inset-inline-start:938px; width:140px; height:140px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/out-3.jpg" alt="Scrap bin" style="top:494px; inset-inline-start:938px; width:140px; height:140px">
+    <p class="h ol" style="top:236px; inset-inline-start:938px">Resale</p><p class="h ol" style="top:436px; inset-inline-start:938px">Recycle</p><p class="h ol" style="top:630px; inset-inline-start:938px">Scrap</p>
+    <p class="b ob" style="top:147px">Insert your desired text here.</p><p class="b ob" style="top:350px">Insert your desired text here.</p><p class="b ob" style="top:531px">Insert your desired text here.</p>
+    <p class="ft">REVERSE LOGISTICS</p><div class="fl"></div><p class="pg">8</p>
+  </div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9">
+    <h1 class="st">Reverse Logistics PowerPoint Template</h1>
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M361 548 A279 279 0 0 1 919 548" fill="none" stroke="#D4E0F8" stroke-width="20"/></svg>
+    <img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/rs-1.jpg" alt="Courier handing a parcel to a customer" style="top:481px; inset-inline-start:294px; width:136px; height:136px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/rs-2.jpg" alt="Store" style="top:300px; inset-inline-start:354px; width:136px; height:136px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/rs-3.jpg" alt="Warehouse" style="top:202px; inset-inline-start:572px; width:136px; height:136px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/rs-4.jpg" alt="Recycling symbol" style="top:300px; inset-inline-start:785px; width:136px; height:136px"><img class="circ" src="/templates/freeform/sl-reverse-logistics/assets/rs-5.jpg" alt="Courier handing a parcel to a customer" style="top:481px; inset-inline-start:850px; width:136px; height:136px">
+    <p class="ctr">5 Rs Model<br>of Reverse<br>Logistics</p>
+    <div class="blk " style="top:148px; inset-inline-start:704px; width:240px"><p class="h">Repairs</p><p class="b">Insert your desired text here. This is a sample text.</p></div><div class="blk " style="top:267px; inset-inline-start:951px; width:240px"><p class="h">Recycling and<br>Disposal</p><p class="b">Insert your desired text here. This is a sample text.</p></div><div class="blk " style="top:511px; inset-inline-start:1000px; width:240px"><p class="h">Rreplacement</p><p class="b">Insert your desired text here. This is a sample text.</p></div><div class="blk end" style="top:267px; inset-inline-start:83px; width:240px"><p class="h">Reselling Returned<br>Products</p><p class="b">Insert your desired text here. This is a sample text.</p></div><div class="blk end" style="top:485px; inset-inline-start:40px; width:240px"><p class="h">Returns and<br>Exchanges</p><p class="b">Insert your desired text here. This is a sample text.</p></div>
+    <p class="ft">REVERSE LOGISTICS</p><div class="fl"></div><p class="pg">9</p>
+  </div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><polygon points="0,0 363,0 195,720 0,720" fill="url(#rl-or)"/><polygon points="243,118 279,118 176,563 140,563" fill="url(#rl-thin)"/><polygon points="315,0 437,0 305,563 183,563" fill="url(#rl-st2)"/><polygon points="341,0 410,0 337,313 268,313" fill="rgb(255 255 255 / .18)"/><polygon points="43,634 73,634 53,720 23,720" fill="url(#rl-st)"/><polygon points="1127,0 1148,0 1133,63 1112,63" fill="url(#rl-st2)"/><polygon points="1157,0 1225,0 1200,110 1131,110" fill="url(#rl-st2)"/></svg>
+    <div class="vl"></div>
+    <h1 class="bt">THANK<br>YOU</h1>
+    <p class="tx">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 10</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

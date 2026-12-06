@@ -1,0 +1,68 @@
+{
+  "key": "sl-nanotech-company-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🔬",
+  "name": "نانوتك — الملف التعريفي للشركة",
+  "nameEn": "Nanotech Company Profile",
+  "description": "ثلاث عشرة شريحة بسداسيات متدرّجة: من نحن، التقنية، المنتجات، البحث، الفريق، الشراكات، المالية، المحطات",
+  "descriptionEn": "13 hexagon-styled slides: about, technology, products, R&D, team, partnerships, financials, milestones",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "من نحن: الرؤية والرسالة",
+      "titleEn": "About Us: Vision & Mission"
+    },
+    {
+      "title": "فرص تقنية النانو",
+      "titleEn": "Nanotechnology Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "التقنية والابتكار",
+      "titleEn": "Our Technology"
+    },
+    {
+      "title": "المنتجات والتطبيقات",
+      "titleEn": "Products & Applications"
+    },
+    {
+      "title": "البحث والتطوير",
+      "titleEn": "Research & Development",
+      "needsData": true
+    },
+    {
+      "title": "الميزة التنافسية",
+      "titleEn": "Competitive Advantage"
+    },
+    {
+      "title": "فريق الخبراء",
+      "titleEn": "Team of Experts"
+    },
+    {
+      "title": "الشراكات الاستراتيجية",
+      "titleEn": "Strategic Partnerships"
+    },
+    {
+      "title": "البيانات المالية والتوقعات",
+      "titleEn": "Financials & Projections",
+      "needsData": true
+    },
+    {
+      "title": "النمو والمحطات",
+      "titleEn": "Growth & Milestones"
+    },
+    {
+      "title": "شكرًا وتواصل",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والسداسيات وغيّر النصوص والأرقام فقط؛ أرقام الرسم البياني في الشريحة 11 تُعدَّل في كتلة chart-data (البنود والسلاسل وقيمها)."
+}

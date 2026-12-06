@@ -1,0 +1,25 @@
+{
+  "key": "sl-ogsm-model",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🎯",
+  "name": "غايات وأهداف واستراتيجيات ومقاييس",
+  "nameEn": "OGSM Model",
+  "description": "ثلاث شرائح لنموذج الغايات والأهداف والاستراتيجيات والمقاييس: أعمدة، وصفوف، وأسهم متتابعة",
+  "descriptionEn": "Three OGSM slides (Objectives, Goals, Strategies, Measures): columns, rows and a chevron flow",
+  "sections": [
+    {
+      "title": "الأعمدة الأربعة",
+      "titleEn": "OGSM Columns"
+    },
+    {
+      "title": "الصفوف بالتفاصيل",
+      "titleEn": "OGSM Rows"
+    },
+    {
+      "title": "التسلسل بالأسهم",
+      "titleEn": "OGSM Chevron Flow"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان الأربعة والأيقونات، وغيّر النصوص فقط."
+}

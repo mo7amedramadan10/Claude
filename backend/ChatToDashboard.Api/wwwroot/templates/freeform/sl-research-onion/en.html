@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Onion</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «بصلة البحث»: ست طبقات بيضاوية متداخلة بدرجات الأزرق (SVG)، تتغيّر مواضعها وأحجامها من شريحة لأخرى كأنها تكبير متدرّج، وتسميات بيضاء HTML مطلقة على كل طبقة. البصلة تنعكس أفقيًا في العربية والتسميات تتبعها بالخصائص المنطقية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #595959; --accent: #2F5596; --bg: #FFFFFF; --l1: #8EA9DB; --l2: #7694CA; --l3: #4F71AE; --l4: #2F5596; --l5: #28487E; --l6: #213C6E; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .onion { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  /* البصلة غير متماثلة أفقيًا (المركز مُزاح)، فتنعكس في العربية؛ التسميات تنعكس وحدها بالخصائص المنطقية */
+  html[dir="rtl"] .onion { transform: scaleX(-1); }
+  .onion .l1 { fill: var(--l1); } .onion .l2 { fill: var(--l2); } .onion .l3 { fill: var(--l3); }
+  .onion .l4 { fill: var(--l4); } .onion .l5 { fill: var(--l5); } .onion .l6 { fill: var(--l6); }
+  .ttl { position: absolute; top: 42px; inset-inline-start: 78px; margin: 0; font-size: 37.4px; font-weight: 400; line-height: 1.2; color: var(--ink); letter-spacing: -0.3px; white-space: nowrap; }
+  html[lang="ar"] .ttl { font-weight: 500; letter-spacing: 0; }
+  /* تسمية طبقة: أعلاها = منتصف السطر − 17px */
+  .lb { position: absolute; margin: 0; font-size: 26.5px; line-height: 34px; color: #FFFFFF; white-space: nowrap; font-weight: 400; text-align: start; }
+  html[lang="ar"] .lb { font-weight: 500; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="630" cy="405" rx="371" ry="298"/><ellipse class="l2" cx="577" cy="405" rx="298" ry="235"/><ellipse class="l3" cx="517" cy="405" rx="223" ry="176"/><ellipse class="l4" cx="468" cy="405" rx="152" ry="120"/><ellipse class="l5" cx="432" cy="405" rx="99" ry="61"/><ellipse class="l6" cx="395" cy="405" rx="43" ry="34"/></svg><h1 class="ttl">Research Onion PowerPoint Template</h1></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="842" cy="351" rx="876" ry="703"/><ellipse class="l2" cx="717" cy="351" rx="704" ry="556"/><ellipse class="l3" cx="576" cy="351" rx="529" ry="417"/><ellipse class="l4" cx="462" cy="351" rx="361" ry="285"/><ellipse class="l5" cx="375" cy="351" rx="238" ry="145"/><ellipse class="l6" cx="295" cy="351" rx="126" ry="81"/></svg><p class="lb core" style="top:319px;inset-inline-start:193px">Data Collection<br>&amp; Data Analysis</p></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="809" cy="351" rx="967" ry="770"/><ellipse class="l2" cx="671" cy="351" rx="777" ry="607"/><ellipse class="l3" cx="516" cy="351" rx="582" ry="459"/><ellipse class="l4" cx="390" cy="351" rx="397" ry="313"/><ellipse class="l5" cx="294" cy="351" rx="261" ry="159"/><ellipse class="l6" cx="167" cy="351" rx="127" ry="81"/></svg><p class="lb core" style="top:319px;inset-inline-start:67px">Data Collection<br>&amp; Data Analysis</p><p class="lb" style="top:271px;inset-inline-start:316px">Cross-sectional</p><p class="lb" style="top:381px;inset-inline-start:316px">Longitudinal</p></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="766" cy="351" rx="967" ry="770"/><ellipse class="l2" cx="628" cy="351" rx="777" ry="607"/><ellipse class="l3" cx="473" cy="351" rx="582" ry="459"/><ellipse class="l4" cx="347" cy="351" rx="397" ry="313"/><ellipse class="l5" cx="252" cy="351" rx="262" ry="159"/><ellipse class="l6" cx="146" cy="351" rx="127" ry="81"/></svg><p class="lb core" style="top:319px;inset-inline-start:44px">Data Collection<br>&amp; Data Analysis</p><p class="lb" style="top:271px;inset-inline-start:275px">Cross-sectional</p><p class="lb" style="top:381px;inset-inline-start:275px">Longitudinal</p><p class="lb" style="top:227px;inset-inline-start:501px">Mono-method</p><p class="lb" style="top:329px;inset-inline-start:529px">Mixed methods</p><p class="lb" style="top:421px;inset-inline-start:498px">Multi-method</p></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="900" cy="351" rx="1100" ry="900"/><ellipse class="l2" cx="742" cy="351" rx="535" ry="519"/><ellipse class="l3" cx="396" cy="351" rx="533" ry="443"/><ellipse class="l4" cx="223" cy="351" rx="397" ry="313"/><ellipse class="l5" cx="127" cy="351" rx="261" ry="159"/><ellipse class="l6" cx="45" cy="351" rx="101" ry="91"/></svg><p class="lb core" style="top:319px;inset-inline-end:1149px">Data Collection<br>&amp; Data Analysis</p><p class="lb" style="top:271px;inset-inline-start:150px">Cross-sectional</p><p class="lb" style="top:381px;inset-inline-start:150px">Longitudinal</p><p class="lb" style="top:246px;inset-inline-start:375px">Mono-method</p><p class="lb" style="top:329px;inset-inline-start:424px">Mixed methods</p><p class="lb" style="top:421px;inset-inline-start:375px">Multi-method</p><p class="lb" style="top:38px;inset-inline-start:477px">Experiment</p><p class="lb" style="top:116px;inset-inline-start:615px">Survey</p><p class="lb" style="top:208px;inset-inline-start:681px">Case Study</p><p class="lb" style="top:319px;inset-inline-start:699px">Action research</p><p class="lb" style="top:441px;inset-inline-start:664px">Grounded Theory</p><p class="lb" style="top:550px;inset-inline-start:585px">Ethnography</p><p class="lb" style="top:641px;inset-inline-start:443px">Archival research</p></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="800" cy="351" rx="1100" ry="900"/><ellipse class="l2" cx="777" cy="351" rx="476" ry="517"/><ellipse class="l3" cx="315" cy="351" rx="555" ry="476"/><ellipse class="l4" cx="93" cy="351" rx="436" ry="344"/><ellipse class="l5" cx="-11" cy="351" rx="287" ry="178"/><ellipse class="l6" cx="-101" cy="351" rx="110" ry="100"/></svg><p class="lb" style="top:271px;inset-inline-start:41px">Cross-sectional</p><p class="lb" style="top:381px;inset-inline-start:41px">Longitudinal</p><p class="lb" style="top:246px;inset-inline-start:265px">Mono-method</p><p class="lb" style="top:329px;inset-inline-start:314px">Mixed methods</p><p class="lb" style="top:421px;inset-inline-start:265px">Multi-method</p><p class="lb" style="top:38px;inset-inline-start:368px">Experiment</p><p class="lb" style="top:116px;inset-inline-start:506px">Survey</p><p class="lb" style="top:208px;inset-inline-start:572px">Case Study</p><p class="lb" style="top:319px;inset-inline-start:590px">Action research</p><p class="lb" style="top:441px;inset-inline-start:555px">Grounded Theory</p><p class="lb" style="top:550px;inset-inline-start:476px">Ethnography</p><p class="lb" style="top:641px;inset-inline-start:334px">Archival research</p></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><svg class="onion" viewBox="0 0 1280 720" aria-hidden="true"><ellipse class="l1" cx="700" cy="351" rx="1100" ry="900"/><ellipse class="l2" cx="559" cy="351" rx="480" ry="519"/><ellipse class="l3" cx="100" cy="351" rx="557" ry="476"/><ellipse class="l4" cx="-116" cy="351" rx="432" ry="344"/><ellipse class="l5" cx="-224" cy="351" rx="287" ry="175"/></svg><p class="lb" style="top:271px;inset-inline-end:1258px">Cross-sectional</p><p class="lb" style="top:246px;inset-inline-start:60px">Mono-method</p><p class="lb" style="top:329px;inset-inline-start:109px">Mixed methods</p><p class="lb" style="top:421px;inset-inline-start:60px">Multi-method</p><p class="lb" style="top:38px;inset-inline-start:163px">Experiment</p><p class="lb" style="top:116px;inset-inline-start:301px">Survey</p><p class="lb" style="top:208px;inset-inline-start:367px">Case Study</p><p class="lb" style="top:319px;inset-inline-start:385px">Action research</p><p class="lb" style="top:441px;inset-inline-start:350px">Grounded Theory</p><p class="lb" style="top:550px;inset-inline-start:271px">Ethnography</p><p class="lb" style="top:641px;inset-inline-start:129px">Archival research</p><p class="lb" style="top:84px;inset-inline-start:679px">Deductive</p><p class="lb" style="top:605px;inset-inline-start:662px">Inductive</p><p class="lb" style="top:16px;inset-inline-start:982px">Positivism</p><p class="lb" style="top:89px;inset-inline-start:1018px">Realism</p><p class="lb" style="top:163px;inset-inline-start:1033px">Interpretivism</p><p class="lb" style="top:235px;inset-inline-start:1054px">Objectivism</p><p class="lb" style="top:308px;inset-inline-start:1062px">Subjectivism</p><p class="lb" style="top:382px;inset-inline-start:1062px">Pragmatism</p><p class="lb" style="top:455px;inset-inline-start:1043px">Functionalism</p><p class="lb" style="top:528px;inset-inline-start:1033px">Interpretive</p><p class="lb" style="top:601px;inset-inline-start:1004px">Radical humanism</p><p class="lb" style="top:675px;inset-inline-start:972px">Radical structuralism</p></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 7</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

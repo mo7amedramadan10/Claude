@@ -1,0 +1,61 @@
+{
+  "key": "sl-product-training",
+  "kind": "slides",
+  "category": "hr",
+  "icon": "🎓",
+  "name": "التدريب على المنتج",
+  "nameEn": "Product Training",
+  "description": "إحدى عشرة شريحة لتدريب الفرق على منتج: الأهداف، والميزات، وخطوات البدء، وخارطة الطريق، والدعم والأسئلة",
+  "descriptionEn": "Eleven slides to train teams on a product: objectives, features, getting started, roadmap, support and Q&A",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "أهداف التدريب (قبل وبعد)",
+      "titleEn": "Training Objectives (Before & After)",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على المنتج",
+      "titleEn": "Product Overview",
+      "needsData": true
+    },
+    {
+      "title": "الميزات الأساسية",
+      "titleEn": "Core Features"
+    },
+    {
+      "title": "خطوات البدء",
+      "titleEn": "Getting Started"
+    },
+    {
+      "title": "حالات الاستخدام الرئيسية",
+      "titleEn": "Key Use Cases",
+      "needsData": true
+    },
+    {
+      "title": "نصائح وأفضل الممارسات",
+      "titleEn": "Tips & Best Practices"
+    },
+    {
+      "title": "أساسيات حل المشكلات",
+      "titleEn": "Troubleshooting Basics"
+    },
+    {
+      "title": "خارطة الطريق",
+      "titleEn": "Roadmap"
+    },
+    {
+      "title": "الدعم والموارد",
+      "titleEn": "Support & Resources",
+      "needsData": true
+    },
+    {
+      "title": "أسئلة",
+      "titleEn": "Any Questions?"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والتدرّجات والصور، وغيّر النصوص والأرقام فقط (نسب قبل/بعد، والمؤشرات، والأعضاء النشطين)."
+}

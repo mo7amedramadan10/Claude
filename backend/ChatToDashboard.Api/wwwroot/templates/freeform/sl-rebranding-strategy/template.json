@@ -1,0 +1,17 @@
+{
+  "key": "sl-rebranding-strategy",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "🔄",
+  "name": "استراتيجية إعادة بناء العلامة",
+  "nameEn": "Rebranding Strategy",
+  "description": "شريحة ختامية «أسئلة ونقاش» بأربع خطوات تالية مرقّمة لإعادة بناء العلامة التجارية",
+  "descriptionEn": "Closing \"Questions & Discussion\" slide with four numbered next steps for a rebrand",
+  "sections": [
+    {
+      "title": "أسئلة ونقاش",
+      "titleEn": "Questions & Discussion"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ الزخرفة في الزاوية رسم SVG ثابت يُعكس في العربية."
+}

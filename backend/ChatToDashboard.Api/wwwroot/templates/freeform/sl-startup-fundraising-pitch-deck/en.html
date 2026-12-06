@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup Fundraising Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «عرض جمع التمويل للشركات الناشئة»: لوحات مسطّحة بثلاث درجات خضراء رمادية مع أزرق داكن وأصفر ليموني، شريط حافة جانبي بلونين، عناوين بجزء غامق وجزء خفيف، صور فوتوغرافية مقصوصة، رسما أعمدة وحلقتان من كتلتي chart-data وchart-data-2. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #111111; --ink-2: #333333; --accent: #789E9F; --lt: #B8D8D7; --md: #789E9F; --dk: #4F6266; --navy: #091441; --lime: #DCD92A; --pale: #F0F6F6; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .frame > * { position: absolute; margin: 0; }
+  .edge { top: 0; inset-inline-start: 0; width: 8px; height: 720px; background: linear-gradient(to bottom, var(--lt) 0 512px, var(--md) 512px); }
+  .cn { top: 72px; inset-inline-start: 42px; font-size: 17px; line-height: 22px; letter-spacing: 3px; color: var(--ink); white-space: nowrap; }
+  .ttl { top: 106px; inset-inline-start: 36px; font-size: 43px; line-height: 58px; font-weight: 300; color: var(--md); white-space: nowrap; letter-spacing: -.3px; }
+  .ttl b { font-weight: 700; }
+  html[lang="ar"] .cn { letter-spacing: 0; font-size: 19px; }
+  html[lang="ar"] .ttl { font-weight: 400; }
+  html[lang="ar"] .ttl b { font-weight: 800; }
+  .stmt { font-size: 25px; line-height: 32px; color: var(--ink); }
+  .txt { font-size: 18px; line-height: 23px; color: var(--ink); }
+  .hd { font-size: 22px; line-height: 29px; font-weight: 700; color: var(--ink); }
+  .ph { width: auto; object-fit: cover; display: block; }
+  .flip { }
+  html[dir="rtl"] .flip { transform: scaleX(-1); }
+  .ico svg { width: 100%; height: 100%; display: block; }
+  .vbar { width: 7px; }
+  .logo { color: var(--md); }
+  .logo svg { width: 100%; height: 100%; }
+  .logot { font-size: 17px; line-height: 23px; letter-spacing: 2.6px; color: var(--ink); }
+  html[lang="ar"] .logot { letter-spacing: 0; font-size: 18px; }
+  html[lang="ar"] .hd, html[lang="ar"] b, html[lang="ar"] strong { font-weight: 800; }
+
+  /* 1) الغلاف */
+  .s1 .pa { top: 0; inset-inline-start: 0; width: 852px; height: 496px; background: var(--md); }
+  .s1 .pb { top: 496px; inset-inline-start: 0; width: 852px; height: 224px; background: var(--dk); }
+  .s1 .bar { top: 159px; inset-inline-start: 40px; width: 31px; height: 476px; background: linear-gradient(to bottom, #B8DBDD 0 337px, var(--md) 337px); }
+  .s1 .t1 { top: 190px; inset-inline-start: 103px; font-size: 62px; line-height: 77px; font-weight: 700; color: #fff; letter-spacing: -.2px; }
+  html[lang="ar"] .s1 .t1 { font-weight: 800; font-size: 60px; line-height: 77px; }
+  .s1 .t2 { top: 435px; inset-inline-start: 103px; font-size: 31px; line-height: 40px; font-weight: 300; color: var(--lt); letter-spacing: 2.4px; white-space: nowrap; }
+  html[lang="ar"] .s1 .t2 { letter-spacing: 0; font-weight: 400; }
+  .s1 .t3 { top: 549px; inset-inline-start: 100px; width: 520px; font-size: 22px; line-height: 29px; color: #fff; }
+
+  /* 2) جدول الأعمال */
+  .s2 .ag { inset-inline-start: 0; width: 470px; }
+  .s2 .num { font-size: 34px; line-height: 44px; font-weight: 300; color: var(--lt); }
+  .s2 .sm { font-size: 18px; line-height: 24px; color: var(--ink); white-space: nowrap; }
+  .s2 .tp { font-size: 26px; line-height: 34px; color: var(--ink); white-space: nowrap; }
+  .s2 .sep { height: 1px; background: var(--md); }
+
+  /* 3) المشكلة */
+  .s3 .rp { top: 0; inset-inline-end: 0; width: 417px; height: 720px; background: var(--dk); }
+  .s3 .val { font-size: 50px; line-height: 60px; color: var(--md); white-space: nowrap; }
+  .s3 .ln { height: 1px; background: var(--md); }
+  .s3 .hd { width: 220px; }
+  .s3 .txt { width: 240px; }
+  .s3 .big { top: 235px; inset-inline-start: 904px; width: 320px; font-size: 30px; line-height: 38px; font-weight: 700; color: #fff; }
+  .s3 .rb { top: 375px; inset-inline-start: 902px; width: 212px; height: 7px; background: var(--md); }
+  .s3 .rt { top: 428px; inset-inline-start: 904px; width: 330px; font-size: 22px; line-height: 29px; color: #F2F2F2; }
+
+  /* 4) الحل */
+  .s4 .card { top: 287px; height: 365px; }
+  .s4 .c1 { background: linear-gradient(to bottom, #E3EFEF, #E9F1F3 31%, #F6F9F9 54%, #fff 92%); }
+  .s4 .c2 { background: linear-gradient(to bottom, #C9D9D9, #D5E1E1 31%, #F1F5F5 54%, #fff 92%); }
+  .s4 .c3 { background: linear-gradient(to bottom, #B5C3C6, #C6D0D2 31%, #ECF0F0 54%, #fff 92%); }
+  .s4 .c4 { background: linear-gradient(to bottom, #F2EFAA, #F3F3BF 31%, #FAFAE6 54%, #fff 92%); }
+  .s4 .halo { top: 180px; width: 214px; height: 214px; border-radius: 50%; }
+  .s4 .circ { top: 184px; width: 178px; height: 178px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 -16px 22px rgb(0 0 0 / .06); }
+  .s4 .circ svg { width: 76px; height: 76px; }
+  .s4 .hd { width: 170px; }
+  .s4 .bi { width: 16px; height: 16px; color: var(--ink); }
+  .s4 .bt { width: 225px; font-size: 15.4px; line-height: 19.5px; color: var(--ink); }
+
+  /* 5) توقيت السوق */
+  .s5 .kv { font-size: 46px; line-height: 56px; font-weight: 700; color: var(--dk); white-space: nowrap; }
+  .s5 .kl { height: 1px; width: 160px; background: #333; }
+  .s5 .pill { height: 135px; inset-inline-end: 18px; border-start-start-radius: 68px; border-end-start-radius: 68px; }
+  .s5 .pa { background: linear-gradient(90deg, #EEF5F5, #F6FAFA 45%, #fff 100%); }
+  .s5 .pb { background: linear-gradient(90deg, #AEC4C5, #CBD9DA 32%, #EEF3F3 62%, #fff 100%); }
+  html[dir="rtl"] .s5 .pa { background: linear-gradient(270deg, #EEF5F5, #F6FAFA 45%, #fff 100%); }
+  html[dir="rtl"] .s5 .pb { background: linear-gradient(270deg, #AEC4C5, #CBD9DA 32%, #EEF3F3 62%, #fff 100%); }
+  .s5 .pill > * { margin: 0; }
+  .s5 .pill .cc { position: absolute; top: 18px; inset-inline-start: 15px; width: 98px; height: 98px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 32px; font-weight: 700; color: var(--ink); }
+  .s5 .pill .ph2 { position: absolute; top: 41px; inset-inline-start: 133px; width: 155px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
+  .s5 .pill .pt { position: absolute; font-size: 18px; line-height: 23px; color: var(--ink); }
+
+  /* 6) حجم السوق */
+  .s6 .lb { top: 178px; inset-inline-start: 35px; width: 569px; height: 450px; background: var(--pale); border: 3px solid var(--lt); }
+  .s6 .lh { top: 245px; inset-inline-start: 60px; width: 500px; font-size: 30px; line-height: 38px; font-weight: 700; color: var(--ink); }
+  .s6 .ll { top: 360px; inset-inline-start: 58px; width: 522px; height: 1px; background: #666; }
+  .s6 .lt { inset-inline-start: 60px; width: 470px; font-size: 20px; line-height: 25px; color: var(--ink); }
+  .s6 .rb { inset-inline-start: 617px; inset-inline-end: 0; width: auto; height: 224px; }
+  .s6 .rb1 { top: 178px; background: var(--lt); color: var(--ink); }
+  .s6 .rb2 { top: 402px; background: var(--dk); color: #fff; }
+  .s6 .rb > * { position: absolute; margin: 0; }
+  .s6 .hh { inset-inline-start: 30px; font-size: 20px; line-height: 26px; letter-spacing: 5px; white-space: nowrap; }
+  html[lang="ar"] .s6 .hh { letter-spacing: 1px; }
+  .s6 .v { font-size: 31px; line-height: 38px; white-space: nowrap; }
+  .s6 .v.b { font-weight: 700; }
+  .s6 .yr { font-size: 18px; line-height: 24px; letter-spacing: 4px; }
+  html[lang="ar"] .s6 .yr { letter-spacing: 0; }
+  .s6 .ar { width: 32px; height: 32px; }
+  .s6 .rb2 .ar { color: var(--lt); }
+  .s6 .rt { inset-inline-start: 399px; width: 222px; font-size: 20px; line-height: 25.5px; }
+
+  /* 7) مزايا المنتج */
+  /* الصورة تُعكس في العربية حتى يبقى جزؤها المغطّى في الأصل تحت الإطار الأبيض والبطاقات */
+  html[dir="rtl"] .s7 .photo7 { transform: scaleX(-1); }
+  .s7 .wb { top: 325px; inset-inline-start: 823px; width: 201px; height: 310px; background: #fff; }
+  .s7 .pc { top: 344px; height: 272px; }
+  .s7 .pc > * { position: absolute; margin: 0; inset-inline-start: var(--px); }
+  .s7 .pc .n { top: 49px; font-size: 34px; line-height: 40px; font-weight: 300; }
+  .s7 .pc .h { top: 111px; width: 200px; font-size: 20px; line-height: 25px; font-weight: 700; }
+  .s7 .pc .t { top: 193px; width: 225px; font-size: 15.4px; line-height: 19.5px; }
+  .s7 .p1 { background: var(--lt); color: var(--dk); } .s7 .p1 .n { color: var(--md); } .s7 .p1 .t { color: #5A6D70; }
+  .s7 .p2 { background: var(--md); color: #fff; } .s7 .p2 .n { color: var(--lt); }
+  .s7 .p3 { background: var(--dk); color: #fff; } .s7 .p3 .n { color: var(--lt); }
+
+  /* 8) النمو */
+  .s8 .rp { top: 0; inset-inline-end: 0; width: 496px; height: 720px; background: var(--dk); }
+  .s8 .chh { top: 221px; font-size: 20px; line-height: 27px; font-weight: 700; }
+  .s8 .bc { top: 270px; width: 340px; height: 265px; }
+  .s8 .ct { top: 568px; width: 300px; font-size: 20px; line-height: 25px; color: var(--ink); }
+  .s8 .tile > * { position: absolute; margin: 0; }
+  .s8 .tl { inset-inline-end: 16px; font-size: 17px; line-height: 22px; letter-spacing: 3px; white-space: nowrap; }
+  html[lang="ar"] .s8 .tl { letter-spacing: 0; font-size: 18px; }
+  .s8 .tv { inset-inline-start: 10px; font-size: 40px; line-height: 50px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .s8 .pc53 { top: 284px; inset-inline-start: 843px; font-size: 64px; line-height: 72px; font-weight: 700; color: var(--md); white-space: nowrap; }
+  .s8 .pc53 sup { font-size: 38px; vertical-align: 24px; line-height: 0; }
+
+  /* 9) المنافسة */
+  .s9 .kv { font-size: 46px; line-height: 56px; font-weight: 700; white-space: nowrap; }
+  .s9 .dl { top: 446px; inset-inline-start: 32px; width: 319px; height: 0; border-top: 1px dashed #666; }
+  .s9 .q { height: 195px; width: 343px; }
+  .s9 .qi { background: linear-gradient(90deg, #fff, #E3EEEF); }
+  .s9 .qo { background: linear-gradient(90deg, #E3EEEF, #fff); }
+  html[dir="rtl"] .s9 .qi { background: linear-gradient(270deg, #fff, #E3EEEF); }
+  html[dir="rtl"] .s9 .qo { background: linear-gradient(270deg, #E3EEEF, #fff); }
+  .s9 .axes { top: 172px; inset-inline-start: 405px; width: 810px; height: 474px; }
+  html[dir="rtl"] .s9 .axes { transform: scaleX(-1); }
+  .s9 .bub { border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .s9 .bl { width: 160px; text-align: center; font-size: 17px; line-height: 22px; color: var(--ink); }
+
+  /* 10) نموذج العمل */
+  .s10 .ci { border-radius: 50%; }
+  .s10 .ci > * { position: absolute; margin: 0; inset-inline-start: 0; width: 100%; text-align: center; }
+  .s10 .cv { font-size: 34px; line-height: 42px; font-weight: 700; }
+  .s10 .cs { font-size: 19px; line-height: 23px; font-weight: 700; }
+  .s10 .ctx { font-size: 18px; line-height: 23px; }
+  .s10 .bp1 { top: 333px; inset-inline-start: 8px; width: 632px; height: 387px; background: var(--dk); }
+  .s10 .bp2 { top: 333px; inset-inline-start: 640px; width: 207px; height: 387px; background: var(--md); border-start-end-radius: 52px; }
+  .s10 .bst { top: 391px; inset-inline-start: 46px; font-size: 22px; line-height: 28px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .s10 .bv { top: 457px; font-size: 32px; line-height: 40px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .s10 .ba { top: 467px; width: 21px; height: 21px; color: var(--lt); }
+  .s10 .bl { inset-inline-start: 43px; width: 530px; height: 3px; background: var(--lt); }
+  .s10 .bh { top: 526px; width: 170px; font-size: 18px; line-height: 23px; font-weight: 700; color: var(--lt); }
+  .s10 .bt { top: 610px; width: 170px; font-size: 16px; line-height: 19px; color: #fff; }
+  .s10 .ir { top: 526px; inset-inline-start: 682px; width: 150px; font-size: 20px; line-height: 24px; font-weight: 700; color: #fff; }
+  .s10 .ri { top: 494px; width: 30px; height: 34px; color: var(--md); }
+  .s10 .rh { top: 538px; font-size: 18px; line-height: 23px; font-weight: 700; color: var(--md); white-space: nowrap; }
+  .s10 .rtx { top: 571px; width: 130px; font-size: 16px; line-height: 19px; color: var(--ink); }
+
+  /* 11) استخدام الأموال */
+  .s11 .dn { top: 202px; width: 316px; height: 316px; }
+  .s11 .pct { top: 293px; width: 316px; text-align: center; font-size: 50px; line-height: 62px; font-weight: 300; color: var(--md); }
+  .s11 .dh { top: 375px; width: 316px; padding: 0 70px; text-align: center; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); }
+  .s11 .dt { top: 548px; width: 316px; padding: 0 28px; text-align: center; font-size: 18px; line-height: 23px; color: var(--ink); }
+  .s11 .dv { top: 198px; inset-inline-start: 406px; width: 1px; height: 428px; background: var(--lt); }
+  .s11 .ui { width: 50px; height: 50px; color: var(--md); }
+  .s11 .uh { inset-inline-start: 942px; width: 180px; font-size: 20px; line-height: 25px; font-weight: 700; color: var(--ink); text-transform: uppercase; }
+  .s11 .ut { inset-inline-start: 942px; width: 260px; font-size: 18px; line-height: 22.5px; color: var(--ink); }
+
+  /* 12) فريق القيادة */
+  .s12 .lc { top: 238px; height: 200px; }
+  .s12 .nm { top: 274px; font-size: 22px; line-height: 28px; font-weight: 700; white-space: nowrap; }
+  .s12 .rl { top: 309px; font-size: 18px; line-height: 23px; white-space: nowrap; }
+  .s12 .ub { top: 445px; height: 7px; background: linear-gradient(90deg, var(--md) 0 120px, var(--lt) 120px); }
+  html[dir="rtl"] .s12 .ub { background: linear-gradient(270deg, var(--md) 0 120px, var(--lt) 120px); }
+  .s12 .lh { top: 480px; width: 370px; font-size: 19px; line-height: 25px; font-weight: 700; color: var(--ink); }
+  .s12 .lt { top: 564px; width: 290px; font-size: 19px; line-height: 25px; color: var(--ink); }
+
+  /* 13) خارطة الطريق */
+  .s13 .band { top: 193px; inset-inline-start: 8px; inset-inline-end: 0; height: 107px; background: var(--md); }
+  .s13 .phb { top: 224px; width: 281px; height: 54px; border: 2px solid #D5E8E8; display: grid; place-items: center; font-size: 20px; font-weight: 700; letter-spacing: 6px; color: #fff; white-space: nowrap; }
+  html[lang="ar"] .s13 .phb { letter-spacing: 1px; }
+  .s13 .hd { top: 322px; width: 170px; font-size: 24px; line-height: 29px; }
+  .s13 .pb { top: 400px; width: 265px; height: 6px; background: linear-gradient(90deg, var(--md) 0 80px, var(--lt) 80px); }
+  html[dir="rtl"] .s13 .pb { background: linear-gradient(270deg, var(--md) 0 80px, var(--lt) 80px); }
+  .s13 .txt { top: 429px; width: 280px; }
+  .s13 .gl { top: 499px; width: 276px; height: 1px; background: #CCCCCC; }
+  .s13 .bi { width: 16px; height: 16px; color: var(--ink); }
+  .s13 .bt { width: 240px; font-size: 16px; line-height: 19.5px; color: var(--ink); }
+
+  /* 14) المطلوب */
+  .s14 .r1 { top: 0; inset-inline-start: 973px; inset-inline-end: 0; height: 325px; background: var(--lt); }
+  .s14 .r2 { top: 325px; inset-inline-start: 1047px; inset-inline-end: 0; height: 395px; background: var(--md); }
+  .s14 .tl { inset-inline-start: 36px; width: 801px; height: 1px; background: var(--dk); }
+  .s14 .kh { top: 349px; font-size: 22px; line-height: 28px; font-weight: 700; color: var(--md); white-space: nowrap; }
+  .s14 .kt { top: 416px; width: 230px; font-size: 22px; line-height: 29px; color: var(--ink); }
+  .s14 .kl { top: 510px; width: 228px; padding: 0; list-style: none; font-size: 20px; line-height: 25px; color: var(--ink); }
+  .s14 .kl li { position: relative; padding-inline-start: 18px; margin-bottom: 17px; }
+  .s14 .kl li::before { content: ''; position: absolute; top: 11px; inset-inline-start: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+  .s14 .o1 { top: 153px; inset-inline-start: 856px; width: 344px; height: 344px; border-radius: 50%; background: linear-gradient(160deg, rgb(255 255 255 / .55), rgb(243 246 250 / .62)); }
+  .s14 .o2 { top: 191px; inset-inline-start: 892px; width: 270px; height: 270px; border-radius: 50%; background: #fff; box-shadow: 3px 7px 12px rgb(70 70 120 / .32); }
+  .s14 .o3 { top: 214px; inset-inline-start: 915px; width: 224px; height: 224px; border-radius: 50%; background: linear-gradient(to bottom, #fff, #F5F6F9); }
+  .s14 .amt { top: 292px; inset-inline-start: 892px; width: 270px; text-align: center; font-size: 52px; line-height: 64px; font-weight: 700; color: var(--md); white-space: nowrap; }
+
+  /* 15) الشكر */
+  .s15 .pa { top: 0; inset-inline-start: 0; width: 852px; height: 496px; background: var(--md); }
+  .s15 .pb { top: 496px; inset-inline-start: 0; width: 776px; height: 224px; background: var(--dk); }
+  .s15 .pp { top: 188px; inset-inline-start: 776px; width: 428px; height: 532px; background: var(--pale); }
+  .s15 .bn { top: 72px; inset-inline-start: 42px; font-size: 17px; line-height: 22px; letter-spacing: 3px; color: var(--lt); white-space: nowrap; }
+  html[lang="ar"] .s15 .bn { letter-spacing: 0; font-size: 19px; }
+  .s15 .ty { top: 108px; inset-inline-start: 36px; font-size: 62px; line-height: 72px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .s15 .cw { top: 178px; inset-inline-start: 36px; font-size: 58px; line-height: 72px; font-weight: 300; color: #fff; white-space: nowrap; }
+  html[lang="ar"] .s15 .cw { font-weight: 400; }
+  .s15 .tx { top: 290px; inset-inline-start: 37px; width: 640px; font-size: 22px; line-height: 29px; color: #fff; }
+  .s15 .tg { top: 562px; inset-inline-start: 40px; width: 720px; font-size: 28px; line-height: 38px; font-weight: 700; color: #fff; }
+  .s15 .ci { width: 38px; height: 38px; color: var(--navy); }
+  .s15 .ct { inset-inline-start: 831px; width: 340px; font-size: 20px; line-height: 25px; color: var(--ink); }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1"><div class="pa"></div><div class="pb"></div><img class="ph photo1" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/building.jpg" alt="Glass office tower against the sky" style="top:0px;inset-inline-start:852px;width:428px;height:497px;"><i class="bar"></i><h1 class="t1">STARTUP<br>FUNDRAISING<br>PITCH DECK</h1><p class="t2">PRESENTATION TEMPLATE</p><p class="t3">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><div class="logo" style="top:568px;inset-inline-start:950px;width:54px;height:58px;"><svg viewBox="0 0 54 58" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 2.5C21 -.5 37 1 46.5 4.5c5 2 6.5 6 6 11-.8 9-1.5 18-1.8 27-.2 5.5-3.5 9-9 10.5C30 55.5 17 57.5 9.5 57c-5-.3-7.8-3.5-8.3-8.5C.5 37.5 0 26 1.4 14 2.2 7.8 4.5 3.6 9 2.5zM14.5 13.5c-2.4.4-3.5 2.2-3.6 4.6-.4 7-.2 13.6.4 20 .3 2.6 2 4.1 4.6 4 6.8-.3 13.8-1.4 20.4-3.4 2.4-.7 3.6-2.3 3.8-4.8.4-5 .7-10 .8-15 .1-2.6-1.2-4.4-3.8-4.9-7.6-1.4-15.2-1.5-22.6-.5z"/></svg></div><p class="logot" style="top:575px;inset-inline-start:1035px;">YOUR COMPANY<br>LOGO HERE</p></div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2"><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>AGENDA</b> SLIDE</h1><p class="stmt" style="top:212px;inset-inline-start:40px;width:425px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><img class="ph" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/tunnel.jpg" alt="Hot-air balloon at the end of a spiral tunnel" style="top:326px;inset-inline-start:0px;width:655px;height:394px;"><i class="vbar" style="top:77px;inset-inline-start:655px;height:643px;background:linear-gradient(to bottom,var(--lt) 0 456px,var(--md) 456px);"></i><p class="num" style="top:104px;inset-inline-start:698px;">01</p><p class="sm" style="top:106px;inset-inline-start:771px;">Insert desired text here</p><p class="tp" style="top:137px;inset-inline-start:771px;">Topic Placeholder</p><i class="sep" style="top:194px;inset-inline-start:769px;width:447px;"></i><p class="num" style="top:220px;inset-inline-start:698px;">02</p><p class="sm" style="top:222px;inset-inline-start:771px;">Insert desired text here</p><p class="tp" style="top:253px;inset-inline-start:771px;">Topic Placeholder</p><i class="sep" style="top:310px;inset-inline-start:769px;width:447px;"></i><p class="num" style="top:337px;inset-inline-start:698px;">03</p><p class="sm" style="top:339px;inset-inline-start:771px;">Insert desired text here</p><p class="tp" style="top:370px;inset-inline-start:771px;">Topic Placeholder</p><i class="sep" style="top:427px;inset-inline-start:769px;width:447px;"></i><p class="num" style="top:453px;inset-inline-start:698px;">04</p><p class="sm" style="top:455px;inset-inline-start:771px;">Insert desired text here</p><p class="tp" style="top:486px;inset-inline-start:771px;">Topic Placeholder</p><i class="sep" style="top:543px;inset-inline-start:769px;width:447px;"></i><p class="num" style="top:569px;inset-inline-start:698px;">05</p><p class="sm" style="top:571px;inset-inline-start:771px;">Insert desired text here</p><p class="tp" style="top:602px;inset-inline-start:771px;">Topic Placeholder</p></div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>THE PROBLEM</b> SLIDE</h1><div class="rp"></div><p class="val" style="top:287px;inset-inline-start:38px;">$60Bn</p><i class="ln" style="top:382px;inset-inline-start:35px;width:208px;"></i><h2 class="hd" style="top:428px;inset-inline-start:40px;">Heading Placeholder</h2><p class="txt" style="top:505px;inset-inline-start:40px;">Insert your desired text here. This is a sample text.</p><p class="val" style="top:287px;inset-inline-start:310px;">+50%</p><i class="ln" style="top:382px;inset-inline-start:317px;width:208px;"></i><h2 class="hd" style="top:428px;inset-inline-start:322px;">Heading Placeholder</h2><p class="txt" style="top:505px;inset-inline-start:322px;">Insert your desired text here. This is a sample text.</p><p class="val" style="top:287px;inset-inline-start:610px;">$150K</p><i class="ln" style="top:382px;inset-inline-start:607px;width:208px;"></i><h2 class="hd" style="top:428px;inset-inline-start:612px;">Heading Placeholder</h2><p class="txt" style="top:505px;inset-inline-start:612px;">Insert your desired text here. This is a sample text.</p><p class="big">Insert your<br>main problem<br>statement here.</p><i class="rb"></i><p class="rt">Insert your desired statement here. Insert your desired text here. This is a sample text.</p></div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>THE SOLUTION</b> SLIDE</h1><div class="card c1" style="top:287px;inset-inline-start:35px;width:272px;"></div><i class="halo" style="top:181px;inset-inline-start:63px;background:radial-gradient(circle at 50% 45%, transparent 82px, #B8D8D733 86px, #B8D8D722 96px, transparent 107px);"></i><div class="circ" style="top:183px;inset-inline-start:81px;background:#B8D8D7;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.4 9.2h9.2c.7 0 1.2.6 1 1.3l-1.3 4.9c-.3 1.1-1.3 1.8-2.4 1.8h-3.8c-1.1 0-2.1-.7-2.4-1.8l-1.3-4.9c-.2-.7.3-1.3 1-1.3z"/><rect x="6.3" y="5.2" width="2.4" height="3" rx=".8"/><rect x="9.4" y="4.6" width="2.4" height="3" rx=".8"/><rect x="12.4" y="4.6" width="2.4" height="3" rx=".8"/><rect x="15.4" y="5.2" width="2.4" height="3" rx=".8"/><rect x="2.6" y="9.2" width="2.6" height="4.6" rx=".9"/><rect x="18.8" y="9.2" width="2.6" height="4.6" rx=".9"/><path d="M3 15.6h2.2l-.6 2.4M19 15.6h2.2l.6 2.4M6.4 18.6h1.8M15.8 18.6h1.8" stroke="currentColor" stroke-width="1" fill="none"/></svg></div><h2 class="hd" style="top:412px;inset-inline-start:54px;">Heading Placeholder</h2><span class="ico bi" style="top:517px;inset-inline-start:54px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:516px;inset-inline-start:86px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:589px;inset-inline-start:54px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:588px;inset-inline-start:86px;">Insert your desired text here. This is a sample text.</p><div class="card c2" style="top:287px;inset-inline-start:343px;width:272px;"></div><i class="halo" style="top:181px;inset-inline-start:371px;background:radial-gradient(circle at 50% 45%, transparent 82px, #789E9F33 86px, #789E9F22 96px, transparent 107px);"></i><div class="circ" style="top:183px;inset-inline-start:389px;background:#789E9F;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 12.5h5.4l1.4 2.6h5.4l1.4-2.6h5.4v7.4H2.5z"/><path d="M4.2 12.5L6 7.6h4.6v1.8H7.2l-1 3.1zM19.8 12.5l-.9-2.5 1.7-.6 1.2 3.1z"/><circle cx="16.6" cy="6.4" r="4.3"/><path d="M14.6 6.5l1.5 1.5 2.7-2.9" fill="none" stroke="#789E9F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="hd" style="top:412px;inset-inline-start:362px;">Heading Placeholder</h2><span class="ico bi" style="top:517px;inset-inline-start:362px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:516px;inset-inline-start:394px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:589px;inset-inline-start:362px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:588px;inset-inline-start:394px;">Insert your desired text here. This is a sample text.</p><div class="card c3" style="top:287px;inset-inline-start:651px;width:273px;"></div><i class="halo" style="top:181px;inset-inline-start:679px;background:radial-gradient(circle at 50% 45%, transparent 82px, #4F626633 86px, #4F626622 96px, transparent 107px);"></i><div class="circ" style="top:183px;inset-inline-start:697px;background:#4F6266;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="8.6" r="2"/><circle cx="12" cy="7.2" r="2.3"/><circle cx="18" cy="8.6" r="2"/><path d="M2.4 14.4c0-2.2 1.6-3.6 3.6-3.6 1.1 0 2.1.4 2.7 1.1-1 .8-1.7 1.6-2 2.5zM21.6 14.4c0-2.2-1.6-3.6-3.6-3.6-1.1 0-2.1.4-2.7 1.1 1 .8 1.7 1.6 2 2.5zM7.6 14.4c.4-2.4 2.2-4 4.4-4s4 1.6 4.4 4z"/><path d="M2.2 15.6h19.6c0 2.9-4.4 4.8-9.8 4.8S2.2 18.5 2.2 15.6z"/></svg></div><h2 class="hd" style="top:412px;inset-inline-start:670px;">Heading Placeholder</h2><span class="ico bi" style="top:517px;inset-inline-start:670px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:516px;inset-inline-start:702px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:589px;inset-inline-start:670px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:588px;inset-inline-start:702px;">Insert your desired text here. This is a sample text.</p><div class="card c4" style="top:287px;inset-inline-start:964px;width:272px;"></div><i class="halo" style="top:181px;inset-inline-start:992px;background:radial-gradient(circle at 50% 45%, transparent 82px, #DCD92A33 86px, #DCD92A22 96px, transparent 107px);"></i><div class="circ" style="top:183px;inset-inline-start:1010px;background:#DCD92A;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3.2v17.6h18" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="14" width="2.8" height="5.2"/><rect x="10.4" y="10.6" width="2.8" height="8.6"/><rect x="14.8" y="7.6" width="2.8" height="11.6"/><path d="M5.4 11.4l5-4.6 2.4 2 4.8-4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.4 3.6h3.2v3.2z"/></svg></div><h2 class="hd" style="top:412px;inset-inline-start:983px;">Heading Placeholder</h2><span class="ico bi" style="top:517px;inset-inline-start:983px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:516px;inset-inline-start:1015px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:589px;inset-inline-start:983px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:588px;inset-inline-start:1015px;">Insert your desired text here. This is a sample text.</p></div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>MARKET TIMING</b> SLIDE</h1><p class="stmt" style="top:212px;inset-inline-start:40px;width:560px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><p class="kv" style="top:339px;inset-inline-start:45px;">100+</p><i class="kl" style="top:407px;inset-inline-start:43px;"></i><p class="txt" style="top:430px;inset-inline-start:47px;width:155px;">Insert your desired text here.</p><p class="kv" style="top:339px;inset-inline-start:232px;">45%</p><i class="kl" style="top:407px;inset-inline-start:230px;"></i><p class="txt" style="top:430px;inset-inline-start:237px;width:155px;">Insert your desired text here.</p><div class="pill pa" style="top:527px;inset-inline-start:338px;"><span class="cc">01</span><h2 class="ph2">Heading Title Placeholder</h2><p class="pt" style="top:39px;inset-inline-start:366px;width:260px;">Insert your desired text here. This is a sample text.</p></div><div class="pill pa" style="top:382px;inset-inline-start:489px;"><span class="cc">02</span><h2 class="ph2">Heading Title Placeholder</h2><p class="pt" style="top:34px;inset-inline-start:342px;width:260px;">Insert your desired text here. This is a sample text.</p></div><div class="pill pb" style="top:236px;inset-inline-start:679px;"><span class="cc">03</span><h2 class="ph2">Heading Title Placeholder</h2><p class="pt" style="top:36px;inset-inline-start:329px;width:230px;">Insert your desired text here. This is a sample text.</p></div><div class="pill pb" style="top:90px;inset-inline-start:793px;"><span class="cc">04</span><h2 class="ph2">Heading Title Placeholder</h2><p class="pt" style="top:24px;inset-inline-start:291px;width:170px;">Insert your desired text here. This is a sample text.</p></div></div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>MARKET SIZE</b> SLIDE</h1><div class="lb"></div><h2 class="lh">Insert your heading statement here. This is a sample text.</h2><i class="ll"></i><p class="lt" style="top:404px;inset-inline-start:60px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><p class="lt" style="top:481px;inset-inline-start:60px;">Insert your desired statement here.</p><div class="rb rb1"><p class="hh" style="top:67px">HEADING HERE</p><p class="v" style="top:117px;inset-inline-start:30px">$7.2B</p><span class="ico ar" style="top:120px;inset-inline-start:147px"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="v b" style="top:117px;inset-inline-start:222px">$11.2B</p><p class="yr" style="top:164px;inset-inline-start:30px">YEAR</p><p class="yr" style="top:164px;inset-inline-start:222px">YEAR</p><p class="rt" style="top:113px">Insert your desired statement here. This is a sample text.</p></div><div class="rb rb2"><p class="hh" style="top:34px">HEADING HERE</p><p class="v" style="top:87px;inset-inline-start:30px">$7.2B</p><span class="ico ar" style="top:90px;inset-inline-start:147px"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="v b" style="top:87px;inset-inline-start:222px">$11.2B</p><p class="yr" style="top:133px;inset-inline-start:30px">YEAR</p><p class="yr" style="top:133px;inset-inline-start:222px">YEAR</p><p class="rt" style="top:83px">Insert your desired statement here. This is a sample text.</p></div></div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>PRODUCT FEATURE</b> SLIDE</h1><p class="stmt" style="top:212px;inset-inline-start:40px;width:560px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><img class="ph photo7" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/facade.jpg" alt="Curved wooden facade of a modern building" style="top:0px;inset-inline-start:823px;width:457px;height:720px;"><div class="wb"></div><div class="pc p1" style="top:344px;inset-inline-start:35px;width:322px;--px:44px"><p class="n">01</p><h2 class="h">Heading Placeholder</h2><p class="t">Insert your desired text here. This is a sample text.</p></div><div class="pc p2" style="top:344px;inset-inline-start:357px;width:325px;--px:32px"><p class="n">02</p><h2 class="h">Heading Placeholder</h2><p class="t">Insert your desired text here. This is a sample text.</p></div><div class="pc p3" style="top:344px;inset-inline-start:682px;width:322px;--px:40px"><p class="n">03</p><h2 class="h">Heading Placeholder</h2><p class="t">Insert your desired text here. This is a sample text.</p></div></div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>TRACTION</b></h1><div class="rp"></div><h2 class="chh" style="top:221px;inset-inline-start:44px;color:var(--md)">Heading Here</h2><h2 class="chh" style="top:221px;inset-inline-start:435px;color:var(--dk)">Heading Here</h2><svg class="bc bc1" viewBox="0 0 340 265" style="top:270px;inset-inline-start:30px;" aria-hidden="true"></svg><svg class="bc bc2" viewBox="0 0 340 265" style="top:270px;inset-inline-start:422px;" aria-hidden="true"></svg><p class="ct" style="top:568px;inset-inline-start:44px;">Insert your desired text here. This is a sample text.</p><p class="ct" style="top:568px;inset-inline-start:435px;">Insert your desired text here. This is a sample text.</p><p class="ct" style="top:568px;inset-inline-start:829px;color:#fff">Insert your desired text here. This is a sample text.</p><div class="tile" style="top:118px;inset-inline-start:824px;width:222px;height:394px;background:var(--lt)"><p class="tl" style="bottom:20px;color:var(--ink)">HEADING</p></div><p class="pc53">53<sup>%</sup></p><div class="tile" style="top:118px;inset-inline-start:1063px;width:179px;height:179px;background:var(--md)"><p class="tv" style="top:49px">3,405</p><p class="tl" style="bottom:24px;color:#F2F2F2">HEADING</p></div><div class="tile" style="top:310px;inset-inline-start:1063px;width:179px;height:202px;background:var(--navy)"><p class="tv" style="top:60px">1,945</p><p class="tl" style="bottom:21px;color:#F2F2F2">HEADING</p></div></div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>THE COMPETITION</b> SLIDE</h1><p class="txt" style="top:207px;inset-inline-start:35px;width:340px;font-size:20px;line-height:25px">Insert your desired statement here. Insert your desired text here.</p><p class="kv" style="top:298px;inset-inline-start:33px;color:var(--navy)">12.5B</p><p class="txt" style="top:366px;inset-inline-start:35px;width:200px;font-size:20px;line-height:25px">Insert your desired text here.</p><i class="dl"></i><p class="kv" style="top:462px;inset-inline-start:33px;color:var(--lt)">85%</p><p class="txt" style="top:529px;inset-inline-start:35px;width:200px;font-size:20px;line-height:25px">Insert your desired text here.</p><div class="q qi" style="top:216px;inset-inline-start:447px;"></div><div class="q qo" style="top:216px;inset-inline-start:807px;"></div><div class="q qi" style="top:429px;inset-inline-start:447px;height:193px;"></div><div class="q qo" style="top:429px;inset-inline-start:807px;height:193px;"></div><svg class="axes" viewBox="0 0 810 474" aria-hidden="true"><g fill="none" stroke="#B8D8D7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 466V9M2 17l6-8 6 8M8 465H801M793 459l8 6-8 6"/></g></svg><p class="bl" style="top:144px;inset-inline-start:1067px;">COMPANY</p><div class="bub" style="top:179px;inset-inline-start:1091px;width:112px;height:112px;background:var(--lt);font-size:40px;">A</div><p class="bl" style="top:278px;inset-inline-start:638px;">COMPANY</p><div class="bub" style="top:315px;inset-inline-start:685px;width:66px;height:66px;background:var(--dk);font-size:28px;">C</div><p class="bl" style="top:359px;inset-inline-start:864px;">COMPANY</p><div class="bub" style="top:390px;inset-inline-start:904px;width:80px;height:80px;background:var(--md);font-size:28px;">B</div><p class="bl" style="top:432px;inset-inline-start:466px;">COMPANY</p><div class="bub" style="top:471px;inset-inline-start:519px;width:54px;height:54px;background:var(--navy);font-size:26px;">E</div><p class="bl" style="top:485px;inset-inline-start:718px;">COMPANY</p><div class="bub" style="top:522px;inset-inline-start:765px;width:66px;height:66px;background:var(--lime);font-size:28px;">D</div></div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>BUSINESS MODEL</b> SLIDE</h1><p class="stmt" style="top:212px;inset-inline-start:40px;width:560px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><div class="ci" style="top:58px;inset-inline-start:713px;width:234px;height:234px;background:var(--lt);color:var(--ink)"><p class="cv" style="top:51px">20+</p><p class="cs" style="top:96px">YEARS</p><p class="ctx" style="top:133px;padding:0 42px">Insert your desired text here.</p></div><div class="ci" style="top:94px;inset-inline-start:1076px;width:176px;height:176px;background:var(--dk);color:#fff"><p class="cv" style="top:48px;color:var(--lt)">5K+</p><p class="cs" style="top:96px;padding:0 30px">HEADING HERE</p></div><div class="ci" style="top:240px;inset-inline-start:915px;width:204px;height:204px;background:var(--navy);color:#fff"><p class="cv" style="top:51px;color:var(--lt)">95%</p><p class="ctx" style="top:108px;padding:0 20px">Insert your desired text here.</p></div><div class="bp1"></div><div class="bp2"></div><p class="bst">Insert your business model statement here.</p><p class="bv" style="top:457px;inset-inline-start:52px;">10.6M</p><h2 class="bh" style="top:526px;inset-inline-start:52px;">Heading Placeholder</h2><p class="bt" style="top:610px;inset-inline-start:52px;">Insert your desired text here.</p><p class="bv" style="top:457px;inset-inline-start:237px;">$45</p><h2 class="bh" style="top:526px;inset-inline-start:237px;">Heading Placeholder</h2><p class="bt" style="top:610px;inset-inline-start:237px;">Insert your desired text here.</p><p class="bv" style="top:457px;inset-inline-start:422px;">200M+</p><h2 class="bh" style="top:526px;inset-inline-start:422px;">Heading Placeholder</h2><p class="bt" style="top:610px;inset-inline-start:422px;">Insert your desired text here.</p><span class="ico ba" style="top:467px;inset-inline-start:182px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><span class="ico ba" style="top:467px;inset-inline-start:375px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><i class="bl" style="top:511px;inset-inline-start:43px;"></i><i class="bl" style="top:587px;inset-inline-start:43px;"></i><h2 class="ir">Industry Recognitions</h2><span class="ico ri" style="top:494px;inset-inline-start:875px;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="2.2 .6"/><path d="M8.4 13.4l-2.6 6.2 2.6-.6 1.4 2.2 2-5.6zM15.6 13.4l2.6 6.2-2.6-.6-1.4 2.2-2-5.6z"/></svg></span><h2 class="rh" style="top:538px;inset-inline-start:878px;">Heading Here</h2><p class="rtx" style="top:571px;inset-inline-start:878px;">Insert desired text here.</p><span class="ico ri" style="top:494px;inset-inline-start:1051px;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v5.8c0 2.8-2.2 5-5 5s-5-2.2-5-5z"/><path d="M7 4.6H3.6v1.8c0 2.2 1.6 3.8 3.8 4.2M17 4.6h3.4v1.8c0 2.2-1.6 3.8-3.8 4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 13.4h2v4.2h-2z"/><path d="M8.4 18.6h7.2v2.4H8.4z"/></svg></span><h2 class="rh" style="top:538px;inset-inline-start:1054px;">Heading Here</h2><p class="rtx" style="top:571px;inset-inline-start:1054px;">Insert desired text here.</p></div></section>
+  <!-- 11 -->
+  <section class="slide"><div class="frame s11"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>USE OF FUNDS</b> SLIDE</h1><i class="dv"></i><i class="vbar" style="top:80px;inset-inline-start:795px;height:566px;background:linear-gradient(to bottom,var(--lt) 0 402px,var(--md) 402px);"></i><svg class="dn dn1" viewBox="0 0 316 316" style="top:202px;inset-inline-start:49px;" aria-hidden="true"></svg><p class="pct pct1" style="top:293px;inset-inline-start:49px;">35%</p><h2 class="dh" style="top:375px;inset-inline-start:49px;">Heading Placeholder</h2><p class="dt" style="top:548px;inset-inline-start:49px;">Insert your desired statement here. This is a sample text.</p><svg class="dn dn2" viewBox="0 0 316 316" style="top:202px;inset-inline-start:439px;" aria-hidden="true"></svg><p class="pct pct2" style="top:293px;inset-inline-start:439px;">65%</p><h2 class="dh" style="top:375px;inset-inline-start:439px;">Heading Placeholder</h2><p class="dt" style="top:548px;inset-inline-start:439px;">Insert your desired statement here. This is a sample text.</p><span class="ico ui" style="top:90px;inset-inline-start:862px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 2.8L2.6 9.6l7.6 2.6 2.6 7.8z"/><path d="M10.2 12.2l3.4-3.4"/></svg></span><h2 class="uh" style="top:92px;inset-inline-start:942px;">Heading Placeholder</h2><p class="ut" style="top:162px;inset-inline-start:942px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><span class="ico ui" style="top:298px;inset-inline-start:862px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 2.8L2.6 9.6l7.6 2.6 2.6 7.8z"/><path d="M10.2 12.2l3.4-3.4"/></svg></span><h2 class="uh" style="top:300px;inset-inline-start:942px;">Heading Placeholder</h2><p class="ut" style="top:370px;inset-inline-start:942px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><span class="ico ui" style="top:499px;inset-inline-start:862px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 2.8L2.6 9.6l7.6 2.6 2.6 7.8z"/><path d="M10.2 12.2l3.4-3.4"/></svg></span><h2 class="uh" style="top:501px;inset-inline-start:942px;">Heading Placeholder</h2><p class="ut" style="top:571px;inset-inline-start:942px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p></div></section>
+  <!-- 12 -->
+  <section class="slide"><div class="frame s12"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>LEADERSHIP TEAM</b> SLIDE</h1><div class="lc" style="top:238px;inset-inline-start:35px;width:403px;background:var(--lt)"></div><img class="ph" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/leader-1.jpg" alt="Portrait of a male executive" style="top:185px;inset-inline-start:196px;width:242px;height:253px;"><p class="nm" style="top:274px;inset-inline-start:51px;color:var(--ink)">NAME HERE</p><p class="rl" style="top:309px;inset-inline-start:51px;color:#333">ROLE HERE</p><i class="ub" style="top:445px;inset-inline-start:34px;width:403px;"></i><h2 class="lh" style="top:480px;inset-inline-start:51px;">Insert your heading statement here. This is a sample text.</h2><p class="lt" style="top:564px;inset-inline-start:51px;">Insert your desired text here. This is a sample text here.</p><div class="lc" style="top:238px;inset-inline-start:439px;width:402px;background:var(--md)"></div><img class="ph" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/leader-2.jpg" alt="Portrait of a female executive" style="top:183px;inset-inline-start:620px;width:221px;height:255px;"><p class="nm" style="top:274px;inset-inline-start:455px;color:#fff">NAME HERE</p><p class="rl" style="top:309px;inset-inline-start:455px;color:#D8E8E8">ROLE HERE</p><i class="ub" style="top:445px;inset-inline-start:438px;width:402px;"></i><h2 class="lh" style="top:480px;inset-inline-start:459px;">Insert your heading statement here. This is a sample text.</h2><p class="lt" style="top:564px;inset-inline-start:456px;">Insert your desired text here. This is a sample text here.</p><div class="lc" style="top:238px;inset-inline-start:842px;width:402px;background:var(--dk)"></div><img class="ph" src="/templates/freeform/sl-startup-fundraising-pitch-deck/assets/leader-3.jpg" alt="Portrait of a female executive in a blazer" style="top:178px;inset-inline-start:1020px;width:224px;height:260px;"><p class="nm" style="top:274px;inset-inline-start:858px;color:#fff">NAME HERE</p><p class="rl" style="top:309px;inset-inline-start:858px;color:#D0DCDC">ROLE HERE</p><i class="ub" style="top:445px;inset-inline-start:841px;width:402px;"></i><h2 class="lh" style="top:480px;inset-inline-start:859px;">Insert your heading statement here. This is a sample text.</h2><p class="lt" style="top:564px;inset-inline-start:862px;">Insert your desired text here. This is a sample text here.</p></div></section>
+  <!-- 13 -->
+  <section class="slide"><div class="frame s13"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>THE ROADMAP</b> SLIDE</h1><div class="band"></div><p class="phb" style="top:224px;inset-inline-start:35px;">PHASE 1</p><h2 class="hd" style="top:322px;inset-inline-start:40px;">Heading Placeholder</h2><i class="pb" style="top:400px;inset-inline-start:39px;"></i><p class="txt" style="top:429px;inset-inline-start:40px;">Insert your desired text here. This is a sample text here.</p><i class="gl" style="top:499px;inset-inline-start:39px;"></i><span class="ico bi" style="top:525px;inset-inline-start:40px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:524px;inset-inline-start:71px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:597px;inset-inline-start:40px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:596px;inset-inline-start:71px;">Insert your desired text here. This is a sample text.</p><p class="phb" style="top:224px;inset-inline-start:345px;">PHASE 2</p><h2 class="hd" style="top:322px;inset-inline-start:350px;">Heading Placeholder</h2><i class="pb" style="top:400px;inset-inline-start:349px;"></i><p class="txt" style="top:429px;inset-inline-start:350px;">Insert your desired text here. This is a sample text.</p><i class="gl" style="top:499px;inset-inline-start:349px;"></i><span class="ico bi" style="top:525px;inset-inline-start:350px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:524px;inset-inline-start:381px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:597px;inset-inline-start:350px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:596px;inset-inline-start:381px;">Insert your desired text here. This is a sample text.</p><p class="phb" style="top:224px;inset-inline-start:655px;">PHASE 3</p><h2 class="hd" style="top:322px;inset-inline-start:660px;">Heading Placeholder</h2><i class="pb" style="top:400px;inset-inline-start:659px;"></i><p class="txt" style="top:429px;inset-inline-start:660px;">Insert your desired text here. This is a sample text.</p><i class="gl" style="top:499px;inset-inline-start:659px;"></i><span class="ico bi" style="top:525px;inset-inline-start:660px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:524px;inset-inline-start:691px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:597px;inset-inline-start:660px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:596px;inset-inline-start:691px;">Insert your desired text here. This is a sample text.</p><p class="phb" style="top:224px;inset-inline-start:966px;">PHASE 4</p><h2 class="hd" style="top:322px;inset-inline-start:971px;">Heading Placeholder</h2><i class="pb" style="top:400px;inset-inline-start:970px;"></i><p class="txt" style="top:429px;inset-inline-start:971px;">Insert your desired text here. This is a sample text.</p><i class="gl" style="top:499px;inset-inline-start:970px;"></i><span class="ico bi" style="top:525px;inset-inline-start:971px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:524px;inset-inline-start:1002px;">Insert your desired text here. This is a sample text.</p><span class="ico bi" style="top:597px;inset-inline-start:971px;"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M7.2 12h9M12.6 8.2l3.8 3.8-3.8 3.8"/></svg></span><p class="bt" style="top:596px;inset-inline-start:1002px;">Insert your desired text here. This is a sample text.</p></div></section>
+  <!-- 14 -->
+  <section class="slide"><div class="frame s14"><i class="edge"></i><p class="cn">YOUR COMPANY NAME HERE</p><h1 class="ttl"><b>KEY ASK</b> SLIDE</h1><p class="stmt" style="top:212px;inset-inline-start:40px;width:560px;">Insert your desired statement here. Insert your desired text here. This is a sample text.</p><div class="r1"></div><div class="r2"></div><i class="o1"></i><i class="o2"></i><i class="o3"></i><p class="amt">$4.5M</p><i class="tl" style="top:332px;inset-inline-start:36px;"></i><i class="tl" style="top:395px;inset-inline-start:36px;"></i><h2 class="kh" style="top:349px;inset-inline-start:46px;">Heading Here</h2><p class="kt" style="top:416px;inset-inline-start:46px;">Insert your desired text here.</p><ul class="kl" style="top:510px;inset-inline-start:46px;"><li>Insert your desired text here.</li><li>This is a sample text.</li></ul><h2 class="kh" style="top:349px;inset-inline-start:329px;">Heading Here</h2><p class="kt" style="top:416px;inset-inline-start:329px;">Insert your desired text here.</p><ul class="kl" style="top:510px;inset-inline-start:329px;"><li>Insert your desired text here.</li><li>This is a sample text.</li></ul><h2 class="kh" style="top:349px;inset-inline-start:611px;">Heading Here</h2><p class="kt" style="top:416px;inset-inline-start:611px;">Insert your desired text here.</p><ul class="kl" style="top:510px;inset-inline-start:611px;"><li>Insert your desired text here.</li><li>This is a sample text.</li></ul></div></section>
+  <!-- 15 -->
+  <section class="slide"><div class="frame s15"><div class="pa"></div><div class="pb"></div><div class="pp"></div><div class="logo" style="top:72px;inset-inline-start:926px;width:54px;height:58px;"><svg viewBox="0 0 54 58" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 2.5C21 -.5 37 1 46.5 4.5c5 2 6.5 6 6 11-.8 9-1.5 18-1.8 27-.2 5.5-3.5 9-9 10.5C30 55.5 17 57.5 9.5 57c-5-.3-7.8-3.5-8.3-8.5C.5 37.5 0 26 1.4 14 2.2 7.8 4.5 3.6 9 2.5zM14.5 13.5c-2.4.4-3.5 2.2-3.6 4.6-.4 7-.2 13.6.4 20 .3 2.6 2 4.1 4.6 4 6.8-.3 13.8-1.4 20.4-3.4 2.4-.7 3.6-2.3 3.8-4.8.4-5 .7-10 .8-15 .1-2.6-1.2-4.4-3.8-4.9-7.6-1.4-15.2-1.5-22.6-.5z"/></svg></div><p class="logot" style="top:79px;inset-inline-start:1013px;">YOUR COMPANY<br>LOGO HERE</p><p class="bn">YOUR BUSINESS NAME HERE</p><h1 class="ty">Thank You</h1><p class="cw">Connect With Us</p><p class="tx">Insert your desired text here. This is a sample text. A brief statement about your topic. This is a sample text.</p><p class="tg">Insert your tagline here. This is a sample text.</p><span class="ico ci" style="top:225px;inset-inline-start:830px;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10.2L12 3.6l9 6.6V21H3z"/><path d="M6 13.6V5.2h12v8.4l-6 4z" fill="#F0F6F6"/><path d="M8.4 7.6h7.2M8.4 9.8h7.2M8.4 12h4.8" stroke="currentColor" stroke-width="1.2"/><path d="M3.6 20.4l6.6-5.8M20.4 20.4l-6.6-5.8" stroke="#F0F6F6" stroke-width="1.2"/></svg></span><p class="ct" style="top:282px;inset-inline-start:831px;">Insert your desired text here.</p><span class="ico ci" style="top:337px;inset-inline-start:830px;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3.4l2.6 3.8-1.6 2c.9 2.4 2.8 4.6 5.4 5.8l2-1.6 3.8 2.4-1.2 3c-.4.9-1.4 1.4-2.4 1.2C8.8 18.6 4.6 13.8 3.6 7.2c-.2-1 .4-2 1.4-2.4z"/><path d="M13.4 6.4c2.2.4 3.8 2 4.2 4.2M13.8 3c3.8.6 6.6 3.4 7.2 7.2M13 9.6c.8.2 1.4.8 1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><p class="ct" style="top:390px;inset-inline-start:831px;">Insert your desired text here.</p><span class="ico ci" style="top:451px;inset-inline-start:830px;"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21V10.6h3.2V7.4h4.6v4.2h3V9h2.8V3.6h6.4V21z"/><path d="M3.4 12.6h1.4v1.6H3.4zM6.4 12.6h1.4v1.6H6.4zM3.4 15.8h1.4v1.6H3.4zM6.4 15.8h1.4v1.6H6.4zM6.6 9.2H8v1.4H6.6zM10.4 13.6h1.4v1.6h-1.4zM10.4 16.8h1.4v1.6h-1.4zM13.4 11h1.4v1.6h-1.4zM13.4 14.2h1.4v1.6h-1.4zM13.4 17.4h1.4v1.6h-1.4zM17.4 5.4h1.4V7h-1.4zM19.8 5.4h1.2V7h-1.2zM17.4 8.6h1.4v1.6h-1.4zM19.8 8.6h1.2v1.6h-1.2zM17.4 11.8h1.4v1.6h-1.4zM19.8 11.8h1.2v1.6h-1.2zM17.4 15h1.4v1.6h-1.4zM19.8 15h1.2v1.6h-1.2zM3.6 19h4v2h-4zM10.4 19.6h1.4V21h-1.4z" fill="#F0F6F6"/></svg></span><p class="ct" style="top:505px;inset-inline-start:831px;">Insert your desired text here.</p><span class="ico ci" style="top:567px;inset-inline-start:830px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M2.6 12h18.8M12 2.6c-2.8 2.6-4 5.8-4 9.4s1.2 6.8 4 9.4M12 2.6c2.8 2.6 4 5.8 4 9.4s-1.2 6.8-4 9.4M12 2.6v18.8M4.4 7h15.2M4.4 17h15.2"/></svg></span><p class="ct" style="top:616px;inset-inline-start:831px;">Insert your desired text here.</p></div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 15</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script type="application/json" id="chart-data">{"labels": ["Item 1", "Item 2"], "max": 600, "step": 150, "charts": [{"values": [430, 250], "color": "#789E9F"}, {"values": [350, 450], "color": "#4F6266"}]}</script>
+<script type="application/json" id="chart-data-2">{"values": [35, 65], "color": "#B8D8D7", "track": "#D4E8E7"}</script>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+  // ----- رسما الأعمدة (شريحة النمو): من chart-data؛ الفئة الأولى في جهة البداية والمحور في جهة البداية -----
+  (function drawBars() {
+    var d = JSON.parse(document.getElementById('chart-data').textContent);
+    var W = 340, x0 = 54, x1 = 328, yTop = 15, yBot = 230, k = (yBot - yTop) / d.max;
+    function X(x) { return RTL ? W - x : x; }
+    d.charts.forEach(function (c, ci) {
+      var o = '';
+      for (var v = 0; v <= d.max; v += d.step) {
+        var y = (yBot - v * k).toFixed(1);
+        o += '<line x1="' + X(x0) + '" x2="' + X(x1) + '" y1="' + y + '" y2="' + y + '" stroke="#D9D9D9" stroke-width="1"/>';
+        o += '<text x="' + X(40) + '" y="' + (+y + 5) + '" direction="ltr" text-anchor="' + (RTL ? 'start' : 'end') + '" font-size="15" fill="#595959">' + v + '</text>';
+      }
+      var slot = (x1 - x0) / c.values.length, bw = 68;
+      c.values.forEach(function (v, i) {
+        var cx = x0 + slot * (i + 0.5), h = v * k;
+        o += '<rect x="' + (X(cx) - bw / 2).toFixed(1) + '" y="' + (yBot - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" fill="' + c.color + '"/>';
+        o += '<text x="' + X(cx).toFixed(1) + '" y="' + (yBot + 28) + '" direction="ltr" text-anchor="middle" font-size="15" fill="#595959">' + d.labels[i] + '</text>';
+      });
+      document.querySelector('.s8 .bc' + (ci + 1)).innerHTML = o;
+    });
+  })();
+  // ----- حلقتا استخدام الأموال: من chart-data-2؛ القطاع يبدأ أعلى الحلقة ويدور مع اتجاه القراءة -----
+  (function drawDonuts() {
+    var d = JSON.parse(document.getElementById('chart-data-2').textContent);
+    var r = 138, C = 2 * Math.PI * r;
+    d.values.forEach(function (v, i) {
+      var len = (C * v / 100).toFixed(1);
+      var tr = RTL ? 'translate(316 0) scale(-1 1) rotate(-90 158 158)' : 'rotate(-90 158 158)';
+      document.querySelector('.s11 .dn' + (i + 1)).innerHTML =
+        '<circle cx="158" cy="158" r="' + r + '" fill="none" stroke="' + d.track + '" stroke-width="40"/>' +
+        '<circle cx="158" cy="158" r="' + r + '" fill="none" stroke="' + d.color + '" stroke-width="40" stroke-dasharray="' + len + ' ' + C.toFixed(1) + '" transform="' + tr + '"/>';
+      document.querySelector('.s11 .pct' + (i + 1)).textContent = v + '%';
+    });
+  })();
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

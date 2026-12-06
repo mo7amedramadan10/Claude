@@ -1,0 +1,72 @@
+{
+  "key": "sl-professional-business-presentation",
+  "kind": "slides",
+  "category": "general",
+  "icon": "💼",
+  "name": "عرض الأعمال الاحترافي",
+  "nameEn": "Professional Business Presentation",
+  "description": "أربع عشرة شريحة لتعريف الشركة: من نحن، الخدمات، الفريق، الرؤية والرسالة، الماليات، سوات، الخط الزمني",
+  "descriptionEn": "14 company profile slides: about, services, team, vision & mission, financials, SWOT, timeline",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "Who We Are"
+    },
+    {
+      "title": "ماذا نقدّم",
+      "titleEn": "What We Do"
+    },
+    {
+      "title": "خدماتنا",
+      "titleEn": "Our Services"
+    },
+    {
+      "title": "أفكار أعمالنا",
+      "titleEn": "Our Business Ideas"
+    },
+    {
+      "title": "فريقنا المبدع",
+      "titleEn": "Our Creative Team"
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "رسالتنا",
+      "titleEn": "Our Mission"
+    },
+    {
+      "title": "شهادة عميل",
+      "titleEn": "Testimonial"
+    },
+    {
+      "title": "الماليات",
+      "titleEn": "Financials",
+      "needsData": true
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Analysis"
+    },
+    {
+      "title": "الخط الزمني (2026–2028)",
+      "titleEn": "Timeline (2026–2028)",
+      "needsData": true
+    },
+    {
+      "title": "الخط الزمني (2029–2031)",
+      "titleEn": "Timeline (2029–2031)",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشكال الزخرفية وغيّر النصوص والأرقام فقط؛ نِسب الرسم الدائري وتسمياته في كتلة chart-data، ومعاينات الغلاف المصغّرة تعرض مكوّنات شرائح الفريق والماليات والشهادة نفسها."
+}

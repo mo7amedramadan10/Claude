@@ -1,0 +1,65 @@
+{
+  "key": "sl-purple-white-company",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🟣",
+  "name": "شركة بالأرجواني والأبيض",
+  "nameEn": "Purple White Company",
+  "description": "اثنتا عشرة شريحة تعريفية لشركة: غلاف، نظرة عامة، أرقام، خدمات، القيمة، السوق، الأداء، النهج، الأثر، الفريق، والمستقبل",
+  "descriptionEn": "Twelve company profile slides: cover, overview, numbers, services, value, market, performance, team and outlook",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "نظرة عامة على الشركة",
+      "titleEn": "Company Overview"
+    },
+    {
+      "title": "أرقامنا",
+      "titleEn": "Our Numbers",
+      "needsData": true
+    },
+    {
+      "title": "ماذا نقدّم؟",
+      "titleEn": "What We Do?"
+    },
+    {
+      "title": "كيف نصنع القيمة",
+      "titleEn": "How We Create Value"
+    },
+    {
+      "title": "منظور السوق",
+      "titleEn": "Market Perspective",
+      "needsData": true
+    },
+    {
+      "title": "لمحة عن الأداء",
+      "titleEn": "Performance Snapshot",
+      "needsData": true
+    },
+    {
+      "title": "نهجنا",
+      "titleEn": "Our Approach"
+    },
+    {
+      "title": "أثر مختار",
+      "titleEn": "Selected Impact",
+      "needsData": true
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "نظرة إلى المستقبل",
+      "titleEn": "Looking Ahead"
+    },
+    {
+      "title": "شريحة الشكر",
+      "titleEn": "Thank You Slide"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ رسما منظور السوق يُرسمان من كتلتي chart-data وchart-data-2 وخط المساحة في لمحة الأداء من chart-data-3، فعدّل القيم فيها لا في الرسم."
+}

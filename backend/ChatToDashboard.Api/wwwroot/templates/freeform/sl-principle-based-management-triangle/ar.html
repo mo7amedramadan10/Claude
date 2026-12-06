@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثلث الإدارة القائمة على المبادئ</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «مثلث الإدارة القائمة على المبادئ»: مثلث SVG برؤوس سوداء وثلاث دوائر (فيروزي، أزرق، وردي) ودائرة متقطعة، وثلاث كتل عنوان ونص بأيقونات خطية. الشريحة الثانية نسخة داكنة؛ ألوانها متغيرات على .s2. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #262626; --ink-2: #3A3A3A; --accent: #E37193; --bg: #FFFFFF; --c-top: #90EBE6; --c-left: #9CC6EE; --c-right: #E37193; --tri: #5E5E5E; --ln: #A5A5A5; --dash: #8C8C8C; --ic: #404040; --ttl: #000000; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* الشريحة الداكنة: الألوان نفسها بقيم معتمة */
+  .frame.s2 { --bg: #262626; --ink: #FFFFFF; --ink-2: #F2F2F2; --c-top: #5B8786; --c-left: #617689; --ln: #A7A7A7; --dash: #9A9A9A; --ic: #FFFFFF; --ttl: #FFFFFF; background: #262626; }
+  .ttl { position: absolute; top: 38px; inset-inline-start: 64px; margin: 0; font-size: 42px; font-weight: 400; line-height: 1.25; color: var(--ttl); }
+  html[lang="ar"] .ttl { font-weight: 500; }
+  .dia { position: absolute; top: 140px; inset-inline-start: 380px; width: 520px; height: 510px; }
+  html[dir="rtl"] .dia { transform: scaleX(-1); }
+  .dia .c1 { fill: var(--c-top); } .dia .c2 { fill: var(--c-left); } .dia .c3 { fill: var(--c-right); }
+  .dia .dash { fill: none; stroke: var(--dash); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .dia .ln { fill: none; stroke: var(--ln); stroke-width: 2; }
+  .dia .tri { fill: var(--tri); }
+  .core { position: absolute; top: 431px; inset-inline-start: 530px; width: 216px; margin: 0; text-align: center; color: #FFFFFF; font-size: 20.5px; font-weight: 700; line-height: 23px; text-transform: uppercase; }
+  html[lang="ar"] .core { font-size: 22px; line-height: 26px; top: 428px; }
+  .blk { position: absolute; width: 240px; }
+  .blk h2 { margin: 0; font-size: 22.5px; font-weight: 700; line-height: 29px; color: var(--ink); }
+  .blk p { margin: 0; font-size: 17px; line-height: 23.5px; color: var(--ink-2); }
+  .b1 { top: 147px; inset-inline-end: 841px; text-align: end; } .b1 p { margin-top: 11px; }
+  .b2 { top: 507px; inset-inline-end: 940px; text-align: end; } .b2 p { margin-top: 15px; }
+  .b3 { top: 507px; inset-inline-start: 941px; text-align: start; } .b3 p { margin-top: 15px; }
+  .b1 p, .b2 p { margin-inline-start: auto; max-width: 226px; } .b3 p { max-width: 226px; }
+  .ic { position: absolute; color: var(--ic); }
+  .ic svg { width: 100%; height: 100%; }
+  html[dir="rtl"] .i2 svg { transform: scaleX(-1); }
+  .i1 { top: 150px; inset-inline-start: 465px; width: 76px; height: 96px; }
+  .i2 { top: 410px; inset-inline-start: 269px; width: 60px; height: 70px; }
+  .i3 { top: 414px; inset-inline-start: 946px; width: 70px; height: 72px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">مثلث الإدارة القائمة على المبادئ</h1>
+    <svg class="dia" viewBox="380 140 520 510" aria-hidden="true"><circle class="c1" cx="639.5" cy="246" r="81"/><circle class="c2" cx="462" cy="536" r="81"/><circle class="c3" cx="818" cy="536" r="81"/><circle class="dash" cx="640" cy="443" r="182"/><path class="ln" d="M569 146H711L639 261M543 643H402L477 521M733 643H875L800 521"/><polygon class="tri" points="639,261 477,521 800,521"/><circle cx="639" cy="261" r="12"/><circle cx="477" cy="521" r="12"/><circle cx="800" cy="521" r="12"/></svg>
+    <p class="core">مبادئ<br>الإدارة</p>
+    <div class="ic i1"><svg viewBox="0 0 76 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="38" cy="11" r="8"/><path d="M24 35v-2a14 11.5 0 0 1 28 0v2z"/><circle cx="17" cy="60" r="7"/><path d="M4 82v-1.5a13 10.5 0 0 1 26 0V82"/><circle cx="59" cy="60" r="7"/><path d="M46 82v-1.5a13 10.5 0 0 1 26 0V82"/><circle cx="38" cy="70" r="7.5"/><path d="M24.5 94v-2a13.5 11 0 0 1 27 0v2z" fill="var(--bg)"/></svg></div>
+    <div class="ic i2"><svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 68V55C5 50 2 42 2 33 2 15 15 3 30 3c14 0 24 9 25 22l4 9c.5 1.3-.3 2.2-1.6 2.4L55 37v8c0 3-2 5-5 5h-6v18"/><path d="M18 37c-4 0-7-3-7-6.5S13.5 24 17 24c0-4 3.5-7 7.5-6.5 1.5-3 5-4.5 8.5-3.5 3-2 7.5-1 9 2 3.5.5 5.5 4 4.5 7.5 2.5 2 2.5 6 0 8 .5 3.5-2.5 6.5-6 6H18z"/><path d="M23 37v8M23 41h-4M27 21c0 3 2 5 5 5M37 18c-1 3 0 5 3 6M33 26v5c0 2 2 3 4 3M20 29c2 0 4 1 4 3M42 29c-2 0-3.5 1.5-3.5 3.5"/></svg></div>
+    <div class="ic i3"><svg viewBox="0 0 70 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M35 2v62M8 12h54M22 70h26M26 64h18v6"/><circle cx="35" cy="12" r="3" fill="var(--bg)"/><path d="M12 12L3 36M12 12l9 24M58 12l-9 24M58 12l9 24"/><path d="M2 36h20c0 5-4.5 8-10 8S2 41 2 36zM48 36h20c0 5-4.5 8-10 8s-10-3-10-8z"/></svg></div>
+    <div class="blk b1"><h2>الإدارة القائمة<br>على المبادئ</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="blk b2"><h2>الإدارة ذاتية<br>التوجيه</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="blk b3"><h2>الإدارة العادلة<br>والشفافة</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">مثلث الإدارة القائمة على المبادئ</h1>
+    <svg class="dia" viewBox="380 140 520 510" aria-hidden="true"><circle class="c1" cx="639.5" cy="246" r="81"/><circle class="c2" cx="462" cy="536" r="81"/><circle class="c3" cx="818" cy="536" r="81"/><circle class="dash" cx="640" cy="443" r="182"/><path class="ln" d="M569 146H711L639 261M543 643H402L477 521M733 643H875L800 521"/><polygon class="tri" points="639,261 477,521 800,521"/><circle cx="639" cy="261" r="12"/><circle cx="477" cy="521" r="12"/><circle cx="800" cy="521" r="12"/></svg>
+    <p class="core">مبادئ<br>الإدارة</p>
+    <div class="ic i1"><svg viewBox="0 0 76 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="38" cy="11" r="8"/><path d="M24 35v-2a14 11.5 0 0 1 28 0v2z"/><circle cx="17" cy="60" r="7"/><path d="M4 82v-1.5a13 10.5 0 0 1 26 0V82"/><circle cx="59" cy="60" r="7"/><path d="M46 82v-1.5a13 10.5 0 0 1 26 0V82"/><circle cx="38" cy="70" r="7.5"/><path d="M24.5 94v-2a13.5 11 0 0 1 27 0v2z" fill="var(--bg)"/></svg></div>
+    <div class="ic i2"><svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 68V55C5 50 2 42 2 33 2 15 15 3 30 3c14 0 24 9 25 22l4 9c.5 1.3-.3 2.2-1.6 2.4L55 37v8c0 3-2 5-5 5h-6v18"/><path d="M18 37c-4 0-7-3-7-6.5S13.5 24 17 24c0-4 3.5-7 7.5-6.5 1.5-3 5-4.5 8.5-3.5 3-2 7.5-1 9 2 3.5.5 5.5 4 4.5 7.5 2.5 2 2.5 6 0 8 .5 3.5-2.5 6.5-6 6H18z"/><path d="M23 37v8M23 41h-4M27 21c0 3 2 5 5 5M37 18c-1 3 0 5 3 6M33 26v5c0 2 2 3 4 3M20 29c2 0 4 1 4 3M42 29c-2 0-3.5 1.5-3.5 3.5"/></svg></div>
+    <div class="ic i3"><svg viewBox="0 0 70 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M35 2v62M8 12h54M22 70h26M26 64h18v6"/><circle cx="35" cy="12" r="3" fill="var(--bg)"/><path d="M12 12L3 36M12 12l9 24M58 12l-9 24M58 12l9 24"/><path d="M2 36h20c0 5-4.5 8-10 8S2 41 2 36zM48 36h20c0 5-4.5 8-10 8s-10-3-10-8z"/></svg></div>
+    <div class="blk b1"><h2>الإدارة القائمة<br>على المبادئ</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="blk b2"><h2>الإدارة ذاتية<br>التوجيه</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="blk b3"><h2>الإدارة العادلة<br>والشفافة</h2><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

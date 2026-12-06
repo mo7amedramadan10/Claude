@@ -1,0 +1,99 @@
+{
+  "key": "sl-small-business-company-profile-presentation",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "ملف تعريفي لشركة أعمال صغيرة",
+  "nameEn": "Small Business Company Profile",
+  "description": "عشرون شريحة: نبذة، الفريق والقيادة، الخدمات، الخط الزمني، سوات، المبيعات، الجدول المالي، الأسعار، والختام",
+  "descriptionEn": "Twenty slides: about, team and leadership, services, timeline, SWOT, sales, financials, pricing, and closing",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "نبذة عن الشركة",
+      "titleEn": "About Company",
+      "needsData": true
+    },
+    {
+      "title": "رسالة الرئيس التنفيذي",
+      "titleEn": "Message From Our CEO"
+    },
+    {
+      "title": "ماذا نقدّم؟",
+      "titleEn": "What We Do?"
+    },
+    {
+      "title": "فريقنا المتفاني",
+      "titleEn": "Our Dedicate Team"
+    },
+    {
+      "title": "تعرّف على قيادتنا",
+      "titleEn": "Meet Our Leadership"
+    },
+    {
+      "title": "خدمتنا الأكثر طلبًا",
+      "titleEn": "Our Most Popular Service"
+    },
+    {
+      "title": "رؤية الشركة ورسالتها",
+      "titleEn": "Company Vision & Mission"
+    },
+    {
+      "title": "المشكلة مقابل الحل",
+      "titleEn": "Problem VS Solution"
+    },
+    {
+      "title": "التسلسل الزمني لتاريخ الشركة",
+      "titleEn": "Company Timeline History",
+      "needsData": true
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Analyst"
+    },
+    {
+      "title": "مقارنة المبيعات العالمية",
+      "titleEn": "Global Sales Comparison",
+      "needsData": true
+    },
+    {
+      "title": "ما أهدافنا؟",
+      "titleEn": "What Are Our Goals?"
+    },
+    {
+      "title": "تحليلات مبيعاتنا العالمية",
+      "titleEn": "Our Global Sales Analytics"
+    },
+    {
+      "title": "الجدول المالي للشركة",
+      "titleEn": "Company Financial Table",
+      "needsData": true
+    },
+    {
+      "title": "نموذج أعمالنا",
+      "titleEn": "Our Business Model"
+    },
+    {
+      "title": "فرصة السوق العالمية",
+      "titleEn": "Global Market Opportunity"
+    },
+    {
+      "title": "جدول الأسعار",
+      "titleEn": "Pricing Table",
+      "needsData": true
+    },
+    {
+      "title": "إنفوجرافيك مالي",
+      "titleEn": "Financial Infographic",
+      "needsData": true
+    },
+    {
+      "title": "الختام والتواصل",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت من عشرين شريحة: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والموجات والدوائر الزخرفية وغيّر النصوص والأرقام والصور فقط؛ أرقام المخطط العمودي المكدّس في الشريحة 12 تُعدَّل في كتلة chart-data (من query_data عند طلب بيانات حقيقية)، والجدول المالي والأسعار والنسب في الشرائح 15 و18 و19 نصوص HTML تُعدَّل مباشرة."
+}
