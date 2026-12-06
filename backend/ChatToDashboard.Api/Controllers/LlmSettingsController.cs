@@ -343,27 +343,33 @@ public class LlmSettingsController : ControllerBase
 
     /// <summary>اختبار اتصال خفيف بالمفتاح والعنوان الفعليين (قائمة الموديلات) — يعيد ok أو سبب الفشل بلا رمي.</summary>
     [HttpPost("credentials/{provider}/test")]
-    public async Task<IActionResult> TestCredential(string provider, CancellationToken ct)
+    public async Task<IActionResult> TestCredential(string provider, [FromBody] UpdateCredentialRequest? draft, CancellationToken ct)
     {
         if (!LlmRouter.KnownProviders.Contains(provider, StringComparer.OrdinalIgnoreCase))
             return BadRequest(new { error = "مزوّد غير معروف." });
         provider = LlmRouter.KnownProviders.First(p => string.Equals(p, provider, StringComparison.OrdinalIgnoreCase));
         var c = await _credentials.GetAsync(provider, ct);
-        if (c.ApiKey is not { Length: > 0 })
+        // المكتوب في الحقول قبل الحفظ يُختبر هو لا المحفوظ — كان الاختبار يتجاهله فيظهر خطأ المفتاح القديم.
+        var testKey = draft?.ApiKey?.Trim() is { Length: > 0 } typedKey ? typedKey : c.ApiKey;
+        Uri? draftBase = null;
+        if (draft?.BaseUrl?.Trim() is { Length: > 0 } typedBase
+            && (!Uri.TryCreate(typedBase.EndsWith('/') ? typedBase : typedBase + "/", UriKind.Absolute, out draftBase) || draftBase.Scheme is not ("http" or "https")))
+            return Ok(new { ok = false, message = "العنوان يجب أن يكون رابطًا كاملًا يبدأ بـ http:// أو https://" });
+        if (testKey is not { Length: > 0 })
             return Ok(new { ok = false, message = "لا يوجد مفتاح مضبوط لهذا المزوّد." });
         var clock = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(12);
-            var baseUri = await _credentials.BaseUriAsync(provider, ct);
+            var baseUri = draftBase ?? await _credentials.BaseUriAsync(provider, ct);
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(baseUri, provider == LlmRouter.Ollama ? "models" : "v1/models"));
             if (provider == LlmRouter.Anthropic)
             {
-                request.Headers.Add("x-api-key", c.ApiKey);
+                request.Headers.Add("x-api-key", testKey);
                 request.Headers.Add("anthropic-version", "2023-06-01");
             }
-            else request.Headers.Add("Authorization", $"Bearer {c.ApiKey}");
+            else request.Headers.Add("Authorization", $"Bearer {testKey}");
             using var response = await client.SendAsync(request, ct);
             var body = await response.Content.ReadAsStringAsync(ct);
             if (!response.IsSuccessStatusCode)
