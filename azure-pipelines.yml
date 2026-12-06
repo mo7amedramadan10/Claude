@@ -53,6 +53,10 @@ extends:
       # سيرفر التيست: كلمة مرور كل الحسابات المحلية الموجودة = 123qwe مرة واحدة فقط (أول إقلاع؛ لا تتكرر بعدها — Program.cs).
       # تغيير القيمة يطبّقها مرة جديدة.
       Auth__ResetAllPasswordsTo: "123qwe"
+      # سيرفر التيست: حساب مالك المنصّة المستقل «owner» (يدخل من /platform) — يُنشأ عند أول إقلاع بهذه الكلمة،
+      # وعندها تُنزع صفة مالك المنصّة عن admin (يبقى مسؤول المنظمة الافتراضية).
+      Auth__PlatformOwner__Username: owner
+      Auth__PlatformOwner__Password: "123qwe"
       ClaudeCli__Enabled: "false"      # لا Claude Code CLI في الحاوية بعد؛ تُخفى شاشة «محادثة Claude» حتى يتوفر
 
     secrets:                           # container env : Library group 'ai-dashboard'
