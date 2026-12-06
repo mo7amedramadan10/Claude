@@ -14389,7 +14389,11 @@ function bindLlmKeysPage() {
     card.querySelector('[data-test]').addEventListener('click', async () => {
       busy(true); status('جارٍ اختبار الاتصال…');
       try {
-        const res = await fetch(`/api/llm-settings/credentials/${encodeURIComponent(provider)}/test`, { method: 'POST' });
+        // يُختبر المكتوب في الحقلين (إن وُجد) قبل الحفظ، وإلا المحفوظ.
+        const res = await fetch(`/api/llm-settings/credentials/${encodeURIComponent(provider)}/test`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ apiKey: card.querySelector('[data-key]').value.trim() || null, baseUrl: card.querySelector('[data-base]').value.trim() || null }),
+        });
         const r = await res.json();
         status(`${r.ok ? '✓' : '✗'} ${r.message}${r.ms != null ? ` (${(r.ms / 1000).toFixed(1)} ث)` : ''}`, r.ok ? 'ok' : 'bad');
       } catch (err) { status(`تعذّر الاختبار: ${err.message}`, 'bad'); }

@@ -205,9 +205,14 @@ var llmProvider = builder.Configuration["Llm:Provider"] ?? "Anthropic";
 builder.Services.AddSingleton<ChatToDashboard.Api.Llm.LlmSettingsStore>();
 // مفاتيح المزوّدين من صفحة «مفاتيح الموديلات»: تُحفظ مشفّرة بـ Data Protection؛ مجلد المفاتيح بجوار
 // التطبيق (لا في ملف المستخدم) حتى تبقى قابلة للقراءة بعد إعادة التشغيل أو التشغيل كخدمة.
+// في الحاوية مجلد التطبيق يُمسح مع كل نشر فتصير المفاتيح المحفوظة «لا تُقرأ» ويُستخدم مفتاح الإعدادات بدلها؛
+// لذلك `DataProtection:KeysPath` يوجّهها إلى مساحة دائمة (على سيرفر التيست /data/dp-keys).
+var dpKeysPath = builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } configuredDp
+    ? configuredDp
+    : Path.Combine(AppContext.BaseDirectory, "dp-keys");
 builder.Services.AddDataProtection()
     .SetApplicationName("ChatToDashboard")
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "dp-keys")));
+    .PersistKeysToFileSystem(new DirectoryInfo(dpKeysPath));
 builder.Services.AddSingleton<ChatToDashboard.Api.Llm.LlmCredentialStore>();
 builder.Services.AddHttpClient<ClaudeClient>(client =>
 {
