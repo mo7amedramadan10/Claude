@@ -1,0 +1,50 @@
+{
+  "id": "db-facebook-x-overview",
+  "tables": [
+    {
+      "key": "accounts_daily",
+      "name": "أداء الحسابات اليومي",
+      "grain": "صف لكل منصة ويوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "المنصة", "type": "text", "concept": "channel", "key": true, "values": ["فيسبوك", "إكس"], "note": "المنصة التي يخصّها الصف"},
+        {"name": "مشاهدات الصفحة", "type": "number", "concept": "visits", "note": "عدد مشاهدات الصفحة أو الملف في اليوم"},
+        {"name": "إجمالي المتابعين", "type": "number", "note": "عدد المتابعين الكلي في نهاية اليوم"},
+        {"name": "متابعون جدد", "type": "number", "note": "عدد المتابعين الجدد في اليوم"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات على المحتوى في اليوم"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات والردود في اليوم"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات المشاركة في اليوم"},
+        {"name": "إعادة النشر", "type": "number", "note": "عدد مرات إعادة النشر في اليوم"}
+      ]
+    },
+    {
+      "key": "posts",
+      "name": "المنشورات",
+      "grain": "صف لكل منشور على إحدى المنصتين",
+      "columns": [
+        {"name": "رقم المنشور", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المنشور في المنصة"},
+        {"name": "المنشور", "type": "text", "concept": "name", "note": "عنوان المنشور أو مطلع نصّه"},
+        {"name": "المنصة", "type": "text", "concept": "channel", "note": "المنصة التي نُشر عليها (فيسبوك أو إكس)"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت المنشور"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات على المنشور"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات على المنشور"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات المشاركة أو إعادة النشر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "accounts_daily", "column": "التاريخ"},
+    {"label": "المنصة", "table": "accounts_daily", "column": "المنصة"}
+  ],
+  "widgets": [
+    {"title": "مشاهدات صفحة فيسبوك", "type": "kpi", "table": "accounts_daily", "sql": "SELECT N'مشاهدات صفحة فيسبوك' AS label, SUM(CASE WHEN [المنصة] = N'فيسبوك' THEN [مشاهدات الصفحة] ELSE 0 END) AS value FROM {accounts_daily}"},
+    {"title": "متابعو فيسبوك", "type": "kpi", "table": "accounts_daily", "sql": "SELECT N'متابعو فيسبوك' AS label, MAX([إجمالي المتابعين]) AS value FROM {accounts_daily} WHERE [المنصة] = N'فيسبوك' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {accounts_daily} WHERE [المنصة] = N'فيسبوك')"},
+    {"title": "متابعو إكس", "type": "kpi", "table": "accounts_daily", "sql": "SELECT N'متابعو إكس' AS label, MAX([إجمالي المتابعين]) AS value FROM {accounts_daily} WHERE [المنصة] = N'إكس' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {accounts_daily} WHERE [المنصة] = N'إكس')"},
+    {"title": "إجمالي التفاعل الشهري", "type": "kpi", "table": "accounts_daily", "sql": "SELECT N'إجمالي التفاعل في أحدث شهر' AS label, SUM([الإعجابات] + [التعليقات] + [المشاركات] + [إعادة النشر]) AS value FROM {accounts_daily} WHERE FORMAT([التاريخ], 'yyyy-MM') = (SELECT FORMAT(MAX([التاريخ]), 'yyyy-MM') FROM {accounts_daily})"},
+    {"title": "مشاهدات الصفحة يوميًا", "type": "line", "table": "accounts_daily", "xKey": "اليوم", "yKey": "مشاهدات الصفحة", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([مشاهدات الصفحة]) AS [مشاهدات الصفحة] FROM {accounts_daily} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {accounts_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المتابعون يوميًا", "type": "line", "table": "accounts_daily", "xKey": "اليوم", "series": [{"key": "متابعو فيسبوك الجدد", "label": "متابعو فيسبوك الجدد"}, {"key": "متابعو إكس الجدد", "label": "متابعو إكس الجدد"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM(CASE WHEN [المنصة] = N'فيسبوك' THEN [متابعون جدد] ELSE 0 END) AS [متابعو فيسبوك الجدد], SUM(CASE WHEN [المنصة] = N'إكس' THEN [متابعون جدد] ELSE 0 END) AS [متابعو إكس الجدد] FROM {accounts_daily} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {accounts_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "التفاعل الشهري حسب النوع", "type": "bar", "table": "accounts_daily", "xKey": "الشهر", "series": [{"key": "الإعجابات", "label": "الإعجابات"}, {"key": "التعليقات", "label": "التعليقات"}, {"key": "المشاركات", "label": "المشاركات"}, {"key": "إعادة النشر", "label": "إعادة النشر"}], "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإعجابات]) AS [الإعجابات], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات], SUM([إعادة النشر]) AS [إعادة النشر] FROM {accounts_daily} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {accounts_daily})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التفاعل حسب المنصة", "type": "pie", "table": "accounts_daily", "sql": "SELECT TOP 6 [المنصة] AS label, SUM([الإعجابات] + [التعليقات] + [المشاركات] + [إعادة النشر]) AS value FROM {accounts_daily} GROUP BY [المنصة] ORDER BY value DESC"},
+    {"title": "المنشورات الأكثر شعبية", "type": "table", "table": "posts", "sql": "SELECT TOP 10 [المنشور], [المنصة], [الوصول], [الإعجابات] + [التعليقات] + [المشاركات] AS [التفاعل], 100.0 * ([الإعجابات] + [التعليقات] + [المشاركات]) / NULLIF([الوصول], 0) AS [معدل التفاعل ٪] FROM {posts} ORDER BY [التفاعل] DESC"}
+  ]
+}

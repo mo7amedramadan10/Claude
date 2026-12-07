@@ -1,0 +1,40 @@
+{
+  "id": "pl-employee-satisfaction",
+  "tables": [
+    {
+      "key": "survey",
+      "name": "ردود الاستبيان",
+      "grain": "صف لكل رد موظف على جولة استبيان",
+      "columns": [
+        {"name": "رقم الرد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الرد الفريد"},
+        {"name": "تاريخ الاستبيان", "type": "date", "concept": "period", "note": "تاريخ جولة الاستبيان (أول يوم في شهر الجولة)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "إدارة الموظف صاحب الرد"},
+        {"name": "المستوى الوظيفي", "type": "text", "concept": "category", "note": "مستوى الموظف: تنفيذي، مدير، أول، موظف…"},
+        {"name": "نموذج العمل", "type": "text", "note": "من المقر، هجين، عن بعد"},
+        {"name": "درجة الرضا", "type": "number", "concept": "score", "note": "تقييم الرضا العام من 1 إلى 5"},
+        {"name": "درجة الارتباط", "type": "number", "concept": "score", "note": "تقييم الارتباط الوظيفي من 1 إلى 5"},
+        {"name": "درجة التوازن", "type": "number", "concept": "score", "note": "تقييم التوازن بين العمل والحياة من 1 إلى 5"},
+        {"name": "درجة الإدارة", "type": "number", "concept": "score", "note": "تقييم المدير المباشر والإدارة من 1 إلى 5"},
+        {"name": "التوصية", "type": "text", "values": ["نعم", "لا"], "note": "هل يوصي الموظف بالعمل لدى الجهة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "survey", "column": "الإدارة"},
+    {"label": "نموذج العمل", "table": "survey", "column": "نموذج العمل"},
+    {"label": "المستوى الوظيفي", "table": "survey", "column": "المستوى الوظيفي"},
+    {"label": "تاريخ الاستبيان", "table": "survey", "column": "تاريخ الاستبيان"}
+  ],
+  "widgets": [
+    {"title": "الدرجة الكلية", "type": "kpi", "table": "survey", "sql": "SELECT N'الدرجة الكلية من 5' AS label, AVG(([درجة الرضا] + [درجة الارتباط] + [درجة التوازن] + [درجة الإدارة]) / 4.0) AS value FROM {survey}"},
+    {"title": "الرضا", "type": "pie", "table": "survey", "sql": "SELECT CASE WHEN [درجة الرضا] >= 4 THEN N'راضٍ' WHEN [درجة الرضا] >= 3 THEN N'محايد' ELSE N'غير راضٍ' END AS label, COUNT(*) AS value FROM {survey} WHERE [درجة الرضا] IS NOT NULL GROUP BY CASE WHEN [درجة الرضا] >= 4 THEN N'راضٍ' WHEN [درجة الرضا] >= 3 THEN N'محايد' ELSE N'غير راضٍ' END ORDER BY value DESC"},
+    {"title": "الارتباط", "type": "pie", "table": "survey", "sql": "SELECT CASE WHEN [درجة الارتباط] >= 4 THEN N'مرتبط' WHEN [درجة الارتباط] >= 3 THEN N'محايد' ELSE N'غير مرتبط' END AS label, COUNT(*) AS value FROM {survey} WHERE [درجة الارتباط] IS NOT NULL GROUP BY CASE WHEN [درجة الارتباط] >= 4 THEN N'مرتبط' WHEN [درجة الارتباط] >= 3 THEN N'محايد' ELSE N'غير مرتبط' END ORDER BY value DESC"},
+    {"title": "التوازن بين العمل والحياة", "type": "pie", "table": "survey", "sql": "SELECT CASE WHEN [درجة التوازن] >= 4 THEN N'متوازن' WHEN [درجة التوازن] >= 3 THEN N'محايد' ELSE N'غير متوازن' END AS label, COUNT(*) AS value FROM {survey} WHERE [درجة التوازن] IS NOT NULL GROUP BY CASE WHEN [درجة التوازن] >= 4 THEN N'متوازن' WHEN [درجة التوازن] >= 3 THEN N'محايد' ELSE N'غير متوازن' END ORDER BY value DESC"},
+    {"title": "يوصي بالعمل لدينا", "type": "pie", "table": "survey", "sql": "SELECT CASE WHEN [التوصية] = N'نعم' THEN N'يوصي' ELSE N'لا يوصي' END AS label, COUNT(*) AS value FROM {survey} WHERE [التوصية] IN (N'نعم', N'لا') GROUP BY CASE WHEN [التوصية] = N'نعم' THEN N'يوصي' ELSE N'لا يوصي' END ORDER BY value DESC"},
+    {"title": "النتائج حسب جولة الاستبيان", "type": "line", "table": "survey", "xKey": "الجولة", "series": [{"key": "الرضا ٪", "label": "الرضا %"}, {"key": "الارتباط ٪", "label": "الارتباط %"}, {"key": "الإدارة ٪", "label": "الإدارة %"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الاستبيان], 'yyyy-MM') AS [الجولة], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS [الرضا ٪], 100.0 * SUM(CASE WHEN [درجة الارتباط] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الارتباط]), 0) AS [الارتباط ٪], 100.0 * SUM(CASE WHEN [درجة الإدارة] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الإدارة]), 0) AS [الإدارة ٪] FROM {survey} WHERE [تاريخ الاستبيان] IS NOT NULL GROUP BY FORMAT([تاريخ الاستبيان], 'yyyy-MM') ORDER BY [الجولة]"},
+    {"title": "رضا الإدارات مقابل المستهدف 80%", "type": "bar", "table": "survey", "xKey": "الإدارة", "series": [{"key": "نسبة الرضا ٪", "label": "نسبة الرضا %"}, {"key": "المستهدف ٪", "label": "المستهدف 80%"}], "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS [نسبة الرضا ٪], 80 AS [المستهدف ٪] FROM {survey} GROUP BY [الإدارة] ORDER BY [نسبة الرضا ٪] DESC"},
+    {"title": "حسب المستوى الوظيفي", "type": "bar", "table": "survey", "xKey": "المستوى الوظيفي", "yKey": "نسبة الرضا ٪", "sql": "SELECT TOP 12 [المستوى الوظيفي], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS [نسبة الرضا ٪] FROM {survey} GROUP BY [المستوى الوظيفي] ORDER BY [نسبة الرضا ٪] DESC"},
+    {"title": "حسب نموذج العمل", "type": "bar", "table": "survey", "xKey": "نموذج العمل", "yKey": "نسبة الرضا ٪", "sql": "SELECT TOP 12 [نموذج العمل], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS [نسبة الرضا ٪] FROM {survey} GROUP BY [نموذج العمل] ORDER BY [نسبة الرضا ٪] DESC"},
+    {"title": "بطاقة أداء الإدارات", "type": "table", "table": "survey", "sql": "SELECT TOP 15 [الإدارة], COUNT(*) AS [الردود], AVG([درجة الرضا]) AS [متوسط الرضا], 100.0 * SUM(CASE WHEN [التوصية] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [التوصية ٪], 100.0 * SUM(CASE WHEN [درجة التوازن] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة التوازن]), 0) AS [التوازن ٪] FROM {survey} GROUP BY [الإدارة] ORDER BY [متوسط الرضا] DESC"}
+  ]
+}

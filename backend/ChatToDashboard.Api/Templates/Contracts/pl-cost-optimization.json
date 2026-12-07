@@ -1,0 +1,52 @@
+{
+  "id": "pl-cost-optimization",
+  "tables": [
+    {
+      "key": "expenses",
+      "name": "المصروفات",
+      "grain": "صف لكل قيد مصروف فعلي",
+      "columns": [
+        {"name": "رقم القيد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف قيد المصروف"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل المصروف"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يخصّها المصروف"},
+        {"name": "فئة المصروف", "type": "text", "concept": "category", "note": "فئة الإنفاق (إعلانات، خدمات سحابية، استشارات…)"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "المورد أو مزود الخدمة"},
+        {"name": "نوع المصروف", "type": "text", "note": "متكرر أو لمرة واحدة"},
+        {"name": "المبلغ", "type": "number", "concept": "cost", "note": "مبلغ المصروف الفعلي بعملة المصدر"},
+        {"name": "التوفير المحتمل", "type": "number", "note": "المبلغ الممكن توفيره من هذا القيد بحسب تقييم المشتريات (صفر إن لم توجد فرصة)"}
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الميزانية",
+      "grain": "صف لكل شهر وإدارة وفئة مصروف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "key": true, "note": "الإدارة صاحبة الميزانية"},
+        {"name": "فئة المصروف", "type": "text", "concept": "category", "key": true, "note": "فئة الإنفاق بنفس تسميتها في المصروفات"},
+        {"name": "الميزانية", "type": "number", "concept": "budget", "note": "المبلغ المعتمد للفئة في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "expenses", "column": "الإدارة"},
+    {"label": "نوع المصروف", "table": "expenses", "column": "نوع المصروف"},
+    {"label": "الفئة", "table": "expenses", "column": "فئة المصروف"},
+    {"label": "المورد", "table": "expenses", "column": "المورد"},
+    {"label": "الفترة", "table": "expenses", "column": "التاريخ"}
+  ],
+  "widgets": [
+    {"title": "الإنفاق الفعلي", "type": "kpi", "table": "expenses", "sql": "SELECT N'الإنفاق الفعلي' AS label, SUM([المبلغ]) AS value FROM {expenses}"},
+    {"title": "الميزانية", "type": "kpi", "table": "budget", "sql": "SELECT N'الميزانية' AS label, SUM([الميزانية]) AS value FROM {budget}"},
+    {"title": "الانحراف", "type": "kpi", "table": "expenses", "sql": "SELECT N'الانحراف (الفعلي − الميزانية)' AS label, ISNULL(SUM([المبلغ]), 0) - ISNULL((SELECT SUM([الميزانية]) FROM {budget}), 0) AS value FROM {expenses}"},
+    {"title": "استخدام الميزانية", "type": "kpi", "table": "expenses", "sql": "SELECT N'استخدام الميزانية ٪' AS label, 100.0 * SUM([المبلغ]) / NULLIF((SELECT SUM([الميزانية]) FROM {budget}), 0) AS value FROM {expenses}"},
+    {"title": "التوفير المحتمل", "type": "kpi", "table": "expenses", "sql": "SELECT N'التوفير المحتمل' AS label, SUM([التوفير المحتمل]) AS value FROM {expenses}"},
+    {"title": "نسبة التوفير", "type": "kpi", "table": "expenses", "sql": "SELECT N'نسبة التوفير ٪' AS label, 100.0 * SUM([التوفير المحتمل]) / NULLIF(SUM([المبلغ]), 0) AS value FROM {expenses}"},
+    {"title": "الفعلي مقابل الميزانية شهريًا", "type": "line", "table": "budget", "xKey": "الشهر", "series": [{"key": "الفعلي", "label": "الفعلي"}, {"key": "الميزانية", "label": "الميزانية"}], "sql": "SELECT TOP 24 FORMAT(b.[الشهر], 'yyyy-MM') AS [الشهر], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE FORMAT(e.[التاريخ], 'yyyy-MM') = FORMAT(b.[الشهر], 'yyyy-MM')), 0) AS [الفعلي], SUM(b.[الميزانية]) AS [الميزانية] FROM {budget} b WHERE b.[الشهر] IS NOT NULL GROUP BY FORMAT(b.[الشهر], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإنفاق حسب الفئة", "type": "bar", "table": "expenses", "xKey": "الفئة", "yKey": "الإنفاق", "sql": "SELECT TOP 12 [فئة المصروف] AS [الفئة], SUM([المبلغ]) AS [الإنفاق] FROM {expenses} GROUP BY [فئة المصروف] ORDER BY [الإنفاق] DESC"},
+    {"title": "الإنفاق حسب الإدارة", "type": "pie", "table": "expenses", "sql": "SELECT TOP 6 [الإدارة] AS label, SUM([المبلغ]) AS value FROM {expenses} GROUP BY [الإدارة] ORDER BY value DESC"},
+    {"title": "فرص التوفير حسب الإدارة", "type": "bar", "table": "expenses", "xKey": "الإدارة", "yKey": "التوفير المحتمل", "sql": "SELECT TOP 12 [الإدارة], SUM([التوفير المحتمل]) AS [التوفير المحتمل] FROM {expenses} GROUP BY [الإدارة] ORDER BY [التوفير المحتمل] DESC"},
+    {"title": "الميزانية مقابل الفعلي حسب الفئة", "type": "bar", "table": "budget", "xKey": "الفئة", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "الفعلي", "label": "الفعلي"}], "sql": "SELECT TOP 12 b.[فئة المصروف] AS [الفئة], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[فئة المصروف] = b.[فئة المصروف]), 0) AS [الفعلي] FROM {budget} b GROUP BY b.[فئة المصروف] ORDER BY [الميزانية] DESC"},
+    {"title": "رادار توفير الموردين", "type": "table", "table": "expenses", "sql": "SELECT TOP 10 [المورد], SUM([المبلغ]) AS [الفعلي], SUM([التوفير المحتمل]) AS [التوفير المحتمل], 100.0 * SUM([التوفير المحتمل]) / NULLIF(SUM([المبلغ]), 0) AS [نسبة التوفير ٪], SUM(CASE WHEN [التوفير المحتمل] > 0 THEN 1 ELSE 0 END) AS [بنود فيها فرصة توفير] FROM {expenses} GROUP BY [المورد] ORDER BY [التوفير المحتمل] DESC"}
+  ]
+}
