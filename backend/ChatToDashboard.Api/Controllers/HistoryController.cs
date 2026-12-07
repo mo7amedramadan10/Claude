@@ -24,11 +24,16 @@ public class HistoryController : ControllerBase
     private readonly EntityStore _entities;
     private readonly PermissionsService _permissions;
     private readonly PublishedDashboardStore _published;
+    private readonly DashboardData.DashboardDataService _dashboardData;
+    private readonly DashboardData.DashboardDataStore _dashboardDataStore;
 
     public HistoryController(
         HistoryStore store, DashboardAccessService access, UserStore users, WidgetQueryService widgets,
-        EntityStore projects, PermissionsService permissions, PublishedDashboardStore published)
+        EntityStore projects, PermissionsService permissions, PublishedDashboardStore published,
+        DashboardData.DashboardDataService dashboardData, DashboardData.DashboardDataStore dashboardDataStore)
     {
+        _dashboardData = dashboardData;
+        _dashboardDataStore = dashboardDataStore;
         _published = published;
         _store = store;
         _access = access;
@@ -129,6 +134,12 @@ public class HistoryController : ControllerBase
 
         var widgetsJson = request.Widgets.ValueKind == JsonValueKind.Undefined ? "[]" : request.Widgets.GetRawText();
 
+        var filtersJson = request.Filters.ValueKind == JsonValueKind.Undefined ? "[]" : request.Filters.GetRawText();
+        var activeFiltersJson = request.ActiveFilters.ValueKind == JsonValueKind.Undefined ? "{}" : request.ActiveFilters.GetRawText();
+        // «بيانات اللوحة»: لوحة لها نسخة بياناتها — أي عنصر جديد يقرأ من جدول مصدر يُوجَّه إلى نسخة اللوحة قبل الحفظ،
+        // ويُعاد للواجهة ما تغيّر لتحدّث استعلاماتها (فلا تعيد إرسال استعلام المصدر في الحفظ التالي).
+        var (retWidgets, retFilters, retargeted) = await _dashboardData.RetargetOnSaveAsync(entry, widgetsJson, filtersJson, UserId,
+            copyNew: !(entry.IsActive && role == DashboardRoles.Editor && !IsAdmin), ct);
         // Only the Owner (or an Admin standing in for them) may change which data sources
         // an Active dashboard depends on — its live query always executes under the
         // Owner's own permission, so an Editor introducing a table the Owner can't access
@@ -136,7 +147,7 @@ public class HistoryController : ControllerBase
         // to add/remove/rework widgets built on tables the dashboard already uses.
         if (entry.IsActive && role == DashboardRoles.Editor && !IsAdmin)
         {
-            var introduced = WidgetTableExtractor.ExtractTables(widgetsJson)
+            var introduced = WidgetTableExtractor.ExtractTables(retWidgets)
                 .Except(WidgetTableExtractor.ExtractTables(entry.WidgetsJson), StringComparer.OrdinalIgnoreCase).ToList();
             if (introduced.Count > 0)
                 return BadRequest(new
@@ -145,10 +156,15 @@ public class HistoryController : ControllerBase
                 });
         }
 
-        var filtersJson = request.Filters.ValueKind == JsonValueKind.Undefined ? "[]" : request.Filters.GetRawText();
-        var activeFiltersJson = request.ActiveFilters.ValueKind == JsonValueKind.Undefined ? "{}" : request.ActiveFilters.GetRawText();
-        await _store.UpdateContentAsync(id, request.Summary, widgetsJson, filtersJson, activeFiltersJson, ct);
-        return NoContent();
+        await _store.UpdateContentAsync(id, request.Summary, retWidgets, retFilters, activeFiltersJson, ct);
+        if (retargeted.Count == 0 && retFilters == filtersJson) return NoContent();
+        using var wdoc = JsonDocument.Parse(retWidgets);
+        using var fdoc = JsonDocument.Parse(string.IsNullOrWhiteSpace(retFilters) ? "[]" : retFilters);
+        return Ok(new
+        {
+            retargeted = retargeted.Select(i => new { index = i, query = wdoc.RootElement[i].GetProperty("query").Clone() }).ToList(),
+            filters = fdoc.RootElement.Clone(),
+        });
     }
 
     /// <summary>Renames a dashboard's title/description only — same permission as
@@ -184,6 +200,7 @@ public class HistoryController : ControllerBase
         if (!entry.IsActive)
         {
             var deleted = await _store.DeleteAsync(UserId, id, ct);
+            if (deleted) await _dashboardDataStore.DeleteForHistoryAsync(id, ct);
             return deleted ? NoContent() : NotFound(new { error = "غير موجود" });
         }
 
@@ -191,6 +208,7 @@ public class HistoryController : ControllerBase
         // but not remove it out from under everyone with a role on it.
         if (entry.OwnerId != UserId && !IsAdmin) return NotFound(new { error = "غير موجود" });
         await _store.DeleteUnfilteredAsync(id, ct);
+        await _dashboardDataStore.DeleteForHistoryAsync(id, ct);
         return NoContent();
     }
 
@@ -198,6 +216,7 @@ public class HistoryController : ControllerBase
     public async Task<IActionResult> Clear(CancellationToken ct)
     {
         await _store.ClearAsync(UserId, ct);
+        await _dashboardData.CleanupOrphansAsync(ct);
         return NoContent();
     }
 

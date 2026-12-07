@@ -37,6 +37,7 @@ public static class ScreenAccess
         ("/api/tokens", new[] { "presentations" }),
         ("/api/chat", Dashboards),
         ("/api/history", Dashboards),
+        ("/api/dashboard-data", Dashboards),
         ("/api/share", Dashboards),
         ("/api/widgets", Dashboards),
         ("/api/interactive", Dashboards),

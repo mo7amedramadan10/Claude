@@ -326,6 +326,9 @@
       <button type="button" id="btn-activate" class="btn btn-primary hidden" title="حوّل هذه اللوحة إلى لوحة نشطة — تصبح قابلة للمشاركة وللمنح صلاحيات تعديل/عرض لأشخاص آخرين">
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span class="btn-label">تفعيل اللوحة</span>
       </button>
+      <button type="button" id="btn-dash-data" class="btn btn-ghost" title="بيانات هذه اللوحة: اعرضها بمصدر كل صف، عدّلها، أو املأها من Excel — بلا تغيير المصدر">
+        <span aria-hidden="true">🗄️</span><span class="btn-label">البيانات</span>
+      </button>
       <button type="button" id="btn-refresh" class="btn btn-ghost" title="يعيد تنفيذ استعلام كل عنصر من البيانات الحية، مع الحفاظ على أي فلتر مطبّق حاليًا">
         <span aria-hidden="true">🔄</span><span class="btn-label">تحديث</span>
       </button>
@@ -922,6 +925,19 @@
       <button type="button" id="ffs-cancel">إلغاء</button>
       <button type="button" id="ffs-save" class="btn btn-primary">حفظ</button>
     </div>
+  </div>
+</div>
+
+<!-- بيانات اللوحة (المرحلة 1): نسخة بيانات خاصة باللوحة تُعرض بمصدر كل صف وحالته، وتُعدَّل وتُملأ من Excel بلا مساس بالمصدر -->
+<div id="dash-data-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dd-title">
+  <div class="modal dd-box">
+    <div class="dd-head">
+      <h3 id="dd-title">بيانات اللوحة</h3>
+      <button type="button" id="dd-close" class="btn btn-ghost btn-sm" aria-label="إغلاق">✕ إغلاق</button>
+    </div>
+    <div id="dd-msg" class="dd-msg hidden" role="status"></div>
+    <div id="dd-body" class="dd-body"></div>
+    <input type="file" id="dd-file" class="hidden" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
   </div>
 </div>
 
@@ -1564,6 +1580,7 @@
             <button type="button" class="dropdown-item" id="ff-tk-refresh-rebuild"><b>إعادة البناء بالبيانات الحالية</b><small class="muted"> — بالموديل، للعناصر التي كُتبت أرقامها حرفيًا</small></button>
           </div>
         </div>
+        <button type="button" id="ff-tk-data" class="btn btn-sm btn-ghost" title="بيانات هذه اللوحة: اعرضها بمصدر كل صف، عدّلها، أو املأها من Excel — بلا تغيير المصدر">🗄️ البيانات</button>
         <div class="dropdown" id="ff-tk-convert-dropdown">
           <button type="button" id="ff-tk-convert" class="btn btn-sm btn-ghost" title="إنشاء صفحة HTML (تصميم حر) من هذه اللوحة — اللوحة الأصلية تبقى في السجل" aria-haspopup="true" aria-expanded="false">⇄ تحويل إلى ▾</button>
           <div id="ff-tk-convert-panel" class="dropdown-panel hidden"></div>

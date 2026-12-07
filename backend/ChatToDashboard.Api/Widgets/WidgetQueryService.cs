@@ -67,6 +67,8 @@ public class WidgetQueryService
             // reflects every project's tables on a shared deployment (see
             // AnalyticsTools.IsTableKnownToEntity).
             .Where(t => AnalyticsTools.IsTableKnownToEntity(t.Table, context))
+            // جداول «بيانات اللوحة» لا تُعرض للاختيار: العنصر يُبنى على المصدر ثم يُوجَّه إلى بيانات لوحته عند الحفظ.
+            .Where(t => !context.DashboardDataTables.ContainsKey(t.Table))
             .Where(t => !context.DisabledFileTables.ContainsKey(t.Table))
             .Where(t => !context.DisabledSystemTables.ContainsKey(t.Table))
             // Every file is now auto-restricted to its creator (see

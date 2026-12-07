@@ -164,8 +164,20 @@ public partial class ShareController : ControllerBase
         // حيّة: الفلاتر والتحديث يعيدان تنفيذ الاستعلامات بصلاحية صاحب الرابط ما دام حسابه قائمًا وصلاحيته على البيانات صالحة
         var live = by is not null && await _access.CheckEligibilityAsync(by, entry.WidgetsJson, ct) is null
             && JsonHasQuery(entry.WidgetsJson);
+        // «بيانات اللوحة»: إن عُدّلت بيانات اللوحة يدويًا يُعلَن ذلك للمشاهد (الأرقام قد تختلف عن المصدر).
+        object? dataEdits = null;
+        if (!string.IsNullOrWhiteSpace(entry.HistoryId))
+        {
+            try
+            {
+                var dataStore = HttpContext.RequestServices.GetRequiredService<DashboardData.DashboardDataStore>();
+                dataEdits = await DashboardDataController.SummaryOfAsync(dataStore, entry.HistoryId!, ct);
+            }
+            catch (System.Data.Common.DbException) { }
+        }
         return Ok(new
         {
+            dataEdits,
             entry.Id, entry.Question, entry.Summary, entry.WidgetsJson, entry.FiltersJson, entry.ActiveFiltersJson, entry.CreatedAt, entry.ExpiresAt,
             creatorName = by?.DisplayName ?? by?.Username, // لرأس صفحة المشاركة («من فلان») كصفحة العرض المنشور
             live, entry.Slug, url = entry.PublicPath(await OrgSlugAsync(entry.OrganizationId, ct)),

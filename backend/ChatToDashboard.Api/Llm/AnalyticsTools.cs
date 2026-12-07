@@ -76,6 +76,7 @@ public class AnalyticsTools
     private readonly Integrations.IntegrationStore _integrations;
     private readonly Integrations.ClientQueryService _clientQuery;
     private readonly ILogger<AnalyticsTools> _logger;
+    private readonly DashboardData.DashboardDataStore? _dashboardData;
 
     // Off by default — this whole feature is net-new, and defaulting off keeps every existing
     // deployment's behavior exactly as it was until someone opts in. Set
@@ -89,8 +90,10 @@ public class AnalyticsTools
         Integrations.IntegrationStore integrations,
         Integrations.ClientQueryService clientQuery,
         IConfiguration configuration,
-        ILogger<AnalyticsTools> logger)
+        ILogger<AnalyticsTools> logger,
+        DashboardData.DashboardDataStore? dashboardData = null)
     {
+        _dashboardData = dashboardData;
         _db = db;
         _documents = documents;
         _repository = repository;
@@ -150,7 +153,13 @@ public class AnalyticsTools
         // search_documents handlers (which only receive this context, not the original
         // selection) can scope their own direct RepositoryStore calls the same way
         // DescribeSourcesAsync already scoped the file/integration lists above.
-        string? EntityId);
+        string? EntityId)
+    {
+        /// <summary>جداول «بيانات اللوحة» في هذا الكيان (طبقة العرض dd_… ← اللوحة التي تملكها): معروفة لفحص الصلاحية حتى تعمل
+        /// استعلامات لوحتها، لكنها لا تُعرض على الموديل ولا في قوائم اختيار الجداول (انظر <see cref="GetVisibleTablesAsync"/>).</summary>
+        public IReadOnlyDictionary<string, string> DashboardDataTables { get; init; } =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    }
 
     /// <summary>One toggled-on, schema-discovered integration — everything query_client_data's
     /// tool description needs to let the model write correct SQL against it.</summary>
@@ -221,11 +230,38 @@ public class AnalyticsTools
             .Select(i => new EnabledIntegration(i.Id, i.Name, i.ClientDbProvider!, i.ClientSchemaDescription!))
             .ToList();
 
+        // بيانات اللوحات: جداول خاصة بكل لوحة (نسخة من مصادرها). تُعدّ «معروفة» ليُسمح باستعلامات لوحتها، ويُمنع منها
+        // من ليس له دور على اللوحة (غير المسؤول)، ولا تدخل قوائم الاكتشاف.
+        var dashboardTables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (_dashboardData is not null)
+        {
+            try
+            {
+                var dd = await _dashboardData.ListForEntityAsync(selection.EntityId, ct);
+                if (dd.Count > 0)
+                {
+                    var readable = selection.IsAdmin || selection.UserId is null
+                        ? null
+                        : await _dashboardData.ReadableHistoryIdsAsync(selection.UserId, dd.Select(t => t.HistoryId), ct);
+                    foreach (var t in dd)
+                    {
+                        var name = _dashboardData.DisplayName(t);
+                        var label = "بيانات لوحة: " + t.SourceName;
+                        tableFiles[name] = label;
+                        tableFileLastUpdated[name] = t.UpdatedAt;
+                        dashboardTables[name] = t.HistoryId;
+                        if (!selection.IsAdmin && (readable is null || !readable.Contains(t.HistoryId))) restrictedFileTables[name] = label;
+                    }
+                }
+            }
+            catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة جداول بيانات اللوحات"); }
+        }
+
         return new SourceContext(
             enabledSystems, disabledSystems, unconnected,
             enabledFiles, disabledFiles, enabledFileIds, tableFiles, tableFileLastUpdated,
             systemTables, disabledSystemTables, disabledFileTables, restrictedFileTables, hasDocuments,
-            enabledIntegrations, selection.EntityId);
+            enabledIntegrations, selection.EntityId) { DashboardDataTables = dashboardTables };
     }
 
     /// <summary>Forwards to <see cref="DataStore.GetSchemaAsync"/> — the shared
@@ -1680,6 +1716,7 @@ public class AnalyticsTools
         var schema = await _db.GetSchemaAsync(context.EntityId, ct);
         return schema
             .Where(t => IsTableKnownToEntity(t.Table, context))
+            .Where(t => !context.DashboardDataTables.ContainsKey(t.Table))
             .Where(t => !context.DisabledFileTables.ContainsKey(t.Table))
             .Where(t => !context.DisabledSystemTables.ContainsKey(t.Table))
             .Where(t => !context.RestrictedFileTables.ContainsKey(t.Table))

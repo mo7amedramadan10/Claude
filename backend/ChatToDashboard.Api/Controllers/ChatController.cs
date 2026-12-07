@@ -25,12 +25,14 @@ public class ChatController : ControllerBase
     private readonly StagedTemplateBuilder _staged;
     private readonly bool _stagedTemplates;
     private readonly ILogger<ChatController> _logger;
+    private readonly DashboardData.DashboardDataService _dashboardData;
 
     public ChatController(
         IDashboardGenerator generator, PermissionsService permissions, HistoryStore history,
         TemplatePromptService templatePrompts, SchemaMatchingService schemaMatching, StagedTemplateBuilder staged,
-        IConfiguration configuration, ILogger<ChatController> logger)
+        IConfiguration configuration, ILogger<ChatController> logger, DashboardData.DashboardDataService dashboardData)
     {
+        _dashboardData = dashboardData;
         _staged = staged;
         // "Build:TemplateMode": "staged" (الافتراضي) يبني قوالب اللوحات بالمسار المرحلي (انظر
         // StagedTemplateBuilder)؛ "legacy" يعيد حلقة الأدوات الواحدة القديمة للمقارنة.
@@ -57,6 +59,20 @@ public class ChatController : ControllerBase
         // Narrowed server-side against this user's own permissions — the client's
         // requested selection can only ever shrink, never widen, what it's allowed to see.
         var effectiveSources = await _permissions.GetEffectiveSelectionAsync(user, request.Sources, ct);
+
+        // «بيانات اللوحة»: لوحة لها نسخة بياناتها ترسل عناصرها بأسماء جداول النسخة (dd_…) التي لا يراها الموديل في قائمة
+        // الجداول. تُعاد هنا إلى أسماء المصادر فيعمل الموديل عليها كالمعتاد، ثم يُوجَّه الناتج إلى نسخة اللوحة عند الحفظ.
+        if (request.CurrentDashboard is not null)
+        {
+            try
+            {
+                var raw = System.Text.Json.JsonSerializer.Serialize(request.CurrentDashboard);
+                var back = await _dashboardData.UntargetForEntityAsync(effectiveSources.EntityId, raw, ct);
+                if (!ReferenceEquals(back, raw) && back != raw)
+                    request.CurrentDashboard = System.Text.Json.JsonSerializer.Deserialize<DashboardStateInput>(back) ?? request.CurrentDashboard;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "تعذّرت إعادة أسماء بيانات اللوحة إلى مصادرها قبل المتابعة"); }
+        }
 
         // A template-originated question (chat-widget/dashboard-gallery/KPI-library "add"):
         // the browser sent only a TemplateRef, never prompt text, so the actual instruction
@@ -190,7 +206,8 @@ public class ChatController : ControllerBase
                         var newTables = dashboard.Widgets
                             .Where(w => w.Query is not null && !string.IsNullOrWhiteSpace(w.Query.Table))
                             .Select(w => w.Query!.Table);
-                        var existingTables = WidgetTableExtractor.ExtractTables(entry.WidgetsJson);
+                        var existingTables = WidgetTableExtractor.ExtractTables(
+                            await _dashboardData.UntargetAsync(entry.Id, entry.WidgetsJson, ct));
                         var introduced = newTables
                             .Where(t => !existingTables.Contains(t))
                             .Distinct(StringComparer.OrdinalIgnoreCase)

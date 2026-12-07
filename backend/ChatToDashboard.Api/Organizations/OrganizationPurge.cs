@@ -76,6 +76,7 @@ public class OrganizationPurge
         new("DeckBrands", new[] { Org(), In("EntityKey", "e") }),
         new("BrandIdentities", new[] { Org(), In("EntityKey", "e") }),
         // اللوحات
+        new("DashboardDataTables", new[] { Org(), In("EntityId", "e"), In("HistoryId", "h") }),
         new("SharedDashboard", new[] { In("Id", "sh") }),
         new("PublishedDashboards", new[] { In("EntityId", "e"), In("DashboardId", "h") }),
         new("DashboardRoles", new[] { In("DashboardId", "h"), In("UserId", "u") }),
@@ -180,6 +181,11 @@ public class OrganizationPurge
             foreach (var id in entityIds.Where(DataStore.IsValidEntityId))
                 foreach (var name in new[] { DataStore.EntitySchemaPrefix + id, DataStore.LegacyEntitySchemaPrefix + id })
                 {
+                    // طبقات العرض أولًا (بيانات اللوحات dd_…) لأنها تعتمد على جداولها وتمنع حذف المخطط.
+                    var views = (await connection.QueryAsync<string>(
+                        "SELECT v.name FROM sys.views v WHERE SCHEMA_NAME(v.schema_id) = @s", new { s = name }, tx)).ToList();
+                    foreach (var v in views)
+                        await connection.ExecuteAsync($"DROP VIEW [{name}].[{v.Replace("]", "]]")}]", transaction: tx, commandTimeout: 300);
                     var tables = (await connection.QueryAsync<string>(
                         "SELECT t.name FROM sys.tables t WHERE SCHEMA_NAME(t.schema_id) = @s", new { s = name }, tx)).ToList();
                     foreach (var t in tables)

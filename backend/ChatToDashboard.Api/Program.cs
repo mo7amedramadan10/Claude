@@ -78,6 +78,8 @@ builder.Services.AddSingleton<UsageStore>();
 builder.Services.AddSingleton<UsageTracker>();
 builder.Services.AddSingleton<AnalyticsTools>();
 builder.Services.AddSingleton<HistoryStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.History.DashboardAccessService>();
 builder.Services.AddSingleton<ShareStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationStore>();
@@ -522,6 +524,10 @@ using (var scope = app.Services.CreateScope())
         // الملفات والتكاملات الباقية للكيان الافتراضي أدناه، فلا يذهب صف منظمة أخرى إلى المنظمة الافتراضية.
         try { await scope.ServiceProvider.GetRequiredService<DataStore>().BackfillOrphanEntitiesAsync(defaultOrg.Id, logger); }
         catch (Exception ex) { logger.LogWarning(ex, "Assigning content without an entity failed; continuing startup."); }
+
+        // بيانات لوحات لم تعد لوحاتها موجودة (أُزيحت بحد السجل أو مُسح السجل) تُحذف جداولها.
+        var orphanData = await scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>().CleanupOrphansAsync(CancellationToken.None);
+        if (orphanData > 0) logger.LogInformation("Removed {Count} orphan dashboard-data table(s).", orphanData);
 
         // Files and external integrations predate project-level isolation entirely — every
         // one of them, on any pre-existing install, implicitly belonged to "the" single

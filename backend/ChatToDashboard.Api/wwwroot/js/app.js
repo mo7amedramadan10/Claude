@@ -820,6 +820,13 @@ function widgetShell(w, extraClass) {
   title.textContent = w.title || '';
   if (state.editMode && w.id && !state.shareId) makeInlineEditable(title, t => renameWidget(w.id, t), card);
   titleWrap.appendChild(title);
+  // «بيانات اللوحة»: عنصر يقرأ من جدول فيه تعديل يدوي يُعلَّم (أيقونة + نص للقارئ الآلي) حتى لا يُظن أن رقمه من المصدر كما هو.
+  if (w.query?.table && dashDataNow()?.editedTables?.includes(w.query.table)) {
+    const mark = document.createElement('span');
+    mark.className = 'widget-edited'; mark.title = 'بيانات هذا العنصر فيها تعديل يدوي على بيانات اللوحة';
+    mark.innerHTML = '<span aria-hidden="true">✎</span><span class="sr-only">فيه تعديل يدوي على البيانات</span>';
+    title.appendChild(mark);
+  }
   // سطر مصدر مختصر تحت العنوان (كما في معاينة المعرض) — أول جملة من source؛ النص الكامل في نافذة ⓘ.
   if (w.source && extraClass !== 'kpi') {
     const src = document.createElement('p');
@@ -1012,11 +1019,14 @@ function renderWidgetMenuDefault(menu, w) {
     <button data-act="size">↔️ تغيير الحجم</button>
     ${canEditData ? '<button data-act="period">📅 تغيير الفترة</button>' : ''}
     ${(w.query?.sql || w.noData) ? '<button data-act="columns">🧩 تصحيح الأعمدة</button>' : ''}
+    ${(w.query?.table && !w.query.integrationId) ? '<button data-act="widget-data">🗄️ بيانات هذا العنصر</button>' : ''}
     <button data-act="duplicate">📋 نسخ</button>
     <button data-act="delete" class="danger">🗑️ حذف</button>
   `;
   menu.querySelector('[data-act="type"]').onclick = () => renderWidgetMenuType(menu, w);
   menu.querySelector('[data-act="size"]').onclick = () => renderWidgetMenuSize(menu, w);
+  const dataBtn = menu.querySelector('[data-act="widget-data"]');
+  if (dataBtn) dataBtn.onclick = () => { closeAllWidgetMenus(); openDashData(w.query.table); };
   menu.querySelector('[data-act="duplicate"]').onclick = () => { duplicateWidget(w.id); closeAllWidgetMenus(); };
   menu.querySelector('[data-act="delete"]').onclick = () => {
     if (confirm('حذف هذا العنصر؟')) { deleteWidget(w.id); closeAllWidgetMenus(); }
@@ -1414,7 +1424,20 @@ async function doAutosave() {
           filters: d.filters || [], activeFilters: state.activeFilters || {},
         }),
       });
-      if (res.ok) { el('autosave-status').textContent = '✓ تم الحفظ'; return; }
+      if (res.ok) {
+        el('autosave-status').textContent = '✓ تم الحفظ';
+        // «بيانات اللوحة»: الخادم وجّه عناصر جديدة (من المحادثة أو المعالج) من جدول المصدر إلى نسخة اللوحة — تُحدَّث
+        // استعلاماتها هنا ثم تُعاد قراءة أرقامها من النسخة (فتظهر فيها التعديلات اليدوية).
+        if (res.status === 200) {
+          const p = await res.json().catch(() => null);
+          if (p && ((p.retargeted || []).length || (p.filters || []).length)) {
+            (p.retargeted || []).forEach(r => { if (d.widgets[r.index] && r.query) d.widgets[r.index].query = r.query; });
+            (p.filters || []).forEach((f, i) => { if (d.filters && d.filters[i] && f && f.table) d.filters[i].table = f.table; });
+            if ((p.retargeted || []).length && state.dashboard === d) { loadDashDataSummary(); applyFilters(); }
+          }
+        }
+        return;
+      }
       // A rejected edit (e.g. an Editor's widget introducing a data source the dashboard
       // didn't already use — see HistoryController.Update) is a real validation failure,
       // not a transient error: surface the server's own reason instead of a generic
@@ -3646,7 +3669,8 @@ function firstSentence(text, max) {
 function renderDashMetaLine() {
   const m = state.dashMeta || {}; const line = el('dash-meta-line'); const shared = el('shared-sources');
   if (line) { line.innerHTML = m.metaHtml || ''; line.classList.toggle('hidden', !m.metaHtml); }
-  if (shared) { shared.textContent = m.sourceText || ''; shared.classList.toggle('hidden', !m.sourceText); }
+  const sharedText = [m.sourceText, dashDataEditsText()].filter(Boolean).join(' · ');
+  if (shared) { shared.textContent = sharedText; shared.classList.toggle('hidden', !sharedText); }
 }
 function renderDashboard() {
   if (typeof ffTrackActive === 'function' && ffTrackActive()) ffTrackHead();
@@ -3684,6 +3708,8 @@ function renderDashboard() {
   // A Draft has no Owner and can't be shared (see btn-share below) — offer to activate it
   // right here instead of sending the user to "السجل" to do it. Once Active, this hides and
   // مشاركة unlocks.
+  el('btn-dash-data').classList.toggle('hidden', !editable || !!state.shareId);
+  el('ff-tk-data').classList.toggle('hidden', !editable || !!state.shareId);
   const canActivate = editable && !state.shareId && !!state.currentHistoryId && !state.dashboardIsActive;
   el('btn-activate').classList.toggle('hidden', !canActivate);
   // Sharing publishes a frozen snapshot independent of the Active-dashboard Owner/Editor/
@@ -3728,6 +3754,10 @@ function renderDashboard() {
   const metaBits = [
     sourceText && `<span>${esc(sourceText)}</span>`,
     updatedText && `<span>${esc(updatedText)}</span>`,
+    // بيانات اللوحة عُدّلت يدويًا: يُعلَن ذلك دائمًا (الأرقام قد تختلف عن المصدر)، وللمحرّر يفتح صفحة البيانات.
+    dashDataEditsText() && (editable && !state.shareId
+      ? `<button type="button" class="dd-edits-chip" data-act="dash-data" title="فتح بيانات اللوحة">${esc(dashDataEditsText())}</button>`
+      : `<span class="dd-edits-chip">${esc(dashDataEditsText())}</span>`),
     state.dashboardIsActive && dashboardStatusBadgesHtml(),
   ].filter(Boolean);
   const metaHtml = metaBits.join('<span class="dot-sep"></span>');
@@ -8068,8 +8098,10 @@ function openHistoryEntry(id) {
     speechWidgets: state.dashboard.widgets.map(w => ({ id: w.id, title: w.title })),
   });
   if (!(typeof ffTrackActive === 'function' && ffTrackActive())) showScreen('chat'); // داخل «لوحات المتابعة» تبقى اللوحة في تصميم حر
+  state.dashData = null;
   renderMessages(); renderDashboard();
   if (state.dashboardIsActive && !state.dashboardDisabled) applyFilters();
+  loadDashDataSummary();
 }
 
 async function deleteHistoryEntry(id) {
@@ -9446,7 +9478,7 @@ function ffTrackHead() {
   const name = state.dashboard?.name || firstSentence(state.dashboard?.summary || '', 60) || 'لوحة متابعة';
   el('ff-title').textContent = state.dashboard?.widgets?.length ? name : 'لوحة متابعة جديدة';
   const src = state.dashboard?.widgets?.length ? computeDashboardSources(state.dashboard.widgets) : [];
-  el('ff-meta').textContent = state.dashboard?.widgets?.length ? `لوحة متابعة · ${state.dashboard.widgets.length.toLocaleString('en-US')} عنصر${src.length ? ` · مصادر البيانات: ${src.join('، ')}` : ''}${state.lastRefreshedAt ? ` · ${formatUpdatedAt(state.lastRefreshedAt)}` : ''}` : 'اكتب طلبك في المحادثة';
+  el('ff-meta').textContent = state.dashboard?.widgets?.length ? `لوحة متابعة · ${state.dashboard.widgets.length.toLocaleString('en-US')} عنصر${src.length ? ` · مصادر البيانات: ${src.join('، ')}` : ''}${state.lastRefreshedAt ? ` · ${formatUpdatedAt(state.lastRefreshedAt)}` : ''}${dashDataEditsText() ? ` · ${dashDataEditsText()}` : ''}` : 'اكتب طلبك في المحادثة';
   ffTrackSync();
 }
 // رسائل لوحة المحادثة (state.messages) تُعرض في شريط تصميم حر بالشكل نفسه؛ أول رسالة تحمل شريحة النموذج المختار
@@ -13837,6 +13869,370 @@ el('api-token-copy-snippet').addEventListener('click', async () => {
 // A URL like /?share=<id> opens a read-only public view: no login, no chat, no sources —
 // just the published dashboard, fetched straight from the share endpoint and rendered
 // through the same renderDashboard() as everything else.
+// ---------- بيانات اللوحة (المرحلة 1): نسخة بيانات خاصة باللوحة تُعرض بمصدر كل صف وحالته، وتُعدَّل وتُملأ من Excel ----------
+// الخطة في docs/plans/dashboard-data.md. المصدر لا يتغيّر أبدًا: اللوحة تقرأ من نسختها (طبقة عرض dd_…)، وكل تعديل يُسجَّل
+// على الصف (أصلي/معدَّل/مضاف يدويًا/محذوف) مع القيمة الأصلية للخلية ومن عدّلها ومتى.
+const DD = { hid: null, ov: null, tid: null, offset: 0, limit: 100, only: '', q: '', page: null, dirty: false, focus: null, adding: false, up: null, seq: 0, busy: false };
+const DD_STATE = { original: ['●', 'أصلي'], modified: ['✎', 'معدَّل'], added: ['＋', 'مضاف يدويًا'], deleted: ['🗑', 'محذوف'] };
+const DD_KIND = { integer: 'رقم صحيح', number: 'رقم', date: 'تاريخ', bool: 'نعم/لا', text: 'نص' };
+function ddApi(path) { return `/api/dashboard-data/${encodeURIComponent(DD.hid)}${path || ''}`; }
+function ddNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+function ddWhen(v) {
+  if (!v) return '';
+  const d = new Date(String(v).endsWith('Z') ? v : v + 'Z');
+  return isNaN(d) ? '' : d.toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short', numberingSystem: 'latn' });
+}
+function ddMsg(text, kind) {
+  const box = el('dd-msg');
+  box.textContent = text || '';
+  box.className = 'dd-msg' + (text ? '' : ' hidden') + (kind ? ' ' + kind : '');
+}
+async function ddJson(res) { return res.json().catch(() => null); }
+function ddTable() { return (DD.ov?.tables || []).find(t => t.id === DD.tid) || null; }
+
+async function openDashData(focusTable) {
+  const d = state.dashboard;
+  if (!d || !(d.widgets || []).length || state.shareId) return;
+  if (d.renderKind) { alert('اللوحات التفاعلية تقرأ بياناتها من جداول المصادر مباشرة، ولا تدعم بيانات خاصة باللوحة بعد.'); return; }
+  if (state.dashboardRole === 'viewer') { alert('بيانات اللوحة يفتحها مالكها أو محرّرها.'); return; }
+  // اللوحة يجب أن تكون محفوظة وبآخر حالتها (النسخ والتوجيه يجريان على النسخة المحفوظة).
+  clearTimeout(autosaveTimer); await doAutosave();
+  if (!state.currentHistoryId) { alert('تعذّر حفظ اللوحة — احفظها أولًا ثم افتح بياناتها.'); return; }
+  Object.assign(DD, { hid: state.currentHistoryId, focus: focusTable || null, dirty: false, tid: null, only: '', q: '', offset: 0, adding: false, up: null, page: null });
+  el('dd-title').textContent = 'بيانات اللوحة' + (d.name ? ` — ${d.name}` : '');
+  el('dd-body').innerHTML = `<div class="dd-wait">${typeof JEEM_LOADER !== 'undefined' ? JEEM_LOADER.html({ title: 'جارٍ تحميل بيانات اللوحة…', size: 44 }) : 'جارٍ التحميل…'}</div>`;
+  ddMsg('');
+  el('dash-data-modal').classList.remove('hidden');
+  await ddLoad();
+  el('dd-close').focus();
+}
+function closeDashData() {
+  if (el('dash-data-modal').classList.contains('hidden')) return;
+  el('dash-data-modal').classList.add('hidden');
+  DD.seq++;
+  if (DD.dirty && state.dashboard && state.currentHistoryId === DD.hid) applyFilters();
+  loadDashDataSummary();
+}
+async function ddLoad() {
+  const seq = ++DD.seq;
+  const res = await fetch(ddApi(''));
+  const payload = await ddJson(res);
+  if (seq !== DD.seq) return;
+  if (!res.ok) { el('dd-body').innerHTML = ''; ddMsg(payload?.error || 'تعذّر تحميل بيانات اللوحة.', 'bad'); return; }
+  DD.ov = payload;
+  const tables = payload.tables || [];
+  if (!tables.some(t => t.id === DD.tid)) {
+    const f = DD.focus && tables.find(t => t.table === DD.focus || t.sourceTable === DD.focus);
+    DD.tid = (f || tables[0] || {}).id || null;
+  }
+  ddRender();
+}
+function ddRender() {
+  const ov = DD.ov; const body = el('dd-body');
+  if (!ov.copied) { ddRenderSources(body); return; }
+  const tables = ov.tables;
+  const t = ddTable();
+  const pending = (ov.sources || []);
+  body.innerHTML = `
+    ${tables.length > 1 ? `<div class="dd-tabs" role="tablist" aria-label="جداول اللوحة">${tables.map(x =>
+      `<button type="button" role="tab" class="dd-tab${x.id === DD.tid ? ' on' : ''}" aria-selected="${x.id === DD.tid}" data-dd-tab="${esc(x.id)}">${esc(x.name)}<small>${ddNum(x.rows)}</small>${x.edits ? `<span class="dd-dot" title="فيه تعديل يدوي">✎</span>` : ''}</button>`).join('')}</div>` : ''}
+    <p class="dd-info">نسخة خاصة بهذه اللوحة من <b>${esc(t.name)}</b> · نُسخت ${esc(ddWhen(t.copiedAt))}. أي تعديل هنا يغيّر هذه اللوحة وحدها — <b>المصدر لا يتغيّر</b>.</p>
+    <div class="dd-bar">
+      <div class="dd-chips" role="group" aria-label="تصفية الصفوف" id="dd-chips"></div>
+      <input type="search" id="dd-q" class="dd-q" placeholder="بحث في الصفوف…" aria-label="بحث في الصفوف" value="${esc(DD.q)}">
+      <span class="grow"></span>
+      ${ov.canEdit ? `<button type="button" class="btn btn-sm" id="dd-add-btn">＋ صف جديد</button>` : ''}
+      <div class="dropdown" id="dd-xl-dropdown">
+        <button type="button" class="btn btn-sm btn-ghost" id="dd-xl-btn" aria-haspopup="true" aria-expanded="false">⬇ تنزيل Excel ▾</button>
+        <div class="dropdown-panel hidden" id="dd-xl-panel">
+          <a class="dropdown-item" href="${esc(ddApi(`/tables/${encodeURIComponent(t.id)}/export.xlsx`))}"><b>بالبيانات الحالية</b><small class="muted">عدّلها في Excel ثم ارفعها</small></a>
+          <a class="dropdown-item" href="${esc(ddApi(`/tables/${encodeURIComponent(t.id)}/export.xlsx?empty=true`))}"><b>نموذج فارغ</b><small class="muted">الأعمدة فقط لتملأها</small></a>
+        </div>
+      </div>
+      ${ov.canEdit ? `<button type="button" class="btn btn-sm btn-ghost" id="dd-up-btn">⬆ رفع Excel</button>` : ''}
+    </div>
+    <div id="dd-panel"></div>
+    <div class="dd-table-wrap" id="dd-wrap" tabindex="0" aria-label="صفوف الجدول"></div>
+    <div class="dd-pager" id="dd-pager"></div>
+    ${pending.length ? `<div class="dd-pending"><span>⚠️ ${pending.length === 1 ? 'جدول واحد ما زال' : `${ddNum(pending.length)} جداول ما زالت`} تُقرأ من المصدر مباشرة: ${pending.map(s => esc(s.name)).join('، ')}</span>${ov.canCopy ? `<button type="button" class="btn btn-sm" id="dd-copy">انسخها إلى اللوحة</button>` : ''}</div>` : ''}`;
+  body.querySelectorAll('[data-dd-tab]').forEach(b => b.addEventListener('click', () => { DD.tid = b.dataset.ddTab; DD.offset = 0; DD.only = ''; DD.q = ''; DD.adding = false; DD.up = null; ddMsg(''); ddRender(); }));
+  let qTimer = null;
+  el('dd-q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { DD.q = e.target.value.trim(); DD.offset = 0; ddLoadRows(); }, 300); });
+  el('dd-xl-btn').addEventListener('click', e => { e.stopPropagation(); const p = el('dd-xl-panel'); const open = p.classList.toggle('hidden'); el('dd-xl-btn').setAttribute('aria-expanded', String(!open)); });
+  el('dd-xl-panel').addEventListener('click', () => { el('dd-xl-panel').classList.add('hidden'); el('dd-xl-btn').setAttribute('aria-expanded', 'false'); });
+  el('dd-add-btn')?.addEventListener('click', () => { DD.adding = !DD.adding; DD.up = null; ddRenderPanel(); });
+  el('dd-up-btn')?.addEventListener('click', () => el('dd-file').click());
+  el('dd-copy')?.addEventListener('click', ddCopy);
+  ddRenderPanel();
+  ddLoadRows();
+}
+function ddRenderSources(body) {
+  const ov = DD.ov; const src = ov.sources || [];
+  if (!src.length) {
+    body.innerHTML = `<div class="dd-empty"><b>لا توجد جداول بيانات لهذه اللوحة.</b><span>عناصرها لا تحمل استعلامات على ملفاتك (بُنيت من مصدر خارجي أو كُتبت أرقامها حرفيًا).</span></div>`;
+    return;
+  }
+  const tooBig = src.filter(s => s.tooBig);
+  body.innerHTML = `
+    <div class="dd-intro">
+      <b>هذه اللوحة تقرأ الآن من المصدر مباشرة.</b>
+      <span>لتعديل بياناتها أو ملئها من Excel انسخها إلى اللوحة: تصير للوحة نسخة خاصة بها، وأي تعديل عليها لا يغيّر المصدر ولا أي لوحة أخرى، وكل صف يبقى معلَّمًا بمصدره وهل عُدِّل.</span>
+    </div>
+    <ul class="dd-src-list">${src.map((s, i) => `
+      <li>
+        <div class="dd-src-row">
+          <div class="dd-src-t"><b>${esc(s.name)}</b><small class="muted">${ddNum(s.rows)} صف · ${ddNum(s.columns)} عمود${s.tooBig ? ` · <span class="bad">أكبر من الحد (${ddNum(ov.maxRows)} صف)</span>` : ''}</small></div>
+          <button type="button" class="btn btn-sm btn-ghost" data-dd-sample="${i}" aria-expanded="false">عرض عيّنة</button>
+        </div>
+        <div class="dd-sample hidden" id="dd-sample-${i}"></div>
+      </li>`).join('')}</ul>
+    <div class="dd-copy-row">
+      ${ov.canCopy
+        ? `<button type="button" class="btn btn-primary" id="dd-copy"${tooBig.length ? ' disabled' : ''}>انسخ البيانات إلى اللوحة</button><small class="muted">النسخة تأخذ البيانات كما هي الآن. تحديثها من المصدر لاحقًا يأتي في المرحلة التالية.</small>`
+        : `<small class="muted">نسخ البيانات إلى اللوحة لمالكها فقط.</small>`}
+    </div>`;
+  body.querySelectorAll('[data-dd-sample]').forEach(b => b.addEventListener('click', () => ddSample(src[+b.dataset.ddSample], +b.dataset.ddSample, b)));
+  el('dd-copy')?.addEventListener('click', ddCopy);
+}
+async function ddSample(s, i, btn) {
+  const box = el('dd-sample-' + i);
+  const open = box.classList.toggle('hidden');
+  btn.setAttribute('aria-expanded', String(!open));
+  if (open || box.dataset.loaded) return;
+  box.textContent = 'جارٍ التحميل…';
+  const res = await fetch(ddApi('/source-rows?table=' + encodeURIComponent(s.table)));
+  const p = await ddJson(res);
+  if (!res.ok) { box.textContent = p?.error || 'تعذّر عرض العيّنة.'; return; }
+  const rows = p.rows || []; const cols = rows.length ? Object.keys(rows[0]) : [];
+  box.dataset.loaded = '1';
+  box.innerHTML = rows.length
+    ? `<div class="dd-table-wrap"><table class="dd-table"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${r[c] == null ? '<span class="dd-null">—</span>' : esc(String(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><small class="muted">أول ${ddNum(rows.length)} صف من ${ddNum(p.total)}.</small>`
+    : 'الجدول فارغ.';
+}
+async function ddCopy() {
+  if (DD.busy) return;
+  const btn = el('dd-copy'); DD.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ النسخ…'; }
+  ddMsg('جارٍ نسخ البيانات إلى اللوحة — قد يستغرق لحظات للجداول الكبيرة…');
+  try {
+    const res = await fetch(ddApi('/copy'), { method: 'POST' });
+    const p = await ddJson(res);
+    if (!res.ok) { ddMsg(p?.error || 'تعذّر نسخ البيانات.', 'bad'); if (btn) { btn.disabled = false; btn.textContent = 'انسخ البيانات إلى اللوحة'; } return; }
+    ddPatchQueries(p.widgets, p.filters);
+    DD.dirty = true;
+    ddMsg((p.warnings || []).length ? '⚠️ نُسخت البيانات، لكن: ' + p.warnings.join(' ') : '✓ صارت للوحة نسخة بياناتها الخاصة. عدّل أو أضف أو ارفع Excel — المصدر لن يتغيّر.', (p.warnings || []).length ? 'warn' : 'ok');
+    await ddLoad();
+  } finally { DD.busy = false; }
+}
+// الخادم وجّه استعلامات العناصر والفلاتر إلى نسخة اللوحة: تُحدَّث في حالة الواجهة حتى لا يعيد الحفظ التالي استعلام المصدر.
+function ddPatchQueries(widgets, filters) {
+  const d = state.dashboard; if (!d) return;
+  (widgets || []).forEach((w, i) => { if (d.widgets[i] && w && w.query) d.widgets[i].query = w.query; });
+  (filters || []).forEach((f, i) => { if (d.filters && d.filters[i] && f && f.table) d.filters[i].table = f.table; });
+}
+function ddRenderPanel() {
+  const panel = el('dd-panel'); if (!panel) return;
+  const t = ddTable();
+  if (DD.adding) {
+    panel.innerHTML = `<form class="dd-add" id="dd-add-form">
+      <b>صف جديد</b>
+      <div class="dd-add-grid">${t.columns.map((c, i) => `<label><span>${esc(c.name)} <small class="muted">${DD_KIND[c.kind] || ''}</small></span><input ${c.kind === 'date' ? 'type="date"' : c.kind === 'integer' || c.kind === 'number' ? 'type="text" inputmode="decimal"' : 'type="text"'} data-dd-new="${esc(c.name)}" dir="auto"${i === 0 ? ' autofocus' : ''}></label>`).join('')}</div>
+      <div class="dd-add-acts"><button type="submit" class="btn btn-sm btn-primary">إضافة الصف</button><button type="button" class="btn btn-sm btn-ghost" id="dd-add-cancel">إلغاء</button></div>
+    </form>`;
+    el('dd-add-cancel').addEventListener('click', () => { DD.adding = false; ddRenderPanel(); });
+    el('dd-add-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const values = {};
+      panel.querySelectorAll('[data-dd-new]').forEach(inp => { if (inp.value.trim()) values[inp.dataset.ddNew] = inp.value.trim(); });
+      const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/rows`), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values }) });
+      const p = await ddJson(res);
+      if (!res.ok) { ddMsg(p?.error || 'تعذّرت إضافة الصف.', 'bad'); return; }
+      DD.dirty = true; DD.adding = false; DD.only = 'added'; DD.offset = 0;
+      ddMsg('✓ أُضيف الصف (معلَّم «مضاف يدويًا»).', 'ok');
+      ddRenderPanel(); ddLoadRows();
+    });
+    panel.querySelector('[data-dd-new]')?.focus();
+    return;
+  }
+  if (DD.up) {
+    const u = DD.up;
+    panel.innerHTML = `<div class="dd-up">
+      <b>رفع «${esc(u.fileName)}» — ${ddNum(u.rows)} صف</b>
+      <p class="muted">طابِق أعمدة الجدول بأعمدة الملف. ما لا تطابقه يبقى فارغًا في الصفوف الجديدة.</p>
+      <div class="dd-map">${u.columns.map(c => `<label><span>${esc(c.name)} <small class="muted">${DD_KIND[c.kind] || ''}</small></span>
+        <select data-dd-map="${esc(c.name)}"><option value="">— بلا —</option>${u.headers.map(h => `<option value="${esc(h)}"${u.mapping[c.name] === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}</div>
+      <fieldset class="dd-mode"><legend>ماذا نفعل بالصفوف؟</legend>
+        <label><input type="radio" name="dd-mode" value="append" checked> <span><b>إضافة</b> إلى الصفوف الحالية</span></label>
+        <label><input type="radio" name="dd-mode" value="replace"> <span><b>استبدال</b> كل صفوف الجدول بها <small class="bad">— تُحذف كل التعديلات اليدوية الحالية</small></span></label>
+      </fieldset>
+      <div class="dd-add-acts"><button type="button" class="btn btn-sm btn-primary" id="dd-up-go">تطبيق</button><button type="button" class="btn btn-sm btn-ghost" id="dd-up-cancel">إلغاء</button></div>
+    </div>`;
+    el('dd-up-cancel').addEventListener('click', () => { DD.up = null; ddRenderPanel(); });
+    el('dd-up-go').addEventListener('click', async () => {
+      const mapping = {};
+      panel.querySelectorAll('[data-dd-map]').forEach(s => { mapping[s.dataset.ddMap] = s.value || null; });
+      const mode = panel.querySelector('input[name="dd-mode"]:checked').value;
+      if (mode === 'replace' && !confirm('استبدال كل صفوف الجدول بصفوف الملف؟ ستُحذف كل التعديلات اليدوية الحالية على هذا الجدول. المصدر لا يتأثر.')) return;
+      el('dd-up-go').disabled = true;
+      const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/upload/${encodeURIComponent(u.token)}`), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapping, mode }) });
+      const p = await ddJson(res);
+      if (!res.ok) { ddMsg(p?.error || 'تعذّر تطبيق الملف.', 'bad'); el('dd-up-go').disabled = false; return; }
+      DD.dirty = true; DD.up = null; DD.offset = 0; DD.only = mode === 'append' ? 'added' : '';
+      ddMsg(`✓ ${mode === 'replace' ? 'استُبدلت صفوف الجدول بـ' : 'أُضيف'} ${ddNum(p.rows)} صف من الملف.` + (p.rejected ? ` ⚠️ ${ddNum(p.rejected)} قيمة لم تُقبل لأنها لا تناسب نوع عمودها وتُركت فارغة (مثل ${p.firstRejected}).` : ''), p.rejected ? 'warn' : 'ok');
+      await ddLoad();
+    });
+    return;
+  }
+  panel.innerHTML = '';
+}
+el('dd-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  const t = ddTable(); if (!file || !t) return;
+  ddMsg('جارٍ قراءة الملف…');
+  const fd = new FormData(); fd.append('file', file);
+  const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/upload`), { method: 'POST', body: fd });
+  const p = await ddJson(res);
+  if (!res.ok) { ddMsg(p?.error || 'تعذّرت قراءة الملف.', 'bad'); return; }
+  ddMsg('');
+  DD.up = p; DD.adding = false; ddRenderPanel();
+});
+function ddRenderChips(counts) {
+  const box = el('dd-chips'); if (!box) return;
+  const items = [['', 'الكل', counts.total + counts.deleted, ''], ['modified', 'معدَّل', counts.modified, '✎'], ['added', 'مضاف يدويًا', counts.added, '＋'], ['deleted', 'محذوف', counts.deleted, '🗑']];
+  box.innerHTML = items.map(([k, label, n, icon]) => `<button type="button" class="dd-chip${DD.only === k ? ' on' : ''}" aria-pressed="${DD.only === k}" data-dd-only="${k}">${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label} <small>${ddNum(n)}</small></button>`).join('');
+  box.querySelectorAll('[data-dd-only]').forEach(b => b.addEventListener('click', () => { DD.only = b.dataset.ddOnly; DD.offset = 0; ddLoadRows(); }));
+}
+async function ddLoadRows() {
+  const t = ddTable(); const wrap = el('dd-wrap'); if (!t || !wrap) return;
+  const seq = ++DD.seq;
+  const params = new URLSearchParams({ offset: DD.offset, limit: DD.limit });
+  if (DD.only) params.set('only', DD.only);
+  if (DD.q) params.set('q', DD.q);
+  const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/rows?${params}`));
+  const p = await ddJson(res);
+  if (seq !== DD.seq) return;
+  if (!res.ok) { wrap.innerHTML = ''; ddMsg(p?.error || 'تعذّر تحميل الصفوف.', 'bad'); return; }
+  DD.page = p;
+  Object.assign(t, { rows: p.counts.total, modified: p.counts.modified, added: p.counts.added, deleted: p.counts.deleted, edits: p.counts.edits });
+  ddRenderChips(p.counts);
+  const cols = p.columns; const canEdit = DD.ov.canEdit;
+  if (!p.rows.length) {
+    wrap.innerHTML = `<div class="dd-empty"><span>${DD.q || DD.only ? 'لا صفوف تطابق التصفية الحالية.' : 'الجدول فارغ — أضف صفًا أو ارفع Excel.'}</span></div>`;
+  } else {
+    wrap.innerHTML = `<table class="dd-table">
+      <thead><tr><th class="dd-st">الحالة</th>${cols.map(c => `<th title="${esc(DD_KIND[c.kind] || '')}">${esc(c.name)}</th>`).join('')}<th>المصدر</th>${canEdit ? '<th class="dd-acts"><span class="sr-only">إجراءات</span></th>' : ''}</tr></thead>
+      <tbody>${p.rows.map(r => {
+        const [icon, label] = DD_STATE[r.state] || DD_STATE.original;
+        const editable = canEdit && r.state !== 'deleted';
+        const cells = cols.map((c, i) => {
+          const v = r.values[i]; const mod = Object.prototype.hasOwnProperty.call(r.original || {}, c.name);
+          const e = (r.edits || {})[c.name];
+          const was = mod ? (r.original[c.name] == null ? 'فارغ' : r.original[c.name]) : '';
+          const tip = mod ? `القيمة الأصلية: ${was}${e ? ` — عدّلها ${e.by || 'مستخدم'} ${ddWhen(e.at)}` : ''}` : '';
+          return `<td class="dd-cell${mod ? ' mod' : ''} k-${c.kind}" data-col="${esc(c.name)}"${editable ? ' tabindex="0" role="button"' : ''}${tip ? ` title="${esc(tip)}"` : ''}>`
+            + `<span class="dd-v">${v == null ? '<span class="dd-null">—</span>' : esc(v)}</span>`
+            + (mod ? `<small class="dd-was">كان: ${esc(was)}</small>${editable ? `<button type="button" class="dd-undo" data-dd-revert="${esc(c.name)}" title="إرجاع القيمة الأصلية" aria-label="إرجاع القيمة الأصلية للعمود ${esc(c.name)}">↶</button>` : ''}` : '')
+            + '</td>';
+        }).join('');
+        const who = r.by ? `<small class="muted">${esc(r.state === 'added' ? 'أضافه' : r.state === 'deleted' ? 'حذفه' : 'عدّله')} ${esc(r.by)} · ${esc(ddWhen(r.at))}</small>` : '';
+        const acts = !canEdit ? '' : `<td class="dd-acts">${r.state === 'deleted'
+          ? `<button type="button" class="btn btn-sm btn-ghost" data-dd-restore>↩ استعادة</button>`
+          : `${r.state === 'modified' ? `<button type="button" class="btn btn-sm btn-ghost" data-dd-revert-row title="إرجاع كل خلايا الصف إلى قيمها الأصلية">↶ الأصل</button>` : ''}<button type="button" class="btn btn-sm btn-ghost dd-del" data-dd-del title="حذف الصف من بيانات اللوحة (يبقى في المصدر ويمكن استعادته)" aria-label="حذف الصف">🗑</button>`}</td>`;
+        return `<tr class="dd-row st-${r.state}" data-rid="${r.id}"><td class="dd-st"><span class="dd-badge st-${r.state}"><span aria-hidden="true">${icon}</span> ${label}</span></td>${cells}<td class="dd-srccol">${esc(r.source || '')}${who}</td>${acts}</tr>`;
+      }).join('')}</tbody></table>`;
+  }
+  const from = p.matching ? DD.offset + 1 : 0; const to = DD.offset + p.rows.length;
+  el('dd-pager').innerHTML = `<span>${ddNum(from)}–${ddNum(to)} من ${ddNum(p.matching)}</span>
+    <button type="button" class="btn btn-sm btn-ghost" id="dd-prev"${DD.offset <= 0 ? ' disabled' : ''}>السابق</button>
+    <button type="button" class="btn btn-sm btn-ghost" id="dd-next"${to >= p.matching ? ' disabled' : ''}>التالي</button>
+    ${p.counts.edits ? `<span class="dd-sum">✎ ${ddNum(p.counts.edits)} ${p.counts.edits === 1 ? 'صف عليه تعديل يدوي' : 'صف عليها تعديل يدوي'}</span>` : `<span class="dd-sum muted">مطابقة للمصدر وقت النسخ</span>`}`;
+  el('dd-prev').addEventListener('click', () => { DD.offset = Math.max(0, DD.offset - DD.limit); ddLoadRows(); });
+  el('dd-next').addEventListener('click', () => { DD.offset += DD.limit; ddLoadRows(); });
+  // تبويب الجدول يعكس عدّاده بعد التعديل
+  const tab = el('dd-body').querySelector(`[data-dd-tab="${CSS.escape(t.id)}"] small`); if (tab) tab.textContent = ddNum(t.rows);
+}
+async function ddRowCall(rid, path, method, body) {
+  const t = ddTable();
+  const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/rows/${rid}${path}`), { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const p = await ddJson(res);
+  if (!res.ok) { ddMsg(p?.error || 'تعذّر تنفيذ العملية.', 'bad'); return false; }
+  DD.dirty = true; ddMsg('');
+  return true;
+}
+function ddEditCell(td) {
+  if (td.querySelector('input')) return;
+  const tr = td.closest('tr'); const rid = tr.dataset.rid; const col = td.dataset.col;
+  const kind = (td.className.match(/k-(\w+)/) || [])[1] || 'text';
+  const row = DD.page.rows.find(r => String(r.id) === rid); const idx = DD.page.columns.findIndex(c => c.name === col);
+  const current = row.values[idx] == null ? '' : row.values[idx];
+  const input = document.createElement('input');
+  input.className = 'dd-input'; input.dir = 'auto'; input.setAttribute('aria-label', col);
+  if (kind === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(current || '2000-01-01')) input.type = 'date';
+  else { input.type = 'text'; if (kind === 'integer' || kind === 'number') input.inputMode = 'decimal'; }
+  input.value = current;
+  td.classList.add('editing'); td.querySelector('.dd-v').replaceWith(input);
+  input.focus(); if (input.type === 'text') input.select();
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    if (save && input.value !== current) {
+      const ok = await ddRowCall(rid, '', 'PUT', { values: { [col]: input.value } });
+      if (!ok) { done = false; input.focus(); return; }
+    }
+    ddLoadRows();
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+el('dd-body').addEventListener('click', async e => {
+  const tr = e.target.closest('tr.dd-row'); if (!tr || !DD.ov?.canEdit) return;
+  const rid = tr.dataset.rid;
+  const revert = e.target.closest('[data-dd-revert]');
+  if (revert) { e.stopPropagation(); if (await ddRowCall(rid, '/revert', 'POST', { column: revert.dataset.ddRevert })) ddLoadRows(); return; }
+  if (e.target.closest('[data-dd-revert-row]')) { if (await ddRowCall(rid, '/revert', 'POST', {})) ddLoadRows(); return; }
+  if (e.target.closest('[data-dd-del]')) { if (await ddRowCall(rid, '', 'DELETE')) ddLoadRows(); return; }
+  if (e.target.closest('[data-dd-restore]')) { if (await ddRowCall(rid, '/restore', 'POST')) ddLoadRows(); return; }
+  const td = e.target.closest('td.dd-cell[tabindex]'); if (td) ddEditCell(td);
+});
+el('dd-body').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === 'F2') && e.target.matches && e.target.matches('td.dd-cell[tabindex]')) { e.preventDefault(); ddEditCell(e.target); }
+});
+el('dd-close').addEventListener('click', closeDashData);
+el('dash-data-modal').addEventListener('click', e => { if (e.target === el('dash-data-modal')) closeDashData(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('dash-data-modal').classList.contains('hidden') && !e.target.closest?.('.dd-input')) closeDashData(); });
+document.addEventListener('click', e => { const p = el('dd-xl-panel'); if (p && !p.classList.contains('hidden') && !e.target.closest('#dd-xl-dropdown')) p.classList.add('hidden'); });
+el('btn-dash-data').addEventListener('click', () => openDashData());
+el('ff-tk-data').addEventListener('click', () => openDashData());
+document.addEventListener('click', e => { if (e.target.closest('[data-act="dash-data"]')) openDashData(); });
+
+// ملخص «بيانات اللوحة» للوحة المفتوحة: هل لها نسخة خاصة وكم تعديلًا يدويًا — يُعرض شارة في سطر المصادر وعلامة على العناصر المتأثرة.
+async function loadDashDataSummary() {
+  const id = state.currentHistoryId;
+  if (!id || state.shareId || !state.currentUser) { if (!state.shareId) state.dashData = null; return; }
+  try {
+    const res = await fetch(`/api/dashboard-data/${encodeURIComponent(id)}/summary`);
+    const s = res.ok ? await res.json() : null;
+    if (state.currentHistoryId !== id) return;
+    ddApplySummary(s, id);
+  } catch { /* الشارة اختيارية */ }
+}
+// الملخص يخص لوحة بعينها (hid): لوحة أخرى تُفتح بعدها لا ترث شارتها.
+function dashDataNow() { const s = state.dashData; return s && (state.shareId || s.hid === state.currentHistoryId) ? s : null; }
+function ddApplySummary(s, id) {
+  const before = JSON.stringify(state.dashData || null);
+  state.dashData = s && s.copied ? Object.assign({}, s, { hid: id }) : null;
+  let relabeled = false;
+  Object.entries((s && s.labels) || {}).forEach(([t, n]) => { if (state.tableLabels[t] !== n) { state.tableLabels[t] = n; relabeled = true; } });
+  if ((relabeled || before !== JSON.stringify(state.dashData)) && state.dashboard && !state.dashboard.renderKind && !state.loading) renderDashboard();
+}
+function dashDataEditsText() {
+  const n = dashDataNow()?.edits;
+  return n ? `✎ ${ddNum(n)} تعديل يدوي على البيانات` : '';
+}
+
 async function bootSharedView(shareId, bySlugApi) {
   // A share is a frozen snapshot (Part 3) — state.shareId only marks "we're in the public
   // share view" (banner, read-only filter display); it no longer routes any live query.
@@ -13880,6 +14276,8 @@ async function bootSharedView(shareId, bySlugApi) {
     state.lastRefreshedAt = shared.createdAt ? new Date(shared.createdAt + (String(shared.createdAt).endsWith('Z') ? '' : 'Z')) : null;
     // رابط حيّ: الفلاتر تعمل وزر التحديث يعيد تنفيذ الاستعلامات بصلاحية صاحب الرابط، وتُحدَّث الأرقام عند كل فتح
     state.shareLive = !!shared.live;
+    // بيانات اللوحة عُدّلت يدويًا: يظهر ذلك للمشاهد في رأس الصفحة، وتُسمّى جداول النسخة بأسماء مصادرها
+    if (shared.dataEdits && shared.dataEdits.copied) { state.dashData = shared.dataEdits; Object.entries(shared.dataEdits.labels || {}).forEach(([t, n]) => { state.tableLabels[t] = n; }); }
     el('shared-refresh').classList.toggle('hidden', !state.shareLive);
     if (state.shareLive) sharedSetRefreshNote('يحدّث الأرقام…');
   } catch (err) {
