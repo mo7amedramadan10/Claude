@@ -1,0 +1,41 @@
+{
+  "id": "db-site-audit-health",
+  "tables": [
+    {
+      "key": "pages",
+      "name": "الصفحات المفحوصة",
+      "grain": "صف لكل صفحة فحصها تدقيق الموقع",
+      "columns": [
+        {"name": "رابط الصفحة", "type": "text", "concept": "record_id", "key": true, "note": "عنوان الصفحة المفحوصة"},
+        {"name": "عمق النقر", "type": "number", "note": "عدد النقرات اللازمة للوصول إلى الصفحة من الصفحة الرئيسية"}
+      ]
+    },
+    {
+      "key": "issues",
+      "name": "مشكلات الموقع",
+      "grain": "صف لكل مشكلة اكتشفها التدقيق في صفحة",
+      "columns": [
+        {"name": "رقم المشكلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المشكلة"},
+        {"name": "تاريخ الفحص", "type": "date", "concept": "created_date", "note": "تاريخ التدقيق الذي رصد المشكلة"},
+        {"name": "رابط الصفحة", "type": "text", "note": "الصفحة التي ظهرت فيها المشكلة"},
+        {"name": "الخطورة", "type": "text", "concept": "priority", "values": ["خطأ", "تحذير", "ملاحظة"], "note": "درجة خطورة المشكلة"},
+        {"name": "فئة الفحص", "type": "text", "concept": "category", "note": "موضوع الفحص مثل قابلية الزحف أو HTTPS أو الربط الداخلي أو الأداء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "issues", "column": "تاريخ الفحص"},
+    {"label": "الخطورة", "table": "issues", "column": "الخطورة"},
+    {"label": "فئة الفحص", "table": "issues", "column": "فئة الفحص"}
+  ],
+  "widgets": [
+    {"title": "الصفحات المفحوصة", "type": "kpi", "table": "pages", "sql": "SELECT N'الصفحات المفحوصة' AS label, COUNT(DISTINCT [رابط الصفحة]) AS value FROM {pages}"},
+    {"title": "إجمالي المشكلات", "type": "kpi", "table": "issues", "sql": "SELECT N'إجمالي المشكلات' AS label, COUNT(*) AS value FROM {issues}"},
+    {"title": "الصفحات ذات المشكلات", "type": "kpi", "table": "issues", "sql": "SELECT N'الصفحات ذات المشكلات' AS label, COUNT(DISTINCT [رابط الصفحة]) AS value FROM {issues}"},
+    {"title": "الأخطاء", "type": "kpi", "table": "issues", "sql": "SELECT N'الأخطاء' AS label, COUNT(CASE WHEN [الخطورة] = N'خطأ' THEN 1 END) AS value FROM {issues}"},
+    {"title": "درجة تدقيق الموقع", "type": "kpi", "table": "pages", "sql": "SELECT N'درجة تدقيق الموقع ٪' AS label, 100.0 * ((SELECT COUNT(DISTINCT [رابط الصفحة]) FROM {pages}) - (SELECT COUNT(DISTINCT [رابط الصفحة]) FROM {issues} WHERE [الخطورة] = N'خطأ')) / NULLIF((SELECT COUNT(DISTINCT [رابط الصفحة]) FROM {pages}), 0) AS value"},
+    {"title": "المشكلات حسب الخطورة", "type": "bar", "table": "issues", "xKey": "الأسبوع", "series": [{"key": "أخطاء", "label": "أخطاء"}, {"key": "تحذيرات", "label": "تحذيرات"}, {"key": "ملاحظات", "label": "ملاحظات"}], "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الفحص]) % 7), [تاريخ الفحص]), 'yyyy-MM-dd') AS [الأسبوع], COUNT(CASE WHEN [الخطورة] = N'خطأ' THEN 1 END) AS [أخطاء], COUNT(CASE WHEN [الخطورة] = N'تحذير' THEN 1 END) AS [تحذيرات], COUNT(CASE WHEN [الخطورة] = N'ملاحظة' THEN 1 END) AS [ملاحظات] FROM {issues} WHERE [تاريخ الفحص] > DATEADD(week, -13, (SELECT MAX([تاريخ الفحص]) FROM {issues})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الفحص]) % 7), [تاريخ الفحص]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "توزيع عمق النقر", "type": "bar", "table": "pages", "xKey": "عمق النقر", "yKey": "عدد الصفحات", "sql": "SELECT CASE WHEN [عمق النقر] <= 1 THEN N'نقرة 1' WHEN [عمق النقر] = 2 THEN N'نقرتان' WHEN [عمق النقر] = 3 THEN N'3 نقرات' ELSE N'4+ نقرات' END AS [عمق النقر], COUNT(*) AS [عدد الصفحات] FROM {pages} WHERE [عمق النقر] IS NOT NULL GROUP BY CASE WHEN [عمق النقر] <= 1 THEN N'نقرة 1' WHEN [عمق النقر] = 2 THEN N'نقرتان' WHEN [عمق النقر] = 3 THEN N'3 نقرات' ELSE N'4+ نقرات' END ORDER BY MIN([عمق النقر])"},
+    {"title": "مؤشرات الفحص الموضوعية", "type": "pie", "table": "issues", "sql": "SELECT TOP 6 [فئة الفحص] AS label, COUNT(*) AS value FROM {issues} GROUP BY [فئة الفحص] ORDER BY value DESC"}
+  ]
+}
