@@ -78,6 +78,7 @@ public class OrganizationPurge
         // اللوحات
         new("DashboardDataTables", new[] { Org(), In("EntityId", "e"), In("HistoryId", "h") }),
         new("DashboardDataSourceOptions", new[] { In("EntityId", "e") }),
+        new("DashboardContractTables", new[] { Org(), In("EntityId", "e"), In("HistoryId", "h") }),
         new("SharedDashboard", new[] { In("Id", "sh") }),
         new("PublishedDashboards", new[] { In("EntityId", "e"), In("DashboardId", "h") }),
         new("DashboardRoles", new[] { In("DashboardId", "h"), In("UserId", "u") }),

@@ -38,6 +38,7 @@ public static class ScreenAccess
         ("/api/chat", Dashboards),
         ("/api/history", Dashboards),
         ("/api/dashboard-data", Dashboards),
+        ("/api/dashboard-contract", Dashboards),
         ("/api/share", Dashboards),
         ("/api/widgets", Dashboards),
         ("/api/interactive", Dashboards),

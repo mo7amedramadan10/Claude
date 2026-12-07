@@ -26,12 +26,15 @@ public class HistoryController : ControllerBase
     private readonly PublishedDashboardStore _published;
     private readonly DashboardData.DashboardDataService _dashboardData;
     private readonly DashboardData.DashboardDataStore _dashboardDataStore;
+    private readonly DashboardData.DashboardContractStore _contractStore;
 
     public HistoryController(
         HistoryStore store, DashboardAccessService access, UserStore users, WidgetQueryService widgets,
         EntityStore projects, PermissionsService permissions, PublishedDashboardStore published,
-        DashboardData.DashboardDataService dashboardData, DashboardData.DashboardDataStore dashboardDataStore)
+        DashboardData.DashboardDataService dashboardData, DashboardData.DashboardDataStore dashboardDataStore,
+        DashboardData.DashboardContractStore contractStore)
     {
+        _contractStore = contractStore;
         _dashboardData = dashboardData;
         _dashboardDataStore = dashboardDataStore;
         _published = published;
@@ -200,7 +203,7 @@ public class HistoryController : ControllerBase
         if (!entry.IsActive)
         {
             var deleted = await _store.DeleteAsync(UserId, id, ct);
-            if (deleted) await _dashboardDataStore.DeleteForHistoryAsync(id, ct);
+            if (deleted) { await _dashboardDataStore.DeleteForHistoryAsync(id, ct); await _contractStore.DeleteForHistoryAsync(id, ct); }
             return deleted ? NoContent() : NotFound(new { error = "غير موجود" });
         }
 
@@ -209,6 +212,7 @@ public class HistoryController : ControllerBase
         if (entry.OwnerId != UserId && !IsAdmin) return NotFound(new { error = "غير موجود" });
         await _store.DeleteUnfilteredAsync(id, ct);
         await _dashboardDataStore.DeleteForHistoryAsync(id, ct);
+        await _contractStore.DeleteForHistoryAsync(id, ct);
         return NoContent();
     }
 
@@ -217,6 +221,7 @@ public class HistoryController : ControllerBase
     {
         await _store.ClearAsync(UserId, ct);
         await _dashboardData.CleanupOrphansAsync(ct);
+        await _contractStore.CleanupOrphansAsync(ct);
         return NoContent();
     }
 

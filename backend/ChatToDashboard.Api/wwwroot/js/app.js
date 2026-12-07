@@ -14027,7 +14027,52 @@ function ddOpenTemplate(contract, name, opts) {
   el('dash-data-modal').classList.remove('hidden');
   ddRenderTemplate();
   el('dd-close').focus();
+  if (DD.tpl.dashboard) ddTplLoadState();
 }
+// الخطوة 2: ربط أعمدة صفحة البيانات بأعمدة مصادر الكيان وملء جداولها (للوحة مفتوحة فقط).
+async function ddTplLoadState() {
+  const T = DD.tpl; const hid = state.currentHistoryId;
+  if (!T?.dashboard || !hid) return;
+  try {
+    const r = await fetch(`/api/dashboard-contract/${encodeURIComponent(hid)}`);
+    if (!r.ok) return;
+    const st = await r.json();
+    if (DD.tpl !== T) return;
+    T.hid = hid; T.st = st; T.rows = {};
+    ddRenderTemplate();
+  } catch { /* الصفحة تبقى بأعمدتها بلا ربط */ }
+}
+function ddTplLink(key) { return DD.tpl?.st?.tables.find(x => x.key === key) || null; }
+async function ddTplLoadRows(key) {
+  const T = DD.tpl; if (!T?.hid) return;
+  T.rows[key] = { loading: true };
+  try {
+    const r = await fetch(`/api/dashboard-contract/${encodeURIComponent(T.hid)}/tables/${encodeURIComponent(key)}/rows?limit=100`);
+    const d = r.ok ? await r.json() : { total: 0, rows: [] };
+    if (DD.tpl !== T) return;
+    T.rows[key] = d;
+  } catch { if (DD.tpl === T) T.rows[key] = { total: 0, rows: [], error: true }; }
+  if (DD.tpl === T && T.table === key) ddRenderTemplate();
+}
+async function ddTplSave(key, sourceTable, mapping) {
+  const T = DD.tpl; if (!T?.hid || T.busy) return;
+  T.busy = key; ddMsg('جارٍ ملء الجدول من المصدر…'); ddRenderTemplate();
+  try {
+    const r = await fetch(`/api/dashboard-contract/${encodeURIComponent(T.hid)}/tables/${encodeURIComponent(key)}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceTable: sourceTable || null, mapping: mapping || null }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر حفظ الربط.', 'bad'); return; }
+    const link = ddTplLink(key);
+    if (link) Object.assign(link, { linked: true, sourceTable: d.sourceTable, sourceName: d.sourceName, mapping: d.mapping, rows: d.rows, filledAt: d.filledAt });
+    delete T.rows[key];
+    ddMsg(d.sourceTable ? `مُلئ الجدول: ${ddNum(d.rows)} صف من «${d.sourceName}».` : 'فُكّ ربط الجدول بالمصدر.', 'ok');
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+const ddTplFits = (type, kind) => type === 'number' ? (kind === 'number' || kind === 'integer') : type === 'date' ? (kind === 'date' || kind === 'text') : true;
 // عناوين عناصر النموذج الباقية في اللوحة المفتوحة (العنوان الأصلي يُحفظ في templateTitle عند إعادة التسمية).
 function ddTplPresentTitles() {
   if (!DD.tpl?.dashboard || !state.dashboard) return null;
@@ -14044,6 +14089,45 @@ function ddRenderTemplate() {
   const t = c.tables.find(x => x.key === T.table) || c.tables[0];
   const live = col => !ddTplDropped(col, present);
   const cols = t.columns.filter(col => T.showDropped || live(col));
+  const st = T.st || null; const link = st ? ddTplLink(t.key) : null;
+  const canEdit = !!st?.canEdit && !T.busy;
+  const src = link?.sourceTable ? (st.sources || []).find(s => s.table === link.sourceTable) || { table: link.sourceTable, name: link.sourceName, columns: [] } : null;
+  const mapOf = col => (link?.sourceTable && link.mapping && link.mapping[col.name]) || null;
+  const unmapped = cols.filter(col => live(col) && !mapOf(col)).length;
+  if (link?.sourceTable && !T.rows?.[t.key]) ddTplLoadRows(t.key);
+  const rowsData = T.rows?.[t.key];
+  const sug = link && !link.sourceTable ? link.suggested : null;
+  const sugSrc = sug ? (st.sources || []).find(s => s.table === sug.sourceTable) : null;
+  const srcBar = !st ? '' : `
+    <div class="dd-tpl-src">
+      <label>المصدر <select id="dd-tpl-source" ${canEdit ? '' : 'disabled'}>
+        <option value="">— بلا مصدر —</option>
+        ${(st.sources || []).map(s => `<option value="${esc(s.table)}"${src && s.table === src.table ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
+      </select></label>
+      ${src ? `<span class="muted">${ddNum(link.rows || 0)} صف${link.filledAt ? ` · مُلئ ${esc(formatUpdatedAt(new Date(link.filledAt)))}` : ''}</span>
+        ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>` : ''}` : ''}
+      ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
+    </div>
+    ${sug && sugSrc && st.canEdit ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
+      <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : ''}
+    ${!(st.sources || []).length && st.canEdit ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا.</p>' : ''}`;
+  const subCell = col => {
+    if (!live(col)) return '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>';
+    const m = mapOf(col);
+    if (src && st?.canEdit) {
+      const opts = (src.columns || []).filter(sc => ddTplFits(col.type, sc.kind));
+      return `<select class="dd-tpl-colpick${m ? '' : ' miss'}" data-col="${esc(col.name)}" aria-label="مقابل العمود ${esc(col.name)} في المصدر" ${canEdit ? '' : 'disabled'}>
+        <option value="">✕ لا يوجد له مقابل</option>
+        ${opts.map(sc => `<option value="${esc(sc.name)}"${m === sc.name ? ' selected' : ''}>← ${esc(sc.name)}${sc.conceptLabel ? ` (${esc(sc.conceptLabel)})` : ''}</option>`).join('')}
+      </select>`;
+    }
+    return m ? `<span class="dd-tpl-from"><span aria-hidden="true">←</span> ${esc(m)}</span>` : '<span class="dd-tpl-miss"><span aria-hidden="true">✕</span> لا يوجد له مقابل</span>';
+  };
+  const bodyRows = rowsData?.rows?.length
+    ? rowsData.rows.map(r => `<tr>${cols.map(col => mapOf(col) && live(col)
+        ? `<td>${esc(r[col.name] == null ? '' : col.type === 'date' ? String(r[col.name]).slice(0, 10) : col.type === 'number' ? ddNum(r[col.name]) : String(r[col.name]))}</td>`
+        : '<td class="nomatch"></td>').join('')}</tr>`).join('')
+    : `<tr><td colspan="${cols.length || 1}" class="dd-tpl-empty">${rowsData?.loading ? 'جارٍ تحميل الصفوف…' : src ? 'لا صفوف في المصدر.' : 'لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود.'}</td></tr>`;
   const dropped = t.columns.filter(col => !live(col));
   const count = x => x.columns.filter(live).length;
   const usedText = col => {
@@ -14064,17 +14148,20 @@ function ddRenderTemplate() {
       `<button type="button" role="tab" class="dd-tab${x.key === t.key ? ' on' : ''}" aria-selected="${x.key === t.key}" data-dd-ttab="${esc(x.key)}">${esc(x.name)}<small>${ddNum(count(x))} عمود</small></button>`).join('')}</div>` : ''}
     <div class="dd-tpl-head">
       <span><b>${esc(t.name)}</b>${t.grain ? ` — ${esc(t.grain)}` : ''}</span>
-      <span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(cols.filter(live).length)} عمود بلا مقابل في المصدر بعد</span>
+      ${unmapped ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل في المصدر بعد</span>`
+        : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل الأعمدة لها مقابل</span>'}
     </div>
+    ${srcBar}
     <div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
       <table class="dd-table dd-tpl-table">
         <thead>
-          <tr>${cols.map(col => `<th scope="col" class="${live(col) ? 'nomatch' : 'dropped'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}</tr>
-          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${live(col) ? 'nomatch' : 'dropped'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${live(col) ? '<span class="dd-tpl-miss"><span aria-hidden="true">✕</span> لا يوجد له مقابل</span>' : '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>'}</th>`).join('')}</tr>
+          <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}</tr>
+          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${subCell(col)}</th>`).join('')}</tr>
         </thead>
-        <tbody><tr><td colspan="${cols.length || 1}" class="dd-tpl-empty">لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود.</td></tr></tbody>
+        <tbody>${bodyRows}</tbody>
       </table>
     </div>
+    ${rowsData?.rows?.length && rowsData.total > rowsData.rows.length ? `<p class="dd-info">يُعرض أول ${ddNum(rowsData.rows.length)} من ${ddNum(rowsData.total)} صف.</p>` : ''}
     ${dropped.length ? `<p class="dd-info dd-tpl-droppednote"><span aria-hidden="true">ℹ️</span> ${dropped.length === 1 ? 'عمود واحد سقط' : `${ddNum(dropped.length)} أعمدة سقطت`} من الصفحة لأن عناصرها حُذفت من هذه اللوحة: ${dropped.map(x => esc(x.name)).join('، ')}. <button type="button" class="link-btn" id="dd-tpl-dropped">${T.showDropped ? 'إخفاؤها' : 'إظهارها'}</button></p>` : ''}
     <h4 class="dd-tpl-h">تعريف الأعمدة</h4>
     <div class="dd-table-wrap dd-tpl-defs">
@@ -14092,6 +14179,11 @@ function ddRenderTemplate() {
   body.querySelectorAll('[data-dd-ttab]').forEach(b => b.addEventListener('click', () => { T.table = b.dataset.ddTtab; ddRenderTemplate(); }));
   el('dd-tpl-dropped')?.addEventListener('click', () => { T.showDropped = !T.showDropped; ddRenderTemplate(); });
   el('dd-tpl-to-copy')?.addEventListener('click', () => { DD.tpl = null; openDashDataCopy(); });
+  el('dd-tpl-source')?.addEventListener('change', e => ddTplSave(t.key, e.target.value || null, null));
+  el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
+  el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
+  body.querySelectorAll('.dd-tpl-colpick').forEach(sel => sel.addEventListener('change', () =>
+    ddTplSave(t.key, link.sourceTable, { ...(link.mapping || {}), [sel.dataset.col]: sel.value || null })));
 }
 
 async function ddLoad() {

@@ -3,6 +3,22 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  // صفحة بيانات النموذج — الخطوة 2 (ربط الأعمدة بالمصدر وملؤها)
+  '— بلا مصدر —': '— No source —',
+  'أعد الملء من المصدر': 'Refill from source',
+  'جارٍ الملء…': 'Filling…',
+  'طبّق الاقتراح واملأ': 'Apply suggestion and fill',
+  '✕ لا يوجد له مقابل': '✕ No match',
+  'كل الأعمدة لها مقابل': 'Every column has a match',
+  'جارٍ ملء الجدول من المصدر…': 'Filling the table from the source…',
+  'فُكّ ربط الجدول بالمصدر.': 'Table unlinked from its source.',
+  'تعذّر حفظ الربط.': 'Could not save the mapping.',
+  'جارٍ تحميل الصفوف…': 'Loading rows…',
+  'لا صفوف في المصدر.': 'No rows in the source.',
+  'لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا.': 'No data files in this workspace yet — upload a file from “Data” and link it here.',
+  'جدول المصدر غير متاح لهذه اللوحة.': 'That source table is not available to this dashboard.',
+  'الجدول لم يُربط بمصدر بعد.': 'This table is not linked to a source yet.',
+  'هذه اللوحة ليست مبنية على نموذج له صفحة بيانات.': 'This dashboard is not built on a template with a data page.',
   'عنصران': '2 widgets',
   'صفحة البيانات': 'Data page',
   'صفحة بيانات النموذج': 'Template data page',
@@ -2095,6 +2111,15 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  'مُلئ الجدول: {} صف من «{}».': 'Table filled: {1} rows from “{2}”.',
+  '{} صف · مُلئ {}': '{1} rows · filled {2}',
+  'اقتراح: «{}» يطابق {} من {} عمود.': 'Suggestion: “{1}” matches {2} of {3} columns.',
+  'يُعرض أول {} من {} صف.': 'Showing the first {1} of {2} rows.',
+  'مقابل العمود {} في المصدر': 'Source column for {1}',
+  '← {} ({})': '← {1} ({2})',
+  'العمود «{}» غير موجود في «{}».': 'Column “{1}” is not in “{2}”.',
+  'العمود «{}» نصّي ولا يصلح للعمود الرقمي «{}».': 'Column “{1}” is text and cannot fill the numeric column “{2}”.',
+  'تعذّر ملء الجدول من المصدر: {}': 'Could not fill the table from the source: {1}',
   'فلتر: {}': 'Filter: {1}',
   '{} عناصر': '{1} widgets',
   '{} عمود بلا مقابل في المصدر بعد': '{1} columns with no source match yet',

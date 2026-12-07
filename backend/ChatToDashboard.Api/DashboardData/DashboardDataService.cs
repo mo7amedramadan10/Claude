@@ -101,6 +101,36 @@ public class DashboardDataService
     }
 
     /// <summary>
+    /// كل جداول ملفات الكيان التي يراها صاحب بيانات اللوحة — مرشّحة لملء صفحة بيانات النموذج — بأعمدتها وأنواعها ومعانيها.
+    /// لا تشمل جداول اللوحات الخاصة.
+    /// </summary>
+    public async Task<IReadOnlyList<ContractSourceTable>> CandidateTablesAsync(DashboardHistoryEntry entry, CancellationToken ct)
+    {
+        var context = await OwnerContextAsync(entry, ct);
+        if (context is null) return Array.Empty<ContractSourceTable>();
+        var visible = await _tools.GetVisibleTablesAsync(context, ct);
+        var concepts = new Dictionary<(string, string), string?>();
+        if (!string.IsNullOrWhiteSpace(entry.EntityId))
+        {
+            try
+            {
+                foreach (var s in await _semantics.ListForEntityAsync(entry.EntityId!, ct))
+                    concepts[(s.TableName.ToLowerInvariant(), s.ColumnName.ToLowerInvariant())] = s.Concept;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "تعذّرت قراءة معاني الأعمدة لاقتراح الربط"); }
+        }
+        var list = new List<ContractSourceTable>();
+        foreach (var t in visible)
+        {
+            if (!context.TableFiles.TryGetValue(t.Table, out var fileName)) continue;
+            var cols = t.Columns.Select(c => new ContractSourceColumn(c.Name, DashboardDataSql.KindOf(c.SqlType),
+                concepts.TryGetValue((t.Table.ToLowerInvariant(), c.Name.ToLowerInvariant()), out var k) ? k : null)).ToList();
+            list.Add(new ContractSourceTable(t.Table, fileName, cols));
+        }
+        return list;
+    }
+
+    /// <summary>
     /// يوجّه عناصر اللوحة وفلاترها من جداول المصادر إلى نسخ اللوحة. يعيد النص الجديد وفهارس العناصر التي تغيّرت.
     /// <paramref name="verify"/> اختياري: يُنادى لكل استعلام مُعاد توجيهه، وإن أعاد خطأً يبقى العنصر على المصدر ويُسجَّل تحذير.
     /// </summary>

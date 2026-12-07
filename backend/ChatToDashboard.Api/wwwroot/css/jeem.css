@@ -4707,3 +4707,16 @@ body.ff-full-on { overflow: hidden; }
 #dash-data-modal .dd-tpl-h { margin: 4px 0 0; font-size: var(--fs-sm); flex: none; }
 #dash-data-modal .dd-tpl-defs { flex: 1 1 auto; min-height: 140px; }
 #dash-data-modal .dd-tpl-defs th[scope="row"] { position: static; background: none; white-space: nowrap; font-weight: 700; }
+/* صفحة بيانات النموذج — الخطوة 2: ربط الأعمدة بالمصدر وملؤها */
+#dash-data-modal .dd-badge.st-mapped { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+#dash-data-modal .dd-tpl-src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0; }
+#dash-data-modal .dd-tpl-src label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+#dash-data-modal .dd-tpl-src select { min-width: 200px; max-width: 100%; }
+#dash-data-modal .dd-tpl-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--primary, #127DBD) 35%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--primary, #127DBD) 6%, transparent); }
+#dash-data-modal .dd-tpl-table th.mapped { color: var(--ink); }
+#dash-data-modal .dd-tpl-from { display: block; color: var(--ok); font-weight: 700; }
+#dash-data-modal .dd-tpl-colpick { display: block; width: 100%; min-width: 130px; margin-top: 4px; font-size: 12px; padding: 3px 4px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ok); font-weight: 700; }
+#dash-data-modal .dd-tpl-colpick.miss { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+#dash-data-modal .dd-tpl-table td.nomatch { background: color-mix(in srgb, var(--danger) 6%, transparent); }

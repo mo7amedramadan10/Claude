@@ -80,6 +80,7 @@ builder.Services.AddSingleton<AnalyticsTools>();
 builder.Services.AddSingleton<HistoryStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataService>();
+builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardContractStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.History.DashboardAccessService>();
 builder.Services.AddSingleton<ShareStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationStore>();
@@ -529,6 +530,12 @@ using (var scope = app.Services.CreateScope())
         // بيانات لوحات لم تعد لوحاتها موجودة (أُزيحت بحد السجل أو مُسح السجل) تُحذف جداولها.
         var orphanData = await scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>().CleanupOrphansAsync(CancellationToken.None);
         if (orphanData > 0) logger.LogInformation("Removed {Count} orphan dashboard-data table(s).", orphanData);
+        try
+        {
+            var orphanContract = await scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardContractStore>().CleanupOrphansAsync(CancellationToken.None);
+            if (orphanContract > 0) logger.LogInformation("Removed {Count} orphan template-data table(s).", orphanContract);
+        }
+        catch (Exception ex) { logger.LogWarning(ex, "Cleaning orphan template-data tables failed; continuing startup."); }
         // تحديث بيانات مصدر (رفع نسخة، مزامنة رابط أو نظام، سجلات تصميم) يُدفع إلى اللوحات التي لها نسخة منه إن اختار صاحبه ذلك.
         {
             var ddService = app.Services.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>();
