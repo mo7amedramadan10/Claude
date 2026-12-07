@@ -1,0 +1,49 @@
+{
+  "id": "pl-clinic-appointments",
+  "tables": [
+    {
+      "key": "appointments",
+      "name": "المواعيد",
+      "grain": "صف لكل موعد مريض",
+      "columns": [
+        {"name": "رقم الموعد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الموعد"},
+        {"name": "تاريخ الموعد", "type": "date", "concept": "created_date", "note": "تاريخ الموعد"},
+        {"name": "ساعة الموعد", "type": "number", "note": "ساعة بدء الموعد من 0 إلى 23"},
+        {"name": "التخصص", "type": "text", "concept": "department", "note": "التخصص أو العيادة"},
+        {"name": "الطبيب", "type": "text", "concept": "owner", "note": "اسم الطبيب"},
+        {"name": "حالة الموعد", "type": "text", "values": ["حضر", "لم يحضر", "ملغى"], "note": "ما آل إليه الموعد"},
+        {"name": "نوع المريض", "type": "text", "note": "جديد أو عائد"},
+        {"name": "دقائق الانتظار", "type": "number", "note": "المدة بين وصول المريض ودخوله على الطبيب بالدقائق"},
+        {"name": "الإيراد", "type": "number", "concept": "revenue", "note": "المبلغ المفوتر عن الزيارة بالريال"}
+      ]
+    },
+    {
+      "key": "capacity",
+      "name": "طاقة الأطباء",
+      "grain": "صف لكل طبيب وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الطبيب", "type": "text", "concept": "owner", "key": true, "note": "اسم الطبيب كما في المواعيد"},
+        {"name": "المواعيد المتاحة", "type": "number", "note": "عدد خانات المواعيد المتاحة للطبيب في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "التخصص", "table": "appointments", "column": "التخصص"},
+    {"label": "الطبيب", "table": "appointments", "column": "الطبيب"},
+    {"label": "نوع المريض", "table": "appointments", "column": "نوع المريض"},
+    {"label": "تاريخ الموعد", "table": "appointments", "column": "تاريخ الموعد"}
+  ],
+  "widgets": [
+    {"title": "المواعيد", "type": "kpi", "table": "appointments", "sql": "SELECT N'المواعيد' AS label, COUNT(*) AS value FROM {appointments}"},
+    {"title": "عدم الحضور", "type": "kpi", "table": "appointments", "sql": "SELECT N'نسبة عدم الحضور ٪' AS label, 100.0 * COUNT(CASE WHEN [حالة الموعد] = N'لم يحضر' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {appointments}"},
+    {"title": "الإلغاء", "type": "kpi", "table": "appointments", "sql": "SELECT N'نسبة الإلغاء ٪' AS label, 100.0 * COUNT(CASE WHEN [حالة الموعد] = N'ملغى' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {appointments}"},
+    {"title": "متوسط الانتظار", "type": "kpi", "table": "appointments", "sql": "SELECT N'متوسط الانتظار (دقيقة)' AS label, AVG(CASE WHEN [حالة الموعد] = N'حضر' THEN [دقائق الانتظار] END) AS value FROM {appointments}"},
+    {"title": "الإيراد لكل زيارة", "type": "kpi", "table": "appointments", "sql": "SELECT N'الإيراد لكل زيارة (ر.س)' AS label, SUM(CASE WHEN [حالة الموعد] = N'حضر' THEN [الإيراد] END) / NULLIF(COUNT(CASE WHEN [حالة الموعد] = N'حضر' THEN 1 END), 0) AS value FROM {appointments}"},
+    {"title": "حجم المواعيد: هذا العام مقابل السابق", "type": "line", "table": "appointments", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT FORMAT(a.[تاريخ الموعد], 'MM') AS [الشهر], COUNT(CASE WHEN YEAR(a.[تاريخ الموعد]) = m.y THEN 1 END) AS [هذا العام], COUNT(CASE WHEN YEAR(a.[تاريخ الموعد]) = m.y - 1 THEN 1 END) AS [العام السابق] FROM {appointments} a CROSS JOIN (SELECT YEAR(MAX([تاريخ الموعد])) AS y FROM {appointments}) m WHERE a.[تاريخ الموعد] IS NOT NULL GROUP BY FORMAT(a.[تاريخ الموعد], 'MM') ORDER BY [الشهر]"},
+    {"title": "مخرجات المواعيد", "type": "pie", "table": "appointments", "sql": "SELECT TOP 6 [حالة الموعد] AS label, COUNT(*) AS value FROM {appointments} GROUP BY [حالة الموعد] ORDER BY value DESC"},
+    {"title": "جديد مقابل عائد", "type": "pie", "table": "appointments", "sql": "SELECT TOP 6 [نوع المريض] AS label, COUNT(*) AS value FROM {appointments} GROUP BY [نوع المريض] ORDER BY value DESC"},
+    {"title": "استغلال الأطباء", "type": "bar", "table": "capacity", "xKey": "الطبيب", "yKey": "نسبة الاستغلال ٪", "sql": "SELECT TOP 12 c.[الطبيب], 100.0 * (SELECT COUNT(*) FROM {appointments} a WHERE a.[الطبيب] = c.[الطبيب] AND a.[حالة الموعد] = N'حضر') / NULLIF(SUM(c.[المواعيد المتاحة]), 0) AS [نسبة الاستغلال ٪] FROM {capacity} c GROUP BY c.[الطبيب] ORDER BY [نسبة الاستغلال ٪] DESC"},
+    {"title": "الانتظار حسب الساعة", "type": "bar", "table": "appointments", "xKey": "الساعة", "yKey": "متوسط الانتظار بالدقائق", "sql": "SELECT TOP 15 CAST([ساعة الموعد] AS int) AS [الساعة], AVG([دقائق الانتظار]) AS [متوسط الانتظار بالدقائق] FROM {appointments} WHERE [ساعة الموعد] IS NOT NULL AND [حالة الموعد] = N'حضر' GROUP BY CAST([ساعة الموعد] AS int) ORDER BY [الساعة]"}
+  ]
+}
