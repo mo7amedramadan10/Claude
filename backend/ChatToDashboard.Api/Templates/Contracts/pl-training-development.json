@@ -1,0 +1,179 @@
+{
+  "id": "pl-training-development",
+  "tables": [
+    {
+      "key": "training",
+      "name": "سجل التدريب",
+      "grain": "صف لكل تسجيل موظف في برنامج تدريبي",
+      "columns": [
+        {
+          "name": "رقم التسجيل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف تسجيل الموظف في البرنامج"
+        },
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "note": "الرقم الوظيفي للمتدرب"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "إدارة المتدرب"
+        },
+        {
+          "name": "البرنامج",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم البرنامج التدريبي"
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة البرنامج (تقني، قيادي، سلامة…)"
+        },
+        {
+          "name": "نوع التدريب",
+          "type": "text",
+          "values": [
+            "داخلي",
+            "خارجي"
+          ],
+          "note": "هل نُفّذ بمدربين من داخل الجهة أم بجهة خارجية"
+        },
+        {
+          "name": "أسلوب التقديم",
+          "type": "text",
+          "concept": "channel",
+          "note": "حضوري أو عن بعد أو مدمج أو ذاتي"
+        },
+        {
+          "name": "إلزامي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل البرنامج إلزامي على الموظف"
+        },
+        {
+          "name": "تاريخ التدريب",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء البرنامج"
+        },
+        {
+          "name": "الساعات",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات التدريب للمتدرب في هذا البرنامج"
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة تدريب هذا المتدرب بالريال"
+        },
+        {
+          "name": "العائد المقدر",
+          "type": "number",
+          "note": "القيمة المالية المقدّرة لأثر التدريب بالريال (من تقييم العائد)"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتمل",
+            "جارٍ",
+            "لم يبدأ"
+          ],
+          "note": "حالة إتمام المتدرب للبرنامج"
+        },
+        {
+          "name": "تاريخ انتهاء الشهادة",
+          "type": "date",
+          "note": "تاريخ انتهاء صلاحية الشهادة إن وُجدت؛ فارغ إن لم تُمنح شهادة"
+        }
+      ]
+    },
+    {
+      "key": "departments",
+      "name": "بيانات الإدارات",
+      "grain": "صف لكل إدارة",
+      "columns": [
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "key": true,
+          "note": "اسم الإدارة"
+        },
+        {
+          "name": "عدد الموظفين",
+          "type": "number",
+          "concept": "headcount",
+          "note": "عدد موظفي الإدارة"
+        },
+        {
+          "name": "إجمالي الرواتب",
+          "type": "number",
+          "concept": "salary",
+          "note": "إجمالي رواتب الإدارة للفترة نفسها بالريال"
+        }
+      ]
+    },
+    {
+      "key": "skills",
+      "name": "فجوات المهارات",
+      "grain": "صف لكل فجوة مهارة محدَّدة في خطة التطوير",
+      "columns": [
+        {
+          "name": "المهارة",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "المهارة المطلوب سد فجوتها"
+        },
+        {
+          "name": "حالة التغطية",
+          "type": "text",
+          "values": [
+            "مغطاة",
+            "غير مغطاة"
+          ],
+          "note": "هل غُطّيت الفجوة ببرنامج تدريبي"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفئة", "table": "training", "column": "الفئة"},
+    {"label": "النوع", "table": "training", "column": "نوع التدريب"},
+    {"label": "الإدارة", "table": "training", "column": "الإدارة"},
+    {"label": "تاريخ التدريب", "table": "training", "column": "تاريخ التدريب"}
+  ],
+  "widgets": [
+    {"title": "عائد التدريب", "type": "kpi", "table": "training", "sql": "SELECT N'عائد التدريب (مرة من التكلفة)' AS label, SUM([العائد المقدر]) / NULLIF(SUM([التكلفة]), 0) AS value FROM {training}"},
+    {"title": "ساعات لكل موظف", "type": "kpi", "table": "training", "sql": "SELECT N'ساعات التدريب لكل موظف' AS label, (SELECT SUM([الساعات]) FROM {training}) / NULLIF((SELECT SUM([عدد الموظفين]) FROM {departments}), 0) AS value"},
+    {"title": "التكلفة لكل موظف", "type": "kpi", "table": "training", "sql": "SELECT N'تكلفة التدريب لكل موظف (ر.س)' AS label, (SELECT SUM([التكلفة]) FROM {training}) / NULLIF((SELECT SUM([عدد الموظفين]) FROM {departments}), 0) AS value"},
+    {"title": "% من الرواتب", "type": "kpi", "table": "training", "sql": "SELECT N'تكلفة التدريب من الرواتب ٪' AS label, 100.0 * (SELECT SUM([التكلفة]) FROM {training}) / NULLIF((SELECT SUM([إجمالي الرواتب]) FROM {departments}), 0) AS value"},
+    {"title": "الالتزام الإلزامي", "type": "kpi", "table": "training", "sql": "SELECT N'الالتزام بالتدريب الإلزامي ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {training} WHERE [إلزامي] = N'نعم'"},
+    {"title": "نسبة الإكمال", "type": "kpi", "table": "training", "sql": "SELECT N'نسبة الإكمال ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {training}"},
+    {"title": "المتدربون", "type": "kpi", "table": "training", "sql": "SELECT N'المتدربون' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {training}"},
+    {"title": "ساعات التدريب شهريًا", "type": "line", "table": "training", "xKey": "الشهر", "yKey": "ساعات التدريب", "sql": "SELECT TOP 24 FORMAT([تاريخ التدريب], 'yyyy-MM') AS [الشهر], SUM([الساعات]) AS [ساعات التدريب] FROM {training} WHERE [تاريخ التدريب] IS NOT NULL GROUP BY FORMAT([تاريخ التدريب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الساعات حسب الإدارة", "type": "bar", "table": "training", "xKey": "الإدارة", "yKey": "الساعات", "sql": "SELECT TOP 12 [الإدارة], SUM([الساعات]) AS [الساعات] FROM {training} GROUP BY [الإدارة] ORDER BY [الساعات] DESC"},
+    {"title": "أسلوب التقديم", "type": "pie", "table": "training", "sql": "SELECT TOP 6 [أسلوب التقديم] AS label, SUM([الساعات]) AS value FROM {training} GROUP BY [أسلوب التقديم] ORDER BY value DESC"},
+    {"title": "التكلفة حسب الفئة", "type": "bar", "table": "training", "xKey": "الفئة", "yKey": "التكلفة", "sql": "SELECT TOP 12 [الفئة], SUM([التكلفة]) AS [التكلفة] FROM {training} GROUP BY [الفئة] ORDER BY [التكلفة] DESC"},
+    {"title": "داخلي مقابل خارجي", "type": "bar", "table": "training", "xKey": "الربع", "series": [{"key": "داخلي", "label": "داخلي"}, {"key": "خارجي", "label": "خارجي"}], "sql": "SELECT TOP 8 CONCAT(YEAR([تاريخ التدريب]), N' ر', DATEPART(quarter, [تاريخ التدريب])) AS [الربع], SUM(CASE WHEN [نوع التدريب] = N'داخلي' THEN [الساعات] ELSE 0 END) AS [داخلي], SUM(CASE WHEN [نوع التدريب] = N'خارجي' THEN [الساعات] ELSE 0 END) AS [خارجي] FROM {training} WHERE [تاريخ التدريب] IS NOT NULL GROUP BY YEAR([تاريخ التدريب]), DATEPART(quarter, [تاريخ التدريب]) ORDER BY YEAR([تاريخ التدريب]), DATEPART(quarter, [تاريخ التدريب])"},
+    {"title": "الإكمال والالتزام حسب الإدارة", "type": "bar", "table": "training", "xKey": "الإدارة", "series": [{"key": "الإكمال ٪", "label": "الإكمال %"}, {"key": "الالتزام ٪", "label": "الالتزام %"}], "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الإكمال ٪], 100.0 * SUM(CASE WHEN [إلزامي] = N'نعم' AND [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [إلزامي] = N'نعم' THEN 1 ELSE 0 END), 0) AS [الالتزام ٪] FROM {training} GROUP BY [الإدارة] ORDER BY [الإكمال ٪] DESC"},
+    {"title": "البرامج", "type": "kpi", "table": "training", "sql": "SELECT N'البرامج' AS label, COUNT(DISTINCT [البرنامج]) AS value FROM {training}"},
+    {"title": "الشهادات الصالحة", "type": "kpi", "table": "training", "sql": "SELECT N'الشهادات الصالحة' AS label, COUNT(*) AS value FROM {training} WHERE [تاريخ انتهاء الشهادة] >= CAST(GETDATE() AS date)"},
+    {"title": "تغطية فجوات المهارات", "type": "kpi", "table": "skills", "sql": "SELECT N'تغطية فجوات المهارات ٪' AS label, 100.0 * SUM(CASE WHEN [حالة التغطية] = N'مغطاة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {skills}"},
+    {"title": "سجل البرامج التدريبية", "type": "table", "table": "training", "sql": "SELECT TOP 15 [البرنامج], MAX([الفئة]) AS [الفئة], COUNT(DISTINCT [رقم الموظف]) AS [المتدربون], SUM([الساعات]) AS [الساعات], SUM([التكلفة]) AS [التكلفة], 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الإكمال ٪] FROM {training} GROUP BY [البرنامج] ORDER BY [المتدربون] DESC"}
+  ]
+}

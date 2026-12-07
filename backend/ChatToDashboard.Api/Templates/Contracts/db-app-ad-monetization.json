@@ -1,0 +1,182 @@
+{
+  "id": "db-app-ad-monetization",
+  "tables": [
+    {
+      "key": "ads_daily",
+      "name": "أداء الإعلانات اليومي",
+      "grain": "صف لكل يوم ودولة ومنصة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "يوم عرض الإعلانات"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "دولة المستخدم"
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "منصة التطبيق مثل iOS أو Android"
+        },
+        {
+          "name": "الإيرادات التقديرية",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد الإعلانات التقديري بالريال"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات عرض الإعلانات"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلانات"
+        }
+      ]
+    },
+    {
+      "key": "users_daily",
+      "name": "المستخدمون اليوميون",
+      "grain": "صف لكل يوم ومنصة",
+      "columns": [
+        {
+          "name": "تاريخ اليوم",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "منصة التطبيق",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "منصة التطبيق مثل iOS أو Android"
+        },
+        {
+          "name": "المستخدمون النشطون",
+          "type": "number",
+          "concept": "headcount",
+          "note": "عدد المستخدمين النشطين في اليوم"
+        },
+        {
+          "name": "المستخدمون العائدون",
+          "type": "number",
+          "note": "عدد النشطين الذين سبق لهم استخدام التطبيق"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "ads_daily",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الدولة",
+      "table": "ads_daily",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنصة",
+      "table": "ads_daily",
+      "column": "المنصة"
+    },
+    {
+      "label": "منصة المستخدمين",
+      "table": "users_daily",
+      "column": "منصة التطبيق"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الإيرادات التقديرية",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'الإيرادات التقديرية (ر.س)' AS label, SUM([الإيرادات التقديرية]) AS value FROM {ads_daily}"
+    },
+    {
+      "title": "العائد لكل ألف ظهور",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'العائد لكل ألف ظهور (ر.س)' AS label, 1000.0 * SUM([الإيرادات التقديرية]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads_daily}"
+    },
+    {
+      "title": "مرات الظهور",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads_daily}"
+    },
+    {
+      "title": "النقرات",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads_daily}"
+    },
+    {
+      "title": "معدل التحويل",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads_daily}"
+    },
+    {
+      "title": "متوسط الإيراد لكل مستخدم",
+      "type": "kpi",
+      "table": "ads_daily",
+      "sql": "SELECT N'متوسط الإيراد لكل مستخدم نشط يوميًا (ر.س)' AS label, (SELECT SUM([الإيرادات التقديرية]) FROM {ads_daily}) / NULLIF((SELECT SUM([المستخدمون النشطون]) FROM {users_daily}), 0) AS value"
+    },
+    {
+      "title": "الإيرادات التقديرية يوميًا",
+      "type": "line",
+      "table": "ads_daily",
+      "xKey": "اليوم",
+      "yKey": "الإيرادات",
+      "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الإيرادات التقديرية]) AS [الإيرادات] FROM {ads_daily} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(day, [التاريخ], (SELECT MAX([التاريخ]) FROM {ads_daily})) < 30 GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "الإيرادات حسب الدولة",
+      "type": "pie",
+      "table": "ads_daily",
+      "sql": "SELECT TOP 6 [الدولة] AS label, SUM([الإيرادات التقديرية]) AS value FROM {ads_daily} GROUP BY [الدولة] ORDER BY value DESC"
+    },
+    {
+      "title": "الإيرادات الشهرية",
+      "type": "bar",
+      "table": "ads_daily",
+      "xKey": "الشهر",
+      "yKey": "الإيرادات",
+      "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإيرادات التقديرية]) AS [الإيرادات] FROM {ads_daily} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {ads_daily})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "المستخدمون النشطون والمحتفظ بهم",
+      "type": "line",
+      "table": "users_daily",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "المستخدمون النشطون",
+          "label": "المستخدمون النشطون"
+        },
+        {
+          "key": "المستخدمون العائدون",
+          "label": "المستخدمون العائدون"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ اليوم]) % 7), [تاريخ اليوم]), 23) AS [الأسبوع], AVG([المستخدمون النشطون]) AS [المستخدمون النشطون], AVG([المستخدمون العائدون]) AS [المستخدمون العائدون] FROM {users_daily} WHERE [تاريخ اليوم] IS NOT NULL AND DATEDIFF(day, [تاريخ اليوم], (SELECT MAX([تاريخ اليوم]) FROM {users_daily})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ اليوم]) % 7), [تاريخ اليوم]), 23) ORDER BY [الأسبوع]"
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+ "id": "pl-banking-financial",
+ "tables": [
+  {
+   "key": "revenue",
+   "name": "الإيرادات",
+   "grain": "صف لكل قيد إيراد",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف قيد الإيراد"
+    },
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "note": "تاريخ تسجيل الإيراد"
+    },
+    {
+     "name": "المنتج",
+     "type": "text",
+     "concept": "product",
+     "values": [
+      "البطاقات",
+      "القروض",
+      "نقاط البيع",
+      "التأمين",
+      "الاستثمار"
+     ],
+     "note": "المنتج المصرفي الذي تحقق منه الإيراد"
+    },
+    {
+     "name": "المدينة",
+     "type": "text",
+     "concept": "region",
+     "note": "المدينة التي تحقق فيها الإيراد"
+    },
+    {
+     "name": "المسؤول",
+     "type": "text",
+     "concept": "owner",
+     "note": "مسؤول المبيعات صاحب الإيراد"
+    },
+    {
+     "name": "الإيراد",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مبلغ الإيراد بالريال"
+    }
+   ]
+  },
+  {
+   "key": "expenses",
+   "name": "المصروفات",
+   "grain": "صف لكل قيد مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف قيد المصروف"
+    },
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "note": "تاريخ تسجيل المصروف"
+    },
+    {
+     "name": "الفئة",
+     "type": "text",
+     "concept": "category",
+     "note": "فئة المصروف: الرواتب، التقنية، الفروع، التسويق…"
+    },
+    {
+     "name": "نوع المصروف",
+     "type": "text",
+     "values": [
+      "تشغيلي",
+      "رأسمالي"
+     ],
+     "note": "تصنيف المصروف المحاسبي"
+    },
+    {
+     "name": "المدينة",
+     "type": "text",
+     "concept": "region",
+     "note": "المدينة التي يخصّها المصروف"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "concept": "cost",
+     "note": "مبلغ المصروف بالريال"
+    }
+   ]
+  },
+  {
+   "key": "revenue_plan",
+   "name": "خطة الإيرادات",
+   "grain": "صف لكل شهر ومدينة ومسؤول",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "المدينة",
+     "type": "text",
+     "concept": "region",
+     "key": true,
+     "note": "المدينة التي تخصّها الخطة"
+    },
+    {
+     "name": "المسؤول",
+     "type": "text",
+     "concept": "owner",
+     "key": true,
+     "note": "مسؤول المبيعات صاحب الخطة"
+    },
+    {
+     "name": "الإيراد المخطط",
+     "type": "number",
+     "concept": "target",
+     "note": "الإيراد المستهدف للشهر بالريال"
+    }
+   ]
+  },
+  {
+   "key": "expense_plan",
+   "name": "خطة المصروفات",
+   "grain": "صف لكل شهر وفئة مصروف",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "الفئة",
+     "type": "text",
+     "concept": "category",
+     "key": true,
+     "note": "فئة المصروف التي تخصّها الخطة"
+    },
+    {
+     "name": "المصروف المخطط",
+     "type": "number",
+     "concept": "budget",
+     "note": "المصروف المعتمد للشهر بالريال"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "السنة",
+   "table": "revenue",
+   "column": "التاريخ"
+  },
+  {
+   "label": "المدينة",
+   "table": "revenue",
+   "column": "المدينة"
+  },
+  {
+   "label": "المنتج",
+   "table": "revenue",
+   "column": "المنتج"
+  },
+  {
+   "label": "المسؤول",
+   "table": "revenue",
+   "column": "المسؤول"
+  },
+  {
+   "label": "فئة المصروف",
+   "table": "expenses",
+   "column": "الفئة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الإيراد مقابل الخطة",
+   "type": "kpi",
+   "table": "revenue",
+   "sql": "SELECT N'الإيراد مقابل الخطة ٪' AS label, 100.0 * SUM([الإيراد]) / NULLIF((SELECT SUM([الإيراد المخطط]) FROM {revenue_plan}), 0) AS value FROM {revenue}"
+  },
+  {
+   "title": "المصروفات",
+   "type": "kpi",
+   "table": "expenses",
+   "sql": "SELECT N'المصروفات' AS label, SUM([المبلغ]) AS value FROM {expenses}"
+  },
+  {
+   "title": "صافي الربح",
+   "type": "kpi",
+   "table": "revenue",
+   "sql": "SELECT N'صافي الربح' AS label, ISNULL(SUM([الإيراد]), 0) - ISNULL((SELECT SUM([المبلغ]) FROM {expenses}), 0) AS value FROM {revenue}"
+  },
+  {
+   "title": "هامش الربح",
+   "type": "kpi",
+   "table": "revenue",
+   "sql": "SELECT N'هامش الربح ٪' AS label, 100.0 * (ISNULL(SUM([الإيراد]), 0) - ISNULL((SELECT SUM([المبلغ]) FROM {expenses}), 0)) / NULLIF(SUM([الإيراد]), 0) AS value FROM {revenue}"
+  },
+  {
+   "title": "الإيراد والمصروف وصافي الربح شهريًا",
+   "type": "bar",
+   "table": "revenue",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيراد",
+     "label": "الإيراد"
+    },
+    {
+     "key": "المصروف",
+     "label": "المصروف"
+    },
+    {
+     "key": "صافي الربح",
+     "label": "صافي الربح"
+    }
+   ],
+   "sql": "SELECT TOP 12 t.m AS [الشهر], SUM(t.r) AS [الإيراد], SUM(t.e) AS [المصروف], SUM(t.r) - SUM(t.e) AS [صافي الربح] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS m, [الإيراد] AS r, 0 AS e FROM {revenue} WHERE [التاريخ] IS NOT NULL UNION ALL SELECT FORMAT([التاريخ], 'yyyy-MM'), 0, [المبلغ] FROM {expenses} WHERE [التاريخ] IS NOT NULL) t GROUP BY t.m ORDER BY t.m"
+  },
+  {
+   "title": "الإيراد حسب المنتج",
+   "type": "pie",
+   "table": "revenue",
+   "sql": "SELECT TOP 6 [المنتج] AS label, SUM([الإيراد]) AS value FROM {revenue} GROUP BY [المنتج] ORDER BY value DESC"
+  },
+  {
+   "title": "المصروف حسب الفئة",
+   "type": "bar",
+   "table": "expenses",
+   "xKey": "الفئة",
+   "yKey": "الفعلي",
+   "sql": "SELECT TOP 12 e.[الفئة], SUM(e.[المبلغ]) AS [الفعلي], ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0) AS [المخطط], 100.0 * (SUM(e.[المبلغ]) - ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0)) / NULLIF(ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0), 0) AS [الانحراف ٪] FROM {expenses} e GROUP BY e.[الفئة] ORDER BY [الفعلي] DESC"
+  },
+  {
+   "title": "الفعلي مقابل المخطط حسب المسؤول",
+   "type": "table",
+   "table": "revenue",
+   "sql": "SELECT TOP 12 r.[المسؤول], SUM(r.[الإيراد]) AS [الفعلي], ISNULL((SELECT SUM(p.[الإيراد المخطط]) FROM {revenue_plan} p WHERE p.[المسؤول] = r.[المسؤول]), 0) AS [المخطط], CASE WHEN SUM(r.[الإيراد]) >= ISNULL((SELECT SUM(p.[الإيراد المخطط]) FROM {revenue_plan} p WHERE p.[المسؤول] = r.[المسؤول]), 0) THEN N'حقق الخطة' ELSE N'أقل من الخطة' END AS [الحالة] FROM {revenue} r GROUP BY r.[المسؤول] ORDER BY [الفعلي] DESC"
+  },
+  {
+   "title": "أداء المدن",
+   "type": "table",
+   "table": "revenue",
+   "sql": "SELECT TOP 12 r.[المدينة], SUM(r.[الإيراد]) AS [الإيراد], SUM(r.[الإيراد]) - ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[المدينة] = r.[المدينة]), 0) AS [صافي الربح] FROM {revenue} r GROUP BY r.[المدينة] ORDER BY [الإيراد] DESC"
+  },
+  {
+   "title": "الإيراد الفعلي",
+   "type": "kpi",
+   "table": "revenue",
+   "sql": "SELECT N'الإيراد الفعلي' AS label, SUM([الإيراد]) AS value FROM {revenue}"
+  },
+  {
+   "title": "الإيراد المخطط",
+   "type": "kpi",
+   "table": "revenue_plan",
+   "sql": "SELECT N'الإيراد المخطط' AS label, SUM([الإيراد المخطط]) AS value FROM {revenue_plan}"
+  },
+  {
+   "title": "نسبة التحقيق",
+   "type": "kpi",
+   "table": "revenue",
+   "sql": "SELECT N'نسبة التحقيق ٪' AS label, 100.0 * SUM([الإيراد]) / NULLIF((SELECT SUM([الإيراد المخطط]) FROM {revenue_plan}), 0) AS value FROM {revenue}"
+  },
+  {
+   "title": "الفعلي مقابل المخطط عبر السنة",
+   "type": "line",
+   "table": "revenue",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المخطط",
+     "label": "المخطط"
+    },
+    {
+     "key": "الفعلي",
+     "label": "الفعلي"
+    }
+   ],
+   "sql": "SELECT TOP 24 t.m AS [الشهر], SUM(t.p) AS [المخطط], SUM(t.a) AS [الفعلي] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS m, [الإيراد] AS a, 0 AS p FROM {revenue} WHERE [التاريخ] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, [الإيراد المخطط] FROM {revenue_plan} WHERE [الشهر] IS NOT NULL) t GROUP BY t.m ORDER BY t.m"
+  },
+  {
+   "title": "حسب المدينة",
+   "type": "bar",
+   "table": "revenue",
+   "xKey": "المدينة",
+   "series": [
+    {
+     "key": "المخطط",
+     "label": "المخطط"
+    },
+    {
+     "key": "الفعلي",
+     "label": "الفعلي"
+    }
+   ],
+   "sql": "SELECT TOP 12 r.[المدينة], ISNULL((SELECT SUM(p.[الإيراد المخطط]) FROM {revenue_plan} p WHERE p.[المدينة] = r.[المدينة]), 0) AS [المخطط], SUM(r.[الإيراد]) AS [الفعلي] FROM {revenue} r GROUP BY r.[المدينة] ORDER BY [الفعلي] DESC"
+  },
+  {
+   "title": "الإيراد الشهري حسب المنتج",
+   "type": "bar",
+   "table": "revenue",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "البطاقات",
+     "label": "البطاقات"
+    },
+    {
+     "key": "القروض",
+     "label": "القروض"
+    },
+    {
+     "key": "نقاط البيع",
+     "label": "نقاط البيع"
+    },
+    {
+     "key": "التأمين",
+     "label": "التأمين"
+    },
+    {
+     "key": "الاستثمار",
+     "label": "الاستثمار"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [المنتج] = N'البطاقات' THEN [الإيراد] ELSE 0 END) AS [البطاقات], SUM(CASE WHEN [المنتج] = N'القروض' THEN [الإيراد] ELSE 0 END) AS [القروض], SUM(CASE WHEN [المنتج] = N'نقاط البيع' THEN [الإيراد] ELSE 0 END) AS [نقاط البيع], SUM(CASE WHEN [المنتج] = N'التأمين' THEN [الإيراد] ELSE 0 END) AS [التأمين], SUM(CASE WHEN [المنتج] = N'الاستثمار' THEN [الإيراد] ELSE 0 END) AS [الاستثمار] FROM {revenue} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "مصفوفة الإيراد: المنتج × المدينة",
+   "type": "table",
+   "table": "revenue",
+   "sql": "SELECT TOP 15 [المدينة], SUM(CASE WHEN [المنتج] = N'البطاقات' THEN [الإيراد] ELSE 0 END) AS [البطاقات], SUM(CASE WHEN [المنتج] = N'القروض' THEN [الإيراد] ELSE 0 END) AS [القروض], SUM(CASE WHEN [المنتج] = N'نقاط البيع' THEN [الإيراد] ELSE 0 END) AS [نقاط البيع], SUM(CASE WHEN [المنتج] = N'التأمين' THEN [الإيراد] ELSE 0 END) AS [التأمين], SUM(CASE WHEN [المنتج] = N'الاستثمار' THEN [الإيراد] ELSE 0 END) AS [الاستثمار] FROM {revenue} GROUP BY [المدينة] ORDER BY SUM([الإيراد]) DESC"
+  },
+  {
+   "title": "المصروف الفعلي",
+   "type": "kpi",
+   "table": "expenses",
+   "sql": "SELECT N'المصروف الفعلي' AS label, SUM([المبلغ]) AS value FROM {expenses}"
+  },
+  {
+   "title": "المخطط",
+   "type": "kpi",
+   "table": "expense_plan",
+   "sql": "SELECT N'المصروف المخطط' AS label, SUM([المصروف المخطط]) AS value FROM {expense_plan}"
+  },
+  {
+   "title": "قيمة الانحراف",
+   "type": "kpi",
+   "table": "expenses",
+   "sql": "SELECT N'قيمة الانحراف' AS label, ISNULL(SUM([المبلغ]), 0) - ISNULL((SELECT SUM([المصروف المخطط]) FROM {expense_plan}), 0) AS value FROM {expenses}"
+  },
+  {
+   "title": "المصروف الفعلي مقابل المخطط",
+   "type": "line",
+   "table": "expenses",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الفعلي",
+     "label": "الفعلي"
+    },
+    {
+     "key": "المخطط",
+     "label": "المخطط"
+    }
+   ],
+   "sql": "SELECT TOP 24 t.m AS [الشهر], SUM(t.a) AS [الفعلي], SUM(t.p) AS [المخطط] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS m, [المبلغ] AS a, 0 AS p FROM {expenses} WHERE [التاريخ] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, [المصروف المخطط] FROM {expense_plan} WHERE [الشهر] IS NOT NULL) t GROUP BY t.m ORDER BY t.m"
+  },
+  {
+   "title": "تشغيلي مقابل رأسمالي",
+   "type": "pie",
+   "table": "expenses",
+   "sql": "SELECT TOP 6 [نوع المصروف] AS label, SUM([المبلغ]) AS value FROM {expenses} GROUP BY [نوع المصروف] ORDER BY value DESC"
+  },
+  {
+   "title": "مقارنة الفئات بين سنتين",
+   "type": "bar",
+   "table": "expenses",
+   "xKey": "الفئة",
+   "series": [
+    {
+     "key": "العام السابق",
+     "label": "العام السابق"
+    },
+    {
+     "key": "العام الحالي",
+     "label": "العام الحالي"
+    }
+   ],
+   "sql": "SELECT TOP 12 e.[الفئة], SUM(CASE WHEN YEAR(e.[التاريخ]) = m.y - 1 THEN e.[المبلغ] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR(e.[التاريخ]) = m.y THEN e.[المبلغ] ELSE 0 END) AS [العام الحالي] FROM {expenses} e CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y FROM {expenses}) m GROUP BY e.[الفئة] ORDER BY [العام الحالي] DESC"
+  },
+  {
+   "title": "المصروف حسب الفئة",
+   "type": "table",
+   "table": "expenses",
+   "sql": "SELECT TOP 12 e.[الفئة], SUM(e.[المبلغ]) AS [الفعلي], ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0) AS [المخطط], 100.0 * (SUM(e.[المبلغ]) - ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0)) / NULLIF(ISNULL((SELECT SUM(p.[المصروف المخطط]) FROM {expense_plan} p WHERE p.[الفئة] = e.[الفئة]), 0), 0) AS [الانحراف ٪] FROM {expenses} e GROUP BY e.[الفئة] ORDER BY [الفعلي] DESC"
+  }
+ ]
+}

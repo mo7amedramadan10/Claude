@@ -1,0 +1,181 @@
+{
+  "id": "cx",
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "التذاكر",
+      "grain": "صف لكل تذكرة أو شكوى عميل",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ فتح التذكرة"
+        },
+        {
+          "name": "ساعة الإنشاء",
+          "type": "number",
+          "note": "ساعة فتح التذكرة من 0 إلى 23"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "محلولة",
+            "مغلقة"
+          ],
+          "note": "حالة التذكرة الحالية"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "قناة ورود التذكرة مثل الهاتف أو البريد"
+        },
+        {
+          "name": "سبب التذكرة",
+          "type": "text",
+          "concept": "category",
+          "note": "سبب الشكوى أو تصنيفها"
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق المسؤول عن التذكرة"
+        },
+        {
+          "name": "زمن أول رد بالدقائق",
+          "type": "number",
+          "note": "الدقائق بين الإنشاء وأول رد من الفريق"
+        },
+        {
+          "name": "ضمن مستوى الخدمة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل عولجت التذكرة ضمن الزمن المتفق عليه"
+        },
+        {
+          "name": "تقييم الرضا",
+          "type": "number",
+          "concept": "score",
+          "note": "تقييم العميل بعد الخدمة من 1 إلى 5 (فارغ إن لم يقيّم)"
+        },
+        {
+          "name": "درجة التوصية",
+          "type": "number",
+          "concept": "score",
+          "note": "إجابة العميل عن سؤال التوصية من 0 إلى 10 (فارغ إن لم يُجب)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القناة",
+      "table": "tickets",
+      "column": "القناة"
+    },
+    {
+      "label": "الفريق",
+      "table": "tickets",
+      "column": "الفريق"
+    },
+    {
+      "label": "الحالة",
+      "table": "tickets",
+      "column": "الحالة"
+    },
+    {
+      "label": "سبب التذكرة",
+      "table": "tickets",
+      "column": "سبب التذكرة"
+    },
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "رضا العملاء",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'رضا العملاء ٪' AS label, 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS value FROM {tickets}"
+    },
+    {
+      "title": "التذاكر المفتوحة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المفتوحة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] IN (N'مفتوحة', N'معلقة')"
+    },
+    {
+      "title": "زمن أول رد",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'زمن أول رد (دقيقة)' AS label, AVG([زمن أول رد بالدقائق]) AS value FROM {tickets}"
+    },
+    {
+      "title": "مؤشر التوصية NPS",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'مؤشر التوصية NPS' AS label, 100.0 * (SUM(CASE WHEN [درجة التوصية] >= 9 THEN 1 ELSE 0 END) - SUM(CASE WHEN [درجة التوصية] <= 6 THEN 1 ELSE 0 END)) / NULLIF(COUNT([درجة التوصية]), 0) AS value FROM {tickets}"
+    },
+    {
+      "title": "التذاكر الواردة",
+      "type": "line",
+      "table": "tickets",
+      "xKey": "الشهر",
+      "yKey": "التذاكر",
+      "sql": "SELECT TOP 24 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "التذاكر حسب القناة",
+      "type": "pie",
+      "table": "tickets",
+      "sql": "SELECT TOP 6 [القناة] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [القناة] ORDER BY value DESC"
+    },
+    {
+      "title": "أسباب الشكاوى",
+      "type": "bar",
+      "table": "tickets",
+      "xKey": "سبب التذكرة",
+      "yKey": "عدد التذاكر",
+      "sql": "SELECT TOP 12 [سبب التذكرة], COUNT(*) AS [عدد التذاكر] FROM {tickets} GROUP BY [سبب التذكرة] ORDER BY [عدد التذاكر] DESC"
+    },
+    {
+      "title": "الالتزام بمستوى الخدمة",
+      "type": "bar",
+      "table": "tickets",
+      "xKey": "الشهر",
+      "yKey": "نسبة الالتزام ٪",
+      "sql": "SELECT TOP 12 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [ضمن مستوى الخدمة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الالتزام ٪] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {tickets})) < 12 GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "أداء الفرق",
+      "type": "table",
+      "table": "tickets",
+      "sql": "SELECT TOP 10 [الفريق], COUNT(*) AS [التذاكر], AVG([زمن أول رد بالدقائق]) AS [متوسط أول رد (دقيقة)], 100.0 * SUM(CASE WHEN [ضمن مستوى الخدمة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام بمستوى الخدمة ٪], 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS [الرضا ٪] FROM {tickets} GROUP BY [الفريق] ORDER BY [التذاكر] DESC"
+    },
+    {
+      "title": "أوقات الذروة",
+      "type": "table",
+      "table": "tickets",
+      "sql": "SELECT TOP 7 CASE DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7 WHEN 0 THEN N'الإثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN [ساعة الإنشاء] >= 6 AND [ساعة الإنشاء] < 12 THEN 1 ELSE 0 END) AS [صباحًا], SUM(CASE WHEN [ساعة الإنشاء] >= 12 AND [ساعة الإنشاء] < 17 THEN 1 ELSE 0 END) AS [ظهرًا], SUM(CASE WHEN [ساعة الإنشاء] >= 17 AND [ساعة الإنشاء] < 22 THEN 1 ELSE 0 END) AS [مساءً], SUM(CASE WHEN [ساعة الإنشاء] >= 22 OR [ساعة الإنشاء] < 6 THEN 1 ELSE 0 END) AS [ليلًا] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7 ORDER BY DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7"
+    }
+  ]
+}

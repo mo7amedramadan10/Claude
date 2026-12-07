@@ -1,0 +1,188 @@
+{
+  "id": "pl-workforce-analytics",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (الحاليون والمنفصلون)",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "الرقم الوظيفي الفريد"
+        },
+        {
+          "name": "الاسم",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم الموظف"
+        },
+        {
+          "name": "الجنسية",
+          "type": "text",
+          "concept": "nationality",
+          "note": "جنسية الموظف؛ تُكتب «سعودي» للسعوديين لحساب السعودة"
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "note": "جنس الموظف"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة التي يتبعها الموظف"
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "region",
+          "note": "مدينة مقر العمل"
+        },
+        {
+          "name": "نوع التوظيف",
+          "type": "text",
+          "note": "دوام كامل أو دوام جزئي أو متعاقد"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "values": [
+            "نشط",
+            "منفصل"
+          ],
+          "note": "هل الموظف على رأس العمل أم انتهت خدمته"
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "concept": "hire_date",
+          "note": "تاريخ مباشرة العمل"
+        },
+        {
+          "name": "تاريخ الخروج",
+          "type": "date",
+          "note": "تاريخ انتهاء الخدمة؛ يُترك فارغًا للموظف النشط"
+        },
+        {
+          "name": "التكلفة الشهرية",
+          "type": "number",
+          "concept": "cost",
+          "note": "إجمالي تكلفة الموظف الشهرية (راتب وبدلات ومزايا) بالريال"
+        },
+        {
+          "name": "تقييم الأداء",
+          "type": "number",
+          "concept": "score",
+          "note": "آخر تقييم أداء من 1 إلى 5"
+        }
+      ]
+    },
+    {
+      "key": "attendance",
+      "name": "الحضور الشهري",
+      "grain": "صف لكل موظف وشهر",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "أول يوم في الشهر"
+        },
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "الرقم الوظيفي"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "إدارة الموظف في ذلك الشهر"
+        },
+        {
+          "name": "أيام العمل المقررة",
+          "type": "number",
+          "note": "عدد أيام العمل المقررة للموظف في الشهر"
+        },
+        {
+          "name": "أيام الغياب",
+          "type": "number",
+          "note": "عدد أيام الغياب غير المخطط في الشهر"
+        },
+        {
+          "name": "الساعات المتاحة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المتاحة للموظف في الشهر"
+        },
+        {
+          "name": "ساعات العمل الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المنتجة المسجلة فعليًا في الشهر"
+        }
+      ]
+    },
+    {
+      "key": "documents",
+      "name": "وثائق الموظفين",
+      "grain": "صف لكل وثيقة نظامية لموظف (إقامة، رخصة عمل، هوية…)",
+      "columns": [
+        {
+          "name": "رقم الوثيقة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "رقم الوثيقة أو معرّفها"
+        },
+        {
+          "name": "تاريخ الانتهاء",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ انتهاء صلاحية الوثيقة"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "الجنسية", "table": "employees", "column": "الجنسية"},
+    {"label": "نوع التوظيف", "table": "employees", "column": "نوع التوظيف"},
+    {"label": "الجنس", "table": "employees", "column": "الجنس"},
+    {"label": "تاريخ التعيين", "table": "employees", "column": "تاريخ التعيين"}
+  ],
+  "widgets": [
+    {"title": "إجمالي القوى العاملة", "type": "kpi", "table": "employees", "sql": "SELECT N'إجمالي القوى العاملة (موظف)' AS label, COUNT(*) AS value FROM {employees} WHERE [الحالة] = N'نشط'"},
+    {"title": "معدل الدوران", "type": "kpi", "table": "employees", "sql": "SELECT N'معدل الدوران ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'منفصل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}"},
+    {"title": "التكلفة لكل موظف", "type": "kpi", "table": "employees", "sql": "SELECT N'التكلفة الشهرية لكل موظف (ر.س)' AS label, AVG([التكلفة الشهرية]) AS value FROM {employees} WHERE [الحالة] = N'نشط'"},
+    {"title": "استغلال القوى العاملة", "type": "kpi", "table": "attendance", "sql": "SELECT N'استغلال القوى العاملة ٪' AS label, 100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المتاحة]), 0) AS value FROM {attendance}"},
+    {"title": "نسبة الغياب", "type": "kpi", "table": "attendance", "sql": "SELECT N'نسبة الغياب ٪' AS label, 100.0 * SUM([أيام الغياب]) / NULLIF(SUM([أيام العمل المقررة]), 0) AS value FROM {attendance}"},
+    {"title": "امتثال الوثائق", "type": "kpi", "table": "documents", "sql": "SELECT N'امتثال الوثائق ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الانتهاء] >= CAST(GETDATE() AS date) THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {documents}"},
+    {"title": "متوسط الأداء", "type": "kpi", "table": "employees", "sql": "SELECT N'متوسط تقييم الأداء (من 5)' AS label, AVG([تقييم الأداء]) AS value FROM {employees} WHERE [الحالة] = N'نشط'"},
+    {"title": "التعيين مقابل الخروج", "type": "line", "table": "employees", "xKey": "السنة", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "حالات الخروج", "label": "حالات الخروج"}], "sql": "SELECT TOP 24 CAST(YEAR(v.d) AS nvarchar(4)) AS [السنة], SUM(v.h) AS [التعيينات], SUM(v.x) AS [حالات الخروج] FROM {employees} e CROSS APPLY (VALUES (e.[تاريخ التعيين], 1, 0), (e.[تاريخ الخروج], 0, 1)) v(d, h, x) WHERE v.d IS NOT NULL GROUP BY YEAR(v.d) ORDER BY YEAR(v.d)"},
+    {"title": "العدد حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "الموظفون", "sql": "SELECT TOP 12 [الإدارة], COUNT(*) AS [الموظفون] FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY [الإدارة] ORDER BY [الموظفون] DESC"},
+    {"title": "السعودة", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END AS label, COUNT(*) AS value FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END ORDER BY value DESC"},
+    {"title": "نوع التوظيف", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [نوع التوظيف] AS label, COUNT(*) AS value FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY [نوع التوظيف] ORDER BY value DESC"},
+    {"title": "التعيينات مقابل العام السابق", "type": "line", "table": "employees", "xKey": "السنة", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT TOP 24 CAST(YEAR([تاريخ التعيين]) AS nvarchar(4)) AS [السنة], COUNT(*) AS [التعيينات], LAG(COUNT(*)) OVER (ORDER BY YEAR([تاريخ التعيين])) AS [العام السابق] FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL GROUP BY YEAR([تاريخ التعيين]) ORDER BY YEAR([تاريخ التعيين])"},
+    {"title": "التعيين والخروج سنويًا", "type": "bar", "table": "employees", "xKey": "السنة", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "حالات الخروج", "label": "حالات الخروج"}], "sql": "SELECT TOP 12 CAST(YEAR(v.d) AS nvarchar(4)) AS [السنة], SUM(v.h) AS [التعيينات], SUM(v.x) AS [حالات الخروج] FROM {employees} e CROSS APPLY (VALUES (e.[تاريخ التعيين], 1, 0), (e.[تاريخ الخروج], 0, 1)) v(d, h, x) WHERE v.d IS NOT NULL GROUP BY YEAR(v.d) ORDER BY YEAR(v.d)"},
+    {"title": "التعيينات التراكمية", "type": "line", "table": "employees", "xKey": "السنة", "yKey": "التعيينات التراكمية", "sql": "SELECT TOP 24 CAST(YEAR([تاريخ التعيين]) AS nvarchar(4)) AS [السنة], SUM(COUNT(*)) OVER (ORDER BY YEAR([تاريخ التعيين])) AS [التعيينات التراكمية] FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL GROUP BY YEAR([تاريخ التعيين]) ORDER BY YEAR([تاريخ التعيين])"},
+    {"title": "التعيين حسب الإدارة والسنة", "type": "table", "table": "employees", "sql": "SELECT TOP 12 e.[الإدارة], SUM(CASE WHEN YEAR(e.[تاريخ التعيين]) = m.y - 4 THEN 1 ELSE 0 END) AS [قبل 4 أعوام], SUM(CASE WHEN YEAR(e.[تاريخ التعيين]) = m.y - 3 THEN 1 ELSE 0 END) AS [قبل 3 أعوام], SUM(CASE WHEN YEAR(e.[تاريخ التعيين]) = m.y - 2 THEN 1 ELSE 0 END) AS [قبل عامين], SUM(CASE WHEN YEAR(e.[تاريخ التعيين]) = m.y - 1 THEN 1 ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR(e.[تاريخ التعيين]) = m.y - 0 THEN 1 ELSE 0 END) AS [آخر عام], COUNT(*) AS [الإجمالي] FROM {employees} e CROSS JOIN (SELECT YEAR(MAX([تاريخ التعيين])) AS y FROM {employees}) m WHERE e.[تاريخ التعيين] IS NOT NULL GROUP BY e.[الإدارة] ORDER BY [الإجمالي] DESC"},
+    {"title": "وثائق تنتهي خلال 90 يومًا", "type": "kpi", "table": "documents", "sql": "SELECT N'وثائق تنتهي خلال 90 يومًا' AS label, COUNT(*) AS value FROM {documents} WHERE [تاريخ الانتهاء] >= CAST(GETDATE() AS date) AND [تاريخ الانتهاء] <= DATEADD(day, 90, CAST(GETDATE() AS date))"},
+    {"title": "امتثال الوثائق", "type": "kpi", "table": "documents", "sql": "SELECT N'امتثال الوثائق ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الانتهاء] >= CAST(GETDATE() AS date) THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {documents}"},
+    {"title": "الموظفون النشطون", "type": "kpi", "table": "employees", "sql": "SELECT N'الموظفون النشطون' AS label, COUNT(*) AS value FROM {employees} WHERE [الحالة] = N'نشط'"},
+    {"title": "المنفصلون (إجمالي)", "type": "kpi", "table": "employees", "sql": "SELECT N'المنفصلون (إجمالي)' AS label, COUNT(*) AS value FROM {employees} WHERE [الحالة] = N'منفصل'"},
+    {"title": "سجل الموظفين", "type": "table", "table": "employees", "sql": "SELECT TOP 15 [رقم الموظف] AS [الرقم], [الاسم], [الجنسية], [الإدارة], [الحالة], [تاريخ التعيين], [التكلفة الشهرية], [تقييم الأداء] AS [التقييم] FROM {employees} ORDER BY [تاريخ التعيين] DESC"},
+    {"title": "السعودة حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "سعودي", "label": "سعودي"}, {"key": "غير سعودي", "label": "غير سعودي"}], "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 1 ELSE 0 END) AS [سعودي], SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 0 ELSE 1 END) AS [غير سعودي] FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "متوسط التكلفة الشهرية لكل موظف", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "متوسط التكلفة الشهرية", "sql": "SELECT TOP 12 [الإدارة], AVG([التكلفة الشهرية]) AS [متوسط التكلفة الشهرية] FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY [الإدارة] ORDER BY [متوسط التكلفة الشهرية] DESC"},
+    {"title": "العدد حسب المدينة", "type": "bar", "table": "employees", "xKey": "المدينة", "yKey": "الموظفون", "sql": "SELECT TOP 12 [المدينة], COUNT(*) AS [الموظفون] FROM {employees} WHERE [الحالة] = N'نشط' GROUP BY [المدينة] ORDER BY [الموظفون] DESC"},
+    {"title": "الدوران والغياب حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "الدوران ٪", "label": "الدوران %"}, {"key": "الغياب ٪", "label": "الغياب %"}], "sql": "SELECT TOP 12 e.[الإدارة], 100.0 * SUM(CASE WHEN e.[الحالة] = N'منفصل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الدوران ٪], (SELECT 100.0 * SUM(a.[أيام الغياب]) / NULLIF(SUM(a.[أيام العمل المقررة]), 0) FROM {attendance} a WHERE a.[الإدارة] = e.[الإدارة]) AS [الغياب ٪] FROM {employees} e GROUP BY e.[الإدارة] ORDER BY [الدوران ٪] DESC"}
+  ]
+}

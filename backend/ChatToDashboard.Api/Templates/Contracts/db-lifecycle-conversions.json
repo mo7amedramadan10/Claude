@@ -1,0 +1,40 @@
+{
+  "id": "db-lifecycle-conversions",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "note": "المصدر الأصلي الذي جاءت منه جهة الاتصال"},
+        {"name": "تاريخ الاشتراك", "type": "date", "note": "تاريخ دخول مرحلة «مشترك»، فارغ إن لم يبلغها"},
+        {"name": "تاريخ التحول إلى عميل محتمل", "type": "date", "note": "تاريخ دخول مرحلة «عميل محتمل»، فارغ إن لم يبلغها"},
+        {"name": "تاريخ التأهيل التسويقي", "type": "date", "note": "تاريخ التأهيل تسويقيًا (MQL)، فارغ إن لم يتأهل"},
+        {"name": "تاريخ التأهيل البيعي", "type": "date", "note": "تاريخ التأهيل بيعيًا (SQL)، فارغ إن لم يتأهل"},
+        {"name": "تاريخ التحول إلى فرصة", "type": "date", "note": "تاريخ دخول مرحلة «فرصة»، فارغ إن لم يبلغها"},
+        {"name": "تاريخ التحول إلى عميل", "type": "date", "concept": "close_date", "note": "تاريخ التحول إلى عميل فعلي، فارغ إن لم يتحول"},
+        {"name": "تاريخ التحول إلى مناصر", "type": "date", "note": "تاريخ دخول مرحلة «مناصر»، فارغ إن لم يبلغها"},
+        {"name": "تاريخ الانتقال إلى مرحلة أخرى", "type": "date", "note": "تاريخ الانتقال إلى أي مرحلة أخرى خارج المسار الرئيسي، فارغ إن لم يحدث"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "contacts", "column": "تاريخ الإنشاء"},
+    {"label": "المصدر", "table": "contacts", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "أصبحوا مشتركين", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا مشتركين' AS label, COUNT([تاريخ الاشتراك]) AS value FROM {contacts}"},
+    {"title": "أصبحوا عملاء محتملين", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا عملاء محتملين' AS label, COUNT([تاريخ التحول إلى عميل محتمل]) AS value FROM {contacts}"},
+    {"title": "أصبحوا مؤهلين تسويقيًا (MQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا مؤهلين تسويقيًا (MQL)' AS label, COUNT([تاريخ التأهيل التسويقي]) AS value FROM {contacts}"},
+    {"title": "أصبحوا مؤهلين بيعيًا (SQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا مؤهلين بيعيًا (SQL)' AS label, COUNT([تاريخ التأهيل البيعي]) AS value FROM {contacts}"},
+    {"title": "أصبحوا فرصًا", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا فرصًا' AS label, COUNT([تاريخ التحول إلى فرصة]) AS value FROM {contacts}"},
+    {"title": "أصبحوا عملاء", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا عملاء' AS label, COUNT([تاريخ التحول إلى عميل]) AS value FROM {contacts}"},
+    {"title": "أصبحوا مناصرين", "type": "kpi", "table": "contacts", "sql": "SELECT N'أصبحوا مناصرين' AS label, COUNT([تاريخ التحول إلى مناصر]) AS value FROM {contacts}"},
+    {"title": "مراحل أخرى", "type": "kpi", "table": "contacts", "sql": "SELECT N'مراحل أخرى' AS label, COUNT([تاريخ الانتقال إلى مرحلة أخرى]) AS value FROM {contacts}"},
+    {"title": "مسار التحويل التسويقي", "type": "funnel", "table": "contacts", "sql": "SELECT v.label AS label, COUNT(v.d) AS value FROM {contacts} c CROSS APPLY (VALUES (1, N'مشترك', c.[تاريخ الاشتراك]), (2, N'عميل محتمل', c.[تاريخ التحول إلى عميل محتمل]), (3, N'MQL', c.[تاريخ التأهيل التسويقي]), (4, N'SQL', c.[تاريخ التأهيل البيعي]), (5, N'فرصة', c.[تاريخ التحول إلى فرصة]), (6, N'عميل', c.[تاريخ التحول إلى عميل])) v(ord, label, d) GROUP BY v.label, v.ord ORDER BY v.ord"},
+    {"title": "المراحل مقارنة بالفترة السابقة", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 v.label AS [المرحلة], COUNT(CASE WHEN DATEDIFF(month, v.d, m.mx) = 1 THEN 1 END) AS [الشهر السابق], COUNT(CASE WHEN DATEDIFF(month, v.d, m.mx) = 0 THEN 1 END) AS [الشهر الحالي] FROM {contacts} c CROSS JOIN (SELECT MAX([تاريخ الإنشاء]) AS mx FROM {contacts}) m CROSS APPLY (VALUES (1, N'مشترك', c.[تاريخ الاشتراك]), (2, N'عميل محتمل', c.[تاريخ التحول إلى عميل محتمل]), (3, N'MQL', c.[تاريخ التأهيل التسويقي]), (4, N'SQL', c.[تاريخ التأهيل البيعي]), (5, N'فرصة', c.[تاريخ التحول إلى فرصة]), (6, N'عميل', c.[تاريخ التحول إلى عميل])) v(ord, label, d) GROUP BY v.label, v.ord ORDER BY v.ord", "xKey": "المرحلة", "series": [{"key": "الشهر السابق", "label": "الشهر السابق"}, {"key": "الشهر الحالي", "label": "الشهر الحالي"}]},
+    {"title": "معدلات التحويل وسرعة الانتقال", "type": "table", "table": "contacts", "sql": "SELECT TOP 10 v.label AS [الانتقال], COUNT(v.a) AS [دخلوا المرحلة], COUNT(CASE WHEN v.a IS NOT NULL THEN v.b END) AS [انتقلوا], 100.0 * COUNT(CASE WHEN v.a IS NOT NULL THEN v.b END) / NULLIF(COUNT(v.a), 0) AS [معدل التحويل ٪], AVG(1.0 * DATEDIFF(day, v.a, v.b)) AS [متوسط المدة بالأيام] FROM {contacts} c CROSS APPLY (VALUES (1, N'مشترك ← عميل محتمل', c.[تاريخ الاشتراك], c.[تاريخ التحول إلى عميل محتمل]), (2, N'عميل محتمل ← MQL', c.[تاريخ التحول إلى عميل محتمل], c.[تاريخ التأهيل التسويقي]), (3, N'MQL ← SQL', c.[تاريخ التأهيل التسويقي], c.[تاريخ التأهيل البيعي]), (4, N'SQL ← فرصة', c.[تاريخ التأهيل البيعي], c.[تاريخ التحول إلى فرصة]), (5, N'فرصة ← عميل', c.[تاريخ التحول إلى فرصة], c.[تاريخ التحول إلى عميل])) v(ord, label, a, b) GROUP BY v.label, v.ord ORDER BY v.ord"}
+  ]
+}

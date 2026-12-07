@@ -1,0 +1,61 @@
+{
+  "id": "db-saas-sales-leadership",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو الشركة صاحبة الصفقة"},
+        {"name": "الإيراد الشهري المتكرر", "type": "number", "concept": "revenue", "note": "قيمة الاشتراك الشهرية للصفقة بعملة المصدر"},
+        {"name": "احتمالية الفوز", "type": "number", "concept": "probability", "note": "احتمالية كسب الصفقة من 0 إلى 100"},
+        {"name": "مسار المبيعات", "type": "text", "note": "مسار المبيعات الذي تتبعه الصفقة (مبيعات جديدة، توسّع، تجديد)"}
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، اجتماع، عرض توضيحي…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل النشاط"},
+        {"name": "نوع النشاط", "type": "text", "note": "نوع النشاط المسجَّل (مكالمة، اجتماع، عرض توضيحي…)"}
+      ]
+    },
+    {
+      "key": "activity_targets",
+      "name": "أهداف النشاط",
+      "grain": "صف لكل شهر ونوع نشاط",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "نوع النشاط", "type": "text", "key": true, "note": "نوع النشاط الذي يخصّه الهدف (مكالمة، اجتماع، عرض توضيحي…)"},
+        {"name": "العدد المستهدف", "type": "number", "concept": "target", "note": "عدد الأنشطة المستهدف من هذا النوع في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "مسار المبيعات", "table": "deals", "column": "مسار المبيعات"},
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "تاريخ النشاط", "table": "activities", "column": "تاريخ النشاط"}
+  ],
+  "widgets": [
+    {"title": "الصفقات المفتوحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المفتوحة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة'"},
+    {"title": "الصفقات المكسوبة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المكسوبة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات المفقودة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المفقودة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مخسورة'"},
+    {"title": "الصفقات المنشأة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المنشأة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "عدد العملاء", "type": "kpi", "table": "deals", "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الإيراد الشهري المتكرر (MRR)", "type": "kpi", "table": "deals", "sql": "SELECT N'الإيراد الشهري المتكرر (MRR)' AS label, SUM([الإيراد الشهري المتكرر]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات المنشأة شهريًا", "type": "bar", "table": "deals", "xKey": "الشهر", "yKey": "الصفقات المنشأة", "sql": "SELECT TOP 24 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الصفقات المنشأة] FROM {deals} WHERE [تاريخ الإنشاء] IS NOT NULL AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) < 12 GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "معدل إغلاق المبيعات", "type": "line", "table": "deals", "xKey": "الشهر", "yKey": "معدل الإغلاق ٪", "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الإغلاق ٪] FROM {deals} WHERE [تاريخ الإغلاق] IS NOT NULL AND [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) < 12 GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإيراد المتوقع حسب المندوب", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الإيراد المتوقع", "sql": "SELECT TOP 12 [المندوب], SUM([قيمة الصفقة] * [احتمالية الفوز] / 100.0) AS [الإيراد المتوقع] FROM {deals} WHERE [الحالة] = N'مفتوحة' GROUP BY [المندوب] ORDER BY [الإيراد المتوقع] DESC"},
+    {"title": "الصفقات المكسوبة حسب المندوب", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الصفقات المكسوبة", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [الصفقات المكسوبة] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [المندوب] ORDER BY [الصفقات المكسوبة] DESC"},
+    {"title": "تحقيق أهداف النشاط", "type": "bar", "table": "activity_targets", "xKey": "نوع النشاط", "yKey": "نسبة التحقيق ٪", "sql": "SELECT TOP 12 t.[نوع النشاط], 100.0 * (SELECT COUNT(*) FROM {activities} a WHERE a.[نوع النشاط] = t.[نوع النشاط]) / NULLIF(SUM(t.[العدد المستهدف]), 0) AS [نسبة التحقيق ٪] FROM {activity_targets} t GROUP BY t.[نوع النشاط] ORDER BY [نسبة التحقيق ٪] DESC"}
+  ]
+}

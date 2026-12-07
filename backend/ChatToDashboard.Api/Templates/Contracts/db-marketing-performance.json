@@ -1,0 +1,55 @@
+{
+  "id": "db-marketing-performance",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد المستخدمين (الزوار)"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "تاريخ التأهيل التسويقي", "type": "date", "note": "تاريخ التأهيل تسويقيًا (MQL)، فارغ إن لم يتأهل"},
+        {"name": "تاريخ التأهيل البيعي", "type": "date", "note": "تاريخ التأهيل بيعيًا (SQL)، فارغ إن لم يتأهل"}
+      ]
+    },
+    {
+      "key": "emails",
+      "name": "الرسائل البريدية",
+      "grain": "صف لكل يوم ورسالة (حملة) بريدية",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الإرسال أو التفاعل"},
+        {"name": "الرسالة", "type": "text", "concept": "name", "key": true, "note": "اسم الرسالة أو الحملة البريدية"},
+        {"name": "المفتوحة", "type": "number", "note": "عدد الرسائل المفتوحة"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على روابط الرسالة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "المصدر", "table": "traffic", "column": "المصدر"},
+    {"label": "تاريخ إنشاء جهة الاتصال", "table": "contacts", "column": "تاريخ الإنشاء"}
+  ],
+  "widgets": [
+    {"title": "الزوار", "type": "kpi", "table": "traffic", "sql": "SELECT N'الزوار' AS label, SUM([المستخدمون]) AS value FROM {traffic}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "contacts", "sql": "SELECT N'العملاء المحتملون' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts}"},
+    {"title": "عملاء مؤهلون تسويقيًا (MQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'عملاء مؤهلون تسويقيًا (MQL)' AS label, COUNT([تاريخ التأهيل التسويقي]) AS value FROM {contacts}"},
+    {"title": "عملاء مؤهلون بيعيًا (SQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'عملاء مؤهلون بيعيًا (SQL)' AS label, COUNT([تاريخ التأهيل البيعي]) AS value FROM {contacts}"},
+    {"title": "فتح الرسائل", "type": "kpi", "table": "emails", "sql": "SELECT N'فتح الرسائل' AS label, SUM([المفتوحة]) AS value FROM {emails}"},
+    {"title": "نقرات الرسائل", "type": "kpi", "table": "emails", "sql": "SELECT N'نقرات الرسائل' AS label, SUM([النقرات]) AS value FROM {emails}"},
+    {"title": "مسار التحويل", "type": "funnel", "table": "contacts", "sql": "SELECT v.label AS label, v.value AS value FROM (VALUES (1, N'الزوار', (SELECT SUM([المستخدمون]) FROM {traffic})), (2, N'العملاء المحتملون', (SELECT COUNT(DISTINCT [رقم جهة الاتصال]) FROM {contacts})), (3, N'MQL', (SELECT COUNT([تاريخ التأهيل التسويقي]) FROM {contacts})), (4, N'SQL', (SELECT COUNT([تاريخ التأهيل البيعي]) FROM {contacts}))) v(ord, label, value) ORDER BY v.ord"},
+    {"title": "الزيارات اليومية", "type": "line", "table": "traffic", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], SUM([الجلسات]) AS [الزيارات] FROM {traffic} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "الزيارات"},
+    {"title": "مصادر الزيارات", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [المصدر] AS label, SUM([الجلسات]) AS value FROM {traffic} GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "الزيارات حسب المصدر شهريًا", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 t.[المصدر] AS [المصدر], SUM(CASE WHEN DATEDIFF(month, t.[التاريخ], m.mx) = 1 THEN t.[الجلسات] ELSE 0 END) AS [الشهر السابق], SUM(CASE WHEN DATEDIFF(month, t.[التاريخ], m.mx) = 0 THEN t.[الجلسات] ELSE 0 END) AS [الشهر الحالي] FROM {traffic} t CROSS JOIN (SELECT MAX([التاريخ]) AS mx FROM {traffic}) m GROUP BY t.[المصدر] ORDER BY [الشهر الحالي] DESC", "xKey": "المصدر", "series": [{"key": "الشهر السابق", "label": "الشهر السابق"}, {"key": "الشهر الحالي", "label": "الشهر الحالي"}]}
+  ]
+}

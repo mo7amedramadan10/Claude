@@ -1,0 +1,45 @@
+{
+  "id": "db-deal-flow",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["جديدة", "تأهيل", "عرض سعر", "تفاوض", "إغلاق"], "note": "مرحلة الصفقة الحالية في خط المبيعات"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "note": "مصدر الصفقة (الموقع، إحالة، معارض…)"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل مندوب وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "key": true, "note": "المندوب الذي يخصّه المستهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة المبيعات المستهدفة للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "المصدر", "table": "deals", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "الصفقات الجديدة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الجديدة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "قيمة الصفقات الجديدة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات الجديدة هذا الشهر' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الصفقات المغلقة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المغلقة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة')"},
+    {"title": "قيمة الصفقات الرابحة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات الرابحة' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات المفتوحة حسب المرحلة", "type": "funnel", "table": "deals", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة' GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'جديدة' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'إغلاق' THEN 5 END"},
+    {"title": "التقدم نحو هدف الشهر", "type": "kpi", "table": "deals", "sql": "SELECT N'التقدم نحو هدف الشهر ٪' AS label, 100.0 * SUM([قيمة الصفقة]) / NULLIF((SELECT SUM(t.[المستهدف]) FROM {targets} t WHERE DATEDIFF(month, t.[الشهر], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 0) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0"},
+    {"title": "الصفقات الجديدة حسب المصدر", "type": "bar", "table": "deals", "xKey": "المصدر", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 [المصدر], COUNT(*) AS [عدد الصفقات] FROM {deals} GROUP BY [المصدر] ORDER BY [عدد الصفقات] DESC"},
+    {"title": "النشاط مقارنة بالشهر الماضي", "type": "bar", "table": "deals", "xKey": "البند", "series": [{"key": "الشهر الماضي", "label": "الشهر الماضي"}, {"key": "هذا الشهر", "label": "هذا الشهر"}], "sql": "SELECT v.[البند], v.[الشهر الماضي], v.[هذا الشهر] FROM (VALUES (N'صفقات جديدة', (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0), 1), (N'صفقات مغلقة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 2), (N'صفقات رابحة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 3), (N'صفقات خاسرة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مخسورة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مخسورة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 4)) v([البند], [الشهر الماضي], [هذا الشهر], [الترتيب]) ORDER BY v.[الترتيب]"}
+  ]
+}

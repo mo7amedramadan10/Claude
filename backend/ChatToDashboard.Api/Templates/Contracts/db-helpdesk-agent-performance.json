@@ -1,0 +1,159 @@
+{
+  "id": "db-helpdesk-agent-performance",
+  "tables": [
+    {
+      "key": "conversations",
+      "name": "المحادثات",
+      "grain": "صف لكل محادثة دعم",
+      "columns": [
+        {
+          "name": "رقم المحادثة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المحادثة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء المحادثة"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق المحادثة (فارغ إن لم تُغلق)"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "مغلقة"
+          ],
+          "note": "حالة المحادثة الحالية"
+        },
+        {
+          "name": "الوكيل",
+          "type": "text",
+          "concept": "owner",
+          "note": "عضو الفريق المسؤول عن المحادثة"
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق الذي يتبعه الوكيل"
+        },
+        {
+          "name": "الوسم",
+          "type": "text",
+          "concept": "category",
+          "note": "وسم تصنيف المحادثة مثل الفوترة أو مشكلة تقنية"
+        }
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل مستخدم أو عميل محتمل في نظام الدعم",
+      "columns": [
+        {
+          "name": "رقم جهة الاتصال",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الشخص"
+        },
+        {
+          "name": "النوع",
+          "type": "text",
+          "values": [
+            "مستخدم",
+            "عميل محتمل"
+          ],
+          "note": "هل هو مستخدم مسجَّل أم عميل محتمل"
+        },
+        {
+          "name": "وسم المستخدم",
+          "type": "text",
+          "concept": "category",
+          "note": "وسم تصنيف الشخص مثل عميل مميز أو تجربة مجانية"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفريق",
+      "table": "conversations",
+      "column": "الفريق"
+    },
+    {
+      "label": "الوكيل",
+      "table": "conversations",
+      "column": "الوكيل"
+    },
+    {
+      "label": "الوسم",
+      "table": "conversations",
+      "column": "الوسم"
+    },
+    {
+      "label": "الفترة",
+      "table": "conversations",
+      "column": "تاريخ الإنشاء"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "المحادثات الجديدة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات الجديدة' AS label, COUNT(*) AS value FROM {conversations} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) = 0"
+    },
+    {
+      "title": "إجمالي المحادثات",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'إجمالي المحادثات' AS label, COUNT(*) AS value FROM {conversations}"
+    },
+    {
+      "title": "العملاء المحتملون",
+      "type": "kpi",
+      "table": "contacts",
+      "sql": "SELECT N'العملاء المحتملون' AS label, COUNT(*) AS value FROM {contacts} WHERE [النوع] = N'عميل محتمل'"
+    },
+    {
+      "title": "المحادثات الجديدة يوميًا",
+      "type": "line",
+      "table": "conversations",
+      "xKey": "اليوم",
+      "yKey": "المحادثات الجديدة",
+      "sql": "SELECT TOP 31 FORMAT([تاريخ الإنشاء], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [المحادثات الجديدة] FROM {conversations} WHERE [تاريخ الإنشاء] IS NOT NULL AND DATEDIFF(day, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) < 30 GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "المحادثات حسب الوسم",
+      "type": "bar",
+      "table": "conversations",
+      "xKey": "الوسم",
+      "yKey": "عدد المحادثات",
+      "sql": "SELECT TOP 12 [الوسم], COUNT(*) AS [عدد المحادثات] FROM {conversations} GROUP BY [الوسم] ORDER BY [عدد المحادثات] DESC"
+    },
+    {
+      "title": "المحادثات حسب الوكيل",
+      "type": "table",
+      "table": "conversations",
+      "sql": "SELECT TOP 10 c.[الوكيل], SUM(CASE WHEN c.[الحالة] IN (N'مفتوحة', N'معلقة') THEN 1 ELSE 0 END) AS [المفتوحة], SUM(CASE WHEN c.[الحالة] = N'مغلقة' AND DATEDIFF(day, c.[تاريخ الإغلاق], m.ref) < 7 THEN 1 ELSE 0 END) AS [المغلقة حديثًا], COUNT(*) AS [الإجمالي] FROM {conversations} c CROSS JOIN (SELECT MAX([تاريخ الإغلاق]) AS ref FROM {conversations}) m GROUP BY c.[الوكيل] ORDER BY [المفتوحة] DESC"
+    },
+    {
+      "title": "المستخدمون حسب الوسم",
+      "type": "table",
+      "table": "contacts",
+      "sql": "SELECT TOP 10 [وسم المستخدم] AS [الوسم], COUNT(*) AS [المستخدمون], 100.0 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM {contacts}), 0) AS [الحصة ٪] FROM {contacts} GROUP BY [وسم المستخدم] ORDER BY [المستخدمون] DESC"
+    }
+  ]
+}

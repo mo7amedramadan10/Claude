@@ -1,0 +1,56 @@
+{
+  "id": "pl-cfo-income-statement",
+  "tables": [
+    {
+      "key": "transactions",
+      "name": "الحركات المالية",
+      "grain": "صف لكل حركة مالية (قيد إيراد أو مصروف)",
+      "columns": [
+        {"name": "رقم الحركة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف القيد أو الحركة"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل الحركة"},
+        {"name": "النوع", "type": "text", "values": ["إيراد", "تكلفة مبيعات", "مصروف تشغيلي", "إهلاك", "فوائد", "زكاة وضريبة"], "note": "نوع الحركة في قائمة الدخل"},
+        {"name": "البند", "type": "text", "concept": "category", "note": "بند الإيراد أو المصروف (رواتب، إيجارات، تسويق…)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي تخصّها الحركة"},
+        {"name": "الشريحة", "type": "text", "note": "شريحة العميل لحركات الإيراد (شركات، حكومي، أفراد…)"},
+        {"name": "المبلغ", "type": "number", "note": "مبلغ الحركة بقيمة موجبة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الميزانية",
+      "grain": "صف لكل شهر وإدارة ونوع وبند",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "key": true, "note": "الإدارة صاحبة الميزانية"},
+        {"name": "النوع", "type": "text", "key": true, "values": ["إيراد", "تكلفة مبيعات", "مصروف تشغيلي", "إهلاك", "فوائد", "زكاة وضريبة"], "note": "نوع البند بنفس قيم الحركات المالية"},
+        {"name": "البند", "type": "text", "concept": "category", "key": true, "note": "البند بنفس تسميته في الحركات المالية"},
+        {"name": "الميزانية", "type": "number", "concept": "budget", "note": "المبلغ المعتمد (إيراد مستهدف أو مصروف مخطط) بقيمة موجبة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "transactions", "column": "التاريخ"},
+    {"label": "الإدارة", "table": "transactions", "column": "الإدارة"},
+    {"label": "الشريحة", "table": "transactions", "column": "الشريحة"}
+  ],
+  "widgets": [
+    {"title": "الإيرادات", "type": "kpi", "table": "transactions", "sql": "SELECT N'الإيرادات' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END) AS value FROM {transactions}"},
+    {"title": "إجمالي الربح", "type": "kpi", "table": "transactions", "sql": "SELECT N'إجمالي الربح' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] WHEN [النوع] = N'تكلفة مبيعات' THEN -[المبلغ] END) AS value FROM {transactions}"},
+    {"title": "EBITDA", "type": "kpi", "table": "transactions", "sql": "SELECT N'الربح قبل الفوائد والضرائب والإهلاك' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] WHEN [النوع] IN (N'تكلفة مبيعات', N'مصروف تشغيلي') THEN -[المبلغ] END) AS value FROM {transactions}"},
+    {"title": "المصروفات التشغيلية", "type": "kpi", "table": "transactions", "sql": "SELECT N'المصروفات التشغيلية' AS label, SUM(CASE WHEN [النوع] = N'مصروف تشغيلي' THEN [المبلغ] END) AS value FROM {transactions}"},
+    {"title": "صافي الدخل", "type": "kpi", "table": "transactions", "sql": "SELECT N'صافي الدخل' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {transactions}"},
+    {"title": "جسر قائمة الدخل", "type": "bar", "table": "transactions", "xKey": "البند", "yKey": "المبلغ", "sql": "SELECT TOP 12 [النوع] AS [البند], SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) AS [المبلغ] FROM {transactions} GROUP BY [النوع] ORDER BY CASE [النوع] WHEN N'إيراد' THEN 1 WHEN N'تكلفة مبيعات' THEN 2 WHEN N'مصروف تشغيلي' THEN 3 WHEN N'إهلاك' THEN 4 WHEN N'فوائد' THEN 5 WHEN N'زكاة وضريبة' THEN 6 ELSE 7 END"},
+    {"title": "اتجاه الهوامش", "type": "line", "table": "transactions", "xKey": "الشهر", "series": [{"key": "الهامش الإجمالي ٪", "label": "الهامش الإجمالي %"}, {"key": "الهامش الصافي ٪", "label": "الهامش الصافي %"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] WHEN [النوع] = N'تكلفة مبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END), 0) AS [الهامش الإجمالي ٪], 100.0 * SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) / NULLIF(SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END), 0) AS [الهامش الصافي ٪] FROM {transactions} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإيرادات مقابل العام السابق", "type": "line", "table": "transactions", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT FORMAT(t.[التاريخ], 'MM') AS [الشهر], SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y THEN t.[المبلغ] ELSE 0 END) AS [هذا العام], SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 THEN t.[المبلغ] ELSE 0 END) AS [العام السابق] FROM {transactions} t CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y FROM {transactions}) m WHERE t.[النوع] = N'إيراد' AND t.[التاريخ] IS NOT NULL GROUP BY FORMAT(t.[التاريخ], 'MM') ORDER BY [الشهر]"},
+    {"title": "المصروفات حسب الفئة", "type": "bar", "table": "transactions", "xKey": "الفئة", "yKey": "المصروفات", "sql": "SELECT TOP 12 [البند] AS [الفئة], SUM([المبلغ]) AS [المصروفات] FROM {transactions} WHERE [النوع] = N'مصروف تشغيلي' GROUP BY [البند] ORDER BY [المصروفات] DESC"},
+    {"title": "انحراف الميزانية حسب الإدارة", "type": "table", "table": "budget", "sql": "SELECT TOP 10 b.[الإدارة], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(t.[المبلغ]) FROM {transactions} t WHERE t.[الإدارة] = b.[الإدارة] AND t.[النوع] <> N'إيراد'), 0) AS [الفعلي], 100.0 * (ISNULL((SELECT SUM(t.[المبلغ]) FROM {transactions} t WHERE t.[الإدارة] = b.[الإدارة] AND t.[النوع] <> N'إيراد'), 0) - SUM(b.[الميزانية])) / NULLIF(SUM(b.[الميزانية]), 0) AS [الانحراف ٪] FROM {budget} b WHERE b.[النوع] <> N'إيراد' GROUP BY b.[الإدارة] ORDER BY [الانحراف ٪] DESC"},
+    {"title": "انحراف الميزانية", "type": "kpi", "table": "transactions", "sql": "SELECT N'انحراف صافي الدخل عن الميزانية ٪' AS label, 100.0 * (SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) - (SELECT SUM(CASE WHEN b.[النوع] = N'إيراد' THEN b.[الميزانية] ELSE -b.[الميزانية] END) FROM {budget} b)) / NULLIF(ABS((SELECT SUM(CASE WHEN b.[النوع] = N'إيراد' THEN b.[الميزانية] ELSE -b.[الميزانية] END) FROM {budget} b)), 0) AS value FROM {transactions}"},
+    {"title": "نمو الإيرادات", "type": "kpi", "table": "transactions", "sql": "SELECT N'نمو الإيرادات عن العام السابق ٪' AS label, 100.0 * (SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y THEN t.[المبلغ] END) - SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 AND MONTH(t.[التاريخ]) <= m.mo THEN t.[المبلغ] END)) / NULLIF(SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 AND MONTH(t.[التاريخ]) <= m.mo THEN t.[المبلغ] END), 0) AS value FROM {transactions} t CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y, MONTH(MAX([التاريخ])) AS mo FROM {transactions}) m WHERE t.[النوع] = N'إيراد'"},
+    {"title": "الهامش الإجمالي", "type": "kpi", "table": "transactions", "sql": "SELECT N'الهامش الإجمالي ٪' AS label, 100.0 * SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] WHEN [النوع] = N'تكلفة مبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END), 0) AS value FROM {transactions}"},
+    {"title": "الهامش الصافي", "type": "kpi", "table": "transactions", "sql": "SELECT N'الهامش الصافي ٪' AS label, 100.0 * SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) / NULLIF(SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END), 0) AS value FROM {transactions}"},
+    {"title": "قائمة الدخل التفصيلية", "type": "table", "table": "transactions", "sql": "SELECT TOP 10 t.[النوع] AS [البند], SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y THEN t.[المبلغ] END) AS [الفعلي], (SELECT SUM(b.[الميزانية]) FROM {budget} b WHERE b.[النوع] = t.[النوع] AND YEAR(b.[الشهر]) = m.y) AS [الميزانية], 100.0 * (SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y THEN t.[المبلغ] END) - (SELECT SUM(b.[الميزانية]) FROM {budget} b WHERE b.[النوع] = t.[النوع] AND YEAR(b.[الشهر]) = m.y)) / NULLIF((SELECT SUM(b.[الميزانية]) FROM {budget} b WHERE b.[النوع] = t.[النوع] AND YEAR(b.[الشهر]) = m.y), 0) AS [الانحراف ٪], SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 THEN t.[المبلغ] END) AS [العام السابق], 100.0 * (SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y THEN t.[المبلغ] END) - SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 THEN t.[المبلغ] END)) / NULLIF(SUM(CASE WHEN YEAR(t.[التاريخ]) = m.y - 1 THEN t.[المبلغ] END), 0) AS [التغير السنوي ٪] FROM {transactions} t CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y FROM {transactions}) m GROUP BY t.[النوع], m.y ORDER BY CASE t.[النوع] WHEN N'إيراد' THEN 1 WHEN N'تكلفة مبيعات' THEN 2 WHEN N'مصروف تشغيلي' THEN 3 WHEN N'إهلاك' THEN 4 WHEN N'فوائد' THEN 5 WHEN N'زكاة وضريبة' THEN 6 ELSE 7 END"},
+    {"title": "الانحراف عن الميزانية لكل بند", "type": "bar", "table": "budget", "xKey": "البند", "yKey": "الانحراف ٪", "sql": "SELECT TOP 12 b.[البند], 100.0 * (ISNULL((SELECT SUM(t.[المبلغ]) FROM {transactions} t WHERE t.[البند] = b.[البند]), 0) - SUM(b.[الميزانية])) / NULLIF(SUM(b.[الميزانية]), 0) AS [الانحراف ٪] FROM {budget} b GROUP BY b.[البند] ORDER BY [الانحراف ٪] DESC"},
+    {"title": "الفعلي مقابل الميزانية شهريًا", "type": "bar", "table": "budget", "xKey": "الشهر", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "الفعلي", "label": "الفعلي"}], "sql": "SELECT TOP 12 FORMAT(b.[الشهر], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN b.[النوع] = N'إيراد' THEN b.[الميزانية] ELSE -b.[الميزانية] END) AS [الميزانية], ISNULL((SELECT SUM(CASE WHEN t.[النوع] = N'إيراد' THEN t.[المبلغ] ELSE -t.[المبلغ] END) FROM {transactions} t WHERE FORMAT(t.[التاريخ], 'yyyy-MM') = FORMAT(b.[الشهر], 'yyyy-MM')), 0) AS [الفعلي] FROM {budget} b WHERE b.[الشهر] IS NOT NULL GROUP BY FORMAT(b.[الشهر], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "مزيج الإيراد حسب الشريحة", "type": "pie", "table": "transactions", "sql": "SELECT TOP 6 [الشريحة] AS label, SUM([المبلغ]) AS value FROM {transactions} WHERE [النوع] = N'إيراد' GROUP BY [الشريحة] ORDER BY value DESC"}
+  ]
+}

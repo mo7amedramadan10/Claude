@@ -1,0 +1,191 @@
+{
+ "id": "db-full-funnel",
+ "tables": [
+  {
+   "key": "sessions_daily",
+   "name": "الجلسات اليومية",
+   "grain": "صف لكل يوم من زيارات الموقع",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد جلسات الموقع ذلك اليوم"
+    }
+   ]
+  },
+  {
+   "key": "contacts",
+   "name": "جهات الاتصال",
+   "grain": "صف لكل جهة اتصال في نظام إدارة العملاء",
+   "columns": [
+    {
+     "name": "رقم جهة الاتصال",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف جهة الاتصال الفريد"
+    },
+    {
+     "name": "تاريخ الإنشاء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إنشاء جهة الاتصال"
+    },
+    {
+     "name": "تاريخ التحول إلى عميل محتمل",
+     "type": "date",
+     "note": "تاريخ بلوغ مرحلة العميل المحتمل، ويُترك فارغًا إن لم يبلغها"
+    },
+    {
+     "name": "تاريخ التأهيل التسويقي",
+     "type": "date",
+     "note": "تاريخ بلوغ مرحلة المؤهل تسويقيًا (MQL)، ويُترك فارغًا إن لم يبلغها"
+    },
+    {
+     "name": "تاريخ التأهيل للمبيعات",
+     "type": "date",
+     "note": "تاريخ بلوغ مرحلة المؤهل للمبيعات (SQL)، ويُترك فارغًا إن لم يبلغها"
+    }
+   ]
+  },
+  {
+   "key": "deals",
+   "name": "الصفقات",
+   "grain": "صف لكل صفقة في مسار المبيعات",
+   "columns": [
+    {
+     "name": "رقم الصفقة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الصفقة الفريد"
+    },
+    {
+     "name": "المرحلة",
+     "type": "text",
+     "concept": "deal_stage",
+     "values": [
+      "تأهيل",
+      "عرض",
+      "تفاوض",
+      "مكسوبة",
+      "مخسورة"
+     ],
+     "note": "مرحلة الصفقة الحالية"
+    },
+    {
+     "name": "قيمة الصفقة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة الصفقة بالريال"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "contacts",
+   "column": "تاريخ الإنشاء"
+  },
+  {
+   "label": "فترة الجلسات",
+   "table": "sessions_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "مرحلة الصفقة",
+   "table": "deals",
+   "column": "المرحلة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "sessions_daily",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {sessions_daily}"
+  },
+  {
+   "title": "جهات اتصال جديدة",
+   "type": "kpi",
+   "table": "contacts",
+   "sql": "SELECT N'جهات اتصال جديدة' AS label, COUNT(*) AS value FROM {contacts}"
+  },
+  {
+   "title": "عملاء محتملون جدد",
+   "type": "kpi",
+   "table": "contacts",
+   "sql": "SELECT N'عملاء محتملون جدد' AS label, COUNT([تاريخ التحول إلى عميل محتمل]) AS value FROM {contacts}"
+  },
+  {
+   "title": "مؤهلون تسويقيًا (MQL)",
+   "type": "kpi",
+   "table": "contacts",
+   "sql": "SELECT N'مؤهلون تسويقيًا (MQL)' AS label, COUNT([تاريخ التأهيل التسويقي]) AS value FROM {contacts}"
+  },
+  {
+   "title": "مؤهلون للمبيعات (SQL)",
+   "type": "kpi",
+   "table": "contacts",
+   "sql": "SELECT N'مؤهلون للمبيعات (SQL)' AS label, COUNT([تاريخ التأهيل للمبيعات]) AS value FROM {contacts}"
+  },
+  {
+   "title": "صفقات منشأة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'صفقات منشأة' AS label, COUNT(*) AS value FROM {deals}"
+  },
+  {
+   "title": "صفقات رابحة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'صفقات رابحة' AS label, COUNT(*) AS value FROM {deals} WHERE [المرحلة] = N'مكسوبة'"
+  },
+  {
+   "title": "قيمة الصفقات الرابحة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'قيمة الصفقات الرابحة (ر.س)' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [المرحلة] = N'مكسوبة'"
+  },
+  {
+   "title": "القمع من الجلسة إلى الربح",
+   "type": "funnel",
+   "table": "contacts",
+   "sql": "SELECT v.label, v.value FROM (VALUES (1, N'الجلسات', CAST((SELECT SUM([الجلسات]) FROM {sessions_daily}) AS FLOAT)), (2, N'جهات الاتصال', CAST((SELECT COUNT(*) FROM {contacts}) AS FLOAT)), (3, N'العملاء المحتملون', CAST((SELECT COUNT([تاريخ التحول إلى عميل محتمل]) FROM {contacts}) AS FLOAT)), (4, N'MQL', CAST((SELECT COUNT([تاريخ التأهيل التسويقي]) FROM {contacts}) AS FLOAT)), (5, N'SQL', CAST((SELECT COUNT([تاريخ التأهيل للمبيعات]) FROM {contacts}) AS FLOAT)), (6, N'الصفقات', CAST((SELECT COUNT(*) FROM {deals}) AS FLOAT)), (7, N'الرابحة', CAST((SELECT COUNT(*) FROM {deals} WHERE [المرحلة] = N'مكسوبة') AS FLOAT))) v(ord, label, value) ORDER BY v.ord"
+  },
+  {
+   "title": "معدلات التحويل بين المراحل",
+   "type": "bar",
+   "table": "contacts",
+   "xKey": "المرحلة",
+   "yKey": "معدل التحويل ٪",
+   "sql": "SELECT v.[المرحلة], v.[معدل التحويل ٪] FROM (VALUES (1, N'جلسة ← جهة اتصال', 100.0 * (SELECT COUNT(*) FROM {contacts}) / NULLIF((SELECT SUM([الجلسات]) FROM {sessions_daily}), 0)), (2, N'محتمل ← MQL', 100.0 * (SELECT COUNT([تاريخ التأهيل التسويقي]) FROM {contacts}) / NULLIF((SELECT COUNT([تاريخ التحول إلى عميل محتمل]) FROM {contacts}), 0)), (3, N'MQL ← SQL', 100.0 * (SELECT COUNT([تاريخ التأهيل للمبيعات]) FROM {contacts}) / NULLIF((SELECT COUNT([تاريخ التأهيل التسويقي]) FROM {contacts}), 0)), (4, N'SQL ← صفقة', 100.0 * (SELECT COUNT(*) FROM {deals}) / NULLIF((SELECT COUNT([تاريخ التأهيل للمبيعات]) FROM {contacts}), 0)), (5, N'صفقة ← ربح', 100.0 * (SELECT COUNT(*) FROM {deals} WHERE [المرحلة] = N'مكسوبة') / NULLIF((SELECT COUNT(*) FROM {deals}), 0))) v(ord, [المرحلة], [معدل التحويل ٪]) ORDER BY v.ord"
+  },
+  {
+   "title": "العملاء المؤهلون شهريًا",
+   "type": "line",
+   "table": "contacts",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "مؤهلون تسويقيًا",
+     "label": "MQL"
+    },
+    {
+     "key": "مؤهلون للمبيعات",
+     "label": "SQL"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT(v.d, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN v.kind = 1 THEN 1 ELSE 0 END) AS [مؤهلون تسويقيًا], SUM(CASE WHEN v.kind = 2 THEN 1 ELSE 0 END) AS [مؤهلون للمبيعات] FROM {contacts} CROSS APPLY (VALUES (1, [تاريخ التأهيل التسويقي]), (2, [تاريخ التأهيل للمبيعات])) v(kind, d) WHERE v.d IS NOT NULL GROUP BY FORMAT(v.d, 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

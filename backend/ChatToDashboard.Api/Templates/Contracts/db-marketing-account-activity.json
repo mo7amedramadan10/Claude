@@ -1,0 +1,33 @@
+{
+  "id": "db-marketing-account-activity",
+  "tables": [
+    {
+      "key": "activities",
+      "name": "سجل الأنشطة",
+      "grain": "صف لكل نشاط مسجَّل في حساب أتمتة التسويق",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ وقوع النشاط"},
+        {"name": "نوع النشاط", "type": "text", "concept": "category", "values": ["عميل محتمل جديد", "تعبئة نموذج", "زيارة صفحة", "إرسال رسالة", "فتح رسالة", "نقر رابط", "تغيير الدرجة", "لحظة مهمة", "نجاح برنامج"], "note": "نوع النشاط"},
+        {"name": "البرنامج", "type": "text", "note": "البرنامج التسويقي المرتبط بالنشاط إن وُجد"},
+        {"name": "رقم جهة الاتصال", "type": "text", "note": "معرّف جهة الاتصال صاحبة النشاط"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "activities", "column": "تاريخ النشاط"},
+    {"label": "نوع النشاط", "table": "activities", "column": "نوع النشاط"},
+    {"label": "البرنامج", "table": "activities", "column": "البرنامج"}
+  ],
+  "widgets": [
+    {"title": "العملاء المحتملون الجدد", "type": "kpi", "table": "activities", "sql": "SELECT N'العملاء المحتملون الجدد' AS label, COUNT(CASE WHEN [نوع النشاط] = N'عميل محتمل جديد' THEN 1 END) AS value FROM {activities}"},
+    {"title": "النماذج المعبأة", "type": "kpi", "table": "activities", "sql": "SELECT N'النماذج المعبأة' AS label, COUNT(CASE WHEN [نوع النشاط] = N'تعبئة نموذج' THEN 1 END) AS value FROM {activities}"},
+    {"title": "زيارات صفحات الويب", "type": "kpi", "table": "activities", "sql": "SELECT N'زيارات صفحات الويب' AS label, COUNT(CASE WHEN [نوع النشاط] = N'زيارة صفحة' THEN 1 END) AS value FROM {activities}"},
+    {"title": "الرسائل المرسلة", "type": "kpi", "table": "activities", "sql": "SELECT N'الرسائل المرسلة' AS label, COUNT(CASE WHEN [نوع النشاط] = N'إرسال رسالة' THEN 1 END) AS value FROM {activities}"},
+    {"title": "نقرات الرسائل", "type": "kpi", "table": "activities", "sql": "SELECT N'نقرات الرسائل' AS label, COUNT(CASE WHEN [نوع النشاط] = N'نقر رابط' THEN 1 END) AS value FROM {activities}"},
+    {"title": "اللحظات المهمة", "type": "kpi", "table": "activities", "sql": "SELECT N'اللحظات المهمة' AS label, COUNT(CASE WHEN [نوع النشاط] = N'لحظة مهمة' THEN 1 END) AS value FROM {activities}"},
+    {"title": "النشاط اليومي", "type": "line", "table": "activities", "sql": "SELECT TOP 30 CONVERT(char(10), [تاريخ النشاط], 23) AS [اليوم], COUNT(CASE WHEN [نوع النشاط] = N'عميل محتمل جديد' THEN 1 END) AS [العملاء المحتملون الجدد], COUNT(CASE WHEN [نوع النشاط] = N'تعبئة نموذج' THEN 1 END) AS [النماذج المعبأة], COUNT(CASE WHEN [نوع النشاط] = N'نقر رابط' THEN 1 END) AS [النقرات] FROM {activities} WHERE [تاريخ النشاط] >= DATEADD(day, -29, (SELECT MAX([تاريخ النشاط]) FROM {activities})) GROUP BY CONVERT(char(10), [تاريخ النشاط], 23) ORDER BY [اليوم]", "xKey": "اليوم", "series": [{"key": "العملاء المحتملون الجدد", "label": "العملاء المحتملون الجدد"}, {"key": "النماذج المعبأة", "label": "النماذج المعبأة"}, {"key": "النقرات", "label": "النقرات"}]},
+    {"title": "الأنشطة حسب النوع", "type": "bar", "table": "activities", "sql": "SELECT TOP 12 [نوع النشاط], COUNT(*) AS [عدد الأنشطة] FROM {activities} GROUP BY [نوع النشاط] ORDER BY [عدد الأنشطة] DESC", "xKey": "نوع النشاط", "yKey": "عدد الأنشطة"},
+    {"title": "أداء البرامج", "type": "table", "table": "activities", "sql": "SELECT TOP 10 [البرنامج], COUNT(DISTINCT [رقم جهة الاتصال]) AS [الأعضاء], COUNT(CASE WHEN [نوع النشاط] = N'نجاح برنامج' THEN 1 END) AS [النجاحات], 100.0 * COUNT(CASE WHEN [نوع النشاط] = N'نجاح برنامج' THEN 1 END) / NULLIF(COUNT(DISTINCT [رقم جهة الاتصال]), 0) AS [معدل النجاح ٪] FROM {activities} WHERE [البرنامج] IS NOT NULL GROUP BY [البرنامج] ORDER BY [النجاحات] DESC"}
+  ]
+}

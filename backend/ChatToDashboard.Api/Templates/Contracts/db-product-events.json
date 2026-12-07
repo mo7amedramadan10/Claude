@@ -1,0 +1,181 @@
+{
+  "id": "db-product-events",
+  "tables": [
+    {
+      "key": "events",
+      "name": "الأحداث",
+      "grain": "صف لكل حدث يسجّله المستخدم في المنتج",
+      "columns": [
+        {
+          "name": "رقم الحدث",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الحدث"
+        },
+        {
+          "name": "تاريخ الحدث",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ وقوع الحدث"
+        },
+        {
+          "name": "المستخدم",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف المستخدم صاحب الحدث"
+        },
+        {
+          "name": "اسم الحدث",
+          "type": "text",
+          "concept": "category",
+          "note": "اسم الحدث مثل فتح التطبيق أو بحث"
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "note": "منصة الاستخدام مثل الويب أو iOS"
+        },
+        {
+          "name": "تاريخ أول ظهور",
+          "type": "date",
+          "note": "تاريخ أول استخدام للمستخدم صاحب الحدث"
+        }
+      ]
+    },
+    {
+      "key": "flows",
+      "name": "تقدم المسارات",
+      "grain": "صف لكل مستخدم في كل مسار بدأه",
+      "columns": [
+        {
+          "name": "معرّف المستخدم",
+          "type": "text",
+          "concept": "customer",
+          "key": true,
+          "note": "معرّف المستخدم"
+        },
+        {
+          "name": "المسار",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "اسم المسار مثل مسار التسجيل أو مسار الشراء"
+        },
+        {
+          "name": "آخر خطوة",
+          "type": "text",
+          "concept": "deal_stage",
+          "values": [
+            "التسجيل",
+            "تفعيل الحساب",
+            "أول إجراء",
+            "الاشتراك"
+          ],
+          "note": "أبعد خطوة وصل إليها المستخدم في رحلته"
+        },
+        {
+          "name": "حالة الإكمال",
+          "type": "text",
+          "values": [
+            "مكتمل",
+            "غير مكتمل"
+          ],
+          "note": "هل أكمل المستخدم المسار إلى نهايته"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "events",
+      "column": "تاريخ الحدث"
+    },
+    {
+      "label": "المنصة",
+      "table": "events",
+      "column": "المنصة"
+    },
+    {
+      "label": "اسم الحدث",
+      "table": "events",
+      "column": "اسم الحدث"
+    },
+    {
+      "label": "المسار",
+      "table": "flows",
+      "column": "المسار"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "المستخدمون النشطون",
+      "type": "kpi",
+      "table": "events",
+      "sql": "SELECT N'المستخدمون النشطون (آخر 30 يومًا)' AS label, COUNT(DISTINCT [المستخدم]) AS value FROM {events} WHERE DATEDIFF(day, [تاريخ الحدث], (SELECT MAX([تاريخ الحدث]) FROM {events})) < 30"
+    },
+    {
+      "title": "إجمالي المستخدمين",
+      "type": "kpi",
+      "table": "events",
+      "sql": "SELECT N'إجمالي المستخدمين' AS label, COUNT(DISTINCT [المستخدم]) AS value FROM {events}"
+    },
+    {
+      "title": "المستخدمون الجدد",
+      "type": "kpi",
+      "table": "events",
+      "sql": "SELECT N'المستخدمون الجدد (آخر 30 يومًا)' AS label, COUNT(DISTINCT [المستخدم]) AS value FROM {events} WHERE DATEDIFF(day, [تاريخ أول ظهور], (SELECT MAX([تاريخ الحدث]) FROM {events})) < 30"
+    },
+    {
+      "title": "الأحداث",
+      "type": "kpi",
+      "table": "events",
+      "sql": "SELECT N'الأحداث' AS label, COUNT(*) AS value FROM {events}"
+    },
+    {
+      "title": "الأحداث والمستخدمون النشطون",
+      "type": "line",
+      "table": "events",
+      "xKey": "اليوم",
+      "series": [
+        {
+          "key": "الأحداث",
+          "label": "الأحداث"
+        },
+        {
+          "key": "المستخدمون النشطون",
+          "label": "المستخدمون النشطون"
+        }
+      ],
+      "sql": "SELECT TOP 31 FORMAT([تاريخ الحدث], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [الأحداث], COUNT(DISTINCT [المستخدم]) AS [المستخدمون النشطون] FROM {events} WHERE [تاريخ الحدث] IS NOT NULL AND DATEDIFF(day, [تاريخ الحدث], (SELECT MAX([تاريخ الحدث]) FROM {events})) < 30 GROUP BY FORMAT([تاريخ الحدث], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "المستخدمون الجدد مقابل العائدين",
+      "type": "pie",
+      "table": "events",
+      "sql": "SELECT CASE WHEN DATEDIFF(day, e.[تاريخ أول ظهور], m.ref) < 30 THEN N'جدد' ELSE N'عائدون' END AS label, COUNT(DISTINCT e.[المستخدم]) AS value FROM {events} e CROSS JOIN (SELECT MAX([تاريخ الحدث]) AS ref FROM {events}) m WHERE DATEDIFF(day, e.[تاريخ الحدث], m.ref) < 30 GROUP BY CASE WHEN DATEDIFF(day, e.[تاريخ أول ظهور], m.ref) < 30 THEN N'جدد' ELSE N'عائدون' END ORDER BY value DESC"
+    },
+    {
+      "title": "الأحداث حسب الاسم",
+      "type": "bar",
+      "table": "events",
+      "xKey": "اسم الحدث",
+      "yKey": "عدد الأحداث",
+      "sql": "SELECT TOP 12 [اسم الحدث], COUNT(*) AS [عدد الأحداث] FROM {events} GROUP BY [اسم الحدث] ORDER BY [عدد الأحداث] DESC"
+    },
+    {
+      "title": "معدل الإكمال حسب المسار",
+      "type": "funnel",
+      "table": "flows",
+      "sql": "SELECT v.label AS label, SUM(CASE WHEN CASE f.[آخر خطوة] WHEN N'التسجيل' THEN 1 WHEN N'تفعيل الحساب' THEN 2 WHEN N'أول إجراء' THEN 3 WHEN N'الاشتراك' THEN 4 ELSE 0 END >= v.n THEN 1 ELSE 0 END) AS value FROM {flows} f CROSS JOIN (VALUES (N'التسجيل', 1), (N'تفعيل الحساب', 2), (N'أول إجراء', 3), (N'الاشتراك', 4)) v(label, n) GROUP BY v.label, v.n ORDER BY v.n"
+    },
+    {
+      "title": "معدل إكمال المسارات",
+      "type": "table",
+      "table": "flows",
+      "sql": "SELECT TOP 10 [المسار], COUNT(*) AS [بدأوا], SUM(CASE WHEN [حالة الإكمال] = N'مكتمل' THEN 1 ELSE 0 END) AS [أكملوا], 100.0 * SUM(CASE WHEN [حالة الإكمال] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الإكمال ٪] FROM {flows} GROUP BY [المسار] ORDER BY [بدأوا] DESC"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "db-ai-search-traffic",
+  "tables": [
+    {
+      "key": "sessions",
+      "name": "جلسات الموقع",
+      "grain": "صف لكل يوم وقناة ومصدر وصفحة هبوط (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "note": "اليوم"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "مباشر",
+            "بحث عضوي",
+            "بحث مدفوع",
+            "تواصل اجتماعي",
+            "إحالة",
+            "بريد إلكتروني",
+            "ذكاء اصطناعي"
+          ],
+          "note": "قناة الزيارة كما تصنّفها أداة التحليلات"
+        },
+        {
+          "name": "المصدر",
+          "type": "text",
+          "values": [
+            "ChatGPT",
+            "Gemini",
+            "Copilot",
+            "Perplexity",
+            "أخرى"
+          ],
+          "note": "مصدر الزيارة التفصيلي؛ لقناة الذكاء الاصطناعي اسم المساعد أو محرك البحث التوليدي"
+        },
+        {
+          "name": "صفحة الهبوط",
+          "type": "text",
+          "note": "مسار أول صفحة في الجلسة"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد الجلسات"
+        },
+        {
+          "name": "الجلسات المرتدة",
+          "type": "number",
+          "note": "عدد الجلسات غير المتفاعلة (ارتداد)"
+        },
+        {
+          "name": "مدة الجلسات بالثواني",
+          "type": "number",
+          "concept": "duration_days",
+          "note": "مجموع مدة الجلسات بالثواني"
+        },
+        {
+          "name": "التسجيلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التسجيلات (التحويلات) الناتجة عن هذه الجلسات"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "sessions", "column": "التاريخ"},
+    {"label": "المصدر", "table": "sessions", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "جلسات الذكاء الاصطناعي", "type": "kpi", "table": "sessions", "sql": "SELECT N'جلسات الذكاء الاصطناعي' AS label, SUM([الجلسات]) AS value FROM {sessions} WHERE [القناة] = N'ذكاء اصطناعي'"},
+    {"title": "التسجيلات من الذكاء الاصطناعي", "type": "kpi", "table": "sessions", "sql": "SELECT N'التسجيلات من الذكاء الاصطناعي' AS label, SUM([التسجيلات]) AS value FROM {sessions} WHERE [القناة] = N'ذكاء اصطناعي'"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "sessions", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التسجيلات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {sessions} WHERE [القناة] = N'ذكاء اصطناعي'"},
+    {"title": "الجلسات حسب مصدر الذكاء الاصطناعي", "type": "bar", "table": "sessions", "xKey": "الأسبوع", "series": [{"key": "جلسات ChatGPT", "label": "ChatGPT"}, {"key": "جلسات Gemini", "label": "Gemini"}, {"key": "جلسات Copilot", "label": "Copilot"}, {"key": "جلسات Perplexity", "label": "Perplexity"}], "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM(CASE WHEN [المصدر] = N'ChatGPT' THEN [الجلسات] ELSE 0 END) AS [جلسات ChatGPT], SUM(CASE WHEN [المصدر] = N'Gemini' THEN [الجلسات] ELSE 0 END) AS [جلسات Gemini], SUM(CASE WHEN [المصدر] = N'Copilot' THEN [الجلسات] ELSE 0 END) AS [جلسات Copilot], SUM(CASE WHEN [المصدر] = N'Perplexity' THEN [الجلسات] ELSE 0 END) AS [جلسات Perplexity] FROM {sessions} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {sessions})) AND [القناة] = N'ذكاء اصطناعي' GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ])"},
+    {"title": "حصة كل مصدر", "type": "pie", "table": "sessions", "sql": "SELECT TOP 6 [المصدر] AS label, SUM([الجلسات]) AS value FROM {sessions} WHERE [القناة] = N'ذكاء اصطناعي' GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "صفحات الهبوط من الذكاء الاصطناعي", "type": "table", "table": "sessions", "sql": "SELECT TOP 10 s.[صفحة الهبوط], SUM(s.[الجلسات]) AS [الجلسات], 100.0 * SUM(s.[الجلسات المرتدة]) / NULLIF(SUM(s.[الجلسات]), 0) AS [معدل الارتداد ٪], SUM(s.[مدة الجلسات بالثواني]) / NULLIF(SUM(s.[الجلسات]), 0) AS [متوسط مدة الجلسة (ث)], SUM(s.[التسجيلات]) AS [التسجيلات], 100.0 * (SUM(CASE WHEN s.[التاريخ] > DATEADD(day, -30, m.d) THEN s.[الجلسات] ELSE 0 END) - SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {sessions} s CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {sessions}) m WHERE s.[القناة] = N'ذكاء اصطناعي' GROUP BY s.[صفحة الهبوط] ORDER BY [الجلسات] DESC"}
+  ]
+}

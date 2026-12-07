@@ -1,0 +1,198 @@
+{
+ "id": "pl-subscription-metrics",
+ "tables": [
+  {
+   "key": "moves",
+   "name": "حركات الاشتراكات",
+   "grain": "صف لكل حركة على اشتراك (جديد، ترقية، تخفيض، إلغاء، إعادة تفعيل)",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حركة الاشتراك الفريد"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ حدوث الحركة على الاشتراك"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل أو الحساب المشترك"
+    },
+    {
+     "name": "الخطة",
+     "type": "text",
+     "concept": "category",
+     "note": "خطة الاشتراك (الأساسية، الاحترافية، المؤسسات…)"
+    },
+    {
+     "name": "الشريحة",
+     "type": "text",
+     "concept": "sector",
+     "note": "شريحة العميل (صغيرة، متوسطة، شركات…)"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "جديد",
+      "ترقية",
+      "تخفيض",
+      "إلغاء",
+      "إعادة تفعيل"
+     ],
+     "note": "نوع التغيّر على الاشتراك"
+    },
+    {
+     "name": "قيمة الحركة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مقدار التغيّر في الإيراد الشهري المتكرر بقيمة موجبة دائمًا (بعملة المصدر)"
+    }
+   ]
+  },
+  {
+   "key": "spend",
+   "name": "مصروفات الاستحواذ",
+   "grain": "صف لكل شهر",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "مصروف التسويق والمبيعات",
+     "type": "number",
+     "concept": "cost",
+     "note": "إجمالي ما أُنفق على التسويق والمبيعات خلال الشهر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "السنة",
+   "table": "moves",
+   "column": "تاريخ الحركة"
+  },
+  {
+   "label": "الشريحة",
+   "table": "moves",
+   "column": "الشريحة"
+  },
+  {
+   "label": "الخطة",
+   "table": "moves",
+   "column": "الخطة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "MRR",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد الشهري المتكرر' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "ARR",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد السنوي المتكرر' AS label, 12 * SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "صافي نمو MRR",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'صافي نمو الإيراد المتكرر هذا الشهر ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الحركة] >= m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END) / NULLIF(SUM(CASE WHEN [تاريخ الحركة] < m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "ARPU",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'متوسط الإيراد لكل عميل' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) / NULLIF(SUM(CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END), 0) AS value FROM {moves}"
+  },
+  {
+   "title": "LTV:CAC",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'نسبة قيمة العميل إلى تكلفة اكتسابه' AS label, ((q.mrr / NULLIF(q.cust, 0)) / NULLIF(1.0 * q.churned / NULLIF(q.startc, 0), 0)) / NULLIF((SELECT SUM([مصروف التسويق والمبيعات]) FROM {spend}) / NULLIF(q.newc, 0), 0) AS value FROM (SELECT SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS mrr, SUM(CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END) AS cust, SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN 1 ELSE 0 END) AS churned, SUM(CASE WHEN [تاريخ الحركة] < m.ms THEN CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END END) AS startc, COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'جديد' THEN [العميل] END) AS newc FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m) q"
+  },
+  {
+   "title": "انسحاب الحسابات",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'انسحاب الحسابات هذا الشهر ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الحركة] < m.ms THEN CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END END), 0) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "العملاء",
+   "type": "table",
+   "table": "moves",
+   "sql": "SELECT TOP 10 [العميل], MAX([الخطة]) AS [الخطة], MAX([الشريحة]) AS [الشريحة], SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS [الإيراد الشهري المتكرر] FROM {moves} GROUP BY [العميل] ORDER BY [الإيراد الشهري المتكرر] DESC"
+  },
+  {
+   "title": "MRR مقابل العام السابق",
+   "type": "line",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "العام الحالي",
+     "label": "العام الحالي"
+    },
+    {
+     "key": "العام السابق",
+     "label": "العام السابق"
+    }
+   ],
+   "sql": "SELECT RIGHT('0' + CAST(q.mm AS varchar(2)), 2) AS [الشهر], MAX(CASE WHEN q.yy = m.cy THEN q.mrr END) AS [العام الحالي], MAX(CASE WHEN q.yy = m.cy - 1 THEN q.mrr END) AS [العام السابق] FROM (SELECT YEAR([تاريخ الحركة]) AS yy, MONTH([تاريخ الحركة]) AS mm, SUM(SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END)) OVER (ORDER BY YEAR([تاريخ الحركة]), MONTH([تاريخ الحركة])) AS mrr FROM {moves} WHERE [تاريخ الحركة] IS NOT NULL GROUP BY YEAR([تاريخ الحركة]), MONTH([تاريخ الحركة])) q CROSS JOIN (SELECT YEAR(MAX([تاريخ الحركة])) AS cy FROM {moves}) m GROUP BY q.mm ORDER BY q.mm"
+  },
+  {
+   "title": "حركة MRR",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "البند",
+   "yKey": "القيمة",
+   "sql": "SELECT v.[البند], v.[القيمة] FROM (SELECT SUM(CASE WHEN [تاريخ الحركة] < m.ys THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END) AS b, SUM(CASE WHEN [تاريخ الحركة] >= m.ys AND [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS n, SUM(CASE WHEN [تاريخ الحركة] >= m.ys AND [نوع الحركة] IN (N'ترقية', N'إعادة تفعيل') THEN [قيمة الحركة] END) AS e, SUM(CASE WHEN [تاريخ الحركة] >= m.ys AND [نوع الحركة] = N'تخفيض' THEN -[قيمة الحركة] END) AS c, SUM(CASE WHEN [تاريخ الحركة] >= m.ys AND [نوع الحركة] = N'إلغاء' THEN -[قيمة الحركة] END) AS h, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS z FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), 1, 1) AS ys, DATEADD(month, -12, MAX([تاريخ الحركة])) AS y12 FROM {moves}) m) q CROSS APPLY (VALUES (1, N'البداية', q.b), (2, N'جديد', q.n), (3, N'توسع', q.e), (4, N'تقلص', q.c), (5, N'انسحاب', q.h), (6, N'النهاية', q.z)) v(ord, [البند], [القيمة]) ORDER BY v.ord"
+  },
+  {
+   "title": "MRR حسب الخطة",
+   "type": "pie",
+   "table": "moves",
+   "sql": "SELECT TOP 6 [الخطة] AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves} GROUP BY [الخطة] ORDER BY value DESC"
+  },
+  {
+   "title": "NRR حسب الشريحة",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الشريحة",
+   "yKey": "صافي الاحتفاظ ٪",
+   "sql": "SELECT TOP 12 [الشريحة], 100.0 * (ISNULL(SUM(CASE WHEN [تاريخ الحركة] < m.y12 THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0) + ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.y12 AND [نوع الحركة] <> N'جديد' THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0)) / NULLIF(SUM(CASE WHEN [تاريخ الحركة] < m.y12 THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0) AS [صافي الاحتفاظ ٪] FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), 1, 1) AS ys, DATEADD(month, -12, MAX([تاريخ الحركة])) AS y12 FROM {moves}) m GROUP BY [الشريحة] ORDER BY [صافي الاحتفاظ ٪] DESC"
+  },
+  {
+   "title": "MRR الجديد مقابل المنسحب",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "جديد",
+     "label": "جديد"
+    },
+    {
+     "key": "منسحب",
+     "label": "منسحب"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS [جديد], SUM(CASE WHEN [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) AS [منسحب] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) FROM {moves})) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

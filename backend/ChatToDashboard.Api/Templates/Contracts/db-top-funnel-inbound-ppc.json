@@ -1,0 +1,54 @@
+{
+  "id": "db-top-funnel-inbound-ppc",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وقناة زيارات",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارة مثل بحث عضوي أو مباشر أو تواصل اجتماعي أو بحث مدفوع"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات) في اليوم من هذه القناة"}
+      ]
+    },
+    {
+      "key": "leads",
+      "name": "العملاء المحتملون",
+      "grain": "صف لكل عميل محتمل (جهة اتصال) دخل من الموقع",
+      "columns": [
+        {"name": "رقم العميل المحتمل", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل جهة الاتصال"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "مصدر الزيارة الذي جاء منه العميل المحتمل"},
+        {"name": "مرحلة دورة الحياة", "type": "text", "concept": "deal_stage", "values": ["جهة اتصال", "مؤهل تسويقيًا", "مؤهل للمبيعات", "فرصة"], "note": "المرحلة الحالية لجهة الاتصال في قمع التسويق"}
+      ]
+    },
+    {
+      "key": "ads",
+      "name": "الإعلانات المدفوعة",
+      "grain": "صف لكل يوم وحملة إعلانية مدفوعة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "الحملة", "type": "text", "concept": "name", "key": true, "note": "اسم الحملة الإعلانية"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على الإعلانات"},
+        {"name": "الإنفاق", "type": "number", "concept": "cost", "note": "الإنفاق الإعلاني بالريال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "القناة", "table": "traffic", "column": "القناة"},
+    {"label": "تاريخ إنشاء العميل المحتمل", "table": "leads", "column": "تاريخ الإنشاء"},
+    {"label": "مرحلة دورة الحياة", "table": "leads", "column": "مرحلة دورة الحياة"}
+  ],
+  "widgets": [
+    {"title": "الزيارات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الزيارات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "leads", "sql": "SELECT N'العملاء المحتملون' AS label, COUNT(DISTINCT [رقم العميل المحتمل]) AS value FROM {leads}"},
+    {"title": "نقرات الإعلانات المدفوعة", "type": "kpi", "table": "ads", "sql": "SELECT N'نقرات الإعلانات المدفوعة' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة المدفوعة", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة المدفوعة (ر.س)' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "قمع توليد الطلب", "type": "funnel", "table": "leads", "sql": "SELECT [مرحلة دورة الحياة] AS label, COUNT(*) AS value FROM {leads} WHERE [مرحلة دورة الحياة] IS NOT NULL GROUP BY [مرحلة دورة الحياة] ORDER BY CASE [مرحلة دورة الحياة] WHEN N'جهة اتصال' THEN 1 WHEN N'مؤهل تسويقيًا' THEN 2 WHEN N'مؤهل للمبيعات' THEN 3 WHEN N'فرصة' THEN 4 ELSE 5 END"},
+    {"title": "الزيارات حسب المصدر", "type": "bar", "table": "traffic", "xKey": "المصدر", "yKey": "الزيارات", "sql": "SELECT TOP 12 [القناة] AS [المصدر], SUM([الجلسات]) AS [الزيارات] FROM {traffic} GROUP BY [القناة] ORDER BY [الزيارات] DESC"},
+    {"title": "العملاء المحتملون حسب المصدر", "type": "bar", "table": "leads", "xKey": "المصدر", "yKey": "العملاء المحتملون", "sql": "SELECT TOP 12 [القناة] AS [المصدر], COUNT(*) AS [العملاء المحتملون] FROM {leads} GROUP BY [القناة] ORDER BY [العملاء المحتملون] DESC"},
+    {"title": "نقرات الإعلانات شهريًا", "type": "bar", "table": "ads", "xKey": "الشهر", "yKey": "النقرات", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([النقرات]) AS [النقرات] FROM {ads} WHERE [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {ads}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "تكلفة النقرة شهريًا", "type": "line", "table": "ads", "xKey": "الشهر", "yKey": "تكلفة النقرة", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"}
+  ]
+}

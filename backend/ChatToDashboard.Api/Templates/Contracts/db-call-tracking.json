@@ -1,0 +1,148 @@
+{
+ "id": "db-call-tracking",
+ "tables": [
+  {
+   "key": "calls",
+   "name": "المكالمات",
+   "grain": "صف لكل مكالمة واردة",
+   "columns": [
+    {
+     "name": "رقم المكالمة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المكالمة الفريد"
+    },
+    {
+     "name": "تاريخ المكالمة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "يوم ورود المكالمة"
+    },
+    {
+     "name": "المصدر",
+     "type": "text",
+     "concept": "channel",
+     "note": "مصدر المكالمة (بحث جوجل، إعلانات مدفوعة، خرائط جوجل…)"
+    },
+    {
+     "name": "حالة المكالمة",
+     "type": "text",
+     "values": [
+      "مُجابة",
+      "فائتة"
+     ],
+     "note": "هل أُجيبت المكالمة أم فاتت"
+    },
+    {
+     "name": "متصل لأول مرة",
+     "type": "text",
+     "values": [
+      "نعم",
+      "لا"
+     ],
+     "note": "هل هذه أول مكالمة من هذا الرقم"
+    },
+    {
+     "name": "مدة المكالمة",
+     "type": "number",
+     "note": "مدة المكالمة بالثواني (صفر للفائتة)"
+    }
+   ]
+  },
+  {
+   "key": "targets",
+   "name": "مستهدفات المكالمات",
+   "grain": "صف لكل شهر",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "مستهدف المكالمات",
+     "type": "number",
+     "concept": "target",
+     "note": "عدد المكالمات المستهدف للشهر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "calls",
+   "column": "تاريخ المكالمة"
+  },
+  {
+   "label": "المصدر",
+   "table": "calls",
+   "column": "المصدر"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي المكالمات",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'إجمالي المكالمات' AS label, COUNT(*) AS value FROM {calls}"
+  },
+  {
+   "title": "نسبة المكالمات الفائتة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'نسبة المكالمات الفائتة ٪' AS label, 100.0 * SUM(CASE WHEN [حالة المكالمة] = N'فائتة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {calls}"
+  },
+  {
+   "title": "متصلون لأول مرة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'متصلون لأول مرة' AS label, SUM(CASE WHEN [متصل لأول مرة] = N'نعم' THEN 1 ELSE 0 END) AS value FROM {calls}"
+  },
+  {
+   "title": "متوسط مدة المكالمة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'متوسط مدة المكالمة (دقيقة)' AS label, AVG(CASE WHEN [حالة المكالمة] = N'مُجابة' THEN [مدة المكالمة] END) / 60.0 AS value FROM {calls}"
+  },
+  {
+   "title": "حجم المكالمات يوميًا",
+   "type": "line",
+   "table": "calls",
+   "xKey": "اليوم",
+   "yKey": "المكالمات",
+   "sql": "SELECT TOP 30 CONVERT(varchar(10), [تاريخ المكالمة], 23) AS [اليوم], COUNT(*) AS [المكالمات] FROM {calls} WHERE [تاريخ المكالمة] >= DATEADD(day, -29, (SELECT MAX([تاريخ المكالمة]) FROM {calls})) GROUP BY [تاريخ المكالمة] ORDER BY [تاريخ المكالمة]"
+  },
+  {
+   "title": "المكالمات مقابل الهدف",
+   "type": "pie",
+   "table": "calls",
+   "sql": "SELECT v.label, v.value FROM (SELECT (SELECT COUNT(*) FROM {calls} WHERE FORMAT([تاريخ المكالمة], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ المكالمة]), 'yyyy-MM') FROM {calls})) AS a, (SELECT SUM([مستهدف المكالمات]) FROM {targets} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ المكالمة]), 'yyyy-MM') FROM {calls})) AS g) q CROSS APPLY (VALUES (N'المحقق', q.a), (N'المتبقي من الهدف', CASE WHEN q.g > ISNULL(q.a, 0) THEN q.g - ISNULL(q.a, 0) ELSE 0 END)) v(label, value)"
+  },
+  {
+   "title": "المكالمات حسب المصدر",
+   "type": "pie",
+   "table": "calls",
+   "sql": "SELECT TOP 6 [المصدر] AS label, COUNT(*) AS value FROM {calls} GROUP BY [المصدر] ORDER BY value DESC"
+  },
+  {
+   "title": "المكالمات الفائتة حسب المصدر",
+   "type": "bar",
+   "table": "calls",
+   "xKey": "المصدر",
+   "yKey": "المكالمات الفائتة",
+   "sql": "SELECT TOP 12 [المصدر], SUM(CASE WHEN [حالة المكالمة] = N'فائتة' THEN 1 ELSE 0 END) AS [المكالمات الفائتة] FROM {calls} GROUP BY [المصدر] ORDER BY [المكالمات الفائتة] DESC"
+  },
+  {
+   "title": "المتصلون لأول مرة حسب المصدر",
+   "type": "bar",
+   "table": "calls",
+   "xKey": "المصدر",
+   "yKey": "متصلون لأول مرة",
+   "sql": "SELECT TOP 12 [المصدر], SUM(CASE WHEN [متصل لأول مرة] = N'نعم' THEN 1 ELSE 0 END) AS [متصلون لأول مرة] FROM {calls} GROUP BY [المصدر] ORDER BY [متصلون لأول مرة] DESC"
+  }
+ ]
+}

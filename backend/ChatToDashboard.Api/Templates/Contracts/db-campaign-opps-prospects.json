@@ -1,0 +1,193 @@
+{
+ "id": "db-campaign-opps-prospects",
+ "tables": [
+  {
+   "key": "campaign_visits",
+   "name": "زيارات الحملات",
+   "grain": "صف لكل يوم وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة التسويقية"
+    },
+    {
+     "name": "الزوار",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الزوار القادمين من الحملة ذلك اليوم"
+    }
+   ]
+  },
+  {
+   "key": "prospects",
+   "name": "المستهدفون",
+   "grain": "صف لكل عميل محتمل (مستهدف)",
+   "columns": [
+    {
+     "name": "رقم المستهدف",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المستهدف الفريد"
+    },
+    {
+     "name": "تاريخ الإنشاء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ تسجيل المستهدف"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "note": "الحملة التي جاء منها المستهدف"
+    },
+    {
+     "name": "النموذج",
+     "type": "text",
+     "note": "نموذج التسجيل الذي عبّأه المستهدف"
+    }
+   ]
+  },
+  {
+   "key": "opportunities",
+   "name": "الفرص",
+   "grain": "صف لكل فرصة بيعية",
+   "columns": [
+    {
+     "name": "رقم الفرصة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الفرصة الفريد"
+    },
+    {
+     "name": "تاريخ الإنشاء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إنشاء الفرصة"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "note": "الحملة المنسوبة إليها الفرصة"
+    },
+    {
+     "name": "قيمة الفرصة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "القيمة المتوقعة للفرصة بالريال"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "prospects",
+   "column": "تاريخ الإنشاء"
+  },
+  {
+   "label": "الحملة",
+   "table": "prospects",
+   "column": "الحملة"
+  },
+  {
+   "label": "فترة الزيارات",
+   "table": "campaign_visits",
+   "column": "التاريخ"
+  },
+  {
+   "label": "فترة الفرص",
+   "table": "opportunities",
+   "column": "تاريخ الإنشاء"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الحملات",
+   "type": "kpi",
+   "table": "campaign_visits",
+   "sql": "SELECT N'إجمالي الحملات' AS label, COUNT(DISTINCT [الحملة]) AS value FROM {campaign_visits}"
+  },
+  {
+   "title": "النماذج",
+   "type": "kpi",
+   "table": "prospects",
+   "sql": "SELECT N'النماذج' AS label, COUNT(DISTINCT [النموذج]) AS value FROM {prospects}"
+  },
+  {
+   "title": "إجمالي الزوار",
+   "type": "kpi",
+   "table": "campaign_visits",
+   "sql": "SELECT N'إجمالي الزوار' AS label, SUM([الزوار]) AS value FROM {campaign_visits}"
+  },
+  {
+   "title": "المستهدفون",
+   "type": "kpi",
+   "table": "prospects",
+   "sql": "SELECT N'المستهدفون' AS label, COUNT(*) AS value FROM {prospects}"
+  },
+  {
+   "title": "الفرص",
+   "type": "kpi",
+   "table": "opportunities",
+   "sql": "SELECT N'الفرص' AS label, COUNT(*) AS value FROM {opportunities}"
+  },
+  {
+   "title": "قيمة الفرص",
+   "type": "kpi",
+   "table": "opportunities",
+   "sql": "SELECT N'قيمة الفرص (ر.س)' AS label, SUM([قيمة الفرصة]) AS value FROM {opportunities}"
+  },
+  {
+   "title": "الزوار والمستهدفون",
+   "type": "line",
+   "table": "campaign_visits",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الزوار",
+     "label": "الزوار"
+    },
+    {
+     "key": "المستهدفون",
+     "label": "المستهدفون"
+    }
+   ],
+   "sql": "SELECT TOP 24 v.[الشهر], v.[الزوار], COALESCE(p.[المستهدفون], 0) AS [المستهدفون] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الزوار]) AS [الزوار] FROM {campaign_visits} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM')) v LEFT JOIN (SELECT FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], COUNT(*) AS [المستهدفون] FROM {prospects} GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM')) p ON p.[الشهر] = v.[الشهر] ORDER BY v.[الشهر]"
+  },
+  {
+   "title": "المستهدفون حسب الحملة",
+   "type": "bar",
+   "table": "prospects",
+   "xKey": "الحملة",
+   "yKey": "المستهدفون",
+   "sql": "SELECT TOP 12 [الحملة], COUNT(*) AS [المستهدفون] FROM {prospects} GROUP BY [الحملة] ORDER BY [المستهدفون] DESC"
+  },
+  {
+   "title": "الفرص حسب الحملة",
+   "type": "bar",
+   "table": "opportunities",
+   "xKey": "الحملة",
+   "yKey": "الفرص",
+   "sql": "SELECT TOP 12 [الحملة], COUNT(*) AS [الفرص] FROM {opportunities} GROUP BY [الحملة] ORDER BY [الفرص] DESC"
+  },
+  {
+   "title": "قيمة الفرص حسب الحملة",
+   "type": "bar",
+   "table": "opportunities",
+   "xKey": "الحملة",
+   "yKey": "قيمة الفرص",
+   "sql": "SELECT TOP 12 [الحملة], SUM([قيمة الفرصة]) AS [قيمة الفرص] FROM {opportunities} GROUP BY [الحملة] ORDER BY [قيمة الفرص] DESC"
+  }
+ ]
+}

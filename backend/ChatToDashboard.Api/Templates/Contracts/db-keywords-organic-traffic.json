@@ -1,0 +1,237 @@
+{
+ "id": "db-keywords-organic-traffic",
+ "tables": [
+  {
+   "key": "keyword_rankings",
+   "name": "ترتيب الكلمات المفتاحية",
+   "grain": "صف لكل يوم وكلمة مفتاحية كما يُصدَّر من أداة تتبع الترتيب",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الكلمة المفتاحية",
+     "type": "text",
+     "key": true,
+     "note": "الكلمة المفتاحية المتتبَّعة"
+    },
+    {
+     "name": "الترتيب",
+     "type": "number",
+     "note": "ترتيب الموقع في نتائج البحث لهذه الكلمة ذلك اليوم"
+    },
+    {
+     "name": "حجم البحث",
+     "type": "number",
+     "note": "متوسط عدد عمليات البحث الشهرية عن الكلمة"
+    },
+    {
+     "name": "الزيارات المقدّرة",
+     "type": "number",
+     "concept": "visits",
+     "note": "الزيارات الشهرية المقدّرة من الكلمة كما تحسبها الأداة"
+    }
+   ]
+  },
+  {
+   "key": "site_traffic",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم وقناة وجهاز كما يُصدَّر من تحليلات الموقع",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "note": "قناة أو مصدر الجلسة (بحث عضوي، مباشر، تواصل اجتماعي…)"
+    },
+    {
+     "name": "الجهاز",
+     "type": "text",
+     "key": true,
+     "note": "فئة الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الجلسات"
+    },
+    {
+     "name": "المستخدمون",
+     "type": "number",
+     "note": "عدد المستخدمين"
+    },
+    {
+     "name": "المستخدمون الجدد",
+     "type": "number",
+     "note": "عدد المستخدمين الذين يزورون الموقع لأول مرة"
+    },
+    {
+     "name": "المشاهدات",
+     "type": "number",
+     "note": "عدد مشاهدات الصفحات"
+    },
+    {
+     "name": "الجلسات المرتدة",
+     "type": "number",
+     "note": "عدد الجلسات التي غادرت دون تفاعل"
+    },
+    {
+     "name": "مدة الجلسات",
+     "type": "number",
+     "concept": "hours",
+     "note": "مجموع مدة الجلسات بالدقائق"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "site_traffic",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الجهاز",
+   "table": "site_traffic",
+   "column": "الجهاز"
+  },
+  {
+   "label": "القناة",
+   "table": "site_traffic",
+   "column": "القناة"
+  },
+  {
+   "label": "فترة الترتيب",
+   "table": "keyword_rankings",
+   "column": "التاريخ"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الظهور النسبي",
+   "type": "kpi",
+   "table": "keyword_rankings",
+   "sql": "SELECT N'الظهور النسبي ٪' AS label, 100.0 * SUM([الزيارات المقدّرة]) / NULLIF(SUM([حجم البحث]), 0) AS value FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings})"
+  },
+  {
+   "title": "الزيارات المقدّرة",
+   "type": "kpi",
+   "table": "keyword_rankings",
+   "sql": "SELECT N'الزيارات المقدّرة' AS label, SUM([الزيارات المقدّرة]) AS value FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings})"
+  },
+  {
+   "title": "كلمات في أعلى 3",
+   "type": "kpi",
+   "table": "keyword_rankings",
+   "sql": "SELECT N'كلمات في أعلى 3' AS label, COUNT(*) AS value FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings}) AND [الترتيب] <= 3"
+  },
+  {
+   "title": "كلمات في أعلى 10",
+   "type": "kpi",
+   "table": "keyword_rankings",
+   "sql": "SELECT N'كلمات في أعلى 10' AS label, COUNT(*) AS value FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings}) AND [الترتيب] <= 10"
+  },
+  {
+   "title": "اتجاه الظهور",
+   "type": "line",
+   "table": "keyword_rankings",
+   "xKey": "الأسبوع",
+   "yKey": "الظهور النسبي ٪",
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], 100.0 * SUM([الزيارات المقدّرة]) / NULLIF(SUM([حجم البحث]), 0) AS [الظهور النسبي ٪] FROM {keyword_rankings} WHERE [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {keyword_rankings})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "توزيع الترتيب",
+   "type": "pie",
+   "table": "keyword_rankings",
+   "sql": "SELECT TOP 6 CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END AS label, COUNT(*) AS value FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings}) GROUP BY CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END ORDER BY MIN([الترتيب])"
+  },
+  {
+   "title": "أهم الكلمات حسب الترتيب",
+   "type": "table",
+   "table": "keyword_rankings",
+   "sql": "SELECT TOP 10 [الكلمة المفتاحية], [الترتيب], [حجم البحث], [الزيارات المقدّرة] FROM {keyword_rankings} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keyword_rankings}) ORDER BY [الترتيب], [حجم البحث] DESC"
+  },
+  {
+   "title": "المستخدمون",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'المستخدمون' AS label, SUM([المستخدمون]) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "المشاهدات لكل جلسة",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'المشاهدات لكل جلسة' AS label, 1.0 * SUM([المشاهدات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "معدل الارتداد",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "متوسط مدة الجلسة",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'متوسط مدة الجلسة (دقيقة)' AS label, 1.0 * SUM([مدة الجلسات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "المستخدمون الجدد",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'المستخدمون الجدد ٪' AS label, 100.0 * SUM([المستخدمون الجدد]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "اتجاه الجلسات",
+   "type": "line",
+   "table": "site_traffic",
+   "xKey": "الشهر",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات] FROM {site_traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الجلسات حسب القناة",
+   "type": "bar",
+   "table": "site_traffic",
+   "xKey": "القناة",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 12 [القناة], SUM([الجلسات]) AS [الجلسات] FROM {site_traffic} GROUP BY [القناة] ORDER BY [الجلسات] DESC"
+  },
+  {
+   "title": "الجمهور حسب الجهاز",
+   "type": "bar",
+   "table": "site_traffic",
+   "xKey": "الجهاز",
+   "series": [
+    {
+     "key": "جديد",
+     "label": "جديد"
+    },
+    {
+     "key": "عائد",
+     "label": "عائد"
+    }
+   ],
+   "sql": "SELECT TOP 12 [الجهاز], SUM([المستخدمون الجدد]) AS [جديد], SUM([المستخدمون] - [المستخدمون الجدد]) AS [عائد] FROM {site_traffic} GROUP BY [الجهاز] ORDER BY [جديد] DESC"
+  }
+ ]
+}

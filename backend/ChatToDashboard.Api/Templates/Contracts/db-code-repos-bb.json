@@ -1,0 +1,247 @@
+{
+  "id": "db-code-repos-bb",
+  "tables": [
+    {
+      "key": "commits",
+      "name": "الإيداعات",
+      "grain": "صف لكل إيداع في مستودع",
+      "columns": [
+        {
+          "name": "رقم الإيداع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإيداع (الهاش)"
+        },
+        {
+          "name": "تاريخ الإيداع",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ تنفيذ الإيداع"
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المستودع الذي يخصّه الإيداع"
+        }
+      ]
+    },
+    {
+      "key": "repos",
+      "name": "المستودعات",
+      "grain": "صف لكل مستودع بأرقامه الحالية",
+      "columns": [
+        {
+          "name": "المستودع",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "اسم المستودع"
+        },
+        {
+          "name": "الفروع",
+          "type": "number",
+          "note": "عدد الفروع الحالي في المستودع"
+        },
+        {
+          "name": "الوسوم",
+          "type": "number",
+          "note": "عدد وسوم الإصدارات في المستودع"
+        },
+        {
+          "name": "النسخ",
+          "type": "number",
+          "note": "عدد النسخ المتفرعة (Forks) الحالي"
+        },
+        {
+          "name": "المتابعون",
+          "type": "number",
+          "note": "عدد متابعي المستودع الحالي"
+        }
+      ]
+    },
+    {
+      "key": "issues",
+      "name": "البلاغات",
+      "grain": "صف لكل بلاغ",
+      "columns": [
+        {
+          "name": "رقم البلاغ",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف البلاغ"
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المستودع الذي يخصّه البلاغ"
+        },
+        {
+          "name": "نوع البلاغ",
+          "type": "text",
+          "concept": "category",
+          "note": "نوع البلاغ مثل خلل أو تحسين"
+        },
+        {
+          "name": "حالة البلاغ",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوح",
+            "قيد المعالجة",
+            "محلول",
+            "مغلق"
+          ],
+          "note": "حالة البلاغ الحالية"
+        }
+      ]
+    },
+    {
+      "key": "pull_requests",
+      "name": "طلبات الدمج",
+      "grain": "صف لكل طلب دمج",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف طلب الدمج"
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المستودع الذي يخصّه الطلب"
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ فتح طلب الدمج"
+        },
+        {
+          "name": "حالة الطلب",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوح",
+            "مدمج",
+            "مرفوض",
+            "مستبدل"
+          ],
+          "note": "حالة طلب الدمج الحالية"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "commits",
+      "column": "تاريخ الإيداع"
+    },
+    {
+      "label": "المستودع",
+      "table": "commits",
+      "column": "المستودع"
+    },
+    {
+      "label": "نوع البلاغ",
+      "table": "issues",
+      "column": "نوع البلاغ"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الإيداعات",
+      "type": "kpi",
+      "table": "commits",
+      "sql": "SELECT N'الإيداعات' AS label, COUNT(*) AS value FROM {commits}"
+    },
+    {
+      "title": "الفروع",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'الفروع' AS label, SUM([الفروع]) AS value FROM {repos}"
+    },
+    {
+      "title": "الوسوم",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'الوسوم' AS label, SUM([الوسوم]) AS value FROM {repos}"
+    },
+    {
+      "title": "النسخ (Forks)",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'النسخ (Forks)' AS label, SUM([النسخ]) AS value FROM {repos}"
+    },
+    {
+      "title": "المتابعون",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'المتابعون' AS label, SUM([المتابعون]) AS value FROM {repos}"
+    },
+    {
+      "title": "البلاغات المفتوحة",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'البلاغات المفتوحة' AS label, COUNT(*) AS value FROM {issues} WHERE [حالة البلاغ] = N'مفتوح'"
+    },
+    {
+      "title": "البلاغات الأخرى",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'البلاغات الأخرى' AS label, COUNT(*) AS value FROM {issues} WHERE [حالة البلاغ] IN (N'قيد المعالجة', N'محلول', N'مغلق')"
+    },
+    {
+      "title": "الإيداعات أسبوعيًا",
+      "type": "line",
+      "table": "commits",
+      "xKey": "الأسبوع",
+      "yKey": "الإيداعات",
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإيداع]) % 7), [تاريخ الإيداع]), 23) AS [الأسبوع], COUNT(*) AS [الإيداعات] FROM {commits} WHERE [تاريخ الإيداع] IS NOT NULL AND DATEDIFF(day, [تاريخ الإيداع], (SELECT MAX([تاريخ الإيداع]) FROM {commits})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإيداع]) % 7), [تاريخ الإيداع]), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "البلاغات حسب النوع",
+      "type": "pie",
+      "table": "issues",
+      "sql": "SELECT TOP 6 [نوع البلاغ] AS label, COUNT(*) AS value FROM {issues} GROUP BY [نوع البلاغ] ORDER BY value DESC"
+    },
+    {
+      "title": "طلبات الدمج حسب الحالة",
+      "type": "bar",
+      "table": "pull_requests",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "مفتوحة",
+          "label": "مفتوحة"
+        },
+        {
+          "key": "مدمجة",
+          "label": "مدمجة"
+        },
+        {
+          "key": "مرفوضة",
+          "label": "مرفوضة"
+        },
+        {
+          "key": "مستبدلة",
+          "label": "مستبدلة"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]), 23) AS [الأسبوع], SUM(CASE WHEN [حالة الطلب] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [حالة الطلب] = N'مدمج' THEN 1 ELSE 0 END) AS [مدمجة], SUM(CASE WHEN [حالة الطلب] = N'مرفوض' THEN 1 ELSE 0 END) AS [مرفوضة], SUM(CASE WHEN [حالة الطلب] = N'مستبدل' THEN 1 ELSE 0 END) AS [مستبدلة] FROM {pull_requests} WHERE [تاريخ الطلب] IS NOT NULL AND DATEDIFF(day, [تاريخ الطلب], (SELECT MAX([تاريخ الطلب]) FROM {pull_requests})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "المستودعات",
+      "type": "table",
+      "table": "repos",
+      "sql": "SELECT TOP 10 r.[المستودع], (SELECT COUNT(*) FROM {commits} c WHERE c.[المستودع] = r.[المستودع]) AS [الإيداعات], r.[الفروع], (SELECT COUNT(*) FROM {pull_requests} p WHERE p.[المستودع] = r.[المستودع] AND p.[حالة الطلب] = N'مفتوح') AS [طلبات دمج مفتوحة], (SELECT COUNT(*) FROM {issues} i WHERE i.[المستودع] = r.[المستودع] AND i.[حالة البلاغ] = N'مفتوح') AS [بلاغات مفتوحة] FROM {repos} r ORDER BY [الإيداعات] DESC"
+    }
+  ]
+}

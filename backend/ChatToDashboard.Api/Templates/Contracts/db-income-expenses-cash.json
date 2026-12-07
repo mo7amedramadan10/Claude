@@ -1,0 +1,264 @@
+{
+ "id": "db-income-expenses-cash",
+ "tables": [
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "الفئة",
+     "type": "text",
+     "concept": "category",
+     "note": "فئة الإيراد أو المصروف مثل الرواتب أو الإيجار أو مبيعات المنتجات"
+    },
+    {
+     "name": "المورد",
+     "type": "text",
+     "concept": "supplier",
+     "note": "اسم المورد أو الجهة المدفوع لها في قيود المصروف"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "bank",
+   "name": "الحركات البنكية",
+   "grain": "صف لكل حركة إيداع أو سحب في حساب بنكي",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الحركة البنكية"
+    },
+    {
+     "name": "الحساب",
+     "type": "text",
+     "note": "اسم الحساب البنكي أو البطاقة"
+    },
+    {
+     "name": "نوع الحساب",
+     "type": "text",
+     "values": [
+      "بنكي",
+      "بطاقة ائتمانية"
+     ],
+     "note": "هل الحساب بنكي أم بطاقة ائتمانية"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "رصيد افتتاحي",
+      "إيداع",
+      "سحب"
+     ],
+     "note": "إيداع أو سحب، ويُدخل رصيد أول المدة كحركة رصيد افتتاحي"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "مبلغ الحركة بقيمة موجبة"
+    }
+   ]
+  },
+  {
+   "key": "invoices",
+   "name": "الفواتير",
+   "grain": "صف لكل فاتورة عميل",
+   "columns": [
+    {
+     "name": "رقم الفاتورة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الفاتورة"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل صاحب الفاتورة"
+    },
+    {
+     "name": "تاريخ الاستحقاق",
+     "type": "date",
+     "concept": "due_date",
+     "note": "آخر موعد لسداد الفاتورة"
+    },
+    {
+     "name": "مبلغ الفاتورة",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "إجمالي مبلغ الفاتورة"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "payment_status",
+     "values": [
+      "مدفوعة",
+      "مستحقة",
+      "متأخرة",
+      "مسودة"
+     ],
+     "note": "حالة سداد الفاتورة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "الفئة",
+   "table": "ledger",
+   "column": "الفئة"
+  },
+  {
+   "label": "المورد",
+   "table": "ledger",
+   "column": "المورد"
+  },
+  {
+   "label": "نوع الحساب",
+   "table": "bank",
+   "column": "نوع الحساب"
+  },
+  {
+   "label": "العميل",
+   "table": "invoices",
+   "column": "العميل"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الدخل هذا الشهر",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'الدخل هذا الشهر' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS value FROM {ledger} WHERE FORMAT([تاريخ القيد], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ القيد]), 'yyyy-MM') FROM {ledger})"
+  },
+  {
+   "title": "إجمالي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'إجمالي الربح' AS label, SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "صافي الدخل التشغيلي",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'صافي الدخل التشغيلي' AS label, SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] WHEN N'مصروف تشغيلي' THEN -[المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "أرباح السنة حتى تاريخه",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'أرباح السنة حتى تاريخه' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {ledger} WHERE YEAR([تاريخ القيد]) = (SELECT YEAR(MAX([تاريخ القيد])) FROM {ledger})"
+  },
+  {
+   "title": "المبيعات والمصروفات",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المبيعات",
+     "label": "المبيعات"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [المبيعات], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "المصروفات حسب الفئة",
+   "type": "pie",
+   "table": "ledger",
+   "sql": "SELECT TOP 6 [الفئة] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [نوع البند] NOT IN (N'إيراد', N'إيرادات أخرى') GROUP BY [الفئة] ORDER BY value DESC"
+  },
+  {
+   "title": "المصروفات حسب المورد",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "المورد",
+   "yKey": "المصروفات",
+   "sql": "SELECT TOP 12 [المورد], SUM([المبلغ]) AS [المصروفات] FROM {ledger} WHERE [نوع البند] NOT IN (N'إيراد', N'إيرادات أخرى') AND [المورد] IS NOT NULL GROUP BY [المورد] ORDER BY [المصروفات] DESC"
+  },
+  {
+   "title": "أرصدة البنوك",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'أرصدة البنوك' AS label, SUM(CASE WHEN [نوع الحساب] = N'بنكي' THEN CASE WHEN [نوع الحركة] = N'سحب' THEN -[المبلغ] ELSE [المبلغ] END ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "أرصدة البطاقات الائتمانية",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'أرصدة البطاقات الائتمانية' AS label, SUM(CASE WHEN [نوع الحساب] = N'بطاقة ائتمانية' THEN CASE WHEN [نوع الحركة] = N'سحب' THEN -[المبلغ] ELSE [المبلغ] END ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "الفواتير المفتوحة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الفواتير المفتوحة' AS label, SUM(CASE WHEN [الحالة] IN (N'مستحقة', N'متأخرة') THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الفواتير المتأخرة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الفواتير المتأخرة' AS label, SUM(CASE WHEN [الحالة] = N'متأخرة' THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الأرصدة حسب الحساب",
+   "type": "bar",
+   "table": "bank",
+   "xKey": "الحساب",
+   "yKey": "الرصيد",
+   "sql": "SELECT TOP 12 [الحساب], SUM(CASE WHEN [نوع الحركة] = N'سحب' THEN -[المبلغ] ELSE [المبلغ] END) AS [الرصيد] FROM {bank} GROUP BY [الحساب] ORDER BY [الرصيد] DESC"
+  },
+  {
+   "title": "الفواتير المفتوحة والمتأخرة",
+   "type": "table",
+   "table": "invoices",
+   "sql": "SELECT TOP 10 [العميل], SUM([مبلغ الفاتورة]) AS [مفتوحة], SUM(CASE WHEN [الحالة] = N'متأخرة' THEN [مبلغ الفاتورة] ELSE 0 END) AS [متأخرة], MAX(CASE WHEN [الحالة] = N'متأخرة' AND DATEDIFF(day, [تاريخ الاستحقاق], GETDATE()) > 0 THEN DATEDIFF(day, [تاريخ الاستحقاق], GETDATE()) ELSE 0 END) AS [أيام التأخر], CASE WHEN SUM(CASE WHEN [الحالة] = N'متأخرة' THEN [مبلغ الفاتورة] ELSE 0 END) > 0 THEN N'متأخرة' ELSE N'في الموعد' END AS [حالة السداد] FROM {invoices} WHERE [الحالة] IN (N'مستحقة', N'متأخرة') GROUP BY [العميل] ORDER BY [مفتوحة] DESC"
+  }
+ ]
+}

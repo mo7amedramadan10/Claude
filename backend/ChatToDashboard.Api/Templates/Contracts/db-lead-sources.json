@@ -1,0 +1,41 @@
+{
+  "id": "db-lead-sources",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "values": ["بحث عضوي", "بحث مدفوع", "مباشر", "تواصل اجتماعي", "إحالة", "بريد إلكتروني"], "note": "المصدر الأصلي الذي جاءت منه جهة الاتصال"},
+        {"name": "الشبكة الاجتماعية", "type": "text", "note": "اسم الشبكة حين يكون المصدر تواصلًا اجتماعيًا، وإلا يُترك فارغًا"},
+        {"name": "موقع الإحالة", "type": "text", "note": "الموقع أو نوع الموقع المُحيل حين يكون المصدر إحالة، وإلا يُترك فارغًا"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "values": ["بحث عضوي", "بحث مدفوع", "مباشر", "تواصل اجتماعي", "إحالة", "بريد إلكتروني"], "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "contacts", "column": "تاريخ الإنشاء"},
+    {"label": "المصدر", "table": "contacts", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "العملاء المحتملون الجدد", "type": "kpi", "table": "contacts", "sql": "SELECT N'العملاء المحتملون الجدد' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts}"},
+    {"title": "تحويل الزوار إلى عملاء محتملين", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل الزوار إلى عملاء محتملين ٪' AS label, 100.0 * COUNT(DISTINCT [رقم جهة الاتصال]) / NULLIF((SELECT SUM([الجلسات]) FROM {traffic}), 0) AS value FROM {contacts}"},
+    {"title": "عملاء محتملون من الإحالات", "type": "kpi", "table": "contacts", "sql": "SELECT N'عملاء محتملون من الإحالات' AS label, COUNT(DISTINCT CASE WHEN [المصدر] = N'إحالة' THEN [رقم جهة الاتصال] END) AS value FROM {contacts}"},
+    {"title": "أهم مصادر العملاء المحتملين", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 [المصدر], COUNT(DISTINCT [رقم جهة الاتصال]) AS [العملاء المحتملون] FROM {contacts} GROUP BY [المصدر] ORDER BY [العملاء المحتملون] DESC", "xKey": "المصدر", "yKey": "العملاء المحتملون"},
+    {"title": "العملاء المحتملون من التواصل الاجتماعي", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 [الشبكة الاجتماعية], COUNT(DISTINCT [رقم جهة الاتصال]) AS [العملاء المحتملون] FROM {contacts} WHERE [المصدر] = N'تواصل اجتماعي' AND [الشبكة الاجتماعية] IS NOT NULL GROUP BY [الشبكة الاجتماعية] ORDER BY [العملاء المحتملون] DESC", "xKey": "الشبكة الاجتماعية", "yKey": "العملاء المحتملون"},
+    {"title": "الزيارات والتحويل حسب المصدر", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 t.[المصدر] AS [المصدر], t.s AS [الزيارات], 100.0 * ISNULL(c.n, 0) / NULLIF(t.s, 0) AS [معدل التحويل ٪] FROM (SELECT [المصدر], SUM([الجلسات]) AS s FROM {traffic} GROUP BY [المصدر]) t LEFT JOIN (SELECT [المصدر], COUNT(*) AS n FROM {contacts} GROUP BY [المصدر]) c ON c.[المصدر] = t.[المصدر] ORDER BY t.s DESC", "xKey": "المصدر", "series": [{"key": "الزيارات", "label": "الزيارات"}, {"key": "معدل التحويل ٪", "label": "معدل التحويل ٪"}]},
+    {"title": "عملاء الإحالات حسب الموقع", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 [موقع الإحالة], COUNT(DISTINCT [رقم جهة الاتصال]) AS [العملاء المحتملون] FROM {contacts} WHERE [المصدر] = N'إحالة' AND [موقع الإحالة] IS NOT NULL GROUP BY [موقع الإحالة] ORDER BY [العملاء المحتملون] DESC", "xKey": "موقع الإحالة", "yKey": "العملاء المحتملون"},
+    {"title": "جودة مصادر الزيارات", "type": "table", "table": "traffic", "sql": "SELECT TOP 10 t.[المصدر] AS [المصدر], t.s AS [الزيارات], ISNULL(c.n, 0) AS [العملاء المحتملون], 100.0 * ISNULL(c.n, 0) / NULLIF(t.s, 0) AS [معدل التحويل ٪] FROM (SELECT [المصدر], SUM([الجلسات]) AS s FROM {traffic} GROUP BY [المصدر]) t LEFT JOIN (SELECT [المصدر], COUNT(*) AS n FROM {contacts} GROUP BY [المصدر]) c ON c.[المصدر] = t.[المصدر] ORDER BY t.s DESC"}
+  ]
+}

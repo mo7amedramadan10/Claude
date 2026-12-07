@@ -1,0 +1,34 @@
+{
+  "id": "db-linkedin-demographics",
+  "tables": [
+    {
+      "key": "followers",
+      "name": "متابعو لينكدإن حسب الشريحة",
+      "grain": "صف لكل شهر وقطاع وحجم شركة ومستوى وظيفي وموقع",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر الذي تخصّه الأرقام"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "key": true, "note": "قطاع عمل المتابعين"},
+        {"name": "حجم الشركة", "type": "text", "key": true, "note": "فئة عدد موظفي شركة المتابع، مثل 51-200"},
+        {"name": "المستوى الوظيفي", "type": "text", "key": true, "note": "المستوى الوظيفي للمتابعين، مثل مدير"},
+        {"name": "الموقع", "type": "text", "concept": "region", "key": true, "note": "مدينة أو بلد المتابعين"},
+        {"name": "عدد المتابعين", "type": "number", "concept": "headcount", "note": "رصيد المتابعين في الشريحة نهاية الشهر"},
+        {"name": "المتابعون الجدد", "type": "number", "note": "المتابعون المكتسبون في الشريحة خلال الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "followers", "column": "الشهر"},
+    {"label": "القطاع", "table": "followers", "column": "القطاع"},
+    {"label": "الموقع", "table": "followers", "column": "الموقع"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المتابعين", "type": "kpi", "table": "followers", "sql": "SELECT N'إجمالي المتابعين' AS label, SUM([عدد المتابعين]) AS value FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0"},
+    {"title": "المتابعون الجدد", "type": "kpi", "table": "followers", "sql": "SELECT N'المتابعون الجدد' AS label, SUM([المتابعون الجدد]) AS value FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0"},
+    {"title": "أكبر قطاع", "type": "kpi", "table": "followers", "sql": "SELECT N'متابعو أكبر قطاع' AS label, MAX(x.v) AS value FROM (SELECT SUM([عدد المتابعين]) AS v FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [القطاع]) x"},
+    {"title": "المتابعون حسب القطاع", "type": "bar", "table": "followers", "xKey": "القطاع", "yKey": "المتابعون", "sql": "SELECT TOP 12 [القطاع], SUM([عدد المتابعين]) AS [المتابعون] FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [القطاع] ORDER BY [المتابعون] DESC"},
+    {"title": "المتابعون حسب حجم الشركة", "type": "pie", "table": "followers", "sql": "SELECT TOP 6 [حجم الشركة] AS label, SUM([عدد المتابعين]) AS value FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [حجم الشركة] ORDER BY value DESC"},
+    {"title": "المتابعون حسب المستوى الوظيفي", "type": "bar", "table": "followers", "xKey": "المستوى الوظيفي", "yKey": "المتابعون", "sql": "SELECT TOP 12 [المستوى الوظيفي], SUM([عدد المتابعين]) AS [المتابعون] FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [المستوى الوظيفي] ORDER BY [المتابعون] DESC"},
+    {"title": "المتابعون حسب الموقع", "type": "bar", "table": "followers", "xKey": "الموقع", "yKey": "المتابعون", "sql": "SELECT TOP 12 [الموقع], SUM([عدد المتابعين]) AS [المتابعون] FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [الموقع] ORDER BY [المتابعون] DESC"},
+    {"title": "التحسن الشهري حسب القطاع", "type": "bar", "table": "followers", "xKey": "القطاع", "yKey": "المتابعون الجدد هذا الشهر", "sql": "SELECT TOP 12 [القطاع], SUM([المتابعون الجدد]) AS [المتابعون الجدد هذا الشهر] FROM {followers} WHERE DATEDIFF(month, [الشهر], (SELECT MAX([الشهر]) FROM {followers})) = 0 GROUP BY [القطاع] ORDER BY [المتابعون الجدد هذا الشهر] DESC"}
+  ]
+}

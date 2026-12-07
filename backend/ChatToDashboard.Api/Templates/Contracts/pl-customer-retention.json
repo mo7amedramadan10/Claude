@@ -1,0 +1,38 @@
+{
+  "id": "pl-customer-retention",
+  "tables": [
+    {
+      "key": "customers",
+      "name": "العملاء",
+      "grain": "صف لكل عميل",
+      "columns": [
+        {"name": "رقم العميل", "type": "text", "concept": "record_id", "key": true, "note": "معرّف العميل الفريد"},
+        {"name": "الشريحة", "type": "text", "note": "شريحة العميل أو فئة ولائه (ذهبي، فضي، برونزي…)"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "القناة التي يشتري منها العميل غالبًا"},
+        {"name": "تاريخ الاشتراك", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل العميل أو أول شراء له"},
+        {"name": "تاريخ الانسحاب", "type": "date", "note": "تاريخ توقف العميل عن التعامل، ويُترك فارغًا إن كان نشطًا"},
+        {"name": "تاريخ آخر طلب", "type": "date", "note": "تاريخ آخر عملية شراء للعميل"},
+        {"name": "عدد الطلبات", "type": "number", "note": "عدد طلبات العميل منذ اشتراكه"},
+        {"name": "إجمالي المشتريات", "type": "number", "concept": "revenue", "note": "مجموع ما أنفقه العميل منذ اشتراكه"},
+        {"name": "تقييم التوصية", "type": "number", "concept": "score", "note": "إجابة العميل عن سؤال التوصية من 0 إلى 10، ويُترك فارغًا إن لم يُجب"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الشريحة", "table": "customers", "column": "الشريحة"},
+    {"label": "القناة", "table": "customers", "column": "القناة"},
+    {"label": "تاريخ الاشتراك", "table": "customers", "column": "تاريخ الاشتراك"}
+  ],
+  "widgets": [
+    {"title": "معدل الانسحاب", "type": "kpi", "table": "customers", "sql": "SELECT N'معدل الانسحاب ٪' AS label, 100.0 * COUNT([تاريخ الانسحاب]) / NULLIF(COUNT(*), 0) AS value FROM {customers}"},
+    {"title": "الشراء المتكرر", "type": "kpi", "table": "customers", "sql": "SELECT N'الشراء المتكرر ٪' AS label, 100.0 * COUNT(CASE WHEN [عدد الطلبات] > 1 THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {customers}"},
+    {"title": "متوسط القيمة الدائمة", "type": "kpi", "table": "customers", "sql": "SELECT N'متوسط القيمة الدائمة' AS label, SUM([إجمالي المشتريات]) / NULLIF(COUNT(*), 0) AS value FROM {customers}"},
+    {"title": "عملاء معرّضون للخطر", "type": "kpi", "table": "customers", "sql": "SELECT N'عملاء معرّضون للخطر' AS label, COUNT(CASE WHEN c.[تاريخ الانسحاب] IS NULL AND c.[تاريخ آخر طلب] < DATEADD(day, -90, m.md) THEN 1 END) AS value FROM {customers} c CROSS JOIN (SELECT MAX([تاريخ آخر طلب]) AS md FROM {customers}) m"},
+    {"title": "صافي نقاط الترويج NPS", "type": "kpi", "table": "customers", "sql": "SELECT N'صافي نقاط الترويج' AS label, 100.0 * (COUNT(CASE WHEN [تقييم التوصية] >= 9 THEN 1 END) - COUNT(CASE WHEN [تقييم التوصية] <= 6 THEN 1 END)) / NULLIF(COUNT([تقييم التوصية]), 0) AS value FROM {customers}"},
+    {"title": "نسبة الاحتفاظ", "type": "pie", "table": "customers", "sql": "SELECT CASE WHEN [تاريخ الانسحاب] IS NULL THEN N'عملاء محتفَظ بهم' ELSE N'عملاء منسحبون' END AS label, COUNT(*) AS value FROM {customers} GROUP BY CASE WHEN [تاريخ الانسحاب] IS NULL THEN N'عملاء محتفَظ بهم' ELSE N'عملاء منسحبون' END ORDER BY value DESC"},
+    {"title": "الانسحاب: هذا العام مقابل السابق", "type": "line", "table": "customers", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "المنسحبون هذا العام"}, {"key": "العام السابق", "label": "المنسحبون العام السابق"}], "sql": "SELECT MONTH(c.[تاريخ الانسحاب]) AS [الشهر], SUM(CASE WHEN YEAR(c.[تاريخ الانسحاب]) = YEAR(m.md) THEN 1 ELSE 0 END) AS [هذا العام], SUM(CASE WHEN YEAR(c.[تاريخ الانسحاب]) = YEAR(m.md) - 1 THEN 1 ELSE 0 END) AS [العام السابق] FROM {customers} c CROSS JOIN (SELECT MAX([تاريخ الانسحاب]) AS md FROM {customers}) m WHERE YEAR(c.[تاريخ الانسحاب]) >= YEAR(m.md) - 1 GROUP BY MONTH(c.[تاريخ الانسحاب]) ORDER BY [الشهر]"},
+    {"title": "الانسحاب حسب القناة", "type": "bar", "table": "customers", "xKey": "القناة", "yKey": "معدل الانسحاب ٪", "sql": "SELECT TOP 12 [القناة], 100.0 * COUNT([تاريخ الانسحاب]) / NULLIF(COUNT(*), 0) AS [معدل الانسحاب ٪] FROM {customers} GROUP BY [القناة] ORDER BY [معدل الانسحاب ٪] DESC"},
+    {"title": "المعرّضون للخطر حسب مدة الاشتراك", "type": "bar", "table": "customers", "xKey": "مدة الاشتراك", "yKey": "العملاء المعرّضون للخطر", "sql": "SELECT CASE WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 3 THEN N'أقل من 3 أشهر' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 6 THEN N'3–6 أشهر' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 24 THEN N'1–2 سنة' ELSE N'أكثر من سنتين' END AS [مدة الاشتراك], COUNT(*) AS [العملاء المعرّضون للخطر] FROM {customers} c CROSS JOIN (SELECT MAX([تاريخ آخر طلب]) AS md FROM {customers}) m WHERE c.[تاريخ الانسحاب] IS NULL AND c.[تاريخ آخر طلب] < DATEADD(day, -90, m.md) GROUP BY CASE WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 3 THEN N'أقل من 3 أشهر' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 6 THEN N'3–6 أشهر' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(month, c.[تاريخ الاشتراك], m.md) < 24 THEN N'1–2 سنة' ELSE N'أكثر من سنتين' END ORDER BY MIN(DATEDIFF(month, c.[تاريخ الاشتراك], m.md))"},
+    {"title": "الاحتفاظ بالمجموعات الشهرية", "type": "table", "table": "customers", "sql": "SELECT TOP 12 FORMAT([تاريخ الاشتراك], 'yyyy-MM') AS [شهر الاشتراك], COUNT(*) AS [العملاء], 100.0 * SUM(CASE WHEN [تاريخ الانسحاب] IS NULL OR DATEDIFF(month, [تاريخ الاشتراك], [تاريخ الانسحاب]) >= 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [بعد شهر ٪], 100.0 * SUM(CASE WHEN [تاريخ الانسحاب] IS NULL OR DATEDIFF(month, [تاريخ الاشتراك], [تاريخ الانسحاب]) >= 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [بعد 3 أشهر ٪], 100.0 * SUM(CASE WHEN [تاريخ الانسحاب] IS NULL OR DATEDIFF(month, [تاريخ الاشتراك], [تاريخ الانسحاب]) >= 6 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [بعد 6 أشهر ٪], 100.0 * SUM(CASE WHEN [تاريخ الانسحاب] IS NULL OR DATEDIFF(month, [تاريخ الاشتراك], [تاريخ الانسحاب]) >= 12 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [بعد 12 شهرًا ٪] FROM {customers} WHERE [تاريخ الاشتراك] IS NOT NULL GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM') ORDER BY [شهر الاشتراك] DESC"}
+  ]
+}

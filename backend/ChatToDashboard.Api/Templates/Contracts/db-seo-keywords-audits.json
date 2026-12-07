@@ -1,0 +1,63 @@
+{
+  "id": "db-seo-keywords-audits",
+  "tables": [
+    {
+      "key": "rankings",
+      "name": "ترتيب الكلمات",
+      "grain": "صف لكل يوم وكلمة مفتاحية ونطاق (كما يُصدَّر من أداة تتبع الترتيب)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الكلمة المفتاحية", "type": "text", "key": true, "note": "الكلمة المفتاحية المتتبَّعة"},
+        {"name": "النطاق", "type": "text", "key": true, "note": "النطاق المقاس (موقعنا أو منافس)"},
+        {"name": "نوع النطاق", "type": "text", "values": ["موقعنا", "منافس"], "note": "هل النطاق موقعنا أم منافس"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب النطاق في نتائج البحث للكلمة (1 هو الأعلى)"},
+        {"name": "الترتيب السابق", "type": "number", "note": "الترتيب في القياس السابق"},
+        {"name": "الزيارات المقدّرة", "type": "number", "concept": "visits", "note": "الزيارات اليومية المقدّرة من الكلمة"},
+        {"name": "حصة الظهور", "type": "number", "concept": "percentage", "note": "حصة الظهور للكلمة كما تحسبها الأداة، من 0 إلى 100"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"}
+      ]
+    },
+    {
+      "key": "audit",
+      "name": "مشكلات الموقع",
+      "grain": "صف لكل مشكلة رصدها تدقيق الموقع",
+      "columns": [
+        {"name": "رقم المشكلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المشكلة الفريد"},
+        {"name": "تاريخ الفحص", "type": "date", "concept": "created_date", "note": "تاريخ الفحص الذي رُصدت فيه المشكلة"},
+        {"name": "الخطورة", "type": "text", "concept": "priority", "values": ["خطأ", "تحذير", "ملاحظة"], "note": "درجة خطورة المشكلة"}
+      ]
+    },
+    {
+      "key": "pages",
+      "name": "صفحات الموقع",
+      "grain": "صف لكل صفحة (رابط) مفحوصة في الموقع",
+      "columns": [
+        {"name": "الصفحة", "type": "text", "concept": "record_id", "key": true, "note": "رابط الصفحة"},
+        {"name": "درجة الصفحة", "type": "number", "concept": "score", "note": "درجة السيو داخل الصفحة كما تعطيها أداة التدقيق، من 0 إلى 100"},
+        {"name": "حالة الرابط", "type": "text", "values": ["سليمة", "بها مشكلات", "محظورة", "معطّلة"], "note": "حالة رابط الصفحة بعد الفحص"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "rankings", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "rankings", "column": "الجهاز"},
+    {"label": "تاريخ الفحص", "table": "audit", "column": "تاريخ الفحص"}
+  ],
+  "widgets": [
+    {"title": "الظهور", "type": "kpi", "table": "rankings", "sql": "SELECT N'الظهور ٪' AS label, AVG([حصة الظهور]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "الزيارات المقدّرة", "type": "kpi", "table": "rankings", "sql": "SELECT N'الزيارات المقدّرة يوميًا' AS label, SUM([الزيارات المقدّرة]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "كلمات في أعلى 3", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 3' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 3 THEN [الكلمة المفتاحية] END) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "كلمات في أعلى 10", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 10' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 10 THEN [الكلمة المفتاحية] END) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "كلمات في أعلى 20", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 20' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 20 THEN [الكلمة المفتاحية] END) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "كلمات في أعلى 100", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 100' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 100 THEN [الكلمة المفتاحية] END) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "اتجاه الظهور مقابل المنافسين", "type": "line", "table": "rankings", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], AVG(CASE WHEN [نوع النطاق] = N'موقعنا' THEN [حصة الظهور] END) AS [موقعنا], AVG(CASE WHEN [نوع النطاق] = N'منافس' THEN [حصة الظهور] END) AS [المنافسون] FROM {rankings} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {rankings})) GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "series": [{"key": "موقعنا", "label": "موقعنا"}, {"key": "المنافسون", "label": "متوسط المنافسين"}]},
+    {"title": "الزيارات المقدّرة يوميًا", "type": "line", "table": "rankings", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], SUM([الزيارات المقدّرة]) AS [الزيارات المقدّرة] FROM {rankings} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {rankings})) AND [نوع النطاق] = N'موقعنا' GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "الزيارات المقدّرة"},
+    {"title": "أهم الكلمات المرتّبة", "type": "table", "table": "rankings", "sql": "SELECT TOP 10 [الكلمة المفتاحية], ROUND(AVG([الترتيب]), 1) AS [الترتيب], ROUND(AVG([الترتيب السابق]) - AVG([الترتيب]), 1) AS [التغيّر], SUM([الزيارات المقدّرة]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS [الزيارات المقدّرة يوميًا] FROM {rankings} WHERE [نوع النطاق] = N'موقعنا' GROUP BY [الكلمة المفتاحية] ORDER BY [الزيارات المقدّرة يوميًا] DESC"},
+    {"title": "الأخطاء", "type": "kpi", "table": "audit", "sql": "SELECT N'الأخطاء' AS label, COUNT(CASE WHEN [الخطورة] = N'خطأ' THEN 1 END) AS value FROM {audit}"},
+    {"title": "التحذيرات", "type": "kpi", "table": "audit", "sql": "SELECT N'التحذيرات' AS label, COUNT(CASE WHEN [الخطورة] = N'تحذير' THEN 1 END) AS value FROM {audit}"},
+    {"title": "درجة السيو داخل الصفحة", "type": "kpi", "table": "pages", "sql": "SELECT N'درجة السيو داخل الصفحة ٪' AS label, AVG([درجة الصفحة]) AS value FROM {pages}"},
+    {"title": "درجة تدقيق الموقع", "type": "kpi", "table": "pages", "sql": "SELECT N'درجة تدقيق الموقع ٪' AS label, 100.0 * COUNT(CASE WHEN [حالة الرابط] = N'سليمة' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {pages}"},
+    {"title": "صحة الروابط", "type": "pie", "table": "pages", "sql": "SELECT TOP 6 [حالة الرابط] AS label, COUNT(*) AS value FROM {pages} GROUP BY [حالة الرابط] ORDER BY value DESC"},
+    {"title": "الأخطاء والتحذيرات", "type": "bar", "table": "audit", "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الفحص]) % 7), [تاريخ الفحص]), 23) AS [الأسبوع], COUNT(CASE WHEN [الخطورة] = N'خطأ' THEN 1 END) AS [أخطاء], COUNT(CASE WHEN [الخطورة] = N'تحذير' THEN 1 END) AS [تحذيرات] FROM {audit} WHERE [تاريخ الفحص] >= DATEADD(week, -12, (SELECT MAX([تاريخ الفحص]) FROM {audit})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الفحص]) % 7), [تاريخ الفحص]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "series": [{"key": "أخطاء", "label": "أخطاء"}, {"key": "تحذيرات", "label": "تحذيرات"}]}
+  ]
+}

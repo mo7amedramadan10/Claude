@@ -1,0 +1,43 @@
+{
+  "id": "pl-purchasing-overview",
+  "tables": [
+    {
+      "key": "po",
+      "name": "أوامر الشراء",
+      "grain": "صف لكل أمر شراء",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر الشراء الفريد"},
+        {"name": "تاريخ الأمر", "type": "date", "concept": "order_date", "note": "تاريخ إصدار أمر الشراء"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "اسم المورد"},
+        {"name": "نوع المورد", "type": "text", "note": "محلي أو دولي (مستورد)"},
+        {"name": "دولة المورد", "type": "text", "concept": "region", "note": "الدولة التي يورّد منها المورد"},
+        {"name": "القسم", "type": "text", "concept": "category", "note": "قسم المواد أو خط المنتجات الذي يخصّه الأمر"},
+        {"name": "الطالب", "type": "text", "concept": "owner", "note": "اسم الموظف الطالب أو المشتري المسؤول عن الأمر"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المطلوبة في الأمر"},
+        {"name": "سعر الوحدة", "type": "number", "concept": "unit_price", "note": "سعر الوحدة المتفق عليه"},
+        {"name": "قيمة الأمر", "type": "number", "concept": "cost", "note": "إجمالي قيمة أمر الشراء بعد التفاوض بعملة المصدر"},
+        {"name": "الرسوم الجمركية", "type": "number", "note": "مبلغ الرسوم الجمركية المدفوعة على الأمر (صفر للمحلي)"},
+        {"name": "حالة الأمر", "type": "text", "values": ["قيد الاعتماد", "معتمد", "قيد التوريد", "مستلم", "ملغى"], "note": "الحالة الحالية لأمر الشراء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "القسم", "table": "po", "column": "القسم"},
+    {"label": "تاريخ الأمر", "table": "po", "column": "تاريخ الأمر"},
+    {"label": "دولة المورد", "table": "po", "column": "دولة المورد"},
+    {"label": "نوع المورد", "table": "po", "column": "نوع المورد"},
+    {"label": "حالة الأمر", "table": "po", "column": "حالة الأمر"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المشتريات", "type": "kpi", "table": "po", "sql": "SELECT N'إجمالي المشتريات' AS label, SUM([قيمة الأمر]) AS value FROM {po}"},
+    {"title": "أوامر الشراء", "type": "kpi", "table": "po", "sql": "SELECT N'عدد أوامر الشراء' AS label, COUNT(DISTINCT [رقم الأمر]) AS value FROM {po}"},
+    {"title": "الموردون", "type": "kpi", "table": "po", "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT [المورد]) AS value FROM {po}"},
+    {"title": "الأقسام", "type": "kpi", "table": "po", "sql": "SELECT N'عدد الأقسام' AS label, COUNT(DISTINCT [القسم]) AS value FROM {po}"},
+    {"title": "قيمة المشتريات الشهرية", "type": "bar", "table": "po", "sql": "SELECT TOP 12 FORMAT([تاريخ الأمر], 'yyyy-MM') AS [الشهر], SUM([قيمة الأمر]) AS [قيمة المشتريات] FROM {po} WHERE [تاريخ الأمر] IS NOT NULL AND DATEDIFF(month, [تاريخ الأمر], (SELECT MAX([تاريخ الأمر]) FROM {po})) < 12 GROUP BY FORMAT([تاريخ الأمر], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "قيمة المشتريات"},
+    {"title": "التوزيع الربعي", "type": "pie", "table": "po", "sql": "SELECT TOP 6 CONCAT(N'الربع ', DATEPART(quarter, [تاريخ الأمر])) AS label, SUM([قيمة الأمر]) AS value FROM {po} WHERE [تاريخ الأمر] IS NOT NULL GROUP BY DATEPART(quarter, [تاريخ الأمر]) ORDER BY value DESC"},
+    {"title": "القيمة حسب القسم", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [القسم], SUM([قيمة الأمر]) AS [قيمة المشتريات] FROM {po} GROUP BY [القسم] ORDER BY [قيمة المشتريات] DESC", "xKey": "القسم", "yKey": "قيمة المشتريات"},
+    {"title": "مقارنة الدول", "type": "table", "table": "po", "sql": "SELECT TOP 10 [دولة المورد] AS [الدولة], SUM([الكمية]) AS [الكمية], AVG([سعر الوحدة]) AS [متوسط السعر], SUM([الرسوم الجمركية]) AS [الرسوم الجمركية], 100.0 * (SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END), 0) AS [التغيّر عن العام السابق ٪] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx GROUP BY [دولة المورد] ORDER BY [الكمية] DESC"},
+    {"title": "محلي مقابل مستورد", "type": "table", "table": "po", "sql": "SELECT TOP 10 [نوع المورد] AS [المصدر], COUNT(DISTINCT [رقم الأمر]) AS [عدد الأوامر], COUNT(DISTINCT [المورد]) AS [عدد الموردين], SUM([قيمة الأمر]) AS [قيمة المشتريات], 100.0 * SUM([قيمة الأمر]) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS [الحصة ٪] FROM {po} GROUP BY [نوع المورد] ORDER BY [قيمة المشتريات] DESC"},
+    {"title": "أوامر الشراء", "type": "table", "table": "po", "sql": "SELECT TOP 15 [رقم الأمر] AS [الأمر], [تاريخ الأمر] AS [التاريخ], [المورد], [دولة المورد] AS [الدولة], [حالة الأمر] AS [الحالة], [الكمية], [قيمة الأمر] AS [قيمة الأمر], [الطالب] AS [المسؤول] FROM {po} ORDER BY [تاريخ الأمر] DESC"}
+  ]
+}

@@ -1,0 +1,98 @@
+{
+ "id": "db-x-ads-account",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "التفاعلات",
+     "type": "number",
+     "note": "عدد التفاعلات مع الإعلان: إعجاب وإعادة نشر ورد ونقر"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي مرات الظهور",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'إجمالي مرات الظهور' AS label, SUM([الظهور]) AS value FROM {ads}"
+  },
+  {
+   "title": "إجمالي التفاعلات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'إجمالي التفاعلات' AS label, SUM([التفاعلات]) AS value FROM {ads}"
+  },
+  {
+   "title": "الإنفاق حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "الإنفاق",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الإنفاق]) AS [الإنفاق] FROM {ads} GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"
+  },
+  {
+   "title": "مرات الظهور حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "مرات الظهور",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الظهور]) AS [مرات الظهور] FROM {ads} GROUP BY [الحملة] ORDER BY [مرات الظهور] DESC"
+  },
+  {
+   "title": "النقرات حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "النقرات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([النقرات]) AS [النقرات] FROM {ads} GROUP BY [الحملة] ORDER BY [النقرات] DESC"
+  }
+ ]
+}

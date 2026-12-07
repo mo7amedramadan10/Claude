@@ -1,0 +1,200 @@
+{
+ "id": "db-invoices-cash-overview",
+ "tables": [
+  {
+   "key": "invoices",
+   "name": "الفواتير",
+   "grain": "صف لكل فاتورة عميل",
+   "columns": [
+    {
+     "name": "رقم الفاتورة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الفاتورة"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل صاحب الفاتورة"
+    },
+    {
+     "name": "تاريخ الفاتورة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إصدار الفاتورة"
+    },
+    {
+     "name": "مبلغ الفاتورة",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "إجمالي مبلغ الفاتورة"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "payment_status",
+     "values": [
+      "مدفوعة",
+      "مستحقة",
+      "متأخرة",
+      "مسودة"
+     ],
+     "note": "حالة سداد الفاتورة"
+    }
+   ]
+  },
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "invoices",
+   "column": "تاريخ الفاتورة"
+  },
+  {
+   "label": "حالة الفاتورة",
+   "table": "invoices",
+   "column": "الحالة"
+  },
+  {
+   "label": "العميل",
+   "table": "invoices",
+   "column": "العميل"
+  },
+  {
+   "label": "تاريخ القيد",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الفواتير",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'إجمالي الفواتير' AS label, COUNT(*) AS value FROM {invoices}"
+  },
+  {
+   "title": "قيمة الفواتير",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'قيمة الفواتير' AS label, SUM([مبلغ الفاتورة]) AS value FROM {invoices}"
+  },
+  {
+   "title": "الفواتير المدفوعة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الفواتير المدفوعة' AS label, SUM(CASE WHEN [الحالة] = N'مدفوعة' THEN 1 ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الفواتير المتأخرة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الفواتير المتأخرة' AS label, SUM(CASE WHEN [الحالة] = N'متأخرة' THEN 1 ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الربح الإجمالي (نقدي)",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'الربح الإجمالي' AS label, SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "المصروفات",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'المصروفات' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS value FROM {ledger}"
+  },
+  {
+   "title": "إجمالي العملاء",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'إجمالي العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {invoices}"
+  },
+  {
+   "title": "الفواتير حسب الحالة",
+   "type": "bar",
+   "table": "invoices",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "مدفوعة",
+     "label": "مدفوعة"
+    },
+    {
+     "key": "مستحقة",
+     "label": "مستحقة"
+    },
+    {
+     "key": "متأخرة",
+     "label": "متأخرة"
+    },
+    {
+     "key": "مسودة",
+     "label": "مسودة"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الفاتورة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الحالة] = N'مدفوعة' THEN 1 ELSE 0 END) AS [مدفوعة], SUM(CASE WHEN [الحالة] = N'مستحقة' THEN 1 ELSE 0 END) AS [مستحقة], SUM(CASE WHEN [الحالة] = N'متأخرة' THEN 1 ELSE 0 END) AS [متأخرة], SUM(CASE WHEN [الحالة] = N'مسودة' THEN 1 ELSE 0 END) AS [مسودة] FROM {invoices} WHERE [تاريخ الفاتورة] IS NOT NULL AND [تاريخ الفاتورة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفاتورة])), MONTH(MAX([تاريخ الفاتورة])), 1) FROM {invoices})) GROUP BY FORMAT([تاريخ الفاتورة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "قيمة الفواتير حسب الحالة",
+   "type": "pie",
+   "table": "invoices",
+   "sql": "SELECT TOP 6 [الحالة] AS label, SUM([مبلغ الفاتورة]) AS value FROM {invoices} GROUP BY [الحالة] ORDER BY value DESC"
+  },
+  {
+   "title": "الربح الإجمالي والمصروفات",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الربح الإجمالي",
+     "label": "الربح الإجمالي"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) AS [الربح الإجمالي], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

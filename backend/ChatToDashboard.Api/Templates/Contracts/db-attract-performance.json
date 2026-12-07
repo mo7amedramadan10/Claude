@@ -1,0 +1,148 @@
+{
+  "id": "db-attract-performance",
+  "tables": [
+    {
+      "key": "sessions",
+      "name": "جلسات الموقع",
+      "grain": "صف لكل يوم وقناة (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "note": "اليوم"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "قناة الزيارة كما تصنّفها أداة التحليلات"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد الجلسات"
+        },
+        {
+          "name": "المستخدمون",
+          "type": "number",
+          "note": "عدد المستخدمين النشطين"
+        },
+        {
+          "name": "المستخدمون الجدد",
+          "type": "number",
+          "note": "عدد المستخدمين لأول مرة"
+        },
+        {
+          "name": "مشاهدات الصفحات",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مشاهدات الصفحات"
+        }
+      ]
+    },
+    {
+      "key": "blog",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقالة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "المقالة",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عنوان المقالة"
+        },
+        {
+          "name": "المشاهدات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد مشاهدات المقالة في اليوم"
+        },
+        {
+          "name": "مدة القراءة بالثواني",
+          "type": "number",
+          "concept": "duration_days",
+          "note": "مجموع مدة التفاعل مع المقالة بالثواني"
+        }
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "ترتيب الكلمات المفتاحية",
+      "grain": "صف لكل تاريخ رصد وكلمة مفتاحية متتبَّعة (من أداة تتبّع الترتيب)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عبارة البحث المتتبَّعة"
+        },
+        {
+          "name": "الترتيب",
+          "type": "number",
+          "note": "موضع الموقع في نتائج البحث لهذه الكلمة (1 = الأول)"
+        }
+      ]
+    },
+    {
+      "key": "social",
+      "name": "متابعو المنصات",
+      "grain": "صف لكل يوم ومنصة اجتماعية",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "المنصة الاجتماعية"
+        },
+        {
+          "name": "عدد المتابعين",
+          "type": "number",
+          "note": "إجمالي المتابعين في نهاية اليوم"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "sessions", "column": "التاريخ"},
+    {"label": "القناة", "table": "sessions", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "الجلسات", "type": "kpi", "table": "sessions", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {sessions}"},
+    {"title": "المستخدمون", "type": "kpi", "table": "sessions", "sql": "SELECT N'المستخدمون' AS label, SUM([المستخدمون]) AS value FROM {sessions}"},
+    {"title": "مشاهدات الصفحات", "type": "kpi", "table": "sessions", "sql": "SELECT N'مشاهدات الصفحات' AS label, SUM([مشاهدات الصفحات]) AS value FROM {sessions}"},
+    {"title": "نسبة الظهور في البحث", "type": "kpi", "table": "keywords", "sql": "SELECT N'كلمات في العشرة الأولى ٪' AS label, 100.0 * SUM(CASE WHEN [الترتيب] <= 10 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {keywords} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keywords})"},
+    {"title": "إجمالي المتابعين", "type": "kpi", "table": "social", "sql": "SELECT N'إجمالي المتابعين' AS label, SUM([عدد المتابعين]) AS value FROM {social} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {social})"},
+    {"title": "مشاهدات المدونة", "type": "kpi", "table": "blog", "sql": "SELECT N'مشاهدات المدونة' AS label, SUM([المشاهدات]) AS value FROM {blog}"},
+    {"title": "اتجاه الظهور في البحث", "type": "line", "table": "keywords", "xKey": "الأسبوع", "yKey": "نسبة الظهور ٪", "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], 100.0 * SUM(CASE WHEN [الترتيب] <= 10 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الظهور ٪] FROM {keywords} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {keywords})) GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ])"},
+    {"title": "توزيع ترتيب الكلمات", "type": "bar", "table": "keywords", "xKey": "نطاق الترتيب", "yKey": "عدد الكلمات", "sql": "SELECT TOP 12 CASE WHEN [الترتيب] <= 3 THEN N'1–3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END AS [نطاق الترتيب], COUNT(*) AS [عدد الكلمات] FROM {keywords} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {keywords}) GROUP BY CASE WHEN [الترتيب] <= 3 THEN N'1–3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END ORDER BY MIN([الترتيب])"},
+    {"title": "نظرة على الجمهور", "type": "line", "table": "sessions", "xKey": "الشهر", "series": [{"key": "المستخدمون", "label": "المستخدمون"}, {"key": "المستخدمون الجدد", "label": "المستخدمون الجدد"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المستخدمون]) AS [المستخدمون], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {sessions} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المتابعون حسب المنصة", "type": "bar", "table": "social", "xKey": "المنصة", "yKey": "المتابعون", "sql": "SELECT TOP 12 [المنصة], SUM([عدد المتابعين]) AS [المتابعون] FROM {social} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {social}) GROUP BY [المنصة] ORDER BY [المتابعون] DESC"},
+    {"title": "أفضل المقالات حسب المشاهدات", "type": "table", "table": "blog", "sql": "SELECT TOP 10 b.[المقالة], SUM(b.[المشاهدات]) AS [المشاهدات], SUM(b.[مدة القراءة بالثواني]) / NULLIF(SUM(b.[المشاهدات]), 0) AS [متوسط المدة (ث)], 100.0 * (SUM(CASE WHEN b.[التاريخ] > DATEADD(day, -30, m.d) THEN b.[المشاهدات] ELSE 0 END) - SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {blog} b CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {blog}) m GROUP BY b.[المقالة] ORDER BY [المشاهدات] DESC"}
+  ]
+}

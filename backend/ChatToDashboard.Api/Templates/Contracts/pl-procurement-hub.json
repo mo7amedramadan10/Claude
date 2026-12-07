@@ -1,0 +1,72 @@
+{
+  "id": "pl-procurement-hub",
+  "tables": [
+    {
+      "key": "po",
+      "name": "أوامر الشراء",
+      "grain": "صف لكل أمر شراء",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر الشراء الفريد"},
+        {"name": "تاريخ الأمر", "type": "date", "concept": "order_date", "note": "تاريخ إصدار أمر الشراء"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "اسم المورد"},
+        {"name": "نوع المورد", "type": "text", "note": "محلي أو دولي (مستورد)"},
+        {"name": "دولة المورد", "type": "text", "concept": "region", "note": "الدولة التي يورّد منها المورد"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المشتريات (مواد خام، معدات تقنية…)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة الطالبة للشراء"},
+        {"name": "الطالب", "type": "text", "concept": "owner", "note": "اسم الموظف الطالب أو المشتري المسؤول عن الأمر"},
+        {"name": "طريقة الشراء", "type": "text", "values": ["شراء مباشر", "طلب عروض", "منافسة عامة", "اتفاقية إطارية", "طوارئ"], "note": "أسلوب التعاقد على الأمر"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المطلوبة في الأمر"},
+        {"name": "سعر الوحدة", "type": "number", "concept": "unit_price", "note": "سعر الوحدة المتفق عليه"},
+        {"name": "قيمة الأمر", "type": "number", "concept": "cost", "note": "إجمالي قيمة أمر الشراء بعد التفاوض بعملة المصدر"},
+        {"name": "الضريبة", "type": "number", "concept": "tax", "note": "مبلغ الضريبة على الأمر"},
+        {"name": "حالة الأمر", "type": "text", "values": ["قيد الاعتماد", "معتمد", "قيد التوريد", "مستلم", "ملغى"], "note": "الحالة الحالية لأمر الشراء"},
+        {"name": "تاريخ التسليم المتوقع", "type": "date", "concept": "due_date", "note": "موعد التسليم المتفق عليه مع المورد"},
+        {"name": "تاريخ الاستلام", "type": "date", "note": "تاريخ الاستلام الفعلي (فارغ إن لم يُستلم بعد)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الأمر", "table": "po", "column": "تاريخ الأمر"},
+    {"label": "الفئة", "table": "po", "column": "الفئة"},
+    {"label": "الإدارة", "table": "po", "column": "الإدارة"},
+    {"label": "المورد", "table": "po", "column": "المورد"},
+    {"label": "نوع المورد", "table": "po", "column": "نوع المورد"},
+    {"label": "حالة الأمر", "table": "po", "column": "حالة الأمر"}
+  ],
+  "widgets": [
+    {"title": "قيمة أوامر الشراء", "type": "kpi", "table": "po", "sql": "SELECT N'قيمة أوامر الشراء' AS label, SUM([قيمة الأمر]) AS value FROM {po}"},
+    {"title": "إجمالي الأوامر", "type": "kpi", "table": "po", "sql": "SELECT N'إجمالي الأوامر' AS label, COUNT(DISTINCT [رقم الأمر]) AS value FROM {po}"},
+    {"title": "الموردون النشطون", "type": "kpi", "table": "po", "sql": "SELECT N'الموردون النشطون' AS label, COUNT(DISTINCT [المورد]) AS value FROM {po}"},
+    {"title": "متوسط قيمة الأمر", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط قيمة الأمر' AS label, SUM([قيمة الأمر]) / NULLIF(COUNT(DISTINCT [رقم الأمر]), 0) AS value FROM {po}"},
+    {"title": "اتجاه الإنفاق الشهري", "type": "line", "table": "po", "sql": "SELECT TOP 24 FORMAT([تاريخ الأمر], 'yyyy-MM') AS [الشهر], SUM([قيمة الأمر]) AS [قيمة الأوامر], COUNT(DISTINCT [رقم الأمر]) AS [عدد الأوامر] FROM {po} WHERE [تاريخ الأمر] IS NOT NULL GROUP BY FORMAT([تاريخ الأمر], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "قيمة الأوامر", "label": "قيمة الأوامر"}, {"key": "عدد الأوامر", "label": "عدد الأوامر"}]},
+    {"title": "الإنفاق حسب الفئة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الفئة], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [الفئة] ORDER BY [الإنفاق] DESC", "xKey": "الفئة", "yKey": "الإنفاق"},
+    {"title": "أهم التنبيهات", "type": "table", "table": "po", "sql": "SELECT TOP 10 [رقم الأمر] AS [الأمر], [المورد], [تاريخ التسليم المتوقع], [قيمة الأمر] AS [قيمة الأمر], DATEDIFF(day, [تاريخ التسليم المتوقع], ISNULL([تاريخ الاستلام], GETDATE())) AS [أيام التأخير] FROM {po} WHERE [حالة الأمر] <> N'ملغى' AND DATEDIFF(day, [تاريخ التسليم المتوقع], ISNULL([تاريخ الاستلام], GETDATE())) > 0 ORDER BY [أيام التأخير] DESC"},
+    {"title": "الإنفاق حسب الإدارة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الإدارة], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [الإدارة] ORDER BY [الإنفاق] DESC", "xKey": "الإدارة", "yKey": "الإنفاق"},
+    {"title": "أعلى 10 موردين", "type": "bar", "table": "po", "sql": "SELECT TOP 10 [المورد], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [المورد] ORDER BY [الإنفاق] DESC", "xKey": "المورد", "yKey": "الإنفاق"},
+    {"title": "الإنفاق الشهري: 2025 مقابل 2024", "type": "line", "table": "po", "sql": "SELECT TOP 12 MONTH([تاريخ الأمر]) AS [الشهر], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) AS [العام الحالي], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) AS [العام السابق] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx WHERE [تاريخ الأمر] IS NOT NULL GROUP BY MONTH([تاريخ الأمر]) ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}]},
+    {"title": "قيمة الأوامر", "type": "kpi", "table": "po", "sql": "SELECT N'قيمة الأوامر' AS label, SUM([قيمة الأمر]) AS value FROM {po}"},
+    {"title": "عدد الأوامر", "type": "kpi", "table": "po", "sql": "SELECT N'عدد الأوامر' AS label, COUNT(DISTINCT [رقم الأمر]) AS value FROM {po}"},
+    {"title": "متوسط قيمة الأمر", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط قيمة الأمر' AS label, SUM([قيمة الأمر]) / NULLIF(COUNT(DISTINCT [رقم الأمر]), 0) AS value FROM {po}"},
+    {"title": "متوسط سعر الوحدة", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط سعر الوحدة' AS label, AVG([سعر الوحدة]) AS value FROM {po}"},
+    {"title": "الكمية المطلوبة", "type": "kpi", "table": "po", "sql": "SELECT N'الكمية المطلوبة' AS label, SUM([الكمية]) AS value FROM {po}"},
+    {"title": "نسبة الإنجاز", "type": "kpi", "table": "po", "sql": "SELECT N'نسبة الإنجاز ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الأمر] = N'مستلم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الأمر] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS value FROM {po}"},
+    {"title": "متوسط مدة التوريد", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط مدة التوريد (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الأمر], [تاريخ الاستلام])) AS value FROM {po}"},
+    {"title": "نسبة الإلغاء", "type": "kpi", "table": "po", "sql": "SELECT N'نسبة الإلغاء ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الأمر] = N'ملغى' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {po}"},
+    {"title": "نمو إنفاق الموردين", "type": "bar", "table": "po", "sql": "SELECT TOP 8 [المورد], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) AS [العام الحالي] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx GROUP BY [المورد] ORDER BY [العام الحالي] DESC", "xKey": "المورد", "series": [{"key": "العام السابق", "label": "العام السابق"}, {"key": "العام الحالي", "label": "العام الحالي"}]},
+    {"title": "ذكاء الأسعار", "type": "table", "table": "po", "sql": "SELECT TOP 12 [الفئة], AVG(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [سعر الوحدة] END) AS [متوسط السعر هذا العام], AVG(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [سعر الوحدة] END) AS [متوسط السعر العام السابق], 100.0 * (AVG(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [سعر الوحدة] END) - AVG(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [سعر الوحدة] END)) / NULLIF(AVG(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [سعر الوحدة] END), 0) AS [التغيّر ٪], MIN([سعر الوحدة]) AS [أدنى سعر], MAX([سعر الوحدة]) AS [أعلى سعر] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx GROUP BY [الفئة] ORDER BY [التغيّر ٪] DESC"},
+    {"title": "الموردون النشطون", "type": "kpi", "table": "po", "sql": "SELECT N'الموردون النشطون' AS label, COUNT(DISTINCT [المورد]) AS value FROM {po}"},
+    {"title": "موردون جدد هذا العام", "type": "kpi", "table": "po", "sql": "SELECT N'موردون جدد هذا العام' AS label, COUNT(DISTINCT [المورد]) - COUNT(DISTINCT CASE WHEN YEAR([تاريخ الأمر]) < mx.y THEN [المورد] END) AS value FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx"},
+    {"title": "أعلى 3 موردين", "type": "kpi", "table": "po", "sql": "SELECT N'حصة أعلى 3 موردين من الإنفاق ٪' AS label, 100.0 * SUM(s.v) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS value FROM (SELECT TOP 3 SUM([قيمة الأمر]) AS v FROM {po} GROUP BY [المورد] ORDER BY v DESC) s"},
+    {"title": "أعلى 10 موردين", "type": "kpi", "table": "po", "sql": "SELECT N'حصة أعلى 10 موردين من الإنفاق ٪' AS label, 100.0 * SUM(s.v) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS value FROM (SELECT TOP 10 SUM([قيمة الأمر]) AS v FROM {po} GROUP BY [المورد] ORDER BY v DESC) s"},
+    {"title": "تركّز إنفاق الموردين", "type": "bar", "table": "po", "sql": "SELECT TOP 10 [المورد], 100.0 * SUM([قيمة الأمر]) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS [الحصة من الإنفاق ٪] FROM {po} GROUP BY [المورد] ORDER BY [الحصة من الإنفاق ٪] DESC", "xKey": "المورد", "yKey": "الحصة من الإنفاق ٪"},
+    {"title": "نسبة الإنجاز لكل مورد", "type": "bar", "table": "po", "sql": "SELECT TOP 8 [المورد], 100.0 * SUM(CASE WHEN [حالة الأمر] = N'مستلم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الأمر] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS [نسبة الإنجاز ٪] FROM {po} GROUP BY [المورد] ORDER BY [نسبة الإنجاز ٪] DESC", "xKey": "المورد", "yKey": "نسبة الإنجاز ٪"},
+    {"title": "محلي مقابل دولي", "type": "bar", "table": "po", "sql": "SELECT TOP 6 [نوع المورد], 100.0 * COUNT(DISTINCT [المورد]) / NULLIF((SELECT COUNT(DISTINCT [المورد]) FROM {po}), 0) AS [حصة الموردين ٪], 100.0 * SUM([قيمة الأمر]) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS [حصة الإنفاق ٪] FROM {po} GROUP BY [نوع المورد] ORDER BY [حصة الإنفاق ٪] DESC", "xKey": "نوع المورد", "series": [{"key": "حصة الموردين ٪", "label": "عدد الموردين ٪"}, {"key": "حصة الإنفاق ٪", "label": "الإنفاق ٪"}]},
+    {"title": "أعلى 8 دول بالإنفاق", "type": "bar", "table": "po", "sql": "SELECT TOP 8 [دولة المورد], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [دولة المورد] ORDER BY [الإنفاق] DESC", "xKey": "دولة المورد", "yKey": "الإنفاق"},
+    {"title": "أداء أعلى 10 موردين", "type": "table", "table": "po", "sql": "SELECT TOP 10 [المورد], MAX([نوع المورد]) AS [النوع], SUM([قيمة الأمر]) AS [الإنفاق], 100.0 * SUM([قيمة الأمر]) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS [الحصة ٪], COUNT(DISTINCT [رقم الأمر]) AS [الأوامر], 100.0 * SUM(CASE WHEN [حالة الأمر] = N'مستلم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الأمر] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS [الإنجاز ٪], AVG(1.0 * DATEDIFF(day, [تاريخ الأمر], [تاريخ الاستلام])) AS [مدة التوريد (يوم)] FROM {po} GROUP BY [المورد] ORDER BY [الإنفاق] DESC"},
+    {"title": "الكمية المطلوبة حسب الفئة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الفئة], SUM([الكمية]) AS [الكمية] FROM {po} GROUP BY [الفئة] ORDER BY [الكمية] DESC", "xKey": "الفئة", "yKey": "الكمية"},
+    {"title": "متوسط سعر الوحدة حسب الفئة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الفئة], AVG([سعر الوحدة]) AS [متوسط سعر الوحدة] FROM {po} GROUP BY [الفئة] ORDER BY [متوسط سعر الوحدة] DESC", "xKey": "الفئة", "yKey": "متوسط سعر الوحدة"},
+    {"title": "حصة الفئات من الإنفاق", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الفئة], 100.0 * SUM([قيمة الأمر]) / NULLIF((SELECT SUM([قيمة الأمر]) FROM {po}), 0) AS [الحصة من الإنفاق ٪] FROM {po} GROUP BY [الفئة] ORDER BY [الحصة من الإنفاق ٪] DESC", "xKey": "الفئة", "yKey": "الحصة من الإنفاق ٪"},
+    {"title": "طريقة الشراء حسب الفئة", "type": "table", "table": "po", "sql": "SELECT TOP 12 [الفئة], SUM(CASE WHEN [طريقة الشراء] = N'طوارئ' THEN 1 ELSE 0 END) AS [طوارئ], SUM(CASE WHEN [طريقة الشراء] = N'منافسة عامة' THEN 1 ELSE 0 END) AS [منافسة عامة], SUM(CASE WHEN [طريقة الشراء] = N'اتفاقية إطارية' THEN 1 ELSE 0 END) AS [اتفاقية إطارية], SUM(CASE WHEN [طريقة الشراء] = N'طلب عروض' THEN 1 ELSE 0 END) AS [طلب عروض], SUM(CASE WHEN [طريقة الشراء] = N'شراء مباشر' THEN 1 ELSE 0 END) AS [شراء مباشر], COUNT(*) AS [الإجمالي] FROM {po} GROUP BY [الفئة] ORDER BY [الإجمالي] DESC"},
+    {"title": "بيانات أوامر الشراء التفصيلية", "type": "table", "table": "po", "sql": "SELECT TOP 15 [رقم الأمر] AS [الأمر], [تاريخ الأمر] AS [التاريخ], [الإدارة], [الطالب], [الفئة], [الكمية], [سعر الوحدة], [قيمة الأمر] AS [الإجمالي], [الضريبة], [المورد] FROM {po} ORDER BY [تاريخ الأمر] DESC"}
+  ]
+}

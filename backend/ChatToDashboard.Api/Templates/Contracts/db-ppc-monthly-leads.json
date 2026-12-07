@@ -1,0 +1,162 @@
+{
+ "id": "db-ppc-monthly-leads",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وحملة وكلمة مفتاحية",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "الكلمة المفتاحية",
+     "type": "text",
+     "key": true,
+     "note": "الكلمة المفتاحية التي ظهر عليها الإعلان"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    },
+    {
+     "name": "متوسط الترتيب",
+     "type": "number",
+     "note": "متوسط ترتيب ظهور الإعلان في نتائج البحث لذلك اليوم"
+    }
+   ]
+  },
+  {
+   "key": "contacts",
+   "name": "جهات الاتصال",
+   "grain": "صف لكل جهة اتصال في نظام إدارة العملاء",
+   "columns": [
+    {
+     "name": "رقم جهة الاتصال",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف جهة الاتصال"
+    },
+    {
+     "name": "تاريخ الإنشاء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إضافة جهة الاتصال إلى النظام"
+    },
+    {
+     "name": "المصدر",
+     "type": "text",
+     "concept": "channel",
+     "values": [
+      "إعلانات مدفوعة",
+      "بحث عضوي",
+      "تواصل اجتماعي",
+      "إحالة",
+      "مباشر"
+     ],
+     "note": "المصدر الذي جاءت منه جهة الاتصال"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  },
+  {
+   "label": "الكلمة المفتاحية",
+   "table": "ads",
+   "column": "الكلمة المفتاحية"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "جهات الاتصال من الإعلانات",
+   "type": "kpi",
+   "table": "contacts",
+   "sql": "SELECT N'جهات الاتصال من الإعلانات' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts} WHERE [المصدر] = N'إعلانات مدفوعة'"
+  },
+  {
+   "title": "تكلفة النقرة (CPC)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة النقرة (CPC)' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "متوسط ترتيب الإعلان",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'متوسط ترتيب الإعلان' AS label, SUM([متوسط الترتيب] * [الظهور]) / NULLIF(SUM([الظهور]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "جهات الاتصال من الإعلانات شهريًا",
+   "type": "bar",
+   "table": "contacts",
+   "xKey": "الشهر",
+   "yKey": "جهات الاتصال",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT [رقم جهة الاتصال]) AS [جهات الاتصال] FROM {contacts} WHERE [المصدر] = N'إعلانات مدفوعة' AND [تاريخ الإنشاء] IS NOT NULL GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "تكلفة النقرة شهريًا",
+   "type": "line",
+   "table": "ads",
+   "xKey": "الشهر",
+   "yKey": "تكلفة النقرة",
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "مرات الظهور حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "مرات الظهور",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الظهور]) AS [مرات الظهور] FROM {ads} GROUP BY [الحملة] ORDER BY [مرات الظهور] DESC"
+  },
+  {
+   "title": "معدل النقر حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "معدل النقر ٪",
+   "sql": "SELECT TOP 12 [الحملة], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪] FROM {ads} GROUP BY [الحملة] ORDER BY [معدل النقر ٪] DESC"
+  },
+  {
+   "title": "أداء الكلمات المفتاحية",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 10 a.[الكلمة المفتاحية], SUM(a.[الظهور]) AS [مرات الظهور], 100.0 * SUM(a.[النقرات]) / NULLIF(SUM(a.[الظهور]), 0) AS [معدل النقر ٪], 100.0 * (SUM(CASE WHEN FORMAT(a.[التاريخ], 'yyyy-MM') = m.cur THEN a.[الظهور] ELSE 0 END) - SUM(CASE WHEN FORMAT(a.[التاريخ], 'yyyy-MM') = m.prev THEN a.[الظهور] ELSE 0 END)) / NULLIF(SUM(CASE WHEN FORMAT(a.[التاريخ], 'yyyy-MM') = m.prev THEN a.[الظهور] ELSE 0 END), 0) AS [التغيّر عن الشهر السابق ٪] FROM {ads} a CROSS JOIN (SELECT FORMAT(MAX([التاريخ]), 'yyyy-MM') AS cur, FORMAT(DATEADD(month, -1, MAX([التاريخ])), 'yyyy-MM') AS prev FROM {ads}) m GROUP BY a.[الكلمة المفتاحية] ORDER BY [مرات الظهور] DESC"
+  }
+ ]
+}

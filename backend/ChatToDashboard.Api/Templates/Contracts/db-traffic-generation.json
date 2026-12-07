@@ -1,0 +1,27 @@
+{
+  "id": "db-traffic-generation",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وقناة زيارات",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارة مثل بحث عضوي أو مباشر أو تواصل اجتماعي أو بحث مدفوع"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات) في اليوم من هذه القناة"},
+        {"name": "المستخدمون الجدد", "type": "number", "note": "عدد المستخدمين الذين زاروا الموقع لأول مرة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "القناة", "table": "traffic", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "الزيارات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الزيارات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "المستخدمون الجدد", "type": "kpi", "table": "traffic", "sql": "SELECT N'المستخدمون الجدد' AS label, SUM([المستخدمون الجدد]) AS value FROM {traffic}"},
+    {"title": "الزيارات", "type": "line", "table": "traffic", "xKey": "الأسبوع", "yKey": "الزيارات", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الجلسات]) AS [الزيارات] FROM {traffic} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "الزيارات حسب المصدر", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [القناة] AS label, SUM([الجلسات]) AS value FROM {traffic} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "الزيارات حسب المصدر مقارنة بالسابقة", "type": "bar", "table": "traffic", "xKey": "المصدر", "series": [{"key": "آخر 30 يومًا", "label": "آخر 30 يومًا"}, {"key": "الفترة السابقة", "label": "الفترة السابقة"}], "sql": "SELECT TOP 12 t.[القناة] AS [المصدر], SUM(CASE WHEN t.[التاريخ] > DATEADD(day, -30, m.[أحدث تاريخ]) THEN t.[الجلسات] ELSE 0 END) AS [آخر 30 يومًا], SUM(CASE WHEN t.[التاريخ] <= DATEADD(day, -30, m.[أحدث تاريخ]) THEN t.[الجلسات] ELSE 0 END) AS [الفترة السابقة] FROM {traffic} t CROSS JOIN (SELECT MAX([التاريخ]) AS [أحدث تاريخ] FROM {traffic}) m WHERE t.[التاريخ] > DATEADD(day, -60, m.[أحدث تاريخ]) GROUP BY t.[القناة] ORDER BY [آخر 30 يومًا] DESC"}
+  ]
+}

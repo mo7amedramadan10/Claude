@@ -1,0 +1,56 @@
+{
+  "id": "db-deals-team-performance",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["جديدة", "تأهيل", "عرض سعر", "تفاوض", "إغلاق"], "note": "مرحلة الصفقة الحالية في خط المبيعات"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن جهة الاتصال"},
+        {"name": "المنظمة", "type": "text", "concept": "customer", "note": "الشركة أو المنظمة التي تتبعها جهة الاتصال"},
+        {"name": "جهة تسويقية", "type": "text", "values": ["نعم", "لا"], "note": "هل جهة الاتصال مستهدفة بالتسويق"}
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، رسالة، اجتماع…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات الذي نفّذ النشاط"},
+        {"name": "نوع النشاط", "type": "text", "values": ["مكالمة", "رسالة", "اجتماع", "مهمة", "ملاحظة"], "note": "نوع النشاط المسجَّل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"}
+  ],
+  "widgets": [
+    {"title": "جميع الصفقات", "type": "kpi", "table": "deals", "sql": "SELECT N'جميع الصفقات' AS label, COUNT(*) AS value FROM {deals}"},
+    {"title": "الشركات", "type": "kpi", "table": "contacts", "sql": "SELECT N'الشركات' AS label, COUNT(DISTINCT [المنظمة]) AS value FROM {contacts}"},
+    {"title": "جهات الاتصال التسويقية", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات الاتصال التسويقية' AS label, COUNT(*) AS value FROM {contacts} WHERE [جهة تسويقية] = N'نعم'"},
+    {"title": "الصفقات المنشأة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المنشأة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الصفقات المغلقة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المغلقة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة')"},
+    {"title": "قيمة الصفقات المغلقة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات المغلقة' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة')"},
+    {"title": "مراحل قمع المبيعات", "type": "funnel", "table": "deals", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {deals} GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'جديدة' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'إغلاق' THEN 5 END"},
+    {"title": "الصفقات المنشأة حسب المالك", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الصفقات المنشأة", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [الصفقات المنشأة] FROM {deals} GROUP BY [المندوب] ORDER BY [الصفقات المنشأة] DESC"},
+    {"title": "صدارة الصفقات الجديدة", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الصفقات الجديدة", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [الصفقات الجديدة] FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0 GROUP BY [المندوب] ORDER BY [الصفقات الجديدة] DESC"},
+    {"title": "صدارة الصفقات الرابحة", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الصفقات الرابحة", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [الصفقات الرابحة] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [المندوب] ORDER BY [الصفقات الرابحة] DESC"},
+    {"title": "نشاط أعلى القمع", "type": "table", "table": "deals", "sql": "SELECT TOP 12 d.[المندوب], (SELECT COUNT(*) FROM {contacts} c WHERE c.[المندوب] = d.[المندوب]) AS [جهات الاتصال], (SELECT COUNT(*) FROM {activities} a WHERE a.[المندوب] = d.[المندوب] AND a.[نوع النشاط] = N'اجتماع') AS [الاجتماعات], COUNT(*) AS [الصفقات المنشأة] FROM {deals} d GROUP BY d.[المندوب] ORDER BY [الصفقات المنشأة] DESC"}
+  ]
+}

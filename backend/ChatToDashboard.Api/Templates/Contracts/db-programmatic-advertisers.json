@@ -1,0 +1,149 @@
+{
+ "id": "db-programmatic-advertisers",
+ "tables": [
+  {
+   "key": "programmatic",
+   "name": "الإعلانات البرمجية",
+   "grain": "صف لكل يوم ومعلن",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "المعلن",
+     "type": "text",
+     "key": true,
+     "note": "اسم المعلن صاحب الحملات"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "التحويلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد التحويلات المنسوبة للإعلان"
+    },
+    {
+     "name": "تكلفة الوسائط",
+     "type": "number",
+     "concept": "cost",
+     "note": "تكلفة شراء الوسائط الإعلانية بعملة الحساب"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "programmatic",
+   "column": "التاريخ"
+  },
+  {
+   "label": "المعلن",
+   "table": "programmatic",
+   "column": "المعلن"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مرات الظهور",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "النقرات",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "التحويلات",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "تكلفة الوسائط",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'تكلفة الوسائط' AS label, SUM([تكلفة الوسائط]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "التكلفة الفعلية للألف (eCPM)",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'التكلفة الفعلية للألف (eCPM)' AS label, 1000.0 * SUM([تكلفة الوسائط]) / NULLIF(SUM([الظهور]), 0) AS value FROM {programmatic}"
+  },
+  {
+   "title": "معدل النقر (CTR)",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS value FROM {programmatic}"
+  },
+  {
+   "title": "معدل التحويل (CVR)",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS value FROM {programmatic}"
+  },
+  {
+   "title": "التكلفة الفعلية للنقرة (eCPC)",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'التكلفة الفعلية للنقرة (eCPC)' AS label, SUM([تكلفة الوسائط]) / NULLIF(SUM([النقرات]), 0) AS value FROM {programmatic}"
+  },
+  {
+   "title": "النقرات حسب المعلن",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "المعلن",
+   "yKey": "النقرات",
+   "sql": "SELECT TOP 12 [المعلن], SUM([النقرات]) AS [النقرات] FROM {programmatic} GROUP BY [المعلن] ORDER BY [النقرات] DESC"
+  },
+  {
+   "title": "التحويلات حسب المعلن",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "المعلن",
+   "yKey": "التحويلات",
+   "sql": "SELECT TOP 12 [المعلن], SUM([التحويلات]) AS [التحويلات] FROM {programmatic} GROUP BY [المعلن] ORDER BY [التحويلات] DESC"
+  },
+  {
+   "title": "تكلفة الوسائط حسب المعلن",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "المعلن",
+   "yKey": "تكلفة الوسائط",
+   "sql": "SELECT TOP 12 [المعلن], SUM([تكلفة الوسائط]) AS [تكلفة الوسائط] FROM {programmatic} GROUP BY [المعلن] ORDER BY [تكلفة الوسائط] DESC"
+  },
+  {
+   "title": "مرات الظهور حسب المعلن",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "المعلن",
+   "yKey": "مرات الظهور",
+   "sql": "SELECT TOP 12 [المعلن], SUM([الظهور]) AS [مرات الظهور] FROM {programmatic} GROUP BY [المعلن] ORDER BY [مرات الظهور] DESC"
+  },
+  {
+   "title": "مؤشرات الكفاءة لكل معلن",
+   "type": "table",
+   "table": "programmatic",
+   "sql": "SELECT TOP 12 [المعلن], 1000.0 * SUM([تكلفة الوسائط]) / NULLIF(SUM([الظهور]), 0) AS [التكلفة الفعلية للألف], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل ٪], SUM([تكلفة الوسائط]) / NULLIF(SUM([النقرات]), 0) AS [التكلفة الفعلية للنقرة] FROM {programmatic} GROUP BY [المعلن] ORDER BY SUM([تكلفة الوسائط]) DESC"
+  }
+ ]
+}

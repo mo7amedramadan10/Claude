@@ -1,0 +1,148 @@
+{
+ "id": "db-saas-mrr-movements",
+ "tables": [
+  {
+   "key": "moves",
+   "name": "حركات الاشتراكات",
+   "grain": "صف لكل حركة على اشتراك (جديد، ترقية، تخفيض، إلغاء، إعادة تفعيل)",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حركة الاشتراك الفريد"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ حدوث الحركة على الاشتراك"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "جديد",
+      "ترقية",
+      "تخفيض",
+      "إلغاء",
+      "إعادة تفعيل"
+     ],
+     "note": "نوع التغيّر على الاشتراك"
+    },
+    {
+     "name": "قيمة الحركة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مقدار التغيّر في الإيراد الشهري المتكرر بقيمة موجبة دائمًا (بعملة المصدر)"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "moves",
+   "column": "تاريخ الحركة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الإيراد الشهري المتكرر (MRR)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد الشهري المتكرر (MRR)' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "الإيراد السنوي المتكرر (ARR)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد السنوي المتكرر (ARR)' AS label, 12 * SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "صافي حركة الإيراد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'صافي حركة الإيراد هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "المشتركون",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'المشتركون' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END) AS value FROM {moves}"
+  },
+  {
+   "title": "صافي معدل فقد الإيراد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'صافي معدل فقد الإيراد هذا الشهر ٪' AS label, 100.0 * (ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END), 0) + ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END), 0) - ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END), 0)) / NULLIF(SUM(CASE WHEN [تاريخ الحركة] < m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "مكوّنات حركة الإيراد",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "المكوّن",
+   "yKey": "القيمة",
+   "sql": "SELECT CASE WHEN GROUPING([نوع الحركة]) = 1 THEN N'صافي الحركة' ELSE [نوع الحركة] END AS [المكوّن], SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS [القيمة] FROM {moves} GROUP BY ROLLUP([نوع الحركة]) ORDER BY GROUPING([نوع الحركة]), CASE [نوع الحركة] WHEN N'جديد' THEN 1 WHEN N'ترقية' THEN 2 WHEN N'إعادة تفعيل' THEN 3 WHEN N'تخفيض' THEN 4 WHEN N'إلغاء' THEN 5 END"
+  },
+  {
+   "title": "حركة الإيراد شهريًا",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "أعمال جديدة",
+     "label": "أعمال جديدة"
+    },
+    {
+     "key": "توسّع",
+     "label": "توسّع"
+    },
+    {
+     "key": "إعادة تفعيل",
+     "label": "إعادة تفعيل"
+    },
+    {
+     "key": "تقليص",
+     "label": "تقليص"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS [أعمال جديدة], SUM(CASE WHEN [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END) AS [توسّع], SUM(CASE WHEN [نوع الحركة] = N'إعادة تفعيل' THEN [قيمة الحركة] END) AS [إعادة تفعيل], -SUM(CASE WHEN [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END) AS [تقليص] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) FROM {moves})) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الإيراد الفاقد بالإلغاء",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الشهر",
+   "yKey": "الإيراد الفاقد",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) AS [الإيراد الفاقد] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) FROM {moves})) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "صافي معدل فقد الإيراد",
+   "type": "line",
+   "table": "moves",
+   "xKey": "الشهر",
+   "yKey": "صافي الفقد ٪",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], 100.0 * (ISNULL(SUM(CASE WHEN [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END), 0) + ISNULL(SUM(CASE WHEN [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END), 0) - ISNULL(SUM(CASE WHEN [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END), 0)) / NULLIF(SUM(SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END)) OVER (ORDER BY FORMAT([تاريخ الحركة], 'yyyy-MM') ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS [صافي الفقد ٪] FROM {moves} WHERE [تاريخ الحركة] IS NOT NULL GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "المشتركون والإيراد السنوي",
+   "type": "line",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المشتركون",
+     "label": "المشتركون"
+    },
+    {
+     "key": "الإيراد السنوي المتكرر",
+     "label": "الإيراد السنوي المتكرر"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(SUM(CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END)) OVER (ORDER BY FORMAT([تاريخ الحركة], 'yyyy-MM') ROWS UNBOUNDED PRECEDING) AS [المشتركون], 12 * SUM(SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END)) OVER (ORDER BY FORMAT([تاريخ الحركة], 'yyyy-MM') ROWS UNBOUNDED PRECEDING) AS [الإيراد السنوي المتكرر] FROM {moves} WHERE [تاريخ الحركة] IS NOT NULL GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

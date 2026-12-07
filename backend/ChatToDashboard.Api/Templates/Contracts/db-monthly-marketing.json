@@ -1,0 +1,74 @@
+{
+  "id": "db-monthly-marketing",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "values": ["بحث عضوي", "بحث مدفوع", "مباشر", "تواصل اجتماعي", "إحالة", "بريد إلكتروني"], "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "المستخدمون الجدد", "type": "number", "note": "عدد المستخدمين الذين يزورون لأول مرة"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "values": ["بحث عضوي", "بحث مدفوع", "مباشر", "تواصل اجتماعي", "إحالة", "بريد إلكتروني", "مصادر غير متصلة"], "note": "المصدر الأصلي الذي جاءت منه جهة الاتصال"}
+      ]
+    },
+    {
+      "key": "emails",
+      "name": "الرسائل البريدية",
+      "grain": "صف لكل يوم ورسالة (حملة) بريدية",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الإرسال أو التفاعل"},
+        {"name": "الرسالة", "type": "text", "concept": "name", "key": true, "note": "اسم الرسالة أو الحملة البريدية"},
+        {"name": "المفتوحة", "type": "number", "note": "عدد الرسائل المفتوحة"}
+      ]
+    },
+    {
+      "key": "blog",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقال",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "المقال", "type": "text", "concept": "name", "key": true, "note": "عنوان المقال أو رابطه"},
+        {"name": "المشاهدات", "type": "number", "concept": "visits", "note": "عدد مشاهدات المقال"}
+      ]
+    },
+    {
+      "key": "goals",
+      "name": "الأهداف التسويقية",
+      "grain": "صف لكل شهر ومؤشر له هدف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المؤشر", "type": "text", "key": true, "values": ["معدل تحويل صفحات الهبوط", "جهات الاتصال الجديدة", "مشاهدات المدونة"], "note": "المؤشر الذي يخصّه الهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة الهدف للشهر (المعدلات تُكتب نسبة من 100)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الشهر", "table": "traffic", "column": "التاريخ"},
+    {"label": "مصدر الزيارات", "table": "traffic", "column": "المصدر"},
+    {"label": "مصدر جهة الاتصال", "table": "contacts", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات هذا الشهر' AS label, SUM([الجلسات]) AS value FROM {traffic} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {traffic})) = 0"},
+    {"title": "المستخدمون الجدد", "type": "kpi", "table": "traffic", "sql": "SELECT N'المستخدمون الجدد هذا الشهر' AS label, SUM([المستخدمون الجدد]) AS value FROM {traffic} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {traffic})) = 0"},
+    {"title": "جهات الاتصال الجديدة (دون المصادر غير المتصلة)", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات الاتصال الجديدة هذا الشهر' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0 AND [المصدر] <> N'مصادر غير متصلة'"},
+    {"title": "الرسائل المفتوحة", "type": "kpi", "table": "emails", "sql": "SELECT N'الرسائل المفتوحة هذا الشهر' AS label, SUM([المفتوحة]) AS value FROM {emails} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {emails})) = 0"},
+    {"title": "مشاهدات المقالات", "type": "kpi", "table": "blog", "sql": "SELECT N'مشاهدات المقالات هذا الشهر' AS label, SUM([المشاهدات]) AS value FROM {blog} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {blog})) = 0"},
+    {"title": "أداء الجلسات", "type": "line", "table": "traffic", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات] FROM {traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "الجلسات"},
+    {"title": "هدف توليد العملاء المحتملين", "type": "kpi", "table": "contacts", "sql": "SELECT N'نسبة تحقيق هدف جهات الاتصال هذا الشهر ٪' AS label, 100.0 * COUNT(DISTINCT [رقم جهة الاتصال]) / NULLIF((SELECT SUM([المستهدف]) FROM {goals} WHERE [المؤشر] = N'جهات الاتصال الجديدة' AND DATEDIFF(month, [الشهر], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0), 0) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "اتجاه المستخدمين الجدد", "type": "line", "table": "traffic", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "المستخدمون الجدد"},
+    {"title": "الرسائل المفتوحة ومشاهدات المقالات", "type": "bar", "table": "emails", "sql": "SELECT TOP 12 e.m AS [الشهر], e.o AS [الرسائل المفتوحة], ISNULL(b.v, 0) AS [مشاهدات المقالات] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS m, SUM([المفتوحة]) AS o FROM {emails} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {emails})) BETWEEN 0 AND 11 GROUP BY FORMAT([التاريخ], 'yyyy-MM')) e LEFT JOIN (SELECT FORMAT([التاريخ], 'yyyy-MM') AS m, SUM([المشاهدات]) AS v FROM {blog} GROUP BY FORMAT([التاريخ], 'yyyy-MM')) b ON b.m = e.m ORDER BY e.m", "xKey": "الشهر", "series": [{"key": "الرسائل المفتوحة", "label": "الرسائل المفتوحة"}, {"key": "مشاهدات المقالات", "label": "مشاهدات المقالات"}]},
+    {"title": "جهات الاتصال الجديدة حسب المصدر", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 [المصدر], COUNT(DISTINCT [رقم جهة الاتصال]) AS [جهات الاتصال] FROM {contacts} GROUP BY [المصدر] ORDER BY [جهات الاتصال] DESC", "xKey": "المصدر", "yKey": "جهات الاتصال"},
+    {"title": "جهات الاتصال والزيارات حسب المصدر", "type": "table", "table": "traffic", "sql": "SELECT TOP 10 t.[المصدر] AS [المصدر], t.s AS [الزيارات], ISNULL(c.n, 0) AS [جهات الاتصال], 100.0 * ISNULL(c.n, 0) / NULLIF(t.s, 0) AS [معدل التحويل ٪] FROM (SELECT [المصدر], SUM([الجلسات]) AS s FROM {traffic} GROUP BY [المصدر]) t LEFT JOIN (SELECT [المصدر], COUNT(*) AS n FROM {contacts} GROUP BY [المصدر]) c ON c.[المصدر] = t.[المصدر] ORDER BY t.s DESC"}
+  ]
+}

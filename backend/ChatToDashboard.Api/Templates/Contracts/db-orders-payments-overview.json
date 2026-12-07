@@ -1,0 +1,49 @@
+{
+  "id": "db-orders-payments-overview",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "حالة السداد", "type": "text", "concept": "payment_status", "values": ["مدفوع", "غير مدفوع"], "note": "هل سُدّدت قيمة الطلب"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    },
+    {
+      "key": "carts",
+      "name": "السلال",
+      "grain": "صف لكل سلة تسوق",
+      "columns": [
+        {"name": "رقم السلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف سلة التسوق"},
+        {"name": "تاريخ السلة", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء السلة"},
+        {"name": "مرحلة السلة", "type": "text", "values": ["إضافة للسلة", "بدء الدفع", "طلب مكتمل"], "note": "أبعد مرحلة وصلت إليها السلة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "حالة السداد", "table": "orders", "column": "حالة السداد"}
+  ],
+  "widgets": [
+    {"title": "الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "طلبات مدفوعة", "type": "kpi", "table": "orders", "sql": "SELECT N'طلبات مدفوعة' AS label, COUNT(DISTINCT CASE WHEN [حالة السداد] = N'مدفوع' THEN [رقم الطلب] END) AS value FROM {orders}"},
+    {"title": "طلبات غير مدفوعة", "type": "kpi", "table": "orders", "sql": "SELECT N'طلبات غير مدفوعة' AS label, COUNT(DISTINCT CASE WHEN [حالة السداد] = N'غير مدفوع' THEN [رقم الطلب] END) AS value FROM {orders}"},
+    {"title": "مقارنة الأداء الشهري", "type": "bar", "table": "orders", "xKey": "الشهر", "series": [{"key": "الطلبات", "label": "الطلبات"}, {"key": "طلبات مدفوعة", "label": "طلبات مدفوعة"}, {"key": "طلبات غير مدفوعة", "label": "طلبات غير مدفوعة"}], "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], COUNT(DISTINCT CASE WHEN [حالة السداد] = N'مدفوع' THEN [رقم الطلب] END) AS [طلبات مدفوعة], COUNT(DISTINCT CASE WHEN [حالة السداد] = N'غير مدفوع' THEN [رقم الطلب] END) AS [طلبات غير مدفوعة] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > EOMONTH((SELECT MAX([تاريخ الطلب]) FROM {orders}), -6) GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "اتجاه إتمام الشراء", "type": "line", "table": "carts", "xKey": "الشهر", "series": [{"key": "بدء الدفع", "label": "بدء الدفع"}, {"key": "طلبات مكتملة", "label": "طلبات مكتملة"}], "sql": "SELECT FORMAT([تاريخ السلة], 'yyyy-MM') AS [الشهر], COUNT(CASE WHEN [مرحلة السلة] IN (N'بدء الدفع', N'طلب مكتمل') THEN 1 END) AS [بدء الدفع], COUNT(CASE WHEN [مرحلة السلة] = N'طلب مكتمل' THEN 1 END) AS [طلبات مكتملة] FROM {carts} WHERE [تاريخ السلة] IS NOT NULL AND [تاريخ السلة] > EOMONTH((SELECT MAX([تاريخ السلة]) FROM {carts}), -12) GROUP BY FORMAT([تاريخ السلة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المبيعات حسب المنتج", "type": "bar", "table": "items", "xKey": "المنتج", "yKey": "المبيعات", "sql": "SELECT TOP 8 [المنتج], SUM([قيمة البند]) AS [المبيعات] FROM {items} GROUP BY [المنتج] ORDER BY [المبيعات] DESC"}
+  ]
+}

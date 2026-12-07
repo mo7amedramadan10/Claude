@@ -1,0 +1,51 @@
+{
+  "id": "ops",
+  "tables": [
+    {
+      "key": "work_orders",
+      "name": "أوامر العمل",
+      "grain": "صف لكل أمر عمل أو بلاغ صيانة",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر العمل"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ فتح أمر العمل"},
+        {"name": "نوع الأمر", "type": "text", "concept": "category", "values": ["عطل", "صيانة وقائية", "فحص", "تركيب"], "note": "نوع أمر العمل"},
+        {"name": "الحالة", "type": "text", "concept": "task_status", "values": ["مفتوح", "قيد التنفيذ", "منجز"], "note": "حالة أمر العمل الحالية"},
+        {"name": "الأولوية", "type": "text", "concept": "priority", "values": ["حرجة", "عالية", "متوسطة", "منخفضة"], "note": "أولوية أمر العمل أو خطورة العطل"},
+        {"name": "الموقع", "type": "text", "concept": "region", "note": "الموقع أو المنشأة التي يخصّها الأمر"},
+        {"name": "الوردية", "type": "text", "values": ["صباحية", "مسائية", "ليلية"], "note": "الوردية التي سُجّل فيها الأمر"},
+        {"name": "تكلفة الصيانة", "type": "number", "concept": "cost", "note": "تكلفة تنفيذ الأمر (قطع وعمالة) بالريال"}
+      ]
+    },
+    {
+      "key": "production",
+      "name": "التشغيل اليومي",
+      "grain": "صف لكل يوم وأصل (آلة أو خط)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التشغيل"},
+        {"name": "الأصل", "type": "text", "concept": "name", "key": true, "note": "اسم الأصل أو الآلة أو الخط"},
+        {"name": "ساعات التشغيل المخططة", "type": "number", "concept": "hours", "note": "عدد ساعات التشغيل المخططة لليوم"},
+        {"name": "ساعات التوقف", "type": "number", "concept": "hours", "note": "عدد ساعات توقف الأصل في اليوم"},
+        {"name": "الكمية المخططة", "type": "number", "concept": "target", "note": "كمية الإنتاج المخططة لليوم"},
+        {"name": "الكمية المنتجة", "type": "number", "concept": "quantity", "note": "كمية الإنتاج الفعلية في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الموقع", "table": "work_orders", "column": "الموقع"},
+    {"label": "نوع الأمر", "table": "work_orders", "column": "نوع الأمر"},
+    {"label": "تاريخ الإنشاء", "table": "work_orders", "column": "تاريخ الإنشاء"},
+    {"label": "الأصل", "table": "production", "column": "الأصل"}
+  ],
+  "widgets": [
+    {"title": "أوامر العمل المنجزة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'أوامر العمل المنجزة' AS label, COUNT(CASE WHEN [الحالة] = N'منجز' THEN 1 END) AS value FROM {work_orders}"},
+    {"title": "جاهزية الأصول", "type": "kpi", "table": "production", "sql": "SELECT N'جاهزية الأصول ٪' AS label, 100.0 * (SUM([ساعات التشغيل المخططة]) - SUM([ساعات التوقف])) / NULLIF(SUM([ساعات التشغيل المخططة]), 0) AS value FROM {production}"},
+    {"title": "أعطال حرجة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'أعطال حرجة' AS label, COUNT(CASE WHEN [نوع الأمر] = N'عطل' AND [الأولوية] = N'حرجة' THEN 1 END) AS value FROM {work_orders}"},
+    {"title": "تكلفة الصيانة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'تكلفة الصيانة' AS label, SUM([تكلفة الصيانة]) AS value FROM {work_orders}"},
+    {"title": "الإنتاجية اليومية", "type": "line", "table": "production", "xKey": "اليوم", "yKey": "الكمية المنتجة", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الكمية المنتجة]) AS [الكمية المنتجة] FROM {production} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {production})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "أوامر العمل حسب النوع", "type": "pie", "table": "work_orders", "sql": "SELECT TOP 6 [نوع الأمر] AS label, COUNT(*) AS value FROM {work_orders} GROUP BY [نوع الأمر] ORDER BY value DESC"},
+    {"title": "الأعطال حسب الموقع", "type": "bar", "table": "work_orders", "xKey": "الموقع", "yKey": "عدد الأعطال", "sql": "SELECT TOP 12 [الموقع], COUNT(*) AS [عدد الأعطال] FROM {work_orders} WHERE [نوع الأمر] = N'عطل' GROUP BY [الموقع] ORDER BY [عدد الأعطال] DESC"},
+    {"title": "المخطط مقابل المنفذ", "type": "bar", "table": "production", "xKey": "الشهر", "series": [{"key": "المخطط", "label": "المخطط"}, {"key": "المنفذ", "label": "المنفذ"}], "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الكمية المخططة]) AS [المخطط], SUM([الكمية المنتجة]) AS [المنفذ] FROM {production} WHERE [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {production}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الأصول الأكثر توقفًا", "type": "table", "table": "production", "sql": "SELECT TOP 10 [الأصل], SUM([ساعات التوقف]) AS [ساعات التوقف], ROUND(100.0 * (SUM([ساعات التشغيل المخططة]) - SUM([ساعات التوقف])) / NULLIF(SUM([ساعات التشغيل المخططة]), 0), 1) AS [الجاهزية ٪], SUM([الكمية المنتجة]) AS [الكمية المنتجة] FROM {production} GROUP BY [الأصل] ORDER BY [ساعات التوقف] DESC"},
+    {"title": "الأعطال حسب الوردية", "type": "table", "table": "work_orders", "sql": "SELECT TOP 15 [الموقع], COUNT(CASE WHEN [الوردية] = N'صباحية' THEN 1 END) AS [صباحية], COUNT(CASE WHEN [الوردية] = N'مسائية' THEN 1 END) AS [مسائية], COUNT(CASE WHEN [الوردية] = N'ليلية' THEN 1 END) AS [ليلية], COUNT(*) AS [الإجمالي] FROM {work_orders} WHERE [نوع الأمر] = N'عطل' GROUP BY [الموقع] ORDER BY [الإجمالي] DESC"}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "pl-budget-vs-actual",
+  "tables": [
+    {
+      "key": "expenses",
+      "name": "المصروفات",
+      "grain": "صف لكل قيد مصروف فعلي",
+      "columns": [
+        {"name": "رقم القيد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف قيد المصروف"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل المصروف"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يخصّها المصروف"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية"},
+        {"name": "فئة المصروف", "type": "text", "concept": "category", "note": "مجموعة التكلفة (رواتب، تشغيل، تقنية، تسويق…)"},
+        {"name": "البند", "type": "text", "note": "الحساب أو البند التفصيلي بنفس تسميته في الميزانية"},
+        {"name": "نوع المصروف", "type": "text", "note": "تشغيلي أو رأسمالي"},
+        {"name": "المبلغ", "type": "number", "concept": "cost", "note": "مبلغ المصروف الفعلي بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الميزانية",
+      "grain": "صف لكل شهر وإدارة وبند",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "key": true, "note": "الإدارة صاحبة الميزانية"},
+        {"name": "البند", "type": "text", "key": true, "note": "الحساب أو البند بنفس تسميته في المصروفات"},
+        {"name": "الميزانية", "type": "number", "concept": "budget", "note": "المبلغ المعتمد للبند في الشهر"},
+        {"name": "التوقع", "type": "number", "note": "آخر توقع محدَّث لمصروف البند في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "expenses", "column": "التاريخ"},
+    {"label": "المنطقة", "table": "expenses", "column": "المنطقة"},
+    {"label": "نوع المصروف", "table": "expenses", "column": "نوع المصروف"},
+    {"label": "الإدارة", "table": "expenses", "column": "الإدارة"},
+    {"label": "مجموعة التكلفة", "table": "expenses", "column": "فئة المصروف"}
+  ],
+  "widgets": [
+    {"title": "الميزانية", "type": "kpi", "table": "budget", "sql": "SELECT N'الميزانية' AS label, SUM([الميزانية]) AS value FROM {budget}"},
+    {"title": "الفعلي", "type": "kpi", "table": "expenses", "sql": "SELECT N'الفعلي' AS label, SUM([المبلغ]) AS value FROM {expenses}"},
+    {"title": "الانحراف", "type": "kpi", "table": "expenses", "sql": "SELECT N'الانحراف (الفعلي − الميزانية)' AS label, ISNULL(SUM([المبلغ]), 0) - ISNULL((SELECT SUM([الميزانية]) FROM {budget}), 0) AS value FROM {expenses}"},
+    {"title": "الإنجاز منذ بداية العام", "type": "kpi", "table": "expenses", "sql": "SELECT N'الصرف منذ بداية العام من ميزانية العام ٪' AS label, 100.0 * SUM([المبلغ]) / NULLIF((SELECT SUM(b.[الميزانية]) FROM {budget} b WHERE YEAR(b.[الشهر]) = (SELECT YEAR(MAX([التاريخ])) FROM {expenses})), 0) AS value FROM {expenses} WHERE YEAR([التاريخ]) = (SELECT YEAR(MAX([التاريخ])) FROM {expenses})"},
+    {"title": "دقة التوقع", "type": "kpi", "table": "budget", "sql": "SELECT N'دقة التوقع ٪' AS label, 100.0 - 100.0 * ABS((SELECT SUM([المبلغ]) FROM {expenses}) - SUM([التوقع])) / NULLIF(SUM([التوقع]), 0) AS value FROM {budget}"},
+    {"title": "إدارات متجاوزة", "type": "kpi", "table": "budget", "sql": "SELECT N'إدارات متجاوزة' AS label, COUNT(*) AS value FROM (SELECT b.[الإدارة] FROM {budget} b GROUP BY b.[الإدارة] HAVING (SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة]) > SUM(b.[الميزانية])) d"},
+    {"title": "الميزانية مقابل الفعلي شهريًا", "type": "bar", "table": "budget", "xKey": "الشهر", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "الفعلي", "label": "الفعلي"}], "sql": "SELECT TOP 12 FORMAT(b.[الشهر], 'yyyy-MM') AS [الشهر], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE FORMAT(e.[التاريخ], 'yyyy-MM') = FORMAT(b.[الشهر], 'yyyy-MM')), 0) AS [الفعلي] FROM {budget} b WHERE b.[الشهر] IS NOT NULL GROUP BY FORMAT(b.[الشهر], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الانحراف حسب الإدارة", "type": "bar", "table": "budget", "xKey": "الإدارة", "yKey": "الانحراف", "sql": "SELECT TOP 12 b.[الإدارة], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة]), 0) - SUM(b.[الميزانية]) AS [الانحراف] FROM {budget} b GROUP BY b.[الإدارة] ORDER BY [الانحراف] DESC"},
+    {"title": "حسب مجموعة التكلفة", "type": "bar", "table": "expenses", "xKey": "مجموعة التكلفة", "yKey": "الفعلي", "sql": "SELECT TOP 12 [فئة المصروف] AS [مجموعة التكلفة], SUM([المبلغ]) AS [الفعلي] FROM {expenses} GROUP BY [فئة المصروف] ORDER BY [الفعلي] DESC"},
+    {"title": "تشغيلي مقابل رأسمالي", "type": "pie", "table": "expenses", "sql": "SELECT TOP 6 [نوع المصروف] AS label, SUM([المبلغ]) AS value FROM {expenses} GROUP BY [نوع المصروف] ORDER BY value DESC"},
+    {"title": "أعلى بنود التجاوز", "type": "table", "table": "budget", "sql": "SELECT TOP 10 b.[البند], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[البند] = b.[البند]), 0) AS [الفعلي], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[البند] = b.[البند]), 0) - SUM(b.[الميزانية]) AS [الانحراف], 100.0 * (ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[البند] = b.[البند]), 0) - SUM(b.[الميزانية])) / NULLIF(SUM(b.[الميزانية]), 0) AS [الانحراف ٪] FROM {budget} b GROUP BY b.[البند] ORDER BY [الانحراف] DESC"},
+    {"title": "الميزانية", "type": "kpi", "table": "budget", "sql": "SELECT N'الميزانية' AS label, SUM([الميزانية]) AS value FROM {budget}"},
+    {"title": "الفعلي", "type": "kpi", "table": "expenses", "sql": "SELECT N'الفعلي' AS label, SUM([المبلغ]) AS value FROM {expenses}"},
+    {"title": "التعرض للتجاوز", "type": "kpi", "table": "budget", "sql": "SELECT N'التعرض للتجاوز' AS label, SUM(d.v) AS value FROM (SELECT (SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة]) - SUM(b.[الميزانية]) AS v FROM {budget} b GROUP BY b.[الإدارة]) d WHERE d.v > 0"},
+    {"title": "نسبة الاستخدام", "type": "kpi", "table": "expenses", "sql": "SELECT N'نسبة استخدام الميزانية ٪' AS label, 100.0 * SUM([المبلغ]) / NULLIF((SELECT SUM([الميزانية]) FROM {budget}), 0) AS value FROM {expenses}"},
+    {"title": "جسر الانحراف حسب الإدارة", "type": "bar", "table": "budget", "xKey": "الإدارة", "yKey": "الانحراف", "sql": "SELECT TOP 12 b.[الإدارة], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة]), 0) - SUM(b.[الميزانية]) AS [الانحراف] FROM {budget} b GROUP BY b.[الإدارة] ORDER BY [الانحراف] DESC"},
+    {"title": "الميزانية مقابل الفعلي حسب الإدارة", "type": "bar", "table": "budget", "xKey": "الإدارة", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "الفعلي", "label": "الفعلي"}], "sql": "SELECT TOP 12 b.[الإدارة], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة]), 0) AS [الفعلي] FROM {budget} b GROUP BY b.[الإدارة] ORDER BY [الميزانية] DESC"},
+    {"title": "الإدارة × السنة (انحراف %)", "type": "table", "table": "budget", "sql": "SELECT TOP 15 b.[الإدارة], YEAR(b.[الشهر]) AS [السنة], 100.0 * (ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الإدارة] = b.[الإدارة] AND YEAR(e.[التاريخ]) = YEAR(b.[الشهر])), 0) - SUM(b.[الميزانية])) / NULLIF(SUM(b.[الميزانية]), 0) AS [الانحراف ٪] FROM {budget} b WHERE b.[الشهر] IS NOT NULL GROUP BY b.[الإدارة], YEAR(b.[الشهر]) ORDER BY [السنة] DESC, b.[الإدارة]"},
+    {"title": "محركات الانحراف حسب الحساب", "type": "bar", "table": "budget", "xKey": "الحساب", "yKey": "الانحراف", "sql": "SELECT TOP 12 b.[البند] AS [الحساب], ISNULL((SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[البند] = b.[البند]), 0) - SUM(b.[الميزانية]) AS [الانحراف] FROM {budget} b GROUP BY b.[البند] ORDER BY [الانحراف] DESC"}
+  ]
+}

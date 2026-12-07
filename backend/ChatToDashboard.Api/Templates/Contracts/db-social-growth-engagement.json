@@ -1,0 +1,38 @@
+{
+  "id": "db-social-growth-engagement",
+  "tables": [
+    {
+      "key": "social",
+      "name": "يوميات الشبكات الاجتماعية",
+      "grain": "صف لكل يوم وشبكة اجتماعية",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الشبكة", "type": "text", "concept": "channel", "key": true, "values": ["فيسبوك", "إنستغرام", "لينكدإن", "إكس"], "note": "الشبكة الاجتماعية"},
+        {"name": "إجمالي المتابعين", "type": "number", "concept": "headcount", "note": "رصيد المتابعين أو إعجابات الصفحة في نهاية اليوم"},
+        {"name": "المتابعون الجدد", "type": "number", "note": "المتابعون أو الإعجابات المكتسبة في اليوم"},
+        {"name": "مشاهدات الصفحة", "type": "number", "concept": "visits", "note": "عدد مشاهدات صفحة الحساب في اليوم"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور المنشورات في اليوم"},
+        {"name": "الإعجابات", "type": "number", "note": "إعجابات المنشورات في اليوم"},
+        {"name": "التعليقات", "type": "number", "note": "تعليقات المنشورات في اليوم"},
+        {"name": "المشاركات", "type": "number", "note": "مرات مشاركة المنشورات في اليوم"},
+        {"name": "عدد المنشورات", "type": "number", "note": "عدد المنشورات المنشورة في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "social", "column": "التاريخ"},
+    {"label": "الشبكة", "table": "social", "column": "الشبكة"}
+  ],
+  "widgets": [
+    {"title": "إعجابات صفحة فيسبوك", "type": "kpi", "table": "social", "sql": "SELECT N'إعجابات صفحة فيسبوك' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'فيسبوك' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'فيسبوك')"},
+    {"title": "متابعو لينكدإن", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو لينكدإن' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'لينكدإن' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'لينكدإن')"},
+    {"title": "متابعو إكس", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو إكس' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'إكس' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'إكس')"},
+    {"title": "متابعو إنستغرام الجدد", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو إنستغرام الجدد' AS label, SUM([المتابعون الجدد]) AS value FROM {social} WHERE [الشبكة] = N'إنستغرام'"},
+    {"title": "مشاهدات صفحة فيسبوك", "type": "kpi", "table": "social", "sql": "SELECT N'مشاهدات صفحة فيسبوك' AS label, SUM([مشاهدات الصفحة]) AS value FROM {social} WHERE [الشبكة] = N'فيسبوك'"},
+    {"title": "ظهور منشورات لينكدإن", "type": "kpi", "table": "social", "sql": "SELECT N'ظهور منشورات لينكدإن' AS label, SUM([الظهور]) AS value FROM {social} WHERE [الشبكة] = N'لينكدإن'"},
+    {"title": "متابعو لينكدإن يوميًا", "type": "line", "table": "social", "xKey": "اليوم", "yKey": "متابعون جدد", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المتابعون الجدد]) AS [متابعون جدد] FROM {social} WHERE [الشبكة] = N'لينكدإن' AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {social})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "نمو متابعي إنستغرام", "type": "line", "table": "social", "xKey": "بداية الأسبوع", "yKey": "معدل النمو ٪", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [بداية الأسبوع], 100.0 * SUM([المتابعون الجدد]) / NULLIF(MAX([إجمالي المتابعين]) - SUM([المتابعون الجدد]), 0) AS [معدل النمو ٪] FROM {social} WHERE [الشبكة] = N'إنستغرام' AND [التاريخ] > DATEADD(day, -91, (SELECT MAX([التاريخ]) FROM {social})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"},
+    {"title": "تفاعل فيسبوك", "type": "bar", "table": "social", "xKey": "بداية الأسبوع", "series": [{"key": "الإعجابات", "label": "الإعجابات"}, {"key": "التعليقات", "label": "التعليقات"}, {"key": "المشاركات", "label": "المشاركات"}], "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [بداية الأسبوع], SUM([الإعجابات]) AS [الإعجابات], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات] FROM {social} WHERE [الشبكة] = N'فيسبوك' AND [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {social})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"},
+    {"title": "المنشورات اليومية حسب الشبكة", "type": "bar", "table": "social", "xKey": "الشبكة", "yKey": "متوسط المنشورات اليومية", "sql": "SELECT TOP 12 [الشبكة], 1.0 * SUM([عدد المنشورات]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS [متوسط المنشورات اليومية] FROM {social} GROUP BY [الشبكة] ORDER BY [متوسط المنشورات اليومية] DESC"}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "db-search-queries-pages",
+  "tables": [
+    {
+      "key": "search",
+      "name": "أداء البحث",
+      "grain": "صف لكل يوم واستعلام وصفحة (كما يُصدَّر من أدوات مشرفي المواقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "الاستعلام", "type": "text", "key": true, "note": "عبارة البحث"},
+        {"name": "الصفحة", "type": "text", "key": true, "note": "رابط الصفحة التي ظهرت في النتائج"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"},
+        {"name": "الدولة", "type": "text", "concept": "region", "note": "دولة الباحث"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات من نتائج البحث"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات الظهور في نتائج البحث"},
+        {"name": "الترتيب", "type": "number", "note": "متوسط ترتيب الظهور في النتائج لهذا الصف (1 هو الأعلى)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "search", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "search", "column": "الجهاز"},
+    {"label": "الدولة", "table": "search", "column": "الدولة"}
+  ],
+  "widgets": [
+    {"title": "النقرات", "type": "kpi", "table": "search", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {search}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "search", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {search}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "search", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "متوسط الترتيب", "type": "kpi", "table": "search", "sql": "SELECT N'متوسط الترتيب' AS label, SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "النقرات يوميًا", "type": "line", "table": "search", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], SUM([النقرات]) AS [النقرات] FROM {search} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {search})) GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "النقرات"},
+    {"title": "النقرات حسب الصفحات", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الصفحة], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور], SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS [متوسط الترتيب] FROM {search} GROUP BY [الصفحة] ORDER BY [النقرات] DESC"},
+    {"title": "النقرات حسب الاستعلامات", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الاستعلام], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪] FROM {search} GROUP BY [الاستعلام] ORDER BY [النقرات] DESC"},
+    {"title": "مرات الظهور حسب الصفحات", "type": "bar", "table": "search", "sql": "SELECT TOP 8 [الصفحة], SUM([مرات الظهور]) AS [مرات الظهور] FROM {search} GROUP BY [الصفحة] ORDER BY [مرات الظهور] DESC", "xKey": "الصفحة", "yKey": "مرات الظهور"},
+    {"title": "معدل النقر حسب الاستعلامات", "type": "bar", "table": "search", "sql": "SELECT TOP 8 [الاستعلام], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪] FROM {search} GROUP BY [الاستعلام] ORDER BY SUM([مرات الظهور]) DESC", "xKey": "الاستعلام", "yKey": "معدل النقر ٪"}
+  ]
+}

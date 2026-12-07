@@ -1,0 +1,300 @@
+{
+ "id": "db-store-paid-ads",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وشبكة وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الشبكة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "values": [
+      "جوجل",
+      "فيسبوك"
+     ],
+     "note": "الشبكة الإعلانية التي تتبعها الحملة"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    },
+    {
+     "name": "إضافات السلة",
+     "type": "number",
+     "note": "عدد مرات الإضافة إلى السلة المنسوبة للإعلان"
+    },
+    {
+     "name": "التحويلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد عمليات الشراء المنسوبة للإعلان"
+    },
+    {
+     "name": "إيراد التحويلات",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة المشتريات المنسوبة للإعلان كما تسجلها الشبكة"
+    }
+   ]
+  },
+  {
+   "key": "orders",
+   "name": "الطلبات",
+   "grain": "صف لكل بند في طلب من المتجر",
+   "columns": [
+    {
+     "name": "رقم الطلب",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الطلب في المتجر"
+    },
+    {
+     "name": "المنتج",
+     "type": "text",
+     "concept": "product",
+     "key": true,
+     "note": "المنتج المباع في البند"
+    },
+    {
+     "name": "تاريخ الطلب",
+     "type": "date",
+     "concept": "order_date",
+     "note": "تاريخ إنشاء الطلب"
+    },
+    {
+     "name": "قيمة الطلب",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة البند بعملة المتجر"
+    },
+    {
+     "name": "مصدر الطلب",
+     "type": "text",
+     "concept": "channel",
+     "values": [
+      "إعلانات مدفوعة",
+      "بحث عضوي",
+      "تواصل اجتماعي",
+      "إحالة",
+      "مباشر"
+     ],
+     "note": "القناة التي جاء منها الطلب"
+    },
+    {
+     "name": "نوع العميل",
+     "type": "text",
+     "values": [
+      "جديد",
+      "عائد"
+     ],
+     "note": "هل هذا أول طلب للعميل أم عميل عائد"
+    }
+   ]
+  },
+  {
+   "key": "visits",
+   "name": "زيارات المتجر",
+   "grain": "صف لكل يوم ومصدر زيارة",
+   "columns": [
+    {
+     "name": "تاريخ الزيارة",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الزيارات"
+    },
+    {
+     "name": "مصدر الزيارة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "note": "مصدر الزيارات: بحث عضوي، إعلانات مدفوعة، تواصل اجتماعي، إحالة، مباشر…"
+    },
+    {
+     "name": "الزيارات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد زيارات المتجر في ذلك اليوم من المصدر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الشبكة الإعلانية",
+   "table": "ads",
+   "column": "الشبكة"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  },
+  {
+   "label": "المنتج",
+   "table": "orders",
+   "column": "المنتج"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الإيرادات",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'الإيرادات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"
+  },
+  {
+   "title": "الطلبات",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"
+  },
+  {
+   "title": "الإنفاق الإعلاني",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'الإنفاق الإعلاني' AS label, SUM([الإنفاق]) AS value FROM {ads}"
+  },
+  {
+   "title": "العائد على الإنفاق (ROAS)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'العائد على الإنفاق (ROAS)' AS label, SUM([إيراد التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "تكلفة الاكتساب (CPA)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة الاكتساب (CPA)' AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "معدل التحويل",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * COUNT(DISTINCT [رقم الطلب]) / NULLIF((SELECT SUM([الزيارات]) FROM {visits}), 0) AS value FROM {orders}"
+  },
+  {
+   "title": "الإنفاق حسب الشبكة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "إعلانات جوجل",
+     "label": "إعلانات جوجل"
+    },
+    {
+     "key": "إعلانات فيسبوك",
+     "label": "إعلانات فيسبوك"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الشبكة] = N'جوجل' THEN [الإنفاق] ELSE 0 END) AS [إعلانات جوجل], SUM(CASE WHEN [الشبكة] = N'فيسبوك' THEN [الإنفاق] ELSE 0 END) AS [إعلانات فيسبوك] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "مصادر الزيارات",
+   "type": "pie",
+   "table": "visits",
+   "sql": "SELECT TOP 6 [مصدر الزيارة] AS label, SUM([الزيارات]) AS value FROM {visits} GROUP BY [مصدر الزيارة] ORDER BY value DESC"
+  },
+  {
+   "title": "إجمالي المبيعات",
+   "type": "line",
+   "table": "orders",
+   "xKey": "الشهر",
+   "yKey": "المبيعات",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "أفضل المنتجات من الإعلانات",
+   "type": "bar",
+   "table": "orders",
+   "xKey": "المنتج",
+   "yKey": "المبيعات",
+   "sql": "SELECT TOP 12 [المنتج], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [مصدر الطلب] = N'إعلانات مدفوعة' GROUP BY [المنتج] ORDER BY [المبيعات] DESC"
+  },
+  {
+   "title": "مرات الظهور",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {ads}"
+  },
+  {
+   "title": "النقرات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"
+  },
+  {
+   "title": "التحويلات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}"
+  },
+  {
+   "title": "تكلفة اكتساب العميل (CAC)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة اكتساب العميل (CAC)' AS label, SUM([الإنفاق]) / NULLIF((SELECT COUNT(DISTINCT [رقم الطلب]) FROM {orders} WHERE [مصدر الطلب] = N'إعلانات مدفوعة' AND [نوع العميل] = N'جديد'), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "قمع إعلانات فيسبوك",
+   "type": "funnel",
+   "table": "ads",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {ads} a CROSS APPLY (VALUES (N'مرات الظهور', a.[الظهور], 1), (N'النقرات', a.[النقرات], 2), (N'إضافة للسلة', a.[إضافات السلة], 3), (N'عمليات الشراء', a.[التحويلات], 4)) v(label, value, ord) WHERE a.[الشبكة] = N'فيسبوك' GROUP BY v.label, v.ord ORDER BY v.ord"
+  },
+  {
+   "title": "قمع إعلانات جوجل",
+   "type": "funnel",
+   "table": "ads",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {ads} a CROSS APPLY (VALUES (N'مرات الظهور', a.[الظهور], 1), (N'النقرات', a.[النقرات], 2), (N'إضافة للسلة', a.[إضافات السلة], 3), (N'عمليات الشراء', a.[التحويلات], 4)) v(label, value, ord) WHERE a.[الشبكة] = N'جوجل' GROUP BY v.label, v.ord ORDER BY v.ord"
+  },
+  {
+   "title": "نظرة على حملات فيسبوك",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الإنفاق]) AS [الإنفاق], SUM([النقرات]) AS [النقرات], SUM([التحويلات]) AS [التحويلات], SUM([إيراد التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} WHERE [الشبكة] = N'فيسبوك' GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"
+  },
+  {
+   "title": "نظرة على حملات جوجل",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الإنفاق]) AS [الإنفاق], SUM([النقرات]) AS [النقرات], SUM([التحويلات]) AS [التحويلات], SUM([إيراد التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} WHERE [الشبكة] = N'جوجل' GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"
+  }
+ ]
+}

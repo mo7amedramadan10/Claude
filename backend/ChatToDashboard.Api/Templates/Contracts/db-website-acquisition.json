@@ -1,0 +1,35 @@
+{
+  "id": "db-website-acquisition",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وقناة وجهاز كما يُصدَّر من منصة تحليلات الموقع",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارة مثل بحث عضوي أو مباشر أو تواصل اجتماعي أو بحث مدفوع"},
+        {"name": "الجهاز", "type": "text", "concept": "category", "key": true, "note": "فئة الجهاز: جوال أو حاسب مكتبي أو جهاز لوحي"},
+        {"name": "المستخدمون الجدد", "type": "number", "note": "عدد المستخدمين الذين زاروا الموقع لأول مرة"},
+        {"name": "المستخدمون النشطون", "type": "number", "note": "عدد المستخدمين النشطين"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات التي تفاعل فيها الزائر (غير المرتدة)"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "إجمالي الإيرادات المحققة من الموقع بالريال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "traffic", "column": "الجهاز"},
+    {"label": "القناة", "table": "traffic", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "المستخدمون الجدد", "type": "kpi", "table": "traffic", "sql": "SELECT N'المستخدمون الجدد' AS label, SUM([المستخدمون الجدد]) AS value FROM {traffic}"},
+    {"title": "المستخدمون النشطون", "type": "kpi", "table": "traffic", "sql": "SELECT N'المستخدمون النشطون' AS label, SUM([المستخدمون النشطون]) AS value FROM {traffic}"},
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "الإيرادات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الإيرادات (ر.س)' AS label, SUM([الإيرادات]) AS value FROM {traffic}"},
+    {"title": "متوسط الإيراد لكل مستخدم (ARPU)", "type": "kpi", "table": "traffic", "sql": "SELECT N'متوسط الإيراد لكل مستخدم (ر.س)' AS label, SUM([الإيرادات]) / NULLIF(SUM([المستخدمون النشطون]), 0) AS value FROM {traffic}"},
+    {"title": "المستخدمون الجدد عبر الوقت", "type": "line", "table": "traffic", "xKey": "الشهر", "yKey": "المستخدمون الجدد", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المستخدمون الجدد حسب القناة", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [القناة] AS label, SUM([المستخدمون الجدد]) AS value FROM {traffic} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "أداء القنوات", "type": "table", "table": "traffic", "sql": "SELECT TOP 12 [القناة], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد], SUM([الجلسات]) AS [الجلسات], ROUND(100.0 * SUM([الجلسات المتفاعلة]) / NULLIF(SUM([الجلسات]), 0), 1) AS [معدل التفاعل ٪], SUM([الإيرادات]) AS [الإيرادات] FROM {traffic} GROUP BY [القناة] ORDER BY [المستخدمون الجدد] DESC"}
+  ]
+}

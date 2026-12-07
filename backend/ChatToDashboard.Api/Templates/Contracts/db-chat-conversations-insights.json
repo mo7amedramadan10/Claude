@@ -1,0 +1,148 @@
+{
+ "id": "db-chat-conversations-insights",
+ "tables": [
+  {
+   "key": "chats",
+   "name": "المحادثات",
+   "grain": "صف لكل محادثة دردشة مع زائر أو عميل",
+   "columns": [
+    {
+     "name": "رقم المحادثة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المحادثة الفريد"
+    },
+    {
+     "name": "تاريخ البدء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "يوم بدء المحادثة"
+    },
+    {
+     "name": "الفريق",
+     "type": "text",
+     "concept": "department",
+     "note": "الفريق الذي تولّى المحادثة (المبيعات، الدعم الفني…)"
+    },
+    {
+     "name": "الوكيل",
+     "type": "text",
+     "concept": "owner",
+     "note": "اسم الموظف الذي ردّ على المحادثة"
+    },
+    {
+     "name": "حالة المحادثة",
+     "type": "text",
+     "concept": "task_status",
+     "values": [
+      "مفتوحة",
+      "مغلقة"
+     ],
+     "note": "هل المحادثة ما زالت مفتوحة أم أُغلقت"
+    },
+    {
+     "name": "زمن الرد الأول",
+     "type": "number",
+     "note": "الدقائق بين رسالة الزائر الأولى وأول رد من الوكيل"
+    },
+    {
+     "name": "صفحة المصدر",
+     "type": "text",
+     "concept": "channel",
+     "note": "صفحة الموقع التي بدأت منها المحادثة (الرئيسية، الأسعار، المدونة…)"
+    },
+    {
+     "name": "تصنيف المحادثة",
+     "type": "text",
+     "values": [
+      "استفسار",
+      "عميل محتمل",
+      "عميل مؤهل",
+      "فرصة"
+     ],
+     "note": "أبعد ما وصل إليه الزائر في هذه المحادثة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "chats",
+   "column": "تاريخ البدء"
+  },
+  {
+   "label": "الفريق",
+   "table": "chats",
+   "column": "الفريق"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "متوسط زمن الرد",
+   "type": "kpi",
+   "table": "chats",
+   "sql": "SELECT N'متوسط زمن الرد (دقيقة)' AS label, AVG([زمن الرد الأول]) AS value FROM {chats}"
+  },
+  {
+   "title": "المحادثات الجديدة",
+   "type": "kpi",
+   "table": "chats",
+   "sql": "SELECT N'المحادثات الجديدة' AS label, COUNT(*) AS value FROM {chats}"
+  },
+  {
+   "title": "المحادثات المغلقة",
+   "type": "kpi",
+   "table": "chats",
+   "sql": "SELECT N'المحادثات المغلقة' AS label, SUM(CASE WHEN [حالة المحادثة] = N'مغلقة' THEN 1 ELSE 0 END) AS value FROM {chats}"
+  },
+  {
+   "title": "عملاء محتملون من الموقع",
+   "type": "kpi",
+   "table": "chats",
+   "sql": "SELECT N'عملاء محتملون من الموقع' AS label, SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل محتمل', N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END) AS value FROM {chats}"
+  },
+  {
+   "title": "تحويل المحتمل إلى فرصة",
+   "type": "kpi",
+   "table": "chats",
+   "sql": "SELECT N'تحويل المحتمل إلى فرصة ٪' AS label, 100.0 * SUM(CASE WHEN [تصنيف المحادثة] = N'فرصة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل محتمل', N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END), 0) AS value FROM {chats}"
+  },
+  {
+   "title": "المحادثات ومعدل التحويل",
+   "type": "line",
+   "table": "chats",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "المحادثات الجديدة",
+     "label": "المحادثات الجديدة"
+    },
+    {
+     "key": "معدل التحويل ٪",
+     "label": "معدل التحويل %"
+    }
+   ],
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ البدء]) % 7), [تاريخ البدء]), 23) AS [الأسبوع], COUNT(*) AS [المحادثات الجديدة], 100.0 * SUM(CASE WHEN [تصنيف المحادثة] = N'فرصة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل محتمل', N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END), 0) AS [معدل التحويل ٪] FROM {chats} WHERE [تاريخ البدء] >= DATEADD(week, -13, (SELECT MAX([تاريخ البدء]) FROM {chats})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ البدء]) % 7), [تاريخ البدء]), 23) ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "العملاء المحتملون حسب المصدر",
+   "type": "pie",
+   "table": "chats",
+   "sql": "SELECT TOP 6 [صفحة المصدر] AS label, SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل محتمل', N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END) AS value FROM {chats} GROUP BY [صفحة المصدر] ORDER BY value DESC"
+  },
+  {
+   "title": "أفضل الوكلاء",
+   "type": "table",
+   "table": "chats",
+   "sql": "SELECT TOP 10 [الوكيل], COUNT(*) AS [المحادثات], AVG([زمن الرد الأول]) AS [زمن الرد (دقيقة)], SUM(CASE WHEN [حالة المحادثة] = N'مغلقة' THEN 1 ELSE 0 END) AS [المغلقة], SUM(CASE WHEN [تصنيف المحادثة] = N'فرصة' THEN 1 ELSE 0 END) AS [الفرص] FROM {chats} GROUP BY [الوكيل] ORDER BY [المحادثات] DESC"
+  },
+  {
+   "title": "من المحادثة إلى الفرصة",
+   "type": "funnel",
+   "table": "chats",
+   "sql": "SELECT v.label, v.value FROM (SELECT COUNT(*) AS a, SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل محتمل', N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END) AS l, SUM(CASE WHEN [تصنيف المحادثة] IN (N'عميل مؤهل', N'فرصة') THEN 1 ELSE 0 END) AS q1, SUM(CASE WHEN [تصنيف المحادثة] = N'فرصة' THEN 1 ELSE 0 END) AS o FROM {chats}) q CROSS APPLY (VALUES (1, N'المحادثات', q.a), (2, N'العملاء المحتملون', q.l), (3, N'المؤهلون', q.q1), (4, N'الفرص', q.o)) v(ord, label, value) ORDER BY v.ord"
+  }
+ ]
+}

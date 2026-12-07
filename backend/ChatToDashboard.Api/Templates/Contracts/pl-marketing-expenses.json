@@ -1,0 +1,50 @@
+{
+  "id": "pl-marketing-expenses",
+  "tables": [
+    {
+      "key": "expenses",
+      "name": "المصروفات",
+      "grain": "صف لكل عملية صرف",
+      "columns": [
+        {"name": "رقم العملية", "type": "text", "concept": "record_id", "key": true, "note": "معرّف عملية الصرف الفريد"},
+        {"name": "تاريخ العملية", "type": "date", "concept": "order_date", "note": "تاريخ عملية الصرف"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المصروف (التسويق والإعلان، التقنية والبرمجيات…)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي صُرف المبلغ لها"},
+        {"name": "الفرع", "type": "text", "concept": "region", "note": "الفرع الذي تخصّه العملية"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "المورّد أو الجهة المستفيدة من الدفع"},
+        {"name": "المبلغ", "type": "number", "concept": "cost", "note": "مبلغ العملية شاملًا الضريبة بعملة المصدر"},
+        {"name": "الضريبة", "type": "number", "concept": "tax", "note": "قيمة الضريبة ضمن مبلغ العملية"}
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الميزانية",
+      "grain": "صف لكل شهر وفئة مصروف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الفئة", "type": "text", "concept": "category", "key": true, "note": "فئة المصروف التي تخصّها الميزانية"},
+        {"name": "الميزانية المعتمدة", "type": "number", "concept": "budget", "note": "الميزانية المعتمدة للفئة في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "السنة (تاريخ العملية)", "table": "expenses", "column": "تاريخ العملية"},
+    {"label": "الفئة", "table": "expenses", "column": "الفئة"},
+    {"label": "الإدارة", "table": "expenses", "column": "الإدارة"},
+    {"label": "الفرع", "table": "expenses", "column": "الفرع"},
+    {"label": "المورد", "table": "expenses", "column": "المورد"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الإنفاق", "type": "kpi", "table": "expenses", "sql": "SELECT N'إجمالي الإنفاق' AS label, SUM([المبلغ]) AS value FROM {expenses}"},
+    {"title": "عدد العمليات", "type": "kpi", "table": "expenses", "sql": "SELECT N'عدد العمليات' AS label, COUNT(DISTINCT [رقم العملية]) AS value FROM {expenses}"},
+    {"title": "الميزانية المعتمدة", "type": "kpi", "table": "budget", "sql": "SELECT N'الميزانية المعتمدة' AS label, SUM([الميزانية المعتمدة]) AS value FROM {budget}"},
+    {"title": "الإنفاق بدون الضريبة", "type": "kpi", "table": "expenses", "sql": "SELECT N'الإنفاق بدون الضريبة' AS label, SUM([المبلغ] - ISNULL([الضريبة], 0)) AS value FROM {expenses}"},
+    {"title": "استخدام الميزانية", "type": "kpi", "table": "expenses", "sql": "SELECT N'استخدام الميزانية ٪' AS label, 100.0 * SUM([المبلغ]) / NULLIF((SELECT SUM([الميزانية المعتمدة]) FROM {budget}), 0) AS value FROM {expenses}"},
+    {"title": "الإنفاق شهريًا", "type": "line", "table": "expenses", "xKey": "الشهر", "yKey": "الإنفاق", "sql": "SELECT TOP 24 FORMAT([تاريخ العملية], 'yyyy-MM') AS [الشهر], SUM([المبلغ]) AS [الإنفاق] FROM {expenses} WHERE [تاريخ العملية] IS NOT NULL GROUP BY FORMAT([تاريخ العملية], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "توزيع الميزانية حسب الفئة", "type": "pie", "table": "budget", "sql": "SELECT TOP 6 [الفئة] AS label, SUM([الميزانية المعتمدة]) AS value FROM {budget} GROUP BY [الفئة] ORDER BY value DESC"},
+    {"title": "الإنفاق حسب الإدارة", "type": "bar", "table": "expenses", "xKey": "الإدارة", "yKey": "الإنفاق", "sql": "SELECT TOP 12 [الإدارة], SUM([المبلغ]) AS [الإنفاق] FROM {expenses} GROUP BY [الإدارة] ORDER BY [الإنفاق] DESC"},
+    {"title": "الميزانية مقابل الفعلي (نسبة الاستهلاك)", "type": "bar", "table": "budget", "xKey": "الفئة", "yKey": "نسبة الاستهلاك ٪", "sql": "SELECT TOP 12 b.[الفئة], 100.0 * (SELECT SUM(e.[المبلغ]) FROM {expenses} e WHERE e.[الفئة] = b.[الفئة]) / NULLIF(SUM(b.[الميزانية المعتمدة]), 0) AS [نسبة الاستهلاك ٪] FROM {budget} b GROUP BY b.[الفئة] ORDER BY [نسبة الاستهلاك ٪] DESC"},
+    {"title": "الإنفاق حسب الفرع", "type": "bar", "table": "expenses", "xKey": "الفرع", "yKey": "الإنفاق", "sql": "SELECT TOP 12 [الفرع], SUM([المبلغ]) AS [الإنفاق] FROM {expenses} GROUP BY [الفرع] ORDER BY [الإنفاق] DESC"},
+    {"title": "أعلى الموردين", "type": "bar", "table": "expenses", "xKey": "المورد", "yKey": "الإنفاق", "sql": "SELECT TOP 8 [المورد], SUM([المبلغ]) AS [الإنفاق] FROM {expenses} GROUP BY [المورد] ORDER BY [الإنفاق] DESC"}
+  ]
+}

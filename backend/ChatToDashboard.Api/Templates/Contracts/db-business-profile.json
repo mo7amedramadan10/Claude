@@ -1,0 +1,180 @@
+{
+ "id": "db-business-profile",
+ "tables": [
+  {
+   "key": "profile_daily",
+   "name": "أداء الملف التجاري",
+   "grain": "صف لكل يوم وفرع كما يُصدَّر من الملف التجاري على جوجل",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الفرع",
+     "type": "text",
+     "concept": "region",
+     "key": true,
+     "note": "اسم الفرع أو الموقع في الملف التجاري"
+    },
+    {
+     "name": "مشاهدات البحث",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مشاهدات الملف في بحث جوجل ذلك اليوم"
+    },
+    {
+     "name": "مشاهدات الخرائط",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مشاهدات الملف في خرائط جوجل ذلك اليوم"
+    },
+    {
+     "name": "بحث مباشر",
+     "type": "number",
+     "note": "عمليات البحث باسم النشاط أو عنوانه"
+    },
+    {
+     "name": "بحث استكشافي",
+     "type": "number",
+     "note": "عمليات البحث عن فئة أو خدمة أو منتج"
+    },
+    {
+     "name": "بحث بالعلامة",
+     "type": "number",
+     "note": "عمليات البحث عن علامة تجارية مرتبطة بالنشاط"
+    },
+    {
+     "name": "المكالمات",
+     "type": "number",
+     "note": "عدد المكالمات من الملف"
+    },
+    {
+     "name": "طلبات الاتجاهات",
+     "type": "number",
+     "note": "عدد طلبات الاتجاهات إلى الفرع"
+    },
+    {
+     "name": "زيارات الموقع",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات إلى الموقع الإلكتروني من الملف"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "profile_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الفرع",
+   "table": "profile_daily",
+   "column": "الفرع"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مشاهدات الملف",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'مشاهدات الملف' AS label, SUM([مشاهدات البحث] + [مشاهدات الخرائط]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "عمليات البحث",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'عمليات البحث' AS label, SUM([بحث مباشر] + [بحث استكشافي] + [بحث بالعلامة]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "إجراءات العملاء",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'إجراءات العملاء' AS label, SUM([المكالمات] + [طلبات الاتجاهات] + [زيارات الموقع]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "المكالمات",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'المكالمات' AS label, SUM([المكالمات]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "طلبات الاتجاهات",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'طلبات الاتجاهات' AS label, SUM([طلبات الاتجاهات]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "زيارات الموقع",
+   "type": "kpi",
+   "table": "profile_daily",
+   "sql": "SELECT N'زيارات الموقع' AS label, SUM([زيارات الموقع]) AS value FROM {profile_daily}"
+  },
+  {
+   "title": "مشاهدات الملف يوميًا",
+   "type": "line",
+   "table": "profile_daily",
+   "xKey": "اليوم",
+   "series": [
+    {
+     "key": "بحث جوجل",
+     "label": "بحث جوجل"
+    },
+    {
+     "key": "خرائط جوجل",
+     "label": "خرائط جوجل"
+    }
+   ],
+   "sql": "SELECT TOP 30 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([مشاهدات البحث]) AS [بحث جوجل], SUM([مشاهدات الخرائط]) AS [خرائط جوجل] FROM {profile_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {profile_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "كيف يجدنا العملاء",
+   "type": "pie",
+   "table": "profile_daily",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {profile_daily} CROSS APPLY (VALUES (1, N'بحث مباشر', [بحث مباشر]), (2, N'بحث استكشافي', [بحث استكشافي]), (3, N'بحث بالعلامة', [بحث بالعلامة])) v(ord, label, value) GROUP BY v.ord, v.label ORDER BY value DESC"
+  },
+  {
+   "title": "الإجراءات أسبوعيًا",
+   "type": "bar",
+   "table": "profile_daily",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "مكالمات",
+     "label": "مكالمات"
+    },
+    {
+     "key": "اتجاهات",
+     "label": "اتجاهات"
+    },
+    {
+     "key": "زيارات الموقع",
+     "label": "زيارات الموقع"
+    }
+   ],
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([المكالمات]) AS [مكالمات], SUM([طلبات الاتجاهات]) AS [اتجاهات], SUM([زيارات الموقع]) AS [زيارات الموقع] FROM {profile_daily} WHERE [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {profile_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "المكالمات مقابل الشهر السابق",
+   "type": "bar",
+   "table": "profile_daily",
+   "xKey": "الفرع",
+   "series": [
+    {
+     "key": "هذا الشهر",
+     "label": "هذا الشهر"
+    },
+    {
+     "key": "الشهر السابق",
+     "label": "الشهر السابق"
+    }
+   ],
+   "sql": "SELECT TOP 12 p.[الفرع], SUM(CASE WHEN DATEDIFF(month, p.[التاريخ], mx.m) = 0 THEN p.[المكالمات] ELSE 0 END) AS [هذا الشهر], SUM(CASE WHEN DATEDIFF(month, p.[التاريخ], mx.m) = 1 THEN p.[المكالمات] ELSE 0 END) AS [الشهر السابق] FROM {profile_daily} p CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {profile_daily}) mx GROUP BY p.[الفرع] ORDER BY [هذا الشهر] DESC"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "db-website-engagement",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وجهاز كما يُصدَّر من منصة تحليلات الموقع",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "الجهاز", "type": "text", "concept": "category", "key": true, "note": "فئة الجهاز: جوال أو حاسب مكتبي أو جهاز لوحي"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات التي تفاعل فيها الزائر (غير المرتدة)"},
+        {"name": "مدة التفاعل بالثواني", "type": "number", "note": "إجمالي وقت تفاعل الزوار بالثواني"},
+        {"name": "عدد الأحداث", "type": "number", "note": "عدد الأحداث المسجّلة (مشاهدة صفحة، نقرة، تمرير…)"},
+        {"name": "مشاهدات الصفحات", "type": "number", "note": "عدد مشاهدات الصفحات"}
+      ]
+    },
+    {
+      "key": "events",
+      "name": "الأحداث",
+      "grain": "صف لكل يوم واسم حدث",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "اسم الحدث", "type": "text", "concept": "name", "key": true, "note": "اسم الحدث مثل مشاهدة صفحة أو تمرير أو نقرة أو تنزيل ملف"},
+        {"name": "عدد الأحداث", "type": "number", "note": "عدد مرات وقوع الحدث في اليوم"}
+      ]
+    },
+    {
+      "key": "pages",
+      "name": "صفحات الموقع",
+      "grain": "صف لكل يوم وصفحة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "الصفحة", "type": "text", "concept": "name", "key": true, "note": "عنوان الصفحة أو مسارها"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الصفحة في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "traffic", "column": "الجهاز"}
+  ],
+  "widgets": [
+    {"title": "متوسط وقت التفاعل", "type": "kpi", "table": "traffic", "sql": "SELECT N'متوسط وقت التفاعل للجلسة (دقيقة)' AS label, SUM([مدة التفاعل بالثواني]) / 60.0 / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "الجلسات المتفاعلة", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات المتفاعلة' AS label, SUM([الجلسات المتفاعلة]) AS value FROM {traffic}"},
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "معدل التفاعل", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل التفاعل ٪' AS label, 100.0 * SUM([الجلسات المتفاعلة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "اتجاه الأحداث والمشاهدات", "type": "line", "table": "traffic", "xKey": "اليوم", "series": [{"key": "الأحداث", "label": "الأحداث"}, {"key": "المشاهدات", "label": "المشاهدات"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([عدد الأحداث]) AS [الأحداث], SUM([مشاهدات الصفحات]) AS [المشاهدات] FROM {traffic} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الجلسات حسب الجهاز", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([الجلسات]) AS value FROM {traffic} GROUP BY [الجهاز] ORDER BY value DESC"},
+    {"title": "الأحداث الأكثر تكرارًا", "type": "bar", "table": "events", "xKey": "الحدث", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [اسم الحدث] AS [الحدث], SUM([عدد الأحداث]) AS [عدد الأحداث] FROM {events} GROUP BY [اسم الحدث] ORDER BY [عدد الأحداث] DESC"},
+    {"title": "المشاهدات حسب الصفحة", "type": "bar", "table": "pages", "xKey": "الصفحة", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [الصفحة], SUM([المشاهدات]) AS [المشاهدات] FROM {pages} GROUP BY [الصفحة] ORDER BY [المشاهدات] DESC"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "db-video-marketing-performance",
+  "tables": [
+    {
+      "key": "video_daily",
+      "name": "أداء الفيديو اليومي",
+      "grain": "صف لكل يوم وفيديو",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "key": true, "note": "عنوان مقطع الفيديو"},
+        {"name": "المشروع", "type": "text", "concept": "project", "note": "المشروع أو المجلد الذي ينتمي إليه الفيديو"},
+        {"name": "مرات التحميل", "type": "number", "concept": "impressions", "note": "عدد مرات تحميل الصفحة التي تعرض الفيديو"},
+        {"name": "التشغيلات", "type": "number", "note": "عدد مرات تشغيل الفيديو"},
+        {"name": "ساعات المشاهدة", "type": "number", "concept": "hours", "note": "إجمالي وقت المشاهدة بالساعات"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "video_daily", "column": "التاريخ"},
+    {"label": "المشروع", "table": "video_daily", "column": "المشروع"}
+  ],
+  "widgets": [
+    {"title": "إجمالي التشغيلات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'إجمالي التشغيلات' AS label, SUM([التشغيلات]) AS value FROM {video_daily}"},
+    {"title": "ساعات المشاهدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'ساعات المشاهدة' AS label, SUM([ساعات المشاهدة]) AS value FROM {video_daily}"},
+    {"title": "مرات التحميل", "type": "kpi", "table": "video_daily", "sql": "SELECT N'مرات التحميل' AS label, SUM([مرات التحميل]) AS value FROM {video_daily}"},
+    {"title": "معدل التشغيل", "type": "kpi", "table": "video_daily", "sql": "SELECT N'معدل التشغيل ٪' AS label, 100.0 * SUM([التشغيلات]) / NULLIF(SUM([مرات التحميل]), 0) AS value FROM {video_daily}"},
+    {"title": "أعلى الفيديوهات بساعات المشاهدة", "type": "bar", "table": "video_daily", "xKey": "الفيديو", "yKey": "ساعات المشاهدة", "sql": "SELECT TOP 12 [الفيديو], SUM([ساعات المشاهدة]) AS [ساعات المشاهدة] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [ساعات المشاهدة] DESC"},
+    {"title": "أعلى الفيديوهات بالتشغيلات", "type": "bar", "table": "video_daily", "xKey": "الفيديو", "yKey": "التشغيلات", "sql": "SELECT TOP 12 [الفيديو], SUM([التشغيلات]) AS [التشغيلات] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [التشغيلات] DESC"},
+    {"title": "أعلى المشاريع أداءً", "type": "table", "table": "video_daily", "sql": "SELECT TOP 10 [المشروع], SUM([مرات التحميل]) AS [مرات التحميل], SUM([التشغيلات]) AS [التشغيلات], 100.0 * SUM([التشغيلات]) / NULLIF(SUM([مرات التحميل]), 0) AS [معدل التشغيل ٪], SUM([ساعات المشاهدة]) AS [ساعات المشاهدة] FROM {video_daily} GROUP BY [المشروع] ORDER BY [التشغيلات] DESC"}
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "db-support-responsiveness",
+  "tables": [
+    {
+      "key": "conversations",
+      "name": "المحادثات",
+      "grain": "صف لكل محادثة دعم",
+      "columns": [
+        {
+          "name": "رقم المحادثة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المحادثة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء المحادثة"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "مغلقة"
+          ],
+          "note": "حالة المحادثة الحالية"
+        },
+        {
+          "name": "الوكيل",
+          "type": "text",
+          "concept": "owner",
+          "note": "عضو الفريق المسؤول عن المحادثة"
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق الذي يتبعه الوكيل"
+        },
+        {
+          "name": "عدد الردود",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد ردود الفريق المرسلة في المحادثة"
+        },
+        {
+          "name": "زمن أول رد بالدقائق",
+          "type": "number",
+          "note": "الدقائق بين الإنشاء وأول رد من الفريق"
+        },
+        {
+          "name": "زمن المعالجة بالدقائق",
+          "type": "number",
+          "note": "دقائق عمل الوكيل الفعلية على المحادثة"
+        },
+        {
+          "name": "زمن الحل بالساعات",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات من الإنشاء حتى الحل"
+        },
+        {
+          "name": "تقييم الرضا",
+          "type": "number",
+          "concept": "score",
+          "note": "تقييم العميل بعد الخدمة من 1 إلى 5 (فارغ إن لم يقيّم)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "conversations",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "الفريق",
+      "table": "conversations",
+      "column": "الفريق"
+    },
+    {
+      "label": "عضو الفريق",
+      "table": "conversations",
+      "column": "الوكيل"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "المحادثات الجديدة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات الجديدة' AS label, COUNT(*) AS value FROM {conversations} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) = 0"
+    },
+    {
+      "title": "زمن المعالجة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'زمن المعالجة (دقيقة)' AS label, AVG([زمن المعالجة بالدقائق]) AS value FROM {conversations}"
+    },
+    {
+      "title": "زمن الحل",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'زمن الحل (ساعة)' AS label, AVG([زمن الحل بالساعات]) AS value FROM {conversations}"
+    },
+    {
+      "title": "الحل من الرد الأول",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'الحل من الرد الأول ٪' AS label, 100.0 * SUM(CASE WHEN [عدد الردود] = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {conversations} WHERE [الحالة] = N'مغلقة'"
+    },
+    {
+      "title": "مؤشر الرضا",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'مؤشر الرضا ٪' AS label, 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS value FROM {conversations}"
+    },
+    {
+      "title": "زمن الرد الأول",
+      "type": "line",
+      "table": "conversations",
+      "xKey": "الأسبوع",
+      "yKey": "زمن الرد الأول (دقيقة)",
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7), [تاريخ الإنشاء]), 23) AS [الأسبوع], AVG([زمن أول رد بالدقائق]) AS [زمن الرد الأول (دقيقة)] FROM {conversations} WHERE [تاريخ الإنشاء] IS NOT NULL AND DATEDIFF(day, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7), [تاريخ الإنشاء]), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "الرضا حسب عضو الفريق",
+      "type": "bar",
+      "table": "conversations",
+      "xKey": "الوكيل",
+      "yKey": "الرضا ٪",
+      "sql": "SELECT TOP 12 [الوكيل], 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS [الرضا ٪] FROM {conversations} GROUP BY [الوكيل] ORDER BY [الرضا ٪] DESC"
+    }
+  ]
+}

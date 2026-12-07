@@ -1,0 +1,186 @@
+{
+  "id": "db-android-app-store",
+  "tables": [
+    {
+      "key": "store_daily",
+      "name": "إحصاءات المتجر اليومية",
+      "grain": "صف لكل يوم ودولة ونوع جهاز وإصدار أندرويد",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "يوم الإحصاء"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "دولة المستخدم"
+        },
+        {
+          "name": "نوع الجهاز",
+          "type": "text",
+          "key": true,
+          "values": [
+            "هاتف",
+            "جهاز لوحي",
+            "تلفاز",
+            "ساعة"
+          ],
+          "note": "فئة الجهاز"
+        },
+        {
+          "name": "إصدار أندرويد",
+          "type": "text",
+          "key": true,
+          "note": "إصدار نظام التشغيل مثل أندرويد 14"
+        },
+        {
+          "name": "الأجهزة النشطة",
+          "type": "number",
+          "concept": "headcount",
+          "note": "عدد الأجهزة النشطة التي تحتفظ بالتطبيق في نهاية اليوم"
+        },
+        {
+          "name": "تثبيتات المستخدمين",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد المستخدمين الذين ثبّتوا التطبيق في اليوم"
+        },
+        {
+          "name": "إلغاء التثبيت",
+          "type": "number",
+          "note": "عدد مرات إلغاء التثبيت في اليوم"
+        },
+        {
+          "name": "الأعطال",
+          "type": "number",
+          "note": "عدد أعطال التطبيق المسجلة في اليوم"
+        }
+      ]
+    },
+    {
+      "key": "reviews",
+      "name": "التقييمات",
+      "grain": "صف لكل تقييم مستخدم في المتجر",
+      "columns": [
+        {
+          "name": "رقم التقييم",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التقييم"
+        },
+        {
+          "name": "التقييم",
+          "type": "number",
+          "concept": "score",
+          "note": "عدد النجوم من 1 إلى 5"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "store_daily",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الدولة",
+      "table": "store_daily",
+      "column": "الدولة"
+    },
+    {
+      "label": "نوع الجهاز",
+      "table": "store_daily",
+      "column": "نوع الجهاز"
+    },
+    {
+      "label": "إصدار أندرويد",
+      "table": "store_daily",
+      "column": "إصدار أندرويد"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "التثبيتات على الأجهزة النشطة",
+      "type": "kpi",
+      "table": "store_daily",
+      "sql": "SELECT N'التثبيتات على الأجهزة النشطة' AS label, SUM(CASE WHEN s.[التاريخ] = m.ref THEN s.[الأجهزة النشطة] END) AS value FROM {store_daily} s CROSS JOIN (SELECT MAX([التاريخ]) AS ref FROM {store_daily}) m"
+    },
+    {
+      "title": "التثبيتات حسب المستخدم",
+      "type": "kpi",
+      "table": "store_daily",
+      "sql": "SELECT N'التثبيتات حسب المستخدم' AS label, SUM([تثبيتات المستخدمين]) AS value FROM {store_daily}"
+    },
+    {
+      "title": "إلغاء التثبيت",
+      "type": "kpi",
+      "table": "store_daily",
+      "sql": "SELECT N'إلغاء التثبيت' AS label, SUM([إلغاء التثبيت]) AS value FROM {store_daily}"
+    },
+    {
+      "title": "الأعطال",
+      "type": "kpi",
+      "table": "store_daily",
+      "sql": "SELECT N'الأعطال' AS label, SUM([الأعطال]) AS value FROM {store_daily}"
+    },
+    {
+      "title": "متوسط التقييم",
+      "type": "kpi",
+      "table": "reviews",
+      "sql": "SELECT N'متوسط التقييم (من 5)' AS label, AVG([التقييم]) AS value FROM {reviews}"
+    },
+    {
+      "title": "التثبيتات وإلغاؤها يوميًا",
+      "type": "line",
+      "table": "store_daily",
+      "xKey": "اليوم",
+      "series": [
+        {
+          "key": "التثبيتات",
+          "label": "التثبيتات"
+        },
+        {
+          "key": "إلغاء التثبيت",
+          "label": "إلغاء التثبيت"
+        }
+      ],
+      "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([تثبيتات المستخدمين]) AS [التثبيتات], SUM([إلغاء التثبيت]) AS [إلغاء التثبيت] FROM {store_daily} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(day, [التاريخ], (SELECT MAX([التاريخ]) FROM {store_daily})) < 30 GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "التثبيتات حسب إصدار أندرويد",
+      "type": "pie",
+      "table": "store_daily",
+      "sql": "SELECT TOP 6 [إصدار أندرويد] AS label, SUM([تثبيتات المستخدمين]) AS value FROM {store_daily} GROUP BY [إصدار أندرويد] ORDER BY value DESC"
+    },
+    {
+      "title": "التثبيتات وإلغاؤها حسب الجهاز",
+      "type": "bar",
+      "table": "store_daily",
+      "xKey": "نوع الجهاز",
+      "series": [
+        {
+          "key": "التثبيتات",
+          "label": "التثبيتات"
+        },
+        {
+          "key": "إلغاء التثبيت",
+          "label": "إلغاء التثبيت"
+        }
+      ],
+      "sql": "SELECT TOP 12 [نوع الجهاز], SUM([تثبيتات المستخدمين]) AS [التثبيتات], SUM([إلغاء التثبيت]) AS [إلغاء التثبيت] FROM {store_daily} GROUP BY [نوع الجهاز] ORDER BY [التثبيتات] DESC"
+    },
+    {
+      "title": "التثبيتات حسب الجهاز والدولة",
+      "type": "table",
+      "table": "store_daily",
+      "sql": "SELECT TOP 10 [الدولة], SUM(CASE WHEN [نوع الجهاز] = N'هاتف' THEN [تثبيتات المستخدمين] ELSE 0 END) AS [هاتف], SUM(CASE WHEN [نوع الجهاز] = N'جهاز لوحي' THEN [تثبيتات المستخدمين] ELSE 0 END) AS [جهاز لوحي], SUM([تثبيتات المستخدمين]) AS [إجمالي التثبيتات], SUM([إلغاء التثبيت]) AS [إلغاء التثبيت], SUM([الأعطال]) AS [الأعطال] FROM {store_daily} GROUP BY [الدولة] ORDER BY [إجمالي التثبيتات] DESC"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "pl-sales-product",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل فاتورة مبيعات لمنتج",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الفاتورة أو الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ الفاتورة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات صاحب الفاتورة"},
+        {"name": "المنتج", "type": "text", "concept": "product", "note": "المنتج المباع"},
+        {"name": "الدولة", "type": "text", "concept": "region", "note": "دولة العميل"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "قيمة المبيعات بعملة المصدر"},
+        {"name": "التكلفة", "type": "number", "concept": "cost", "note": "تكلفة البضاعة المباعة في الفاتورة"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل منتج وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "المنتج الذي يخصّه المستهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة المبيعات المستهدفة للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الطلب", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "المنتج", "table": "orders", "column": "المنتج"},
+    {"label": "الدولة", "table": "orders", "column": "الدولة"},
+    {"label": "المندوب", "table": "orders", "column": "المندوب"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "متوسط هامش الربح", "type": "kpi", "table": "orders", "sql": "SELECT N'هامش الربح ٪' AS label, 100.0 * SUM([قيمة الطلب] - [التكلفة]) / NULLIF(SUM([قيمة الطلب]), 0) AS value FROM {orders}"},
+    {"title": "عدد المناديب", "type": "kpi", "table": "orders", "sql": "SELECT N'عدد المناديب' AS label, COUNT(DISTINCT [المندوب]) AS value FROM {orders}"},
+    {"title": "الكمية المباعة", "type": "kpi", "table": "orders", "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {orders}"},
+    {"title": "العملاء", "type": "kpi", "table": "orders", "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders}"},
+    {"title": "متوسط المبيعات الشهرية", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط المبيعات الشهرية' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT FORMAT([تاريخ الطلب], 'yyyy-MM')), 0) AS value FROM {orders}"},
+    {"title": "تحقيق المستهدف", "type": "kpi", "table": "orders", "sql": "SELECT N'تحقيق المستهدف ٪' AS label, 100.0 * SUM([قيمة الطلب]) / NULLIF((SELECT SUM([المستهدف]) FROM {targets}), 0) AS value FROM {orders}"},
+    {"title": "المبيعات مقابل الربح شهريًا", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "المبيعات", "label": "المبيعات"}, {"key": "الربح", "label": "الربح"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات], SUM([قيمة الطلب] - [التكلفة]) AS [الربح] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "مبيعات المنتجات شهريًا", "type": "bar", "table": "orders", "xKey": "المنتج", "series": [{"key": "قبل شهرين", "label": "قبل شهرين"}, {"key": "الشهر السابق", "label": "الشهر السابق"}, {"key": "أحدث شهر", "label": "أحدث شهر"}], "sql": "SELECT TOP 12 o.[المنتج], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 2 THEN o.[قيمة الطلب] ELSE 0 END) AS [قبل شهرين], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 1 THEN o.[قيمة الطلب] ELSE 0 END) AS [الشهر السابق], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 0 THEN o.[قيمة الطلب] ELSE 0 END) AS [أحدث شهر] FROM {orders} o CROSS JOIN (SELECT MAX([تاريخ الطلب]) AS [أحدث تاريخ] FROM {orders}) m GROUP BY o.[المنتج] ORDER BY SUM(o.[قيمة الطلب]) DESC"},
+    {"title": "نسبة الربح الشهرية", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "الربح", "label": "الربح"}, {"key": "نسبة الربح ٪", "label": "نسبة الربح ٪"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب] - [التكلفة]) AS [الربح], 100.0 * SUM([قيمة الطلب] - [التكلفة]) / NULLIF(SUM([قيمة الطلب]), 0) AS [نسبة الربح ٪] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المنتج: المبيعات والربح", "type": "bar", "table": "orders", "xKey": "المنتج", "series": [{"key": "المبيعات", "label": "المبيعات"}, {"key": "الربح", "label": "الربح"}], "sql": "SELECT TOP 12 [المنتج], SUM([قيمة الطلب]) AS [المبيعات], SUM([قيمة الطلب] - [التكلفة]) AS [الربح] FROM {orders} GROUP BY [المنتج] ORDER BY [المبيعات] DESC"},
+    {"title": "بيانات المبيعات التفصيلية", "type": "table", "table": "orders", "sql": "SELECT TOP 15 [رقم الطلب] AS [الفاتورة], [تاريخ الطلب] AS [التاريخ], [المندوب], [المنتج], [الدولة], [الكمية], [قيمة الطلب] AS [المبيعات], [قيمة الطلب] - [التكلفة] AS [الربح] FROM {orders} ORDER BY [تاريخ الطلب] DESC"}
+  ]
+}

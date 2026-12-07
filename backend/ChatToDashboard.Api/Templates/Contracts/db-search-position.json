@@ -1,0 +1,32 @@
+{
+  "id": "db-search-position",
+  "tables": [
+    {
+      "key": "search",
+      "name": "أداء البحث",
+      "grain": "صف لكل يوم واستعلام وصفحة (كما يُصدَّر من أدوات مشرفي المواقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "الاستعلام", "type": "text", "key": true, "note": "عبارة البحث"},
+        {"name": "الصفحة", "type": "text", "key": true, "note": "رابط الصفحة التي ظهرت في النتائج"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات من نتائج البحث"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات الظهور في نتائج البحث"},
+        {"name": "الترتيب", "type": "number", "note": "متوسط ترتيب الظهور في النتائج لهذا الصف (1 هو الأعلى)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "search", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "search", "column": "الجهاز"}
+  ],
+  "widgets": [
+    {"title": "مرات الظهور", "type": "kpi", "table": "search", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {search}"},
+    {"title": "النقرات", "type": "kpi", "table": "search", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {search}"},
+    {"title": "متوسط الترتيب", "type": "kpi", "table": "search", "sql": "SELECT N'متوسط الترتيب' AS label, SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "استعلامات في الصفحة الأولى", "type": "kpi", "table": "search", "sql": "SELECT N'استعلامات في الصفحة الأولى' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 10 THEN [الاستعلام] END) AS value FROM {search}"},
+    {"title": "متوسط الترتيب يوميًا", "type": "line", "table": "search", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS [متوسط الترتيب] FROM {search} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {search})) GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "متوسط الترتيب"},
+    {"title": "الاستعلامات حسب فئة الترتيب", "type": "pie", "table": "search", "sql": "SELECT TOP 6 CASE WHEN [الترتيب] <= 3 THEN N'1–3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'أكثر من 50' END AS label, COUNT(DISTINCT [الاستعلام]) AS value FROM {search} WHERE [الترتيب] IS NOT NULL GROUP BY CASE WHEN [الترتيب] <= 3 THEN N'1–3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'أكثر من 50' END ORDER BY value DESC"},
+    {"title": "الصفحات حسب الظهور", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الصفحة], SUM([مرات الظهور]) AS [مرات الظهور], SUM([النقرات]) AS [النقرات], SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS [متوسط الترتيب] FROM {search} GROUP BY [الصفحة] ORDER BY [مرات الظهور] DESC"}
+  ]
+}

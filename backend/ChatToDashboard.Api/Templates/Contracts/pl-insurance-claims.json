@@ -1,0 +1,278 @@
+{
+ "id": "pl-insurance-claims",
+ "tables": [
+  {
+   "key": "policies",
+   "name": "الوثائق",
+   "grain": "صف لكل وثيقة تأمين",
+   "columns": [
+    {
+     "name": "رقم الوثيقة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف وثيقة التأمين"
+    },
+    {
+     "name": "تاريخ الإصدار",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إصدار الوثيقة أو تجديدها"
+    },
+    {
+     "name": "خط العمل",
+     "type": "text",
+     "concept": "category",
+     "note": "خط التأمين: المركبات، الطبي، الممتلكات، البحري، الحياة…"
+    },
+    {
+     "name": "المنطقة",
+     "type": "text",
+     "concept": "region",
+     "note": "المنطقة التي صدرت فيها الوثيقة"
+    },
+    {
+     "name": "نوع الوثيقة",
+     "type": "text",
+     "values": [
+      "جديدة",
+      "تجديد"
+     ],
+     "note": "هل الوثيقة إصدار جديد أم تجديد لوثيقة سابقة"
+    },
+    {
+     "name": "القسط",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قسط التأمين المكتتب للوثيقة بالريال"
+    },
+    {
+     "name": "المصروفات",
+     "type": "number",
+     "concept": "cost",
+     "note": "العمولات والمصاريف الإدارية المحمّلة على الوثيقة بالريال"
+    }
+   ]
+  },
+  {
+   "key": "claims",
+   "name": "المطالبات",
+   "grain": "صف لكل مطالبة",
+   "columns": [
+    {
+     "name": "رقم المطالبة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المطالبة"
+    },
+    {
+     "name": "تاريخ المطالبة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ تقديم المطالبة"
+    },
+    {
+     "name": "المؤمَّن له",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم المؤمَّن له صاحب المطالبة"
+    },
+    {
+     "name": "خط العمل",
+     "type": "text",
+     "concept": "category",
+     "note": "خط التأمين الذي تتبعه المطالبة"
+    },
+    {
+     "name": "مبلغ المطالبة",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "مبلغ المطالبة بالريال"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "task_status",
+     "values": [
+      "مفتوحة",
+      "مسوّاة",
+      "مرفوضة"
+     ],
+     "note": "حالة المطالبة الحالية"
+    },
+    {
+     "name": "مشبوهة",
+     "type": "text",
+     "values": [
+      "نعم",
+      "لا"
+     ],
+     "note": "هل صُنّفت المطالبة مشبوهة (احتيال محتمل)"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "السنة",
+   "table": "policies",
+   "column": "تاريخ الإصدار"
+  },
+  {
+   "label": "المنطقة",
+   "table": "policies",
+   "column": "المنطقة"
+  },
+  {
+   "label": "خط العمل",
+   "table": "policies",
+   "column": "خط العمل"
+  },
+  {
+   "label": "حالة المطالبة",
+   "table": "claims",
+   "column": "الحالة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الأقساط المكتتبة",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'الأقساط المكتتبة' AS label, SUM([القسط]) AS value FROM {policies}"
+  },
+  {
+   "title": "الوثائق",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'الوثائق' AS label, COUNT(DISTINCT [رقم الوثيقة]) AS value FROM {policies}"
+  },
+  {
+   "title": "الوثائق الجديدة",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'الوثائق الجديدة' AS label, COUNT(DISTINCT CASE WHEN [نوع الوثيقة] = N'جديدة' THEN [رقم الوثيقة] END) AS value FROM {policies}"
+  },
+  {
+   "title": "نسبة التجديد",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'نسبة التجديد ٪' AS label, 100.0 * SUM(CASE WHEN [نوع الوثيقة] = N'تجديد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {policies}"
+  },
+  {
+   "title": "نسبة الخسارة",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'نسبة الخسارة ٪' AS label, 100.0 * ISNULL((SELECT SUM([مبلغ المطالبة]) FROM {claims} WHERE [الحالة] <> N'مرفوضة'), 0) / NULLIF(SUM([القسط]), 0) AS value FROM {policies}"
+  },
+  {
+   "title": "النسبة المركبة",
+   "type": "kpi",
+   "table": "policies",
+   "sql": "SELECT N'النسبة المركبة ٪' AS label, 100.0 * (ISNULL((SELECT SUM([مبلغ المطالبة]) FROM {claims} WHERE [الحالة] <> N'مرفوضة'), 0) + ISNULL(SUM([المصروفات]), 0)) / NULLIF(SUM([القسط]), 0) AS value FROM {policies}"
+  },
+  {
+   "title": "نسبة التسوية",
+   "type": "kpi",
+   "table": "claims",
+   "sql": "SELECT N'نسبة التسوية ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مسوّاة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {claims}"
+  },
+  {
+   "title": "المطالبات المشبوهة",
+   "type": "kpi",
+   "table": "claims",
+   "sql": "SELECT N'المطالبات المشبوهة' AS label, COUNT(DISTINCT [رقم المطالبة]) AS value FROM {claims} WHERE [مشبوهة] = N'نعم'"
+  },
+  {
+   "title": "الأقساط مقابل المطالبات شهريًا",
+   "type": "bar",
+   "table": "policies",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الأقساط",
+     "label": "الأقساط"
+    },
+    {
+     "key": "المطالبات",
+     "label": "المطالبات"
+    }
+   ],
+   "sql": "SELECT TOP 12 t.m AS [الشهر], SUM(t.p) AS [الأقساط], SUM(t.c) AS [المطالبات] FROM (SELECT FORMAT([تاريخ الإصدار], 'yyyy-MM') AS m, [القسط] AS p, 0 AS c FROM {policies} WHERE [تاريخ الإصدار] IS NOT NULL UNION ALL SELECT FORMAT([تاريخ المطالبة], 'yyyy-MM'), 0, [مبلغ المطالبة] FROM {claims} WHERE [تاريخ المطالبة] IS NOT NULL AND [الحالة] <> N'مرفوضة') t GROUP BY t.m ORDER BY t.m"
+  },
+  {
+   "title": "نسبة الخسارة حسب خط العمل",
+   "type": "bar",
+   "table": "policies",
+   "xKey": "خط العمل",
+   "yKey": "نسبة الخسارة ٪",
+   "sql": "SELECT TOP 12 p.[خط العمل], 100.0 * ISNULL((SELECT SUM(c.[مبلغ المطالبة]) FROM {claims} c WHERE c.[خط العمل] = p.[خط العمل] AND c.[الحالة] <> N'مرفوضة'), 0) / NULLIF(SUM(p.[القسط]), 0) AS [نسبة الخسارة ٪] FROM {policies} p GROUP BY p.[خط العمل] ORDER BY [نسبة الخسارة ٪] DESC"
+  },
+  {
+   "title": "الأقساط حسب خط العمل",
+   "type": "pie",
+   "table": "policies",
+   "sql": "SELECT TOP 6 [خط العمل] AS label, SUM([القسط]) AS value FROM {policies} GROUP BY [خط العمل] ORDER BY value DESC"
+  },
+  {
+   "title": "المطالبات حسب الحالة",
+   "type": "pie",
+   "table": "claims",
+   "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {claims} GROUP BY [الحالة] ORDER BY value DESC"
+  },
+  {
+   "title": "حسب المنطقة",
+   "type": "bar",
+   "table": "policies",
+   "xKey": "المنطقة",
+   "yKey": "الأقساط",
+   "sql": "SELECT TOP 12 [المنطقة], SUM([القسط]) AS [الأقساط] FROM {policies} GROUP BY [المنطقة] ORDER BY [الأقساط] DESC"
+  },
+  {
+   "title": "أداء خطوط العمل",
+   "type": "table",
+   "table": "policies",
+   "sql": "SELECT TOP 12 p.[خط العمل], SUM(p.[القسط]) AS [الأقساط], ISNULL((SELECT SUM(c.[مبلغ المطالبة]) FROM {claims} c WHERE c.[خط العمل] = p.[خط العمل] AND c.[الحالة] <> N'مرفوضة'), 0) AS [المطالبات], 100.0 * ISNULL((SELECT SUM(c.[مبلغ المطالبة]) FROM {claims} c WHERE c.[خط العمل] = p.[خط العمل] AND c.[الحالة] <> N'مرفوضة'), 0) / NULLIF(SUM(p.[القسط]), 0) AS [نسبة الخسارة ٪], CASE WHEN SUM(p.[القسط]) >= ISNULL((SELECT SUM(c.[مبلغ المطالبة]) FROM {claims} c WHERE c.[خط العمل] = p.[خط العمل] AND c.[الحالة] <> N'مرفوضة'), 0) THEN N'ربح' ELSE N'خسارة' END AS [النتيجة] FROM {policies} p GROUP BY p.[خط العمل] ORDER BY [الأقساط] DESC"
+  },
+  {
+   "title": "سجل المطالبات",
+   "type": "table",
+   "table": "claims",
+   "sql": "SELECT TOP 15 [رقم المطالبة] AS [المطالبة], [تاريخ المطالبة] AS [التاريخ], [المؤمَّن له], [خط العمل] AS [الخط], [مبلغ المطالبة] AS [المبلغ], CASE WHEN [مشبوهة] = N'نعم' THEN N'مشبوهة' ELSE [الحالة] END AS [الحالة] FROM {claims} ORDER BY [تاريخ المطالبة] DESC"
+  },
+  {
+   "title": "عدد المطالبات شهريًا",
+   "type": "bar",
+   "table": "claims",
+   "xKey": "الشهر",
+   "yKey": "عدد المطالبات",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ المطالبة], 'yyyy-MM') AS [الشهر], COUNT(*) AS [عدد المطالبات] FROM {claims} WHERE [تاريخ المطالبة] IS NOT NULL GROUP BY FORMAT([تاريخ المطالبة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "المشبوهة حسب خط العمل",
+   "type": "bar",
+   "table": "claims",
+   "xKey": "خط العمل",
+   "yKey": "المطالبات المشبوهة",
+   "sql": "SELECT TOP 12 [خط العمل], COUNT(*) AS [المطالبات المشبوهة] FROM {claims} WHERE [مشبوهة] = N'نعم' GROUP BY [خط العمل] ORDER BY [المطالبات المشبوهة] DESC"
+  },
+  {
+   "title": "المطالبات ونسبة الخسارة",
+   "type": "line",
+   "table": "claims",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المطالبات",
+     "label": "المطالبات"
+    },
+    {
+     "key": "نسبة الخسارة ٪",
+     "label": "نسبة الخسارة ٪"
+    }
+   ],
+   "sql": "SELECT TOP 24 t.m AS [الشهر], SUM(t.c) AS [المطالبات], 100.0 * SUM(t.c) / NULLIF(SUM(t.p), 0) AS [نسبة الخسارة ٪] FROM (SELECT FORMAT([تاريخ الإصدار], 'yyyy-MM') AS m, [القسط] AS p, 0 AS c FROM {policies} WHERE [تاريخ الإصدار] IS NOT NULL UNION ALL SELECT FORMAT([تاريخ المطالبة], 'yyyy-MM'), 0, [مبلغ المطالبة] FROM {claims} WHERE [تاريخ المطالبة] IS NOT NULL AND [الحالة] <> N'مرفوضة') t GROUP BY t.m ORDER BY t.m"
+  }
+ ]
+}

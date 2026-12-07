@@ -1,0 +1,87 @@
+{
+  "id": "pl-store-performance",
+  "tables": [
+    {
+      "key": "sales",
+      "name": "المعاملات",
+      "grain": "صف لكل منتج في معاملة بيع",
+      "columns": [
+        {"name": "رقم المعاملة", "type": "text", "concept": "record_id", "key": true, "note": "رقم الفاتورة أو المعاملة عند نقطة البيع"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "المنتج المباع في هذا البند"},
+        {"name": "تاريخ المعاملة", "type": "date", "concept": "order_date", "note": "تاريخ البيع"},
+        {"name": "المتجر", "type": "text", "note": "اسم المتجر أو الموقع الذي تمت فيه المعاملة"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية للمتجر"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المنتج (أزياء، إلكترونيات…)"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "رقم العميل أو اسمه"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة في البند"},
+        {"name": "إجمالي المبيعات", "type": "number", "concept": "revenue", "note": "قيمة البند قبل الخصم بعملة المصدر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم على البند"},
+        {"name": "تكلفة المبيعات", "type": "number", "concept": "cost", "note": "تكلفة البضاعة المباعة في البند"}
+      ]
+    },
+    {
+      "key": "stores",
+      "name": "المتاجر",
+      "grain": "صف لكل متجر",
+      "columns": [
+        {"name": "المتجر", "type": "text", "concept": "name", "key": true, "note": "اسم المتجر كما يرد في المعاملات"},
+        {"name": "المساحة", "type": "number", "note": "مساحة البيع بالقدم المربع"}
+      ]
+    },
+    {
+      "key": "visits",
+      "name": "زيارات المتاجر",
+      "grain": "صف لكل متجر ويوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارة"},
+        {"name": "المتجر", "type": "text", "key": true, "note": "اسم المتجر"},
+        {"name": "عدد الزوار", "type": "number", "concept": "visits", "note": "عدد الزوار الداخلين إلى المتجر في اليوم"}
+      ]
+    },
+    {
+      "key": "forecast",
+      "name": "المبيعات المتوقعة",
+      "grain": "صف لكل شهر وفئة ومنطقة",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الفئة", "type": "text", "concept": "category", "key": true, "note": "فئة المنتج"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "key": true, "note": "المنطقة الجغرافية"},
+        {"name": "المبيعات المتوقعة", "type": "number", "concept": "target", "note": "صافي المبيعات المتوقع للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ المعاملة", "table": "sales", "column": "تاريخ المعاملة"},
+    {"label": "المنطقة", "table": "sales", "column": "المنطقة"},
+    {"label": "المتجر", "table": "sales", "column": "المتجر"},
+    {"label": "الفئة", "table": "sales", "column": "الفئة"}
+  ],
+  "widgets": [
+    {"title": "الإيرادات", "type": "kpi", "table": "sales", "sql": "SELECT N'الإيرادات (صافي المبيعات)' AS label, SUM([إجمالي المبيعات] - [الخصم]) AS value FROM {sales}"},
+    {"title": "صافي الربح", "type": "kpi", "table": "sales", "sql": "SELECT N'صافي الربح' AS label, SUM([إجمالي المبيعات] - [الخصم] - [تكلفة المبيعات]) AS value FROM {sales}"},
+    {"title": "صافي الدخل لكل قدم مربع", "type": "kpi", "table": "sales", "sql": "SELECT N'صافي الدخل لكل قدم مربع' AS label, SUM([إجمالي المبيعات] - [الخصم] - [تكلفة المبيعات]) / NULLIF((SELECT SUM([المساحة]) FROM {stores}), 0) AS value FROM {sales}"},
+    {"title": "معدل الاحتفاظ بالعملاء", "type": "kpi", "table": "sales", "sql": "SELECT N'العملاء العائدون ٪' AS label, 100.0 * SUM(CASE WHEN c.[عدد المعاملات] > 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM (SELECT [العميل], COUNT(DISTINCT [رقم المعاملة]) AS [عدد المعاملات] FROM {sales} GROUP BY [العميل]) c"},
+    {"title": "المبيعات لكل قدم مربع حسب الموقع", "type": "bar", "table": "sales", "xKey": "المتجر", "series": [{"key": "العام السابق", "label": "العام السابق"}, {"key": "العام الحالي", "label": "العام الحالي"}], "sql": "SELECT TOP 12 t.[المتجر], SUM(CASE WHEN YEAR(t.[تاريخ المعاملة]) = m.[السنة] - 1 THEN t.[إجمالي المبيعات] - t.[الخصم] ELSE 0 END) / NULLIF(MAX(s.[المساحة]), 0) AS [العام السابق], SUM(CASE WHEN YEAR(t.[تاريخ المعاملة]) = m.[السنة] THEN t.[إجمالي المبيعات] - t.[الخصم] ELSE 0 END) / NULLIF(MAX(s.[المساحة]), 0) AS [العام الحالي] FROM {sales} t JOIN {stores} s ON s.[المتجر] = t.[المتجر] CROSS JOIN (SELECT YEAR(MAX([تاريخ المعاملة])) AS [السنة] FROM {sales}) m GROUP BY t.[المتجر] ORDER BY [العام الحالي] DESC"},
+    {"title": "الوحدات لكل معاملة حسب المنتج", "type": "bar", "table": "sales", "xKey": "المنتج", "yKey": "الوحدات لكل معاملة", "sql": "SELECT TOP 12 [المنتج], SUM([الكمية]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS [الوحدات لكل معاملة] FROM {sales} GROUP BY [المنتج] ORDER BY [الوحدات لكل معاملة] DESC"},
+    {"title": "المبيعات حسب المنتج والسنة", "type": "bar", "table": "sales", "xKey": "المنتج", "series": [{"key": "العام السابق", "label": "العام السابق"}, {"key": "العام الحالي", "label": "العام الحالي"}], "sql": "SELECT TOP 12 t.[المنتج], SUM(CASE WHEN YEAR(t.[تاريخ المعاملة]) = m.[السنة] - 1 THEN t.[إجمالي المبيعات] - t.[الخصم] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR(t.[تاريخ المعاملة]) = m.[السنة] THEN t.[إجمالي المبيعات] - t.[الخصم] ELSE 0 END) AS [العام الحالي] FROM {sales} t CROSS JOIN (SELECT YEAR(MAX([تاريخ المعاملة])) AS [السنة] FROM {sales}) m GROUP BY t.[المنتج] ORDER BY [العام الحالي] DESC"},
+    {"title": "المبيعات الإجمالية", "type": "kpi", "table": "sales", "sql": "SELECT N'المبيعات الإجمالية' AS label, SUM([إجمالي المبيعات]) AS value FROM {sales}"},
+    {"title": "متوسط المبيعات اليومية", "type": "kpi", "table": "sales", "sql": "SELECT N'متوسط المبيعات اليومية' AS label, SUM([إجمالي المبيعات] - [الخصم]) / NULLIF(COUNT(DISTINCT [تاريخ المعاملة]), 0) AS value FROM {sales}"},
+    {"title": "قيمة معاملة العميل (المتوسط)", "type": "kpi", "table": "sales", "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM([إجمالي المبيعات] - [الخصم]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS value FROM {sales}"},
+    {"title": "متوسط الوحدات لكل عميل", "type": "kpi", "table": "sales", "sql": "SELECT N'متوسط الوحدات لكل عميل' AS label, SUM([الكمية]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {sales}"},
+    {"title": "إيرادات المتاجر الرئيسية", "type": "table", "table": "sales", "sql": "SELECT TOP 10 [المتجر], SUM([إجمالي المبيعات]) AS [إجمالي المبيعات], SUM([الخصم]) AS [الخصم], SUM([إجمالي المبيعات] - [الخصم]) AS [صافي المبيعات], SUM([تكلفة المبيعات]) AS [تكلفة المبيعات], SUM([إجمالي المبيعات] - [الخصم] - [تكلفة المبيعات]) AS [إجمالي الربح], 100.0 * SUM([إجمالي المبيعات] - [الخصم] - [تكلفة المبيعات]) / NULLIF(SUM([إجمالي المبيعات] - [الخصم]), 0) AS [هامش الربح ٪] FROM {sales} GROUP BY [المتجر] ORDER BY [صافي المبيعات] DESC"},
+    {"title": "المبيعات حسب الفئة", "type": "bar", "table": "sales", "xKey": "الفئة", "series": [{"key": "صافي المبيعات", "label": "صافي المبيعات"}, {"key": "إجمالي الربح", "label": "إجمالي الربح"}], "sql": "SELECT TOP 12 [الفئة], SUM([إجمالي المبيعات] - [الخصم]) AS [صافي المبيعات], SUM([إجمالي المبيعات] - [الخصم] - [تكلفة المبيعات]) AS [إجمالي الربح] FROM {sales} GROUP BY [الفئة] ORDER BY [صافي المبيعات] DESC"},
+    {"title": "المبيعات حسب المنطقة الجغرافية", "type": "pie", "table": "sales", "sql": "SELECT TOP 6 [المنطقة] AS label, SUM([إجمالي المبيعات] - [الخصم]) AS value FROM {sales} GROUP BY [المنطقة] ORDER BY value DESC"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "sales", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * COUNT(DISTINCT [رقم المعاملة]) / NULLIF((SELECT SUM([عدد الزوار]) FROM {visits}), 0) AS value FROM {sales}"},
+    {"title": "قيمة السلة (المتوسط)", "type": "line", "table": "sales", "xKey": "اليوم", "yKey": "متوسط قيمة السلة", "sql": "SELECT TOP 31 FORMAT([تاريخ المعاملة], 'yyyy-MM-dd') AS [اليوم], SUM([إجمالي المبيعات] - [الخصم]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS [متوسط قيمة السلة] FROM {sales} WHERE [تاريخ المعاملة] >= DATEADD(day, -29, (SELECT MAX([تاريخ المعاملة]) FROM {sales})) GROUP BY FORMAT([تاريخ المعاملة], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "sales", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([إجمالي المبيعات]) AS value FROM {sales}"},
+    {"title": "إجمالي عدد العملاء", "type": "kpi", "table": "sales", "sql": "SELECT N'إجمالي عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {sales}"},
+    {"title": "متوسط قيمة المعاملة", "type": "kpi", "table": "sales", "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM([إجمالي المبيعات] - [الخصم]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS value FROM {sales}"},
+    {"title": "متوسط الوحدات في المعاملة", "type": "kpi", "table": "sales", "sql": "SELECT N'متوسط الوحدات في المعاملة' AS label, SUM([الكمية]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS value FROM {sales}"},
+    {"title": "أكثر المنتجات مبيعًا هذا العام", "type": "bar", "table": "sales", "xKey": "المنتج", "yKey": "صافي المبيعات", "sql": "SELECT TOP 10 [المنتج], SUM([إجمالي المبيعات] - [الخصم]) AS [صافي المبيعات] FROM {sales} WHERE YEAR([تاريخ المعاملة]) = (SELECT YEAR(MAX([تاريخ المعاملة])) FROM {sales}) GROUP BY [المنتج] ORDER BY [صافي المبيعات] DESC"},
+    {"title": "أكثر المنتجات مبيعًا العام السابق", "type": "bar", "table": "sales", "xKey": "المنتج", "yKey": "صافي المبيعات", "sql": "SELECT TOP 10 [المنتج], SUM([إجمالي المبيعات] - [الخصم]) AS [صافي المبيعات] FROM {sales} WHERE YEAR([تاريخ المعاملة]) = (SELECT YEAR(MAX([تاريخ المعاملة])) - 1 FROM {sales}) GROUP BY [المنتج] ORDER BY [صافي المبيعات] DESC"},
+    {"title": "الزوار مقابل إجمالي العملاء", "type": "line", "table": "visits", "xKey": "الشهر", "series": [{"key": "الزوار", "label": "الزوار"}, {"key": "إجمالي العملاء", "label": "إجمالي العملاء"}], "sql": "SELECT TOP 24 u.[الشهر], SUM(u.[زوار]) AS [الزوار], COUNT(DISTINCT u.[عميل]) AS [إجمالي العملاء] FROM (SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], [عدد الزوار] AS [زوار], CAST(NULL AS NVARCHAR(400)) AS [عميل] FROM {visits} WHERE [التاريخ] IS NOT NULL UNION ALL SELECT FORMAT([تاريخ المعاملة], 'yyyy-MM'), 0, [العميل] FROM {sales} WHERE [تاريخ المعاملة] IS NOT NULL) u GROUP BY u.[الشهر] ORDER BY u.[الشهر]"},
+    {"title": "سعر الوحدة في كل معاملة", "type": "line", "table": "sales", "xKey": "الشهر", "yKey": "متوسط سعر الوحدة", "sql": "SELECT TOP 24 FORMAT([تاريخ المعاملة], 'yyyy-MM') AS [الشهر], SUM([إجمالي المبيعات] - [الخصم]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر الوحدة] FROM {sales} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY FORMAT([تاريخ المعاملة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المبيعات الفعلية مقابل المتوقعة حسب الفئة", "type": "bar", "table": "sales", "xKey": "الفئة", "series": [{"key": "الفعلية", "label": "الفعلية"}, {"key": "المتوقعة", "label": "المتوقعة"}], "sql": "SELECT TOP 12 u.[الفئة], SUM(u.[فعلي]) AS [الفعلية], SUM(u.[متوقع]) AS [المتوقعة] FROM (SELECT [الفئة], [إجمالي المبيعات] - [الخصم] AS [فعلي], 0 AS [متوقع] FROM {sales} UNION ALL SELECT [الفئة], 0, [المبيعات المتوقعة] FROM {forecast}) u GROUP BY u.[الفئة] ORDER BY [الفعلية] DESC"},
+    {"title": "المبيعات الفعلية مقابل المتوقعة حسب المنطقة", "type": "bar", "table": "sales", "xKey": "المنطقة", "series": [{"key": "الفعلية", "label": "الفعلية"}, {"key": "المتوقعة", "label": "المتوقعة"}], "sql": "SELECT TOP 12 u.[المنطقة], SUM(u.[فعلي]) AS [الفعلية], SUM(u.[متوقع]) AS [المتوقعة] FROM (SELECT [المنطقة], [إجمالي المبيعات] - [الخصم] AS [فعلي], 0 AS [متوقع] FROM {sales} UNION ALL SELECT [المنطقة], 0, [المبيعات المتوقعة] FROM {forecast}) u GROUP BY u.[المنطقة] ORDER BY [الفعلية] DESC"}
+  ]
+}

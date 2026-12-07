@@ -1,0 +1,36 @@
+{
+  "id": "db-website-awareness",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وقناة وجهاز كما يُصدَّر من منصة تحليلات الموقع",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارة مثل بحث عضوي أو مباشر أو تواصل اجتماعي أو بحث مدفوع"},
+        {"name": "الجهاز", "type": "text", "concept": "category", "key": true, "note": "فئة الجهاز: جوال أو حاسب مكتبي أو جهاز لوحي"},
+        {"name": "المستخدمون النشطون", "type": "number", "note": "عدد المستخدمين النشطين"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات التي تفاعل فيها الزائر (غير المرتدة)"},
+        {"name": "عدد الأحداث", "type": "number", "note": "عدد الأحداث المسجّلة (مشاهدة صفحة، نقرة، تمرير…)"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "إجمالي الإيرادات المحققة من الموقع بالريال"},
+        {"name": "المستخدمون الدافعون", "type": "number", "note": "عدد المستخدمين الذين أتمّوا عملية شراء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "traffic", "column": "الجهاز"},
+    {"label": "القناة", "table": "traffic", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "عدد الأحداث", "type": "kpi", "table": "traffic", "sql": "SELECT N'عدد الأحداث' AS label, SUM([عدد الأحداث]) AS value FROM {traffic}"},
+    {"title": "الجلسات لكل مستخدم", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات لكل مستخدم' AS label, SUM([الجلسات]) / NULLIF(SUM([المستخدمون النشطون]), 0) AS value FROM {traffic}"},
+    {"title": "الجلسات المتفاعلة", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات المتفاعلة' AS label, SUM([الجلسات المتفاعلة]) AS value FROM {traffic}"},
+    {"title": "معدل التفاعل", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل التفاعل ٪' AS label, 100.0 * SUM([الجلسات المتفاعلة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "متوسط الإيراد لكل مستخدم دافع (ARPPU)", "type": "kpi", "table": "traffic", "sql": "SELECT N'متوسط الإيراد لكل مستخدم دافع (ر.س)' AS label, SUM([الإيرادات]) / NULLIF(SUM([المستخدمون الدافعون]), 0) AS value FROM {traffic}"},
+    {"title": "الجلسات المتفاعلة يوميًا", "type": "line", "table": "traffic", "xKey": "اليوم", "yKey": "الجلسات المتفاعلة", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الجلسات المتفاعلة]) AS [الجلسات المتفاعلة] FROM {traffic} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الجلسات حسب المصدر", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [القناة] AS label, SUM([الجلسات]) AS value FROM {traffic} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "مصادر الجلسات", "type": "table", "table": "traffic", "sql": "SELECT TOP 12 [القناة] AS [المصدر], SUM([الجلسات]) AS [الجلسات], SUM([الجلسات المتفاعلة]) AS [الجلسات المتفاعلة], ROUND(100.0 * SUM([الجلسات المتفاعلة]) / NULLIF(SUM([الجلسات]), 0), 1) AS [معدل التفاعل ٪] FROM {traffic} GROUP BY [القناة] ORDER BY [الجلسات] DESC"}
+  ]
+}

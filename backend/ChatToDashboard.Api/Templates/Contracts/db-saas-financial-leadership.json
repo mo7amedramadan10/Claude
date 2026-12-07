@@ -1,0 +1,370 @@
+{
+ "id": "db-saas-financial-leadership",
+ "tables": [
+  {
+   "key": "bank",
+   "name": "الحركات البنكية",
+   "grain": "صف لكل حركة إيداع أو سحب في حساب بنكي",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الحركة البنكية"
+    },
+    {
+     "name": "الحساب",
+     "type": "text",
+     "note": "اسم الحساب البنكي أو البطاقة"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "رصيد افتتاحي",
+      "إيداع",
+      "سحب"
+     ],
+     "note": "إيداع أو سحب، ويُدخل رصيد أول المدة كحركة رصيد افتتاحي"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "مبلغ الحركة بقيمة موجبة"
+    }
+   ]
+  },
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد",
+      "مستردات"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "subs",
+   "name": "حركات الاشتراكات",
+   "grain": "صف لكل حركة على اشتراك عميل",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حركة الاشتراك"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "note": "تاريخ بدء الاشتراك أو تغييره أو إلغائه"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "العميل صاحب الاشتراك"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "جديد",
+      "ترقية",
+      "إعادة تفعيل",
+      "تخفيض",
+      "إلغاء"
+     ],
+     "note": "ما حدث للاشتراك في هذه الحركة"
+    },
+    {
+     "name": "قيمة الإيراد الشهري",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مقدار التغيّر في الإيراد الشهري المتكرر بسبب الحركة بقيمة موجبة"
+    }
+   ]
+  },
+  {
+   "key": "deals",
+   "name": "الصفقات",
+   "grain": "صف لكل صفقة في مسار البيع",
+   "columns": [
+    {
+     "name": "رقم الصفقة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الصفقة"
+    },
+    {
+     "name": "المسار",
+     "type": "text",
+     "note": "مسار المبيعات الذي تتبعه الصفقة مثل مبيعات جديدة أو تجديد"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "deal_status",
+     "values": [
+      "مفتوحة",
+      "مكسوبة",
+      "مخسورة"
+     ],
+     "note": "حالة الصفقة"
+    },
+    {
+     "name": "قيمة الصفقة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة الصفقة"
+    }
+   ]
+  },
+  {
+   "key": "web",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "اليوم الذي تخصّه الأرقام"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد جلسات الزوار في اليوم"
+    },
+    {
+     "name": "التسجيلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد الحسابات الجديدة المسجَّلة في اليوم"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "الحساب البنكي",
+   "table": "bank",
+   "column": "الحساب"
+  },
+  {
+   "label": "مسار المبيعات",
+   "table": "deals",
+   "column": "المسار"
+  },
+  {
+   "label": "تاريخ الاشتراك",
+   "table": "subs",
+   "column": "تاريخ الحركة"
+  },
+  {
+   "label": "تاريخ الزيارة",
+   "table": "web",
+   "column": "التاريخ"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الرصيد البنكي",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'الرصيد البنكي' AS label, SUM(CASE WHEN [نوع الحركة] = N'سحب' THEN -[المبلغ] ELSE [المبلغ] END) AS value FROM {bank}"
+  },
+  {
+   "title": "هامش الربح الإجمالي",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش الربح الإجمالي ٪' AS label, 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "الإيراد الشهري المتكرر (MRR)",
+   "type": "kpi",
+   "table": "subs",
+   "sql": "SELECT N'الإيراد الشهري المتكرر (MRR)' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الإيراد الشهري] ELSE [قيمة الإيراد الشهري] END) AS value FROM {subs}"
+  },
+  {
+   "title": "الفواتير المدفوعة",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'الفواتير المدفوعة (المحصَّل)' AS label, SUM(CASE WHEN [نوع الحركة] = N'إيداع' THEN [المبلغ] ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "المبالغ المستردة",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'المبالغ المستردة' AS label, SUM(CASE WHEN [نوع البند] = N'مستردات' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "معدل الاحتفاظ بالعملاء",
+   "type": "kpi",
+   "table": "subs",
+   "sql": "SELECT N'معدل الاحتفاظ بالعملاء ٪' AS label, 100.0 * (COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'جديد' THEN [العميل] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [العميل] END)) / NULLIF(COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'جديد' THEN [العميل] END), 0) AS value FROM {subs}"
+  },
+  {
+   "title": "الإيرادات مقابل المصروفات",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيرادات",
+     "label": "الإيرادات"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS [الإيرادات], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الرصيد حسب الحساب البنكي",
+   "type": "bar",
+   "table": "bank",
+   "xKey": "الحساب",
+   "yKey": "الرصيد",
+   "sql": "SELECT TOP 12 [الحساب], SUM(CASE WHEN [نوع الحركة] = N'سحب' THEN -[المبلغ] ELSE [المبلغ] END) AS [الرصيد] FROM {bank} GROUP BY [الحساب] ORDER BY [الرصيد] DESC"
+  },
+  {
+   "title": "حركة الإيراد المتكرر",
+   "type": "bar",
+   "table": "subs",
+   "xKey": "الحركة",
+   "yKey": "الإيراد الشهري",
+   "sql": "SELECT TOP 12 v.[الحركة], SUM(s.[قيمة الإيراد الشهري] * CASE s.[نوع الحركة] WHEN N'جديد' THEN v.c1 WHEN N'ترقية' THEN v.c2 WHEN N'إعادة تفعيل' THEN v.c3 WHEN N'تخفيض' THEN v.c4 WHEN N'إلغاء' THEN v.c5 ELSE 0 END) AS [الإيراد الشهري] FROM {subs} s CROSS JOIN (VALUES (1, N'جديد', 1, 0, 0, 0, 0), (2, N'ترقيات', 0, 1, 0, 0, 0), (3, N'إعادة تفعيل', 0, 0, 1, 0, 0), (4, N'تخفيضات', 0, 0, 0, -1, 0), (5, N'فاقد', 0, 0, 0, 0, -1), (6, N'صافي الجديد', 1, 1, 1, -1, -1)) v(o, [الحركة], c1, c2, c3, c4, c5) GROUP BY v.o, v.[الحركة] ORDER BY v.o"
+  },
+  {
+   "title": "هامش الربح الإجمالي",
+   "type": "line",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "yKey": "الهامش ٪",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [الهامش ٪] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الصفقات المكسوبة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'الصفقات المكسوبة' AS label, SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN 1 ELSE 0 END) AS value FROM {deals}"
+  },
+  {
+   "title": "متوسط قيمة الصفقة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'متوسط قيمة الصفقة' AS label, SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN [قيمة الصفقة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN 1 ELSE 0 END), 0) AS value FROM {deals}"
+  },
+  {
+   "title": "متوسط معدل الإغلاق",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'متوسط معدل الإغلاق ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [الحالة] IN (N'مكسوبة', N'مخسورة') THEN 1 ELSE 0 END), 0) AS value FROM {deals}"
+  },
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"
+  },
+  {
+   "title": "التسجيلات",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'التسجيلات' AS label, SUM([التسجيلات]) AS value FROM {web}"
+  },
+  {
+   "title": "الاشتراكات الجديدة",
+   "type": "kpi",
+   "table": "subs",
+   "sql": "SELECT N'الاشتراكات الجديدة' AS label, SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN 1 ELSE 0 END) AS value FROM {subs}"
+  },
+  {
+   "title": "معدل التحويل",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'معدل التحويل من الزيارة إلى الاشتراك ٪' AS label, 100.0 * (SELECT COUNT(*) FROM {subs} WHERE [نوع الحركة] = N'جديد') / NULLIF((SELECT SUM([الجلسات]) FROM {web}), 0) AS value"
+  },
+  {
+   "title": "من الزيارة إلى الاشتراك",
+   "type": "funnel",
+   "table": "web",
+   "sql": "SELECT v.label, CASE v.o WHEN 1 THEN (SELECT SUM([الجلسات]) FROM {web}) WHEN 2 THEN (SELECT SUM([التسجيلات]) FROM {web}) ELSE (SELECT COUNT(*) FROM {subs} WHERE [نوع الحركة] = N'جديد') END AS value FROM (VALUES (1, N'الجلسات'), (2, N'التسجيلات'), (3, N'الاشتراكات الجديدة')) v(o, label) ORDER BY v.o"
+  },
+  {
+   "title": "التسجيلات والاشتراكات الجديدة",
+   "type": "bar",
+   "table": "web",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "التسجيلات",
+     "label": "التسجيلات"
+    },
+    {
+     "key": "الاشتراكات الجديدة",
+     "label": "الاشتراكات الجديدة"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT(w.[التاريخ], 'yyyy-MM') AS [الشهر], SUM(w.[التسجيلات]) AS [التسجيلات], ISNULL(MAX(n.c), 0) AS [الاشتراكات الجديدة] FROM {web} w LEFT JOIN (SELECT FORMAT([تاريخ الحركة], 'yyyy-MM') AS m, COUNT(*) AS c FROM {subs} WHERE [نوع الحركة] = N'جديد' GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM')) n ON n.m = FORMAT(w.[التاريخ], 'yyyy-MM') WHERE w.[التاريخ] IS NOT NULL AND w.[التاريخ] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([التاريخ])), MONTH(MAX([التاريخ])), 1) FROM {web})) GROUP BY FORMAT(w.[التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الصفقات المكسوبة حسب المسار",
+   "type": "bar",
+   "table": "deals",
+   "xKey": "المسار",
+   "yKey": "الصفقات المكسوبة",
+   "sql": "SELECT TOP 12 [المسار], COUNT(*) AS [الصفقات المكسوبة] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [المسار] ORDER BY [الصفقات المكسوبة] DESC"
+  },
+  {
+   "title": "الجلسات شهريًا",
+   "type": "line",
+   "table": "web",
+   "xKey": "الشهر",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات] FROM {web} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

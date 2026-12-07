@@ -1,0 +1,197 @@
+{
+ "id": "db-subscriptions-payments-overview",
+ "tables": [
+  {
+   "key": "moves",
+   "name": "حركات الاشتراكات",
+   "grain": "صف لكل حركة على اشتراك (جديد، ترقية، تخفيض، إلغاء، إعادة تفعيل)",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حركة الاشتراك الفريد"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ حدوث الحركة على الاشتراك"
+    },
+    {
+     "name": "رقم الاشتراك",
+     "type": "text",
+     "note": "معرّف الاشتراك الذي وقعت عليه الحركة"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل أو الحساب المشترك"
+    },
+    {
+     "name": "الخطة",
+     "type": "text",
+     "concept": "category",
+     "note": "خطة الاشتراك (الأساسية، الاحترافية، المؤسسات…)"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "جديد",
+      "ترقية",
+      "تخفيض",
+      "إلغاء",
+      "إعادة تفعيل"
+     ],
+     "note": "نوع التغيّر على الاشتراك"
+    },
+    {
+     "name": "قيمة الحركة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مقدار التغيّر في الإيراد الشهري المتكرر بقيمة موجبة دائمًا (بعملة المصدر)"
+    }
+   ]
+  },
+  {
+   "key": "payments",
+   "name": "المدفوعات",
+   "grain": "صف لكل دفعة مستلمة من عميل",
+   "columns": [
+    {
+     "name": "رقم الدفعة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الدفعة الفريد"
+    },
+    {
+     "name": "تاريخ الدفع",
+     "type": "date",
+     "concept": "order_date",
+     "note": "تاريخ استلام الدفعة"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "المبلغ المستلم بعملة المصدر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الخطة",
+   "table": "moves",
+   "column": "الخطة"
+  },
+  {
+   "label": "الفترة",
+   "table": "moves",
+   "column": "تاريخ الحركة"
+  },
+  {
+   "label": "تاريخ الدفع",
+   "table": "payments",
+   "column": "تاريخ الدفع"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "المدفوعات المستلمة",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'المدفوعات المستلمة' AS label, SUM([المبلغ]) AS value FROM {payments}"
+  },
+  {
+   "title": "العملاء الجدد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'العملاء الجدد هذا الشهر' AS label, COUNT(DISTINCT CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'جديد' THEN [العميل] END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الإيراد الشهري المتكرر (MRR)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد الشهري المتكرر (MRR)' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "انخفاض الإيراد (Churn)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'انخفاض الإيراد هذا الشهر' AS label, ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END), 0) + ISNULL(SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END), 0) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الاشتراكات النشطة",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الاشتراكات النشطة' AS label, COUNT(DISTINCT CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN [رقم الاشتراك] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [رقم الاشتراك] END) AS value FROM {moves}"
+  },
+  {
+   "title": "عدد العملاء",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN [العميل] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [العميل] END) AS value FROM {moves}"
+  },
+  {
+   "title": "حركة الإيراد المتكرر",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "جديد",
+     "label": "جديد"
+    },
+    {
+     "key": "ترقيات",
+     "label": "ترقيات"
+    },
+    {
+     "key": "تخفيضات",
+     "label": "تخفيضات"
+    },
+    {
+     "key": "فاقد",
+     "label": "فاقد"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS [جديد], SUM(CASE WHEN [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END) AS [ترقيات], -SUM(CASE WHEN [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END) AS [تخفيضات], -SUM(CASE WHEN [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) AS [فاقد] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) FROM {moves})) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الاشتراكات حسب الخطة",
+   "type": "pie",
+   "table": "moves",
+   "sql": "SELECT TOP 6 [الخطة] AS label, COUNT(DISTINCT CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN [رقم الاشتراك] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [رقم الاشتراك] END) AS value FROM {moves} GROUP BY [الخطة] ORDER BY value DESC"
+  },
+  {
+   "title": "المدفوعات المستلمة شهريًا",
+   "type": "bar",
+   "table": "payments",
+   "xKey": "الشهر",
+   "yKey": "المدفوعات",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الدفع], 'yyyy-MM') AS [الشهر], SUM([المبلغ]) AS [المدفوعات] FROM {payments} WHERE [تاريخ الدفع] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الدفع])), MONTH(MAX([تاريخ الدفع])), 1) FROM {payments})) GROUP BY FORMAT([تاريخ الدفع], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الاشتراكات النشطة والعملاء",
+   "type": "line",
+   "table": "moves",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الاشتراكات النشطة",
+     "label": "الاشتراكات النشطة"
+    },
+    {
+     "key": "العملاء",
+     "label": "العملاء"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(COUNT(DISTINCT CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN [رقم الاشتراك] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [رقم الاشتراك] END)) OVER (ORDER BY FORMAT([تاريخ الحركة], 'yyyy-MM') ROWS UNBOUNDED PRECEDING) AS [الاشتراكات النشطة], SUM(COUNT(DISTINCT CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN [العميل] END) - COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [العميل] END)) OVER (ORDER BY FORMAT([تاريخ الحركة], 'yyyy-MM') ROWS UNBOUNDED PRECEDING) AS [العملاء] FROM {moves} WHERE [تاريخ الحركة] IS NOT NULL GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

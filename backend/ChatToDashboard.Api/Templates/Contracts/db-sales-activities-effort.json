@@ -1,0 +1,58 @@
+{
+  "id": "db-sales-activities-effort",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، رسالة، اجتماع…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل النشاط"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات الذي نفّذ النشاط"},
+        {"name": "نوع النشاط", "type": "text", "values": ["مكالمة", "رسالة", "اجتماع", "مهمة", "ملاحظة"], "note": "نوع النشاط المسجَّل"},
+        {"name": "حالة النشاط", "type": "text", "concept": "task_status", "values": ["منجز", "مخطط"], "note": "هل أُنجز النشاط أم ما زال مخططًا"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إضافة جهة الاتصال"},
+        {"name": "المنظمة", "type": "text", "concept": "customer", "note": "الشركة أو المنظمة التي تتبعها جهة الاتصال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "منفّذ النشاط", "table": "activities", "column": "المندوب"},
+    {"label": "تاريخ النشاط", "table": "activities", "column": "تاريخ النشاط"}
+  ],
+  "widgets": [
+    {"title": "الصفقات المبدوءة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المبدوءة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "قيمة الصفقات المبدوءة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات المبدوءة هذا الشهر' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الصفقات الرابحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الرابحة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات الخاسرة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الخاسرة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مخسورة'"},
+    {"title": "الأنشطة المنجزة", "type": "kpi", "table": "activities", "sql": "SELECT N'الأنشطة المنجزة' AS label, COUNT(*) AS value FROM {activities} WHERE [حالة النشاط] = N'منجز'"},
+    {"title": "جهات اتصال جديدة", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات اتصال جديدة هذا الشهر' AS label, COUNT(*) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "منظمات جديدة", "type": "kpi", "table": "contacts", "sql": "SELECT N'منظمات جديدة هذا الشهر' AS label, COUNT(DISTINCT [المنظمة]) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "القمع الحي", "type": "funnel", "table": "contacts", "sql": "SELECT v.label, v.value FROM (VALUES (N'جهات الاتصال', (SELECT COUNT(*) FROM {contacts}), 1), (N'الاجتماعات', (SELECT COUNT(*) FROM {activities} WHERE [نوع النشاط] = N'اجتماع'), 2), (N'الفرص', (SELECT COUNT(*) FROM {deals}), 3), (N'الرابحة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة'), 4)) v(label, value, o) ORDER BY v.o"},
+    {"title": "مكالمات ورسائل الفريق", "type": "bar", "table": "activities", "xKey": "الأسبوع", "series": [{"key": "المكالمات", "label": "المكالمات"}, {"key": "الرسائل", "label": "الرسائل"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع النشاط] = N'مكالمة' THEN 1 ELSE 0 END) AS [المكالمات], SUM(CASE WHEN [نوع النشاط] = N'رسالة' THEN 1 ELSE 0 END) AS [الرسائل] FROM {activities} WHERE [تاريخ النشاط] IS NOT NULL AND DATEDIFF(week, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) < 13 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) ORDER BY [الأسبوع]"},
+    {"title": "أداء أعضاء الفريق", "type": "table", "table": "activities", "sql": "SELECT TOP 12 a.[المندوب] AS [العضو], COUNT(*) AS [الأنشطة], (SELECT COUNT(*) FROM {deals} d WHERE d.[المندوب] = a.[المندوب] AND d.[الحالة] = N'مكسوبة') AS [الصفقات الرابحة], (SELECT SUM(d.[قيمة الصفقة]) FROM {deals} d WHERE d.[المندوب] = a.[المندوب] AND d.[الحالة] = N'مكسوبة') AS [قيمة الرابحة] FROM {activities} a GROUP BY a.[المندوب] ORDER BY [الأنشطة] DESC"},
+    {"title": "النشاط مقارنة بالشهر الماضي", "type": "bar", "table": "activities", "xKey": "البند", "series": [{"key": "الشهر الماضي", "label": "الشهر الماضي"}, {"key": "هذا الشهر", "label": "هذا الشهر"}], "sql": "SELECT v.[البند], v.[الشهر الماضي], v.[هذا الشهر] FROM (VALUES (N'الأنشطة', (SELECT COUNT(*) FROM {activities} WHERE DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 1), (SELECT COUNT(*) FROM {activities} WHERE DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 0), 1), (N'المكالمات', (SELECT COUNT(*) FROM {activities} WHERE [نوع النشاط] = N'مكالمة' AND DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 1), (SELECT COUNT(*) FROM {activities} WHERE [نوع النشاط] = N'مكالمة' AND DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 0), 2), (N'الرسائل', (SELECT COUNT(*) FROM {activities} WHERE [نوع النشاط] = N'رسالة' AND DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 1), (SELECT COUNT(*) FROM {activities} WHERE [نوع النشاط] = N'رسالة' AND DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 0), 3), (N'الصفقات المبدوءة', (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0), 4)) v([البند], [الشهر الماضي], [هذا الشهر], [الترتيب]) ORDER BY v.[الترتيب]"}
+  ]
+}

@@ -1,0 +1,142 @@
+{
+ "id": "db-profit-loss",
+ "tables": [
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "الفئة",
+     "type": "text",
+     "concept": "category",
+     "note": "فئة الإيراد أو المصروف مثل الرواتب أو الإيجار أو مبيعات المنتجات"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "نوع البند",
+   "table": "ledger",
+   "column": "نوع البند"
+  },
+  {
+   "label": "الفئة",
+   "table": "ledger",
+   "column": "الفئة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الدخل",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'إجمالي الدخل' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "إجمالي المصروفات",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'إجمالي المصروفات' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS value FROM {ledger}"
+  },
+  {
+   "title": "صافي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'صافي الربح' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش إجمالي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش إجمالي الربح ٪' AS label, 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش صافي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش صافي الربح ٪' AS label, 100.0 * SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) / NULLIF(SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "الإيرادات والمصروفات",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيرادات",
+     "label": "الإيرادات"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS [الإيرادات], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "صافي الربح حسب النوع",
+   "type": "pie",
+   "table": "ledger",
+   "sql": "SELECT TOP 6 v.label, ABS(SUM(l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END)) AS value FROM {ledger} l CROSS JOIN (VALUES (1, N'الربح التشغيلي', 1, -1, -1, 0, 0, 0), (2, N'إيرادات أخرى', 0, 0, 0, 1, 0, 0), (3, N'مصروفات أخرى', 0, 0, 0, 0, 1, 0), (4, N'الضرائب والفوائد', 0, 0, 0, 0, 0, 1)) v(o, label, c1, c2, c3, c4, c5, c6) GROUP BY v.o, v.label ORDER BY v.o"
+  },
+  {
+   "title": "مصادر الإيرادات",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الفئة",
+   "yKey": "الإيرادات",
+   "sql": "SELECT TOP 12 [الفئة], SUM([المبلغ]) AS [الإيرادات] FROM {ledger} WHERE [نوع البند] IN (N'إيراد', N'إيرادات أخرى') GROUP BY [الفئة] ORDER BY [الإيرادات] DESC"
+  },
+  {
+   "title": "المصروفات حسب الفئة",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الفئة",
+   "yKey": "المصروفات",
+   "sql": "SELECT TOP 12 [الفئة], SUM([المبلغ]) AS [المصروفات] FROM {ledger} WHERE [نوع البند] NOT IN (N'إيراد', N'إيرادات أخرى') GROUP BY [الفئة] ORDER BY [المصروفات] DESC"
+  },
+  {
+   "title": "قائمة الأرباح والخسائر",
+   "type": "table",
+   "table": "ledger",
+   "sql": "SELECT TOP 10 v.[البند], SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) AS [الفترة الحالية], SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) AS [الفترة السابقة], 100.0 * (SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) - SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END)) / NULLIF(ABS(SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END)), 0) AS [التغيّر ٪] FROM {ledger} l CROSS JOIN (SELECT YEAR(MAX([تاريخ القيد])) AS y FROM {ledger}) m CROSS JOIN (VALUES (1, N'الإيرادات', 1, 0, 0, 0, 0, 0), (2, N'تكلفة المبيعات', 0, 1, 0, 0, 0, 0), (3, N'إجمالي الربح', 1, -1, 0, 0, 0, 0), (4, N'المصروفات التشغيلية', 0, 0, 1, 0, 0, 0), (5, N'صافي الدخل التشغيلي', 1, -1, -1, 0, 0, 0), (6, N'إيرادات ومصروفات أخرى', 0, 0, 0, 1, -1, -1), (7, N'صافي الربح', 1, -1, -1, 1, -1, -1)) v(o, [البند], c1, c2, c3, c4, c5, c6) GROUP BY v.o, v.[البند] ORDER BY v.o"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "db-time-tracking-report",
+  "tables": [
+    {
+      "key": "time",
+      "name": "سجلات الوقت",
+      "grain": "صف لكل تسجيل وقت (عضو × مهمة × يوم)",
+      "columns": [
+        {"name": "رقم السجل", "type": "text", "concept": "record_id", "key": true, "note": "معرّف تسجيل الوقت"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "يوم تنفيذ العمل"},
+        {"name": "عضو الفريق", "type": "text", "concept": "owner", "note": "اسم من سجّل الوقت"},
+        {"name": "الفريق", "type": "text", "concept": "department", "note": "الفريق الذي ينتمي إليه العضو (التصميم، التطوير…)"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "العميل صاحب المشروع"},
+        {"name": "المشروع", "type": "text", "concept": "project", "note": "المشروع الذي سُجّل عليه الوقت"},
+        {"name": "المهمة", "type": "text", "concept": "category", "note": "نوع المهمة (التصميم، البرمجة، الاجتماعات…)"},
+        {"name": "الساعات", "type": "number", "concept": "hours", "note": "عدد الساعات المسجلة"},
+        {"name": "قابل للفوترة", "type": "text", "values": ["نعم", "لا"], "note": "هل تُفوتر هذه الساعات على العميل"},
+        {"name": "سعر الساعة", "type": "number", "concept": "unit_price", "note": "سعر فوترة الساعة بعملة المصدر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "time", "column": "التاريخ"},
+    {"label": "الفريق", "table": "time", "column": "الفريق"},
+    {"label": "المشروع", "table": "time", "column": "المشروع"},
+    {"label": "العميل", "table": "time", "column": "العميل"},
+    {"label": "عضو الفريق", "table": "time", "column": "عضو الفريق"}
+  ],
+  "widgets": [
+    {"title": "الساعات المسجلة", "type": "kpi", "table": "time", "sql": "SELECT N'الساعات المسجلة' AS label, SUM([الساعات]) AS value FROM {time}"},
+    {"title": "الساعات القابلة للفوترة", "type": "kpi", "table": "time", "sql": "SELECT N'الساعات القابلة للفوترة' AS label, SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] ELSE 0 END) AS value FROM {time}"},
+    {"title": "نسبة الفوترة", "type": "kpi", "table": "time", "sql": "SELECT N'نسبة الفوترة ٪' AS label, 100.0 * SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] ELSE 0 END) / NULLIF(SUM([الساعات]), 0) AS value FROM {time}"},
+    {"title": "المبلغ القابل للفوترة", "type": "kpi", "table": "time", "sql": "SELECT N'المبلغ القابل للفوترة' AS label, SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] * [سعر الساعة] ELSE 0 END) AS value FROM {time}"},
+    {"title": "الساعات شهريًا", "type": "bar", "table": "time", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الساعات]) AS [المسجلة], SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] ELSE 0 END) AS [القابلة للفوترة] FROM {time} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {time})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "المسجلة", "label": "المسجلة"}, {"key": "القابلة للفوترة", "label": "القابلة للفوترة"}]},
+    {"title": "الساعات حسب العميل", "type": "pie", "table": "time", "sql": "SELECT TOP 6 [العميل] AS label, SUM([الساعات]) AS value FROM {time} GROUP BY [العميل] ORDER BY value DESC"},
+    {"title": "الساعات حسب المشروع", "type": "bar", "table": "time", "sql": "SELECT TOP 12 [المشروع], SUM([الساعات]) AS [الساعات] FROM {time} GROUP BY [المشروع] ORDER BY [الساعات] DESC", "xKey": "المشروع", "yKey": "الساعات"},
+    {"title": "الساعات حسب المهمة", "type": "bar", "table": "time", "sql": "SELECT TOP 12 [المهمة], SUM([الساعات]) AS [الساعات] FROM {time} GROUP BY [المهمة] ORDER BY [الساعات] DESC", "xKey": "المهمة", "yKey": "الساعات"},
+    {"title": "الساعات حسب عضو الفريق", "type": "table", "table": "time", "sql": "SELECT TOP 15 [عضو الفريق] AS [العضو], SUM([الساعات]) AS [الساعات], SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] ELSE 0 END) AS [القابلة للفوترة], SUM(CASE WHEN [قابل للفوترة] = N'نعم' THEN [الساعات] * [سعر الساعة] ELSE 0 END) AS [المبلغ], 100.0 * (SUM(CASE WHEN DATEDIFF(month, [التاريخ], mx.d) = 0 THEN [الساعات] ELSE 0 END) - SUM(CASE WHEN DATEDIFF(month, [التاريخ], mx.d) = 1 THEN [الساعات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN DATEDIFF(month, [التاريخ], mx.d) = 1 THEN [الساعات] ELSE 0 END), 0) AS [مقارنة بالشهر السابق ٪] FROM {time} CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y, MAX([التاريخ]) AS d FROM {time}) mx GROUP BY [عضو الفريق] ORDER BY [الساعات] DESC"}
+  ]
+}

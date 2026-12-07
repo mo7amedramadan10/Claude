@@ -1,0 +1,31 @@
+{
+  "id": "db-sales-rep-activity",
+  "tables": [
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، رسالة، اجتماع…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل النشاط"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات الذي نفّذ النشاط"},
+        {"name": "نوع النشاط", "type": "text", "values": ["مكالمة", "رسالة", "اجتماع", "مهمة", "ملاحظة"], "note": "نوع النشاط المسجَّل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "activities", "column": "المندوب"},
+    {"label": "الفترة (تاريخ النشاط)", "table": "activities", "column": "تاريخ النشاط"}
+  ],
+  "widgets": [
+    {"title": "المكالمات", "type": "kpi", "table": "activities", "sql": "SELECT N'المكالمات' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'مكالمة'"},
+    {"title": "الرسائل المسجلة", "type": "kpi", "table": "activities", "sql": "SELECT N'الرسائل المسجلة' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'رسالة'"},
+    {"title": "الاجتماعات", "type": "kpi", "table": "activities", "sql": "SELECT N'الاجتماعات' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'اجتماع'"},
+    {"title": "المهام", "type": "kpi", "table": "activities", "sql": "SELECT N'المهام' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'مهمة'"},
+    {"title": "الملاحظات", "type": "kpi", "table": "activities", "sql": "SELECT N'الملاحظات' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'ملاحظة'"},
+    {"title": "النشاط إلى اجتماع", "type": "kpi", "table": "activities", "sql": "SELECT N'عدد الأنشطة لكل اجتماع' AS label, 1.0 * COUNT(*) / NULLIF(SUM(CASE WHEN [نوع النشاط] = N'اجتماع' THEN 1 ELSE 0 END), 0) AS value FROM {activities}"},
+    {"title": "الأنشطة عبر الزمن", "type": "line", "table": "activities", "xKey": "الأسبوع", "series": [{"key": "المكالمات", "label": "المكالمات"}, {"key": "الرسائل", "label": "الرسائل"}, {"key": "الاجتماعات", "label": "الاجتماعات"}, {"key": "المهام", "label": "المهام"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع النشاط] = N'مكالمة' THEN 1 ELSE 0 END) AS [المكالمات], SUM(CASE WHEN [نوع النشاط] = N'رسالة' THEN 1 ELSE 0 END) AS [الرسائل], SUM(CASE WHEN [نوع النشاط] = N'اجتماع' THEN 1 ELSE 0 END) AS [الاجتماعات], SUM(CASE WHEN [نوع النشاط] = N'مهمة' THEN 1 ELSE 0 END) AS [المهام] FROM {activities} WHERE [تاريخ النشاط] IS NOT NULL AND DATEDIFF(week, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) < 13 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) ORDER BY [الأسبوع]"},
+    {"title": "النشاط حسب المندوب", "type": "table", "table": "activities", "sql": "SELECT TOP 12 [المندوب], SUM(CASE WHEN [نوع النشاط] = N'مكالمة' THEN 1 ELSE 0 END) AS [المكالمات], SUM(CASE WHEN [نوع النشاط] = N'رسالة' THEN 1 ELSE 0 END) AS [الرسائل], SUM(CASE WHEN [نوع النشاط] = N'اجتماع' THEN 1 ELSE 0 END) AS [الاجتماعات], SUM(CASE WHEN [نوع النشاط] = N'مهمة' THEN 1 ELSE 0 END) AS [المهام], SUM(CASE WHEN [نوع النشاط] = N'ملاحظة' THEN 1 ELSE 0 END) AS [الملاحظات], COUNT(*) AS [الإجمالي] FROM {activities} GROUP BY [المندوب] ORDER BY [الإجمالي] DESC"},
+    {"title": "هذا الشهر مقابل الماضي", "type": "bar", "table": "activities", "xKey": "نوع النشاط", "series": [{"key": "الشهر الماضي", "label": "الشهر الماضي"}, {"key": "هذا الشهر", "label": "هذا الشهر"}], "sql": "SELECT TOP 12 a.[نوع النشاط], SUM(CASE WHEN DATEDIFF(month, a.[تاريخ النشاط], r.[أحدث]) = 1 THEN 1 ELSE 0 END) AS [الشهر الماضي], SUM(CASE WHEN DATEDIFF(month, a.[تاريخ النشاط], r.[أحدث]) = 0 THEN 1 ELSE 0 END) AS [هذا الشهر] FROM {activities} a CROSS JOIN (SELECT MAX([تاريخ النشاط]) AS [أحدث] FROM {activities}) r GROUP BY a.[نوع النشاط] ORDER BY [هذا الشهر] DESC"}
+  ]
+}

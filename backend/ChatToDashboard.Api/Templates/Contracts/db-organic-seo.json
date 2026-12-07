@@ -1,0 +1,48 @@
+{
+  "id": "db-organic-seo",
+  "tables": [
+    {
+      "key": "search",
+      "name": "أداء البحث",
+      "grain": "صف لكل يوم واستعلام وصفحة (كما يُصدَّر من أدوات مشرفي المواقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "الاستعلام", "type": "text", "key": true, "note": "عبارة البحث"},
+        {"name": "الصفحة", "type": "text", "key": true, "note": "رابط الصفحة التي ظهرت في النتائج"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات من نتائج البحث"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات الظهور في نتائج البحث"},
+        {"name": "الترتيب", "type": "number", "note": "متوسط ترتيب الظهور في النتائج لهذا الصف (1 هو الأعلى)"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "الوسيط", "type": "text", "concept": "channel", "key": true, "values": ["بحث عضوي", "بحث مدفوع", "إحالة", "بريد إلكتروني", "تواصل اجتماعي", "مباشر"], "note": "وسيط الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات التي تفاعل فيها الزائر"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الصفحات"},
+        {"name": "الجلسات المرتدة", "type": "number", "note": "عدد الجلسات التي غادر فيها الزائر دون تفاعل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "search", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "search", "column": "الجهاز"},
+    {"label": "الوسيط", "table": "traffic", "column": "الوسيط"}
+  ],
+  "widgets": [
+    {"title": "نقرات بحث جوجل العضوي", "type": "kpi", "table": "search", "sql": "SELECT N'نقرات بحث جوجل العضوي' AS label, SUM([النقرات]) AS value FROM {search}"},
+    {"title": "متوسط الترتيب العضوي", "type": "kpi", "table": "search", "sql": "SELECT N'متوسط الترتيب العضوي' AS label, SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "الجلسات العضوية", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات العضوية' AS label, SUM(CASE WHEN [الوسيط] = N'بحث عضوي' THEN [الجلسات] END) AS value FROM {traffic}"},
+    {"title": "الجلسات المتفاعلة", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات العضوية المتفاعلة' AS label, SUM(CASE WHEN [الوسيط] = N'بحث عضوي' THEN [الجلسات المتفاعلة] END) AS value FROM {traffic}"},
+    {"title": "الجلسات والمتفاعلة حسب الوسيط", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 [الوسيط], SUM([الجلسات]) AS [الجلسات], SUM([الجلسات المتفاعلة]) AS [الجلسات المتفاعلة] FROM {traffic} GROUP BY [الوسيط] ORDER BY [الجلسات] DESC", "xKey": "الوسيط", "series": [{"key": "الجلسات", "label": "الجلسات"}, {"key": "الجلسات المتفاعلة", "label": "الجلسات المتفاعلة"}]},
+    {"title": "المشاهدات حسب الوسيط", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 [الوسيط], SUM([المشاهدات]) AS [المشاهدات] FROM {traffic} GROUP BY [الوسيط] ORDER BY [المشاهدات] DESC", "xKey": "الوسيط", "yKey": "المشاهدات"},
+    {"title": "معدل الارتداد حسب الوسيط", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 [الوسيط], 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS [معدل الارتداد ٪] FROM {traffic} GROUP BY [الوسيط] ORDER BY [معدل الارتداد ٪] DESC", "xKey": "الوسيط", "yKey": "معدل الارتداد ٪"},
+    {"title": "النقرات حسب الصفحات", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الصفحة], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور] FROM {search} GROUP BY [الصفحة] ORDER BY [النقرات] DESC"},
+    {"title": "النقرات حسب الاستعلامات", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الاستعلام], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور] FROM {search} GROUP BY [الاستعلام] ORDER BY [النقرات] DESC"}
+  ]
+}

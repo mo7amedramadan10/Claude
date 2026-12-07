@@ -1,0 +1,203 @@
+{
+  "id": "db-customer-success",
+  "tables": [
+    {
+      "key": "subscriptions",
+      "name": "الاشتراكات",
+      "grain": "صف لكل اشتراك عميل",
+      "columns": [
+        {
+          "name": "رقم الاشتراك",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الاشتراك"
+        },
+        {
+          "name": "تاريخ البدء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء الاشتراك"
+        },
+        {
+          "name": "تاريخ الإلغاء",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إلغاء الاشتراك (فارغ إن كان ساريًا)"
+        },
+        {
+          "name": "الإيراد الشهري",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الاشتراك الشهرية بالريال"
+        },
+        {
+          "name": "المبلغ المسترد",
+          "type": "number",
+          "note": "ما أُعيد للعميل من مبالغ بالريال (فارغ أو صفر إن لم يوجد)"
+        }
+      ]
+    },
+    {
+      "key": "conversations",
+      "name": "المحادثات",
+      "grain": "صف لكل محادثة دعم",
+      "columns": [
+        {
+          "name": "رقم المحادثة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المحادثة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء المحادثة"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "مغلقة"
+          ],
+          "note": "حالة المحادثة الحالية"
+        },
+        {
+          "name": "الوكيل",
+          "type": "text",
+          "concept": "owner",
+          "note": "عضو الفريق المسؤول عن المحادثة"
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "العميل صاحب المحادثة"
+        },
+        {
+          "name": "عدد الردود",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد ردود الفريق المرسلة في المحادثة"
+        },
+        {
+          "name": "زمن أول رد بالدقائق",
+          "type": "number",
+          "note": "الدقائق بين الإنشاء وأول رد من الفريق"
+        },
+        {
+          "name": "تقييم الرضا",
+          "type": "number",
+          "concept": "score",
+          "note": "تقييم العميل بعد الخدمة من 1 إلى 5 (فارغ إن لم يقيّم)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "فترة الاشتراك",
+      "table": "subscriptions",
+      "column": "تاريخ البدء"
+    },
+    {
+      "label": "فترة المحادثات",
+      "table": "conversations",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "الوكيل",
+      "table": "conversations",
+      "column": "الوكيل"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الإيراد المتكرر من عملاء جدد",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'الإيراد المتكرر من عملاء جدد (ر.س)' AS label, SUM([الإيراد الشهري]) AS value FROM {subscriptions} WHERE DATEDIFF(month, [تاريخ البدء], (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) = 0"
+    },
+    {
+      "title": "تسرب الإيراد",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'تسرب الإيراد ٪' AS label, 100.0 * SUM(CASE WHEN DATEDIFF(month, [تاريخ الإلغاء], m.ref) = 0 THEN [الإيراد الشهري] ELSE 0 END) / NULLIF(SUM(CASE WHEN DATEDIFF(month, [تاريخ البدء], m.ref) > 0 AND ([تاريخ الإلغاء] IS NULL OR DATEDIFF(month, [تاريخ الإلغاء], m.ref) <= 0) THEN [الإيراد الشهري] ELSE 0 END), 0) AS value FROM {subscriptions} CROSS JOIN (SELECT MAX([تاريخ البدء]) AS ref FROM {subscriptions}) m"
+    },
+    {
+      "title": "الاستردادات والإلغاءات",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'الاستردادات والإلغاءات (ر.س)' AS label, SUM([المبلغ المسترد]) AS value FROM {subscriptions}"
+    },
+    {
+      "title": "عملاء جدد",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'عملاء جدد' AS label, COUNT(*) AS value FROM {subscriptions} WHERE DATEDIFF(month, [تاريخ البدء], (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) = 0"
+    },
+    {
+      "title": "العملاء الجدد يوميًا",
+      "type": "line",
+      "table": "subscriptions",
+      "xKey": "اليوم",
+      "yKey": "عملاء جدد",
+      "sql": "SELECT TOP 31 FORMAT([تاريخ البدء], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [عملاء جدد] FROM {subscriptions} WHERE [تاريخ البدء] IS NOT NULL AND DATEDIFF(day, [تاريخ البدء], (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) < 30 GROUP BY FORMAT([تاريخ البدء], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "تسرب الإيراد شهريًا",
+      "type": "bar",
+      "table": "subscriptions",
+      "xKey": "الشهر",
+      "yKey": "تسرب الإيراد ٪",
+      "sql": "SELECT TOP 12 FORMAT(m.mo, 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN DATEDIFF(month, s.[تاريخ الإلغاء], m.mo) = 0 THEN s.[الإيراد الشهري] ELSE 0 END) / NULLIF(SUM(CASE WHEN s.[تاريخ البدء] < m.mo AND (s.[تاريخ الإلغاء] IS NULL OR s.[تاريخ الإلغاء] >= m.mo) THEN s.[الإيراد الشهري] ELSE 0 END), 0) AS [تسرب الإيراد ٪] FROM (SELECT DISTINCT DATEFROMPARTS(YEAR([تاريخ الإلغاء]), MONTH([تاريخ الإلغاء]), 1) AS mo FROM {subscriptions} WHERE [تاريخ الإلغاء] IS NOT NULL AND DATEDIFF(month, [تاريخ الإلغاء], (SELECT MAX([تاريخ الإلغاء]) FROM {subscriptions})) < 12) m CROSS JOIN {subscriptions} s GROUP BY m.mo ORDER BY m.mo"
+    },
+    {
+      "title": "محادثات جديدة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'محادثات جديدة' AS label, COUNT(*) AS value FROM {conversations} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) = 0"
+    },
+    {
+      "title": "الردود المرسلة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'الردود المرسلة' AS label, SUM([عدد الردود]) AS value FROM {conversations}"
+    },
+    {
+      "title": "المحادثات المغلقة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات المغلقة' AS label, COUNT(*) AS value FROM {conversations} WHERE [الحالة] = N'مغلقة'"
+    },
+    {
+      "title": "زمن الرد",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'زمن الرد (ساعة)' AS label, AVG([زمن أول رد بالدقائق]) / 60.0 AS value FROM {conversations}"
+    },
+    {
+      "title": "مؤشر الرضا",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'مؤشر الرضا ٪' AS label, 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS value FROM {conversations}"
+    },
+    {
+      "title": "عملاء يحتاجون مساعدة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'عملاء يحتاجون مساعدة' AS label, COUNT(DISTINCT [العميل]) AS value FROM {conversations} WHERE [الحالة] IN (N'مفتوحة', N'معلقة')"
+    },
+    {
+      "title": "أداء وكلاء الدعم",
+      "type": "table",
+      "table": "conversations",
+      "sql": "SELECT TOP 10 [الوكيل], COUNT(*) AS [المحادثات], SUM([عدد الردود]) AS [الردود], AVG([زمن أول رد بالدقائق]) / 60.0 AS [زمن الرد (ساعة)], 100.0 * SUM(CASE WHEN [تقييم الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([تقييم الرضا]), 0) AS [الرضا ٪] FROM {conversations} GROUP BY [الوكيل] ORDER BY [المحادثات] DESC"
+    }
+  ]
+}

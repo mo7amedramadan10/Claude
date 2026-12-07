@@ -1,0 +1,141 @@
+{
+ "id": "db-product-usage-overview",
+ "tables": [
+  {
+   "key": "sessions",
+   "name": "جلسات الاستخدام",
+   "grain": "صف لكل جلسة استخدام للمنتج",
+   "columns": [
+    {
+     "name": "رقم الجلسة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الجلسة"
+    },
+    {
+     "name": "المستخدم",
+     "type": "text",
+     "note": "معرّف المستخدم صاحب الجلسة"
+    },
+    {
+     "name": "تاريخ الجلسة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ بدء الجلسة"
+    },
+    {
+     "name": "مدة الجلسة",
+     "type": "number",
+     "note": "مدة الجلسة بالدقائق"
+    },
+    {
+     "name": "نوع المستخدم",
+     "type": "text",
+     "values": [
+      "جديد",
+      "عائد"
+     ],
+     "note": "جديد إن كانت الجلسة في فترة تسجيله الأولى وإلا عائد"
+    },
+    {
+     "name": "المنصة",
+     "type": "text",
+     "note": "المنصة التي جرت عليها الجلسة مثل الويب أو iOS أو أندرويد"
+    },
+    {
+     "name": "المنطقة",
+     "type": "text",
+     "concept": "region",
+     "note": "المنطقة الجغرافية للمستخدم"
+    },
+    {
+     "name": "الدولة",
+     "type": "text",
+     "note": "دولة المستخدم"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "sessions",
+   "column": "تاريخ الجلسة"
+  },
+  {
+   "label": "المنصة",
+   "table": "sessions",
+   "column": "المنصة"
+  },
+  {
+   "label": "المنطقة",
+   "table": "sessions",
+   "column": "المنطقة"
+  },
+  {
+   "label": "الدولة",
+   "table": "sessions",
+   "column": "الدولة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "المستخدمون النشطون",
+   "type": "kpi",
+   "table": "sessions",
+   "sql": "SELECT N'المستخدمون النشطون' AS label, COUNT(DISTINCT [المستخدم]) AS value FROM {sessions}"
+  },
+  {
+   "title": "المستخدمون الجدد",
+   "type": "kpi",
+   "table": "sessions",
+   "sql": "SELECT N'المستخدمون الجدد' AS label, COUNT(DISTINCT CASE WHEN [نوع المستخدم] = N'جديد' THEN [المستخدم] END) AS value FROM {sessions}"
+  },
+  {
+   "title": "متوسط مدة الجلسة",
+   "type": "kpi",
+   "table": "sessions",
+   "sql": "SELECT N'متوسط مدة الجلسة (دقيقة)' AS label, AVG([مدة الجلسة]) AS value FROM {sessions}"
+  },
+  {
+   "title": "المستخدمون النشطون والجدد",
+   "type": "line",
+   "table": "sessions",
+   "xKey": "اليوم",
+   "series": [
+    {
+     "key": "النشطون",
+     "label": "النشطون"
+    },
+    {
+     "key": "الجدد",
+     "label": "الجدد"
+    }
+   ],
+   "sql": "SELECT TOP 31 FORMAT([تاريخ الجلسة], 'yyyy-MM-dd') AS [اليوم], COUNT(DISTINCT [المستخدم]) AS [النشطون], COUNT(DISTINCT CASE WHEN [نوع المستخدم] = N'جديد' THEN [المستخدم] END) AS [الجدد] FROM {sessions} WHERE [تاريخ الجلسة] IS NOT NULL AND [تاريخ الجلسة] >= DATEADD(day, -29, (SELECT MAX([تاريخ الجلسة]) FROM {sessions})) GROUP BY FORMAT([تاريخ الجلسة], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "المستخدمون حسب المنطقة",
+   "type": "pie",
+   "table": "sessions",
+   "sql": "SELECT TOP 6 [المنطقة] AS label, COUNT(DISTINCT [المستخدم]) AS value FROM {sessions} GROUP BY [المنطقة] ORDER BY value DESC"
+  },
+  {
+   "title": "المستخدمون حسب الدولة",
+   "type": "bar",
+   "table": "sessions",
+   "xKey": "الدولة",
+   "yKey": "المستخدمون",
+   "sql": "SELECT TOP 12 [الدولة], COUNT(DISTINCT [المستخدم]) AS [المستخدمون] FROM {sessions} GROUP BY [الدولة] ORDER BY [المستخدمون] DESC"
+  },
+  {
+   "title": "متوسط مدة الجلسة يوميًا",
+   "type": "line",
+   "table": "sessions",
+   "xKey": "اليوم",
+   "yKey": "متوسط المدة بالدقائق",
+   "sql": "SELECT TOP 31 FORMAT([تاريخ الجلسة], 'yyyy-MM-dd') AS [اليوم], AVG([مدة الجلسة]) AS [متوسط المدة بالدقائق] FROM {sessions} WHERE [تاريخ الجلسة] IS NOT NULL AND [تاريخ الجلسة] >= DATEADD(day, -29, (SELECT MAX([تاريخ الجلسة]) FROM {sessions})) GROUP BY FORMAT([تاريخ الجلسة], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  }
+ ]
+}

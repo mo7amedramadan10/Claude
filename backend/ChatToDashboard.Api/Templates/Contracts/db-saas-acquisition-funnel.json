@@ -1,0 +1,228 @@
+{
+ "id": "db-saas-acquisition-funnel",
+ "tables": [
+  {
+   "key": "web",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم وقناة ومسار صفحة (كما يُصدَّر من أداة تحليلات الموقع)",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الزيارات"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "note": "قناة الزيارة (بحث عضوي، مباشر، بحث مدفوع، إحالة…)"
+    },
+    {
+     "name": "مسار الصفحة",
+     "type": "text",
+     "key": true,
+     "note": "مسار الصفحة في الموقع مثل /pricing"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الجلسات"
+    },
+    {
+     "name": "مشاهدات الصفحة",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مشاهدات الصفحة"
+    }
+   ]
+  },
+  {
+   "key": "signups",
+   "name": "التسجيلات",
+   "grain": "صف لكل حساب سجّل في المنتج",
+   "columns": [
+    {
+     "name": "رقم الحساب",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الحساب المسجَّل"
+    },
+    {
+     "name": "تاريخ التسجيل",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ إنشاء الحساب"
+    },
+    {
+     "name": "صفحة التسجيل",
+     "type": "text",
+     "note": "مسار الصفحة التي سجّل منها الحساب (يطابق مسار الصفحة في زيارات الموقع)"
+    },
+    {
+     "name": "حالة الحساب",
+     "type": "text",
+     "values": [
+      "مسجَّل",
+      "مؤهل للمنتج",
+      "مشترك مدفوع"
+     ],
+     "note": "أبعد مرحلة وصل إليها الحساب"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "close_date",
+     "note": "تاريخ التحول إلى اشتراك مدفوع (فارغ إن لم يشترك)"
+    },
+    {
+     "name": "طريقة الاشتراك",
+     "type": "text",
+     "values": [
+      "ذاتي",
+      "عبر المبيعات"
+     ],
+     "note": "هل اشترك العميل بنفسه أم عبر صفقة مع فريق المبيعات"
+    }
+   ]
+  },
+  {
+   "key": "targets",
+   "name": "مستهدفات التسجيلات",
+   "grain": "صف لكل شهر",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "مستهدف التسجيلات",
+     "type": "number",
+     "concept": "target",
+     "note": "عدد التسجيلات المستهدف للشهر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "web",
+   "column": "التاريخ"
+  },
+  {
+   "label": "القناة",
+   "table": "web",
+   "column": "القناة"
+  },
+  {
+   "label": "تاريخ التسجيل",
+   "table": "signups",
+   "column": "تاريخ التسجيل"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"
+  },
+  {
+   "title": "التسجيلات",
+   "type": "kpi",
+   "table": "signups",
+   "sql": "SELECT N'التسجيلات' AS label, COUNT(*) AS value FROM {signups}"
+  },
+  {
+   "title": "العملاء المؤهلون للمنتج (PQL)",
+   "type": "kpi",
+   "table": "signups",
+   "sql": "SELECT N'العملاء المؤهلون للمنتج' AS label, SUM(CASE WHEN [حالة الحساب] IN (N'مؤهل للمنتج', N'مشترك مدفوع') THEN 1 ELSE 0 END) AS value FROM {signups}"
+  },
+  {
+   "title": "الاشتراكات الجديدة",
+   "type": "kpi",
+   "table": "signups",
+   "sql": "SELECT N'الاشتراكات الجديدة' AS label, SUM(CASE WHEN [حالة الحساب] = N'مشترك مدفوع' THEN 1 ELSE 0 END) AS value FROM {signups}"
+  },
+  {
+   "title": "نسبة التسجيل إلى الجلسات",
+   "type": "kpi",
+   "table": "signups",
+   "sql": "SELECT N'نسبة التسجيل إلى الجلسات ٪' AS label, 100.0 * COUNT(*) / NULLIF((SELECT SUM([الجلسات]) FROM {web}), 0) AS value FROM {signups}"
+  },
+  {
+   "title": "التحويل من تسجيل إلى مدفوع",
+   "type": "kpi",
+   "table": "signups",
+   "sql": "SELECT N'التحويل من تسجيل إلى مدفوع ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الحساب] = N'مشترك مدفوع' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {signups}"
+  },
+  {
+   "title": "قمع الاكتساب",
+   "type": "funnel",
+   "table": "signups",
+   "sql": "SELECT v.label, v.value FROM (SELECT (SELECT SUM([الجلسات]) FROM {web}) AS s, COUNT(*) AS a, SUM(CASE WHEN [حالة الحساب] IN (N'مؤهل للمنتج', N'مشترك مدفوع') THEN 1 ELSE 0 END) AS p, SUM(CASE WHEN [حالة الحساب] = N'مشترك مدفوع' THEN 1 ELSE 0 END) AS c FROM {signups}) q CROSS APPLY (VALUES (1, N'الجلسات', q.s), (2, N'التسجيلات', q.a), (3, N'المؤهلون للمنتج', q.p), (4, N'العملاء المدفوعون', q.c)) v(ord, label, value) ORDER BY v.ord"
+  },
+  {
+   "title": "التسجيلات مقابل الهدف",
+   "type": "pie",
+   "table": "signups",
+   "sql": "SELECT v.label, v.value FROM (SELECT (SELECT COUNT(*) FROM {signups} WHERE FORMAT([تاريخ التسجيل], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ التسجيل]), 'yyyy-MM') FROM {signups})) AS a, (SELECT SUM([مستهدف التسجيلات]) FROM {targets} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ التسجيل]), 'yyyy-MM') FROM {signups})) AS g) q CROSS APPLY (VALUES (N'المحقق', q.a), (N'المتبقي من الهدف', CASE WHEN q.g > ISNULL(q.a, 0) THEN q.g - ISNULL(q.a, 0) ELSE 0 END)) v(label, value)"
+  },
+  {
+   "title": "معدل التحويل شهريًا",
+   "type": "line",
+   "table": "signups",
+   "xKey": "الشهر",
+   "yKey": "معدل التحويل ٪",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ التسجيل], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [حالة الحساب] = N'مشترك مدفوع' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التحويل ٪] FROM {signups} WHERE [تاريخ التسجيل] IS NOT NULL GROUP BY FORMAT([تاريخ التسجيل], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "اتجاه الجلسات",
+   "type": "line",
+   "table": "web",
+   "xKey": "الأسبوع",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], SUM([الجلسات]) AS [الجلسات] FROM {web} WHERE [التاريخ] >= DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {web})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "الجلسات حسب القناة",
+   "type": "bar",
+   "table": "web",
+   "xKey": "القناة",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 12 [القناة], SUM([الجلسات]) AS [الجلسات] FROM {web} GROUP BY [القناة] ORDER BY [الجلسات] DESC"
+  },
+  {
+   "title": "مشاهدات الصفحات حسب المسار",
+   "type": "table",
+   "table": "web",
+   "sql": "SELECT TOP 10 w.[مسار الصفحة] AS [المسار], SUM(w.[مشاهدات الصفحة]) AS [المشاهدات], (SELECT COUNT(*) FROM {signups} s WHERE s.[صفحة التسجيل] = w.[مسار الصفحة]) AS [التسجيلات] FROM {web} w GROUP BY w.[مسار الصفحة] ORDER BY [المشاهدات] DESC"
+  },
+  {
+   "title": "الاشتراكات الجديدة والصفقات المكسوبة",
+   "type": "bar",
+   "table": "signups",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الاشتراكات الجديدة",
+     "label": "الاشتراكات الجديدة"
+    },
+    {
+     "key": "الصفقات المكسوبة",
+     "label": "الصفقات المكسوبة"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الاشتراك], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الاشتراكات الجديدة], SUM(CASE WHEN [طريقة الاشتراك] = N'عبر المبيعات' THEN 1 ELSE 0 END) AS [الصفقات المكسوبة] FROM {signups} WHERE [حالة الحساب] = N'مشترك مدفوع' AND [تاريخ الاشتراك] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الاشتراك])), MONTH(MAX([تاريخ الاشتراك])), 1) FROM {signups})) GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "db-leads-overview",
+  "tables": [
+    {
+      "key": "leads",
+      "name": "العملاء المحتملون",
+      "grain": "صف لكل عميل محتمل",
+      "columns": [
+        {"name": "رقم العميل المحتمل", "type": "text", "concept": "record_id", "key": true, "note": "معرّف العميل المحتمل الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل العميل المحتمل"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "note": "قطاع نشاط العميل المحتمل"},
+        {"name": "الحالة", "type": "text", "note": "حالة العميل المحتمل (مفتوح، قيد التواصل، مؤهل، محوَّل، غير مؤهل)"}
+      ]
+    },
+    {
+      "key": "cases",
+      "name": "حالات الدعم",
+      "grain": "صف لكل حالة دعم",
+      "columns": [
+        {"name": "رقم الحالة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف حالة الدعم الفريد"},
+        {"name": "تاريخ الفتح", "type": "date", "concept": "created_date", "note": "تاريخ فتح الحالة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الحالة، ويُترك فارغًا للحالة المفتوحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "leads", "column": "تاريخ الإنشاء"},
+    {"label": "القطاع", "table": "leads", "column": "القطاع"},
+    {"label": "الحالة", "table": "leads", "column": "الحالة"}
+  ],
+  "widgets": [
+    {"title": "العملاء المحتملون الجدد", "type": "kpi", "table": "leads", "sql": "SELECT N'العملاء المحتملون الجدد هذا الشهر' AS label, COUNT(*) AS value FROM {leads} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {leads})) = 0"},
+    {"title": "الحالات الجديدة", "type": "kpi", "table": "cases", "sql": "SELECT N'الحالات الجديدة هذا الشهر' AS label, COUNT(*) AS value FROM {cases} WHERE DATEDIFF(month, [تاريخ الفتح], (SELECT MAX([تاريخ الفتح]) FROM {cases})) = 0"},
+    {"title": "الحالات المغلقة", "type": "kpi", "table": "cases", "sql": "SELECT N'الحالات المغلقة هذا الشهر' AS label, COUNT(*) AS value FROM {cases} WHERE DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الفتح]) FROM {cases})) = 0"},
+    {"title": "العملاء الجدد حسب القطاع", "type": "bar", "table": "leads", "xKey": "القطاع", "yKey": "عدد العملاء المحتملين", "sql": "SELECT TOP 12 [القطاع], COUNT(*) AS [عدد العملاء المحتملين] FROM {leads} GROUP BY [القطاع] ORDER BY [عدد العملاء المحتملين] DESC"},
+    {"title": "العملاء الجدد حسب الحالة", "type": "pie", "table": "leads", "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {leads} GROUP BY [الحالة] ORDER BY value DESC"},
+    {"title": "الحالات الجديدة والمغلقة", "type": "line", "table": "cases", "xKey": "الأسبوع", "series": [{"key": "الجديدة", "label": "الجديدة"}, {"key": "المغلقة", "label": "المغلقة"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, v.[التاريخ]) % 7), v.[التاريخ]), 23) AS [الأسبوع], SUM(v.[جديدة]) AS [الجديدة], SUM(v.[مغلقة]) AS [المغلقة] FROM {cases} c CROSS JOIN (SELECT MAX([تاريخ الفتح]) AS [أحدث] FROM {cases}) r CROSS APPLY (VALUES (c.[تاريخ الفتح], 1, 0), (c.[تاريخ الإغلاق], 0, 1)) v([التاريخ], [جديدة], [مغلقة]) WHERE v.[التاريخ] IS NOT NULL AND DATEDIFF(week, v.[التاريخ], r.[أحدث]) BETWEEN 0 AND 12 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, v.[التاريخ]) % 7), v.[التاريخ]), 23) ORDER BY [الأسبوع]"}
+  ]
+}

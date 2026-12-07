@@ -1,0 +1,282 @@
+{
+ "id": "db-email-crm-overview",
+ "tables": [
+  {
+   "key": "email_daily",
+   "name": "أداء حملات البريد",
+   "grain": "صف لكل يوم وحملة بريدية كما يُصدَّر من منصة البريد",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال أو التفاعل"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة أو الرسالة البريدية"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    },
+    {
+     "name": "ارتداد دائم",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة لسبب دائم (عنوان غير موجود)"
+    },
+    {
+     "name": "ارتداد مؤقت",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة لسبب مؤقت"
+    },
+    {
+     "name": "صندوق ممتلئ",
+     "type": "number",
+     "note": "عدد الرسائل غير المسلَّمة لامتلاء صندوق المستلم"
+    },
+    {
+     "name": "مرفوضة من الخادم",
+     "type": "number",
+     "note": "عدد الرسائل التي رفضها خادم المستلم"
+    }
+   ]
+  },
+  {
+   "key": "subscribers",
+   "name": "المشتركون",
+   "grain": "صف لكل جهة اتصال في القائمة البريدية",
+   "columns": [
+    {
+     "name": "البريد الإلكتروني",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "عنوان بريد جهة الاتصال"
+    },
+    {
+     "name": "القائمة",
+     "type": "text",
+     "note": "القائمة البريدية التي ينتمي إليها المشترك"
+    },
+    {
+     "name": "النموذج",
+     "type": "text",
+     "note": "نموذج التسجيل الذي اشترك عبره"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ انضمام جهة الاتصال إلى القائمة"
+    },
+    {
+     "name": "حالة الاشتراك",
+     "type": "text",
+     "values": [
+      "مشترك",
+      "ملغى"
+     ],
+     "note": "هل ما زال مشتركًا أم ألغى اشتراكه"
+    }
+   ]
+  },
+  {
+   "key": "deals",
+   "name": "الصفقات",
+   "grain": "صف لكل صفقة في مسار المبيعات",
+   "columns": [
+    {
+     "name": "رقم الصفقة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الصفقة الفريد"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل أو الجهة صاحبة الصفقة"
+    },
+    {
+     "name": "المرحلة",
+     "type": "text",
+     "concept": "deal_stage",
+     "values": [
+      "تأهيل",
+      "عرض",
+      "تفاوض",
+      "مكسوبة",
+      "مخسورة"
+     ],
+     "note": "مرحلة الصفقة الحالية"
+    },
+    {
+     "name": "قيمة الصفقة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة الصفقة بالريال"
+    },
+    {
+     "name": "المسؤول",
+     "type": "text",
+     "concept": "owner",
+     "note": "مسؤول المبيعات عن الصفقة"
+    },
+    {
+     "name": "تاريخ الإغلاق",
+     "type": "date",
+     "concept": "close_date",
+     "note": "تاريخ الإغلاق الفعلي للصفقة المغلقة أو المتوقع للصفقة النشطة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "email_daily",
+   "column": "الحملة"
+  },
+  {
+   "label": "القائمة",
+   "table": "subscribers",
+   "column": "القائمة"
+  },
+  {
+   "label": "المسؤول",
+   "table": "deals",
+   "column": "المسؤول"
+  },
+  {
+   "label": "تاريخ الإغلاق",
+   "table": "deals",
+   "column": "تاريخ الإغلاق"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الحملات النشطة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الحملات النشطة (آخر 30 يومًا)' AS label, COUNT(DISTINCT [الحملة]) AS value FROM {email_daily} WHERE [التاريخ] >= DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {email_daily}))"
+  },
+  {
+   "title": "إجمالي جهات الاتصال",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'إجمالي جهات الاتصال' AS label, COUNT(*) AS value FROM {subscribers}"
+  },
+  {
+   "title": "النماذج",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'النماذج' AS label, COUNT(DISTINCT [النموذج]) AS value FROM {subscribers}"
+  },
+  {
+   "title": "القوائم",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'القوائم' AS label, COUNT(DISTINCT [القائمة]) AS value FROM {subscribers}"
+  },
+  {
+   "title": "التسجيلات الجديدة",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'التسجيلات الجديدة (آخر 30 يومًا)' AS label, COUNT(*) AS value FROM {subscribers} WHERE [تاريخ الاشتراك] >= DATEADD(day, -30, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers}))"
+  },
+  {
+   "title": "إلغاء الاشتراك",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'إلغاء الاشتراك' AS label, COALESCE(SUM(CASE WHEN [حالة الاشتراك] = N'ملغى' THEN 1 ELSE 0 END), 0) AS value FROM {subscribers}"
+  },
+  {
+   "title": "الفتح والنقر حسب الحملة",
+   "type": "bar",
+   "table": "email_daily",
+   "xKey": "الحملة",
+   "series": [
+    {
+     "key": "مرات الفتح",
+     "label": "مرات الفتح"
+    },
+    {
+     "key": "النقرات",
+     "label": "النقرات"
+    }
+   ],
+   "sql": "SELECT TOP 12 [الحملة], SUM([المفتوحة]) AS [مرات الفتح], SUM([النقرات]) AS [النقرات] FROM {email_daily} GROUP BY [الحملة] ORDER BY [مرات الفتح] DESC"
+  },
+  {
+   "title": "غير المسلَّمة حسب السبب",
+   "type": "pie",
+   "table": "email_daily",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {email_daily} CROSS APPLY (VALUES (1, N'ارتداد دائم', [ارتداد دائم]), (2, N'ارتداد مؤقت', [ارتداد مؤقت]), (3, N'صندوق ممتلئ', [صندوق ممتلئ]), (4, N'مرفوضة من الخادم', [مرفوضة من الخادم])) v(ord, label, value) GROUP BY v.ord, v.label ORDER BY value DESC"
+  },
+  {
+   "title": "نمو جهات الاتصال",
+   "type": "line",
+   "table": "subscribers",
+   "xKey": "الشهر",
+   "yKey": "إجمالي جهات الاتصال",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الاشتراك], 'yyyy-MM') AS [الشهر], SUM(COUNT(*)) OVER (ORDER BY MIN([تاريخ الاشتراك])) AS [إجمالي جهات الاتصال] FROM {subscribers} WHERE [تاريخ الاشتراك] IS NOT NULL GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "إجمالي الصفقات",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'إجمالي الصفقات' AS label, COUNT(*) AS value FROM {deals}"
+  },
+  {
+   "title": "الصفقات المغلقة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'الصفقات المغلقة' AS label, COUNT(*) AS value FROM {deals} WHERE [المرحلة] = N'مكسوبة'"
+  },
+  {
+   "title": "قيمة الصفقات المغلقة",
+   "type": "kpi",
+   "table": "deals",
+   "sql": "SELECT N'قيمة الصفقات المغلقة (ر.س)' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [المرحلة] = N'مكسوبة'"
+  },
+  {
+   "title": "الصفقات المغلقة شهريًا",
+   "type": "bar",
+   "table": "deals",
+   "xKey": "الشهر",
+   "yKey": "الصفقات المغلقة",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الصفقات المغلقة] FROM {deals} WHERE [تاريخ الإغلاق] > DATEADD(month, -12, (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) AND [المرحلة] = N'مكسوبة' GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "قيمة الصفقات المغلقة",
+   "type": "bar",
+   "table": "deals",
+   "xKey": "الشهر",
+   "yKey": "قيمة الصفقات المغلقة",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], SUM([قيمة الصفقة]) AS [قيمة الصفقات المغلقة] FROM {deals} WHERE [تاريخ الإغلاق] > DATEADD(month, -12, (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) AND [المرحلة] = N'مكسوبة' GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الصفقات النشطة",
+   "type": "table",
+   "table": "deals",
+   "sql": "SELECT TOP 12 [العميل], [المرحلة], [قيمة الصفقة] AS [القيمة], [المسؤول], [تاريخ الإغلاق] AS [تاريخ الإغلاق المتوقع] FROM {deals} WHERE [المرحلة] NOT IN (N'مكسوبة', N'مخسورة') ORDER BY [قيمة الصفقة] DESC"
+  }
+ ]
+}

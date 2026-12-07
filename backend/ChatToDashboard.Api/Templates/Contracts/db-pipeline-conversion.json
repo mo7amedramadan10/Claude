@@ -1,0 +1,54 @@
+{
+  "id": "db-pipeline-conversion",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إضافة جهة الاتصال"},
+        {"name": "مرحلة دورة الحياة", "type": "text", "values": ["مشترك", "عميل محتمل", "مؤهل تسويقيًا", "مؤهل بيعيًا", "فرصة", "عميل"], "note": "المرحلة الحالية لجهة الاتصال في دورة حياة العميل"}
+      ]
+    },
+    {
+      "key": "landing_pages",
+      "name": "صفحات الهبوط",
+      "grain": "صف لكل يوم وصفحة هبوط",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الصفحة", "type": "text", "key": true, "note": "اسم صفحة الهبوط"},
+        {"name": "الزيارات", "type": "number", "concept": "visits", "note": "عدد زيارات الصفحة في اليوم"},
+        {"name": "التحويلات", "type": "number", "concept": "conversions", "note": "عدد من أرسلوا نموذج الصفحة في اليوم"}
+      ]
+    },
+    {
+      "key": "ctas",
+      "name": "دعوات الإجراء",
+      "grain": "صف لكل يوم ودعوة إجراء",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الدعوة", "type": "text", "key": true, "note": "نص أو اسم دعوة الإجراء"},
+        {"name": "المشاهدات", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور الدعوة في اليوم"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على الدعوة في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ إضافة جهة الاتصال)", "table": "contacts", "column": "تاريخ الإنشاء"},
+    {"label": "صفحة الهبوط", "table": "landing_pages", "column": "الصفحة"},
+    {"label": "دعوة الإجراء", "table": "ctas", "column": "الدعوة"}
+  ],
+  "widgets": [
+    {"title": "تحويل المشترك إلى محتمل", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل المشترك إلى محتمل ٪' AS label, 100.0 * SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'عميل محتمل', N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مشترك', N'عميل محتمل', N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END), 0) AS value FROM {contacts}"},
+    {"title": "تحويل المحتمل إلى MQL", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل المحتمل إلى MQL ٪' AS label, 100.0 * SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'عميل محتمل', N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END), 0) AS value FROM {contacts}"},
+    {"title": "تحويل MQL إلى SQL", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل MQL إلى SQL ٪' AS label, 100.0 * SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END), 0) AS value FROM {contacts}"},
+    {"title": "تحويل SQL إلى عميل", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل SQL إلى عميل ٪' AS label, 100.0 * SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'عميل') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END), 0) AS value FROM {contacts}"},
+    {"title": "تحويلات صفحات الهبوط", "type": "kpi", "table": "landing_pages", "sql": "SELECT N'تحويلات صفحات الهبوط' AS label, SUM([التحويلات]) AS value FROM {landing_pages}"},
+    {"title": "تحويلات دعوات الإجراء", "type": "kpi", "table": "ctas", "sql": "SELECT N'تحويلات دعوات الإجراء' AS label, SUM([النقرات]) AS value FROM {ctas}"},
+    {"title": "مراحل دورة حياة العميل", "type": "funnel", "table": "contacts", "sql": "SELECT s.label, COUNT(*) AS value FROM {contacts} c JOIN (VALUES (N'مشترك', 1), (N'عميل محتمل', 2), (N'مؤهل تسويقيًا', 3), (N'مؤهل بيعيًا', 4), (N'فرصة', 5), (N'عميل', 6)) s(label, o) ON CASE c.[مرحلة دورة الحياة] WHEN N'مشترك' THEN 1 WHEN N'عميل محتمل' THEN 2 WHEN N'مؤهل تسويقيًا' THEN 3 WHEN N'مؤهل بيعيًا' THEN 4 WHEN N'فرصة' THEN 5 WHEN N'عميل' THEN 6 END >= s.o GROUP BY s.label, s.o ORDER BY s.o"},
+    {"title": "معدلات تحويل خط المبيعات", "type": "bar", "table": "contacts", "xKey": "التحويل", "yKey": "معدل التحويل ٪", "sql": "SELECT s.[التحويل], 100.0 * SUM(CASE WHEN CASE c.[مرحلة دورة الحياة] WHEN N'مشترك' THEN 1 WHEN N'عميل محتمل' THEN 2 WHEN N'مؤهل تسويقيًا' THEN 3 WHEN N'مؤهل بيعيًا' THEN 4 WHEN N'فرصة' THEN 5 WHEN N'عميل' THEN 6 END > s.[رتبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN CASE c.[مرحلة دورة الحياة] WHEN N'مشترك' THEN 1 WHEN N'عميل محتمل' THEN 2 WHEN N'مؤهل تسويقيًا' THEN 3 WHEN N'مؤهل بيعيًا' THEN 4 WHEN N'فرصة' THEN 5 WHEN N'عميل' THEN 6 END >= s.[رتبة] THEN 1 ELSE 0 END), 0) AS [معدل التحويل ٪] FROM {contacts} c CROSS JOIN (VALUES (N'مشترك ← محتمل', 1), (N'محتمل ← MQL', 2), (N'MQL ← SQL', 3), (N'SQL ← فرصة', 4), (N'فرصة ← عميل', 5)) s([التحويل], [رتبة]) GROUP BY s.[التحويل], s.[رتبة] ORDER BY s.[رتبة]"},
+    {"title": "أداء صفحات الهبوط", "type": "table", "table": "landing_pages", "sql": "SELECT TOP 10 [الصفحة], SUM([الزيارات]) AS [الزيارات], SUM([التحويلات]) AS [التحويلات], 100.0 * SUM([التحويلات]) / NULLIF(SUM([الزيارات]), 0) AS [معدل التحويل ٪] FROM {landing_pages} GROUP BY [الصفحة] ORDER BY [التحويلات] DESC"},
+    {"title": "أداء دعوات الإجراء", "type": "table", "table": "ctas", "sql": "SELECT TOP 10 [الدعوة], SUM([المشاهدات]) AS [المشاهدات], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([المشاهدات]), 0) AS [معدل النقر ٪] FROM {ctas} GROUP BY [الدعوة] ORDER BY [النقرات] DESC"}
+  ]
+}

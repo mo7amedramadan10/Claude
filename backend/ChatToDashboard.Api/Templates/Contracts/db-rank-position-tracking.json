@@ -1,0 +1,55 @@
+{
+  "id": "db-rank-position-tracking",
+  "tables": [
+    {
+      "key": "rankings",
+      "name": "ترتيب الكلمات",
+      "grain": "صف لكل يوم وكلمة مفتاحية ونطاق (كما يُصدَّر من أداة تتبع الترتيب)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الكلمة المفتاحية", "type": "text", "key": true, "note": "الكلمة المفتاحية المتتبَّعة"},
+        {"name": "النطاق", "type": "text", "key": true, "note": "النطاق المقاس (موقعنا أو منافس)"},
+        {"name": "نوع النطاق", "type": "text", "values": ["موقعنا", "منافس"], "note": "هل النطاق موقعنا أم منافس"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب النطاق في نتائج البحث للكلمة (1 هو الأعلى)"},
+        {"name": "الترتيب السابق", "type": "number", "note": "الترتيب في القياس السابق"},
+        {"name": "الزيارات المقدّرة", "type": "number", "concept": "visits", "note": "الزيارات اليومية المقدّرة من الكلمة"},
+        {"name": "حصة الظهور", "type": "number", "concept": "percentage", "note": "حصة الظهور للكلمة كما تحسبها الأداة، من 0 إلى 100"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"}
+      ]
+    },
+    {
+      "key": "audit",
+      "name": "مشكلات الموقع",
+      "grain": "صف لكل مشكلة رصدها تدقيق الموقع",
+      "columns": [
+        {"name": "رقم المشكلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المشكلة الفريد"},
+        {"name": "الخطورة", "type": "text", "concept": "priority", "values": ["خطأ", "تحذير", "ملاحظة"], "note": "درجة خطورة المشكلة"}
+      ]
+    },
+    {
+      "key": "pages",
+      "name": "صفحات الموقع",
+      "grain": "صف لكل صفحة (رابط) مفحوصة في الموقع",
+      "columns": [
+        {"name": "الصفحة", "type": "text", "concept": "record_id", "key": true, "note": "رابط الصفحة"},
+        {"name": "الروابط الداخلية الواردة", "type": "number", "note": "عدد الروابط الداخلية التي تشير إلى الصفحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "rankings", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "rankings", "column": "الجهاز"},
+    {"label": "النطاق", "table": "rankings", "column": "النطاق"}
+  ],
+  "widgets": [
+    {"title": "الظهور", "type": "kpi", "table": "rankings", "sql": "SELECT N'الظهور ٪' AS label, AVG([حصة الظهور]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "متوسط الترتيب", "type": "kpi", "table": "rankings", "sql": "SELECT N'متوسط الترتيب' AS label, AVG([الترتيب]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "الزيارات المقدّرة", "type": "kpi", "table": "rankings", "sql": "SELECT N'الزيارات المقدّرة يوميًا' AS label, SUM([الزيارات المقدّرة]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "أخطاء الموقع", "type": "kpi", "table": "audit", "sql": "SELECT N'أخطاء الموقع' AS label, COUNT(CASE WHEN [الخطورة] = N'خطأ' THEN 1 END) AS value FROM {audit}"},
+    {"title": "التحذيرات", "type": "kpi", "table": "audit", "sql": "SELECT N'التحذيرات' AS label, COUNT(CASE WHEN [الخطورة] = N'تحذير' THEN 1 END) AS value FROM {audit}"},
+    {"title": "اتجاه الظهور مقابل المنافسين", "type": "line", "table": "rankings", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], AVG(CASE WHEN [نوع النطاق] = N'موقعنا' THEN [حصة الظهور] END) AS [موقعنا], AVG(CASE WHEN [نوع النطاق] = N'منافس' THEN [حصة الظهور] END) AS [المنافسون] FROM {rankings} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {rankings})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "series": [{"key": "موقعنا", "label": "موقعنا"}, {"key": "المنافسون", "label": "متوسط المنافسين"}]},
+    {"title": "متوسط الترتيب بالمقارنة", "type": "bar", "table": "rankings", "sql": "SELECT TOP 12 [النطاق], ROUND(AVG([الترتيب]), 1) AS [متوسط الترتيب] FROM {rankings} GROUP BY [النطاق] ORDER BY [متوسط الترتيب]", "xKey": "النطاق", "yKey": "متوسط الترتيب"},
+    {"title": "توزيع الترتيب", "type": "bar", "table": "rankings", "sql": "SELECT TOP 4 b.name AS [الفئة], COUNT(DISTINCT CASE WHEN r.[الترتيب السابق] <= b.lim THEN r.[الكلمة المفتاحية] END) AS [الفترة السابقة], COUNT(DISTINCT CASE WHEN r.[الترتيب] <= b.lim THEN r.[الكلمة المفتاحية] END) AS [الفترة الحالية] FROM {rankings} r CROSS APPLY (VALUES (1, N'أعلى 3', 3), (2, N'أعلى 10', 10), (3, N'أعلى 20', 20), (4, N'أعلى 100', 100)) b(ord, name, lim) WHERE r.[نوع النطاق] = N'موقعنا' GROUP BY b.name, b.ord ORDER BY b.ord", "xKey": "الفئة", "series": [{"key": "الفترة السابقة", "label": "الفترة السابقة"}, {"key": "الفترة الحالية", "label": "الفترة الحالية"}]},
+    {"title": "الروابط الداخلية الواردة", "type": "bar", "table": "pages", "sql": "SELECT TOP 8 [الصفحة], SUM([الروابط الداخلية الواردة]) AS [الروابط الواردة] FROM {pages} GROUP BY [الصفحة] ORDER BY [الروابط الواردة] DESC", "xKey": "الصفحة", "yKey": "الروابط الواردة"}
+  ]
+}

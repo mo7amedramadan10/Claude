@@ -1,0 +1,228 @@
+{
+ "id": "db-email-performance",
+ "tables": [
+  {
+   "key": "email_daily",
+   "name": "أداء حملات البريد",
+   "grain": "صف لكل يوم وحملة بريدية كما يُصدَّر من منصة البريد",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال أو التفاعل"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة أو الرسالة البريدية"
+    },
+    {
+     "name": "المستلمة",
+     "type": "number",
+     "note": "عدد الرسائل التي وصلت إلى صناديق المستلمين"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    },
+    {
+     "name": "المرتدة",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة التي لم تصل"
+    },
+    {
+     "name": "شكاوى البريد المزعج",
+     "type": "number",
+     "note": "عدد بلاغات البريد المزعج"
+    }
+   ]
+  },
+  {
+   "key": "subscribers",
+   "name": "المشتركون",
+   "grain": "صف لكل جهة اتصال في القائمة البريدية",
+   "columns": [
+    {
+     "name": "البريد الإلكتروني",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "عنوان بريد جهة الاتصال"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ انضمام جهة الاتصال إلى القائمة"
+    },
+    {
+     "name": "تاريخ إلغاء الاشتراك",
+     "type": "date",
+     "note": "تاريخ إلغاء الاشتراك، ويُترك فارغًا للمشترك الحالي"
+    }
+   ]
+  },
+  {
+   "key": "recipient_activity",
+   "name": "تفاعل المستلمين",
+   "grain": "صف لكل مستلم وحملة",
+   "columns": [
+    {
+     "name": "المستلم",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "بريد المستلم أو اسمه"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "الحملة التي تفاعل معها المستلم"
+    },
+    {
+     "name": "مرات الفتح",
+     "type": "number",
+     "note": "عدد مرات فتح المستلم لرسائل الحملة"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد نقرات المستلم على روابط الحملة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "email_daily",
+   "column": "الحملة"
+  },
+  {
+   "label": "فترة الاشتراك",
+   "table": "subscribers",
+   "column": "تاريخ الاشتراك"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مرات الفتح",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'مرات الفتح' AS label, SUM([المفتوحة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "نقرات الروابط",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'نقرات الروابط' AS label, SUM([النقرات]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "معدل الفتح",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل الفتح ٪' AS label, 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily}"
+  },
+  {
+   "title": "معدل النقر (CTR)",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily}"
+  },
+  {
+   "title": "النقر إلى الفتح",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'النقر إلى الفتح ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([المفتوحة]), 0) AS value FROM {email_daily}"
+  },
+  {
+   "title": "الرسائل المرتدة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المرتدة' AS label, SUM([المرتدة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "شكاوى البريد المزعج",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'شكاوى البريد المزعج' AS label, SUM([شكاوى البريد المزعج]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "إلغاء الاشتراك",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'إلغاء الاشتراك' AS label, COUNT([تاريخ إلغاء الاشتراك]) AS value FROM {subscribers}"
+  },
+  {
+   "title": "الفتح والنقر يوميًا",
+   "type": "line",
+   "table": "email_daily",
+   "xKey": "اليوم",
+   "series": [
+    {
+     "key": "مرات الفتح",
+     "label": "مرات الفتح"
+    },
+    {
+     "key": "نقرات الروابط",
+     "label": "نقرات الروابط"
+    }
+   ],
+   "sql": "SELECT TOP 30 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المفتوحة]) AS [مرات الفتح], SUM([النقرات]) AS [نقرات الروابط] FROM {email_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {email_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "نمو المشتركين",
+   "type": "line",
+   "table": "subscribers",
+   "xKey": "الشهر",
+   "yKey": "إجمالي المشتركين",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الاشتراك], 'yyyy-MM') AS [الشهر], SUM(COUNT(*)) OVER (ORDER BY MIN([تاريخ الاشتراك])) AS [إجمالي المشتركين] FROM {subscribers} WHERE [تاريخ الاشتراك] IS NOT NULL GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الاشتراك وإلغاء الاشتراك",
+   "type": "bar",
+   "table": "subscribers",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "اشتراك",
+     "label": "اشتراك"
+    },
+    {
+     "key": "إلغاء",
+     "label": "إلغاء"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT(v.d, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN v.kind = 1 THEN 1 ELSE 0 END) AS [اشتراك], SUM(CASE WHEN v.kind = 2 THEN 1 ELSE 0 END) AS [إلغاء] FROM {subscribers} CROSS APPLY (VALUES (1, [تاريخ الاشتراك]), (2, [تاريخ إلغاء الاشتراك])) v(kind, d) WHERE v.d > DATEADD(month, -12, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers})) GROUP BY FORMAT(v.d, 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الفتح والنقر حسب الحملة",
+   "type": "table",
+   "table": "email_daily",
+   "sql": "SELECT TOP 10 [الحملة], SUM([المستلمة]) AS [المستلمون], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪], SUM([المرتدة]) AS [المرتدة] FROM {email_daily} GROUP BY [الحملة] ORDER BY [المستلمون] DESC"
+  },
+  {
+   "title": "أكثر المستلمين تفاعلًا",
+   "type": "table",
+   "table": "recipient_activity",
+   "sql": "SELECT TOP 10 [المستلم], SUM([مرات الفتح]) AS [مرات الفتح], SUM([النقرات]) AS [النقرات] FROM {recipient_activity} GROUP BY [المستلم] ORDER BY [مرات الفتح] DESC, [النقرات] DESC"
+  }
+ ]
+}

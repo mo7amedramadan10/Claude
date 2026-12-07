@@ -1,0 +1,45 @@
+{
+  "id": "db-website-performance",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وجهاز كما يُصدَّر من منصة تحليلات الموقع",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "الجهاز", "type": "text", "concept": "category", "key": true, "note": "فئة الجهاز: جوال أو حاسب مكتبي أو جهاز لوحي"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات التي تفاعل فيها الزائر (غير المرتدة)"},
+        {"name": "مدة التفاعل بالثواني", "type": "number", "note": "إجمالي مدة الجلسات بالثواني"},
+        {"name": "مشاهدات الصفحات", "type": "number", "note": "عدد مشاهدات الصفحات"}
+      ]
+    },
+    {
+      "key": "articles",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقالة في المدونة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "المقالة", "type": "text", "concept": "name", "key": true, "note": "عنوان المقالة"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات المقالة في اليوم"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات التي بدأت أو مرّت بالمقالة"},
+        {"name": "الجلسات المتفاعلة", "type": "number", "note": "عدد الجلسات غير المرتدة على المقالة"},
+        {"name": "مدة التفاعل بالثواني", "type": "number", "note": "إجمالي الوقت المستغرق في المقالة بالثواني"},
+        {"name": "نقرات الدعوة إلى الإجراء", "type": "number", "concept": "clicks", "note": "عدد النقرات على أزرار الدعوة إلى الإجراء داخل المقالة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "traffic", "column": "الجهاز"}
+  ],
+  "widgets": [
+    {"title": "معدل الارتداد", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * (SUM([الجلسات]) - SUM([الجلسات المتفاعلة])) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "الصفحات لكل جلسة", "type": "kpi", "table": "traffic", "sql": "SELECT N'الصفحات لكل جلسة' AS label, SUM([مشاهدات الصفحات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "متوسط مدة الجلسة", "type": "kpi", "table": "traffic", "sql": "SELECT N'متوسط مدة الجلسة (دقيقة)' AS label, SUM([مدة التفاعل بالثواني]) / 60.0 / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "معدل الارتداد", "type": "line", "table": "traffic", "xKey": "الأسبوع", "yKey": "معدل الارتداد ٪", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], 100.0 * (SUM([الجلسات]) - SUM([الجلسات المتفاعلة])) / NULLIF(SUM([الجلسات]), 0) AS [معدل الارتداد ٪] FROM {traffic} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "متوسط مدة الجلسة", "type": "line", "table": "traffic", "xKey": "الأسبوع", "yKey": "متوسط المدة بالثواني", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([مدة التفاعل بالثواني]) / NULLIF(SUM([الجلسات]), 0) AS [متوسط المدة بالثواني] FROM {traffic} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "أفضل مقالات المدونة", "type": "table", "table": "articles", "sql": "SELECT TOP 10 [المقالة], SUM([المشاهدات]) AS [المشاهدات], ROUND(SUM([مدة التفاعل بالثواني]) / NULLIF(SUM([الجلسات]), 0), 0) AS [متوسط المدة بالثواني], ROUND(100.0 * (SUM([الجلسات]) - SUM([الجلسات المتفاعلة])) / NULLIF(SUM([الجلسات]), 0), 1) AS [معدل الارتداد ٪] FROM {articles} GROUP BY [المقالة] ORDER BY [المشاهدات] DESC"},
+    {"title": "المقالات حسب نقرات الدعوة للإجراء", "type": "bar", "table": "articles", "xKey": "المقالة", "yKey": "النقرات", "sql": "SELECT TOP 12 [المقالة], SUM([نقرات الدعوة إلى الإجراء]) AS [النقرات] FROM {articles} GROUP BY [المقالة] ORDER BY [النقرات] DESC"}
+  ]
+}

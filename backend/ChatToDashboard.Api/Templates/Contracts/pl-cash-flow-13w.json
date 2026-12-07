@@ -1,0 +1,55 @@
+{
+  "id": "pl-cash-flow-13w",
+  "tables": [
+    {
+      "key": "cash",
+      "name": "الحركات النقدية",
+      "grain": "صف لكل حركة نقدية داخلة أو خارجة (فعلية أو متوقعة للأسابيع القادمة)",
+      "columns": [
+        {"name": "رقم الحركة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الحركة النقدية"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "تاريخ القبض أو الدفع (الفعلي أو المتوقع)"},
+        {"name": "الاتجاه", "type": "text", "values": ["داخل", "خارج"], "note": "داخل للمقبوضات وخارج للمدفوعات"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المدفوعات (رواتب، موردون، إيجارات…) أو مصدر المقبوضات (عملاء، حكومي…)"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية"},
+        {"name": "المبلغ", "type": "number", "concept": "payment_amount", "note": "مبلغ الحركة بقيمة موجبة (الفعلي، أو المتوقع للحركات القادمة)"},
+        {"name": "المبلغ المتوقع", "type": "number", "note": "المبلغ الذي كان متوقعًا لهذه الحركة قبل حدوثها"},
+        {"name": "تاريخ الفاتورة", "type": "date", "note": "تاريخ الفاتورة الأصلية التي نتجت عنها الحركة"}
+      ]
+    },
+    {
+      "key": "balances",
+      "name": "الأرصدة النقدية",
+      "grain": "صف لكل تاريخ رصيد (نهاية كل أسبوع)",
+      "columns": [
+        {"name": "تاريخ الرصيد", "type": "date", "concept": "period", "key": true, "note": "تاريخ قياس الرصيد"},
+        {"name": "الرصيد", "type": "number", "concept": "balance", "note": "إجمالي الرصيد النقدي المتاح في ذلك التاريخ"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المنطقة", "table": "cash", "column": "المنطقة"},
+    {"label": "الفئة", "table": "cash", "column": "الفئة"},
+    {"label": "الفترة", "table": "cash", "column": "التاريخ"}
+  ],
+  "widgets": [
+    {"title": "الرصيد الافتتاحي", "type": "kpi", "table": "balances", "sql": "SELECT N'الرصيد الافتتاحي' AS label, SUM([الرصيد]) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MIN([تاريخ الرصيد]) FROM {balances})"},
+    {"title": "التدفقات الداخلة", "type": "kpi", "table": "cash", "sql": "SELECT N'التدفقات الداخلة' AS label, SUM(CASE WHEN [الاتجاه] = N'داخل' THEN [المبلغ] END) AS value FROM {cash}"},
+    {"title": "التدفقات الخارجة", "type": "kpi", "table": "cash", "sql": "SELECT N'التدفقات الخارجة' AS label, SUM(CASE WHEN [الاتجاه] = N'خارج' THEN [المبلغ] END) AS value FROM {cash}"},
+    {"title": "صافي التدفق", "type": "kpi", "table": "cash", "sql": "SELECT N'صافي التدفق' AS label, SUM(CASE WHEN [الاتجاه] = N'داخل' THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {cash}"},
+    {"title": "الرصيد الختامي", "type": "kpi", "table": "balances", "sql": "SELECT N'الرصيد الختامي' AS label, SUM([الرصيد]) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"},
+    {"title": "التدفق الأسبوعي", "type": "bar", "table": "cash", "xKey": "الأسبوع", "series": [{"key": "داخل", "label": "داخل"}, {"key": "خارج", "label": "خارج"}], "sql": "SELECT TOP 14 CONCAT(YEAR([التاريخ]), N'-أ', RIGHT(CONCAT('0', DATEPART(week, [التاريخ])), 2)) AS [الأسبوع], SUM(CASE WHEN [الاتجاه] = N'داخل' THEN [المبلغ] ELSE 0 END) AS [داخل], SUM(CASE WHEN [الاتجاه] = N'خارج' THEN [المبلغ] ELSE 0 END) AS [خارج] FROM {cash} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {cash})) GROUP BY YEAR([التاريخ]), DATEPART(week, [التاريخ]) ORDER BY YEAR([التاريخ]), DATEPART(week, [التاريخ])"},
+    {"title": "أدنى رصيد متوقع", "type": "table", "table": "balances", "sql": "SELECT TOP 10 [تاريخ الرصيد] AS [التاريخ], [الرصيد] FROM {balances} ORDER BY [الرصيد] ASC"},
+    {"title": "صافي التدفق أسبوعيًا", "type": "bar", "table": "cash", "xKey": "الأسبوع", "yKey": "صافي التدفق", "sql": "SELECT TOP 14 CONCAT(YEAR([التاريخ]), N'-أ', RIGHT(CONCAT('0', DATEPART(week, [التاريخ])), 2)) AS [الأسبوع], SUM(CASE WHEN [الاتجاه] = N'داخل' THEN [المبلغ] ELSE -[المبلغ] END) AS [صافي التدفق] FROM {cash} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {cash})) GROUP BY YEAR([التاريخ]), DATEPART(week, [التاريخ]) ORDER BY YEAR([التاريخ]), DATEPART(week, [التاريخ])"},
+    {"title": "الخارج حسب الفئة", "type": "bar", "table": "cash", "xKey": "الفئة", "yKey": "المدفوعات", "sql": "SELECT TOP 12 [الفئة], SUM([المبلغ]) AS [المدفوعات] FROM {cash} WHERE [الاتجاه] = N'خارج' GROUP BY [الفئة] ORDER BY [المدفوعات] DESC"},
+    {"title": "المقبوضات حسب المصدر", "type": "pie", "table": "cash", "sql": "SELECT TOP 6 [الفئة] AS label, SUM([المبلغ]) AS value FROM {cash} WHERE [الاتجاه] = N'داخل' GROUP BY [الفئة] ORDER BY value DESC"},
+    {"title": "دقة التوقع", "type": "kpi", "table": "cash", "sql": "SELECT N'دقة التوقع ٪' AS label, 100.0 - 100.0 * ABS(SUM([المبلغ]) - SUM([المبلغ المتوقع])) / NULLIF(SUM([المبلغ المتوقع]), 0) AS value FROM {cash} WHERE [المبلغ المتوقع] IS NOT NULL"},
+    {"title": "أيام التحصيل DSO", "type": "kpi", "table": "cash", "sql": "SELECT N'أيام التحصيل (يوم)' AS label, AVG(CASE WHEN [الاتجاه] = N'داخل' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) AS value FROM {cash}"},
+    {"title": "أيام السداد DPO", "type": "kpi", "table": "cash", "sql": "SELECT N'أيام السداد (يوم)' AS label, AVG(CASE WHEN [الاتجاه] = N'خارج' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) AS value FROM {cash}"},
+    {"title": "النقد المتاح", "type": "kpi", "table": "balances", "sql": "SELECT N'النقد المتاح' AS label, SUM([الرصيد]) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"},
+    {"title": "أسابيع التغطية", "type": "kpi", "table": "cash", "sql": "SELECT N'أسابيع التغطية' AS label, (SELECT SUM(b.[الرصيد]) FROM {balances} b WHERE b.[تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})) / NULLIF(SUM(CASE WHEN [الاتجاه] = N'خارج' THEN [المبلغ] END) / NULLIF(DATEDIFF(week, MIN([التاريخ]), MAX([التاريخ])) + 1, 0), 0) AS value FROM {cash}"},
+    {"title": "الرصيد مقابل العام السابق", "type": "line", "table": "balances", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT FORMAT(b.[تاريخ الرصيد], 'MM') AS [الشهر], AVG(CASE WHEN YEAR(b.[تاريخ الرصيد]) = m.y THEN b.[الرصيد] END) AS [هذا العام], AVG(CASE WHEN YEAR(b.[تاريخ الرصيد]) = m.y - 1 THEN b.[الرصيد] END) AS [العام السابق] FROM {balances} b CROSS JOIN (SELECT YEAR(MAX([تاريخ الرصيد])) AS y FROM {balances}) m WHERE b.[تاريخ الرصيد] IS NOT NULL GROUP BY FORMAT(b.[تاريخ الرصيد], 'MM') ORDER BY [الشهر]"},
+    {"title": "دقة التوقع أسبوعيًا (انحراف %)", "type": "bar", "table": "cash", "xKey": "الأسبوع", "yKey": "الانحراف ٪", "sql": "SELECT TOP 14 CONCAT(YEAR([التاريخ]), N'-أ', RIGHT(CONCAT('0', DATEPART(week, [التاريخ])), 2)) AS [الأسبوع], 100.0 * (SUM([المبلغ]) - SUM([المبلغ المتوقع])) / NULLIF(SUM([المبلغ المتوقع]), 0) AS [الانحراف ٪] FROM {cash} WHERE [المبلغ المتوقع] IS NOT NULL AND [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {cash})) GROUP BY YEAR([التاريخ]), DATEPART(week, [التاريخ]) ORDER BY YEAR([التاريخ]), DATEPART(week, [التاريخ])"},
+    {"title": "أيام التحصيل مقابل أيام السداد", "type": "line", "table": "cash", "xKey": "الشهر", "series": [{"key": "أيام التحصيل", "label": "DSO"}, {"key": "أيام السداد", "label": "DPO"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], AVG(CASE WHEN [الاتجاه] = N'داخل' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) AS [أيام التحصيل], AVG(CASE WHEN [الاتجاه] = N'خارج' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) AS [أيام السداد] FROM {cash} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "فجوة دورة التحويل النقدي", "type": "bar", "table": "cash", "xKey": "الربع", "yKey": "الفجوة بالأيام", "sql": "SELECT TOP 8 CONCAT(YEAR([التاريخ]), N' ر', DATEPART(quarter, [التاريخ])) AS [الربع], AVG(CASE WHEN [الاتجاه] = N'داخل' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) - AVG(CASE WHEN [الاتجاه] = N'خارج' THEN 1.0 * DATEDIFF(day, [تاريخ الفاتورة], [التاريخ]) END) AS [الفجوة بالأيام] FROM {cash} WHERE [التاريخ] IS NOT NULL GROUP BY YEAR([التاريخ]), DATEPART(quarter, [التاريخ]) ORDER BY YEAR([التاريخ]), DATEPART(quarter, [التاريخ])"}
+  ]
+}

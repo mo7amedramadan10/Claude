@@ -1,0 +1,148 @@
+{
+  "id": "db-app-subscriptions",
+  "tables": [
+    {
+      "key": "subscriptions",
+      "name": "الاشتراكات",
+      "grain": "صف لكل اشتراك في التطبيق",
+      "columns": [
+        {
+          "name": "رقم الاشتراك",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الاشتراك"
+        },
+        {
+          "name": "تاريخ البدء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء الاشتراك"
+        },
+        {
+          "name": "تاريخ الإلغاء",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إلغاء الاشتراك (فارغ إن كان نشطًا)"
+        },
+        {
+          "name": "نوع البداية",
+          "type": "text",
+          "values": [
+            "مدفوع",
+            "تجربة مجانية"
+          ],
+          "note": "هل بدأ الاشتراك مدفوعًا أم بتجربة مجانية"
+        },
+        {
+          "name": "المتجر",
+          "type": "text",
+          "concept": "channel",
+          "note": "متجر التطبيقات مثل App Store أو Google Play"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة المشترك"
+        },
+        {
+          "name": "السعر الشهري",
+          "type": "number",
+          "concept": "unit_price",
+          "note": "قيمة الاشتراك الشهرية بالريال"
+        },
+        {
+          "name": "صافي الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "مجموع ما حُصّل من الاشتراك بعد عمولة المتجر والمستردات بالريال"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "subscriptions",
+      "column": "تاريخ البدء"
+    },
+    {
+      "label": "المتجر",
+      "table": "subscriptions",
+      "column": "المتجر"
+    },
+    {
+      "label": "الدولة",
+      "table": "subscriptions",
+      "column": "الدولة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الاشتراكات النشطة",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'الاشتراكات النشطة' AS label, COUNT(*) AS value FROM {subscriptions} WHERE [تاريخ الإلغاء] IS NULL"
+    },
+    {
+      "title": "الاشتراكات الجديدة",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'الاشتراكات الجديدة' AS label, COUNT(*) AS value FROM {subscriptions} WHERE DATEDIFF(month, [تاريخ البدء], (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) = 0"
+    },
+    {
+      "title": "الاشتراكات الملغاة",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'الاشتراكات الملغاة' AS label, COUNT(*) AS value FROM {subscriptions} WHERE [تاريخ الإلغاء] IS NOT NULL"
+    },
+    {
+      "title": "صافي الإيراد",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'صافي الإيراد (ر.س)' AS label, SUM([صافي الإيراد]) AS value FROM {subscriptions}"
+    },
+    {
+      "title": "متوسط الإيراد الشهري لكل اشتراك",
+      "type": "kpi",
+      "table": "subscriptions",
+      "sql": "SELECT N'متوسط الإيراد الشهري لكل اشتراك (ر.س)' AS label, SUM([السعر الشهري]) / NULLIF(COUNT(*), 0) AS value FROM {subscriptions} WHERE [تاريخ الإلغاء] IS NULL"
+    },
+    {
+      "title": "نظرة عامة على الاشتراكات",
+      "type": "bar",
+      "table": "subscriptions",
+      "xKey": "الشهر",
+      "series": [
+        {
+          "key": "جديدة",
+          "label": "جديدة"
+        },
+        {
+          "key": "ملغاة",
+          "label": "ملغاة"
+        },
+        {
+          "key": "تجارب مجانية",
+          "label": "تجارب مجانية"
+        }
+      ],
+      "sql": "SELECT TOP 12 FORMAT(u.d, 'yyyy-MM') AS [الشهر], SUM(u.n) AS [جديدة], SUM(u.c) AS [ملغاة], SUM(u.f) AS [تجارب مجانية] FROM (SELECT [تاريخ البدء] AS d, 1 AS n, 0 AS c, CASE WHEN [نوع البداية] = N'تجربة مجانية' THEN 1 ELSE 0 END AS f FROM {subscriptions} UNION ALL SELECT [تاريخ الإلغاء], 0, 1, 0 FROM {subscriptions}) u WHERE DATEDIFF(month, u.d, (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) BETWEEN 0 AND 11 GROUP BY FORMAT(u.d, 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "الاشتراكات النشطة",
+      "type": "line",
+      "table": "subscriptions",
+      "xKey": "الشهر",
+      "yKey": "الاشتراكات النشطة",
+      "sql": "SELECT TOP 24 FORMAT(m.mo, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN s.[تاريخ البدء] <= EOMONTH(m.mo) AND (s.[تاريخ الإلغاء] IS NULL OR s.[تاريخ الإلغاء] > EOMONTH(m.mo)) THEN 1 ELSE 0 END) AS [الاشتراكات النشطة] FROM (SELECT DISTINCT DATEFROMPARTS(YEAR([تاريخ البدء]), MONTH([تاريخ البدء]), 1) AS mo FROM {subscriptions} WHERE [تاريخ البدء] IS NOT NULL AND DATEDIFF(month, [تاريخ البدء], (SELECT MAX([تاريخ البدء]) FROM {subscriptions})) < 12) m CROSS JOIN {subscriptions} s GROUP BY m.mo ORDER BY m.mo"
+    },
+    {
+      "title": "الاشتراكات حسب الدولة",
+      "type": "table",
+      "table": "subscriptions",
+      "sql": "SELECT TOP 10 s.[الدولة], SUM(CASE WHEN s.[تاريخ الإلغاء] IS NULL THEN 1 ELSE 0 END) AS [النشطة], SUM(CASE WHEN DATEDIFF(month, s.[تاريخ البدء], m.ref) = 0 THEN 1 ELSE 0 END) AS [الجديدة], SUM(CASE WHEN s.[تاريخ الإلغاء] IS NOT NULL THEN 1 ELSE 0 END) AS [الملغاة], SUM(s.[صافي الإيراد]) AS [صافي الإيراد] FROM {subscriptions} s CROSS JOIN (SELECT MAX([تاريخ البدء]) AS ref FROM {subscriptions}) m GROUP BY s.[الدولة] ORDER BY [النشطة] DESC"
+    }
+  ]
+}

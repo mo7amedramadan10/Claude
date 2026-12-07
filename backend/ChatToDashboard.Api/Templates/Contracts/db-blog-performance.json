@@ -1,0 +1,85 @@
+{
+  "id": "db-blog-performance",
+  "tables": [
+    {
+      "key": "blog",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقالة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "المقالة",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عنوان المقالة"
+        },
+        {
+          "name": "تاريخ النشر",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ نشر المقالة"
+        },
+        {
+          "name": "المشاهدات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد مشاهدات المقالة في اليوم"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على دعوات الإجراء والروابط داخل المقالة"
+        },
+        {
+          "name": "المشتركون الجدد",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد من اشتركوا في المدونة عبر هذه المقالة في اليوم"
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "أهداف المدونة",
+      "grain": "صف لكل شهر",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "أول يوم في الشهر"
+        },
+        {
+          "name": "هدف المشاهدات",
+          "type": "number",
+          "concept": "target",
+          "note": "عدد مشاهدات المقالات المستهدف للشهر"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "blog", "column": "التاريخ"}
+  ],
+  "widgets": [
+    {"title": "مشاهدات المقالات", "type": "kpi", "table": "blog", "sql": "SELECT N'مشاهدات المقالات' AS label, SUM([المشاهدات]) AS value FROM {blog}"},
+    {"title": "المشتركون الجدد", "type": "kpi", "table": "blog", "sql": "SELECT N'المشتركون الجدد (آخر 30 يومًا)' AS label, SUM([المشتركون الجدد]) AS value FROM {blog} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {blog}))"},
+    {"title": "إجمالي المشتركين", "type": "kpi", "table": "blog", "sql": "SELECT N'إجمالي المشتركين' AS label, SUM([المشتركون الجدد]) AS value FROM {blog}"},
+    {"title": "المقالات المنشورة", "type": "kpi", "table": "blog", "sql": "SELECT N'المقالات المنشورة' AS label, COUNT(DISTINCT [المقالة]) AS value FROM {blog}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "blog", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([المشاهدات]), 0) AS value FROM {blog}"},
+    {"title": "مشاهدات المقالات", "type": "line", "table": "blog", "xKey": "الأسبوع", "yKey": "المشاهدات", "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([المشاهدات]) AS [المشاهدات] FROM {blog} WHERE [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {blog})) GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ])"},
+    {"title": "المشاهدات مقابل الهدف", "type": "kpi", "table": "blog", "sql": "SELECT N'المشاهدات من الهدف ٪' AS label, 100.0 * (SELECT SUM([المشاهدات]) FROM {blog}) / NULLIF((SELECT SUM([هدف المشاهدات]) FROM {targets}), 0) AS value"},
+    {"title": "المشتركون الجدد شهريًا", "type": "bar", "table": "blog", "xKey": "الشهر", "yKey": "المشتركون الجدد", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المشتركون الجدد]) AS [المشتركون الجدد] FROM {blog} WHERE [التاريخ] > DATEADD(month, -12, (SELECT MAX([التاريخ]) FROM {blog})) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أكثر المقالات مشاهدة", "type": "bar", "table": "blog", "xKey": "المقالة", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [المقالة], SUM([المشاهدات]) AS [المشاهدات] FROM {blog} GROUP BY [المقالة] ORDER BY [المشاهدات] DESC"},
+    {"title": "أداء المقالات", "type": "table", "table": "blog", "sql": "SELECT TOP 15 b.[المقالة], SUM(b.[المشاهدات]) AS [المشاهدات], 100.0 * SUM(b.[النقرات]) / NULLIF(SUM(b.[المشاهدات]), 0) AS [معدل النقر ٪], MIN(b.[تاريخ النشر]) AS [تاريخ النشر], 100.0 * (SUM(CASE WHEN b.[التاريخ] > DATEADD(day, -30, m.d) THEN b.[المشاهدات] ELSE 0 END) - SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {blog} b CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {blog}) m GROUP BY b.[المقالة] ORDER BY [المشاهدات] DESC"}
+  ]
+}

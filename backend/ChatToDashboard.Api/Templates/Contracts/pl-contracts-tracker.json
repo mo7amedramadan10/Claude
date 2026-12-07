@@ -1,0 +1,38 @@
+{
+  "id": "pl-contracts-tracker",
+  "tables": [
+    {
+      "key": "contracts",
+      "name": "العقود",
+      "grain": "صف لكل عقد",
+      "columns": [
+        {"name": "رقم العقد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف العقد الفريد"},
+        {"name": "اسم العقد", "type": "text", "concept": "name", "note": "عنوان أو وصف مختصر للعقد"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "المورد أو المقاول المتعاقد معه"},
+        {"name": "نوع العقد", "type": "text", "values": ["رأسمالي", "تشغيلي"], "note": "رأسمالي (CAPEX) أو تشغيلي (OPEX)"},
+        {"name": "فئة العقد", "type": "text", "concept": "category", "note": "فئة العقد (التشغيل والصيانة، التقنية، الخدمات المهنية…)"},
+        {"name": "حالة العقد", "type": "text", "values": ["نشط", "مكتمل", "منتهٍ", "قيد الإغلاق", "معلّق", "تحت المراجعة", "ملغى"], "note": "الحالة الحالية للعقد"},
+        {"name": "قيمة العقد", "type": "number", "concept": "budget", "note": "القيمة الإجمالية المعتمدة للعقد"},
+        {"name": "المبلغ المنفّذ", "type": "number", "concept": "cost", "note": "ما نُفّذ أو صُرف فعليًا من العقد حتى الآن"},
+        {"name": "تاريخ البدء", "type": "date", "concept": "created_date", "note": "تاريخ بدء سريان العقد"},
+        {"name": "تاريخ الانتهاء", "type": "date", "concept": "due_date", "note": "تاريخ انتهاء العقد"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "النوع", "table": "contracts", "column": "نوع العقد"},
+    {"label": "الحالة", "table": "contracts", "column": "حالة العقد"},
+    {"label": "فئة العقد", "table": "contracts", "column": "فئة العقد"},
+    {"label": "تاريخ البدء", "table": "contracts", "column": "تاريخ البدء"}
+  ],
+  "widgets": [
+    {"title": "قيمة العقود النشطة", "type": "kpi", "table": "contracts", "sql": "SELECT N'قيمة العقود النشطة' AS label, SUM(CASE WHEN [حالة العقد] = N'نشط' THEN [قيمة العقد] ELSE 0 END) AS value FROM {contracts}"},
+    {"title": "رأسمالي وتشغيلي", "type": "pie", "table": "contracts", "sql": "SELECT TOP 6 [نوع العقد] AS label, SUM([قيمة العقد]) AS value FROM {contracts} GROUP BY [نوع العقد] ORDER BY value DESC"},
+    {"title": "العقود المتجاوزة", "type": "table", "table": "contracts", "sql": "SELECT TOP 10 [رقم العقد], [اسم العقد] AS [العقد], [المورد], [قيمة العقد], [المبلغ المنفّذ], [المبلغ المنفّذ] - [قيمة العقد] AS [قيمة التجاوز], 100.0 * ([المبلغ المنفّذ] - [قيمة العقد]) / NULLIF([قيمة العقد], 0) AS [التجاوز ٪] FROM {contracts} WHERE [المبلغ المنفّذ] > [قيمة العقد] ORDER BY [قيمة التجاوز] DESC"},
+    {"title": "انتهاء العقود", "type": "table", "table": "contracts", "sql": "SELECT TOP 10 [رقم العقد], [اسم العقد] AS [العقد], [المورد], [تاريخ الانتهاء], DATEDIFF(day, GETDATE(), [تاريخ الانتهاء]) AS [الأيام المتبقية], [قيمة العقد] FROM {contracts} WHERE [حالة العقد] = N'نشط' AND [تاريخ الانتهاء] IS NOT NULL ORDER BY [تاريخ الانتهاء]"},
+    {"title": "قيمة العقد مقابل المنفّذ حسب النوع", "type": "bar", "table": "contracts", "sql": "SELECT TOP 6 [نوع العقد], SUM([قيمة العقد]) AS [قيمة العقد], SUM([المبلغ المنفّذ]) AS [المنفّذ] FROM {contracts} GROUP BY [نوع العقد] ORDER BY [قيمة العقد] DESC", "xKey": "نوع العقد", "series": [{"key": "قيمة العقد", "label": "قيمة العقد"}, {"key": "المنفّذ", "label": "المنفّذ"}]},
+    {"title": "قيمة العقد مقابل المنفّذ عبر السنوات", "type": "line", "table": "contracts", "sql": "SELECT TOP 24 FORMAT([تاريخ البدء], 'yyyy-MM') AS [الشهر], SUM([قيمة العقد]) AS [قيمة العقد], SUM([المبلغ المنفّذ]) AS [المنفّذ] FROM {contracts} WHERE [تاريخ البدء] IS NOT NULL GROUP BY FORMAT([تاريخ البدء], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "قيمة العقد", "label": "قيمة العقد"}, {"key": "المنفّذ", "label": "المنفّذ"}]},
+    {"title": "الإنفاق حسب فئة العقد", "type": "bar", "table": "contracts", "sql": "SELECT TOP 12 [فئة العقد], SUM([المبلغ المنفّذ]) AS [الإنفاق] FROM {contracts} GROUP BY [فئة العقد] ORDER BY [الإنفاق] DESC", "xKey": "فئة العقد", "yKey": "الإنفاق"},
+    {"title": "إنهاء العقود التشغيلية", "type": "bar", "table": "contracts", "sql": "SELECT TOP 6 [حالة العقد], COUNT(*) AS [عدد العقود] FROM {contracts} WHERE [نوع العقد] = N'تشغيلي' AND [حالة العقد] IN (N'منتهٍ', N'قيد الإغلاق', N'ملغى') GROUP BY [حالة العقد] ORDER BY [عدد العقود] DESC", "xKey": "حالة العقد", "yKey": "عدد العقود"}
+  ]
+}

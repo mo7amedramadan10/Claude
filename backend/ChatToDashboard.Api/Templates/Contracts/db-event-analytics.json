@@ -1,0 +1,270 @@
+{
+ "id": "db-event-analytics",
+ "tables": [
+  {
+   "key": "ticket_orders",
+   "name": "طلبات التذاكر",
+   "grain": "صف لكل طلب تذاكر",
+   "columns": [
+    {
+     "name": "رقم الطلب",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف طلب التذاكر"
+    },
+    {
+     "name": "تاريخ الطلب",
+     "type": "date",
+     "concept": "order_date",
+     "note": "تاريخ شراء التذاكر"
+    },
+    {
+     "name": "الفعالية",
+     "type": "text",
+     "note": "اسم الفعالية"
+    },
+    {
+     "name": "نوع التذكرة",
+     "type": "text",
+     "concept": "category",
+     "note": "فئة التذكرة (مبكرة، عادية، كبار الشخصيات…)"
+    },
+    {
+     "name": "عدد التذاكر",
+     "type": "number",
+     "concept": "quantity",
+     "note": "عدد التذاكر في الطلب"
+    },
+    {
+     "name": "قيمة الطلب",
+     "type": "number",
+     "concept": "revenue",
+     "note": "إجمالي ما دفعه المشتري بالريال"
+    },
+    {
+     "name": "رسوم الخدمة",
+     "type": "number",
+     "note": "رسوم منصة التذاكر على الطلب بالريال"
+    },
+    {
+     "name": "رسوم المعالجة",
+     "type": "number",
+     "note": "رسوم معالجة الدفع على الطلب بالريال"
+    },
+    {
+     "name": "الضريبة",
+     "type": "number",
+     "concept": "tax",
+     "note": "الضريبة المحصّلة على الطلب بالريال"
+    },
+    {
+     "name": "حالة الطلب",
+     "type": "text",
+     "values": [
+      "مكتمل",
+      "مسترد",
+      "ملغى"
+     ],
+     "note": "حالة الطلب الحالية"
+    },
+    {
+     "name": "الحضور",
+     "type": "text",
+     "values": [
+      "حضر",
+      "لم يحضر"
+     ],
+     "note": "هل حضر صاحب الطلب الفعالية"
+    },
+    {
+     "name": "المدينة",
+     "type": "text",
+     "concept": "region",
+     "note": "مدينة المشتري"
+    },
+    {
+     "name": "المسمى الوظيفي",
+     "type": "text",
+     "concept": "job_title",
+     "note": "المسمى الوظيفي الذي أدخله المشتري عند التسجيل"
+    },
+    {
+     "name": "كود الخصم",
+     "type": "text",
+     "note": "كود الخصم المستخدم في الطلب، ويُترك فارغًا إن لم يُستخدم"
+    }
+   ]
+  },
+  {
+   "key": "event_page_views",
+   "name": "مشاهدات صفحات الفعاليات",
+   "grain": "صف لكل يوم وفعالية",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الفعالية",
+     "type": "text",
+     "key": true,
+     "note": "اسم الفعالية"
+    },
+    {
+     "name": "المشاهدات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد مشاهدات صفحة الفعالية ذلك اليوم"
+    }
+   ]
+  },
+  {
+   "key": "event_targets",
+   "name": "أهداف الفعاليات",
+   "grain": "صف لكل فعالية",
+   "columns": [
+    {
+     "name": "الفعالية",
+     "type": "text",
+     "key": true,
+     "note": "اسم الفعالية"
+    },
+    {
+     "name": "التذاكر المستهدفة",
+     "type": "number",
+     "concept": "target",
+     "note": "عدد التذاكر المستهدف بيعها للفعالية"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفعالية",
+   "table": "ticket_orders",
+   "column": "الفعالية"
+  },
+  {
+   "label": "الفترة",
+   "table": "ticket_orders",
+   "column": "تاريخ الطلب"
+  },
+  {
+   "label": "نوع التذكرة",
+   "table": "ticket_orders",
+   "column": "نوع التذكرة"
+  },
+  {
+   "label": "المدينة",
+   "table": "ticket_orders",
+   "column": "المدينة"
+  },
+  {
+   "label": "فترة المشاهدات",
+   "table": "event_page_views",
+   "column": "التاريخ"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مشاهدات صفحة الفعالية",
+   "type": "kpi",
+   "table": "event_page_views",
+   "sql": "SELECT N'مشاهدات صفحة الفعالية' AS label, SUM([المشاهدات]) AS value FROM {event_page_views}"
+  },
+  {
+   "title": "التذاكر المباعة",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'التذاكر المباعة' AS label, SUM([عدد التذاكر]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "إجمالي الإيرادات",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'إجمالي الإيرادات (ر.س)' AS label, SUM([قيمة الطلب]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "معدل الحضور",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'معدل الحضور ٪' AS label, 100.0 * SUM(CASE WHEN [الحضور] = N'حضر' THEN [عدد التذاكر] ELSE 0 END) / NULLIF(SUM([عدد التذاكر]), 0) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "الاستردادات والإلغاءات",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'الاستردادات والإلغاءات' AS label, COUNT(*) AS value FROM {ticket_orders} WHERE [حالة الطلب] IN (N'مسترد', N'ملغى')"
+  },
+  {
+   "title": "مبيعات التذاكر مقابل الهدف",
+   "type": "pie",
+   "table": "ticket_orders",
+   "sql": "SELECT v.label, v.value FROM (SELECT COALESCE((SELECT SUM([عدد التذاكر]) FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'), 0) AS sold, COALESCE((SELECT SUM([التذاكر المستهدفة]) FROM {event_targets}), 0) AS goal) q CROSS APPLY (VALUES (N'المباع', q.sold), (N'المتبقي من الهدف', CASE WHEN q.goal > q.sold THEN q.goal - q.sold ELSE 0 END)) v(label, value)"
+  },
+  {
+   "title": "التذاكر المباعة أسبوعيًا",
+   "type": "line",
+   "table": "ticket_orders",
+   "xKey": "الأسبوع",
+   "yKey": "التذاكر المباعة",
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]), 'yyyy-MM-dd') AS [الأسبوع], SUM([عدد التذاكر]) AS [التذاكر المباعة] FROM {ticket_orders} WHERE [تاريخ الطلب] > DATEADD(day, -84, (SELECT MAX([تاريخ الطلب]) FROM {ticket_orders})) AND [حالة الطلب] = N'مكتمل' GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "المبيعات حسب نوع التذكرة",
+   "type": "pie",
+   "table": "ticket_orders",
+   "sql": "SELECT TOP 6 [نوع التذكرة] AS label, SUM([قيمة الطلب]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل' GROUP BY [نوع التذكرة] ORDER BY value DESC"
+  },
+  {
+   "title": "أعلى الفعاليات مبيعًا",
+   "type": "table",
+   "table": "ticket_orders",
+   "sql": "SELECT TOP 10 [الفعالية], SUM([عدد التذاكر]) AS [التذاكر], SUM([قيمة الطلب]) AS [الإيرادات], 100.0 * SUM(CASE WHEN [الحضور] = N'حضر' THEN [عدد التذاكر] ELSE 0 END) / NULLIF(SUM([عدد التذاكر]), 0) AS [معدل الحضور ٪], SUM(CASE WHEN NULLIF([كود الخصم], N'') IS NOT NULL THEN 1 ELSE 0 END) AS [أكواد الخصم] FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل' GROUP BY [الفعالية] ORDER BY [الإيرادات] DESC"
+  },
+  {
+   "title": "رسوم الخدمة",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'رسوم الخدمة (ر.س)' AS label, SUM([رسوم الخدمة]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "رسوم المعالجة",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'رسوم المعالجة (ر.س)' AS label, SUM([رسوم المعالجة]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "صافي الربح",
+   "type": "kpi",
+   "table": "ticket_orders",
+   "sql": "SELECT N'صافي الربح (ر.س)' AS label, SUM([قيمة الطلب] - [رسوم الخدمة] - [رسوم المعالجة] - [الضريبة]) AS value FROM {ticket_orders} WHERE [حالة الطلب] = N'مكتمل'"
+  },
+  {
+   "title": "من الإيرادات إلى صافي الربح",
+   "type": "bar",
+   "table": "ticket_orders",
+   "xKey": "البند",
+   "yKey": "المبلغ",
+   "sql": "SELECT v.label AS [البند], SUM(v.value) AS [المبلغ] FROM {ticket_orders} CROSS APPLY (VALUES (1, N'إجمالي الإيرادات', [قيمة الطلب]), (2, N'رسوم الخدمة', -[رسوم الخدمة]), (3, N'رسوم المعالجة', -[رسوم المعالجة]), (4, N'الضرائب', -[الضريبة]), (5, N'صافي الربح', [قيمة الطلب] - [رسوم الخدمة] - [رسوم المعالجة] - [الضريبة])) v(ord, label, value) WHERE [حالة الطلب] = N'مكتمل' GROUP BY v.ord, v.label ORDER BY v.ord"
+  },
+  {
+   "title": "الحضور حسب المدينة",
+   "type": "bar",
+   "table": "ticket_orders",
+   "xKey": "المدينة",
+   "yKey": "الحضور",
+   "sql": "SELECT TOP 12 [المدينة], SUM([عدد التذاكر]) AS [الحضور] FROM {ticket_orders} WHERE [الحضور] = N'حضر' AND [حالة الطلب] = N'مكتمل' GROUP BY [المدينة] ORDER BY [الحضور] DESC"
+  },
+  {
+   "title": "المسميات الوظيفية للمستجيبين",
+   "type": "pie",
+   "table": "ticket_orders",
+   "sql": "SELECT TOP 6 [المسمى الوظيفي] AS label, COUNT(*) AS value FROM {ticket_orders} GROUP BY [المسمى الوظيفي] ORDER BY value DESC"
+  }
+ ]
+}

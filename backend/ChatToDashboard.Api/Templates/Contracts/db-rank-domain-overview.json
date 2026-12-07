@@ -1,0 +1,37 @@
+{
+  "id": "db-rank-domain-overview",
+  "tables": [
+    {
+      "key": "rankings",
+      "name": "ترتيب الكلمات",
+      "grain": "صف لكل يوم وكلمة مفتاحية ونطاق (كما يُصدَّر من أداة تتبع الترتيب)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الكلمة المفتاحية", "type": "text", "key": true, "note": "الكلمة المفتاحية المتتبَّعة"},
+        {"name": "النطاق", "type": "text", "key": true, "note": "النطاق المقاس (موقعنا أو منافس)"},
+        {"name": "نوع النطاق", "type": "text", "values": ["موقعنا", "منافس"], "note": "هل النطاق موقعنا أم منافس"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب النطاق في نتائج البحث للكلمة (1 هو الأعلى)"},
+        {"name": "الترتيب السابق", "type": "number", "note": "الترتيب في القياس السابق"},
+        {"name": "حجم البحث", "type": "number", "note": "حجم البحث الشهري للكلمة"},
+        {"name": "الزيارات المقدّرة", "type": "number", "concept": "visits", "note": "الزيارات اليومية المقدّرة من الكلمة"},
+        {"name": "حصة الظهور", "type": "number", "concept": "percentage", "note": "حصة الظهور للكلمة كما تحسبها الأداة، من 0 إلى 100"},
+        {"name": "محرك البحث", "type": "text", "note": "محرك البحث المقاس"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "rankings", "column": "التاريخ"},
+    {"label": "محرك البحث", "table": "rankings", "column": "محرك البحث"}
+  ],
+  "widgets": [
+    {"title": "حصة الظهور", "type": "kpi", "table": "rankings", "sql": "SELECT N'حصة الظهور ٪' AS label, AVG([حصة الظهور]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "متوسط الترتيب", "type": "kpi", "table": "rankings", "sql": "SELECT N'متوسط الترتيب' AS label, AVG([الترتيب]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "الكلمات المتتبَّعة", "type": "kpi", "table": "rankings", "sql": "SELECT N'الكلمات المتتبَّعة' AS label, COUNT(DISTINCT [الكلمة المفتاحية]) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "الزيارات المقدّرة", "type": "kpi", "table": "rankings", "sql": "SELECT N'الزيارات المقدّرة يوميًا' AS label, SUM([الزيارات المقدّرة]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "كلمات في أعلى 10", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 10' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 10 THEN [الكلمة المفتاحية] END) AS value FROM {rankings} WHERE [نوع النطاق] = N'موقعنا'"},
+    {"title": "اتجاه حصة الظهور", "type": "line", "table": "rankings", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], AVG(CASE WHEN [نوع النطاق] = N'موقعنا' THEN [حصة الظهور] END) AS [موقعنا], AVG(CASE WHEN [نوع النطاق] = N'منافس' THEN [حصة الظهور] END) AS [المنافسون] FROM {rankings} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {rankings})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "series": [{"key": "موقعنا", "label": "موقعنا"}, {"key": "المنافسون", "label": "متوسط المنافسين"}]},
+    {"title": "اتجاه متوسط الترتيب", "type": "line", "table": "rankings", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], AVG([الترتيب]) AS [متوسط الترتيب] FROM {rankings} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {rankings})) AND [نوع النطاق] = N'موقعنا' GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "yKey": "متوسط الترتيب"},
+    {"title": "توزيع ترتيب الكلمات", "type": "bar", "table": "rankings", "sql": "SELECT TOP 12 CASE WHEN [الترتيب] <= 1 THEN N'1' WHEN [الترتيب] <= 3 THEN N'2–3' WHEN [الترتيب] <= 5 THEN N'4–5' WHEN [الترتيب] <= 10 THEN N'6–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END AS [فئة الترتيب], COUNT(DISTINCT [الكلمة المفتاحية]) AS [عدد الكلمات] FROM {rankings} WHERE [نوع النطاق] = N'موقعنا' AND [الترتيب] IS NOT NULL GROUP BY CASE WHEN [الترتيب] <= 1 THEN N'1' WHEN [الترتيب] <= 3 THEN N'2–3' WHEN [الترتيب] <= 5 THEN N'4–5' WHEN [الترتيب] <= 10 THEN N'6–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END ORDER BY MIN([الترتيب])", "xKey": "فئة الترتيب", "yKey": "عدد الكلمات"},
+    {"title": "أهم الكلمات المفتاحية", "type": "table", "table": "rankings", "sql": "SELECT TOP 10 [الكلمة المفتاحية], ROUND(AVG([الترتيب]), 1) AS [الترتيب], ROUND(AVG([الترتيب السابق]) - AVG([الترتيب]), 1) AS [التغيّر], MAX([حجم البحث]) AS [حجم البحث], ROUND(AVG([حصة الظهور]), 1) AS [حصة الظهور ٪] FROM {rankings} WHERE [نوع النطاق] = N'موقعنا' GROUP BY [الكلمة المفتاحية] ORDER BY [حصة الظهور ٪] DESC"}
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "db-marketing-overview",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "الجلسات المرتدة", "type": "number", "note": "عدد الجلسات التي غادر فيها الزائر دون تفاعل"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "تاريخ التأهيل التسويقي", "type": "date", "note": "تاريخ التأهيل تسويقيًا (MQL)، فارغ إن لم يتأهل"},
+        {"name": "تاريخ التأهيل البيعي", "type": "date", "note": "تاريخ التأهيل بيعيًا (SQL)، فارغ إن لم يتأهل"}
+      ]
+    },
+    {
+      "key": "emails",
+      "name": "الرسائل البريدية",
+      "grain": "صف لكل يوم ورسالة (حملة) بريدية",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الإرسال أو التفاعل"},
+        {"name": "الرسالة", "type": "text", "concept": "name", "key": true, "note": "اسم الرسالة أو الحملة البريدية"},
+        {"name": "المرسلة", "type": "number", "note": "عدد الرسائل المرسلة"},
+        {"name": "المفتوحة", "type": "number", "note": "عدد الرسائل المفتوحة"}
+      ]
+    },
+    {
+      "key": "blog",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقال",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "المقال", "type": "text", "concept": "name", "key": true, "note": "عنوان المقال أو رابطه"},
+        {"name": "المشاهدات", "type": "number", "concept": "visits", "note": "عدد مشاهدات المقال"}
+      ]
+    },
+    {
+      "key": "goals",
+      "name": "الأهداف التسويقية",
+      "grain": "صف لكل شهر ومؤشر له هدف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المؤشر", "type": "text", "key": true, "values": ["معدل تحويل صفحات الهبوط", "جهات الاتصال الجديدة", "مشاهدات المدونة"], "note": "المؤشر الذي يخصّه الهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة الهدف للشهر (المعدلات تُكتب نسبة من 100)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "المصدر", "table": "traffic", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "جهات الاتصال", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات الاتصال' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts}"},
+    {"title": "عملاء مؤهلون تسويقيًا (MQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'عملاء مؤهلون تسويقيًا (MQL)' AS label, COUNT([تاريخ التأهيل التسويقي]) AS value FROM {contacts}"},
+    {"title": "عملاء مؤهلون بيعيًا (SQL)", "type": "kpi", "table": "contacts", "sql": "SELECT N'عملاء مؤهلون بيعيًا (SQL)' AS label, COUNT([تاريخ التأهيل البيعي]) AS value FROM {contacts}"},
+    {"title": "معدل الارتداد", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "الرسائل المرسلة", "type": "kpi", "table": "emails", "sql": "SELECT N'الرسائل المرسلة' AS label, SUM([المرسلة]) AS value FROM {emails}"},
+    {"title": "معدل فتح الرسائل", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل فتح الرسائل ٪' AS label, 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المرسلة]), 0) AS value FROM {emails}"},
+    {"title": "الجلسات أسبوعيًا", "type": "line", "table": "traffic", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], SUM([الجلسات]) AS [الجلسات] FROM {traffic} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "yKey": "الجلسات"},
+    {"title": "مشاهدات المدونة مقابل الهدف", "type": "kpi", "table": "blog", "sql": "SELECT N'نسبة تحقيق هدف مشاهدات المدونة ٪' AS label, 100.0 * SUM([المشاهدات]) / NULLIF((SELECT SUM([المستهدف]) FROM {goals} WHERE [المؤشر] = N'مشاهدات المدونة'), 0) AS value FROM {blog}"},
+    {"title": "العملاء المؤهلون الجدد", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 FORMAT(v.d, 'yyyy-MM') AS [الشهر], SUM(v.mql) AS [مؤهلون تسويقيًا], SUM(v.sql) AS [مؤهلون بيعيًا] FROM {contacts} c CROSS JOIN (SELECT MAX([تاريخ الإنشاء]) AS mx FROM {contacts}) m CROSS APPLY (VALUES (c.[تاريخ التأهيل التسويقي], 1, 0), (c.[تاريخ التأهيل البيعي], 0, 1)) v(d, mql, sql) WHERE v.d IS NOT NULL AND DATEDIFF(month, v.d, m.mx) BETWEEN 0 AND 11 GROUP BY FORMAT(v.d, 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "مؤهلون تسويقيًا", "label": "MQL"}, {"key": "مؤهلون بيعيًا", "label": "SQL"}]}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "db-ecom-audience-geo",
+  "tables": [
+    {
+      "key": "sessions",
+      "name": "الجلسات اليومية",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من تحليلات المتجر)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارات (بحث، مباشر، تواصل اجتماعي، إعلانات…)"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات في اليوم من هذا المصدر"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد المستخدمين في اليوم من هذا المصدر"},
+        {"name": "المستخدمون الجدد", "type": "number", "note": "عدد المستخدمين الذين يزورون المتجر لأول مرة"}
+      ]
+    },
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب في المتجر",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "معرّف العميل أو بريده كما في المتجر"},
+        {"name": "نوع العميل", "type": "text", "values": ["جديد", "عائد"], "note": "هل هذا أول طلب للعميل أم عميل عائد (كما يصدّره المتجر)"},
+        {"name": "دولة الفوترة", "type": "text", "concept": "region", "note": "دولة عنوان الفوترة للطلب"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب بعملة المتجر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "sessions", "column": "التاريخ"},
+    {"label": "المصدر", "table": "sessions", "column": "المصدر"},
+    {"label": "تاريخ الطلب", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "دولة الفوترة", "table": "orders", "column": "دولة الفوترة"}
+  ],
+  "widgets": [
+    {"title": "الجلسات", "type": "kpi", "table": "sessions", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {sessions}"},
+    {"title": "نسبة المستخدمين الجدد", "type": "kpi", "table": "sessions", "sql": "SELECT N'نسبة المستخدمين الجدد ٪' AS label, 100.0 * SUM([المستخدمون الجدد]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {sessions}"},
+    {"title": "العملاء الجدد", "type": "kpi", "table": "orders", "sql": "SELECT N'العملاء الجدد' AS label, COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) AS value FROM {orders}"},
+    {"title": "معدل العملاء الجدد", "type": "kpi", "table": "orders", "sql": "SELECT N'معدل العملاء الجدد ٪' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "الجلسات حسب الوقت", "type": "line", "table": "sessions", "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الجلسات]) AS [الجلسات], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {sessions} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]", "xKey": "الأسبوع", "series": [{"key": "الجلسات", "label": "الجلسات"}, {"key": "المستخدمون الجدد", "label": "المستخدمون الجدد"}]},
+    {"title": "الجلسات حسب المصدر", "type": "pie", "table": "sessions", "sql": "SELECT TOP 6 [المصدر] AS label, SUM([الجلسات]) AS value FROM {sessions} GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "الطلبات حسب دولة الفوترة", "type": "bar", "table": "orders", "sql": "SELECT TOP 8 [دولة الفوترة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} GROUP BY [دولة الفوترة] ORDER BY [الطلبات] DESC", "xKey": "دولة الفوترة", "yKey": "الطلبات"},
+    {"title": "إجمالي المبيعات حسب الدولة", "type": "bar", "table": "orders", "sql": "SELECT TOP 8 [دولة الفوترة], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} GROUP BY [دولة الفوترة] ORDER BY [المبيعات] DESC", "xKey": "دولة الفوترة", "yKey": "المبيعات"}
+  ]
+}

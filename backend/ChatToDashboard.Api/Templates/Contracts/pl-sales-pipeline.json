@@ -1,0 +1,73 @@
+{
+  "id": "pl-sales-pipeline",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الفرص",
+      "grain": "صف لكل فرصة بيع في المسار",
+      "columns": [
+        {"name": "رقم الفرصة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الفرصة الفريد"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل صاحب الفرصة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الفرصة"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية للعميل"},
+        {"name": "الشريحة", "type": "text", "values": ["الشركات الكبرى", "المتوسطة", "الصغيرة"], "note": "شريحة حجم العميل"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "note": "مصدر العميل (إحالة، موقع، معرض، اتصال مباشر…)"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "note": "قطاع العميل"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["اكتشاف", "تأهيل", "عرض", "تفاوض", "التزام", "فوز", "خسارة"], "note": "المرحلة الحالية للفرصة؛ فوز وخسارة تعنيان الإغلاق"},
+        {"name": "قيمة الفرصة", "type": "number", "concept": "revenue", "note": "القيمة المتوقعة للفرصة بعملة المصدر"},
+        {"name": "الاحتمال", "type": "number", "concept": "probability", "note": "احتمالية الفوز من 0 إلى 100"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ فتح الفرصة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ الإغلاق الفعلي أو المتوقع"},
+        {"name": "تاريخ آخر نشاط", "type": "date", "note": "تاريخ آخر تواصل أو تحديث على الفرصة"},
+        {"name": "سبب الخسارة", "type": "text", "concept": "loss_reason", "note": "سبب خسارة الفرصة (يُملأ للفرص المخسورة)"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل منطقة وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "key": true, "note": "المنطقة التي تخصّها الحصة"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "حصة المبيعات المستهدفة للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الإنشاء", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "المنطقة", "table": "deals", "column": "المنطقة"},
+    {"label": "الشريحة", "table": "deals", "column": "الشريحة"},
+    {"label": "المصدر", "table": "deals", "column": "المصدر"},
+    {"label": "المندوب", "table": "deals", "column": "المندوب"}
+  ],
+  "widgets": [
+    {"title": "قيمة الأنبوب", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الأنبوب' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {deals}"},
+    {"title": "الأنبوب المرجّح", "type": "kpi", "table": "deals", "sql": "SELECT N'الأنبوب المرجّح' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN [قيمة الفرصة] * [الاحتمال] / 100.0 ELSE 0 END) AS value FROM {deals}"},
+    {"title": "نسبة الفوز", "type": "kpi", "table": "deals", "sql": "SELECT N'نسبة الفوز ٪' AS label, 100.0 * SUM(CASE WHEN [المرحلة] = N'فوز' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة] IN (N'فوز', N'خسارة') THEN 1 ELSE 0 END), 0) AS value FROM {deals}"},
+    {"title": "متوسط الصفقة", "type": "kpi", "table": "deals", "sql": "SELECT N'متوسط قيمة الصفقة المكسوبة' AS label, AVG(CASE WHEN [المرحلة] = N'فوز' THEN [قيمة الفرصة] END) AS value FROM {deals}"},
+    {"title": "دورة البيع", "type": "kpi", "table": "deals", "sql": "SELECT N'دورة البيع (يوم)' AS label, AVG(CASE WHEN [المرحلة] = N'فوز' THEN 1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الإغلاق]) END) AS value FROM {deals}"},
+    {"title": "نسبة التغطية", "type": "kpi", "table": "deals", "sql": "SELECT N'تغطية الأنبوب للمستهدف (مرة)' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN [قيمة الفرصة] ELSE 0 END) / NULLIF((SELECT SUM([المستهدف]) FROM {targets}), 0) AS value FROM {deals}"},
+    {"title": "الصفقات الراكدة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الراكدة (بلا نشاط منذ 30 يومًا)' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') AND DATEDIFF(day, [تاريخ آخر نشاط], GETDATE()) > 30 THEN 1 ELSE 0 END) AS value FROM {deals}"},
+    {"title": "الصفقات حسب المرحلة", "type": "bar", "table": "deals", "xKey": "المرحلة", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 [المرحلة], COUNT(*) AS [عدد الصفقات] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'اكتشاف' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'التزام' THEN 5 ELSE 6 END"},
+    {"title": "قيمة الفوز مقابل العام السابق", "type": "line", "table": "deals", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT TOP 12 FORMAT(d.[تاريخ الإغلاق], 'MM') AS [الشهر], SUM(CASE WHEN YEAR(d.[تاريخ الإغلاق]) = m.[السنة] THEN d.[قيمة الفرصة] ELSE 0 END) AS [العام الحالي], SUM(CASE WHEN YEAR(d.[تاريخ الإغلاق]) = m.[السنة] - 1 THEN d.[قيمة الفرصة] ELSE 0 END) AS [العام السابق] FROM {deals} d CROSS JOIN (SELECT YEAR(MAX([تاريخ الإغلاق])) AS [السنة] FROM {deals} WHERE [المرحلة] = N'فوز') m WHERE d.[المرحلة] = N'فوز' AND d.[تاريخ الإغلاق] IS NOT NULL GROUP BY FORMAT(d.[تاريخ الإغلاق], 'MM') ORDER BY [الشهر]"},
+    {"title": "الأنبوب المرجّح لكل مندوب", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الأنبوب المرجّح", "sql": "SELECT TOP 12 [المندوب], SUM([قيمة الفرصة] * [الاحتمال] / 100.0) AS [الأنبوب المرجّح] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [المندوب] ORDER BY [الأنبوب المرجّح] DESC"},
+    {"title": "حسب مصدر العميل", "type": "pie", "table": "deals", "sql": "SELECT TOP 6 [المصدر] AS label, SUM([قيمة الفرصة]) AS value FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "التحويل بين المراحل", "type": "funnel", "table": "deals", "sql": "SELECT s.[اسم المرحلة] AS label, COUNT(d.[رقم الفرصة]) AS value FROM (VALUES (1, N'اكتشاف'), (2, N'تأهيل'), (3, N'عرض'), (4, N'تفاوض'), (5, N'فوز')) s([الترتيب], [اسم المرحلة]) LEFT JOIN {deals} d ON CASE d.[المرحلة] WHEN N'اكتشاف' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'التزام' THEN 4 WHEN N'فوز' THEN 5 ELSE 0 END >= s.[الترتيب] GROUP BY s.[الترتيب], s.[اسم المرحلة] ORDER BY s.[الترتيب]"},
+    {"title": "أكبر الصفقات", "type": "table", "table": "deals", "sql": "SELECT TOP 10 [العميل], [المرحلة], [قيمة الفرصة] AS [القيمة], [الاحتمال] AS [الاحتمال ٪], [المندوب] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') ORDER BY [قيمة الفرصة] DESC"},
+    {"title": "الصفقات المفتوحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المفتوحة' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN 1 ELSE 0 END) AS value FROM {deals}"},
+    {"title": "الأنبوب المرجّح", "type": "kpi", "table": "deals", "sql": "SELECT N'الأنبوب المرجّح' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN [قيمة الفرصة] * [الاحتمال] / 100.0 ELSE 0 END) AS value FROM {deals}"},
+    {"title": "متوسط عمر الصفقة", "type": "kpi", "table": "deals", "sql": "SELECT N'متوسط عمر الصفقة المفتوحة (يوم)' AS label, AVG(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN 1.0 * DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) END) AS value FROM {deals}"},
+    {"title": "الأنبوب الراكد", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الأنبوب الراكد' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') AND DATEDIFF(day, [تاريخ آخر نشاط], GETDATE()) > 30 THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {deals}"},
+    {"title": "قمع القيمة", "type": "funnel", "table": "deals", "sql": "SELECT [المرحلة] AS label, SUM([قيمة الفرصة]) AS value FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'اكتشاف' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'التزام' THEN 5 ELSE 6 END"},
+    {"title": "الفوز والخسارة ونسبة الفوز", "type": "line", "table": "deals", "xKey": "الشهر", "series": [{"key": "صفقات مكسوبة", "label": "صفقات مكسوبة"}, {"key": "صفقات مخسورة", "label": "صفقات مخسورة"}, {"key": "نسبة الفوز ٪", "label": "نسبة الفوز ٪"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [المرحلة] = N'فوز' THEN 1 ELSE 0 END) AS [صفقات مكسوبة], SUM(CASE WHEN [المرحلة] = N'خسارة' THEN 1 ELSE 0 END) AS [صفقات مخسورة], 100.0 * SUM(CASE WHEN [المرحلة] = N'فوز' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الفوز ٪] FROM {deals} WHERE [المرحلة] IN (N'فوز', N'خسارة') AND [تاريخ الإغلاق] IS NOT NULL GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أعمار الأنبوب", "type": "bar", "table": "deals", "xKey": "عمر الصفقة", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 CASE WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'0–30 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 60 THEN N'31–60 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 90 THEN N'61–90 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 180 THEN N'91–180 يومًا' ELSE N'أكثر من 180 يومًا' END AS [عمر الصفقة], COUNT(*) AS [عدد الصفقات] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') AND [تاريخ الإنشاء] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'0–30 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 60 THEN N'31–60 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 90 THEN N'61–90 يومًا' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 180 THEN N'91–180 يومًا' ELSE N'أكثر من 180 يومًا' END ORDER BY MIN(DATEDIFF(day, [تاريخ الإنشاء], GETDATE()))"},
+    {"title": "الخسارة حسب السبب", "type": "bar", "table": "deals", "xKey": "سبب الخسارة", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 [سبب الخسارة], COUNT(*) AS [عدد الصفقات] FROM {deals} WHERE [المرحلة] = N'خسارة' GROUP BY [سبب الخسارة] ORDER BY [عدد الصفقات] DESC"},
+    {"title": "حسب القطاع", "type": "bar", "table": "deals", "xKey": "القطاع", "yKey": "قيمة الأنبوب", "sql": "SELECT TOP 12 [القطاع], SUM([قيمة الفرصة]) AS [قيمة الأنبوب] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [القطاع] ORDER BY [قيمة الأنبوب] DESC"},
+    {"title": "المرحلة × الشريحة", "type": "table", "table": "deals", "sql": "SELECT TOP 10 [المرحلة], SUM(CASE WHEN [الشريحة] = N'الشركات الكبرى' THEN [قيمة الفرصة] ELSE 0 END) AS [الشركات الكبرى], SUM(CASE WHEN [الشريحة] = N'المتوسطة' THEN [قيمة الفرصة] ELSE 0 END) AS [المتوسطة], SUM(CASE WHEN [الشريحة] = N'الصغيرة' THEN [قيمة الفرصة] ELSE 0 END) AS [الصغيرة] FROM {deals} WHERE [المرحلة] NOT IN (N'فوز', N'خسارة') GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'اكتشاف' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'التزام' THEN 5 ELSE 6 END"},
+    {"title": "قيمة الأنبوب", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الأنبوب' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {deals}"},
+    {"title": "قيمة الفوز", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الفوز' AS label, SUM(CASE WHEN [المرحلة] = N'فوز' THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {deals}"},
+    {"title": "تحقيق الحصة", "type": "kpi", "table": "deals", "sql": "SELECT N'تحقيق الحصة ٪' AS label, 100.0 * SUM(CASE WHEN [المرحلة] = N'فوز' THEN [قيمة الفرصة] ELSE 0 END) / NULLIF((SELECT SUM([المستهدف]) FROM {targets}), 0) AS value FROM {deals}"},
+    {"title": "الراكدة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الراكدة (بلا نشاط منذ 30 يومًا)' AS label, SUM(CASE WHEN [المرحلة] NOT IN (N'فوز', N'خسارة') AND DATEDIFF(day, [تاريخ آخر نشاط], GETDATE()) > 30 THEN 1 ELSE 0 END) AS value FROM {deals}"},
+    {"title": "سجل الفرص", "type": "table", "table": "deals", "sql": "SELECT TOP 15 [رقم الفرصة] AS [الفرصة], [العميل], [المرحلة], [قيمة الفرصة] AS [القيمة], [الاحتمال] AS [الاحتمال ٪], [تاريخ الإغلاق], [المندوب] FROM {deals} ORDER BY [تاريخ الإغلاق] DESC"}
+  ]
+}

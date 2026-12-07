@@ -1,0 +1,181 @@
+{
+  "id": "db-helpdesk-tickets",
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "التذاكر",
+      "grain": "صف لكل تذكرة دعم",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ فتح التذكرة"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "محلولة",
+            "مغلقة"
+          ],
+          "note": "حالة التذكرة الحالية"
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "note": "أولوية التذكرة مثل عاجلة أو عالية"
+        },
+        {
+          "name": "الشركة",
+          "type": "text",
+          "concept": "customer",
+          "note": "الشركة العميلة صاحبة التذكرة"
+        },
+        {
+          "name": "جهة الاتصال",
+          "type": "text",
+          "concept": "name",
+          "note": "الشخص الذي فتح التذكرة"
+        }
+      ]
+    },
+    {
+      "key": "time_entries",
+      "name": "سجل الساعات",
+      "grain": "صف لكل قيد وقت مسجَّل على تذكرة",
+      "columns": [
+        {
+          "name": "رقم القيد",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف قيد الوقت"
+        },
+        {
+          "name": "تاريخ العمل",
+          "type": "date",
+          "concept": "period",
+          "note": "تاريخ تنفيذ العمل"
+        },
+        {
+          "name": "الساعات",
+          "type": "number",
+          "concept": "hours",
+          "note": "عدد الساعات المسجلة في القيد"
+        },
+        {
+          "name": "قابلة للفوترة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تُفوتر هذه الساعات على العميل"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "الأولوية",
+      "table": "tickets",
+      "column": "الأولوية"
+    },
+    {
+      "label": "الحالة",
+      "table": "tickets",
+      "column": "الحالة"
+    },
+    {
+      "label": "الشركة",
+      "table": "tickets",
+      "column": "الشركة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الشركات",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'الشركات' AS label, COUNT(DISTINCT [الشركة]) AS value FROM {tickets}"
+    },
+    {
+      "title": "جهات الاتصال",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'جهات الاتصال' AS label, COUNT(DISTINCT [جهة الاتصال]) AS value FROM {tickets}"
+    },
+    {
+      "title": "التذاكر المفتوحة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المفتوحة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'مفتوحة'"
+    },
+    {
+      "title": "التذاكر المعلقة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المعلقة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'معلقة'"
+    },
+    {
+      "title": "التذاكر المحلولة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المحلولة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'محلولة'"
+    },
+    {
+      "title": "التذاكر المغلقة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المغلقة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'مغلقة'"
+    },
+    {
+      "title": "التذاكر المنشأة",
+      "type": "line",
+      "table": "tickets",
+      "xKey": "الأسبوع",
+      "yKey": "التذاكر المنشأة",
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7), [تاريخ الإنشاء]), 23) AS [الأسبوع], COUNT(*) AS [التذاكر المنشأة] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL AND DATEDIFF(day, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {tickets})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7), [تاريخ الإنشاء]), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "المنشأة حسب الأولوية",
+      "type": "pie",
+      "table": "tickets",
+      "sql": "SELECT TOP 6 [الأولوية] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [الأولوية] ORDER BY value DESC"
+    },
+    {
+      "title": "الساعات المسجلة",
+      "type": "bar",
+      "table": "time_entries",
+      "xKey": "الشهر",
+      "series": [
+        {
+          "key": "قابلة للفوترة",
+          "label": "قابلة للفوترة"
+        },
+        {
+          "key": "غير قابلة للفوترة",
+          "label": "غير قابلة للفوترة"
+        }
+      ],
+      "sql": "SELECT TOP 12 FORMAT([تاريخ العمل], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [قابلة للفوترة] = N'نعم' THEN [الساعات] ELSE 0 END) AS [قابلة للفوترة], SUM(CASE WHEN [قابلة للفوترة] = N'لا' THEN [الساعات] ELSE 0 END) AS [غير قابلة للفوترة] FROM {time_entries} WHERE [تاريخ العمل] IS NOT NULL AND DATEDIFF(month, [تاريخ العمل], (SELECT MAX([تاريخ العمل]) FROM {time_entries})) < 6 GROUP BY FORMAT([تاريخ العمل], 'yyyy-MM') ORDER BY [الشهر]"
+    }
+  ]
+}

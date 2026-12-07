@@ -1,0 +1,261 @@
+{
+  "id": "pl-hse-safety",
+  "tables": [
+    {
+      "key": "incidents",
+      "name": "سجل الحوادث",
+      "grain": "صف لكل حدث سلامة مبلَّغ عنه (حادث أو شبه حادث)",
+      "columns": [
+        {
+          "name": "رقم الحادث",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف البلاغ أو الحادث"
+        },
+        {
+          "name": "تاريخ الحادث",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ وقوع الحدث"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "موقع العمل الذي وقع فيه الحدث"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة المسؤولة عن موقع الحدث"
+        },
+        {
+          "name": "نوع الحدث",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "شبه حادث",
+            "إسعاف أولي",
+            "إصابة مسجلة",
+            "إصابة مضيعة للوقت",
+            "ضرر ممتلكات",
+            "بيئي"
+          ],
+          "note": "تصنيف الحدث؛ الإصابة المضيعة للوقت تُعدّ إصابة مسجلة أيضًا في المعدلات"
+        },
+        {
+          "name": "الشدة",
+          "type": "text",
+          "values": [
+            "طفيفة",
+            "متوسطة",
+            "كبيرة",
+            "حرجة"
+          ],
+          "note": "شدة الحدث الفعلية أو المحتملة"
+        },
+        {
+          "name": "الاحتمالية",
+          "type": "text",
+          "values": [
+            "منخفضة",
+            "متوسطة",
+            "مرتفعة"
+          ],
+          "note": "احتمالية تكرار الحدث بحسب تقييم المخاطر"
+        },
+        {
+          "name": "السبب الجذري",
+          "type": "text",
+          "note": "السبب الجذري بحسب التحقيق"
+        }
+      ]
+    },
+    {
+      "key": "hours",
+      "name": "ساعات العمل",
+      "grain": "صف لكل موقع وشهر",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "أول يوم في الشهر"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "موقع العمل"
+        },
+        {
+          "name": "ساعات العمل",
+          "type": "number",
+          "concept": "hours",
+          "note": "إجمالي ساعات العمل الفعلية لكل العاملين في الموقع خلال الشهر"
+        }
+      ]
+    },
+    {
+      "key": "actions",
+      "name": "الإجراءات التصحيحية",
+      "grain": "صف لكل إجراء تصحيحي أو ملاحظة سلامة",
+      "columns": [
+        {
+          "name": "رقم الإجراء",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإجراء"
+        },
+        {
+          "name": "تاريخ الفتح",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ تسجيل الإجراء"
+        },
+        {
+          "name": "تاريخ الاستحقاق",
+          "type": "date",
+          "concept": "due_date",
+          "note": "الموعد المحدد لإغلاق الإجراء"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة المسؤولة عن تنفيذ الإجراء"
+        },
+        {
+          "name": "مستوى الخطورة",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "خطورة الملاحظة التي نتج عنها الإجراء"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوح",
+            "مغلق"
+          ],
+          "note": "حالة الإجراء الحالية"
+        }
+      ]
+    },
+    {
+      "key": "training",
+      "name": "تدريب السلامة",
+      "grain": "صف لكل موظف ودورة سلامة إلزامية",
+      "columns": [
+        {
+          "name": "رقم التسجيل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف تسجيل الموظف في الدورة"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "موقع عمل الموظف"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتمل",
+            "غير مكتمل"
+          ],
+          "note": "هل أتمّ الموظف الدورة"
+        }
+      ]
+    },
+    {
+      "key": "inspections",
+      "name": "الفحوصات والتدقيق",
+      "grain": "صف لكل فحص سلامة أو جولة تدقيق مجدولة",
+      "columns": [
+        {
+          "name": "رقم الفحص",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الفحص"
+        },
+        {
+          "name": "تاريخ الفحص",
+          "type": "date",
+          "concept": "created_date",
+          "note": "التاريخ المجدول للفحص"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "الموقع الذي يخصّه الفحص"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "منجز",
+            "مجدول"
+          ],
+          "note": "هل نُفّذ الفحص"
+        },
+        {
+          "name": "درجة التدقيق",
+          "type": "number",
+          "concept": "score",
+          "note": "درجة الامتثال في الفحص من 0 إلى 100؛ فارغة إن لم يُنفّذ"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الموقع", "table": "incidents", "column": "الموقع"},
+    {"label": "الإدارة", "table": "incidents", "column": "الإدارة"},
+    {"label": "تاريخ الحادث", "table": "incidents", "column": "تاريخ الحادث"}
+  ],
+  "widgets": [
+    {"title": "TRIR", "type": "kpi", "table": "incidents", "sql": "SELECT N'معدل الإصابات المسجلة TRIR' AS label, 200000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')) / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) AS value"},
+    {"title": "LTIFR", "type": "kpi", "table": "incidents", "sql": "SELECT N'معدل تكرار الإصابات المضيعة للوقت LTIFR' AS label, 1000000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] = N'إصابة مضيعة للوقت') / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) AS value"},
+    {"title": "ساعات العمل الآمنة", "type": "kpi", "table": "hours", "sql": "SELECT N'ساعات العمل منذ آخر إصابة مضيعة للوقت' AS label, SUM([ساعات العمل]) AS value FROM {hours} WHERE [الشهر] > ISNULL((SELECT MAX([تاريخ الحادث]) FROM {incidents} WHERE [نوع الحدث] = N'إصابة مضيعة للوقت'), '19000101')"},
+    {"title": "إجمالي الحوادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'إجمالي الحوادث' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] <> N'شبه حادث'"},
+    {"title": "مؤشر الأداء الآمن", "type": "kpi", "table": "incidents", "sql": "SELECT N'أحداث بلا إصابة مسجلة ٪' AS label, 100.0 * SUM(CASE WHEN NOT ([نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')) THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {incidents}"},
+    {"title": "الحوادث وTRIR شهريًا", "type": "line", "table": "hours", "xKey": "الشهر", "series": [{"key": "الحوادث", "label": "الحوادث"}, {"key": "معدل TRIR", "label": "TRIR"}], "sql": "SELECT TOP 24 FORMAT(h.[الشهر], 'yyyy-MM') AS [الشهر], (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] <> N'شبه حادث' AND i.[تاريخ الحادث] >= h.[الشهر] AND i.[تاريخ الحادث] < DATEADD(month, 1, h.[الشهر])) AS [الحوادث], 200000.0 * (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') AND i.[تاريخ الحادث] >= h.[الشهر] AND i.[تاريخ الحادث] < DATEADD(month, 1, h.[الشهر])) / NULLIF(SUM(h.[ساعات العمل]), 0) AS [معدل TRIR] FROM {hours} h WHERE h.[الشهر] IS NOT NULL GROUP BY h.[الشهر] ORDER BY h.[الشهر]"},
+    {"title": "الأحداث حسب النوع", "type": "bar", "table": "incidents", "xKey": "نوع الحدث", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [نوع الحدث], COUNT(*) AS [عدد الأحداث] FROM {incidents} GROUP BY [نوع الحدث] ORDER BY [عدد الأحداث] DESC"},
+    {"title": "الحوادث المسجلة حسب الموقع", "type": "bar", "table": "incidents", "xKey": "الموقع", "yKey": "الحوادث المسجلة", "sql": "SELECT TOP 12 [الموقع], COUNT(*) AS [الحوادث المسجلة] FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') GROUP BY [الموقع] ORDER BY [الحوادث المسجلة] DESC"},
+    {"title": "شبه حوادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'شبه حوادث' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] = N'شبه حادث'"},
+    {"title": "إصابات مضيعة للوقت", "type": "kpi", "table": "incidents", "sql": "SELECT N'إصابات مضيعة للوقت' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] = N'إصابة مضيعة للوقت'"},
+    {"title": "إسعافات أولية", "type": "kpi", "table": "incidents", "sql": "SELECT N'إسعافات أولية' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] = N'إسعاف أولي'"},
+    {"title": "إصابات مسجلة", "type": "kpi", "table": "incidents", "sql": "SELECT N'إصابات مسجلة' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')"},
+    {"title": "مصفوفة المخاطر", "type": "table", "table": "incidents", "sql": "SELECT TOP 10 [الاحتمالية], SUM(CASE WHEN [الشدة] = N'طفيفة' THEN 1 ELSE 0 END) AS [طفيفة], SUM(CASE WHEN [الشدة] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الشدة] = N'كبيرة' THEN 1 ELSE 0 END) AS [كبيرة], SUM(CASE WHEN [الشدة] = N'حرجة' THEN 1 ELSE 0 END) AS [حرجة] FROM {incidents} GROUP BY [الاحتمالية] ORDER BY CASE [الاحتمالية] WHEN N'مرتفعة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END"},
+    {"title": "حسب الشدة", "type": "bar", "table": "incidents", "xKey": "الشدة", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [الشدة], COUNT(*) AS [عدد الأحداث] FROM {incidents} GROUP BY [الشدة] ORDER BY CASE [الشدة] WHEN N'طفيفة' THEN 1 WHEN N'متوسطة' THEN 2 WHEN N'كبيرة' THEN 3 ELSE 4 END"},
+    {"title": "شبه حادث مقابل مسجل", "type": "pie", "table": "incidents", "sql": "SELECT TOP 6 CASE WHEN [نوع الحدث] = N'شبه حادث' THEN N'شبه حادث' ELSE N'مسجل' END AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] = N'شبه حادث' OR [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') GROUP BY CASE WHEN [نوع الحدث] = N'شبه حادث' THEN N'شبه حادث' ELSE N'مسجل' END ORDER BY value DESC"},
+    {"title": "الأسباب الجذرية", "type": "bar", "table": "incidents", "xKey": "السبب الجذري", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [السبب الجذري], COUNT(*) AS [عدد الأحداث] FROM {incidents} GROUP BY [السبب الجذري] ORDER BY [عدد الأحداث] DESC"},
+    {"title": "إجراءات مفتوحة", "type": "kpi", "table": "actions", "sql": "SELECT N'إجراءات مفتوحة' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مفتوح'"},
+    {"title": "الالتزام بالتدريب", "type": "kpi", "table": "training", "sql": "SELECT N'الالتزام بالتدريب ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {training}"},
+    {"title": "الفحوصات", "type": "kpi", "table": "inspections", "sql": "SELECT N'الفحوصات المنجزة' AS label, COUNT(*) AS value FROM {inspections} WHERE [الحالة] = N'منجز'"},
+    {"title": "ملاحظات عالية الخطورة", "type": "kpi", "table": "actions", "sql": "SELECT N'ملاحظات عالية الخطورة مفتوحة' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مفتوح' AND [مستوى الخطورة] = N'عالية'"},
+    {"title": "الإجراءات المفتوحة والمغلقة", "type": "bar", "table": "actions", "xKey": "الشهر", "series": [{"key": "مفتوحة", "label": "مفتوحة"}, {"key": "مغلقة", "label": "مغلقة"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الفتح], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الحالة] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [الحالة] = N'مغلق' THEN 1 ELSE 0 END) AS [مغلقة] FROM {actions} WHERE [تاريخ الفتح] > DATEADD(month, -12, (SELECT MAX([تاريخ الفتح]) FROM {actions})) GROUP BY FORMAT([تاريخ الفتح], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المتأخرة حسب الإدارة", "type": "bar", "table": "actions", "xKey": "الإدارة", "yKey": "إجراءات متأخرة", "sql": "SELECT TOP 12 [الإدارة], COUNT(*) AS [إجراءات متأخرة] FROM {actions} WHERE [الحالة] = N'مفتوح' AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date) GROUP BY [الإدارة] ORDER BY [إجراءات متأخرة] DESC"},
+    {"title": "التدريب حسب الموقع", "type": "bar", "table": "training", "xKey": "الموقع", "yKey": "الالتزام بالتدريب ٪", "sql": "SELECT TOP 12 [الموقع], 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام بالتدريب ٪] FROM {training} GROUP BY [الموقع] ORDER BY [الالتزام بالتدريب ٪] DESC"},
+    {"title": "الفحوصات ونسبة الإنجاز", "type": "line", "table": "inspections", "xKey": "الشهر", "series": [{"key": "الفحوصات", "label": "الفحوصات"}, {"key": "الإنجاز ٪", "label": "الإنجاز %"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الفحص], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الفحوصات], 100.0 * SUM(CASE WHEN [الحالة] = N'منجز' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الإنجاز ٪] FROM {inspections} WHERE [تاريخ الفحص] IS NOT NULL GROUP BY FORMAT([تاريخ الفحص], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "درجة التدقيق حسب الموقع", "type": "bar", "table": "inspections", "xKey": "الموقع", "yKey": "درجة التدقيق", "sql": "SELECT TOP 12 [الموقع], AVG([درجة التدقيق]) AS [درجة التدقيق] FROM {inspections} GROUP BY [الموقع] ORDER BY [درجة التدقيق] DESC"}
+  ]
+}

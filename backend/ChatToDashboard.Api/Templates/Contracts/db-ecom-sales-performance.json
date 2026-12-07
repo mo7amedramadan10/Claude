@@ -1,0 +1,59 @@
+{
+  "id": "db-ecom-sales-performance",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو معرّفه"},
+        {"name": "نوع العميل", "type": "text", "values": ["جديد", "متكرر"], "note": "جديد إن كان هذا أول طلب للعميل، ومتكرر إن سبق له الشراء"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم الممنوح على الطلب"},
+        {"name": "المبلغ المسترد", "type": "number", "note": "المبلغ المُعاد للعميل من هذا الطلب، صفر إن لم يوجد"},
+        {"name": "الشحن المحصّل", "type": "number", "note": "رسوم الشحن المحصّلة من العميل"},
+        {"name": "الضريبة", "type": "number", "concept": "tax", "note": "قيمة الضريبة على الطلب"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة من المنتج في الطلب"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    },
+    {
+      "key": "carts",
+      "name": "السلال",
+      "grain": "صف لكل سلة تسوق",
+      "columns": [
+        {"name": "رقم السلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف سلة التسوق"},
+        {"name": "حالة السلة", "type": "text", "values": ["مكتملة", "متروكة"], "note": "هل انتهت السلة بطلب أم تُركت دون شراء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "نوع العميل", "table": "orders", "column": "نوع العميل"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "صافي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'صافي المبيعات' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "متوسط قيمة الطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "العملاء الجدد", "type": "kpi", "table": "orders", "sql": "SELECT N'العملاء الجدد' AS label, COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) AS value FROM {orders}"},
+    {"title": "معدل العملاء المتكررين", "type": "kpi", "table": "orders", "sql": "SELECT N'معدل العملاء المتكررين ٪' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [نوع العميل] = N'متكرر' THEN [العميل] END) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "تكرار الشراء", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط الطلبات لكل عميل' AS label, 1.0 * COUNT(DISTINCT [رقم الطلب]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "السلال المتروكة", "type": "kpi", "table": "carts", "sql": "SELECT N'السلال المتروكة' AS label, COUNT(CASE WHEN [حالة السلة] = N'متروكة' THEN 1 END) AS value FROM {carts}"},
+    {"title": "اتجاه إجمالي المبيعات", "type": "line", "table": "orders", "xKey": "الشهر", "yKey": "إجمالي المبيعات", "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [إجمالي المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > EOMONTH((SELECT MAX([تاريخ الطلب]) FROM {orders}), -12) GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "اتجاه الطلبات", "type": "bar", "table": "orders", "xKey": "الشهر", "yKey": "الطلبات", "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > EOMONTH((SELECT MAX([تاريخ الطلب]) FROM {orders}), -12) GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "ملخص المبيعات", "type": "bar", "table": "orders", "xKey": "البند", "yKey": "المبلغ", "sql": "SELECT v.[البند], SUM(v.[المبلغ]) AS [المبلغ] FROM {orders} o CROSS APPLY (VALUES (N'إجمالي المبيعات', o.[قيمة الطلب], 1), (N'الخصومات', o.[الخصم], 2), (N'المبالغ المستردة', o.[المبلغ المسترد], 3), (N'الشحن المحصّل', o.[الشحن المحصّل], 4), (N'الضريبة', o.[الضريبة], 5), (N'صافي المبيعات', ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0), 6)) v([البند], [المبلغ], [الترتيب]) GROUP BY v.[البند], v.[الترتيب] ORDER BY v.[الترتيب]"},
+    {"title": "المنتجات الأكثر مبيعًا", "type": "table", "table": "items", "sql": "SELECT TOP 10 [المنتج], SUM([الكمية]) AS [الكمية], SUM([قيمة البند]) AS [الإيرادات], 100.0 * SUM([قيمة البند]) / NULLIF(SUM(SUM([قيمة البند])) OVER (), 0) AS [الحصة ٪] FROM {items} GROUP BY [المنتج] ORDER BY [الإيرادات] DESC"}
+  ]
+}

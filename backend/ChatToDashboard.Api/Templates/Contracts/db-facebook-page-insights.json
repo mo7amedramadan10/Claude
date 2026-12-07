@@ -1,0 +1,53 @@
+{
+  "id": "db-facebook-page-insights",
+  "tables": [
+    {
+      "key": "page_daily",
+      "name": "أداء الصفحة اليومي",
+      "grain": "صف لكل يوم من رؤى صفحة فيسبوك",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "إعجابات جديدة", "type": "number", "note": "عدد الإعجابات الجديدة بالصفحة في اليوم"},
+        {"name": "إلغاءات الإعجاب", "type": "number", "note": "عدد من ألغوا إعجابهم بالصفحة في اليوم"},
+        {"name": "الظهور المجاني", "type": "number", "concept": "impressions", "note": "مرات ظهور المنشورات غير المدفوعة"},
+        {"name": "الظهور المدفوع", "type": "number", "concept": "impressions", "note": "مرات ظهور المنشورات المروَّجة"},
+        {"name": "مشاهدات الملف الشخصي", "type": "number", "concept": "visits", "note": "عدد مشاهدات صفحة الملف الشخصي"},
+        {"name": "مشاهدات الفيديو", "type": "number", "note": "مشاهدات الفيديو لمدة 3 ثوانٍ فأكثر"},
+        {"name": "نقرات اتصل الآن", "type": "number", "concept": "clicks", "note": "نقرات زر «اتصل الآن»"},
+        {"name": "نقرات الاتجاهات", "type": "number", "concept": "clicks", "note": "نقرات زر «الاتجاهات»"},
+        {"name": "نقرات زيارة الموقع", "type": "number", "concept": "clicks", "note": "نقرات زر «زيارة الموقع»"},
+        {"name": "نقرات إرسال رسالة", "type": "number", "concept": "clicks", "note": "نقرات زر «إرسال رسالة»"}
+      ]
+    },
+    {
+      "key": "posts",
+      "name": "المنشورات",
+      "grain": "صف لكل منشور على الصفحة",
+      "columns": [
+        {"name": "رقم المنشور", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المنشور في المنصة"},
+        {"name": "المنشور", "type": "text", "concept": "name", "note": "عنوان المنشور أو مطلع نصّه"},
+        {"name": "تاريخ النشر", "type": "date", "concept": "created_date", "note": "تاريخ نشر المنشور"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت المنشور"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور المنشور"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات والتفاعلات على المنشور"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات على المنشور"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات مشاركة المنشور"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "page_daily", "column": "التاريخ"},
+    {"label": "تاريخ النشر", "table": "posts", "column": "تاريخ النشر"}
+  ],
+  "widgets": [
+    {"title": "إعجابات الصفحة الجديدة", "type": "kpi", "table": "page_daily", "sql": "SELECT N'إعجابات الصفحة الجديدة' AS label, SUM([إعجابات جديدة]) AS value FROM {page_daily}"},
+    {"title": "إلغاء الإعجاب", "type": "kpi", "table": "page_daily", "sql": "SELECT N'إلغاء الإعجاب' AS label, SUM([إلغاءات الإعجاب]) AS value FROM {page_daily}"},
+    {"title": "مرات ظهور المنشورات", "type": "kpi", "table": "page_daily", "sql": "SELECT N'مرات ظهور المنشورات' AS label, SUM([الظهور المجاني] + [الظهور المدفوع]) AS value FROM {page_daily}"},
+    {"title": "مشاهدات الملف الشخصي", "type": "kpi", "table": "page_daily", "sql": "SELECT N'مشاهدات الملف الشخصي' AS label, SUM([مشاهدات الملف الشخصي]) AS value FROM {page_daily}"},
+    {"title": "مشاهدات الفيديو (3 ث+)", "type": "kpi", "table": "page_daily", "sql": "SELECT N'مشاهدات الفيديو (3 ث+)' AS label, SUM([مشاهدات الفيديو]) AS value FROM {page_daily}"},
+    {"title": "ظهور المنشورات حسب النوع", "type": "bar", "table": "page_daily", "xKey": "الأسبوع", "series": [{"key": "مجاني", "label": "مجاني"}, {"key": "مدفوع", "label": "مدفوع"}], "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الظهور المجاني]) AS [مجاني], SUM([الظهور المدفوع]) AS [مدفوع] FROM {page_daily} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {page_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "نقرات أزرار الإجراء", "type": "bar", "table": "page_daily", "xKey": "الزر", "yKey": "النقرات", "sql": "SELECT TOP 12 v.[الزر], SUM(v.[عدد]) AS [النقرات] FROM {page_daily} p CROSS APPLY (VALUES (N'اتصل الآن', p.[نقرات اتصل الآن]), (N'الاتجاهات', p.[نقرات الاتجاهات]), (N'زيارة الموقع', p.[نقرات زيارة الموقع]), (N'إرسال رسالة', p.[نقرات إرسال رسالة])) v([الزر], [عدد]) GROUP BY v.[الزر] ORDER BY [النقرات] DESC"},
+    {"title": "صافي الإعجابات يوميًا", "type": "bar", "table": "page_daily", "xKey": "اليوم", "yKey": "صافي الإعجابات", "sql": "SELECT TOP 14 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([إعجابات جديدة] - [إلغاءات الإعجاب]) AS [صافي الإعجابات] FROM {page_daily} WHERE [التاريخ] >= DATEADD(day, -13, (SELECT MAX([التاريخ]) FROM {page_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الوصول حسب المنشور", "type": "table", "table": "posts", "sql": "SELECT TOP 10 [المنشور], [الوصول], [الظهور], [الإعجابات] + [التعليقات] + [المشاركات] AS [التفاعل] FROM {posts} ORDER BY [الوصول] DESC"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "db-store-web-overview",
+  "tables": [
+    {
+      "key": "web",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل جهاز في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارة"},
+        {"name": "الجهاز", "type": "text", "key": true, "note": "نوع جهاز الزائر: جوال، حاسب مكتبي، جهاز لوحي"},
+        {"name": "الزيارات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "الزوار الفريدون", "type": "number", "note": "عدد الزوار الفريدين"},
+        {"name": "مشاهدات الصفحات", "type": "number", "note": "عدد مشاهدات الصفحات"},
+        {"name": "إجمالي مدة الجلسات", "type": "number", "note": "مجموع مدة كل الجلسات بالدقائق"},
+        {"name": "الإضافات للسلة", "type": "number", "note": "عدد مرات إضافة منتج إلى السلة"},
+        {"name": "الإزالات من السلة", "type": "number", "note": "عدد مرات إزالة منتج من السلة"},
+        {"name": "السلال المتروكة", "type": "number", "note": "عدد السلال التي تُركت دون شراء"},
+        {"name": "بدء الدفع", "type": "number", "note": "عدد مرات بدء عملية الدفع"},
+        {"name": "الطلبات", "type": "number", "concept": "conversions", "note": "عدد الطلبات المكتملة"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "قيمة مبيعات الطلبات المكتملة"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة من المنتج في الطلب"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "web", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "web", "column": "الجهاز"}
+  ],
+  "widgets": [
+    {"title": "الزيارات", "type": "kpi", "table": "web", "sql": "SELECT N'الزيارات' AS label, SUM([الزيارات]) AS value FROM {web}"},
+    {"title": "الطلبات", "type": "kpi", "table": "web", "sql": "SELECT N'الطلبات' AS label, SUM([الطلبات]) AS value FROM {web}"},
+    {"title": "الإيرادات", "type": "kpi", "table": "web", "sql": "SELECT N'الإيرادات' AS label, SUM([الإيرادات]) AS value FROM {web}"},
+    {"title": "متوسط قيمة الطلب", "type": "kpi", "table": "web", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([الإيرادات]) / NULLIF(SUM([الطلبات]), 0) AS value FROM {web}"},
+    {"title": "متوسط سعر البيع", "type": "kpi", "table": "items", "sql": "SELECT N'متوسط سعر البيع' AS label, SUM([قيمة البند]) / NULLIF(SUM([الكمية]), 0) AS value FROM {items}"},
+    {"title": "الوحدات لكل طلب", "type": "kpi", "table": "items", "sql": "SELECT N'الوحدات لكل طلب' AS label, 1.0 * SUM([الكمية]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {items}"},
+    {"title": "الإيراد لكل زائر", "type": "kpi", "table": "web", "sql": "SELECT N'الإيراد لكل زائر' AS label, SUM([الإيرادات]) / NULLIF(SUM([الزوار الفريدون]), 0) AS value FROM {web}"},
+    {"title": "الزيارات مقابل الطلبات", "type": "line", "table": "web", "xKey": "اليوم", "series": [{"key": "الزيارات", "label": "الزيارات"}, {"key": "الطلبات", "label": "الطلبات"}], "sql": "SELECT FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الزيارات]) AS [الزيارات], SUM([الطلبات]) AS [الطلبات] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -7, (SELECT MAX([التاريخ]) FROM {web})) GROUP BY [التاريخ] ORDER BY [التاريخ]"},
+    {"title": "قمع الشراء", "type": "funnel", "table": "web", "sql": "SELECT v.label, SUM(v.value) AS value FROM {web} w CROSS APPLY (VALUES (N'الزيارات', w.[الزيارات], 1), (N'الإضافة للسلة', w.[الإضافات للسلة], 2), (N'بدء الدفع', w.[بدء الدفع], 3), (N'الطلبات', w.[الطلبات], 4)) v(label, value, ord) GROUP BY v.label, v.ord ORDER BY v.ord"},
+    {"title": "أفضل المنتجات بالإيراد", "type": "bar", "table": "items", "xKey": "المنتج", "yKey": "الإيراد", "sql": "SELECT TOP 10 [المنتج], SUM([قيمة البند]) AS [الإيراد] FROM {items} GROUP BY [المنتج] ORDER BY [الإيراد] DESC"},
+    {"title": "الزوار الفريدون", "type": "kpi", "table": "web", "sql": "SELECT N'الزوار الفريدون' AS label, SUM([الزوار الفريدون]) AS value FROM {web}"},
+    {"title": "مشاهدات الصفحات", "type": "kpi", "table": "web", "sql": "SELECT N'مشاهدات الصفحات' AS label, SUM([مشاهدات الصفحات]) AS value FROM {web}"},
+    {"title": "متوسط الوقت في الموقع", "type": "kpi", "table": "web", "sql": "SELECT N'متوسط الوقت في الموقع (دقيقة)' AS label, SUM([إجمالي مدة الجلسات]) / NULLIF(SUM([الزيارات]), 0) AS value FROM {web}"},
+    {"title": "الزوار الفريدون شهريًا", "type": "line", "table": "web", "xKey": "الشهر", "yKey": "الزوار الفريدون", "sql": "SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الزوار الفريدون]) AS [الزوار الفريدون] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {web}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "مسار السلة", "type": "pie", "table": "web", "sql": "SELECT TOP 6 v.label, SUM(v.value) AS value FROM {web} w CROSS APPLY (VALUES (N'إضافات للسلة', w.[الإضافات للسلة], 1), (N'إزالات من السلة', w.[الإزالات من السلة], 2), (N'سلال متروكة', w.[السلال المتروكة], 3)) v(label, value, ord) GROUP BY v.label, v.ord ORDER BY value DESC"}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "pl-travel-aviation",
+  "tables": [
+    {
+      "key": "bookings",
+      "name": "الحجوزات",
+      "grain": "صف لكل حجز تذكرة",
+      "columns": [
+        {"name": "رقم الحجز", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الحجز الفريد"},
+        {"name": "تاريخ الحجز", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الحجز"},
+        {"name": "الخط", "type": "text", "note": "خط الرحلة مثل: الرياض ↔ جدة (بنفس تسميته في جدول الرحلات)"},
+        {"name": "الوجهة", "type": "text", "concept": "region", "note": "مدينة الوصول"},
+        {"name": "نوع الخط", "type": "text", "concept": "category", "note": "داخلي أو دولي"},
+        {"name": "الدرجة", "type": "text", "concept": "category", "note": "درجة السفر: الضيافة، الأعمال، الأولى"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "قناة الحجز: الموقع، التطبيق، الوكلاء"},
+        {"name": "قيمة الحجز", "type": "number", "concept": "revenue", "note": "قيمة الحجز بعملة المصدر"},
+        {"name": "حالة الحجز", "type": "text", "values": ["مؤكد", "ملغى"], "note": "هل الحجز قائم أم أُلغي"},
+        {"name": "تقييم الرضا", "type": "number", "concept": "score", "note": "تقييم المسافر للرحلة من 1 إلى 5 (فارغ إن لم يقيّم)"},
+        {"name": "رقم عضوية الولاء", "type": "text", "note": "رقم عضوية المسافر في برنامج الولاء (فارغ لغير الأعضاء)"}
+      ]
+    },
+    {
+      "key": "flights",
+      "name": "الرحلات",
+      "grain": "صف لكل رحلة ودرجة سفر",
+      "columns": [
+        {"name": "تاريخ الرحلة", "type": "date", "concept": "period", "key": true, "note": "تاريخ إقلاع الرحلة"},
+        {"name": "رقم الرحلة", "type": "text", "concept": "record_id", "key": true, "note": "رقم الرحلة"},
+        {"name": "درجة السفر", "type": "text", "concept": "category", "key": true, "note": "درجة السفر: الضيافة، الأعمال، الأولى"},
+        {"name": "خط الرحلة", "type": "text", "note": "خط الرحلة مثل: الرياض ↔ جدة"},
+        {"name": "المقاعد المتاحة", "type": "number", "note": "عدد المقاعد المعروضة في هذه الدرجة"},
+        {"name": "المقاعد المباعة", "type": "number", "concept": "quantity", "note": "عدد المقاعد المشغولة فعلًا في هذه الدرجة"},
+        {"name": "المسافة كم", "type": "number", "note": "مسافة الرحلة بالكيلومتر"},
+        {"name": "حالة الإقلاع", "type": "text", "values": ["في الموعد", "متأخرة"], "note": "هل أقلعت الرحلة في موعدها"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "نوع الخط", "table": "bookings", "column": "نوع الخط"},
+    {"label": "الدرجة", "table": "bookings", "column": "الدرجة"},
+    {"label": "القناة", "table": "bookings", "column": "القناة"},
+    {"label": "تاريخ الحجز", "table": "bookings", "column": "تاريخ الحجز"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الإيراد", "type": "kpi", "table": "bookings", "sql": "SELECT N'إجمالي الإيراد' AS label, SUM(CASE WHEN [حالة الحجز] = N'مؤكد' THEN [قيمة الحجز] END) AS value FROM {bookings}"},
+    {"title": "الحجوزات", "type": "kpi", "table": "bookings", "sql": "SELECT N'عدد الحجوزات' AS label, COUNT(*) AS value FROM {bookings}"},
+    {"title": "إشغال المقاعد", "type": "kpi", "table": "flights", "sql": "SELECT N'إشغال المقاعد ٪' AS label, 100.0 * SUM([المقاعد المباعة]) / NULLIF(SUM([المقاعد المتاحة]), 0) AS value FROM {flights}"},
+    {"title": "الإلغاء", "type": "kpi", "table": "bookings", "sql": "SELECT N'نسبة الإلغاء ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الحجز] = N'ملغى' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {bookings}"},
+    {"title": "معامل الحمولة", "type": "kpi", "table": "flights", "sql": "SELECT N'معامل الحمولة ٪' AS label, 100.0 * SUM([المقاعد المباعة] * [المسافة كم]) / NULLIF(SUM([المقاعد المتاحة] * [المسافة كم]), 0) AS value FROM {flights}"},
+    {"title": "الالتزام بالمواعيد", "type": "kpi", "table": "flights", "sql": "SELECT N'الالتزام بالمواعيد ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الإقلاع] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {flights}"},
+    {"title": "رضا المسافرين", "type": "kpi", "table": "bookings", "sql": "SELECT N'رضا المسافرين من 5' AS label, AVG([تقييم الرضا]) AS value FROM {bookings}"},
+    {"title": "أعضاء الولاء", "type": "kpi", "table": "bookings", "sql": "SELECT N'أعضاء الولاء' AS label, COUNT(DISTINCT [رقم عضوية الولاء]) AS value FROM {bookings}"},
+    {"title": "الإيراد مقابل العام السابق", "type": "line", "table": "bookings", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(b.[تاريخ الحجز]) AS [الشهر], SUM(CASE WHEN YEAR(b.[تاريخ الحجز]) = m.y THEN b.[قيمة الحجز] ELSE 0 END) AS [العام الحالي], SUM(CASE WHEN YEAR(b.[تاريخ الحجز]) = m.y - 1 THEN b.[قيمة الحجز] ELSE 0 END) AS [العام السابق] FROM {bookings} b CROSS JOIN (SELECT YEAR(MAX([تاريخ الحجز])) AS y FROM {bookings}) m WHERE b.[تاريخ الحجز] IS NOT NULL AND b.[حالة الحجز] = N'مؤكد' GROUP BY MONTH(b.[تاريخ الحجز]) ORDER BY [الشهر]"},
+    {"title": "الإيراد حسب الوجهة (أعلى 5)", "type": "pie", "table": "bookings", "sql": "SELECT TOP 5 [الوجهة] AS label, SUM([قيمة الحجز]) AS value FROM {bookings} WHERE [حالة الحجز] = N'مؤكد' GROUP BY [الوجهة] ORDER BY value DESC"},
+    {"title": "أعلى الوجهات بالحجوزات", "type": "bar", "table": "bookings", "xKey": "الوجهة", "yKey": "الحجوزات", "sql": "SELECT TOP 12 [الوجهة], COUNT(*) AS [الحجوزات] FROM {bookings} GROUP BY [الوجهة] ORDER BY [الحجوزات] DESC"},
+    {"title": "الإشغال حسب الدرجة", "type": "bar", "table": "flights", "xKey": "الدرجة", "yKey": "الإشغال ٪", "sql": "SELECT TOP 12 [درجة السفر] AS [الدرجة], 100.0 * SUM([المقاعد المباعة]) / NULLIF(SUM([المقاعد المتاحة]), 0) AS [الإشغال ٪] FROM {flights} GROUP BY [درجة السفر] ORDER BY [الإشغال ٪] DESC"},
+    {"title": "اتجاه الالتزام بالمواعيد", "type": "bar", "table": "flights", "xKey": "الشهر", "yKey": "الالتزام ٪", "sql": "SELECT TOP 12 FORMAT([تاريخ الرحلة], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [حالة الإقلاع] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام ٪] FROM {flights} WHERE [تاريخ الرحلة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الرحلة])), MONTH(MAX([تاريخ الرحلة])), 1) FROM {flights})) GROUP BY FORMAT([تاريخ الرحلة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أداء الخطوط", "type": "table", "table": "flights", "sql": "SELECT TOP 10 f.[خط الرحلة] AS [الخط], COUNT(DISTINCT CONCAT(f.[رقم الرحلة], N'|', f.[تاريخ الرحلة])) AS [الرحلات], 100.0 * SUM(f.[المقاعد المباعة]) / NULLIF(SUM(f.[المقاعد المتاحة]), 0) AS [الإشغال ٪], (SELECT SUM(b.[قيمة الحجز]) FROM {bookings} b WHERE b.[الخط] = f.[خط الرحلة] AND b.[حالة الحجز] = N'مؤكد') AS [الإيراد], 100.0 * SUM(CASE WHEN f.[حالة الإقلاع] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام ٪] FROM {flights} f GROUP BY f.[خط الرحلة] ORDER BY [الإيراد] DESC"}
+  ]
+}

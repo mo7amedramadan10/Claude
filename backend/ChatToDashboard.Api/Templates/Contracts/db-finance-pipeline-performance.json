@@ -1,0 +1,211 @@
+{
+ "id": "db-finance-pipeline-performance",
+ "tables": [
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "invoices",
+   "name": "الفواتير",
+   "grain": "صف لكل فاتورة عميل",
+   "columns": [
+    {
+     "name": "رقم الفاتورة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الفاتورة"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل صاحب الفاتورة"
+    },
+    {
+     "name": "تاريخ الاستحقاق",
+     "type": "date",
+     "concept": "due_date",
+     "note": "آخر موعد لسداد الفاتورة"
+    },
+    {
+     "name": "مبلغ الفاتورة",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "إجمالي مبلغ الفاتورة"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "payment_status",
+     "values": [
+      "مدفوعة",
+      "مستحقة",
+      "متأخرة",
+      "مسودة"
+     ],
+     "note": "حالة سداد الفاتورة"
+    }
+   ]
+  },
+  {
+   "key": "deals",
+   "name": "الصفقات",
+   "grain": "صف لكل صفقة في مسار البيع",
+   "columns": [
+    {
+     "name": "رقم الصفقة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الصفقة"
+    },
+    {
+     "name": "تاريخ الإغلاق",
+     "type": "date",
+     "concept": "close_date",
+     "note": "تاريخ الإغلاق المتوقع أو الفعلي للصفقة"
+    },
+    {
+     "name": "المرحلة",
+     "type": "text",
+     "concept": "deal_stage",
+     "values": [
+      "تأهيل",
+      "عرض سعر",
+      "تفاوض",
+      "مغلقة ناجحة"
+     ],
+     "note": "مرحلة الصفقة الحالية"
+    },
+    {
+     "name": "قيمة الصفقة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "القيمة المتوقعة للصفقة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "العميل",
+   "table": "invoices",
+   "column": "العميل"
+  },
+  {
+   "label": "حالة الفاتورة",
+   "table": "invoices",
+   "column": "الحالة"
+  },
+  {
+   "label": "مرحلة الصفقة",
+   "table": "deals",
+   "column": "المرحلة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الدخل (نقدي)",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'الدخل (نقدي)' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش إجمالي الربح (نقدي)",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش إجمالي الربح ٪' AS label, 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "قيمة الفواتير المدفوعة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'قيمة الفواتير المدفوعة' AS label, SUM(CASE WHEN [الحالة] = N'مدفوعة' THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "قيمة الفواتير المفتوحة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'قيمة الفواتير المفتوحة' AS label, SUM(CASE WHEN [الحالة] IN (N'مستحقة', N'متأخرة') THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "قيمة الصفقات حسب المرحلة",
+   "type": "bar",
+   "table": "deals",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "تأهيل",
+     "label": "تأهيل"
+    },
+    {
+     "key": "عرض سعر",
+     "label": "عرض سعر"
+    },
+    {
+     "key": "تفاوض",
+     "label": "تفاوض"
+    },
+    {
+     "key": "مغلقة ناجحة",
+     "label": "مغلقة ناجحة"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [المرحلة] = N'تأهيل' THEN [قيمة الصفقة] ELSE 0 END) AS [تأهيل], SUM(CASE WHEN [المرحلة] = N'عرض سعر' THEN [قيمة الصفقة] ELSE 0 END) AS [عرض سعر], SUM(CASE WHEN [المرحلة] = N'تفاوض' THEN [قيمة الصفقة] ELSE 0 END) AS [تفاوض], SUM(CASE WHEN [المرحلة] = N'مغلقة ناجحة' THEN [قيمة الصفقة] ELSE 0 END) AS [مغلقة ناجحة] FROM {deals} WHERE [تاريخ الإغلاق] IS NOT NULL AND [تاريخ الإغلاق] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الإغلاق])), MONTH(MAX([تاريخ الإغلاق])), 1) FROM {deals})) GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الدخل النقدي الشهري",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "yKey": "الدخل",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS [الدخل] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الفواتير المفتوحة حسب العميل",
+   "type": "table",
+   "table": "invoices",
+   "sql": "SELECT TOP 10 [العميل], COUNT(*) AS [عدد الفواتير], SUM([مبلغ الفاتورة]) AS [المبلغ المفتوح], MIN([تاريخ الاستحقاق]) AS [أقدم استحقاق], CASE WHEN DATEDIFF(day, MIN([تاريخ الاستحقاق]), GETDATE()) > 0 THEN DATEDIFF(day, MIN([تاريخ الاستحقاق]), GETDATE()) ELSE 0 END AS [الأيام المتأخرة] FROM {invoices} WHERE [الحالة] IN (N'مستحقة', N'متأخرة') GROUP BY [العميل] ORDER BY [المبلغ المفتوح] DESC"
+  }
+ ]
+}

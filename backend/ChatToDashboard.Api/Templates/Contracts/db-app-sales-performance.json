@@ -1,0 +1,139 @@
+{
+  "id": "db-app-sales-performance",
+  "tables": [
+    {
+      "key": "sales_daily",
+      "name": "مبيعات المتاجر اليومية",
+      "grain": "صف لكل يوم ومتجر ودولة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "يوم المبيعات"
+        },
+        {
+          "name": "المتجر",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "متجر التطبيقات مثل App Store أو Google Play"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "دولة المستخدم"
+        },
+        {
+          "name": "التنزيلات",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد التنزيلات الجديدة في اليوم"
+        },
+        {
+          "name": "التحديثات",
+          "type": "number",
+          "note": "عدد تحديثات التطبيق في اليوم"
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد اليوم بالريال"
+        },
+        {
+          "name": "مشتريات داخل التطبيق",
+          "type": "number",
+          "note": "عدد عمليات الشراء داخل التطبيق في اليوم"
+        },
+        {
+          "name": "المستردات",
+          "type": "number",
+          "note": "قيمة المبالغ المستردة في اليوم بالريال"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "sales_daily",
+      "column": "التاريخ"
+    },
+    {
+      "label": "المتجر",
+      "table": "sales_daily",
+      "column": "المتجر"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales_daily",
+      "column": "الدولة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "التنزيلات",
+      "type": "kpi",
+      "table": "sales_daily",
+      "sql": "SELECT N'التنزيلات' AS label, SUM([التنزيلات]) AS value FROM {sales_daily}"
+    },
+    {
+      "title": "التحديثات",
+      "type": "kpi",
+      "table": "sales_daily",
+      "sql": "SELECT N'التحديثات' AS label, SUM([التحديثات]) AS value FROM {sales_daily}"
+    },
+    {
+      "title": "الإيراد",
+      "type": "kpi",
+      "table": "sales_daily",
+      "sql": "SELECT N'الإيراد (ر.س)' AS label, SUM([الإيراد]) AS value FROM {sales_daily}"
+    },
+    {
+      "title": "مشتريات داخل التطبيق",
+      "type": "kpi",
+      "table": "sales_daily",
+      "sql": "SELECT N'مشتريات داخل التطبيق' AS label, SUM([مشتريات داخل التطبيق]) AS value FROM {sales_daily}"
+    },
+    {
+      "title": "المستردات",
+      "type": "kpi",
+      "table": "sales_daily",
+      "sql": "SELECT N'المستردات (ر.س)' AS label, SUM([المستردات]) AS value FROM {sales_daily}"
+    },
+    {
+      "title": "التنزيلات يوميًا",
+      "type": "line",
+      "table": "sales_daily",
+      "xKey": "اليوم",
+      "yKey": "عدد التنزيلات",
+      "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([التنزيلات]) AS [عدد التنزيلات] FROM {sales_daily} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(day, [التاريخ], (SELECT MAX([التاريخ]) FROM {sales_daily})) < 30 GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "التنزيلات حسب المتجر",
+      "type": "pie",
+      "table": "sales_daily",
+      "sql": "SELECT TOP 6 [المتجر] AS label, SUM([التنزيلات]) AS value FROM {sales_daily} GROUP BY [المتجر] ORDER BY value DESC"
+    },
+    {
+      "title": "الإيراد شهريًا",
+      "type": "bar",
+      "table": "sales_daily",
+      "xKey": "الشهر",
+      "yKey": "إيراد الشهر",
+      "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإيراد]) AS [إيراد الشهر] FROM {sales_daily} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {sales_daily})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "التنزيلات حسب الدولة",
+      "type": "bar",
+      "table": "sales_daily",
+      "xKey": "الدولة",
+      "yKey": "عدد التنزيلات",
+      "sql": "SELECT TOP 12 [الدولة], SUM([التنزيلات]) AS [عدد التنزيلات] FROM {sales_daily} GROUP BY [الدولة] ORDER BY [عدد التنزيلات] DESC"
+    }
+  ]
+}

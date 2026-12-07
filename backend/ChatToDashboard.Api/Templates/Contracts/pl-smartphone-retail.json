@@ -1,0 +1,324 @@
+{
+ "id": "pl-smartphone-retail",
+ "tables": [
+  {
+   "key": "sales",
+   "name": "المبيعات",
+   "grain": "صف لكل سطر بيع (جهاز أو مجموعة أجهزة من طراز واحد في عملية بيع)",
+   "columns": [
+    {
+     "name": "رقم العملية",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف سطر البيع الفريد"
+    },
+    {
+     "name": "تاريخ البيع",
+     "type": "date",
+     "concept": "order_date",
+     "note": "تاريخ عملية البيع"
+    },
+    {
+     "name": "المدينة",
+     "type": "text",
+     "concept": "region",
+     "note": "المدينة أو المنطقة التي تمّ فيها البيع"
+    },
+    {
+     "name": "العلامة",
+     "type": "text",
+     "concept": "product",
+     "note": "العلامة التجارية للهاتف"
+    },
+    {
+     "name": "نظام التشغيل",
+     "type": "text",
+     "concept": "category",
+     "note": "نظام تشغيل الهاتف (iOS أو Android)"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "values": [
+      "الفروع",
+      "المتجر الإلكتروني",
+      "المشغلون",
+      "الموزعون"
+     ],
+     "note": "قناة البيع"
+    },
+    {
+     "name": "شريحة السعر",
+     "type": "text",
+     "values": [
+      "اقتصادية",
+      "متوسطة",
+      "فاخرة"
+     ],
+     "note": "شريحة سعر الهاتف"
+    },
+    {
+     "name": "الكمية",
+     "type": "number",
+     "concept": "quantity",
+     "note": "عدد الأجهزة المباعة"
+    },
+    {
+     "name": "قيمة البيع",
+     "type": "number",
+     "concept": "revenue",
+     "note": "إجمالي قيمة البيع بالريال"
+    },
+    {
+     "name": "التكلفة",
+     "type": "number",
+     "concept": "cost",
+     "note": "تكلفة الأجهزة المباعة بالريال"
+    },
+    {
+     "name": "الكمية المرتجعة",
+     "type": "number",
+     "concept": "quantity",
+     "note": "عدد الأجهزة المرتجعة من هذا السطر (صفر إن لم يُرتجع شيء)"
+    }
+   ]
+  },
+  {
+   "key": "receipts",
+   "name": "الوارد إلى المخزون",
+   "grain": "صف لكل شحنة أجهزة مستلمة في المخزون",
+   "columns": [
+    {
+     "name": "رقم الشحنة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الشحنة المستلمة"
+    },
+    {
+     "name": "الكمية المستلمة",
+     "type": "number",
+     "concept": "stock_level",
+     "note": "عدد الأجهزة المستلمة في الشحنة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "المدينة",
+   "table": "sales",
+   "column": "المدينة"
+  },
+  {
+   "label": "العلامة",
+   "table": "sales",
+   "column": "العلامة"
+  },
+  {
+   "label": "نظام التشغيل",
+   "table": "sales",
+   "column": "نظام التشغيل"
+  },
+  {
+   "label": "تاريخ البيع",
+   "table": "sales",
+   "column": "تاريخ البيع"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الإيراد",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'الإيراد' AS label, SUM([قيمة البيع]) AS value FROM {sales}"
+  },
+  {
+   "title": "الوحدات",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'الوحدات' AS label, SUM([الكمية]) AS value FROM {sales}"
+  },
+  {
+   "title": "متوسط سعر البيع",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'متوسط سعر البيع' AS label, SUM([قيمة البيع]) / NULLIF(SUM([الكمية]), 0) AS value FROM {sales}"
+  },
+  {
+   "title": "الهامش",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'الهامش ٪' AS label, 100.0 * (SUM([قيمة البيع]) - SUM([التكلفة])) / NULLIF(SUM([قيمة البيع]), 0) AS value FROM {sales}"
+  },
+  {
+   "title": "الهامش بالريال",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'الهامش بالريال' AS label, SUM([قيمة البيع]) - SUM([التكلفة]) AS value FROM {sales}"
+  },
+  {
+   "title": "معدل البيع",
+   "type": "kpi",
+   "table": "sales",
+   "sql": "SELECT N'معدل البيع من الوارد ٪' AS label, 100.0 * SUM([الكمية]) / NULLIF((SELECT SUM([الكمية المستلمة]) FROM {receipts}), 0) AS value FROM {sales}"
+  },
+  {
+   "title": "الإيراد والوحدات شهريًا",
+   "type": "line",
+   "table": "sales",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيراد",
+     "label": "الإيراد"
+    },
+    {
+     "key": "الوحدات",
+     "label": "الوحدات"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ البيع], 'yyyy-MM') AS [الشهر], SUM([قيمة البيع]) AS [الإيراد], SUM([الكمية]) AS [الوحدات] FROM {sales} WHERE [تاريخ البيع] IS NOT NULL GROUP BY FORMAT([تاريخ البيع], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الإيراد حسب المنطقة",
+   "type": "bar",
+   "table": "sales",
+   "xKey": "المدينة",
+   "yKey": "الإيراد",
+   "sql": "SELECT TOP 12 [المدينة], SUM([قيمة البيع]) AS [الإيراد] FROM {sales} GROUP BY [المدينة] ORDER BY [الإيراد] DESC"
+  },
+  {
+   "title": "أداء العلامات حسب شريحة السعر",
+   "type": "table",
+   "table": "sales",
+   "sql": "SELECT TOP 10 [العلامة], SUM(CASE WHEN [شريحة السعر] = N'اقتصادية' THEN [قيمة البيع] END) AS [اقتصادية], SUM(CASE WHEN [شريحة السعر] = N'متوسطة' THEN [قيمة البيع] END) AS [متوسطة], SUM(CASE WHEN [شريحة السعر] = N'فاخرة' THEN [قيمة البيع] END) AS [فاخرة], SUM([قيمة البيع]) AS [الإجمالي] FROM {sales} GROUP BY [العلامة] ORDER BY [الإجمالي] DESC"
+  },
+  {
+   "title": "مزيج القنوات",
+   "type": "pie",
+   "table": "sales",
+   "sql": "SELECT TOP 6 [القناة] AS label, SUM([قيمة البيع]) AS value FROM {sales} GROUP BY [القناة] ORDER BY value DESC"
+  },
+  {
+   "title": "رؤى إقليمية",
+   "type": "table",
+   "table": "sales",
+   "sql": "SELECT TOP 10 [المدينة], SUM([قيمة البيع]) AS [الإيراد], SUM([الكمية]) AS [الوحدات], SUM([قيمة البيع]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر البيع], 100.0 * (SUM([قيمة البيع]) - SUM([التكلفة])) / NULLIF(SUM([قيمة البيع]), 0) AS [الهامش ٪] FROM {sales} GROUP BY [المدينة] ORDER BY [الإيراد] DESC"
+  },
+  {
+   "title": "الإيراد مقابل الهامش",
+   "type": "line",
+   "table": "sales",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيراد",
+     "label": "الإيراد"
+    },
+    {
+     "key": "الهامش",
+     "label": "الهامش"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ البيع], 'yyyy-MM') AS [الشهر], SUM([قيمة البيع]) AS [الإيراد], SUM([قيمة البيع]) - SUM([التكلفة]) AS [الهامش] FROM {sales} WHERE [تاريخ البيع] IS NOT NULL GROUP BY FORMAT([تاريخ البيع], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "إيراد القنوات شهريًا",
+   "type": "bar",
+   "table": "sales",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الفروع",
+     "label": "الفروع"
+    },
+    {
+     "key": "المتجر الإلكتروني",
+     "label": "المتجر الإلكتروني"
+    },
+    {
+     "key": "المشغلون",
+     "label": "المشغلون"
+    },
+    {
+     "key": "الموزعون",
+     "label": "الموزعون"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ البيع], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [القناة] = N'الفروع' THEN [قيمة البيع] END) AS [الفروع], SUM(CASE WHEN [القناة] = N'المتجر الإلكتروني' THEN [قيمة البيع] END) AS [المتجر الإلكتروني], SUM(CASE WHEN [القناة] = N'المشغلون' THEN [قيمة البيع] END) AS [المشغلون], SUM(CASE WHEN [القناة] = N'الموزعون' THEN [قيمة البيع] END) AS [الموزعون] FROM {sales} WHERE [تاريخ البيع] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ البيع])), MONTH(MAX([تاريخ البيع])), 1) FROM {sales})) GROUP BY FORMAT([تاريخ البيع], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "مقارنة العلامات شهريًا",
+   "type": "line",
+   "table": "sales",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "العلامة الأولى",
+     "label": "الأعلى إيرادًا"
+    },
+    {
+     "key": "العلامة الثانية",
+     "label": "الثانية إيرادًا"
+    },
+    {
+     "key": "العلامة الثالثة",
+     "label": "الثالثة إيرادًا"
+    },
+    {
+     "key": "العلامة الرابعة",
+     "label": "الرابعة إيرادًا"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT(s.[تاريخ البيع], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN k.r = 1 THEN s.[قيمة البيع] END) AS [العلامة الأولى], SUM(CASE WHEN k.r = 2 THEN s.[قيمة البيع] END) AS [العلامة الثانية], SUM(CASE WHEN k.r = 3 THEN s.[قيمة البيع] END) AS [العلامة الثالثة], SUM(CASE WHEN k.r = 4 THEN s.[قيمة البيع] END) AS [العلامة الرابعة] FROM {sales} s JOIN (SELECT [العلامة] AS b, ROW_NUMBER() OVER (ORDER BY SUM([قيمة البيع]) DESC) AS r FROM {sales} GROUP BY [العلامة]) k ON k.b = s.[العلامة] WHERE s.[تاريخ البيع] IS NOT NULL GROUP BY FORMAT(s.[تاريخ البيع], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "نظام التشغيل",
+   "type": "pie",
+   "table": "sales",
+   "sql": "SELECT TOP 6 [نظام التشغيل] AS label, SUM([قيمة البيع]) AS value FROM {sales} GROUP BY [نظام التشغيل] ORDER BY value DESC"
+  },
+  {
+   "title": "بطاقات المقارنة",
+   "type": "table",
+   "table": "sales",
+   "sql": "SELECT TOP 10 [العلامة], SUM([قيمة البيع]) AS [الإيراد], SUM([الكمية]) AS [الوحدات], SUM([قيمة البيع]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر البيع], 100.0 * (SUM([قيمة البيع]) - SUM([التكلفة])) / NULLIF(SUM([قيمة البيع]), 0) AS [الهامش ٪] FROM {sales} GROUP BY [العلامة] ORDER BY [الإيراد] DESC"
+  },
+  {
+   "title": "مزيج شرائح السعر لكل علامة",
+   "type": "bar",
+   "table": "sales",
+   "xKey": "العلامة",
+   "series": [
+    {
+     "key": "اقتصادية",
+     "label": "اقتصادية"
+    },
+    {
+     "key": "متوسطة",
+     "label": "متوسطة"
+    },
+    {
+     "key": "فاخرة",
+     "label": "فاخرة"
+    }
+   ],
+   "sql": "SELECT TOP 12 [العلامة], SUM(CASE WHEN [شريحة السعر] = N'اقتصادية' THEN [قيمة البيع] END) AS [اقتصادية], SUM(CASE WHEN [شريحة السعر] = N'متوسطة' THEN [قيمة البيع] END) AS [متوسطة], SUM(CASE WHEN [شريحة السعر] = N'فاخرة' THEN [قيمة البيع] END) AS [فاخرة] FROM {sales} GROUP BY [العلامة] ORDER BY SUM([قيمة البيع]) DESC"
+  },
+  {
+   "title": "إيراد العلامات حسب المنطقة",
+   "type": "table",
+   "table": "sales",
+   "sql": "SELECT TOP 15 [العلامة], [المدينة], SUM([قيمة البيع]) AS [الإيراد] FROM {sales} GROUP BY [العلامة], [المدينة] ORDER BY [الإيراد] DESC"
+  },
+  {
+   "title": "جدول أداء العلامات",
+   "type": "table",
+   "table": "sales",
+   "sql": "SELECT TOP 10 [العلامة], SUM([قيمة البيع]) AS [الإيراد], SUM([الكمية]) AS [الوحدات], 100.0 * (SUM([قيمة البيع]) - SUM([التكلفة])) / NULLIF(SUM([قيمة البيع]), 0) AS [الهامش ٪], 100.0 * SUM([الكمية المرتجعة]) / NULLIF(SUM([الكمية]), 0) AS [المرتجعات ٪], 100.0 * SUM([قيمة البيع]) / NULLIF(SUM(SUM([قيمة البيع])) OVER (), 0) AS [الحصة ٪] FROM {sales} GROUP BY [العلامة] ORDER BY [الإيراد] DESC"
+  }
+ ]
+}

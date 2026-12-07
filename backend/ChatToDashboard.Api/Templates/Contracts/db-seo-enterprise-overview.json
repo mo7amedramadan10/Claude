@@ -1,0 +1,42 @@
+{
+  "id": "db-seo-enterprise-overview",
+  "tables": [
+    {
+      "key": "domain",
+      "name": "مؤشرات النطاق",
+      "grain": "صف لكل شهر (لقطة من أداة السيو)",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "تقييم النطاق", "type": "number", "concept": "score", "note": "تقييم النطاق (DR) كما تعطيه الأداة، من 0 إلى 100"},
+        {"name": "النطاقات المحيلة", "type": "number", "note": "عدد النطاقات التي تحيل إلى موقعنا"}
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "الكلمات حسب الدولة",
+      "grain": "صف لكل شهر وكلمة مفتاحية ودولة",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الكلمة المفتاحية", "type": "text", "key": true, "note": "الكلمة المفتاحية"},
+        {"name": "الدولة", "type": "text", "concept": "region", "key": true, "note": "الدولة التي يُقاس فيها الترتيب"},
+        {"name": "نوع الكلمة", "type": "text", "values": ["عضوية", "مدفوعة"], "note": "هل الظهور عضوي أم إعلان مدفوع"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب موقعنا للكلمة في الدولة (1 هو الأعلى)"},
+        {"name": "الزيارات", "type": "number", "concept": "visits", "note": "الزيارات الشهرية المقدّرة من الكلمة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "keywords", "column": "الشهر"},
+    {"label": "الدولة", "table": "keywords", "column": "الدولة"}
+  ],
+  "widgets": [
+    {"title": "تقييم النطاق (DR)", "type": "kpi", "table": "domain", "sql": "SELECT N'تقييم النطاق (DR)' AS label, AVG([تقييم النطاق]) AS value FROM {domain} WHERE [الشهر] = (SELECT MAX([الشهر]) FROM {domain})"},
+    {"title": "الزيارات العضوية", "type": "kpi", "table": "keywords", "sql": "SELECT N'الزيارات العضوية شهريًا' AS label, SUM([الزيارات]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS value FROM {keywords} WHERE [نوع الكلمة] = N'عضوية'"},
+    {"title": "الكلمات العضوية", "type": "kpi", "table": "keywords", "sql": "SELECT N'الكلمات العضوية' AS label, COUNT(DISTINCT [الكلمة المفتاحية]) AS value FROM {keywords} WHERE [نوع الكلمة] = N'عضوية'"},
+    {"title": "النطاقات المُحيلة", "type": "kpi", "table": "domain", "sql": "SELECT N'النطاقات المُحيلة' AS label, AVG([النطاقات المحيلة]) AS value FROM {domain} WHERE [الشهر] = (SELECT MAX([الشهر]) FROM {domain})"},
+    {"title": "الزيارات العضوية شهريًا", "type": "line", "table": "keywords", "sql": "SELECT TOP 24 FORMAT([الشهر], 'yyyy-MM') AS [الشهر], SUM([الزيارات]) AS [الزيارات العضوية] FROM {keywords} WHERE [الشهر] IS NOT NULL AND [نوع الكلمة] = N'عضوية' GROUP BY FORMAT([الشهر], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "الزيارات العضوية"},
+    {"title": "كلمات أعلى 3 حسب الدولة", "type": "pie", "table": "keywords", "sql": "SELECT TOP 6 [الدولة] AS label, COUNT(DISTINCT [الكلمة المفتاحية]) AS value FROM {keywords} WHERE [نوع الكلمة] = N'عضوية' AND [الترتيب] <= 3 GROUP BY [الدولة] ORDER BY value DESC"},
+    {"title": "الكلمات العضوية حسب الدولة", "type": "bar", "table": "keywords", "sql": "SELECT TOP 8 [الدولة], COUNT(DISTINCT [الكلمة المفتاحية]) AS [الكلمات العضوية] FROM {keywords} WHERE [نوع الكلمة] = N'عضوية' GROUP BY [الدولة] ORDER BY [الكلمات العضوية] DESC", "xKey": "الدولة", "yKey": "الكلمات العضوية"},
+    {"title": "الكلمات المدفوعة حسب الدولة", "type": "bar", "table": "keywords", "sql": "SELECT TOP 8 [الدولة], COUNT(DISTINCT [الكلمة المفتاحية]) AS [الكلمات المدفوعة] FROM {keywords} WHERE [نوع الكلمة] = N'مدفوعة' GROUP BY [الدولة] ORDER BY [الكلمات المدفوعة] DESC", "xKey": "الدولة", "yKey": "الكلمات المدفوعة"}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "db-sales-email-delivery",
+  "tables": [
+    {
+      "key": "emails",
+      "name": "رسائل التواصل",
+      "grain": "صف لكل رسالة تواصل بيعي مرسلة",
+      "columns": [
+        {"name": "رقم الرسالة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الرسالة الفريد"},
+        {"name": "تاريخ الإرسال", "type": "date", "concept": "created_date", "note": "تاريخ إرسال الرسالة"},
+        {"name": "التسلسل", "type": "text", "note": "اسم تسلسل التواصل البيعي الذي تتبعه الرسالة"},
+        {"name": "حالة التسليم", "type": "text", "values": ["مسلَّمة", "مرتدة"], "note": "هل وصلت الرسالة أم ارتدّت"},
+        {"name": "تم الفتح", "type": "text", "values": ["نعم", "لا"], "note": "هل فتح المستلم الرسالة"},
+        {"name": "تم النقر", "type": "text", "values": ["نعم", "لا"], "note": "هل نقر المستلم رابطًا في الرسالة"},
+        {"name": "تم الرد", "type": "text", "values": ["نعم", "لا"], "note": "هل ردّ المستلم على الرسالة"},
+        {"name": "إلغاء الاشتراك", "type": "text", "values": ["نعم", "لا"], "note": "هل ألغى المستلم اشتراكه بعد الرسالة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ الإرسال)", "table": "emails", "column": "تاريخ الإرسال"},
+    {"label": "التسلسل", "table": "emails", "column": "التسلسل"}
+  ],
+  "widgets": [
+    {"title": "الرسائل المسلَّمة", "type": "kpi", "table": "emails", "sql": "SELECT N'الرسائل المسلَّمة' AS label, COUNT(*) AS value FROM {emails} WHERE [حالة التسليم] = N'مسلَّمة'"},
+    {"title": "مرات الفتح", "type": "kpi", "table": "emails", "sql": "SELECT N'مرات الفتح' AS label, COUNT(*) AS value FROM {emails} WHERE [تم الفتح] = N'نعم'"},
+    {"title": "الردود", "type": "kpi", "table": "emails", "sql": "SELECT N'الردود' AS label, COUNT(*) AS value FROM {emails} WHERE [تم الرد] = N'نعم'"},
+    {"title": "معدل الفتح", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل الفتح ٪' AS label, 100.0 * SUM(CASE WHEN [تم الفتح] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة التسليم] = N'مسلَّمة' THEN 1 ELSE 0 END), 0) AS value FROM {emails}"},
+    {"title": "معدل الرد", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل الرد ٪' AS label, 100.0 * SUM(CASE WHEN [تم الرد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة التسليم] = N'مسلَّمة' THEN 1 ELSE 0 END), 0) AS value FROM {emails}"},
+    {"title": "معدل النقر", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM(CASE WHEN [تم النقر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة التسليم] = N'مسلَّمة' THEN 1 ELSE 0 END), 0) AS value FROM {emails}"},
+    {"title": "معدل الارتداد", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM(CASE WHEN [حالة التسليم] = N'مرتدة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}"},
+    {"title": "معدل إلغاء الاشتراك", "type": "kpi", "table": "emails", "sql": "SELECT N'معدل إلغاء الاشتراك ٪' AS label, 100.0 * SUM(CASE WHEN [إلغاء الاشتراك] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة التسليم] = N'مسلَّمة' THEN 1 ELSE 0 END), 0) AS value FROM {emails}"},
+    {"title": "التفاعل مع الرسائل", "type": "line", "table": "emails", "xKey": "الأسبوع", "series": [{"key": "الفتح", "label": "الفتح"}, {"key": "النقرات", "label": "النقرات"}, {"key": "الردود", "label": "الردود"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الإرسال]) % 7), [تاريخ الإرسال]), 23) AS [الأسبوع], SUM(CASE WHEN [تم الفتح] = N'نعم' THEN 1 ELSE 0 END) AS [الفتح], SUM(CASE WHEN [تم النقر] = N'نعم' THEN 1 ELSE 0 END) AS [النقرات], SUM(CASE WHEN [تم الرد] = N'نعم' THEN 1 ELSE 0 END) AS [الردود] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL AND DATEDIFF(week, [تاريخ الإرسال], (SELECT MAX([تاريخ الإرسال]) FROM {emails})) < 13 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الإرسال]) % 7), [تاريخ الإرسال]), 23) ORDER BY [الأسبوع]"},
+    {"title": "الرسائل المسلَّمة مقارنة بالسابقة", "type": "line", "table": "emails", "xKey": "الأسبوع", "series": [{"key": "الفترة الحالية", "label": "الفترة الحالية"}, {"key": "الفترة السابقة", "label": "الفترة السابقة"}], "sql": "SELECT TOP 13 13 - DATEDIFF(week, e.[تاريخ الإرسال], r.[أحدث]) % 13 AS [الأسبوع], SUM(CASE WHEN DATEDIFF(week, e.[تاريخ الإرسال], r.[أحدث]) < 13 THEN 1 ELSE 0 END) AS [الفترة الحالية], SUM(CASE WHEN DATEDIFF(week, e.[تاريخ الإرسال], r.[أحدث]) >= 13 THEN 1 ELSE 0 END) AS [الفترة السابقة] FROM {emails} e CROSS JOIN (SELECT MAX([تاريخ الإرسال]) AS [أحدث] FROM {emails}) r WHERE e.[حالة التسليم] = N'مسلَّمة' AND DATEDIFF(week, e.[تاريخ الإرسال], r.[أحدث]) BETWEEN 0 AND 25 GROUP BY 13 - DATEDIFF(week, e.[تاريخ الإرسال], r.[أحدث]) % 13 ORDER BY [الأسبوع]"}
+  ]
+}

@@ -1,0 +1,167 @@
+{
+ "id": "db-saas-customer-acquisition",
+ "tables": [
+  {
+   "key": "web",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم (كما يُصدَّر من أداة تحليلات الموقع)",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الزيارات"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الجلسات في اليوم"
+    }
+   ]
+  },
+  {
+   "key": "leads",
+   "name": "العملاء المحتملون",
+   "grain": "صف لكل عميل محتمل بمرحلته الحالية وصفقته إن وُجدت",
+   "columns": [
+    {
+     "name": "رقم العميل المحتمل",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف العميل المحتمل"
+    },
+    {
+     "name": "تاريخ الإنشاء",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ تسجيل العميل المحتمل"
+    },
+    {
+     "name": "المرحلة",
+     "type": "text",
+     "concept": "deal_stage",
+     "values": [
+      "عميل محتمل",
+      "مؤهل تسويقيًا",
+      "صفقة مفتوحة",
+      "صفقة مكسوبة",
+      "صفقة مخسورة"
+     ],
+     "note": "المرحلة الحالية في مسار التسويق والمبيعات"
+    },
+    {
+     "name": "تاريخ إنشاء الصفقة",
+     "type": "date",
+     "note": "تاريخ فتح الصفقة (فارغ إن لم تُفتح صفقة)"
+    },
+    {
+     "name": "تاريخ الإغلاق",
+     "type": "date",
+     "concept": "close_date",
+     "note": "تاريخ إغلاق الصفقة فوزًا أو خسارة"
+    },
+    {
+     "name": "الإيراد الشهري المتكرر",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة الاشتراك الشهرية للصفقة بعملة المصدر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "leads",
+   "column": "تاريخ الإنشاء"
+  },
+  {
+   "label": "تاريخ الزيارة",
+   "table": "web",
+   "column": "التاريخ"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"
+  },
+  {
+   "title": "الصفقات المنشأة",
+   "type": "kpi",
+   "table": "leads",
+   "sql": "SELECT N'الصفقات المنشأة' AS label, SUM(CASE WHEN [المرحلة] IN (N'صفقة مفتوحة', N'صفقة مكسوبة', N'صفقة مخسورة') THEN 1 ELSE 0 END) AS value FROM {leads}"
+  },
+  {
+   "title": "الصفقات المكسوبة",
+   "type": "kpi",
+   "table": "leads",
+   "sql": "SELECT N'الصفقات المكسوبة' AS label, SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN 1 ELSE 0 END) AS value FROM {leads}"
+  },
+  {
+   "title": "معدل إغلاق المبيعات",
+   "type": "kpi",
+   "table": "leads",
+   "sql": "SELECT N'معدل إغلاق المبيعات ٪' AS label, 100.0 * SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة] IN (N'صفقة مكسوبة', N'صفقة مخسورة') THEN 1 ELSE 0 END), 0) AS value FROM {leads}"
+  },
+  {
+   "title": "الإيراد الشهري المتكرر الجديد",
+   "type": "kpi",
+   "table": "leads",
+   "sql": "SELECT N'الإيراد الشهري المتكرر الجديد' AS label, SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN [الإيراد الشهري المتكرر] END) AS value FROM {leads}"
+  },
+  {
+   "title": "قمع التسويق والمبيعات",
+   "type": "funnel",
+   "table": "leads",
+   "sql": "SELECT v.label, v.value FROM (SELECT (SELECT SUM([الجلسات]) FROM {web}) AS s, COUNT(*) AS a, SUM(CASE WHEN [المرحلة] <> N'عميل محتمل' THEN 1 ELSE 0 END) AS q1, SUM(CASE WHEN [المرحلة] IN (N'صفقة مفتوحة', N'صفقة مكسوبة', N'صفقة مخسورة') THEN 1 ELSE 0 END) AS d, SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN 1 ELSE 0 END) AS c FROM {leads}) q CROSS APPLY (VALUES (1, N'الجلسات', q.s), (2, N'العملاء المحتملون', q.a), (3, N'المؤهلون تسويقيًا', q.q1), (4, N'الصفقات', q.d), (5, N'العملاء', q.c)) v(ord, label, value) ORDER BY v.ord"
+  },
+  {
+   "title": "الجلسات شهريًا",
+   "type": "line",
+   "table": "web",
+   "xKey": "الشهر",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات] FROM {web} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الصفقات المنشأة مقابل المكسوبة",
+   "type": "bar",
+   "table": "leads",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المنشأة",
+     "label": "المنشأة"
+    },
+    {
+     "key": "المكسوبة",
+     "label": "المكسوبة"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ إنشاء الصفقة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [المرحلة] IN (N'صفقة مفتوحة', N'صفقة مكسوبة', N'صفقة مخسورة') THEN 1 ELSE 0 END) AS [المنشأة], SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN 1 ELSE 0 END) AS [المكسوبة] FROM {leads} WHERE [تاريخ إنشاء الصفقة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ إنشاء الصفقة])), MONTH(MAX([تاريخ إنشاء الصفقة])), 1) FROM {leads})) GROUP BY FORMAT([تاريخ إنشاء الصفقة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الإيراد المتكرر الجديد ومعدل الإغلاق",
+   "type": "line",
+   "table": "leads",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيراد المتكرر الجديد",
+     "label": "الإيراد المتكرر الجديد"
+    },
+    {
+     "key": "معدل الإغلاق ٪",
+     "label": "معدل الإغلاق %"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN [الإيراد الشهري المتكرر] END) AS [الإيراد المتكرر الجديد], 100.0 * SUM(CASE WHEN [المرحلة] = N'صفقة مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة] IN (N'صفقة مكسوبة', N'صفقة مخسورة') THEN 1 ELSE 0 END), 0) AS [معدل الإغلاق ٪] FROM {leads} WHERE [تاريخ الإغلاق] IS NOT NULL AND [المرحلة] IN (N'صفقة مكسوبة', N'صفقة مخسورة') GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

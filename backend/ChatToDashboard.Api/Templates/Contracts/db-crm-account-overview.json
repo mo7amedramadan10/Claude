@@ -1,0 +1,62 @@
+{
+  "id": "db-crm-account-overview",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["جديدة", "تأهيل", "عرض سعر", "تفاوض", "إغلاق"], "note": "مرحلة الصفقة الحالية في خط المبيعات"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"},
+        {"name": "سبب الخسارة", "type": "text", "concept": "loss_reason", "note": "سبب خسارة الصفقة، للصفقات المخسورة فقط"}
+      ]
+    },
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إضافة جهة الاتصال"},
+        {"name": "المنظمة", "type": "text", "concept": "customer", "note": "الشركة أو المنظمة التي تتبعها جهة الاتصال"}
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، رسالة، اجتماع…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل النشاط"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات الذي نفّذ النشاط"},
+        {"name": "نوع النشاط", "type": "text", "values": ["مكالمة", "رسالة", "اجتماع", "مهمة", "ملاحظة"], "note": "نوع النشاط المسجَّل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "نوع النشاط", "table": "activities", "column": "نوع النشاط"}
+  ],
+  "widgets": [
+    {"title": "قيمة الصفقات الرابحة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات الرابحة' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات المغلقة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المغلقة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة')"},
+    {"title": "الصفقات المبدوءة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المبدوءة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الصفقات الخاسرة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الخاسرة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مخسورة'"},
+    {"title": "خط المبيعات حسب المرحلة", "type": "funnel", "table": "deals", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة' GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'جديدة' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'إغلاق' THEN 5 END"},
+    {"title": "أسباب خسارة الصفقات", "type": "bar", "table": "deals", "xKey": "سبب الخسارة", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 [سبب الخسارة], COUNT(*) AS [عدد الصفقات] FROM {deals} WHERE [الحالة] = N'مخسورة' GROUP BY [سبب الخسارة] ORDER BY [عدد الصفقات] DESC"},
+    {"title": "الصفقات حسب المندوب", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "عدد الصفقات", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [عدد الصفقات] FROM {deals} GROUP BY [المندوب] ORDER BY [عدد الصفقات] DESC"},
+    {"title": "قيمة الرابحة حسب المندوب", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "قيمة الرابحة", "sql": "SELECT TOP 12 [المندوب], SUM([قيمة الصفقة]) AS [قيمة الرابحة] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [المندوب] ORDER BY [قيمة الرابحة] DESC"},
+    {"title": "منظمات جديدة", "type": "kpi", "table": "contacts", "sql": "SELECT N'منظمات جديدة هذا الشهر' AS label, COUNT(DISTINCT [المنظمة]) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "جهات اتصال جديدة", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات اتصال جديدة هذا الشهر' AS label, COUNT(*) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "الأنشطة المضافة", "type": "kpi", "table": "activities", "sql": "SELECT N'الأنشطة المضافة هذا الشهر' AS label, COUNT(*) AS value FROM {activities} WHERE DATEDIFF(month, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) = 0"},
+    {"title": "الرسائل المرسلة والمستلمة", "type": "kpi", "table": "activities", "sql": "SELECT N'الرسائل المرسلة والمستلمة' AS label, COUNT(*) AS value FROM {activities} WHERE [نوع النشاط] = N'رسالة'"},
+    {"title": "الأنشطة حسب النوع", "type": "bar", "table": "activities", "xKey": "الأسبوع", "series": [{"key": "مكالمات", "label": "مكالمات"}, {"key": "اجتماعات", "label": "اجتماعات"}, {"key": "مهام", "label": "مهام"}, {"key": "رسائل", "label": "رسائل"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع النشاط] = N'مكالمة' THEN 1 ELSE 0 END) AS [مكالمات], SUM(CASE WHEN [نوع النشاط] = N'اجتماع' THEN 1 ELSE 0 END) AS [اجتماعات], SUM(CASE WHEN [نوع النشاط] = N'مهمة' THEN 1 ELSE 0 END) AS [مهام], SUM(CASE WHEN [نوع النشاط] = N'رسالة' THEN 1 ELSE 0 END) AS [رسائل] FROM {activities} WHERE [تاريخ النشاط] IS NOT NULL AND DATEDIFF(week, [تاريخ النشاط], (SELECT MAX([تاريخ النشاط]) FROM {activities})) < 13 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ النشاط]) % 7), [تاريخ النشاط]), 23) ORDER BY [الأسبوع]"},
+    {"title": "توزيع الأنشطة", "type": "pie", "table": "activities", "sql": "SELECT TOP 6 [نوع النشاط] AS label, COUNT(*) AS value FROM {activities} GROUP BY [نوع النشاط] ORDER BY value DESC"},
+    {"title": "أنشطة المندوبين", "type": "table", "table": "activities", "sql": "SELECT TOP 12 [المندوب], SUM(CASE WHEN [نوع النشاط] = N'مكالمة' THEN 1 ELSE 0 END) AS [المكالمات], SUM(CASE WHEN [نوع النشاط] = N'اجتماع' THEN 1 ELSE 0 END) AS [الاجتماعات], SUM(CASE WHEN [نوع النشاط] = N'مهمة' THEN 1 ELSE 0 END) AS [المهام], SUM(CASE WHEN [نوع النشاط] = N'رسالة' THEN 1 ELSE 0 END) AS [الرسائل], COUNT(*) AS [الإجمالي] FROM {activities} GROUP BY [المندوب] ORDER BY [الإجمالي] DESC"}
+  ]
+}

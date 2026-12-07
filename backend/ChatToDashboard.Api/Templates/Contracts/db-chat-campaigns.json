@@ -1,0 +1,161 @@
+{
+ "id": "db-chat-campaigns",
+ "tables": [
+  {
+   "key": "conversations",
+   "name": "المحادثات",
+   "grain": "صف لكل محادثة دردشة على الموقع",
+   "columns": [
+    {
+     "name": "رقم المحادثة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المحادثة الفريد"
+    },
+    {
+     "name": "تاريخ المحادثة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ بدء المحادثة"
+    },
+    {
+     "name": "جهة اتصال جديدة",
+     "type": "text",
+     "values": [
+      "نعم",
+      "لا"
+     ],
+     "note": "هل أنشأت المحادثة جهة اتصال (عميلًا محتملًا) جديدة"
+    },
+    {
+     "name": "زمن الرد الأول",
+     "type": "number",
+     "note": "الدقائق بين رسالة الزائر وأول رد من الفريق"
+    }
+   ]
+  },
+  {
+   "key": "campaign_messages",
+   "name": "رسائل الحملات",
+   "grain": "صف لكل يوم وحملة رسائل",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم حملة الرسائل"
+    },
+    {
+     "name": "المرسلة",
+     "type": "number",
+     "note": "عدد الرسائل المرسلة"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "conversations",
+   "column": "تاريخ المحادثة"
+  },
+  {
+   "label": "فترة الحملات",
+   "table": "campaign_messages",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "campaign_messages",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "المحادثات الجديدة",
+   "type": "kpi",
+   "table": "conversations",
+   "sql": "SELECT N'المحادثات الجديدة' AS label, COUNT(*) AS value FROM {conversations}"
+  },
+  {
+   "title": "جهات الاتصال الجديدة",
+   "type": "kpi",
+   "table": "conversations",
+   "sql": "SELECT N'جهات الاتصال الجديدة' AS label, COALESCE(SUM(CASE WHEN [جهة اتصال جديدة] = N'نعم' THEN 1 ELSE 0 END), 0) AS value FROM {conversations}"
+  },
+  {
+   "title": "متوسط زمن الرد",
+   "type": "kpi",
+   "table": "conversations",
+   "sql": "SELECT N'متوسط زمن الرد (دقيقة)' AS label, AVG([زمن الرد الأول]) AS value FROM {conversations}"
+  },
+  {
+   "title": "رسائل الحملات المرسلة",
+   "type": "kpi",
+   "table": "campaign_messages",
+   "sql": "SELECT N'رسائل الحملات المرسلة' AS label, SUM([المرسلة]) AS value FROM {campaign_messages}"
+  },
+  {
+   "title": "معدل فتح الحملات",
+   "type": "kpi",
+   "table": "campaign_messages",
+   "sql": "SELECT N'معدل فتح الحملات ٪' AS label, 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المرسلة]), 0) AS value FROM {campaign_messages}"
+  },
+  {
+   "title": "نقرات الحملات",
+   "type": "kpi",
+   "table": "campaign_messages",
+   "sql": "SELECT N'نقرات الحملات' AS label, SUM([النقرات]) AS value FROM {campaign_messages}"
+  },
+  {
+   "title": "المحادثات الجديدة يوميًا",
+   "type": "line",
+   "table": "conversations",
+   "xKey": "اليوم",
+   "series": [
+    {
+     "key": "المحادثات الجديدة",
+     "label": "المحادثات الجديدة"
+    },
+    {
+     "key": "جهات الاتصال",
+     "label": "جهات الاتصال"
+    }
+   ],
+   "sql": "SELECT TOP 30 FORMAT([تاريخ المحادثة], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [المحادثات الجديدة], SUM(CASE WHEN [جهة اتصال جديدة] = N'نعم' THEN 1 ELSE 0 END) AS [جهات الاتصال] FROM {conversations} WHERE [تاريخ المحادثة] > DATEADD(day, -30, (SELECT MAX([تاريخ المحادثة]) FROM {conversations})) GROUP BY FORMAT([تاريخ المحادثة], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "زمن الرد يوميًا",
+   "type": "line",
+   "table": "conversations",
+   "xKey": "اليوم",
+   "yKey": "متوسط زمن الرد بالدقائق",
+   "sql": "SELECT TOP 30 FORMAT([تاريخ المحادثة], 'yyyy-MM-dd') AS [اليوم], AVG([زمن الرد الأول]) AS [متوسط زمن الرد بالدقائق] FROM {conversations} WHERE [تاريخ المحادثة] > DATEADD(day, -30, (SELECT MAX([تاريخ المحادثة]) FROM {conversations})) GROUP BY FORMAT([تاريخ المحادثة], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "أداء الحملات",
+   "type": "table",
+   "table": "campaign_messages",
+   "sql": "SELECT TOP 10 [الحملة], SUM([المرسلة]) AS [المرسل], SUM([المفتوحة]) AS [الفتح], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([المرسلة]), 0) AS [معدل النقر ٪] FROM {campaign_messages} GROUP BY [الحملة] ORDER BY [المرسل] DESC"
+  }
+ ]
+}

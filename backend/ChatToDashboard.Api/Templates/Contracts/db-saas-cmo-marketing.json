@@ -1,0 +1,72 @@
+{
+  "id": "db-saas-cmo-marketing",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "تاريخ التحول إلى عميل", "type": "date", "concept": "close_date", "note": "تاريخ التحول إلى عميل فعلي، فارغ إن لم يتحول"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "الجلسات المرتدة", "type": "number", "note": "عدد الجلسات التي غادر فيها الزائر دون تفاعل"},
+        {"name": "مدة الجلسات بالثواني", "type": "number", "note": "مجموع مدة الجلسات بالثواني"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد المستخدمين (الزوار)"},
+        {"name": "المستخدمون الجدد", "type": "number", "note": "عدد المستخدمين الذين يزورون لأول مرة"}
+      ]
+    },
+    {
+      "key": "campaigns",
+      "name": "الحملات الإعلانية",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "الحملة", "type": "text", "concept": "name", "key": true, "note": "اسم الحملة"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور إعلانات الحملة"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات"},
+        {"name": "العملاء المحتملون", "type": "number", "concept": "conversions", "note": "عدد العملاء المحتملين المنسوبين للحملة"},
+        {"name": "العملاء", "type": "number", "note": "عدد العملاء الجدد المنسوبين للحملة"}
+      ]
+    },
+    {
+      "key": "landing",
+      "name": "صفحات الهبوط",
+      "grain": "صف لكل يوم وصفحة هبوط",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "صفحة الهبوط", "type": "text", "key": true, "note": "اسم أو رابط صفحة الهبوط"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات التي بدأت من الصفحة"},
+        {"name": "الجلسات المرتدة", "type": "number", "note": "عدد الجلسات التي غادرت دون تفاعل"},
+        {"name": "التحويلات", "type": "number", "concept": "conversions", "note": "عدد التحويلات المنسوبة للصفحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "القناة", "table": "traffic", "column": "المصدر"},
+    {"label": "الحملة", "table": "campaigns", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "العملاء الجدد", "type": "kpi", "table": "contacts", "sql": "SELECT N'العملاء الجدد' AS label, COUNT([تاريخ التحول إلى عميل]) AS value FROM {contacts}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "contacts", "sql": "SELECT N'العملاء المحتملون' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts}"},
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "معدل الارتداد", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "متوسط مدة الجلسة", "type": "kpi", "table": "traffic", "sql": "SELECT N'متوسط مدة الجلسة (دقيقة)' AS label, SUM([مدة الجلسات بالثواني]) / 60.0 / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "نسبة المستخدمين الجدد", "type": "kpi", "table": "traffic", "sql": "SELECT N'نسبة المستخدمين الجدد ٪' AS label, 100.0 * SUM([المستخدمون الجدد]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {traffic}"},
+    {"title": "العملاء المحتملون مقابل العملاء الجدد", "type": "bar", "table": "contacts", "sql": "SELECT TOP 12 FORMAT(v.d, 'yyyy-MM') AS [الشهر], SUM(v.lead) AS [العملاء المحتملون], SUM(v.cust) AS [العملاء الجدد] FROM {contacts} c CROSS JOIN (SELECT MAX([تاريخ الإنشاء]) AS mx FROM {contacts}) m CROSS APPLY (VALUES (c.[تاريخ الإنشاء], 1, 0), (c.[تاريخ التحول إلى عميل], 0, 1)) v(d, lead, cust) WHERE v.d IS NOT NULL AND DATEDIFF(month, v.d, m.mx) BETWEEN 0 AND 11 GROUP BY FORMAT(v.d, 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "العملاء المحتملون", "label": "العملاء المحتملون"}, {"key": "العملاء الجدد", "label": "العملاء الجدد"}]},
+    {"title": "الجلسات حسب القناة", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [المصدر] AS label, SUM([الجلسات]) AS value FROM {traffic} GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "نمو الجمهور شهريًا", "type": "line", "table": "traffic", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المستخدمون]) AS [المستخدمون], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "المستخدمون", "label": "المستخدمون"}, {"key": "المستخدمون الجدد", "label": "المستخدمون الجدد"}]},
+    {"title": "قمع الحملات", "type": "funnel", "table": "campaigns", "sql": "SELECT v.label AS label, SUM(v.n) AS value FROM {campaigns} c CROSS APPLY (VALUES (1, N'مرات الظهور', c.[مرات الظهور]), (2, N'النقرات', c.[النقرات]), (3, N'العملاء المحتملون', c.[العملاء المحتملون]), (4, N'العملاء', c.[العملاء])) v(ord, label, n) GROUP BY v.label, v.ord ORDER BY v.ord"},
+    {"title": "أداء صفحات الهبوط", "type": "table", "table": "landing", "sql": "SELECT TOP 10 [صفحة الهبوط], SUM([الجلسات]) AS [الجلسات], 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS [معدل الارتداد ٪], SUM([التحويلات]) AS [التحويلات] FROM {landing} GROUP BY [صفحة الهبوط] ORDER BY [الجلسات] DESC"}
+  ]
+}

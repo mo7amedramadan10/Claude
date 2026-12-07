@@ -1,0 +1,282 @@
+{
+ "id": "db-ecom-financial",
+ "tables": [
+  {
+   "key": "orders",
+   "name": "الطلبات",
+   "grain": "صف لكل طلب في المتجر",
+   "columns": [
+    {
+     "name": "رقم الطلب",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الطلب الفريد"
+    },
+    {
+     "name": "تاريخ الطلب",
+     "type": "date",
+     "concept": "order_date",
+     "note": "تاريخ إنشاء الطلب"
+    },
+    {
+     "name": "قيمة الطلب",
+     "type": "number",
+     "concept": "revenue",
+     "note": "قيمة الطلب بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "web",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "اليوم الذي تخصّه الأرقام"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد جلسات الزوار في اليوم"
+    }
+   ]
+  },
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "bank",
+   "name": "الحركات البنكية",
+   "grain": "صف لكل حركة إيداع أو سحب في حساب بنكي",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الحركة البنكية"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "note": "تاريخ الإيداع أو السحب"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "رصيد افتتاحي",
+      "إيداع",
+      "سحب"
+     ],
+     "note": "إيداع أو سحب، ويُدخل رصيد أول المدة كحركة رصيد افتتاحي"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "مبلغ الحركة بقيمة موجبة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "orders",
+   "column": "تاريخ الطلب"
+  },
+  {
+   "label": "تاريخ القيد",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "تاريخ الحركة البنكية",
+   "table": "bank",
+   "column": "تاريخ الحركة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي المبيعات",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"
+  },
+  {
+   "title": "الطلبات",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"
+  },
+  {
+   "title": "متوسط قيمة الطلب",
+   "type": "kpi",
+   "table": "orders",
+   "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"
+  },
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "web",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"
+  },
+  {
+   "title": "الإيرادات",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'الإيرادات' AS label, SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "إجمالي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'إجمالي الربح' AS label, SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش إجمالي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش إجمالي الربح ٪' AS label, 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "صافي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'صافي الربح' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {ledger}"
+  },
+  {
+   "title": "المبيعات والطلبات",
+   "type": "line",
+   "table": "orders",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "المبيعات",
+     "label": "المبيعات"
+    },
+    {
+     "key": "الطلبات",
+     "label": "الطلبات"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "متوسط قيمة الطلب",
+   "type": "line",
+   "table": "orders",
+   "xKey": "الشهر",
+   "yKey": "متوسط قيمة الطلب",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS [متوسط قيمة الطلب] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "الإيرادات والمصروفات وصافي الربح",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الإيرادات",
+     "label": "الإيرادات"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    },
+    {
+     "key": "صافي الربح",
+     "label": "صافي الربح"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS [الإيرادات], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) AS [صافي الربح] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "المصروفات (نقدي)",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'المصروفات (نقدي)' AS label, SUM(CASE WHEN [نوع الحركة] = N'سحب' THEN [المبلغ] ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "الدخل (نقدي)",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'الدخل (نقدي)' AS label, SUM(CASE WHEN [نوع الحركة] = N'إيداع' THEN [المبلغ] ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "صافي الدخل",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'صافي الدخل' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {ledger}"
+  },
+  {
+   "title": "صافي التدفق النقدي",
+   "type": "kpi",
+   "table": "bank",
+   "sql": "SELECT N'صافي التدفق النقدي' AS label, SUM(CASE [نوع الحركة] WHEN N'إيداع' THEN [المبلغ] WHEN N'سحب' THEN -[المبلغ] ELSE 0 END) AS value FROM {bank}"
+  },
+  {
+   "title": "قائمة الأرباح والخسائر",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "البند",
+   "yKey": "المبلغ",
+   "sql": "SELECT TOP 12 v.[البند], SUM(l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END) AS [المبلغ] FROM {ledger} l CROSS JOIN (VALUES (1, N'الإيرادات', 1, 0, 0, 1, 0, 0), (2, N'تكلفة البضاعة المباعة', 0, 1, 0, 0, 0, 0), (3, N'المصروفات التشغيلية', 0, 0, 1, 0, 1, 0), (4, N'الفوائد والضرائب', 0, 0, 0, 0, 0, 1), (5, N'صافي الربح', 1, -1, -1, 1, -1, -1)) v(o, [البند], c1, c2, c3, c4, c5, c6) GROUP BY v.o, v.[البند] ORDER BY v.o"
+  },
+  {
+   "title": "صافي التدفق النقدي آخر 12 شهرًا",
+   "type": "bar",
+   "table": "bank",
+   "xKey": "الشهر",
+   "yKey": "صافي التدفق النقدي",
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE [نوع الحركة] WHEN N'إيداع' THEN [المبلغ] WHEN N'سحب' THEN -[المبلغ] ELSE 0 END) AS [صافي التدفق النقدي] FROM {bank} WHERE [تاريخ الحركة] IS NOT NULL AND [تاريخ الحركة] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) FROM {bank})) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "ملخص الأرباح والخسائر",
+   "type": "table",
+   "table": "ledger",
+   "sql": "SELECT TOP 10 v.[البند], SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) AS [الفترة الحالية], SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) AS [الفترة السابقة], 100.0 * (SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END) - SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END)) / NULLIF(ABS(SUM(CASE WHEN YEAR(l.[تاريخ القيد]) = m.y - 1 THEN l.[المبلغ] * CASE l.[نوع البند] WHEN N'إيراد' THEN v.c1 WHEN N'تكلفة المبيعات' THEN v.c2 WHEN N'مصروف تشغيلي' THEN v.c3 WHEN N'إيرادات أخرى' THEN v.c4 WHEN N'مصروفات أخرى' THEN v.c5 WHEN N'ضرائب وفوائد' THEN v.c6 ELSE 0 END ELSE 0 END)), 0) AS [التغيّر ٪] FROM {ledger} l CROSS JOIN (SELECT YEAR(MAX([تاريخ القيد])) AS y FROM {ledger}) m CROSS JOIN (VALUES (1, N'الإيرادات', 1, 0, 0, 1, 0, 0), (2, N'تكلفة البضاعة المباعة', 0, 1, 0, 0, 0, 0), (3, N'إجمالي الربح', 1, -1, 0, 1, 0, 0), (4, N'المصروفات التشغيلية', 0, 0, 1, 0, 1, 0), (5, N'الربح قبل الفوائد والضرائب', 1, -1, -1, 1, -1, 0), (6, N'صافي الربح', 1, -1, -1, 1, -1, -1)) v(o, [البند], c1, c2, c3, c4, c5, c6) GROUP BY v.o, v.[البند] ORDER BY v.o"
+  }
+ ]
+}

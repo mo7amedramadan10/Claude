@@ -1,0 +1,35 @@
+{
+  "id": "pl-wedding-expenses",
+  "tables": [
+    {
+      "key": "items",
+      "name": "بنود المصروفات",
+      "grain": "صف لكل بند مصروف في المناسبة",
+      "columns": [
+        {"name": "البند", "type": "text", "concept": "name", "key": true, "note": "اسم بند المصروف (إيجار القاعة، المصور…)"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة البند (الضيافة والقاعة، التصوير…)"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "المورد أو مقدّم الخدمة لهذا البند"},
+        {"name": "حالة الحجز", "type": "text", "values": ["محجوز", "غير محجوز", "احتياطي"], "note": "هل تم حجز المورد لهذا البند"},
+        {"name": "الميزانية", "type": "number", "concept": "budget", "note": "المبلغ المخطط للبند في الميزانية"},
+        {"name": "المبلغ الملتزم", "type": "number", "concept": "cost", "note": "المبلغ المتعاقد عليه مع المورد"},
+        {"name": "المبلغ المدفوع", "type": "number", "concept": "payment_amount", "note": "ما دُفع فعليًا حتى الآن"},
+        {"name": "تاريخ الدفع", "type": "date", "note": "تاريخ آخر دفعة مسددة للبند (فارغ إن لم يُدفع شيء)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفئة", "table": "items", "column": "الفئة"},
+    {"label": "حالة الحجز", "table": "items", "column": "حالة الحجز"}
+  ],
+  "widgets": [
+    {"title": "من ميزانية 100 ألف", "type": "kpi", "table": "items", "sql": "SELECT N'الملتزم به من الميزانية ٪' AS label, 100.0 * SUM([المبلغ الملتزم]) / NULLIF(SUM([الميزانية]), 0) AS value FROM {items}"},
+    {"title": "الملتزم به", "type": "kpi", "table": "items", "sql": "SELECT N'الملتزم به' AS label, SUM([المبلغ الملتزم]) AS value FROM {items}"},
+    {"title": "المدفوع حتى الآن", "type": "kpi", "table": "items", "sql": "SELECT N'المدفوع حتى الآن' AS label, SUM([المبلغ المدفوع]) AS value FROM {items}"},
+    {"title": "المستحق يوم المناسبة", "type": "kpi", "table": "items", "sql": "SELECT N'المستحق يوم المناسبة' AS label, SUM([المبلغ الملتزم]) - SUM([المبلغ المدفوع]) AS value FROM {items}"},
+    {"title": "الموردون المحجوزون", "type": "kpi", "table": "items", "sql": "SELECT N'الموردون المحجوزون' AS label, COUNT(DISTINCT CASE WHEN [حالة الحجز] = N'محجوز' THEN [المورد] END) AS value FROM {items}"},
+    {"title": "الالتزام حسب الفئة", "type": "pie", "table": "items", "sql": "SELECT TOP 6 [الفئة] AS label, SUM([المبلغ الملتزم]) AS value FROM {items} GROUP BY [الفئة] ORDER BY value DESC"},
+    {"title": "المدفوعات شهريًا", "type": "bar", "table": "items", "sql": "SELECT TOP 12 FORMAT([تاريخ الدفع], 'yyyy-MM') AS [الشهر], SUM([المبلغ المدفوع]) AS [المدفوعات] FROM {items} WHERE [تاريخ الدفع] IS NOT NULL GROUP BY FORMAT([تاريخ الدفع], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "المدفوعات"},
+    {"title": "المخطط مقابل المتعاقد", "type": "bar", "table": "items", "sql": "SELECT TOP 12 [الفئة], SUM([الميزانية]) AS [الميزانية], SUM([المبلغ الملتزم]) AS [المتعاقد] FROM {items} GROUP BY [الفئة] ORDER BY [الميزانية] DESC", "xKey": "الفئة", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "المتعاقد", "label": "المتعاقد"}]},
+    {"title": "كل البنود", "type": "table", "table": "items", "sql": "SELECT TOP 15 [البند], [الفئة], [المورد], [المبلغ الملتزم] AS [الملتزم], [المبلغ المدفوع] AS [المدفوع], [حالة الحجز] AS [الحالة] FROM {items} ORDER BY [المبلغ الملتزم] DESC"}
+  ]
+}

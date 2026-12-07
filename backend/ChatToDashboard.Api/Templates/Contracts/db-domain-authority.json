@@ -1,0 +1,157 @@
+{
+ "id": "db-domain-authority",
+ "tables": [
+  {
+   "key": "authority",
+   "name": "سلطة النطاقات",
+   "grain": "صف لكل يوم ونطاق (موقعنا والمنافسون) كما تقيسه أداة تحسين محركات البحث",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "النطاق",
+     "type": "text",
+     "key": true,
+     "note": "اسم النطاق المقاس"
+    },
+    {
+     "name": "نوع النطاق",
+     "type": "text",
+     "values": [
+      "موقعنا",
+      "منافس"
+     ],
+     "note": "هل النطاق موقعنا أم منافس"
+    },
+    {
+     "name": "سلطة النطاق",
+     "type": "number",
+     "concept": "score",
+     "note": "درجة سلطة النطاق من 0 إلى 100"
+    },
+    {
+     "name": "سلطة الصفحة الرئيسية",
+     "type": "number",
+     "concept": "score",
+     "note": "درجة سلطة الصفحة الرئيسية من 0 إلى 100"
+    }
+   ]
+  },
+  {
+   "key": "backlinks",
+   "name": "الروابط الواردة",
+   "grain": "صف لكل رابط وارد إلى موقعنا",
+   "columns": [
+    {
+     "name": "رقم الرابط",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الرابط الوارد أو عنوان صفحته المصدر"
+    },
+    {
+     "name": "النطاق المحيل",
+     "type": "text",
+     "note": "النطاق الذي يأتي منه الرابط"
+    },
+    {
+     "name": "سلطة النطاق المحيل",
+     "type": "number",
+     "concept": "score",
+     "note": "درجة سلطة النطاق المحيل من 0 إلى 100"
+    },
+    {
+     "name": "نوع الرابط",
+     "type": "text",
+     "values": [
+      "متابَع",
+      "غير متابَع"
+     ],
+     "note": "هل الرابط متابَع أم غير متابَع"
+    },
+    {
+     "name": "الصفحة الهدف",
+     "type": "text",
+     "note": "صفحة موقعنا التي يشير إليها الرابط"
+    },
+    {
+     "name": "سلطة الصفحة الهدف",
+     "type": "number",
+     "concept": "score",
+     "note": "درجة سلطة الصفحة الهدف من 0 إلى 100"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "authority",
+   "column": "التاريخ"
+  },
+  {
+   "label": "نوع الرابط",
+   "table": "backlinks",
+   "column": "نوع الرابط"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "سلطة النطاق (DA)",
+   "type": "kpi",
+   "table": "authority",
+   "sql": "SELECT N'سلطة النطاق (DA)' AS label, MAX(CASE WHEN a.[التاريخ] = mx.m THEN a.[سلطة النطاق] END) AS value FROM {authority} a CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {authority} WHERE [نوع النطاق] = N'موقعنا') mx WHERE a.[نوع النطاق] = N'موقعنا'"
+  },
+  {
+   "title": "سلطة الصفحة الرئيسية (PA)",
+   "type": "kpi",
+   "table": "authority",
+   "sql": "SELECT N'سلطة الصفحة الرئيسية (PA)' AS label, MAX(CASE WHEN a.[التاريخ] = mx.m THEN a.[سلطة الصفحة الرئيسية] END) AS value FROM {authority} a CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {authority} WHERE [نوع النطاق] = N'موقعنا') mx WHERE a.[نوع النطاق] = N'موقعنا'"
+  },
+  {
+   "title": "النطاقات المُحيلة",
+   "type": "kpi",
+   "table": "backlinks",
+   "sql": "SELECT N'النطاقات المُحيلة' AS label, COUNT(DISTINCT [النطاق المحيل]) AS value FROM {backlinks}"
+  },
+  {
+   "title": "الروابط الواردة",
+   "type": "kpi",
+   "table": "backlinks",
+   "sql": "SELECT N'الروابط الواردة' AS label, COUNT(*) AS value FROM {backlinks}"
+  },
+  {
+   "title": "التغير اليومي في سلطة النطاق",
+   "type": "line",
+   "table": "authority",
+   "xKey": "اليوم",
+   "yKey": "سلطة النطاق",
+   "sql": "SELECT TOP 30 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], AVG([سلطة النطاق]) AS [سلطة النطاق] FROM {authority} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {authority})) AND [نوع النطاق] = N'موقعنا' GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "سلطة النطاق مقارنة بالمنافسين",
+   "type": "bar",
+   "table": "authority",
+   "xKey": "النطاق",
+   "yKey": "سلطة النطاق",
+   "sql": "SELECT TOP 12 a.[النطاق], MAX(a.[سلطة النطاق]) AS [سلطة النطاق] FROM {authority} a WHERE a.[التاريخ] = (SELECT MAX(x.[التاريخ]) FROM {authority} x WHERE x.[النطاق] = a.[النطاق]) GROUP BY a.[النطاق] ORDER BY [سلطة النطاق] DESC"
+  },
+  {
+   "title": "أهم النطاقات المُحيلة",
+   "type": "table",
+   "table": "backlinks",
+   "sql": "SELECT TOP 10 [النطاق المحيل] AS [النطاق], MAX([سلطة النطاق المحيل]) AS [سلطة النطاق], COUNT(*) AS [الروابط], SUM(CASE WHEN [نوع الرابط] = N'متابَع' THEN 1 ELSE 0 END) AS [روابط متابَعة] FROM {backlinks} GROUP BY [النطاق المحيل] ORDER BY [سلطة النطاق] DESC, [الروابط] DESC"
+  },
+  {
+   "title": "الروابط الواردة حسب سلطة الصفحة",
+   "type": "table",
+   "table": "backlinks",
+   "sql": "SELECT TOP 10 [الصفحة الهدف], MAX([سلطة الصفحة الهدف]) AS [سلطة الصفحة], COUNT(DISTINCT [النطاق المحيل]) AS [النطاقات المُحيلة], COUNT(*) AS [الروابط] FROM {backlinks} GROUP BY [الصفحة الهدف] ORDER BY [سلطة الصفحة] DESC, [الروابط] DESC"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "db-linkedin-page-engagement",
+  "tables": [
+    {
+      "key": "posts",
+      "name": "منشورات الصفحة",
+      "grain": "صف لكل منشور على صفحة الشركة",
+      "columns": [
+        {"name": "رقم المنشور", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المنشور في لينكدإن"},
+        {"name": "عنوان المنشور", "type": "text", "concept": "name", "note": "عنوان المنشور أو مطلعه"},
+        {"name": "تاريخ النشر", "type": "date", "concept": "created_date", "note": "تاريخ نشر المنشور"},
+        {"name": "نوع المنشور", "type": "text", "values": ["مجاني", "مموّل"], "note": "هل المنشور مجاني (عضوي) أم مموّل"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور المنشور"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على المنشور"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات والتفاعلات"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات إعادة مشاركة المنشور"}
+      ]
+    },
+    {
+      "key": "page_daily",
+      "name": "يوميات الصفحة",
+      "grain": "صف لكل يوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "المتابعون الجدد", "type": "number", "note": "المتابعون المكتسبون في اليوم"},
+        {"name": "زوار الصفحة", "type": "number", "concept": "visits", "note": "عدد زوار صفحة الشركة في اليوم"}
+      ]
+    },
+    {
+      "key": "follower_segments",
+      "name": "المتابعون المكتسبون حسب الشريحة",
+      "grain": "صف لكل يوم ومستوى وظيفي ووظيفة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "المستوى الوظيفي", "type": "text", "key": true, "note": "المستوى الوظيفي للمتابعين، مثل مدير"},
+        {"name": "الوظيفة", "type": "text", "concept": "job_title", "key": true, "note": "مجال عمل المتابعين، مثل التسويق"},
+        {"name": "المتابعون المكتسبون", "type": "number", "note": "عدد المتابعين المكتسبين من الشريحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "posts", "column": "تاريخ النشر"},
+    {"label": "نوع المنشور", "table": "posts", "column": "نوع المنشور"}
+  ],
+  "widgets": [
+    {"title": "الظهور المجاني", "type": "kpi", "table": "posts", "sql": "SELECT N'الظهور المجاني' AS label, SUM([الظهور]) AS value FROM {posts} WHERE [نوع المنشور] = N'مجاني'"},
+    {"title": "النقرات المجانية الجديدة", "type": "kpi", "table": "posts", "sql": "SELECT N'النقرات المجانية' AS label, SUM([النقرات]) AS value FROM {posts} WHERE [نوع المنشور] = N'مجاني'"},
+    {"title": "إجمالي النقرات", "type": "kpi", "table": "posts", "sql": "SELECT N'إجمالي النقرات' AS label, SUM([النقرات]) AS value FROM {posts}"},
+    {"title": "الإعجابات المجانية", "type": "kpi", "table": "posts", "sql": "SELECT N'الإعجابات المجانية' AS label, SUM([الإعجابات]) AS value FROM {posts} WHERE [نوع المنشور] = N'مجاني'"},
+    {"title": "التعليقات المجانية", "type": "kpi", "table": "posts", "sql": "SELECT N'التعليقات المجانية' AS label, SUM([التعليقات]) AS value FROM {posts} WHERE [نوع المنشور] = N'مجاني'"},
+    {"title": "المشاركات المجانية", "type": "kpi", "table": "posts", "sql": "SELECT N'المشاركات المجانية' AS label, SUM([المشاركات]) AS value FROM {posts} WHERE [نوع المنشور] = N'مجاني'"},
+    {"title": "المتابعون المكتسبون", "type": "kpi", "table": "page_daily", "sql": "SELECT N'المتابعون المكتسبون' AS label, SUM([المتابعون الجدد]) AS value FROM {page_daily}"},
+    {"title": "المتابعون والزوار يوميًا", "type": "line", "table": "page_daily", "xKey": "اليوم", "series": [{"key": "المتابعون الجدد", "label": "المتابعون الجدد"}, {"key": "زوار الصفحة", "label": "زوار الصفحة"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المتابعون الجدد]) AS [المتابعون الجدد], SUM([زوار الصفحة]) AS [زوار الصفحة] FROM {page_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {page_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المتابعون المكتسبون حسب المستوى", "type": "pie", "table": "follower_segments", "sql": "SELECT TOP 6 [المستوى الوظيفي] AS label, SUM([المتابعون المكتسبون]) AS value FROM {follower_segments} GROUP BY [المستوى الوظيفي] ORDER BY value DESC"},
+    {"title": "المتابعون المكتسبون حسب الوظيفة", "type": "bar", "table": "follower_segments", "xKey": "الوظيفة", "yKey": "المتابعون المكتسبون", "sql": "SELECT TOP 12 [الوظيفة], SUM([المتابعون المكتسبون]) AS [المتابعون المكتسبون] FROM {follower_segments} GROUP BY [الوظيفة] ORDER BY [المتابعون المكتسبون] DESC"},
+    {"title": "أداء المنشورات", "type": "table", "table": "posts", "sql": "SELECT TOP 10 [عنوان المنشور], SUM([الظهور]) AS [الظهور], SUM([النقرات]) AS [النقرات], SUM([الإعجابات]) AS [الإعجابات], SUM([التعليقات]) AS [التعليقات], 100.0 * SUM([النقرات] + [الإعجابات] + [التعليقات] + [المشاركات]) / NULLIF(SUM([الظهور]), 0) AS [معدل التفاعل ٪] FROM {posts} GROUP BY [عنوان المنشور] ORDER BY [الظهور] DESC"}
+  ]
+}

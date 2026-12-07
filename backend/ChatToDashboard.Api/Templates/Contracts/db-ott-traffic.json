@@ -1,0 +1,37 @@
+{
+  "id": "db-ott-traffic",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "زيارات المنصة اليومية",
+      "grain": "صف لكل يوم ومنصة ومصدر إحالة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "المنصة", "type": "text", "key": true, "note": "الجهاز أو التطبيق: الويب، iOS، Android، التلفاز الذكي"},
+        {"name": "مصدر الإحالة", "type": "text", "concept": "channel", "key": true, "note": "من أين جاء الزائر، مثل بحث أو إعلان أو شبكة اجتماعية"},
+        {"name": "الزوار", "type": "number", "concept": "visits", "note": "عدد الزوار"},
+        {"name": "التجارب المجانية", "type": "number", "note": "عدد من بدأوا تجربة مجانية"},
+        {"name": "المشتركون الجدد", "type": "number", "concept": "conversions", "note": "عدد المشتركين المدفوعين الجدد"},
+        {"name": "الإلغاءات", "type": "number", "note": "عدد الاشتراكات الملغاة"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "إيرادات الاشتراكات بالريال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "المنصة", "table": "traffic", "column": "المنصة"},
+    {"label": "مصدر الإحالة", "table": "traffic", "column": "مصدر الإحالة"}
+  ],
+  "widgets": [
+    {"title": "الزوار", "type": "kpi", "table": "traffic", "sql": "SELECT N'الزوار' AS label, SUM([الزوار]) AS value FROM {traffic}"},
+    {"title": "التجارب المجانية", "type": "kpi", "table": "traffic", "sql": "SELECT N'التجارب المجانية' AS label, SUM([التجارب المجانية]) AS value FROM {traffic}"},
+    {"title": "المشتركون الجدد", "type": "kpi", "table": "traffic", "sql": "SELECT N'المشتركون الجدد' AS label, SUM([المشتركون الجدد]) AS value FROM {traffic}"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([المشتركون الجدد]) / NULLIF(SUM([الزوار]), 0) AS value FROM {traffic}"},
+    {"title": "الإلغاءات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الإلغاءات' AS label, SUM([الإلغاءات]) AS value FROM {traffic}"},
+    {"title": "الإيرادات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الإيرادات (ر.س)' AS label, SUM([الإيرادات]) AS value FROM {traffic}"},
+    {"title": "الزوار يوميًا", "type": "line", "table": "traffic", "xKey": "اليوم", "yKey": "الزوار", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الزوار]) AS [الزوار] FROM {traffic} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الزوار حسب المنصة", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [المنصة] AS label, SUM([الزوار]) AS value FROM {traffic} GROUP BY [المنصة] ORDER BY value DESC"},
+    {"title": "أداء مصادر الإحالة", "type": "table", "table": "traffic", "sql": "SELECT TOP 10 [مصدر الإحالة] AS [المصدر], SUM([الزوار]) AS [الزوار], SUM([المشتركون الجدد]) AS [المشتركون], 100.0 * SUM([المشتركون الجدد]) / NULLIF(SUM([الزوار]), 0) AS [معدل التحويل ٪], SUM([الإيرادات]) AS [الإيرادات] FROM {traffic} GROUP BY [مصدر الإحالة] ORDER BY [الزوار] DESC"},
+    {"title": "مسار التحويل", "type": "funnel", "table": "traffic", "sql": "SELECT v.label, SUM(v.value) AS value FROM {traffic} t CROSS APPLY (VALUES (1, N'الزوار', t.[الزوار]), (2, N'التجارب المجانية', t.[التجارب المجانية]), (3, N'المشتركون المدفوعون', t.[المشتركون الجدد])) v(o, label, value) GROUP BY v.o, v.label ORDER BY v.o"}
+  ]
+}

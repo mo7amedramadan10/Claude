@@ -1,0 +1,200 @@
+{
+  "id": "db-code-repos-activity",
+  "tables": [
+    {
+      "key": "commits",
+      "name": "الإيداعات",
+      "grain": "صف لكل إيداع في المستودع",
+      "columns": [
+        {
+          "name": "رقم الإيداع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإيداع (الهاش)"
+        },
+        {
+          "name": "تاريخ الإيداع",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ تنفيذ الإيداع"
+        },
+        {
+          "name": "المساهم",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم صاحب الإيداع"
+        }
+      ]
+    },
+    {
+      "key": "items",
+      "name": "البلاغات وطلبات الدمج",
+      "grain": "صف لكل بلاغ أو طلب دمج",
+      "columns": [
+        {
+          "name": "رقم العنصر",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "رقم البلاغ أو طلب الدمج"
+        },
+        {
+          "name": "النوع",
+          "type": "text",
+          "values": [
+            "بلاغ",
+            "طلب دمج"
+          ],
+          "note": "هل العنصر بلاغ أم طلب دمج"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوح",
+            "مغلق"
+          ],
+          "note": "حالة العنصر الحالية"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق العنصر (فارغ إن كان مفتوحًا)"
+        }
+      ]
+    },
+    {
+      "key": "repos",
+      "name": "المستودعات",
+      "grain": "صف لكل مستودع بأرقامه الحالية",
+      "columns": [
+        {
+          "name": "المستودع",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "اسم المستودع"
+        },
+        {
+          "name": "النجوم",
+          "type": "number",
+          "note": "عدد النجوم الحالي للمستودع"
+        },
+        {
+          "name": "المتابعون",
+          "type": "number",
+          "note": "عدد متابعي المستودع الحالي"
+        },
+        {
+          "name": "النسخ",
+          "type": "number",
+          "note": "عدد النسخ المتفرعة (Forks) الحالي"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "commits",
+      "column": "تاريخ الإيداع"
+    },
+    {
+      "label": "المساهم",
+      "table": "commits",
+      "column": "المساهم"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الإيداعات",
+      "type": "kpi",
+      "table": "commits",
+      "sql": "SELECT N'الإيداعات' AS label, COUNT(*) AS value FROM {commits}"
+    },
+    {
+      "title": "المساهمون",
+      "type": "kpi",
+      "table": "commits",
+      "sql": "SELECT N'المساهمون' AS label, COUNT(DISTINCT [المساهم]) AS value FROM {commits}"
+    },
+    {
+      "title": "النجوم",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'النجوم' AS label, SUM([النجوم]) AS value FROM {repos}"
+    },
+    {
+      "title": "المتابعون",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'المتابعون' AS label, SUM([المتابعون]) AS value FROM {repos}"
+    },
+    {
+      "title": "النسخ (Forks)",
+      "type": "kpi",
+      "table": "repos",
+      "sql": "SELECT N'النسخ (Forks)' AS label, SUM([النسخ]) AS value FROM {repos}"
+    },
+    {
+      "title": "الإيداعات يوميًا",
+      "type": "line",
+      "table": "commits",
+      "xKey": "اليوم",
+      "yKey": "عدد الإيداعات",
+      "sql": "SELECT TOP 31 FORMAT([تاريخ الإيداع], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [عدد الإيداعات] FROM {commits} WHERE [تاريخ الإيداع] IS NOT NULL AND DATEDIFF(day, [تاريخ الإيداع], (SELECT MAX([تاريخ الإيداع]) FROM {commits})) < 30 GROUP BY FORMAT([تاريخ الإيداع], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "الإيداعات حسب المساهم",
+      "type": "bar",
+      "table": "commits",
+      "xKey": "المساهم",
+      "yKey": "عدد الإيداعات",
+      "sql": "SELECT TOP 12 [المساهم], COUNT(*) AS [عدد الإيداعات] FROM {commits} GROUP BY [المساهم] ORDER BY [عدد الإيداعات] DESC"
+    },
+    {
+      "title": "البلاغات المفتوحة",
+      "type": "kpi",
+      "table": "items",
+      "sql": "SELECT N'البلاغات المفتوحة' AS label, COUNT(*) AS value FROM {items} WHERE [النوع] = N'بلاغ' AND [الحالة] = N'مفتوح'"
+    },
+    {
+      "title": "البلاغات المغلقة",
+      "type": "kpi",
+      "table": "items",
+      "sql": "SELECT N'البلاغات المغلقة' AS label, COUNT(*) AS value FROM {items} WHERE [النوع] = N'بلاغ' AND [الحالة] = N'مغلق'"
+    },
+    {
+      "title": "طلبات الدمج المفتوحة",
+      "type": "kpi",
+      "table": "items",
+      "sql": "SELECT N'طلبات الدمج المفتوحة' AS label, COUNT(*) AS value FROM {items} WHERE [النوع] = N'طلب دمج' AND [الحالة] = N'مفتوح'"
+    },
+    {
+      "title": "طلبات الدمج المغلقة",
+      "type": "kpi",
+      "table": "items",
+      "sql": "SELECT N'طلبات الدمج المغلقة' AS label, COUNT(*) AS value FROM {items} WHERE [النوع] = N'طلب دمج' AND [الحالة] = N'مغلق'"
+    },
+    {
+      "title": "البلاغات وطلبات الدمج المغلقة",
+      "type": "bar",
+      "table": "items",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "بلاغات مغلقة",
+          "label": "بلاغات مغلقة"
+        },
+        {
+          "key": "طلبات دمج مغلقة",
+          "label": "طلبات دمج مغلقة"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإغلاق]) % 7), [تاريخ الإغلاق]), 23) AS [الأسبوع], SUM(CASE WHEN [النوع] = N'بلاغ' THEN 1 ELSE 0 END) AS [بلاغات مغلقة], SUM(CASE WHEN [النوع] = N'طلب دمج' THEN 1 ELSE 0 END) AS [طلبات دمج مغلقة] FROM {items} WHERE [الحالة] = N'مغلق' AND [تاريخ الإغلاق] IS NOT NULL AND DATEDIFF(day, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {items})) < 91 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الإغلاق]) % 7), [تاريخ الإغلاق]), 23) ORDER BY [الأسبوع]"
+    }
+  ]
+}

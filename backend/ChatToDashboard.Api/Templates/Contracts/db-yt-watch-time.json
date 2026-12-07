@@ -1,0 +1,32 @@
+{
+  "id": "db-yt-watch-time",
+  "tables": [
+    {
+      "key": "video_daily",
+      "name": "أداء الفيديو اليومي",
+      "grain": "صف لكل يوم وفيديو ونوع جهاز ومصدر زيارة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "key": true, "note": "عنوان مقطع الفيديو"},
+        {"name": "نوع الجهاز", "type": "text", "key": true, "note": "جهاز المشاهدة: جوال، حاسب مكتبي، تلفاز، جهاز لوحي"},
+        {"name": "مصدر الزيارة", "type": "text", "concept": "channel", "key": true, "note": "نوع المصدر، مثل بحث يوتيوب أو الفيديوهات المقترحة"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد المشاهدات"},
+        {"name": "دقائق المشاهدة", "type": "number", "note": "إجمالي وقت المشاهدة بالدقائق"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "video_daily", "column": "التاريخ"},
+    {"label": "نوع الجهاز", "table": "video_daily", "column": "نوع الجهاز"},
+    {"label": "مصدر الزيارة", "table": "video_daily", "column": "مصدر الزيارة"}
+  ],
+  "widgets": [
+    {"title": "وقت المشاهدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'وقت المشاهدة (ساعة)' AS label, SUM([دقائق المشاهدة]) / 60.0 AS value FROM {video_daily}"},
+    {"title": "متوسط مدة المشاهدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'متوسط مدة المشاهدة (دقيقة)' AS label, 1.0 * SUM([دقائق المشاهدة]) / NULLIF(SUM([المشاهدات]), 0) AS value FROM {video_daily}"},
+    {"title": "المشاهدات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {video_daily}"},
+    {"title": "متوسط مدة المشاهدة يوميًا", "type": "line", "table": "video_daily", "xKey": "اليوم", "yKey": "متوسط المدة بالثواني", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], 60.0 * SUM([دقائق المشاهدة]) / NULLIF(SUM([المشاهدات]), 0) AS [متوسط المدة بالثواني] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "وقت المشاهدة حسب الجهاز", "type": "pie", "table": "video_daily", "sql": "SELECT TOP 6 [نوع الجهاز] AS label, SUM([دقائق المشاهدة]) / 60.0 AS value FROM {video_daily} GROUP BY [نوع الجهاز] ORDER BY value DESC"},
+    {"title": "وقت المشاهدة حسب المصدر", "type": "bar", "table": "video_daily", "xKey": "مصدر الزيارة", "yKey": "وقت المشاهدة ساعة", "sql": "SELECT TOP 12 [مصدر الزيارة], SUM([دقائق المشاهدة]) / 60.0 AS [وقت المشاهدة ساعة] FROM {video_daily} GROUP BY [مصدر الزيارة] ORDER BY [وقت المشاهدة ساعة] DESC"},
+    {"title": "المشاهدات حسب الفيديو", "type": "table", "table": "video_daily", "sql": "SELECT TOP 10 [الفيديو], SUM([المشاهدات]) AS [المشاهدات], SUM([دقائق المشاهدة]) / 60.0 AS [وقت المشاهدة ساعة], 1.0 * SUM([دقائق المشاهدة]) / NULLIF(SUM([المشاهدات]), 0) AS [متوسط المدة دقيقة] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [المشاهدات] DESC"}
+  ]
+}

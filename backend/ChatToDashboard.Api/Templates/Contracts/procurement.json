@@ -1,0 +1,41 @@
+{
+  "id": "procurement",
+  "tables": [
+    {
+      "key": "po",
+      "name": "أوامر الشراء",
+      "grain": "صف لكل أمر شراء",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر الشراء الفريد"},
+        {"name": "تاريخ الأمر", "type": "date", "concept": "order_date", "note": "تاريخ إصدار أمر الشراء"},
+        {"name": "تاريخ الاعتماد", "type": "date", "note": "تاريخ اعتماد أمر الشراء (فارغ إن لم يُعتمد بعد)"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "اسم المورد"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المشتريات (مواد خام، معدات تقنية…)"},
+        {"name": "قيمة الأمر", "type": "number", "concept": "cost", "note": "إجمالي قيمة أمر الشراء بعد التفاوض بعملة المصدر"},
+        {"name": "القيمة قبل التفاوض", "type": "number", "note": "قيمة العرض الأصلي قبل التفاوض (لحساب التوفير)"},
+        {"name": "حالة الأمر", "type": "text", "values": ["قيد الاعتماد", "معتمد", "قيد التوريد", "مستلم", "ملغى"], "note": "الحالة الحالية لأمر الشراء"},
+        {"name": "تاريخ التسليم المتوقع", "type": "date", "concept": "due_date", "note": "موعد التسليم المتفق عليه مع المورد"},
+        {"name": "تاريخ الاستلام", "type": "date", "note": "تاريخ الاستلام الفعلي (فارغ إن لم يُستلم بعد)"},
+        {"name": "تقييم التوريد", "type": "number", "concept": "score", "note": "تقييم جودة التوريد عند الاستلام من 1 إلى 5"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الأمر", "table": "po", "column": "تاريخ الأمر"},
+    {"label": "الفئة", "table": "po", "column": "الفئة"},
+    {"label": "المورد", "table": "po", "column": "المورد"},
+    {"label": "حالة الأمر", "table": "po", "column": "حالة الأمر"}
+  ],
+  "widgets": [
+    {"title": "أوامر الشراء", "type": "kpi", "table": "po", "sql": "SELECT N'عدد أوامر الشراء' AS label, COUNT(DISTINCT [رقم الأمر]) AS value FROM {po}"},
+    {"title": "قيمة المشتريات", "type": "kpi", "table": "po", "sql": "SELECT N'قيمة المشتريات' AS label, SUM([قيمة الأمر]) AS value FROM {po}"},
+    {"title": "متوسط مدة الاعتماد", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط مدة الاعتماد (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الأمر], [تاريخ الاعتماد])) AS value FROM {po}"},
+    {"title": "التوفير المحقق", "type": "kpi", "table": "po", "sql": "SELECT N'التوفير المحقق' AS label, SUM([القيمة قبل التفاوض] - [قيمة الأمر]) AS value FROM {po}"},
+    {"title": "قيمة المشتريات الشهرية", "type": "line", "table": "po", "sql": "SELECT TOP 24 FORMAT([تاريخ الأمر], 'yyyy-MM') AS [الشهر], SUM([قيمة الأمر]) AS [قيمة المشتريات] FROM {po} WHERE [تاريخ الأمر] IS NOT NULL GROUP BY FORMAT([تاريخ الأمر], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "قيمة المشتريات"},
+    {"title": "المشتريات حسب الفئة", "type": "pie", "table": "po", "sql": "SELECT TOP 6 [الفئة] AS label, SUM([قيمة الأمر]) AS value FROM {po} GROUP BY [الفئة] ORDER BY value DESC"},
+    {"title": "أعلى الموردين", "type": "bar", "table": "po", "sql": "SELECT TOP 10 [المورد], SUM([قيمة الأمر]) AS [قيمة المشتريات] FROM {po} GROUP BY [المورد] ORDER BY [قيمة المشتريات] DESC", "xKey": "المورد", "yKey": "قيمة المشتريات"},
+    {"title": "التسليم في الموعد", "type": "bar", "table": "po", "sql": "SELECT TOP 12 FORMAT([تاريخ الاستلام], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [تاريخ الاستلام] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الاستلام] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد ٪] FROM {po} WHERE [تاريخ الاستلام] IS NOT NULL AND DATEDIFF(month, [تاريخ الاستلام], (SELECT MAX([تاريخ الاستلام]) FROM {po})) < 12 GROUP BY FORMAT([تاريخ الاستلام], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "التسليم في الموعد ٪"},
+    {"title": "تقييم الموردين", "type": "table", "table": "po", "sql": "SELECT TOP 10 [المورد], COUNT(DISTINCT [رقم الأمر]) AS [عدد الأوامر], SUM([قيمة الأمر]) AS [قيمة المشتريات], 100.0 * SUM(CASE WHEN [تاريخ الاستلام] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الاستلام] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد ٪], AVG(1.0 * DATEDIFF(day, [تاريخ الأمر], [تاريخ الاستلام])) AS [متوسط مدة التوريد (يوم)], AVG([تقييم التوريد]) AS [متوسط التقييم] FROM {po} GROUP BY [المورد] ORDER BY [متوسط التقييم] DESC"},
+    {"title": "دورة الشراء", "type": "funnel", "table": "po", "sql": "SELECT [حالة الأمر] AS label, COUNT(*) AS value FROM {po} WHERE [حالة الأمر] <> N'ملغى' GROUP BY [حالة الأمر] ORDER BY CASE [حالة الأمر] WHEN N'قيد الاعتماد' THEN 1 WHEN N'معتمد' THEN 2 WHEN N'قيد التوريد' THEN 3 WHEN N'مستلم' THEN 4 ELSE 5 END"}
+  ]
+}

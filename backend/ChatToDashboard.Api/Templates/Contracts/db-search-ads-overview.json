@@ -1,0 +1,187 @@
+{
+ "id": "db-search-ads-overview",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وإعلان",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "المجموعة الإعلانية",
+     "type": "text",
+     "note": "اسم المجموعة الإعلانية داخل الحملة"
+    },
+    {
+     "name": "الإعلان",
+     "type": "text",
+     "key": true,
+     "note": "اسم الإعلان أو عنوانه"
+    },
+    {
+     "name": "نوع التحويل",
+     "type": "text",
+     "note": "هدف التحويل الأساسي للحملة: طلب عرض سعر، اتصال هاتفي، تسجيل، شراء…"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    },
+    {
+     "name": "التحويلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد التحويلات المنسوبة للإعلان"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  },
+  {
+   "label": "المجموعة الإعلانية",
+   "table": "ads",
+   "column": "المجموعة الإعلانية"
+  },
+  {
+   "label": "نوع التحويل",
+   "table": "ads",
+   "column": "نوع التحويل"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مرات الظهور",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {ads}"
+  },
+  {
+   "title": "النقرات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"
+  },
+  {
+   "title": "معدل النقر (CTR)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "متوسط تكلفة النقرة",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'متوسط تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "التحويلات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}"
+  },
+  {
+   "title": "معدل التحويل",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "تكلفة التحويل",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة التحويل' AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "مرات الظهور أسبوعيًا",
+   "type": "line",
+   "table": "ads",
+   "xKey": "الأسبوع",
+   "yKey": "مرات الظهور",
+   "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الظهور]) AS [مرات الظهور] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "النقرات يوميًا",
+   "type": "line",
+   "table": "ads",
+   "xKey": "اليوم",
+   "yKey": "النقرات",
+   "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([النقرات]) AS [النقرات] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "التحويلات ومعدل التحويل",
+   "type": "line",
+   "table": "ads",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "التحويلات",
+     "label": "التحويلات"
+    },
+    {
+     "key": "معدل التحويل ٪",
+     "label": "معدل التحويل ٪"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([التحويلات]) AS [التحويلات], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل ٪] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "تكلفة التحويل حسب نوع التحويل",
+   "type": "pie",
+   "table": "ads",
+   "sql": "SELECT TOP 6 [نوع التحويل] AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads} GROUP BY [نوع التحويل] ORDER BY value DESC"
+  },
+  {
+   "title": "الأداء حسب الحملة",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الظهور]) AS [مرات الظهور], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة], SUM([التحويلات]) AS [التحويلات] FROM {ads} GROUP BY [الحملة] ORDER BY [النقرات] DESC"
+  },
+  {
+   "title": "الأداء حسب المجموعة الإعلانية",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 12 [المجموعة الإعلانية], SUM([الظهور]) AS [مرات الظهور], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} GROUP BY [المجموعة الإعلانية] ORDER BY [النقرات] DESC"
+  },
+  {
+   "title": "الأداء حسب الإعلان",
+   "type": "table",
+   "table": "ads",
+   "sql": "SELECT TOP 12 [الإعلان], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪], SUM([التحويلات]) AS [التحويلات] FROM {ads} GROUP BY [الإعلان] ORDER BY [النقرات] DESC"
+  }
+ ]
+}

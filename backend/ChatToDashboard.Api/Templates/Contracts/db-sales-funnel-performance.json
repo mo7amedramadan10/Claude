@@ -1,0 +1,53 @@
+{
+  "id": "db-sales-funnel-performance",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إضافة جهة الاتصال"},
+        {"name": "مرحلة دورة الحياة", "type": "text", "values": ["مشترك", "عميل محتمل", "مؤهل تسويقيًا", "مؤهل بيعيًا", "فرصة", "عميل"], "note": "المرحلة الحالية لجهة الاتصال في دورة حياة العميل"}
+      ]
+    },
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "الأنشطة",
+      "grain": "صف لكل نشاط بيعي مسجَّل (مكالمة، رسالة، اجتماع…)",
+      "columns": [
+        {"name": "رقم النشاط", "type": "text", "concept": "record_id", "key": true, "note": "معرّف النشاط الفريد"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات الذي نفّذ النشاط"},
+        {"name": "تاريخ النشاط", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل النشاط"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "تاريخ إضافة جهة الاتصال", "table": "contacts", "column": "تاريخ الإنشاء"},
+    {"label": "تاريخ النشاط", "table": "activities", "column": "تاريخ النشاط"}
+  ],
+  "widgets": [
+    {"title": "الاشتراكات المدفوعة يوميًا", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الرابحة يوميًا (آخر 30 يومًا)' AS label, COUNT(*) / 30.0 AS value FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(day, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) BETWEEN 0 AND 29"},
+    {"title": "التحويل عبر القمع", "type": "kpi", "table": "contacts", "sql": "SELECT N'التحويل عبر القمع ٪' AS label, 100.0 * (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة') / NULLIF(SUM(CASE WHEN [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') THEN 1 ELSE 0 END), 0) AS value FROM {contacts}"},
+    {"title": "إضافات أعلى القمع", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات اتصال جديدة هذا الشهر' AS label, COUNT(*) AS value FROM {contacts} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0"},
+    {"title": "قمع المبيعات", "type": "funnel", "table": "contacts", "sql": "SELECT v.label, v.value FROM (VALUES (N'MQL', (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل')), 1), (N'SQL', (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل بيعيًا', N'فرصة', N'عميل')), 2), (N'الفرص', (SELECT COUNT(*) FROM {deals}), 3), (N'الرابحة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة'), 4)) v(label, value, o) ORDER BY v.o"},
+    {"title": "أفضل المغلقين هذا الشهر", "type": "bar", "table": "deals", "xKey": "المندوب", "yKey": "الصفقات الرابحة", "sql": "SELECT TOP 12 [المندوب], COUNT(*) AS [الصفقات الرابحة] FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0 GROUP BY [المندوب] ORDER BY [الصفقات الرابحة] DESC"},
+    {"title": "ترتيب نشاط الفريق", "type": "table", "table": "activities", "sql": "SELECT TOP 12 a.[المندوب] AS [العضو], COUNT(*) AS [الأنشطة], (SELECT COUNT(*) FROM {deals} d WHERE d.[المندوب] = a.[المندوب] AND d.[الحالة] = N'مكسوبة') AS [الصفقات الرابحة], (SELECT SUM(d.[قيمة الصفقة]) FROM {deals} d WHERE d.[المندوب] = a.[المندوب] AND d.[الحالة] = N'مكسوبة') AS [قيمة الرابحة] FROM {activities} a GROUP BY a.[المندوب] ORDER BY [الأنشطة] DESC"},
+    {"title": "النشاط مقارنة بالشهر الماضي", "type": "bar", "table": "contacts", "xKey": "البند", "series": [{"key": "الشهر الماضي", "label": "الشهر الماضي"}, {"key": "هذا الشهر", "label": "هذا الشهر"}], "sql": "SELECT v.[البند], v.[الشهر الماضي], v.[هذا الشهر] FROM (VALUES (N'MQL', (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 1), (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل تسويقيًا', N'مؤهل بيعيًا', N'فرصة', N'عميل') AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0), 1), (N'SQL', (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل بيعيًا', N'فرصة', N'عميل') AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 1), (SELECT COUNT(*) FROM {contacts} WHERE [مرحلة دورة الحياة] IN (N'مؤهل بيعيًا', N'فرصة', N'عميل') AND DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) = 0), 2), (N'الفرص', (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0), 3), (N'الرابحة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 4)) v([البند], [الشهر الماضي], [هذا الشهر], [الترتيب]) ORDER BY v.[الترتيب]"}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "pl-purchasing-performance",
+  "tables": [
+    {
+      "key": "po",
+      "name": "أوامر الشراء",
+      "grain": "صف لكل أمر شراء",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر الشراء الفريد"},
+        {"name": "تاريخ الأمر", "type": "date", "concept": "order_date", "note": "تاريخ إصدار أمر الشراء"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "اسم المورد"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة المشتريات (مواد خام، معدات تقنية…)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة الطالبة للشراء"},
+        {"name": "الطالب", "type": "text", "concept": "owner", "note": "اسم الموظف الطالب أو المشتري المسؤول عن الأمر"},
+        {"name": "قيمة الأمر", "type": "number", "concept": "cost", "note": "إجمالي قيمة أمر الشراء بعد التفاوض بعملة المصدر"},
+        {"name": "القيمة قبل التفاوض", "type": "number", "note": "قيمة العرض الأصلي قبل التفاوض (لحساب التوفير)"},
+        {"name": "تاريخ التسليم المتوقع", "type": "date", "concept": "due_date", "note": "موعد التسليم المتفق عليه مع المورد"},
+        {"name": "تاريخ الاستلام", "type": "date", "note": "تاريخ الاستلام الفعلي (فارغ إن لم يُستلم بعد)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفئة", "table": "po", "column": "الفئة"},
+    {"label": "الإدارة", "table": "po", "column": "الإدارة"},
+    {"label": "تاريخ الأمر", "table": "po", "column": "تاريخ الأمر"},
+    {"label": "المورد", "table": "po", "column": "المورد"}
+  ],
+  "widgets": [
+    {"title": "نبض المشتريات", "type": "kpi", "table": "po", "sql": "SELECT N'إجمالي الإنفاق' AS label, SUM([قيمة الأمر]) AS value FROM {po}"},
+    {"title": "أوامر الشراء", "type": "kpi", "table": "po", "sql": "SELECT N'عدد أوامر الشراء' AS label, COUNT(DISTINCT [رقم الأمر]) AS value FROM {po}"},
+    {"title": "متوسط قيمة الأمر", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط قيمة الأمر' AS label, SUM([قيمة الأمر]) / NULLIF(COUNT(DISTINCT [رقم الأمر]), 0) AS value FROM {po}"},
+    {"title": "التوفير بالتفاوض", "type": "kpi", "table": "po", "sql": "SELECT N'التوفير بالتفاوض' AS label, SUM([القيمة قبل التفاوض] - [قيمة الأمر]) AS value FROM {po}"},
+    {"title": "الموردون النشطون", "type": "kpi", "table": "po", "sql": "SELECT N'الموردون النشطون' AS label, COUNT(DISTINCT [المورد]) AS value FROM {po}"},
+    {"title": "الإنفاق مقابل العام السابق", "type": "line", "table": "po", "sql": "SELECT TOP 12 MONTH([تاريخ الأمر]) AS [الشهر], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) AS [العام الحالي], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) AS [العام السابق] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx WHERE [تاريخ الأمر] IS NOT NULL GROUP BY MONTH([تاريخ الأمر]) ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}]},
+    {"title": "الإنفاق حسب الفئة", "type": "pie", "table": "po", "sql": "SELECT TOP 6 [الفئة] AS label, SUM([قيمة الأمر]) AS value FROM {po} GROUP BY [الفئة] ORDER BY value DESC"},
+    {"title": "أعلى الموردين إنفاقًا", "type": "bar", "table": "po", "sql": "SELECT TOP 10 [المورد], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [المورد] ORDER BY [الإنفاق] DESC", "xKey": "المورد", "yKey": "الإنفاق"},
+    {"title": "الإنفاق حسب الإدارة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الإدارة], SUM([قيمة الأمر]) AS [الإنفاق] FROM {po} GROUP BY [الإدارة] ORDER BY [الإنفاق] DESC", "xKey": "الإدارة", "yKey": "الإنفاق"},
+    {"title": "متوسط مدة التوريد", "type": "kpi", "table": "po", "sql": "SELECT N'متوسط مدة التوريد (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الأمر], [تاريخ الاستلام])) AS value FROM {po}"},
+    {"title": "التسليمات المتأخرة", "type": "kpi", "table": "po", "sql": "SELECT N'التسليمات المتأخرة' AS label, SUM(CASE WHEN [تاريخ الاستلام] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) AS value FROM {po}"},
+    {"title": "التسليم في الموعد", "type": "kpi", "table": "po", "sql": "SELECT N'التسليم في الموعد ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الاستلام] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الاستلام] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {po}"},
+    {"title": "التوفير بالتفاوض", "type": "kpi", "table": "po", "sql": "SELECT N'التوفير بالتفاوض' AS label, SUM([القيمة قبل التفاوض] - [قيمة الأمر]) AS value FROM {po}"},
+    {"title": "كل أوامر الشراء", "type": "table", "table": "po", "sql": "SELECT TOP 15 [رقم الأمر] AS [الأمر], [تاريخ الأمر] AS [التاريخ], [المورد], [الفئة], [الإدارة], [الطالب] AS [المشتري], [قيمة الأمر] AS [المبلغ], DATEDIFF(day, [تاريخ الأمر], [تاريخ الاستلام]) AS [مدة التوريد (يوم)], CASE WHEN [تاريخ الاستلام] IS NULL THEN N'قيد الانتظار' WHEN [تاريخ الاستلام] <= [تاريخ التسليم المتوقع] THEN N'في الموعد' ELSE N'متأخر' END AS [التسليم] FROM {po} ORDER BY [تاريخ الأمر] DESC"},
+    {"title": "إنفاق الإدارات حسب السنة", "type": "bar", "table": "po", "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 2 THEN [قيمة الأمر] ELSE 0 END) AS [قبل عامين], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) AS [العام الحالي] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx GROUP BY [الإدارة] ORDER BY [العام الحالي] DESC", "xKey": "الإدارة", "series": [{"key": "قبل عامين", "label": "قبل عامين"}, {"key": "العام السابق", "label": "العام السابق"}, {"key": "العام الحالي", "label": "العام الحالي"}]},
+    {"title": "إنفاق الموردين والتوفير", "type": "bar", "table": "po", "sql": "SELECT TOP 10 [المورد], SUM([قيمة الأمر]) AS [الإنفاق], SUM([القيمة قبل التفاوض] - [قيمة الأمر]) AS [التوفير] FROM {po} GROUP BY [المورد] ORDER BY [الإنفاق] DESC", "xKey": "المورد", "series": [{"key": "الإنفاق", "label": "الإنفاق"}, {"key": "التوفير", "label": "التوفير بالتفاوض"}]},
+    {"title": "الإنفاق التراكمي حسب الربع", "type": "bar", "table": "po", "sql": "SELECT TOP 4 CONCAT(N'الربع ', DATEPART(quarter, [تاريخ الأمر])) AS [الربع], SUM(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 2 THEN [قيمة الأمر] ELSE 0 END)) OVER (ORDER BY DATEPART(quarter, [تاريخ الأمر])) AS [قبل عامين], SUM(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END)) OVER (ORDER BY DATEPART(quarter, [تاريخ الأمر])) AS [العام السابق], SUM(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END)) OVER (ORDER BY DATEPART(quarter, [تاريخ الأمر])) AS [العام الحالي] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx WHERE [تاريخ الأمر] IS NOT NULL GROUP BY DATEPART(quarter, [تاريخ الأمر]) ORDER BY DATEPART(quarter, [تاريخ الأمر])", "xKey": "الربع", "series": [{"key": "قبل عامين", "label": "قبل عامين"}, {"key": "العام السابق", "label": "العام السابق"}, {"key": "العام الحالي", "label": "العام الحالي"}]},
+    {"title": "إنفاق الفئات حسب السنة", "type": "table", "table": "po", "sql": "SELECT TOP 12 [الفئة], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 2 THEN [قيمة الأمر] ELSE 0 END) AS [قبل عامين], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) AS [العام السابق], 100.0 * (SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 2 THEN [قيمة الأمر] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 2 THEN [قيمة الأمر] ELSE 0 END), 0) AS [نمو العام السابق ٪], SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) AS [العام الحالي], 100.0 * (SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y THEN [قيمة الأمر] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الأمر]) = mx.y - 1 THEN [قيمة الأمر] ELSE 0 END), 0) AS [نمو العام الحالي ٪] FROM {po} CROSS JOIN (SELECT YEAR(MAX([تاريخ الأمر])) AS y, MAX([تاريخ الأمر]) AS d FROM {po}) mx GROUP BY [الفئة] ORDER BY [العام الحالي] DESC"}
+  ]
+}

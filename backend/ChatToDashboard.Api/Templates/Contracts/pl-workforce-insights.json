@@ -1,0 +1,102 @@
+{
+  "id": "pl-workforce-insights",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "الرقم الوظيفي الفريد"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة التي يتبعها الموظف"
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "region",
+          "note": "مدينة مقر العمل"
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس الموظف"
+        },
+        {
+          "name": "الجنسية",
+          "type": "text",
+          "concept": "nationality",
+          "note": "جنسية الموظف؛ تُكتب «سعودي» للسعوديين لحساب نسبة السعودة"
+        },
+        {
+          "name": "الدرجة الوظيفية",
+          "type": "text",
+          "note": "الدرجة أو المرتبة الوظيفية"
+        },
+        {
+          "name": "تاريخ الميلاد",
+          "type": "date",
+          "note": "تاريخ ميلاد الموظف لحساب العمر"
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "concept": "hire_date",
+          "note": "تاريخ مباشرة العمل"
+        },
+        {
+          "name": "الراتب الأساسي",
+          "type": "number",
+          "concept": "salary",
+          "note": "الراتب الأساسي الشهري بالريال"
+        },
+        {
+          "name": "البدلات",
+          "type": "number",
+          "note": "مجموع البدلات الشهرية عدا النقل (سكن وغيره) بالريال"
+        },
+        {
+          "name": "بدل النقل",
+          "type": "number",
+          "note": "بدل النقل الشهري بالريال"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "المدينة", "table": "employees", "column": "المدينة"},
+    {"label": "الجنس", "table": "employees", "column": "الجنس"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الموظفين", "type": "kpi", "table": "employees", "sql": "SELECT N'إجمالي الموظفين' AS label, COUNT(*) AS value FROM {employees}"},
+    {"title": "إجمالي الرواتب", "type": "kpi", "table": "employees", "sql": "SELECT N'إجمالي الرواتب الشهرية (ر.س)' AS label, SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([البدلات], 0) + ISNULL([بدل النقل], 0)) AS value FROM {employees}"},
+    {"title": "نسبة السعودة", "type": "kpi", "table": "employees", "sql": "SELECT N'نسبة السعودة ٪' AS label, 100.0 * SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}"},
+    {"title": "نسبة الموظفات", "type": "kpi", "table": "employees", "sql": "SELECT N'نسبة الموظفات ٪' AS label, 100.0 * SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}"},
+    {"title": "متوسط الراتب", "type": "kpi", "table": "employees", "sql": "SELECT N'متوسط الراتب الشهري (ر.س)' AS label, SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([البدلات], 0) + ISNULL([بدل النقل], 0)) / NULLIF(COUNT(*), 0) AS value FROM {employees}"},
+    {"title": "متوسط العمر", "type": "kpi", "table": "employees", "sql": "SELECT N'متوسط العمر (سنة)' AS label, AVG(1.0 * DATEDIFF(year, [تاريخ الميلاد], GETDATE())) AS value FROM {employees}"},
+    {"title": "المعيّنون الجدد", "type": "kpi", "table": "employees", "sql": "SELECT N'المعيّنون الجدد هذا العام' AS label, COUNT(*) AS value FROM {employees} WHERE YEAR([تاريخ التعيين]) = (SELECT YEAR(MAX([تاريخ التعيين])) FROM {employees})"},
+    {"title": "سعودي وغير سعودي", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END AS label, COUNT(*) AS value FROM {employees} GROUP BY CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END ORDER BY value DESC"},
+    {"title": "الموظفون حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "الموظفون", "sql": "SELECT TOP 12 [الإدارة], COUNT(*) AS [الموظفون] FROM {employees} GROUP BY [الإدارة] ORDER BY [الموظفون] DESC"},
+    {"title": "توزيع الدرجات الوظيفية", "type": "line", "table": "employees", "xKey": "الدرجة الوظيفية", "series": [{"key": "عدد الموظفين", "label": "عدد الموظفين"}, {"key": "متوسط الراتب", "label": "متوسط الراتب"}], "sql": "SELECT TOP 24 [الدرجة الوظيفية], COUNT(*) AS [عدد الموظفين], SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([البدلات], 0) + ISNULL([بدل النقل], 0)) / NULLIF(COUNT(*), 0) AS [متوسط الراتب] FROM {employees} GROUP BY [الدرجة الوظيفية] ORDER BY [الدرجة الوظيفية]"},
+    {"title": "هيكل الرواتب حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "الأساسي", "label": "الأساسي"}, {"key": "بدلات أخرى", "label": "البدلات"}, {"key": "النقل", "label": "النقل"}], "sql": "SELECT TOP 12 [الإدارة], SUM([الراتب الأساسي]) AS [الأساسي], SUM([البدلات]) AS [بدلات أخرى], SUM([بدل النقل]) AS [النقل] FROM {employees} GROUP BY [الإدارة] ORDER BY [الأساسي] DESC"},
+    {"title": "توزيع الأعمار", "type": "bar", "table": "employees", "xKey": "الفئة العمرية", "yKey": "الموظفون", "sql": "SELECT TOP 12 CASE WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 25 THEN N'أقل من 25' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 35 THEN N'25–34' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 45 THEN N'35–44' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 55 THEN N'45–54' ELSE N'55 فأكثر' END AS [الفئة العمرية], COUNT(*) AS [الموظفون] FROM {employees} WHERE [تاريخ الميلاد] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 25 THEN N'أقل من 25' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 35 THEN N'25–34' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 45 THEN N'35–44' WHEN DATEDIFF(year, [تاريخ الميلاد], GETDATE()) < 55 THEN N'45–54' ELSE N'55 فأكثر' END ORDER BY MIN(DATEDIFF(year, [تاريخ الميلاد], GETDATE()))"},
+    {"title": "توزيع الجنس", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [الجنس] AS label, COUNT(*) AS value FROM {employees} GROUP BY [الجنس] ORDER BY value DESC"},
+    {"title": "الموظفون حسب المدينة", "type": "table", "table": "employees", "sql": "SELECT TOP 10 [المدينة], COUNT(*) AS [الموظفون], 100.0 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM {employees}), 0) AS [النسبة ٪], SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([البدلات], 0) + ISNULL([بدل النقل], 0)) / NULLIF(COUNT(*), 0) AS [متوسط الراتب] FROM {employees} GROUP BY [المدينة] ORDER BY [الموظفون] DESC"},
+    {"title": "الجنسيات", "type": "bar", "table": "employees", "xKey": "الجنسية", "yKey": "الموظفون", "sql": "SELECT TOP 12 [الجنسية], COUNT(*) AS [الموظفون] FROM {employees} GROUP BY [الجنسية] ORDER BY [الموظفون] DESC"},
+    {"title": "متوسط الراتب: سعودي وغير سعودي", "type": "bar", "table": "employees", "xKey": "الفئة", "yKey": "متوسط الراتب", "sql": "SELECT TOP 12 CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END AS [الفئة], SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([البدلات], 0) + ISNULL([بدل النقل], 0)) / NULLIF(COUNT(*), 0) AS [متوسط الراتب] FROM {employees} GROUP BY CASE WHEN [الجنسية] = N'سعودي' THEN N'سعودي' ELSE N'غير سعودي' END ORDER BY [متوسط الراتب] DESC"}
+  ]
+}

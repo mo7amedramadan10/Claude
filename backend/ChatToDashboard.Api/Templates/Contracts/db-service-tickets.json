@@ -1,0 +1,135 @@
+{
+  "id": "db-service-tickets",
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "التذاكر",
+      "grain": "صف لكل تذكرة خدمة",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ فتح التذكرة"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق التذكرة (فارغ إن لم تُغلق)"
+        },
+        {
+          "name": "نتيجة الحل",
+          "type": "text",
+          "note": "كيف أُغلقت التذكرة مثل تم الحل أو مُصعَّدة"
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "note": "أولوية التذكرة مثل عاجلة أو عالية"
+        },
+        {
+          "name": "المسار",
+          "type": "text",
+          "concept": "department",
+          "note": "مسار أو قسم المعالجة مثل الدعم الفني أو الفوترة"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "قناة ورود التذكرة"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "الأولوية",
+      "table": "tickets",
+      "column": "الأولوية"
+    },
+    {
+      "label": "المسار",
+      "table": "tickets",
+      "column": "المسار"
+    },
+    {
+      "label": "القناة",
+      "table": "tickets",
+      "column": "القناة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "التذاكر المنشأة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المنشأة' AS label, COUNT(*) AS value FROM {tickets}"
+    },
+    {
+      "title": "التذاكر المغلقة",
+      "type": "kpi",
+      "table": "tickets",
+      "sql": "SELECT N'التذاكر المغلقة' AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ الإغلاق] IS NOT NULL"
+    },
+    {
+      "title": "التذاكر المنشأة والمغلقة",
+      "type": "line",
+      "table": "tickets",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "المنشأة",
+          "label": "المنشأة"
+        },
+        {
+          "key": "المغلقة",
+          "label": "المغلقة"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) AS [الأسبوع], SUM(u.n) AS [المنشأة], SUM(u.c) AS [المغلقة] FROM (SELECT [تاريخ الإنشاء] AS d, 1 AS n, 0 AS c FROM {tickets} UNION ALL SELECT [تاريخ الإغلاق], 0, 1 FROM {tickets}) u WHERE DATEDIFF(day, u.d, (SELECT MAX([تاريخ الإنشاء]) FROM {tickets})) BETWEEN 0 AND 90 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "المغلقة حسب الحل",
+      "type": "pie",
+      "table": "tickets",
+      "sql": "SELECT TOP 6 [نتيجة الحل] AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ الإغلاق] IS NOT NULL GROUP BY [نتيجة الحل] ORDER BY value DESC"
+    },
+    {
+      "title": "المغلقة حسب الأولوية",
+      "type": "bar",
+      "table": "tickets",
+      "xKey": "الأولوية",
+      "yKey": "التذاكر المغلقة",
+      "sql": "SELECT TOP 12 [الأولوية], COUNT(*) AS [التذاكر المغلقة] FROM {tickets} WHERE [تاريخ الإغلاق] IS NOT NULL GROUP BY [الأولوية] ORDER BY [التذاكر المغلقة] DESC"
+    },
+    {
+      "title": "المنشأة حسب المسار",
+      "type": "bar",
+      "table": "tickets",
+      "xKey": "المسار",
+      "yKey": "التذاكر المنشأة",
+      "sql": "SELECT TOP 12 [المسار], COUNT(*) AS [التذاكر المنشأة] FROM {tickets} GROUP BY [المسار] ORDER BY [التذاكر المنشأة] DESC"
+    },
+    {
+      "title": "المنشأة حسب القناة",
+      "type": "pie",
+      "table": "tickets",
+      "sql": "SELECT TOP 6 [القناة] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [القناة] ORDER BY value DESC"
+    }
+  ]
+}

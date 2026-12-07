@@ -1,0 +1,116 @@
+{
+  "id": "db-acquisition-snapshot",
+  "tables": [
+    {
+      "key": "sessions",
+      "name": "جلسات الموقع",
+      "grain": "صف لكل يوم وقناة ومصدر وجهاز وصفحة هبوط (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "note": "اليوم"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "مباشر",
+            "بحث عضوي",
+            "بحث مدفوع",
+            "تواصل اجتماعي",
+            "إحالة",
+            "بريد إلكتروني",
+            "ذكاء اصطناعي"
+          ],
+          "note": "قناة الزيارة كما تصنّفها أداة التحليلات"
+        },
+        {
+          "name": "المصدر",
+          "type": "text",
+          "note": "مصدر الزيارة التفصيلي (اسم الشبكة الاجتماعية أو الموقع المُحيل أو محرك البحث)"
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "note": "فئة الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+        },
+        {
+          "name": "صفحة الهبوط",
+          "type": "text",
+          "note": "مسار أول صفحة في الجلسة"
+        },
+        {
+          "name": "عنوان الصفحة",
+          "type": "text",
+          "concept": "name",
+          "note": "عنوان صفحة الهبوط"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد الجلسات"
+        },
+        {
+          "name": "الجلسات المرتدة",
+          "type": "number",
+          "note": "عدد الجلسات غير المتفاعلة (ارتداد)"
+        }
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "كلمات البحث",
+      "grain": "صف لكل يوم وكلمة مفتاحية جلبت زيارات",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عبارة البحث"
+        },
+        {
+          "name": "نوع الكلمة",
+          "type": "text",
+          "values": [
+            "عضوي",
+            "مدفوع"
+          ],
+          "note": "هل الزيارات من نتائج عضوية أم إعلان مدفوع"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد الجلسات"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "sessions", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "sessions", "column": "الجهاز"},
+    {"label": "القناة", "table": "sessions", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "الزيارات المباشرة", "type": "kpi", "table": "sessions", "sql": "SELECT N'الزيارات المباشرة' AS label, SUM([الجلسات]) AS value FROM {sessions} WHERE [القناة] = N'مباشر'"},
+    {"title": "زيارات التواصل الاجتماعي", "type": "kpi", "table": "sessions", "sql": "SELECT N'زيارات التواصل الاجتماعي' AS label, SUM([الجلسات]) AS value FROM {sessions} WHERE [القناة] = N'تواصل اجتماعي'"},
+    {"title": "معدل الارتداد", "type": "kpi", "table": "sessions", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {sessions}"},
+    {"title": "الجلسات حسب المصدر", "type": "bar", "table": "sessions", "xKey": "القناة", "yKey": "الجلسات", "sql": "SELECT TOP 12 [القناة], SUM([الجلسات]) AS [الجلسات] FROM {sessions} GROUP BY [القناة] ORDER BY [الجلسات] DESC"},
+    {"title": "زيارات الشبكات الاجتماعية", "type": "bar", "table": "sessions", "xKey": "الشبكة", "yKey": "الجلسات", "sql": "SELECT TOP 12 [المصدر] AS [الشبكة], SUM([الجلسات]) AS [الجلسات] FROM {sessions} WHERE [القناة] = N'تواصل اجتماعي' GROUP BY [المصدر] ORDER BY [الجلسات] DESC"},
+    {"title": "الجلسات حسب صفحة الهبوط", "type": "table", "table": "sessions", "sql": "SELECT TOP 10 s.[صفحة الهبوط], SUM(s.[الجلسات]) AS [الجلسات], 100.0 * (SUM(CASE WHEN s.[التاريخ] > DATEADD(day, -30, m.d) THEN s.[الجلسات] ELSE 0 END) - SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {sessions} s CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {sessions}) m GROUP BY s.[صفحة الهبوط] ORDER BY [الجلسات] DESC"},
+    {"title": "الجلسات حسب عنوان الصفحة", "type": "table", "table": "sessions", "sql": "SELECT TOP 10 s.[عنوان الصفحة], SUM(s.[الجلسات]) AS [الجلسات], 100.0 * (SUM(CASE WHEN s.[التاريخ] > DATEADD(day, -30, m.d) THEN s.[الجلسات] ELSE 0 END) - SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN s.[التاريخ] <= DATEADD(day, -30, m.d) AND s.[التاريخ] > DATEADD(day, -60, m.d) THEN s.[الجلسات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {sessions} s CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {sessions}) m GROUP BY s.[عنوان الصفحة] ORDER BY [الجلسات] DESC"},
+    {"title": "أفضل الكلمات المفتاحية", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 k.[الكلمة المفتاحية], SUM(k.[الجلسات]) AS [الجلسات], MAX(k.[نوع الكلمة]) AS [النوع], 100.0 * (SUM(CASE WHEN k.[التاريخ] > DATEADD(day, -30, m.d) THEN k.[الجلسات] ELSE 0 END) - SUM(CASE WHEN k.[التاريخ] <= DATEADD(day, -30, m.d) AND k.[التاريخ] > DATEADD(day, -60, m.d) THEN k.[الجلسات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN k.[التاريخ] <= DATEADD(day, -30, m.d) AND k.[التاريخ] > DATEADD(day, -60, m.d) THEN k.[الجلسات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {keywords} k CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {keywords}) m GROUP BY k.[الكلمة المفتاحية] ORDER BY [الجلسات] DESC"}
+  ]
+}

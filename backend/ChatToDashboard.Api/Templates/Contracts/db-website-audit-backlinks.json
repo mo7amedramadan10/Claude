@@ -1,0 +1,58 @@
+{
+  "id": "db-website-audit-backlinks",
+  "tables": [
+    {
+      "key": "backlinks",
+      "name": "الروابط الخلفية",
+      "grain": "صف لكل رابط خلفي يشير إلى الموقع",
+      "columns": [
+        {"name": "رابط المصدر", "type": "text", "concept": "record_id", "key": true, "note": "عنوان الصفحة الخارجية التي تحتوي الرابط"},
+        {"name": "النطاق المحيل", "type": "text", "concept": "name", "note": "نطاق الموقع الذي يحيل إلينا"},
+        {"name": "تاريخ الاكتشاف", "type": "date", "concept": "created_date", "note": "تاريخ أول رصد للرابط"},
+        {"name": "نوع الرابط", "type": "text", "concept": "category", "values": ["متابَعة", "غير متابَعة", "إعادة توجيه"], "note": "نوع الرابط الخلفي"},
+        {"name": "تقييم النطاق المحيل", "type": "number", "concept": "score", "note": "تقييم قوة النطاق المحيل من 0 إلى 100"}
+      ]
+    },
+    {
+      "key": "domain_metrics",
+      "name": "مؤشرات النطاق",
+      "grain": "صف لكل قراءة دورية لمؤشرات نطاق الموقع من أداة تحسين محركات البحث",
+      "columns": [
+        {"name": "تاريخ القياس", "type": "date", "concept": "period", "key": true, "note": "تاريخ القراءة"},
+        {"name": "تقييم النطاق", "type": "number", "concept": "score", "note": "تقييم النطاق DR من 0 إلى 100"},
+        {"name": "تقييم الرابط", "type": "number", "concept": "score", "note": "تقييم الرابط UR من 0 إلى 100"},
+        {"name": "الترتيب العالمي", "type": "number", "note": "ترتيب النطاق عالميًا (الأصغر أفضل)"},
+        {"name": "نسبة الظهور", "type": "number", "concept": "percentage", "note": "نسبة ظهور الموقع في نتائج البحث من 0 إلى 100"}
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "الكلمات المفتاحية",
+      "grain": "صف لكل كلمة مفتاحية يظهر بها الموقع في نتائج البحث",
+      "columns": [
+        {"name": "الكلمة المفتاحية", "type": "text", "concept": "name", "key": true, "note": "عبارة البحث"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب الموقع الحالي في نتائج البحث لهذه الكلمة"},
+        {"name": "الترتيب السابق", "type": "number", "note": "ترتيب الموقع في القراءة السابقة"},
+        {"name": "حجم البحث", "type": "number", "note": "متوسط عدد عمليات البحث الشهرية عن الكلمة"},
+        {"name": "الزيارات المقدرة", "type": "number", "concept": "visits", "note": "الزيارات الشهرية المقدّرة من هذه الكلمة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "backlinks", "column": "تاريخ الاكتشاف"},
+    {"label": "نوع الرابط", "table": "backlinks", "column": "نوع الرابط"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الروابط الخلفية", "type": "kpi", "table": "backlinks", "sql": "SELECT N'إجمالي الروابط الخلفية' AS label, COUNT(*) AS value FROM {backlinks}"},
+    {"title": "النطاقات المُحيلة", "type": "kpi", "table": "backlinks", "sql": "SELECT N'النطاقات المُحيلة' AS label, COUNT(DISTINCT [النطاق المحيل]) AS value FROM {backlinks}"},
+    {"title": "تقييم النطاق (DR)", "type": "kpi", "table": "domain_metrics", "sql": "SELECT N'تقييم النطاق (DR)' AS label, (SELECT TOP 1 [تقييم النطاق] FROM {domain_metrics} WHERE [تقييم النطاق] IS NOT NULL ORDER BY [تاريخ القياس] DESC) AS value"},
+    {"title": "تقييم الرابط (UR)", "type": "kpi", "table": "domain_metrics", "sql": "SELECT N'تقييم الرابط (UR)' AS label, (SELECT TOP 1 [تقييم الرابط] FROM {domain_metrics} WHERE [تقييم الرابط] IS NOT NULL ORDER BY [تاريخ القياس] DESC) AS value"},
+    {"title": "ترتيب النطاق العالمي", "type": "kpi", "table": "domain_metrics", "sql": "SELECT N'ترتيب النطاق العالمي' AS label, (SELECT TOP 1 [الترتيب العالمي] FROM {domain_metrics} WHERE [الترتيب العالمي] IS NOT NULL ORDER BY [تاريخ القياس] DESC) AS value"},
+    {"title": "الزيارات المقدّرة", "type": "kpi", "table": "keywords", "sql": "SELECT N'الزيارات المقدّرة' AS label, SUM([الزيارات المقدرة]) AS value FROM {keywords}"},
+    {"title": "الروابط الخلفية حسب النوع", "type": "bar", "table": "backlinks", "xKey": "الشهر", "series": [{"key": "متابَعة", "label": "متابَعة"}, {"key": "غير متابَعة", "label": "غير متابَعة"}, {"key": "إعادة توجيه", "label": "إعادة توجيه"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الاكتشاف], 'yyyy-MM') AS [الشهر], COUNT(CASE WHEN [نوع الرابط] = N'متابَعة' THEN 1 END) AS [متابَعة], COUNT(CASE WHEN [نوع الرابط] = N'غير متابَعة' THEN 1 END) AS [غير متابَعة], COUNT(CASE WHEN [نوع الرابط] = N'إعادة توجيه' THEN 1 END) AS [إعادة توجيه] FROM {backlinks} WHERE [تاريخ الاكتشاف] > EOMONTH((SELECT MAX([تاريخ الاكتشاف]) FROM {backlinks}), -12) GROUP BY FORMAT([تاريخ الاكتشاف], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "توزيع الترتيب", "type": "pie", "table": "keywords", "sql": "SELECT CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'أكثر من 50' END AS label, COUNT(*) AS value FROM {keywords} WHERE [الترتيب] IS NOT NULL GROUP BY CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'أكثر من 50' END ORDER BY MIN([الترتيب])"},
+    {"title": "اتجاه الظهور", "type": "line", "table": "domain_metrics", "xKey": "الأسبوع", "yKey": "نسبة الظهور ٪", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ القياس]) % 7), [تاريخ القياس]), 'yyyy-MM-dd') AS [الأسبوع], AVG([نسبة الظهور]) AS [نسبة الظهور ٪] FROM {domain_metrics} WHERE [تاريخ القياس] > DATEADD(week, -13, (SELECT MAX([تاريخ القياس]) FROM {domain_metrics})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ القياس]) % 7), [تاريخ القياس]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "النطاقات المُحيلة حسب التقييم", "type": "bar", "table": "backlinks", "xKey": "فئة التقييم", "yKey": "عدد النطاقات", "sql": "SELECT CASE WHEN [تقييم النطاق المحيل] <= 10 THEN N'0–10' WHEN [تقييم النطاق المحيل] <= 20 THEN N'11–20' WHEN [تقييم النطاق المحيل] <= 30 THEN N'21–30' WHEN [تقييم النطاق المحيل] <= 40 THEN N'31–40' WHEN [تقييم النطاق المحيل] <= 50 THEN N'41–50' WHEN [تقييم النطاق المحيل] <= 70 THEN N'51–70' ELSE N'71–100' END AS [فئة التقييم], COUNT(DISTINCT [النطاق المحيل]) AS [عدد النطاقات] FROM {backlinks} WHERE [تقييم النطاق المحيل] IS NOT NULL GROUP BY CASE WHEN [تقييم النطاق المحيل] <= 10 THEN N'0–10' WHEN [تقييم النطاق المحيل] <= 20 THEN N'11–20' WHEN [تقييم النطاق المحيل] <= 30 THEN N'21–30' WHEN [تقييم النطاق المحيل] <= 40 THEN N'31–40' WHEN [تقييم النطاق المحيل] <= 50 THEN N'41–50' WHEN [تقييم النطاق المحيل] <= 70 THEN N'51–70' ELSE N'71–100' END ORDER BY MIN([تقييم النطاق المحيل])"},
+    {"title": "أهم الكلمات المفتاحية", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [الكلمة المفتاحية], [الترتيب], [حجم البحث], [الزيارات المقدرة] AS [الزيارات المقدّرة], [الترتيب السابق] - [الترتيب] AS [التغيّر في الترتيب] FROM {keywords} ORDER BY [الزيارات المقدرة] DESC"}
+  ]
+}

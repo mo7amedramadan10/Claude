@@ -1,0 +1,48 @@
+{
+  "id": "db-web-ecommerce-overview",
+  "tables": [
+    {
+      "key": "web",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل قناة وجهاز في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارة"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "قناة أو مصدر الزيارة: بحث مجاني، بحث مدفوع، تواصل اجتماعي، بريد، مباشر"},
+        {"name": "الجهاز", "type": "text", "key": true, "note": "نوع جهاز الزائر: جوال، حاسب مكتبي، جهاز لوحي"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد المستخدمين النشطين"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات"},
+        {"name": "المعاملات", "type": "number", "concept": "conversions", "note": "عدد عمليات الشراء المكتملة"},
+        {"name": "المشترون", "type": "number", "note": "عدد المستخدمين الذين أتمّوا عملية شراء واحدة على الأقل"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "إيرادات عمليات الشراء"}
+      ]
+    },
+    {
+      "key": "products",
+      "name": "مبيعات المنتجات",
+      "grain": "صف لكل منتج في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم البيع"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج"},
+        {"name": "الكمية المباعة", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة من المنتج في اليوم"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "إيرادات المنتج في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "web", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "web", "column": "الجهاز"},
+    {"label": "القناة", "table": "web", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الإيرادات", "type": "kpi", "table": "web", "sql": "SELECT N'إجمالي الإيرادات' AS label, SUM([الإيرادات]) AS value FROM {web}"},
+    {"title": "المستخدمون", "type": "kpi", "table": "web", "sql": "SELECT N'المستخدمون' AS label, SUM([المستخدمون]) AS value FROM {web}"},
+    {"title": "الجلسات", "type": "kpi", "table": "web", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"},
+    {"title": "المعاملات", "type": "kpi", "table": "web", "sql": "SELECT N'المعاملات' AS label, SUM([المعاملات]) AS value FROM {web}"},
+    {"title": "متوسط قيمة الطلب", "type": "kpi", "table": "web", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([الإيرادات]) / NULLIF(SUM([المعاملات]), 0) AS value FROM {web}"},
+    {"title": "الإيراد لكل مستخدم", "type": "kpi", "table": "web", "sql": "SELECT N'الإيراد لكل مستخدم' AS label, SUM([الإيرادات]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {web}"},
+    {"title": "متوسط الإيراد لكل مشترٍ (ARPPU)", "type": "kpi", "table": "web", "sql": "SELECT N'متوسط الإيراد لكل مشترٍ' AS label, SUM([الإيرادات]) / NULLIF(SUM([المشترون]), 0) AS value FROM {web}"},
+    {"title": "الإيرادات والمعاملات", "type": "line", "table": "web", "xKey": "الأسبوع", "series": [{"key": "الإيرادات", "label": "الإيرادات"}, {"key": "المعاملات", "label": "المعاملات"}], "sql": "SELECT FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الإيرادات]) AS [الإيرادات], SUM([المعاملات]) AS [المعاملات] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {web})) GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ])"},
+    {"title": "الإيرادات حسب القناة", "type": "pie", "table": "web", "sql": "SELECT TOP 6 [القناة] AS label, SUM([الإيرادات]) AS value FROM {web} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "الإيرادات حسب المنتج", "type": "table", "table": "products", "sql": "SELECT TOP 10 p.[المنتج], SUM(p.[الإيرادات]) AS [الإيرادات], SUM(p.[الكمية المباعة]) AS [الكمية المباعة], 100.0 * SUM(p.[الإيرادات]) / NULLIF(SUM(SUM(p.[الإيرادات])) OVER (), 0) AS [الحصة ٪], 100.0 * (SUM(CASE WHEN p.[التاريخ] > DATEADD(day, -30, m.md) THEN p.[الإيرادات] ELSE 0 END) - SUM(CASE WHEN p.[التاريخ] <= DATEADD(day, -30, m.md) AND p.[التاريخ] > DATEADD(day, -60, m.md) THEN p.[الإيرادات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN p.[التاريخ] <= DATEADD(day, -30, m.md) AND p.[التاريخ] > DATEADD(day, -60, m.md) THEN p.[الإيرادات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {products} p CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {products}) m GROUP BY p.[المنتج] ORDER BY [الإيرادات] DESC"}
+  ]
+}

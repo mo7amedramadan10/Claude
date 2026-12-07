@@ -1,0 +1,130 @@
+{
+ "id": "db-email-traffic",
+ "tables": [
+  {
+   "key": "email_sessions",
+   "name": "جلسات البريد",
+   "grain": "صف لكل يوم وحملة وصفحة هبوط وجهاز لجلسات الموقع القادمة من البريد الإلكتروني",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الجلسات"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "حملة البريد التي جاءت منها الجلسة"
+    },
+    {
+     "name": "صفحة الهبوط",
+     "type": "text",
+     "key": true,
+     "note": "أول صفحة وصل إليها الزائر"
+    },
+    {
+     "name": "الجهاز",
+     "type": "text",
+     "key": true,
+     "note": "فئة الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الجلسات"
+    },
+    {
+     "name": "المستخدمون",
+     "type": "number",
+     "note": "عدد المستخدمين"
+    },
+    {
+     "name": "التسجيلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد التسجيلات (التحويلات) المحققة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_sessions",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "email_sessions",
+   "column": "الحملة"
+  },
+  {
+   "label": "الجهاز",
+   "table": "email_sessions",
+   "column": "الجهاز"
+  },
+  {
+   "label": "صفحة الهبوط",
+   "table": "email_sessions",
+   "column": "صفحة الهبوط"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "جلسات البريد",
+   "type": "kpi",
+   "table": "email_sessions",
+   "sql": "SELECT N'جلسات البريد' AS label, SUM([الجلسات]) AS value FROM {email_sessions}"
+  },
+  {
+   "title": "المستخدمون",
+   "type": "kpi",
+   "table": "email_sessions",
+   "sql": "SELECT N'المستخدمون' AS label, SUM([المستخدمون]) AS value FROM {email_sessions}"
+  },
+  {
+   "title": "التسجيلات",
+   "type": "kpi",
+   "table": "email_sessions",
+   "sql": "SELECT N'التسجيلات' AS label, SUM([التسجيلات]) AS value FROM {email_sessions}"
+  },
+  {
+   "title": "معدل التحويل",
+   "type": "kpi",
+   "table": "email_sessions",
+   "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التسجيلات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {email_sessions}"
+  },
+  {
+   "title": "الجلسات حسب التاريخ",
+   "type": "line",
+   "table": "email_sessions",
+   "xKey": "الأسبوع",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([الجلسات]) AS [الجلسات] FROM {email_sessions} WHERE [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {email_sessions})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "الجلسات حسب الجهاز",
+   "type": "pie",
+   "table": "email_sessions",
+   "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([الجلسات]) AS value FROM {email_sessions} GROUP BY [الجهاز] ORDER BY value DESC"
+  },
+  {
+   "title": "جلسات صفحات الهبوط",
+   "type": "table",
+   "table": "email_sessions",
+   "sql": "SELECT TOP 10 [صفحة الهبوط] AS [الصفحة], SUM([الجلسات]) AS [الجلسات], SUM([التسجيلات]) AS [التسجيلات], 100.0 * SUM([التسجيلات]) / NULLIF(SUM([الجلسات]), 0) AS [معدل التحويل ٪] FROM {email_sessions} GROUP BY [صفحة الهبوط] ORDER BY [الجلسات] DESC"
+  },
+  {
+   "title": "التحويلات حسب الحملة",
+   "type": "bar",
+   "table": "email_sessions",
+   "xKey": "الحملة",
+   "yKey": "التحويلات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([التسجيلات]) AS [التحويلات] FROM {email_sessions} GROUP BY [الحملة] ORDER BY [التحويلات] DESC"
+  }
+ ]
+}

@@ -1,0 +1,250 @@
+{
+ "id": "db-email-delivery-engagement",
+ "tables": [
+  {
+   "key": "email_daily",
+   "name": "أداء حملات البريد",
+   "grain": "صف لكل يوم وحملة بريدية كما يُصدَّر من منصة البريد",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال أو التفاعل"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة أو الرسالة البريدية"
+    },
+    {
+     "name": "الفئة",
+     "type": "text",
+     "concept": "category",
+     "note": "فئة الرسالة (ترويجية، إخبارية، معاملات…)"
+    },
+    {
+     "name": "المرسلة",
+     "type": "number",
+     "note": "عدد الرسائل المرسلة"
+    },
+    {
+     "name": "المستلمة",
+     "type": "number",
+     "note": "عدد الرسائل التي وصلت إلى صناديق المستلمين"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    },
+    {
+     "name": "المرتدة",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة التي لم تصل"
+    },
+    {
+     "name": "إلغاء الاشتراك",
+     "type": "number",
+     "note": "عدد من ألغوا اشتراكهم من هذه الرسالة"
+    }
+   ]
+  },
+  {
+   "key": "subscribers",
+   "name": "المشتركون",
+   "grain": "صف لكل جهة اتصال في القائمة البريدية",
+   "columns": [
+    {
+     "name": "البريد الإلكتروني",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "عنوان بريد جهة الاتصال"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ انضمام جهة الاتصال إلى القائمة"
+    }
+   ]
+  },
+  {
+   "key": "opens",
+   "name": "أحداث الفتح",
+   "grain": "صف لكل عملية فتح رسالة",
+   "columns": [
+    {
+     "name": "رقم الحدث",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حدث الفتح"
+    },
+    {
+     "name": "تاريخ الفتح",
+     "type": "date",
+     "note": "تاريخ فتح الرسالة"
+    },
+    {
+     "name": "الجهاز",
+     "type": "text",
+     "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+    },
+    {
+     "name": "مزوّد البريد",
+     "type": "text",
+     "note": "مزوّد بريد المستلم (Gmail، Outlook…)"
+    },
+    {
+     "name": "برنامج البريد",
+     "type": "text",
+     "note": "البرنامج الذي فُتحت به الرسالة (تطبيق جوال، متصفح ويب…)"
+    },
+    {
+     "name": "الدولة",
+     "type": "text",
+     "concept": "region",
+     "note": "الدولة التي فُتحت منها الرسالة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الفئة",
+   "table": "email_daily",
+   "column": "الفئة"
+  },
+  {
+   "label": "الرسالة",
+   "table": "email_daily",
+   "column": "الحملة"
+  },
+  {
+   "label": "فترة الفتح",
+   "table": "opens",
+   "column": "تاريخ الفتح"
+  },
+  {
+   "label": "الجهاز",
+   "table": "opens",
+   "column": "الجهاز"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الرسائل المرسلة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المرسلة' AS label, SUM([المرسلة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "الرسائل المستلمة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المستلمة' AS label, SUM([المستلمة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "الرسائل المفتوحة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المفتوحة' AS label, SUM([المفتوحة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "النقرات",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "الرسائل المرتدة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المرتدة' AS label, SUM([المرتدة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "المشتركون الجدد",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'المشتركون الجدد (آخر 30 يومًا)' AS label, COUNT(*) AS value FROM {subscribers} WHERE [تاريخ الاشتراك] >= DATEADD(day, -30, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers}))"
+  },
+  {
+   "title": "إلغاء الاشتراك",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'إلغاء الاشتراك' AS label, SUM([إلغاء الاشتراك]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "الإرسال والفتح والنقر",
+   "type": "line",
+   "table": "email_daily",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "المرسلة",
+     "label": "المرسلة"
+    },
+    {
+     "key": "المفتوحة",
+     "label": "المفتوحة"
+    },
+    {
+     "key": "النقرات",
+     "label": "النقرات"
+    }
+   ],
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([المرسلة]) AS [المرسلة], SUM([المفتوحة]) AS [المفتوحة], SUM([النقرات]) AS [النقرات] FROM {email_daily} WHERE [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {email_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "الفتح حسب الجهاز",
+   "type": "pie",
+   "table": "opens",
+   "sql": "SELECT TOP 6 [الجهاز] AS label, COUNT(*) AS value FROM {opens} GROUP BY [الجهاز] ORDER BY value DESC"
+  },
+  {
+   "title": "الفتح حسب مزوّد البريد",
+   "type": "bar",
+   "table": "opens",
+   "xKey": "مزوّد البريد",
+   "yKey": "مرات الفتح",
+   "sql": "SELECT TOP 12 [مزوّد البريد], COUNT(*) AS [مرات الفتح] FROM {opens} GROUP BY [مزوّد البريد] ORDER BY [مرات الفتح] DESC"
+  },
+  {
+   "title": "الفتح حسب برنامج البريد",
+   "type": "bar",
+   "table": "opens",
+   "xKey": "برنامج البريد",
+   "yKey": "مرات الفتح",
+   "sql": "SELECT TOP 12 [برنامج البريد], COUNT(*) AS [مرات الفتح] FROM {opens} GROUP BY [برنامج البريد] ORDER BY [مرات الفتح] DESC"
+  },
+  {
+   "title": "الفتح حسب الدولة",
+   "type": "bar",
+   "table": "opens",
+   "xKey": "الدولة",
+   "yKey": "مرات الفتح",
+   "sql": "SELECT TOP 12 [الدولة], COUNT(*) AS [مرات الفتح] FROM {opens} GROUP BY [الدولة] ORDER BY [مرات الفتح] DESC"
+  },
+  {
+   "title": "ترتيب الرسائل حسب الأداء",
+   "type": "table",
+   "table": "email_daily",
+   "sql": "SELECT TOP 10 [الحملة] AS [الرسالة], SUM([المستلمة]) AS [المستلمة], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪], SUM([المرتدة]) AS [المرتدة], SUM([إلغاء الاشتراك]) AS [إلغاء الاشتراك] FROM {email_daily} GROUP BY [الحملة] ORDER BY [معدل الفتح ٪] DESC"
+  }
+ ]
+}

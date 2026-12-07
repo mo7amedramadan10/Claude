@@ -1,0 +1,44 @@
+{
+  "id": "db-shop-overview",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو معرّفه"},
+        {"name": "نوع العميل", "type": "text", "values": ["جديد", "متكرر"], "note": "جديد إن كان هذا أول طلب للعميل، ومتكرر إن سبق له الشراء"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم الممنوح على الطلب"},
+        {"name": "المبلغ المسترد", "type": "number", "note": "المبلغ المُعاد للعميل من هذا الطلب، صفر إن لم يوجد"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة من المنتج في الطلب"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "نوع العميل", "table": "orders", "column": "نوع العميل"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "صافي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'صافي المبيعات' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "متوسط المبيعات اليومية", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط المبيعات اليومية' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [تاريخ الطلب]), 0) AS value FROM {orders}"},
+    {"title": "العملاء الجدد", "type": "kpi", "table": "orders", "sql": "SELECT N'العملاء الجدد' AS label, COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) AS value FROM {orders}"},
+    {"title": "إجمالي المبيعات", "type": "line", "table": "orders", "xKey": "الأسبوع", "yKey": "إجمالي المبيعات", "sql": "SELECT FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]), 'yyyy-MM-dd') AS [الأسبوع], SUM([قيمة الطلب]) AS [إجمالي المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > DATEADD(week, -13, (SELECT MAX([تاريخ الطلب]) FROM {orders})) GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الطلب]) % 7), [تاريخ الطلب])"},
+    {"title": "العملاء الجدد", "type": "bar", "table": "orders", "xKey": "الشهر", "yKey": "العملاء الجدد", "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) AS [العملاء الجدد] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > EOMONTH((SELECT MAX([تاريخ الطلب]) FROM {orders}), -12) GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الأكثر مبيعًا حسب الاسم", "type": "bar", "table": "items", "xKey": "المنتج", "yKey": "الكمية المباعة", "sql": "SELECT TOP 8 [المنتج], SUM([الكمية]) AS [الكمية المباعة] FROM {items} GROUP BY [المنتج] ORDER BY [الكمية المباعة] DESC"},
+    {"title": "المبيعات حسب المنتج", "type": "bar", "table": "items", "xKey": "المنتج", "yKey": "المبيعات", "sql": "SELECT TOP 8 [المنتج], SUM([قيمة البند]) AS [المبيعات] FROM {items} GROUP BY [المنتج] ORDER BY [المبيعات] DESC"}
+  ]
+}

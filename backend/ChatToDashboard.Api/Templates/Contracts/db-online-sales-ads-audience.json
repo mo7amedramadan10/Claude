@@ -1,0 +1,78 @@
+{
+  "id": "db-online-sales-ads-audience",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو معرّفه"},
+        {"name": "قناة البيع", "type": "text", "concept": "channel", "note": "القناة التي ورد منها الطلب"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم الممنوح على الطلب"},
+        {"name": "المبلغ المسترد", "type": "number", "note": "المبلغ المُعاد للعميل من هذا الطلب، صفر إن لم يوجد"},
+        {"name": "حالة التنفيذ", "type": "text", "values": ["منفّذ", "غير منفّذ"], "note": "هل شُحن الطلب وسُلّم أم ما زال بانتظار التنفيذ"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    },
+    {
+      "key": "carts",
+      "name": "السلال",
+      "grain": "صف لكل سلة تسوق",
+      "columns": [
+        {"name": "رقم السلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف سلة التسوق"},
+        {"name": "حالة السلة", "type": "text", "values": ["مكتملة", "متروكة"], "note": "هل انتهت السلة بطلب أم تُركت دون شراء"}
+      ]
+    },
+    {
+      "key": "ads",
+      "name": "إعلانات فيسبوك",
+      "grain": "صف لكل حملة إعلانية في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم عرض الإعلان"},
+        {"name": "الحملة", "type": "text", "concept": "name", "key": true, "note": "اسم الحملة الإعلانية"},
+        {"name": "الإنفاق", "type": "number", "concept": "cost", "note": "المبلغ المنفق على الحملة في اليوم"},
+        {"name": "عمليات الشراء", "type": "number", "concept": "conversions", "note": "عدد عمليات الشراء من الموقع المنسوبة للحملة"}
+      ]
+    },
+    {
+      "key": "web",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل جهاز في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارة"},
+        {"name": "الجهاز", "type": "text", "key": true, "note": "نوع جهاز الزائر: جوال، حاسب مكتبي، جهاز لوحي"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد جلسات الزوار"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "قناة البيع", "table": "orders", "column": "قناة البيع"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "صافي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'صافي المبيعات' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "إجمالي العملاء", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders}"},
+    {"title": "إنفاق إعلانات فيسبوك", "type": "kpi", "table": "ads", "sql": "SELECT N'إنفاق إعلانات فيسبوك' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "عمليات الشراء من الموقع", "type": "kpi", "table": "ads", "sql": "SELECT N'عمليات الشراء من الموقع' AS label, SUM([عمليات الشراء]) AS value FROM {ads}"},
+    {"title": "السلال المتروكة", "type": "kpi", "table": "carts", "sql": "SELECT N'السلال المتروكة' AS label, COUNT(CASE WHEN [حالة السلة] = N'متروكة' THEN 1 END) AS value FROM {carts}"},
+    {"title": "طلبات غير مُنفّذة", "type": "kpi", "table": "orders", "sql": "SELECT N'طلبات غير مُنفّذة' AS label, COUNT(DISTINCT CASE WHEN [حالة التنفيذ] = N'غير منفّذ' THEN [رقم الطلب] END) AS value FROM {orders}"},
+    {"title": "المبيعات اليومية", "type": "line", "table": "orders", "xKey": "اليوم", "series": [{"key": "إجمالي المبيعات", "label": "إجمالي المبيعات"}, {"key": "صافي المبيعات", "label": "صافي المبيعات"}], "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM-dd') AS [اليوم], SUM([قيمة الطلب]) AS [إجمالي المبيعات], SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS [صافي المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > DATEADD(day, -30, (SELECT MAX([تاريخ الطلب]) FROM {orders})) GROUP BY [تاريخ الطلب] ORDER BY [تاريخ الطلب]"},
+    {"title": "نظرة على الجمهور", "type": "pie", "table": "web", "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([الجلسات]) AS value FROM {web} GROUP BY [الجهاز] ORDER BY value DESC"},
+    {"title": "عمليات الشراء والإنفاق الإعلاني", "type": "line", "table": "ads", "xKey": "الأسبوع", "series": [{"key": "عمليات الشراء", "label": "عمليات الشراء"}, {"key": "تكلفة الشراء", "label": "تكلفة الشراء ر.س"}], "sql": "SELECT FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([عمليات الشراء]) AS [عمليات الشراء], SUM([الإنفاق]) / NULLIF(SUM([عمليات الشراء]), 0) AS [تكلفة الشراء] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(week, -13, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]) ORDER BY DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ])"},
+    {"title": "أعلى المنتجات مبيعًا", "type": "bar", "table": "items", "xKey": "المنتج", "yKey": "المبيعات", "sql": "SELECT TOP 8 [المنتج], SUM([قيمة البند]) AS [المبيعات] FROM {items} GROUP BY [المنتج] ORDER BY [المبيعات] DESC"}
+  ]
+}

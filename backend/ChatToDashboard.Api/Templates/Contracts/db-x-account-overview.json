@@ -1,0 +1,73 @@
+{
+  "id": "db-x-account-overview",
+  "tables": [
+    {
+      "key": "account_daily",
+      "name": "يوميات الحساب",
+      "grain": "صف لكل يوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "عدد المتابعين", "type": "number", "concept": "headcount", "note": "رصيد متابعي الحساب في نهاية اليوم"},
+        {"name": "عدد المتابَعين", "type": "number", "note": "عدد الحسابات التي يتابعها حسابنا في نهاية اليوم"},
+        {"name": "المتابعون الجدد", "type": "number", "note": "المتابعون المكتسبون في اليوم"},
+        {"name": "المتابعون المفقودون", "type": "number", "note": "من ألغوا المتابعة في اليوم"},
+        {"name": "الإشارات", "type": "number", "note": "عدد مرات الإشارة إلى الحساب في اليوم"}
+      ]
+    },
+    {
+      "key": "tweets",
+      "name": "التغريدات",
+      "grain": "صف لكل تغريدة",
+      "columns": [
+        {"name": "رقم التغريدة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف التغريدة"},
+        {"name": "نص التغريدة", "type": "text", "concept": "name", "note": "نص التغريدة أو مطلعها"},
+        {"name": "تاريخ النشر", "type": "date", "concept": "created_date", "note": "تاريخ نشر التغريدة"},
+        {"name": "ساعة النشر", "type": "number", "note": "ساعة النشر من 0 إلى 23"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور التغريدة"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات"},
+        {"name": "إعادة النشر", "type": "number", "note": "عدد مرات إعادة النشر"},
+        {"name": "الردود", "type": "number", "note": "عدد الردود"},
+        {"name": "نقرات الروابط", "type": "number", "concept": "clicks", "note": "النقرات على الروابط في التغريدة"},
+        {"name": "نقرات الملف الشخصي", "type": "number", "note": "النقرات على ملف الحساب من التغريدة"},
+        {"name": "مشاهدات الفيديو", "type": "number", "note": "مشاهدات الفيديو المرفق بالتغريدة"}
+      ]
+    },
+    {
+      "key": "audience",
+      "name": "شرائح الجمهور",
+      "grain": "صف لكل دولة وفئة عمرية وجنس",
+      "columns": [
+        {"name": "الدولة", "type": "text", "concept": "region", "key": true, "note": "دولة المتابعين"},
+        {"name": "الفئة العمرية", "type": "text", "key": true, "note": "الفئة العمرية، مثل 25-34"},
+        {"name": "الجنس", "type": "text", "concept": "gender", "key": true, "note": "جنس المتابعين"},
+        {"name": "عدد المتابعين", "type": "number", "concept": "headcount", "note": "عدد المتابعين في الشريحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "tweets", "column": "تاريخ النشر"},
+    {"label": "الدولة", "table": "audience", "column": "الدولة"}
+  ],
+  "widgets": [
+    {"title": "المتابعون", "type": "kpi", "table": "account_daily", "sql": "SELECT N'المتابعون' AS label, SUM([عدد المتابعين]) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "المتابَعون", "type": "kpi", "table": "account_daily", "sql": "SELECT N'المتابَعون' AS label, SUM([عدد المتابَعين]) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "نسبة المتابعين للمتابَعين", "type": "kpi", "table": "account_daily", "sql": "SELECT N'نسبة المتابعين للمتابَعين (مرة)' AS label, 1.0 * SUM([عدد المتابعين]) / NULLIF(SUM([عدد المتابَعين]), 0) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "صافي المتابعين الجدد", "type": "kpi", "table": "account_daily", "sql": "SELECT N'صافي المتابعين الجدد' AS label, SUM([المتابعون الجدد]) - SUM([المتابعون المفقودون]) AS value FROM {account_daily}"},
+    {"title": "صافي نمو المتابعين يوميًا", "type": "bar", "table": "account_daily", "xKey": "اليوم", "yKey": "صافي النمو", "sql": "SELECT TOP 14 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المتابعون الجدد]) - SUM([المتابعون المفقودون]) AS [صافي النمو] FROM {account_daily} WHERE [التاريخ] > DATEADD(day, -14, (SELECT MAX([التاريخ]) FROM {account_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الجمهور حسب الجنس", "type": "pie", "table": "audience", "sql": "SELECT TOP 6 [الجنس] AS label, SUM([عدد المتابعين]) AS value FROM {audience} GROUP BY [الجنس] ORDER BY value DESC"},
+    {"title": "الجمهور حسب الدولة", "type": "bar", "table": "audience", "xKey": "الدولة", "yKey": "المتابعون", "sql": "SELECT TOP 12 [الدولة], SUM([عدد المتابعين]) AS [المتابعون] FROM {audience} GROUP BY [الدولة] ORDER BY [المتابعون] DESC"},
+    {"title": "الجمهور حسب الفئة العمرية", "type": "bar", "table": "audience", "xKey": "الفئة العمرية", "yKey": "المتابعون", "sql": "SELECT TOP 12 [الفئة العمرية], SUM([عدد المتابعين]) AS [المتابعون] FROM {audience} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]"},
+    {"title": "التغريدات الجديدة", "type": "kpi", "table": "tweets", "sql": "SELECT N'التغريدات الجديدة' AS label, COUNT(DISTINCT [رقم التغريدة]) AS value FROM {tweets}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "tweets", "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {tweets}"},
+    {"title": "معدل التفاعل", "type": "kpi", "table": "tweets", "sql": "SELECT N'معدل التفاعل ٪' AS label, 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([إعادة النشر], 0) + ISNULL([الردود], 0) + ISNULL([نقرات الروابط], 0) + ISNULL([نقرات الملف الشخصي], 0)) / NULLIF(SUM([الظهور]), 0) AS value FROM {tweets}"},
+    {"title": "الإعجابات", "type": "kpi", "table": "tweets", "sql": "SELECT N'الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {tweets}"},
+    {"title": "إعادة النشر", "type": "kpi", "table": "tweets", "sql": "SELECT N'إعادة النشر' AS label, SUM([إعادة النشر]) AS value FROM {tweets}"},
+    {"title": "الردود", "type": "kpi", "table": "tweets", "sql": "SELECT N'الردود' AS label, SUM([الردود]) AS value FROM {tweets}"},
+    {"title": "الإشارات", "type": "kpi", "table": "account_daily", "sql": "SELECT N'الإشارات' AS label, SUM([الإشارات]) AS value FROM {account_daily}"},
+    {"title": "مشاهدات الفيديو", "type": "kpi", "table": "tweets", "sql": "SELECT N'مشاهدات الفيديو' AS label, SUM([مشاهدات الفيديو]) AS value FROM {tweets}"},
+    {"title": "نشاط الحساب يوميًا", "type": "line", "table": "tweets", "xKey": "اليوم", "series": [{"key": "الإعجابات", "label": "الإعجابات"}, {"key": "إعادة النشر", "label": "إعادة النشر"}, {"key": "الردود", "label": "الردود"}], "sql": "SELECT TOP 31 FORMAT([تاريخ النشر], 'yyyy-MM-dd') AS [اليوم], SUM([الإعجابات]) AS [الإعجابات], SUM([إعادة النشر]) AS [إعادة النشر], SUM([الردود]) AS [الردود] FROM {tweets} WHERE [تاريخ النشر] > DATEADD(day, -30, (SELECT MAX([تاريخ النشر]) FROM {tweets})) GROUP BY FORMAT([تاريخ النشر], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "النقرات أسبوعيًا", "type": "bar", "table": "tweets", "xKey": "بداية الأسبوع", "series": [{"key": "نقرات الملف", "label": "نقرات الملف"}, {"key": "نقرات الروابط", "label": "نقرات الروابط"}], "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ النشر]) % 7), [تاريخ النشر]), 'yyyy-MM-dd') AS [بداية الأسبوع], SUM([نقرات الملف الشخصي]) AS [نقرات الملف], SUM([نقرات الروابط]) AS [نقرات الروابط] FROM {tweets} WHERE [تاريخ النشر] > DATEADD(day, -84, (SELECT MAX([تاريخ النشر]) FROM {tweets})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ النشر]) % 7), [تاريخ النشر]), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"},
+    {"title": "التفاعل حسب وقت النشر", "type": "table", "table": "tweets", "sql": "SELECT TOP 7 CASE d.n WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN t.[ساعة النشر] < 6 THEN e.v ELSE 0 END) AS [ليلًا 0–6], SUM(CASE WHEN t.[ساعة النشر] >= 6 AND t.[ساعة النشر] < 12 THEN e.v ELSE 0 END) AS [صباحًا 6–12], SUM(CASE WHEN t.[ساعة النشر] >= 12 AND t.[ساعة النشر] < 18 THEN e.v ELSE 0 END) AS [ظهرًا 12–18], SUM(CASE WHEN t.[ساعة النشر] >= 18 THEN e.v ELSE 0 END) AS [مساءً 18–24] FROM {tweets} t CROSS APPLY (SELECT DATEDIFF(day, '19000101', t.[تاريخ النشر]) % 7 AS n) d CROSS APPLY (SELECT ISNULL(t.[الإعجابات], 0) + ISNULL(t.[إعادة النشر], 0) + ISNULL(t.[الردود], 0) + ISNULL(t.[نقرات الروابط], 0) + ISNULL(t.[نقرات الملف الشخصي], 0) AS v) e WHERE t.[تاريخ النشر] IS NOT NULL GROUP BY d.n ORDER BY d.n"},
+    {"title": "متوسط أداء التغريدات", "type": "table", "table": "tweets", "sql": "SELECT TOP 10 [نص التغريدة] AS [التغريدة], SUM([الظهور]) AS [الظهور], SUM(ISNULL([الإعجابات], 0) + ISNULL([إعادة النشر], 0) + ISNULL([الردود], 0) + ISNULL([نقرات الروابط], 0) + ISNULL([نقرات الملف الشخصي], 0)) AS [التفاعل], 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([إعادة النشر], 0) + ISNULL([الردود], 0) + ISNULL([نقرات الروابط], 0) + ISNULL([نقرات الملف الشخصي], 0)) / NULLIF(SUM([الظهور]), 0) AS [معدل التفاعل ٪] FROM {tweets} GROUP BY [نص التغريدة] ORDER BY [الظهور] DESC"}
+  ]
+}

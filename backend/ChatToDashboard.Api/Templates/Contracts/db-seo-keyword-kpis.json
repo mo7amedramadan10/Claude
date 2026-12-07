@@ -1,0 +1,50 @@
+{
+  "id": "db-seo-keyword-kpis",
+  "tables": [
+    {
+      "key": "rankings",
+      "name": "ترتيب الكلمات",
+      "grain": "صف لكل يوم وكلمة مفتاحية ونطاق (كما يُصدَّر من أداة تتبع الترتيب)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الكلمة المفتاحية", "type": "text", "key": true, "note": "الكلمة المفتاحية المتتبَّعة"},
+        {"name": "الترتيب", "type": "number", "note": "ترتيب النطاق في نتائج البحث للكلمة (1 هو الأعلى)"},
+        {"name": "الترتيب السابق", "type": "number", "note": "الترتيب في القياس السابق"},
+        {"name": "حجم البحث", "type": "number", "note": "حجم البحث الشهري للكلمة"},
+        {"name": "الزيارات المقدّرة", "type": "number", "concept": "visits", "note": "الزيارات اليومية المقدّرة من الكلمة"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر أو قناة الزيارات"},
+        {"name": "كلمة الإعلان", "type": "text", "note": "الكلمة المفتاحية للإعلان المدفوع التي جلبت الزيارة، فارغ لغير الإعلانات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد المستخدمين (الزوار)"},
+        {"name": "الجلسات المرتدة", "type": "number", "note": "عدد الجلسات التي غادر فيها الزائر دون تفاعل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "rankings", "column": "الجهاز"},
+    {"label": "المصدر", "table": "traffic", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "كلمات في أعلى 3", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 3' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 3 THEN [الكلمة المفتاحية] END) AS value FROM {rankings}"},
+    {"title": "كلمات في أعلى 10", "type": "kpi", "table": "rankings", "sql": "SELECT N'كلمات في أعلى 10' AS label, COUNT(DISTINCT CASE WHEN [الترتيب] <= 10 THEN [الكلمة المفتاحية] END) AS value FROM {rankings}"},
+    {"title": "الجلسات", "type": "kpi", "table": "traffic", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {traffic}"},
+    {"title": "المستخدمون", "type": "kpi", "table": "traffic", "sql": "SELECT N'المستخدمون' AS label, SUM([المستخدمون]) AS value FROM {traffic}"},
+    {"title": "معدل الارتداد", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {traffic}"},
+    {"title": "الجلسات يوميًا", "type": "line", "table": "traffic", "sql": "SELECT TOP 30 CONVERT(char(10), [التاريخ], 23) AS [اليوم], SUM([الجلسات]) AS [الجلسات] FROM {traffic} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {traffic})) GROUP BY CONVERT(char(10), [التاريخ], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "الجلسات"},
+    {"title": "توزيع الترتيب", "type": "pie", "table": "rankings", "sql": "SELECT TOP 6 CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END AS label, COUNT(DISTINCT [الكلمة المفتاحية]) AS value FROM {rankings} WHERE [الترتيب] IS NOT NULL GROUP BY CASE WHEN [الترتيب] <= 3 THEN N'أعلى 3' WHEN [الترتيب] <= 10 THEN N'4–10' WHEN [الترتيب] <= 20 THEN N'11–20' WHEN [الترتيب] <= 50 THEN N'21–50' ELSE N'51–100' END ORDER BY value DESC"},
+    {"title": "الكلمات حسب حجم البحث", "type": "table", "table": "rankings", "sql": "SELECT TOP 10 [الكلمة المفتاحية], MAX([حجم البحث]) AS [حجم البحث], ROUND(AVG([الترتيب]), 1) AS [الترتيب], ROUND(AVG([الترتيب السابق]) - AVG([الترتيب]), 1) AS [التغيّر], SUM([الزيارات المقدّرة]) / NULLIF(COUNT(DISTINCT [التاريخ]), 0) AS [الزيارات المقدّرة يوميًا] FROM {rankings} GROUP BY [الكلمة المفتاحية] ORDER BY [حجم البحث] DESC"},
+    {"title": "الكلمات حسب الترتيب", "type": "table", "table": "rankings", "sql": "SELECT TOP 10 [الكلمة المفتاحية], ROUND(AVG([الترتيب]), 1) AS [الترتيب], ROUND(AVG([الترتيب السابق]), 1) AS [الترتيب السابق], ROUND(AVG([الترتيب السابق]) - AVG([الترتيب]), 1) AS [التغيّر] FROM {rankings} WHERE [الترتيب] IS NOT NULL GROUP BY [الكلمة المفتاحية] ORDER BY [الترتيب]"},
+    {"title": "الجلسات حسب كلمة الإعلان", "type": "bar", "table": "traffic", "sql": "SELECT TOP 6 [كلمة الإعلان], SUM([الجلسات]) AS [الجلسات] FROM {traffic} WHERE [كلمة الإعلان] IS NOT NULL GROUP BY [كلمة الإعلان] ORDER BY [الجلسات] DESC", "xKey": "كلمة الإعلان", "yKey": "الجلسات"},
+    {"title": "أهم المصادر حسب الجلسات", "type": "bar", "table": "traffic", "sql": "SELECT TOP 12 [المصدر], SUM([الجلسات]) AS [الجلسات] FROM {traffic} GROUP BY [المصدر] ORDER BY [الجلسات] DESC", "xKey": "المصدر", "yKey": "الجلسات"}
+  ]
+}

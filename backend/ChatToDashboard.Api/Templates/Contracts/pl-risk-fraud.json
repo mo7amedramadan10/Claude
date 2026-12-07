@@ -1,0 +1,189 @@
+{
+  "id": "pl-risk-fraud",
+  "tables": [
+    {
+      "key": "cases",
+      "name": "قضايا الاحتيال",
+      "grain": "صف لكل تنبيه أو قضية احتيال",
+      "columns": [
+        {
+          "name": "رقم القضية",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التنبيه أو القضية"
+        },
+        {
+          "name": "تاريخ التنبيه",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ رصد العملية المشبوهة"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق القضية (فارغ إن لم تُغلق)"
+        },
+        {
+          "name": "فئة المخاطر",
+          "type": "text",
+          "concept": "category",
+          "note": "نوع الاحتيال أو الخطر مثل احتيال البطاقات"
+        },
+        {
+          "name": "حالة القضية",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "قيد التحقيق",
+            "مغلقة"
+          ],
+          "note": "الحالة الحالية للقضية"
+        },
+        {
+          "name": "نتيجة التحقيق",
+          "type": "text",
+          "values": [
+            "احتيال مؤكد",
+            "إيجابي كاذب",
+            "قيد المراجعة"
+          ],
+          "note": "ما انتهى إليه التحقيق"
+        },
+        {
+          "name": "المبلغ المحجوز",
+          "type": "number",
+          "note": "المبلغ الذي حُجز أو أُوقف بالريال"
+        },
+        {
+          "name": "مبلغ الخسارة",
+          "type": "number",
+          "concept": "cost",
+          "note": "الخسارة الفعلية بالريال"
+        },
+        {
+          "name": "مبلغ التعرض",
+          "type": "number",
+          "note": "قيمة العملية المعرّضة للخطر بالريال"
+        },
+        {
+          "name": "درجة المخاطر",
+          "type": "number",
+          "concept": "score",
+          "note": "درجة الخطر من 0 إلى 100"
+        },
+        {
+          "name": "الاحتمالية",
+          "type": "text",
+          "values": [
+            "منخفضة",
+            "متوسطة",
+            "مرتفعة"
+          ],
+          "note": "احتمالية وقوع الخطر"
+        },
+        {
+          "name": "الأثر",
+          "type": "text",
+          "values": [
+            "منخفض",
+            "متوسط",
+            "مرتفع"
+          ],
+          "note": "حجم الأثر عند الوقوع"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "حالة القضية",
+      "table": "cases",
+      "column": "حالة القضية"
+    },
+    {
+      "label": "فئة المخاطر",
+      "table": "cases",
+      "column": "فئة المخاطر"
+    },
+    {
+      "label": "تاريخ التنبيه",
+      "table": "cases",
+      "column": "تاريخ التنبيه"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "المبالغ المحجوزة",
+      "type": "kpi",
+      "table": "cases",
+      "sql": "SELECT N'المبالغ المحجوزة (مليون ر.س)' AS label, SUM([المبلغ المحجوز]) / 1000000.0 AS value FROM {cases}"
+    },
+    {
+      "title": "الإيجابيات الكاذبة",
+      "type": "kpi",
+      "table": "cases",
+      "sql": "SELECT N'الإيجابيات الكاذبة ٪' AS label, 100.0 * SUM(CASE WHEN [نتيجة التحقيق] = N'إيجابي كاذب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [نتيجة التحقيق] IN (N'إيجابي كاذب', N'احتيال مؤكد') THEN 1 ELSE 0 END), 0) AS value FROM {cases}"
+    },
+    {
+      "title": "خسائر الاحتيال",
+      "type": "kpi",
+      "table": "cases",
+      "sql": "SELECT N'خسائر الاحتيال (مليون ر.س)' AS label, SUM(CASE WHEN [نتيجة التحقيق] = N'احتيال مؤكد' THEN [مبلغ الخسارة] END) / 1000000.0 AS value FROM {cases}"
+    },
+    {
+      "title": "متوسط أيام الحل",
+      "type": "kpi",
+      "table": "cases",
+      "sql": "SELECT N'متوسط أيام الحل (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ التنبيه], [تاريخ الإغلاق])) AS value FROM {cases} WHERE [حالة القضية] = N'مغلقة' AND [تاريخ الإغلاق] >= [تاريخ التنبيه]"
+    },
+    {
+      "title": "التنبيهات",
+      "type": "kpi",
+      "table": "cases",
+      "sql": "SELECT N'عدد التنبيهات' AS label, COUNT(*) AS value FROM {cases}"
+    },
+    {
+      "title": "مصفوفة المخاطر",
+      "type": "table",
+      "table": "cases",
+      "sql": "SELECT TOP 10 [الاحتمالية], SUM(CASE WHEN [الأثر] = N'منخفض' THEN 1 ELSE 0 END) AS [أثر منخفض], SUM(CASE WHEN [الأثر] = N'متوسط' THEN 1 ELSE 0 END) AS [أثر متوسط], SUM(CASE WHEN [الأثر] = N'مرتفع' THEN 1 ELSE 0 END) AS [أثر مرتفع] FROM {cases} GROUP BY [الاحتمالية] ORDER BY CASE [الاحتمالية] WHEN N'مرتفعة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END"
+    },
+    {
+      "title": "خريطة المخاطر",
+      "type": "table",
+      "table": "cases",
+      "sql": "SELECT TOP 10 [فئة المخاطر], AVG([درجة المخاطر]) AS [متوسط درجة المخاطر], SUM(CASE WHEN [حالة القضية] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [حالة القضية] = N'قيد التحقيق' THEN 1 ELSE 0 END) AS [قيد التحقيق], SUM(CASE WHEN [حالة القضية] = N'مغلقة' THEN 1 ELSE 0 END) AS [مغلقة] FROM {cases} GROUP BY [فئة المخاطر] ORDER BY [متوسط درجة المخاطر] DESC"
+    },
+    {
+      "title": "حالة القضايا",
+      "type": "pie",
+      "table": "cases",
+      "sql": "SELECT TOP 6 [حالة القضية] AS label, COUNT(*) AS value FROM {cases} GROUP BY [حالة القضية] ORDER BY value DESC"
+    },
+    {
+      "title": "التعرض للمخاطر عبر الزمن",
+      "type": "line",
+      "table": "cases",
+      "xKey": "الشهر",
+      "yKey": "التعرض",
+      "sql": "SELECT TOP 24 FORMAT([تاريخ التنبيه], 'yyyy-MM') AS [الشهر], SUM([مبلغ التعرض]) AS [التعرض] FROM {cases} WHERE [تاريخ التنبيه] IS NOT NULL GROUP BY FORMAT([تاريخ التنبيه], 'yyyy-MM') ORDER BY [الشهر]"
+    },
+    {
+      "title": "توزيع درجات المخاطر",
+      "type": "bar",
+      "table": "cases",
+      "xKey": "شريحة الدرجة",
+      "yKey": "عدد القضايا",
+      "sql": "SELECT CASE WHEN [درجة المخاطر] <= 20 THEN N'0–20' WHEN [درجة المخاطر] <= 40 THEN N'21–40' WHEN [درجة المخاطر] <= 60 THEN N'41–60' WHEN [درجة المخاطر] <= 80 THEN N'61–80' ELSE N'81–100' END AS [شريحة الدرجة], COUNT(*) AS [عدد القضايا] FROM {cases} WHERE [درجة المخاطر] IS NOT NULL GROUP BY CASE WHEN [درجة المخاطر] <= 20 THEN N'0–20' WHEN [درجة المخاطر] <= 40 THEN N'21–40' WHEN [درجة المخاطر] <= 60 THEN N'41–60' WHEN [درجة المخاطر] <= 80 THEN N'61–80' ELSE N'81–100' END ORDER BY MIN([درجة المخاطر])"
+    },
+    {
+      "title": "سجل المخاطر حسب الفئة",
+      "type": "table",
+      "table": "cases",
+      "sql": "SELECT TOP 10 [فئة المخاطر] AS [الفئة], COUNT(*) AS [الحالات], SUM([مبلغ التعرض]) AS [التعرض], CASE WHEN AVG([درجة المخاطر]) >= 67 THEN N'مرتفع' WHEN AVG([درجة المخاطر]) >= 34 THEN N'متوسط' ELSE N'منخفض' END AS [المستوى] FROM {cases} GROUP BY [فئة المخاطر] ORDER BY [التعرض] DESC"
+    }
+  ]
+}

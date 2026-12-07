@@ -1,0 +1,54 @@
+{
+  "id": "pl-ecommerce-conversion",
+  "tables": [
+    {
+      "key": "web",
+      "name": "جلسات الموقع",
+      "grain": "صف لكل قناة وجهاز وفئة منتجات في اليوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارة"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "قناة أو مصدر الزيارة: بحث مجاني، بحث مدفوع، تواصل اجتماعي، بريد، مباشر"},
+        {"name": "الجهاز", "type": "text", "key": true, "note": "نوع جهاز الزائر: جوال، حاسب مكتبي، جهاز لوحي"},
+        {"name": "الفئة", "type": "text", "concept": "category", "key": true, "note": "فئة المنتجات التي تصفّحها الزائر"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات"},
+        {"name": "الإضافات للسلة", "type": "number", "note": "عدد الجلسات التي أُضيف فيها منتج إلى السلة"},
+        {"name": "بدء الدفع", "type": "number", "note": "عدد الجلسات التي بدأت عملية الدفع"},
+        {"name": "الطلبات", "type": "number", "concept": "conversions", "note": "عدد الطلبات المكتملة"},
+        {"name": "الإيرادات", "type": "number", "concept": "revenue", "note": "قيمة مبيعات الطلبات المكتملة"},
+        {"name": "الطلبات المرتجعة", "type": "number", "note": "عدد الطلبات التي أُرجعت"},
+        {"name": "طلبات العملاء المتكررين", "type": "number", "note": "عدد الطلبات من عملاء سبق لهم الشراء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "web", "column": "التاريخ"},
+    {"label": "القناة", "table": "web", "column": "القناة"},
+    {"label": "الجهاز", "table": "web", "column": "الجهاز"},
+    {"label": "الفئة", "table": "web", "column": "الفئة"}
+  ],
+  "widgets": [
+    {"title": "معدل التحويل", "type": "kpi", "table": "web", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {web}"},
+    {"title": "الجلسات", "type": "kpi", "table": "web", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"},
+    {"title": "الطلبات", "type": "kpi", "table": "web", "sql": "SELECT N'الطلبات' AS label, SUM([الطلبات]) AS value FROM {web}"},
+    {"title": "الإيراد", "type": "kpi", "table": "web", "sql": "SELECT N'الإيراد' AS label, SUM([الإيرادات]) AS value FROM {web}"},
+    {"title": "متوسط الطلب", "type": "kpi", "table": "web", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([الإيرادات]) / NULLIF(SUM([الطلبات]), 0) AS value FROM {web}"},
+    {"title": "ترك السلة", "type": "kpi", "table": "web", "sql": "SELECT N'نسبة ترك السلة ٪' AS label, 100.0 * (SUM([الإضافات للسلة]) - SUM([الطلبات])) / NULLIF(SUM([الإضافات للسلة]), 0) AS value FROM {web}"},
+    {"title": "المرتجعات", "type": "kpi", "table": "web", "sql": "SELECT N'نسبة المرتجعات ٪' AS label, 100.0 * SUM([الطلبات المرتجعة]) / NULLIF(SUM([الطلبات]), 0) AS value FROM {web}"},
+    {"title": "العملاء المتكررون", "type": "kpi", "table": "web", "sql": "SELECT N'نسبة طلبات العملاء المتكررين ٪' AS label, 100.0 * SUM([طلبات العملاء المتكررين]) / NULLIF(SUM([الطلبات]), 0) AS value FROM {web}"},
+    {"title": "الجلسات ومعدل التحويل شهريًا", "type": "line", "table": "web", "xKey": "الشهر", "series": [{"key": "الجلسات", "label": "الجلسات"}, {"key": "التحويل ٪", "label": "التحويل ٪"}], "sql": "SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات], 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS [التحويل ٪] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {web}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "قمع التحويل", "type": "funnel", "table": "web", "sql": "SELECT v.label, SUM(v.value) AS value FROM {web} w CROSS APPLY (VALUES (N'الجلسات', w.[الجلسات], 1), (N'إضافة للسلة', w.[الإضافات للسلة], 2), (N'بدء الدفع', w.[بدء الدفع], 3), (N'الطلبات', w.[الطلبات], 4)) v(label, value, ord) GROUP BY v.label, v.ord ORDER BY v.ord"},
+    {"title": "الطلبات حسب القناة", "type": "table", "table": "web", "sql": "SELECT TOP 10 [القناة], SUM([الطلبات]) AS [الطلبات], 100.0 * SUM([الطلبات]) / NULLIF(SUM(SUM([الطلبات])) OVER (), 0) AS [الحصة ٪], 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS [التحويل ٪] FROM {web} GROUP BY [القناة] ORDER BY [الطلبات] DESC"},
+    {"title": "الإيراد حسب الفئة", "type": "bar", "table": "web", "xKey": "الفئة", "yKey": "الإيراد", "sql": "SELECT TOP 12 [الفئة], SUM([الإيرادات]) AS [الإيراد] FROM {web} GROUP BY [الفئة] ORDER BY [الإيراد] DESC"},
+    {"title": "الإيراد منذ بداية العام", "type": "kpi", "table": "web", "sql": "SELECT N'الإيراد منذ بداية العام' AS label, SUM(CASE WHEN YEAR(w.[التاريخ]) = YEAR(m.md) THEN w.[الإيرادات] END) AS value FROM {web} w CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m"},
+    {"title": "الطلبات منذ بداية العام", "type": "kpi", "table": "web", "sql": "SELECT N'الطلبات منذ بداية العام' AS label, SUM(CASE WHEN YEAR(w.[التاريخ]) = YEAR(m.md) THEN w.[الطلبات] END) AS value FROM {web} w CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "web", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {web}"},
+    {"title": "الإيراد مقابل العام السابق", "type": "line", "table": "web", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(o.[التاريخ]) AS [الشهر], SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) THEN o.[الإيرادات] ELSE 0 END) AS [هذا العام], SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الإيرادات] ELSE 0 END) AS [العام السابق] FROM {web} o CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m WHERE YEAR(o.[التاريخ]) >= YEAR(m.md) - 1 GROUP BY MONTH(o.[التاريخ]) ORDER BY [الشهر]"},
+    {"title": "النمو السنوي حسب الربع", "type": "bar", "table": "web", "xKey": "الربع", "yKey": "النمو ٪", "sql": "SELECT CONCAT(N'ر', DATEPART(quarter, o.[التاريخ])) AS [الربع], 100.0 * (SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) THEN o.[الإيرادات] ELSE 0 END) - SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الإيرادات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الإيرادات] ELSE 0 END), 0) AS [النمو ٪] FROM {web} o CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m WHERE YEAR(o.[التاريخ]) >= YEAR(m.md) - 1 GROUP BY DATEPART(quarter, o.[التاريخ]) ORDER BY DATEPART(quarter, o.[التاريخ])"},
+    {"title": "نسبة ترك السلة شهريًا", "type": "line", "table": "web", "xKey": "الشهر", "yKey": "ترك السلة ٪", "sql": "SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], 100.0 * (SUM([الإضافات للسلة]) - SUM([الطلبات])) / NULLIF(SUM([الإضافات للسلة]), 0) AS [ترك السلة ٪] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {web}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الطلبات مقابل العام السابق", "type": "line", "table": "web", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(o.[التاريخ]) AS [الشهر], SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) THEN o.[الطلبات] ELSE 0 END) AS [هذا العام], SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الطلبات] ELSE 0 END) AS [العام السابق] FROM {web} o CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m WHERE YEAR(o.[التاريخ]) >= YEAR(m.md) - 1 GROUP BY MONTH(o.[التاريخ]) ORDER BY [الشهر]"},
+    {"title": "التحويل حسب القناة مقابل العام السابق", "type": "bar", "table": "web", "xKey": "القناة", "series": [{"key": "هذا العام", "label": "التحويل ٪ هذا العام"}, {"key": "العام السابق", "label": "التحويل ٪ العام السابق"}], "sql": "SELECT TOP 12 o.[القناة], 100.0 * SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) THEN o.[الطلبات] ELSE 0 END) / NULLIF(SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) THEN o.[الجلسات] ELSE 0 END), 0) AS [هذا العام], 100.0 * SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الطلبات] ELSE 0 END) / NULLIF(SUM(CASE WHEN YEAR(o.[التاريخ]) = YEAR(m.md) - 1 THEN o.[الجلسات] ELSE 0 END), 0) AS [العام السابق] FROM {web} o CROSS JOIN (SELECT MAX([التاريخ]) AS md FROM {web}) m WHERE YEAR(o.[التاريخ]) >= YEAR(m.md) - 1 GROUP BY o.[القناة] ORDER BY [هذا العام] DESC"},
+    {"title": "أين يتحول الزوار", "type": "table", "table": "web", "sql": "SELECT TOP 10 [الفئة], SUM([الجلسات]) AS [الجلسات], SUM([الطلبات]) AS [الطلبات], 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS [التحويل ٪] FROM {web} GROUP BY [الفئة] ORDER BY [التحويل ٪] DESC"},
+    {"title": "أداء القنوات", "type": "table", "table": "web", "sql": "SELECT TOP 10 [القناة], SUM([الجلسات]) AS [الجلسات], SUM([الطلبات]) AS [الطلبات], 100.0 * SUM([الطلبات]) / NULLIF(SUM([الجلسات]), 0) AS [التحويل ٪], SUM([الإيرادات]) AS [الإيراد] FROM {web} GROUP BY [القناة] ORDER BY [الإيراد] DESC"},
+    {"title": "الإيراد حسب الجهاز", "type": "pie", "table": "web", "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([الإيرادات]) AS value FROM {web} GROUP BY [الجهاز] ORDER BY value DESC"}
+  ]
+}

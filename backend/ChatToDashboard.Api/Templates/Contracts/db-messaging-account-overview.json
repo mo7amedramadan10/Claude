@@ -1,0 +1,171 @@
+{
+  "id": "db-messaging-account-overview",
+  "tables": [
+    {
+      "key": "people",
+      "name": "الأشخاص",
+      "grain": "صف لكل شخص (مستخدم أو عميل محتمل) في حساب المراسلة",
+      "columns": [
+        {
+          "name": "رقم الشخص",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الشخص"
+        },
+        {
+          "name": "تاريخ الانضمام",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ إضافة الشخص إلى الحساب"
+        },
+        {
+          "name": "الشركة",
+          "type": "text",
+          "concept": "customer",
+          "note": "الشركة التي ينتمي إليها الشخص"
+        }
+      ]
+    },
+    {
+      "key": "conversations",
+      "name": "المحادثات",
+      "grain": "صف لكل محادثة دعم",
+      "columns": [
+        {
+          "name": "رقم المحادثة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المحادثة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ بدء المحادثة"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق المحادثة (فارغ إن لم تُغلق)"
+        },
+        {
+          "name": "ساعة الإنشاء",
+          "type": "number",
+          "note": "ساعة بدء المحادثة من 0 إلى 23"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوحة",
+            "معلقة",
+            "مغلقة"
+          ],
+          "note": "حالة المحادثة الحالية"
+        },
+        {
+          "name": "الوكيل",
+          "type": "text",
+          "concept": "owner",
+          "note": "عضو الفريق المسؤول عن المحادثة"
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق الذي يتبعه الوكيل"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفريق",
+      "table": "conversations",
+      "column": "الفريق"
+    },
+    {
+      "label": "عضو الفريق",
+      "table": "conversations",
+      "column": "الوكيل"
+    },
+    {
+      "label": "الفترة",
+      "table": "conversations",
+      "column": "تاريخ الإنشاء"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "أشخاص جدد",
+      "type": "kpi",
+      "table": "people",
+      "sql": "SELECT N'أشخاص جدد' AS label, COUNT(*) AS value FROM {people} WHERE DATEDIFF(month, [تاريخ الانضمام], (SELECT MAX([تاريخ الانضمام]) FROM {people})) = 0"
+    },
+    {
+      "title": "المحادثات الجديدة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات الجديدة' AS label, COUNT(*) AS value FROM {conversations} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) = 0"
+    },
+    {
+      "title": "الأشخاص",
+      "type": "kpi",
+      "table": "people",
+      "sql": "SELECT N'الأشخاص' AS label, COUNT(*) AS value FROM {people}"
+    },
+    {
+      "title": "الشركات",
+      "type": "kpi",
+      "table": "people",
+      "sql": "SELECT N'الشركات' AS label, COUNT(DISTINCT [الشركة]) AS value FROM {people}"
+    },
+    {
+      "title": "المحادثات المفتوحة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات المفتوحة' AS label, COUNT(*) AS value FROM {conversations} WHERE [الحالة] IN (N'مفتوحة', N'معلقة')"
+    },
+    {
+      "title": "المحادثات المغلقة",
+      "type": "kpi",
+      "table": "conversations",
+      "sql": "SELECT N'المحادثات المغلقة' AS label, COUNT(*) AS value FROM {conversations} WHERE [الحالة] = N'مغلقة'"
+    },
+    {
+      "title": "المحادثات المفتوحة والمغلقة",
+      "type": "line",
+      "table": "conversations",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "الجديدة",
+          "label": "الجديدة"
+        },
+        {
+          "key": "المغلقة",
+          "label": "المغلقة"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) AS [الأسبوع], SUM(u.n) AS [الجديدة], SUM(u.c) AS [المغلقة] FROM (SELECT [تاريخ الإنشاء] AS d, 1 AS n, 0 AS c FROM {conversations} UNION ALL SELECT [تاريخ الإغلاق], 0, 1 FROM {conversations} WHERE [الحالة] = N'مغلقة') u WHERE DATEDIFF(day, u.d, (SELECT MAX([تاريخ الإنشاء]) FROM {conversations})) BETWEEN 0 AND 90 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "المحادثات حسب عضو الفريق",
+      "type": "bar",
+      "table": "conversations",
+      "xKey": "الوكيل",
+      "yKey": "عدد المحادثات",
+      "sql": "SELECT TOP 12 [الوكيل], COUNT(*) AS [عدد المحادثات] FROM {conversations} GROUP BY [الوكيل] ORDER BY [عدد المحادثات] DESC"
+    },
+    {
+      "title": "أوقات ذروة المحادثات",
+      "type": "table",
+      "table": "conversations",
+      "sql": "SELECT TOP 7 CASE DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7 WHEN 0 THEN N'الإثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN [ساعة الإنشاء] >= 0 AND [ساعة الإنشاء] < 3 THEN 1 ELSE 0 END) AS [من 0 إلى 3], SUM(CASE WHEN [ساعة الإنشاء] >= 3 AND [ساعة الإنشاء] < 6 THEN 1 ELSE 0 END) AS [من 3 إلى 6], SUM(CASE WHEN [ساعة الإنشاء] >= 6 AND [ساعة الإنشاء] < 9 THEN 1 ELSE 0 END) AS [من 6 إلى 9], SUM(CASE WHEN [ساعة الإنشاء] >= 9 AND [ساعة الإنشاء] < 12 THEN 1 ELSE 0 END) AS [من 9 إلى 12], SUM(CASE WHEN [ساعة الإنشاء] >= 12 AND [ساعة الإنشاء] < 15 THEN 1 ELSE 0 END) AS [من 12 إلى 15], SUM(CASE WHEN [ساعة الإنشاء] >= 15 AND [ساعة الإنشاء] < 18 THEN 1 ELSE 0 END) AS [من 15 إلى 18], SUM(CASE WHEN [ساعة الإنشاء] >= 18 AND [ساعة الإنشاء] < 21 THEN 1 ELSE 0 END) AS [من 18 إلى 21], SUM(CASE WHEN [ساعة الإنشاء] >= 21 AND [ساعة الإنشاء] < 24 THEN 1 ELSE 0 END) AS [من 21 إلى 24] FROM {conversations} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7 ORDER BY DATEDIFF(day, '19000101', [تاريخ الإنشاء]) % 7"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+ "id": "db-tiktok-ads-account",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    },
+    {
+     "name": "التحويلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد التحويلات المنسوبة للإعلان"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي التكلفة",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'إجمالي التكلفة' AS label, SUM([الإنفاق]) AS value FROM {ads}"
+  },
+  {
+   "title": "النقرات (الكل)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'النقرات (الكل)' AS label, SUM([النقرات]) AS value FROM {ads}"
+  },
+  {
+   "title": "التحويلات",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}"
+  },
+  {
+   "title": "معدل النقر (CTR)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "معدل التحويل (CVR)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "تكلفة النقرة (CPC)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة النقرة (CPC)' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "تكلفة الاستحواذ (CPA)",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'تكلفة الاستحواذ (CPA)' AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads}"
+  },
+  {
+   "title": "التكلفة يوميًا",
+   "type": "line",
+   "table": "ads",
+   "xKey": "اليوم",
+   "yKey": "التكلفة",
+   "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الإنفاق]) AS [التكلفة] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "التحويلات ومعدل التحويل",
+   "type": "line",
+   "table": "ads",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "التحويلات",
+     "label": "التحويلات"
+    },
+    {
+     "key": "معدل التحويل ٪",
+     "label": "معدل التحويل ٪"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([التحويلات]) AS [التحويلات], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل ٪] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  }
+ ]
+}

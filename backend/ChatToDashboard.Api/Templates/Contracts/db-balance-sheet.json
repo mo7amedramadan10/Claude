@@ -1,0 +1,137 @@
+{
+ "id": "db-balance-sheet",
+ "tables": [
+  {
+   "key": "balances",
+   "name": "أرصدة الميزانية",
+   "grain": "صف لكل حساب في كل تاريخ إقفال",
+   "columns": [
+    {
+     "name": "تاريخ الرصيد",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "تاريخ الإقفال الذي يخصّه الرصيد مثل نهاية الشهر"
+    },
+    {
+     "name": "الحساب",
+     "type": "text",
+     "key": true,
+     "note": "اسم حساب الميزانية مثل النقد أو المخزون أو القروض"
+    },
+    {
+     "name": "التصنيف",
+     "type": "text",
+     "values": [
+      "أصول متداولة",
+      "أصول ثابتة",
+      "خصوم متداولة",
+      "خصوم طويلة الأجل",
+      "حقوق الملكية"
+     ],
+     "note": "موقع الحساب في الميزانية العمومية"
+    },
+    {
+     "name": "الرصيد",
+     "type": "number",
+     "concept": "balance",
+     "note": "رصيد الحساب في تاريخ الإقفال بقيمة موجبة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "التاريخ",
+   "table": "balances",
+   "column": "تاريخ الرصيد"
+  },
+  {
+   "label": "التصنيف",
+   "table": "balances",
+   "column": "التصنيف"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الأصول",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'إجمالي الأصول' AS label, SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة', N'أصول ثابتة') THEN [الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "الأصول المتداولة",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'الأصول المتداولة' AS label, SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة') THEN [الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "الخصوم المتداولة",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'الخصوم المتداولة' AS label, SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة') THEN [الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "إجمالي الخصوم",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'إجمالي الخصوم' AS label, SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة', N'خصوم طويلة الأجل') THEN [الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "حقوق الملكية",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'حقوق الملكية' AS label, SUM(CASE WHEN [التصنيف] IN (N'حقوق الملكية') THEN [الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "نسبة التداول",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'نسبة التداول' AS label, 1.0 * SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة') THEN [الرصيد] ELSE 0 END) / NULLIF(SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة') THEN [الرصيد] ELSE 0 END), 0) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "الأصول مقابل الخصوم وحقوق الملكية",
+   "type": "bar",
+   "table": "balances",
+   "xKey": "تاريخ الإقفال",
+   "series": [
+    {
+     "key": "الخصوم المتداولة",
+     "label": "الخصوم المتداولة"
+    },
+    {
+     "key": "الخصوم طويلة الأجل",
+     "label": "الخصوم طويلة الأجل"
+    },
+    {
+     "key": "حقوق الملكية",
+     "label": "حقوق الملكية"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ الرصيد], 'yyyy-MM') AS [تاريخ الإقفال], SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة') THEN [الرصيد] ELSE 0 END) AS [الخصوم المتداولة], SUM(CASE WHEN [التصنيف] IN (N'خصوم طويلة الأجل') THEN [الرصيد] ELSE 0 END) AS [الخصوم طويلة الأجل], SUM(CASE WHEN [التصنيف] IN (N'حقوق الملكية') THEN [الرصيد] ELSE 0 END) AS [حقوق الملكية] FROM {balances} WHERE [تاريخ الرصيد] IS NOT NULL AND [تاريخ الرصيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الرصيد])), MONTH(MAX([تاريخ الرصيد])), 1) FROM {balances})) GROUP BY FORMAT([تاريخ الرصيد], 'yyyy-MM') ORDER BY [تاريخ الإقفال]"
+  },
+  {
+   "title": "تركيبة الأصول",
+   "type": "pie",
+   "table": "balances",
+   "sql": "SELECT TOP 6 [الحساب] AS label, SUM([الرصيد]) AS value FROM {balances} WHERE [التصنيف] IN (N'أصول متداولة', N'أصول ثابتة') AND [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances}) GROUP BY [الحساب] ORDER BY value DESC"
+  },
+  {
+   "title": "الأصول والخصوم المتداولة",
+   "type": "line",
+   "table": "balances",
+   "xKey": "تاريخ الإقفال",
+   "series": [
+    {
+     "key": "الأصول المتداولة",
+     "label": "الأصول المتداولة"
+    },
+    {
+     "key": "الخصوم المتداولة",
+     "label": "الخصوم المتداولة"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الرصيد], 'yyyy-MM') AS [تاريخ الإقفال], SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة') THEN [الرصيد] ELSE 0 END) AS [الأصول المتداولة], SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة') THEN [الرصيد] ELSE 0 END) AS [الخصوم المتداولة] FROM {balances} WHERE [تاريخ الرصيد] IS NOT NULL GROUP BY FORMAT([تاريخ الرصيد], 'yyyy-MM') ORDER BY [تاريخ الإقفال]"
+  }
+ ]
+}

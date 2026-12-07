@@ -1,0 +1,41 @@
+{
+  "id": "db-opportunities-performance",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"},
+        {"name": "الحملة", "type": "text", "note": "الحملة التسويقية التي ولّدت الصفقة"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل شهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة المبيعات المستهدفة للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "الحملة", "table": "deals", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "عدد الفرص", "type": "kpi", "table": "deals", "sql": "SELECT N'عدد الفرص' AS label, COUNT(*) AS value FROM {deals}"},
+    {"title": "قيمة الفرص", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الفرص' AS label, SUM([قيمة الصفقة]) AS value FROM {deals}"},
+    {"title": "الفرص الرابحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الفرص الرابحة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الفرص المغلقة", "type": "kpi", "table": "deals", "sql": "SELECT N'الفرص المغلقة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة')"},
+    {"title": "قيمة الفرص الجارية", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الفرص الجارية' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة'"},
+    {"title": "الفرص الرابحة حسب الحملة", "type": "bar", "table": "deals", "xKey": "الحملة", "yKey": "الفرص الرابحة", "sql": "SELECT TOP 12 [الحملة], COUNT(*) AS [الفرص الرابحة] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [الحملة] ORDER BY [الفرص الرابحة] DESC"},
+    {"title": "هدف المبيعات الشهري", "type": "kpi", "table": "deals", "sql": "SELECT N'تحقيق هدف المبيعات الشهري ٪' AS label, 100.0 * SUM([قيمة الصفقة]) / NULLIF((SELECT SUM(t.[المستهدف]) FROM {targets} t WHERE DATEDIFF(month, t.[الشهر], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 0) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0"},
+    {"title": "الشهر الحالي مقابل السابق", "type": "bar", "table": "deals", "xKey": "البند", "series": [{"key": "الشهر السابق", "label": "الشهر السابق"}, {"key": "الشهر الحالي", "label": "الشهر الحالي"}], "sql": "SELECT v.[البند], v.[الشهر السابق], v.[الشهر الحالي] FROM (VALUES (N'فرص جديدة', (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0), 1), (N'رابحة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 2), (N'مغلقة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 3), (N'خاسرة', (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مخسورة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 1), (SELECT COUNT(*) FROM {deals} WHERE [الحالة] = N'مخسورة' AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 4)) v([البند], [الشهر السابق], [الشهر الحالي], [الترتيب]) ORDER BY v.[الترتيب]"}
+  ]
+}

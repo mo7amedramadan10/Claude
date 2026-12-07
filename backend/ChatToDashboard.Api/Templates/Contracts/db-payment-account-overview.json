@@ -1,0 +1,177 @@
+{
+ "id": "db-payment-account-overview",
+ "tables": [
+  {
+   "key": "payments",
+   "name": "معاملات حساب المدفوعات",
+   "grain": "صف لكل معاملة في حساب المدفوعات الإلكترونية",
+   "columns": [
+    {
+     "name": "رقم المعاملة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المعاملة كما يظهر في كشف الحساب"
+    },
+    {
+     "name": "تاريخ المعاملة",
+     "type": "date",
+     "note": "تاريخ تنفيذ المعاملة"
+    },
+    {
+     "name": "نوع المعاملة",
+     "type": "text",
+     "values": [
+      "بيع",
+      "استرداد",
+      "دفعة مرسلة"
+     ],
+     "note": "بيع لمبلغ مستلم من عميل، استرداد لمبلغ معاد، دفعة مرسلة لمبلغ محوَّل لطرف آخر"
+    },
+    {
+     "name": "المستفيد",
+     "type": "text",
+     "note": "الطرف الآخر في المعاملة"
+    },
+    {
+     "name": "العملة",
+     "type": "text",
+     "note": "عملة المعاملة"
+    },
+    {
+     "name": "المبلغ الإجمالي",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "مبلغ المعاملة قبل الرسوم بقيمة موجبة"
+    },
+    {
+     "name": "الرسوم",
+     "type": "number",
+     "note": "رسوم بوابة الدفع على المعاملة"
+    },
+    {
+     "name": "تكلفة الشحن",
+     "type": "number",
+     "concept": "cost",
+     "note": "تكلفة الشحن المحصَّلة ضمن المعاملة"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "values": [
+      "مكتملة",
+      "معلّقة"
+     ],
+     "note": "حالة تنفيذ المعاملة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "payments",
+   "column": "تاريخ المعاملة"
+  },
+  {
+   "label": "العملة",
+   "table": "payments",
+   "column": "العملة"
+  },
+  {
+   "label": "نوع المعاملة",
+   "table": "payments",
+   "column": "نوع المعاملة"
+  },
+  {
+   "label": "الحالة",
+   "table": "payments",
+   "column": "الحالة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي المبيعات",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'إجمالي المبيعات' AS label, SUM(CASE WHEN [نوع المعاملة] = N'بيع' THEN [المبلغ الإجمالي] ELSE 0 END) AS value FROM {payments}"
+  },
+  {
+   "title": "صافي المبيعات",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'صافي المبيعات' AS label, SUM(CASE [نوع المعاملة] WHEN N'بيع' THEN [المبلغ الإجمالي] - ISNULL([الرسوم], 0) WHEN N'استرداد' THEN -[المبلغ الإجمالي] ELSE 0 END) AS value FROM {payments}"
+  },
+  {
+   "title": "الرصيد",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'الرصيد' AS label, SUM(CASE WHEN [الحالة] <> N'مكتملة' THEN 0 WHEN [نوع المعاملة] = N'بيع' THEN [المبلغ الإجمالي] - ISNULL([الرسوم], 0) ELSE -[المبلغ الإجمالي] END) AS value FROM {payments}"
+  },
+  {
+   "title": "الرسوم",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'الرسوم' AS label, SUM([الرسوم]) AS value FROM {payments}"
+  },
+  {
+   "title": "المستردات",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'المستردات' AS label, SUM(CASE WHEN [نوع المعاملة] = N'استرداد' THEN [المبلغ الإجمالي] ELSE 0 END) AS value FROM {payments}"
+  },
+  {
+   "title": "تكاليف الشحن",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'تكاليف الشحن' AS label, SUM([تكلفة الشحن]) AS value FROM {payments}"
+  },
+  {
+   "title": "المعاملات",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'المعاملات' AS label, COUNT(*) AS value FROM {payments}"
+  },
+  {
+   "title": "متوسط سعر البيع",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'متوسط سعر البيع' AS label, SUM(CASE WHEN [نوع المعاملة] = N'بيع' THEN [المبلغ الإجمالي] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع المعاملة] = N'بيع' THEN 1 ELSE 0 END), 0) AS value FROM {payments}"
+  },
+  {
+   "title": "إجمالي وصافي المبيعات",
+   "type": "line",
+   "table": "payments",
+   "xKey": "بداية الأسبوع",
+   "series": [
+    {
+     "key": "إجمالي المبيعات",
+     "label": "إجمالي المبيعات"
+    },
+    {
+     "key": "صافي المبيعات",
+     "label": "صافي المبيعات"
+    }
+   ],
+   "sql": "SELECT TOP 26 FORMAT(DATEADD(week, DATEDIFF(week, 0, [تاريخ المعاملة]), 0), 'yyyy-MM-dd') AS [بداية الأسبوع], SUM(CASE WHEN [نوع المعاملة] = N'بيع' THEN [المبلغ الإجمالي] ELSE 0 END) AS [إجمالي المبيعات], SUM(CASE [نوع المعاملة] WHEN N'بيع' THEN [المبلغ الإجمالي] - ISNULL([الرسوم], 0) WHEN N'استرداد' THEN -[المبلغ الإجمالي] ELSE 0 END) AS [صافي المبيعات] FROM {payments} WHERE [تاريخ المعاملة] IS NOT NULL AND [تاريخ المعاملة] >= DATEADD(week, -25, (SELECT MAX([تاريخ المعاملة]) FROM {payments})) GROUP BY FORMAT(DATEADD(week, DATEDIFF(week, 0, [تاريخ المعاملة]), 0), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"
+  },
+  {
+   "title": "الرصيد حسب العملة",
+   "type": "pie",
+   "table": "payments",
+   "sql": "SELECT TOP 6 [العملة] AS label, SUM(CASE WHEN [الحالة] <> N'مكتملة' THEN 0 WHEN [نوع المعاملة] = N'بيع' THEN [المبلغ الإجمالي] - ISNULL([الرسوم], 0) ELSE -[المبلغ الإجمالي] END) AS value FROM {payments} GROUP BY [العملة] ORDER BY value DESC"
+  },
+  {
+   "title": "معاملات معلّقة",
+   "type": "kpi",
+   "table": "payments",
+   "sql": "SELECT N'معاملات معلّقة' AS label, SUM(CASE WHEN [الحالة] = N'معلّقة' THEN 1 ELSE 0 END) AS value FROM {payments}"
+  },
+  {
+   "title": "المدفوعات المرسلة حسب المعاملة",
+   "type": "table",
+   "table": "payments",
+   "sql": "SELECT TOP 10 [رقم المعاملة] AS [المعاملة], [تاريخ المعاملة] AS [التاريخ], [المستفيد], [المبلغ الإجمالي], [الحالة] FROM {payments} WHERE [نوع المعاملة] = N'دفعة مرسلة' ORDER BY [تاريخ المعاملة] DESC"
+  }
+ ]
+}

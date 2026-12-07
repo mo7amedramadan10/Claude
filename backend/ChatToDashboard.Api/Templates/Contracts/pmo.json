@@ -1,0 +1,58 @@
+{
+  "id": "pmo",
+  "tables": [
+    {
+      "key": "projects",
+      "name": "المشاريع",
+      "grain": "صف لكل مشروع أو مبادرة",
+      "columns": [
+        {"name": "المشروع", "type": "text", "concept": "project", "key": true, "note": "اسم المشروع أو المبادرة"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "note": "القطاع الذي يتبعه المشروع"},
+        {"name": "مدير المشروع", "type": "text", "concept": "owner", "note": "اسم مدير المشروع"},
+        {"name": "المرحلة", "type": "text", "values": ["البدء", "التخطيط", "التنفيذ", "الاختبار", "الإغلاق"], "note": "المرحلة الحالية في دورة حياة المشروع"},
+        {"name": "الحالة", "type": "text", "concept": "task_status", "values": ["في المسار", "في خطر", "متأخر", "مكتمل"], "note": "حالة صحة المشروع الحالية"},
+        {"name": "نسبة الإنجاز", "type": "number", "concept": "percentage", "note": "نسبة إنجاز المشروع من 0 إلى 100"},
+        {"name": "الميزانية المعتمدة", "type": "number", "concept": "budget", "note": "إجمالي الميزانية المعتمدة للمشروع"},
+        {"name": "التكلفة الفعلية", "type": "number", "concept": "cost", "note": "ما صُرف فعليًا على المشروع حتى الآن"}
+      ]
+    },
+    {
+      "key": "milestones",
+      "name": "المعالم",
+      "grain": "صف لكل معلم في مشروع",
+      "columns": [
+        {"name": "المعلم", "type": "text", "concept": "name", "key": true, "note": "اسم المعلم (Milestone)"},
+        {"name": "تاريخ الإنجاز", "type": "date", "concept": "close_date", "note": "تاريخ الإنجاز الفعلي (فارغ إن لم يُنجز)"}
+      ]
+    },
+    {
+      "key": "risks",
+      "name": "المخاطر",
+      "grain": "صف لكل خطر مسجّل",
+      "columns": [
+        {"name": "رقم الخطر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الخطر في سجل المخاطر"},
+        {"name": "المشروع", "type": "text", "concept": "project", "note": "المشروع الذي يخصّه الخطر (كما في جدول المشاريع)"},
+        {"name": "الشدة", "type": "text", "concept": "priority", "values": ["حرجة", "عالية", "متوسطة", "منخفضة"], "note": "شدة الخطر"},
+        {"name": "حالة الخطر", "type": "text", "values": ["مفتوح", "مغلق"], "note": "هل ما زال الخطر مفتوحًا"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "القطاع", "table": "projects", "column": "القطاع"},
+    {"label": "الحالة", "table": "projects", "column": "الحالة"},
+    {"label": "المرحلة", "table": "projects", "column": "المرحلة"},
+    {"label": "مدير المشروع", "table": "projects", "column": "مدير المشروع"}
+  ],
+  "widgets": [
+    {"title": "المشاريع النشطة", "type": "kpi", "table": "projects", "sql": "SELECT N'المشاريع النشطة' AS label, SUM(CASE WHEN [الحالة] <> N'مكتمل' THEN 1 ELSE 0 END) AS value FROM {projects}"},
+    {"title": "متوسط الإنجاز", "type": "kpi", "table": "projects", "sql": "SELECT N'متوسط الإنجاز ٪' AS label, AVG([نسبة الإنجاز]) AS value FROM {projects}"},
+    {"title": "مشاريع متأخرة", "type": "kpi", "table": "projects", "sql": "SELECT N'مشاريع متأخرة' AS label, SUM(CASE WHEN [الحالة] = N'متأخر' THEN 1 ELSE 0 END) AS value FROM {projects}"},
+    {"title": "الصرف من الميزانية", "type": "kpi", "table": "projects", "sql": "SELECT N'الصرف من الميزانية ٪' AS label, 100.0 * SUM([التكلفة الفعلية]) / NULLIF(SUM([الميزانية المعتمدة]), 0) AS value FROM {projects}"},
+    {"title": "نسبة الإنجاز التراكمية", "type": "line", "table": "milestones", "sql": "SELECT TOP 24 FORMAT([تاريخ الإنجاز], 'yyyy-MM') AS [الشهر], 100.0 * SUM(COUNT(*)) OVER (ORDER BY MIN([تاريخ الإنجاز])) / NULLIF((SELECT COUNT(*) FROM {milestones}), 0) AS [نسبة الإنجاز التراكمية ٪] FROM {milestones} WHERE [تاريخ الإنجاز] IS NOT NULL GROUP BY FORMAT([تاريخ الإنجاز], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "نسبة الإنجاز التراكمية ٪"},
+    {"title": "المشاريع حسب الحالة", "type": "pie", "table": "projects", "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {projects} GROUP BY [الحالة] ORDER BY value DESC"},
+    {"title": "الإنجاز حسب القطاع", "type": "bar", "table": "projects", "sql": "SELECT TOP 12 [القطاع], AVG([نسبة الإنجاز]) AS [متوسط الإنجاز ٪] FROM {projects} GROUP BY [القطاع] ORDER BY [متوسط الإنجاز ٪] DESC", "xKey": "القطاع", "yKey": "متوسط الإنجاز ٪"},
+    {"title": "الميزانية: المخطط مقابل الفعلي", "type": "bar", "table": "projects", "sql": "SELECT TOP 12 [القطاع], SUM([الميزانية المعتمدة]) AS [المخطط], SUM([التكلفة الفعلية]) AS [الفعلي] FROM {projects} GROUP BY [القطاع] ORDER BY [المخطط] DESC", "xKey": "القطاع", "series": [{"key": "المخطط", "label": "المخطط"}, {"key": "الفعلي", "label": "الفعلي"}]},
+    {"title": "المشاريع الأعلى مخاطرة", "type": "table", "table": "projects", "sql": "SELECT TOP 10 p.[المشروع], p.[مدير المشروع] AS [المدير], p.[الحالة], SUM(CASE WHEN r.[حالة الخطر] = N'مفتوح' THEN 1 ELSE 0 END) AS [المخاطر المفتوحة], SUM(CASE WHEN r.[حالة الخطر] = N'مفتوح' AND r.[الشدة] IN (N'حرجة', N'عالية') THEN 1 ELSE 0 END) AS [حرجة وعالية], MAX(p.[نسبة الإنجاز]) AS [الإنجاز ٪] FROM {projects} p LEFT JOIN {risks} r ON r.[المشروع] = p.[المشروع] GROUP BY p.[المشروع], p.[مدير المشروع], p.[الحالة] ORDER BY [حرجة وعالية] DESC, [المخاطر المفتوحة] DESC"},
+    {"title": "مراحل المبادرات", "type": "funnel", "table": "projects", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {projects} GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'البدء' THEN 1 WHEN N'التخطيط' THEN 2 WHEN N'التنفيذ' THEN 3 WHEN N'الاختبار' THEN 4 WHEN N'الإغلاق' THEN 5 ELSE 9 END"}
+  ]
+}

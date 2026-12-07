@@ -1,0 +1,322 @@
+{
+  "id": "pl-hse-safety-v2",
+  "tables": [
+    {
+      "key": "incidents",
+      "name": "سجل الحوادث",
+      "grain": "صف لكل حدث سلامة مبلَّغ عنه (حادث أو شبه حادث)",
+      "columns": [
+        {
+          "name": "رقم الحادث",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف البلاغ أو الحادث"
+        },
+        {
+          "name": "تاريخ الحادث",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ وقوع الحدث"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "موقع العمل الذي وقع فيه الحدث"
+        },
+        {
+          "name": "القطاع",
+          "type": "text",
+          "concept": "sector",
+          "note": "قطاع النشاط الذي يتبعه الموقع"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة التي وقع الحدث ضمنها"
+        },
+        {
+          "name": "نوع الحدث",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "شبه حادث",
+            "إسعاف أولي",
+            "إصابة مسجلة",
+            "إصابة مضيعة للوقت",
+            "ضرر ممتلكات",
+            "بيئي"
+          ],
+          "note": "تصنيف الحدث؛ الإصابة المضيعة للوقت تُعدّ إصابة مسجلة أيضًا في المعدلات"
+        },
+        {
+          "name": "الشدة",
+          "type": "text",
+          "values": [
+            "طفيفة",
+            "متوسطة",
+            "كبيرة",
+            "حرجة"
+          ],
+          "note": "شدة الحدث الفعلية أو المحتملة"
+        },
+        {
+          "name": "الوردية",
+          "type": "text",
+          "note": "وردية العمل وقت الحدث (صباحية، مسائية، ليلية)"
+        },
+        {
+          "name": "فئة المصاب",
+          "type": "text",
+          "values": [
+            "موظف",
+            "مقاول"
+          ],
+          "note": "هل المعنيّ بالحدث موظف أم عامل مقاول"
+        },
+        {
+          "name": "موضع الإصابة",
+          "type": "text",
+          "note": "العضو المصاب (اليد، الظهر، العين…)؛ فارغ إن لم تقع إصابة"
+        },
+        {
+          "name": "الأيام الضائعة",
+          "type": "number",
+          "concept": "duration_days",
+          "note": "أيام العمل الضائعة بسبب الإصابة"
+        },
+        {
+          "name": "السبب الجذري",
+          "type": "text",
+          "note": "السبب الجذري بحسب التحقيق"
+        }
+      ]
+    },
+    {
+      "key": "hours",
+      "name": "ساعات العمل",
+      "grain": "صف لكل شهر وموقع وإدارة وفئة عاملين",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "أول يوم في الشهر"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "موقع العمل"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "key": true,
+          "note": "الإدارة"
+        },
+        {
+          "name": "فئة العاملين",
+          "type": "text",
+          "key": true,
+          "values": [
+            "موظف",
+            "مقاول"
+          ],
+          "note": "موظفو الجهة أم عمالة المقاولين"
+        },
+        {
+          "name": "القطاع",
+          "type": "text",
+          "concept": "sector",
+          "note": "قطاع النشاط الذي يتبعه الموقع"
+        },
+        {
+          "name": "عدد العاملين",
+          "type": "number",
+          "concept": "headcount",
+          "note": "عدد العاملين في نهاية الشهر"
+        },
+        {
+          "name": "ساعات العمل",
+          "type": "number",
+          "concept": "hours",
+          "note": "إجمالي ساعات العمل الفعلية خلال الشهر"
+        }
+      ]
+    },
+    {
+      "key": "sites",
+      "name": "مستهدفات المواقع",
+      "grain": "صف لكل موقع عمل",
+      "columns": [
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "موقع العمل"
+        },
+        {
+          "name": "مستهدف TRIR",
+          "type": "number",
+          "concept": "target",
+          "note": "الحد الأعلى المستهدف لمعدل الإصابات المسجلة للموقع"
+        },
+        {
+          "name": "مستهدف LTIFR",
+          "type": "number",
+          "concept": "target",
+          "note": "الحد الأعلى المستهدف لمعدل تكرار الإصابات المضيعة للوقت"
+        }
+      ]
+    },
+    {
+      "key": "actions",
+      "name": "الإجراءات التصحيحية",
+      "grain": "صف لكل إجراء تصحيحي أو ملاحظة سلامة",
+      "columns": [
+        {
+          "name": "رقم الإجراء",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإجراء"
+        },
+        {
+          "name": "تاريخ الفتح",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ تسجيل الإجراء"
+        },
+        {
+          "name": "تاريخ الاستحقاق",
+          "type": "date",
+          "concept": "due_date",
+          "note": "الموعد المحدد لإغلاق الإجراء"
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ إغلاق الإجراء فعليًا؛ فارغ إن كان مفتوحًا"
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "الموقع الذي يخصّه الإجراء"
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية الإجراء"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مفتوح",
+            "مغلق"
+          ],
+          "note": "حالة الإجراء الحالية"
+        }
+      ]
+    },
+    {
+      "key": "training",
+      "name": "تدريب السلامة",
+      "grain": "صف لكل موظف ودورة سلامة إلزامية",
+      "columns": [
+        {
+          "name": "رقم التسجيل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف تسجيل الموظف في الدورة"
+        },
+        {
+          "name": "الإدارة",
+          "type": "text",
+          "concept": "department",
+          "note": "إدارة الموظف"
+        },
+        {
+          "name": "الساعات",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات الدورة"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتمل",
+            "غير مكتمل"
+          ],
+          "note": "هل أتمّ الموظف الدورة"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "القطاع", "table": "incidents", "column": "القطاع"},
+    {"label": "الموقع", "table": "incidents", "column": "الموقع"},
+    {"label": "تاريخ الحادث", "table": "incidents", "column": "تاريخ الحادث"}
+  ],
+  "widgets": [
+    {"title": "TRIR", "type": "kpi", "table": "incidents", "sql": "SELECT N'معدل الإصابات المسجلة TRIR' AS label, 200000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')) / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) AS value"},
+    {"title": "LTIFR", "type": "kpi", "table": "incidents", "sql": "SELECT N'معدل تكرار الإصابات المضيعة للوقت LTIFR' AS label, 1000000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] = N'إصابة مضيعة للوقت') / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) AS value"},
+    {"title": "الحوادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'الحوادث' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] <> N'شبه حادث'"},
+    {"title": "شبه الحوادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'شبه الحوادث' AS label, COUNT(*) AS value FROM {incidents} WHERE [نوع الحدث] = N'شبه حادث'"},
+    {"title": "أيام منذ آخر حادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'أيام منذ آخر حادث' AS label, DATEDIFF(day, MAX([تاريخ الحادث]), GETDATE()) AS value FROM {incidents} WHERE [نوع الحدث] <> N'شبه حادث'"},
+    {"title": "أيام بلا حوادث مسجلة", "type": "kpi", "table": "incidents", "sql": "SELECT N'أيام بلا حوادث مسجلة' AS label, DATEDIFF(day, MAX([تاريخ الحادث]), GETDATE()) AS value FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')"},
+    {"title": "الحوادث شهريًا مقابل العام السابق", "type": "bar", "table": "incidents", "xKey": "الشهر", "series": [{"key": "العام السابق", "label": "العام السابق"}, {"key": "هذا العام", "label": "هذا العام"}], "sql": "SELECT TOP 12 FORMAT(i.[تاريخ الحادث], 'MM') AS [الشهر], SUM(CASE WHEN YEAR(i.[تاريخ الحادث]) = m.y - 1 THEN 1 ELSE 0 END) AS [العام السابق], SUM(CASE WHEN YEAR(i.[تاريخ الحادث]) = m.y THEN 1 ELSE 0 END) AS [هذا العام] FROM {incidents} i CROSS JOIN (SELECT YEAR(MAX([تاريخ الحادث])) AS y FROM {incidents}) m WHERE i.[نوع الحدث] <> N'شبه حادث' AND YEAR(i.[تاريخ الحادث]) >= m.y - 1 GROUP BY FORMAT(i.[تاريخ الحادث], 'MM') ORDER BY [الشهر]"},
+    {"title": "الأحداث حسب النوع", "type": "bar", "table": "incidents", "xKey": "نوع الحدث", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [نوع الحدث], COUNT(*) AS [عدد الأحداث] FROM {incidents} GROUP BY [نوع الحدث] ORDER BY [عدد الأحداث] DESC"},
+    {"title": "TRIR حسب الموقع", "type": "bar", "table": "hours", "xKey": "الموقع", "yKey": "معدل TRIR", "sql": "SELECT TOP 12 h.[الموقع], 200000.0 * (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') AND i.[الموقع] = h.[الموقع]) / NULLIF(SUM(h.[ساعات العمل]), 0) AS [معدل TRIR] FROM {hours} h GROUP BY h.[الموقع] ORDER BY [معدل TRIR] DESC"},
+    {"title": "حسب الشدة", "type": "pie", "table": "incidents", "sql": "SELECT TOP 6 [الشدة] AS label, COUNT(*) AS value FROM {incidents} GROUP BY [الشدة] ORDER BY value DESC"},
+    {"title": "TRIR مقابل المستهدف", "type": "kpi", "table": "incidents", "sql": "SELECT N'TRIR من المستهدف ٪' AS label, 100.0 * 200000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')) / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) / NULLIF((SELECT AVG([مستهدف TRIR]) FROM {sites}), 0) AS value"},
+    {"title": "LTIFR مقابل المستهدف", "type": "kpi", "table": "incidents", "sql": "SELECT N'LTIFR من المستهدف ٪' AS label, 100.0 * 1000000.0 * (SELECT COUNT(*) FROM {incidents} WHERE [نوع الحدث] = N'إصابة مضيعة للوقت') / NULLIF((SELECT SUM([ساعات العمل]) FROM {hours}), 0) / NULLIF((SELECT AVG([مستهدف LTIFR]) FROM {sites}), 0) AS value"},
+    {"title": "الإجراءات المغلقة", "type": "kpi", "table": "actions", "sql": "SELECT N'الإجراءات المغلقة' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مغلق'"},
+    {"title": "الالتزام بالتدريب", "type": "kpi", "table": "training", "sql": "SELECT N'الالتزام بالتدريب ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {training}"},
+    {"title": "ساعات العمل", "type": "kpi", "table": "hours", "sql": "SELECT N'ساعات العمل' AS label, SUM([ساعات العمل]) AS value FROM {hours}"},
+    {"title": "المواقع المحققة للمستهدف", "type": "kpi", "table": "sites", "sql": "SELECT N'المواقع المحققة لمستهدف TRIR ٪' AS label, 100.0 * SUM(CASE WHEN 200000.0 * ISNULL(a.c, 0) / NULLIF(b.hh, 0) <= s.[مستهدف TRIR] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {sites} s OUTER APPLY (SELECT SUM(CASE WHEN i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') THEN 1 ELSE 0 END) AS c, SUM(CASE WHEN i.[نوع الحدث] <> N'شبه حادث' THEN 1 ELSE 0 END) AS n FROM {incidents} i WHERE i.[الموقع] = s.[الموقع]) a OUTER APPLY (SELECT SUM(h.[ساعات العمل]) AS hh FROM {hours} h WHERE h.[الموقع] = s.[الموقع]) b"},
+    {"title": "TRIR وLTIFR متحرك 12 شهرًا", "type": "line", "table": "hours", "xKey": "الشهر", "series": [{"key": "معدل TRIR", "label": "TRIR"}, {"key": "معدل LTIFR", "label": "LTIFR"}], "sql": "SELECT TOP 24 FORMAT(h.[الشهر], 'yyyy-MM') AS [الشهر], 200000.0 * (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') AND i.[تاريخ الحادث] > DATEADD(month, -12, EOMONTH(h.[الشهر])) AND i.[تاريخ الحادث] <= EOMONTH(h.[الشهر])) / NULLIF((SELECT SUM(h2.[ساعات العمل]) FROM {hours} h2 WHERE h2.[الشهر] > DATEADD(month, -12, EOMONTH(h.[الشهر])) AND h2.[الشهر] <= EOMONTH(h.[الشهر])), 0) AS [معدل TRIR], 1000000.0 * (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] = N'إصابة مضيعة للوقت' AND i.[تاريخ الحادث] > DATEADD(month, -12, EOMONTH(h.[الشهر])) AND i.[تاريخ الحادث] <= EOMONTH(h.[الشهر])) / NULLIF((SELECT SUM(h2.[ساعات العمل]) FROM {hours} h2 WHERE h2.[الشهر] > DATEADD(month, -12, EOMONTH(h.[الشهر])) AND h2.[الشهر] <= EOMONTH(h.[الشهر])), 0) AS [معدل LTIFR] FROM {hours} h WHERE h.[الشهر] IS NOT NULL GROUP BY h.[الشهر] ORDER BY h.[الشهر]"},
+    {"title": "تغير TRIR عن العام السابق", "type": "bar", "table": "sites", "xKey": "الموقع", "yKey": "تغير TRIR", "sql": "SELECT TOP 12 s.[الموقع], 200000.0 * ISNULL(a.c1, 0) / NULLIF(b.h1, 0) - 200000.0 * ISNULL(a.c0, 0) / NULLIF(b.h0, 0) AS [تغير TRIR] FROM {sites} s OUTER APPLY (SELECT SUM(CASE WHEN YEAR(i.[تاريخ الحادث]) = m.y THEN 1 ELSE 0 END) AS c1, SUM(CASE WHEN YEAR(i.[تاريخ الحادث]) = m.y - 1 THEN 1 ELSE 0 END) AS c0 FROM {incidents} i CROSS JOIN (SELECT YEAR(MAX([تاريخ الحادث])) AS y FROM {incidents}) m WHERE i.[الموقع] = s.[الموقع] AND i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت')) a OUTER APPLY (SELECT SUM(CASE WHEN YEAR(h.[الشهر]) = m.y THEN h.[ساعات العمل] ELSE 0 END) AS h1, SUM(CASE WHEN YEAR(h.[الشهر]) = m.y - 1 THEN h.[ساعات العمل] ELSE 0 END) AS h0 FROM {hours} h CROSS JOIN (SELECT YEAR(MAX([تاريخ الحادث])) AS y FROM {incidents}) m WHERE h.[الموقع] = s.[الموقع]) b ORDER BY [تغير TRIR] DESC"},
+    {"title": "TRIR حسب القطاع", "type": "bar", "table": "hours", "xKey": "القطاع", "yKey": "معدل TRIR", "sql": "SELECT TOP 12 h.[القطاع], 200000.0 * (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') AND i.[القطاع] = h.[القطاع]) / NULLIF(SUM(h.[ساعات العمل]), 0) AS [معدل TRIR] FROM {hours} h GROUP BY h.[القطاع] ORDER BY [معدل TRIR] DESC"},
+    {"title": "ترتيب المواقع", "type": "table", "table": "sites", "sql": "SELECT TOP 15 s.[الموقع], 200000.0 * ISNULL(a.c, 0) / NULLIF(b.hh, 0) AS [معدل TRIR], ISNULL(a.n, 0) AS [الحوادث], CASE WHEN 200000.0 * ISNULL(a.c, 0) / NULLIF(b.hh, 0) <= s.[مستهدف TRIR] THEN N'حقق المستهدف' WHEN 200000.0 * ISNULL(a.c, 0) / NULLIF(b.hh, 0) <= 1.2 * s.[مستهدف TRIR] THEN N'قريب' ELSE N'لم يحقق' END AS [الحالة] FROM {sites} s OUTER APPLY (SELECT SUM(CASE WHEN i.[نوع الحدث] IN (N'إصابة مسجلة', N'إصابة مضيعة للوقت') THEN 1 ELSE 0 END) AS c, SUM(CASE WHEN i.[نوع الحدث] <> N'شبه حادث' THEN 1 ELSE 0 END) AS n FROM {incidents} i WHERE i.[الموقع] = s.[الموقع]) a OUTER APPLY (SELECT SUM(h.[ساعات العمل]) AS hh FROM {hours} h WHERE h.[الموقع] = s.[الموقع]) b ORDER BY [معدل TRIR]"},
+    {"title": "إجراءات مفتوحة", "type": "kpi", "table": "actions", "sql": "SELECT N'إجراءات مفتوحة' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مفتوح'"},
+    {"title": "متأخرة", "type": "kpi", "table": "actions", "sql": "SELECT N'إجراءات متأخرة' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مفتوح' AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date)"},
+    {"title": "متوسط أيام الإغلاق", "type": "kpi", "table": "actions", "sql": "SELECT N'متوسط أيام الإغلاق (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الفتح], [تاريخ الإغلاق])) AS value FROM {actions} WHERE [الحالة] = N'مغلق' AND [تاريخ الإغلاق] IS NOT NULL"},
+    {"title": "نسبة شبه الحوادث", "type": "kpi", "table": "incidents", "sql": "SELECT N'نسبة شبه الحوادث من الأحداث ٪' AS label, 100.0 * SUM(CASE WHEN [نوع الحدث] = N'شبه حادث' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {incidents}"},
+    {"title": "عالية الأولوية", "type": "kpi", "table": "actions", "sql": "SELECT N'إجراءات مفتوحة عالية الأولوية' AS label, COUNT(*) AS value FROM {actions} WHERE [الحالة] = N'مفتوح' AND [الأولوية] = N'عالية'"},
+    {"title": "نسبة إغلاق الإجراءات", "type": "kpi", "table": "actions", "sql": "SELECT N'نسبة إغلاق الإجراءات ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مغلق' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {actions}"},
+    {"title": "المفتوحة والمغلقة شهريًا", "type": "bar", "table": "actions", "xKey": "الشهر", "series": [{"key": "مفتوحة", "label": "مفتوحة"}, {"key": "مغلقة", "label": "مغلقة"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الفتح], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الحالة] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [الحالة] = N'مغلق' THEN 1 ELSE 0 END) AS [مغلقة] FROM {actions} WHERE [تاريخ الفتح] > DATEADD(month, -12, (SELECT MAX([تاريخ الفتح]) FROM {actions})) GROUP BY FORMAT([تاريخ الفتح], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "حسب الوردية", "type": "pie", "table": "incidents", "sql": "SELECT TOP 6 [الوردية] AS label, COUNT(*) AS value FROM {incidents} GROUP BY [الوردية] ORDER BY value DESC"},
+    {"title": "المتأخرة حسب الموقع والأولوية", "type": "bar", "table": "actions", "xKey": "الموقع", "series": [{"key": "عالية", "label": "عالية"}, {"key": "متوسطة", "label": "متوسطة"}, {"key": "منخفضة", "label": "منخفضة"}], "sql": "SELECT TOP 12 [الموقع], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {actions} WHERE [الحالة] = N'مفتوح' AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date) GROUP BY [الموقع] ORDER BY COUNT(*) DESC"},
+    {"title": "الأسباب الجذرية", "type": "bar", "table": "incidents", "xKey": "السبب الجذري", "yKey": "عدد الأحداث", "sql": "SELECT TOP 12 [السبب الجذري], COUNT(*) AS [عدد الأحداث] FROM {incidents} GROUP BY [السبب الجذري] ORDER BY [عدد الأحداث] DESC"},
+    {"title": "الموظفون", "type": "kpi", "table": "hours", "sql": "SELECT N'العاملون (آخر شهر)' AS label, SUM([عدد العاملين]) AS value FROM {hours} WHERE [الشهر] = (SELECT MAX([الشهر]) FROM {hours})"},
+    {"title": "ساعات العمل", "type": "kpi", "table": "hours", "sql": "SELECT N'ساعات العمل' AS label, SUM([ساعات العمل]) AS value FROM {hours}"},
+    {"title": "نسبة المقاولين", "type": "kpi", "table": "hours", "sql": "SELECT N'نسبة المقاولين ٪' AS label, 100.0 * SUM(CASE WHEN [فئة العاملين] = N'مقاول' THEN [عدد العاملين] ELSE 0 END) / NULLIF(SUM([عدد العاملين]), 0) AS value FROM {hours} WHERE [الشهر] = (SELECT MAX([الشهر]) FROM {hours})"},
+    {"title": "ساعات التدريب", "type": "kpi", "table": "training", "sql": "SELECT N'ساعات التدريب المنجزة' AS label, SUM([الساعات]) AS value FROM {training} WHERE [الحالة] = N'مكتمل'"},
+    {"title": "الأيام الضائعة", "type": "kpi", "table": "incidents", "sql": "SELECT N'الأيام الضائعة' AS label, SUM([الأيام الضائعة]) AS value FROM {incidents}"},
+    {"title": "الالتزام بالتدريب", "type": "kpi", "table": "training", "sql": "SELECT N'الالتزام بالتدريب ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {training}"},
+    {"title": "حوادث الموظفين والمقاولين", "type": "bar", "table": "incidents", "xKey": "الربع", "series": [{"key": "موظفون", "label": "موظفون"}, {"key": "مقاولون", "label": "مقاولون"}], "sql": "SELECT TOP 8 CONCAT(YEAR([تاريخ الحادث]), N' ر', DATEPART(quarter, [تاريخ الحادث])) AS [الربع], SUM(CASE WHEN [فئة المصاب] = N'موظف' THEN 1 ELSE 0 END) AS [موظفون], SUM(CASE WHEN [فئة المصاب] = N'مقاول' THEN 1 ELSE 0 END) AS [مقاولون] FROM {incidents} WHERE [نوع الحدث] <> N'شبه حادث' AND [تاريخ الحادث] > DATEADD(month, -24, (SELECT MAX([تاريخ الحادث]) FROM {incidents})) GROUP BY YEAR([تاريخ الحادث]), DATEPART(quarter, [تاريخ الحادث]) ORDER BY YEAR([تاريخ الحادث]), DATEPART(quarter, [تاريخ الحادث])"},
+    {"title": "التدريب حسب الإدارة", "type": "bar", "table": "training", "xKey": "الإدارة", "yKey": "الالتزام بالتدريب ٪", "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM(CASE WHEN [الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام بالتدريب ٪] FROM {training} GROUP BY [الإدارة] ORDER BY [الالتزام بالتدريب ٪] DESC"},
+    {"title": "ملخص الإدارات", "type": "table", "table": "hours", "sql": "SELECT TOP 12 h.[الإدارة], SUM(h.[عدد العاملين]) AS [الموظفون], (SELECT COUNT(*) FROM {incidents} i WHERE i.[نوع الحدث] <> N'شبه حادث' AND i.[الإدارة] = h.[الإدارة]) AS [الحوادث], (SELECT 100.0 * SUM(CASE WHEN t.[الحالة] = N'مكتمل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) FROM {training} t WHERE t.[الإدارة] = h.[الإدارة]) AS [التدريب ٪] FROM {hours} h WHERE h.[الشهر] = (SELECT MAX([الشهر]) FROM {hours}) GROUP BY h.[الإدارة] ORDER BY [الموظفون] DESC"},
+    {"title": "الإصابات حسب موضع الجسم", "type": "bar", "table": "incidents", "xKey": "موضع الإصابة", "yKey": "الإصابات", "sql": "SELECT TOP 12 [موضع الإصابة], COUNT(*) AS [الإصابات] FROM {incidents} WHERE [موضع الإصابة] IS NOT NULL AND [موضع الإصابة] <> N'' GROUP BY [موضع الإصابة] ORDER BY [الإصابات] DESC"}
+  ]
+}

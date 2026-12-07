@@ -1,0 +1,58 @@
+{
+  "id": "db-prospecting-overview",
+  "tables": [
+    {
+      "key": "prospects",
+      "name": "العملاء المستهدفون",
+      "grain": "صف لكل عميل مستهدف في قائمة التنقيب",
+      "columns": [
+        {"name": "رقم المستهدف", "type": "text", "concept": "record_id", "key": true, "note": "معرّف العميل المستهدف الفريد"},
+        {"name": "تاريخ الإضافة", "type": "date", "concept": "created_date", "note": "تاريخ إضافة المستهدف إلى القائمة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن المستهدف"},
+        {"name": "مرحلة المستهدف", "type": "text", "values": ["جديد", "قيد التواصل", "مهتم", "مؤهل"], "note": "مرحلة التواصل الحالية مع المستهدف"}
+      ]
+    },
+    {
+      "key": "emails",
+      "name": "رسائل التواصل",
+      "grain": "صف لكل رسالة تواصل بيعي مرسلة",
+      "columns": [
+        {"name": "رقم الرسالة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الرسالة الفريد"},
+        {"name": "تاريخ الإرسال", "type": "date", "concept": "created_date", "note": "تاريخ إرسال الرسالة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "المندوب المرسل"},
+        {"name": "المستهدف", "type": "text", "concept": "customer", "note": "العميل المستهدف الذي أُرسلت إليه الرسالة"},
+        {"name": "حالة التسليم", "type": "text", "values": ["مسلَّمة", "مرتدة"], "note": "هل وصلت الرسالة أم ارتدّت"},
+        {"name": "تم الفتح", "type": "text", "values": ["نعم", "لا"], "note": "هل فتح المستلم الرسالة"},
+        {"name": "تم الرد", "type": "text", "values": ["نعم", "لا"], "note": "هل ردّ المستلم على الرسالة"},
+        {"name": "إلغاء الاشتراك", "type": "text", "values": ["نعم", "لا"], "note": "هل ألغى المستلم اشتراكه بعد الرسالة"}
+      ]
+    },
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["جديدة", "تأهيل", "عرض سعر", "تفاوض", "إغلاق"], "note": "مرحلة الصفقة الحالية في خط المبيعات"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "prospects", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإضافة)", "table": "prospects", "column": "تاريخ الإضافة"},
+    {"label": "مرسل الرسالة", "table": "emails", "column": "المندوب"},
+    {"label": "تاريخ الإرسال", "table": "emails", "column": "تاريخ الإرسال"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المستهدفين", "type": "kpi", "table": "prospects", "sql": "SELECT N'إجمالي المستهدفين' AS label, COUNT(DISTINCT [رقم المستهدف]) AS value FROM {prospects}"},
+    {"title": "مستهدفون راسلناهم", "type": "kpi", "table": "emails", "sql": "SELECT N'مستهدفون راسلناهم' AS label, COUNT(DISTINCT [المستهدف]) AS value FROM {emails}"},
+    {"title": "مستهدفون فتحوا الرسائل", "type": "kpi", "table": "emails", "sql": "SELECT N'مستهدفون فتحوا الرسائل' AS label, COUNT(DISTINCT [المستهدف]) AS value FROM {emails} WHERE [تم الفتح] = N'نعم'"},
+    {"title": "نسبة الرد", "type": "kpi", "table": "emails", "sql": "SELECT N'نسبة الرد ٪' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [تم الرد] = N'نعم' THEN [المستهدف] END) / NULLIF(COUNT(DISTINCT [المستهدف]), 0) AS value FROM {emails}"},
+    {"title": "رسائل مرتدة", "type": "kpi", "table": "emails", "sql": "SELECT N'رسائل مرتدة' AS label, COUNT(*) AS value FROM {emails} WHERE [حالة التسليم] = N'مرتدة'"},
+    {"title": "ألغوا الاشتراك", "type": "kpi", "table": "emails", "sql": "SELECT N'ألغوا الاشتراك' AS label, COUNT(DISTINCT [المستهدف]) AS value FROM {emails} WHERE [إلغاء الاشتراك] = N'نعم'"},
+    {"title": "تفاعل المستهدفين أسبوعيًا", "type": "line", "table": "emails", "xKey": "الأسبوع", "series": [{"key": "المراسَلون", "label": "المراسَلون"}, {"key": "الفاتحون", "label": "الفاتحون"}, {"key": "الرادّون", "label": "الرادّون"}], "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الإرسال]) % 7), [تاريخ الإرسال]), 23) AS [الأسبوع], COUNT(DISTINCT [المستهدف]) AS [المراسَلون], COUNT(DISTINCT CASE WHEN [تم الفتح] = N'نعم' THEN [المستهدف] END) AS [الفاتحون], COUNT(DISTINCT CASE WHEN [تم الرد] = N'نعم' THEN [المستهدف] END) AS [الرادّون] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL AND DATEDIFF(week, [تاريخ الإرسال], (SELECT MAX([تاريخ الإرسال]) FROM {emails})) < 13 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الإرسال]) % 7), [تاريخ الإرسال]), 23) ORDER BY [الأسبوع]"},
+    {"title": "الفرص المفتوحة حسب المرحلة", "type": "pie", "table": "deals", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة' GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'جديدة' THEN 1 WHEN N'تأهيل' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'إغلاق' THEN 5 END"},
+    {"title": "المستهدفون الجدد حسب المرحلة", "type": "bar", "table": "prospects", "xKey": "الشهر", "series": [{"key": "جديد", "label": "جديد"}, {"key": "قيد التواصل", "label": "قيد التواصل"}, {"key": "مهتم", "label": "مهتم"}, {"key": "مؤهل", "label": "مؤهل"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الإضافة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [مرحلة المستهدف] = N'جديد' THEN 1 ELSE 0 END) AS [جديد], SUM(CASE WHEN [مرحلة المستهدف] = N'قيد التواصل' THEN 1 ELSE 0 END) AS [قيد التواصل], SUM(CASE WHEN [مرحلة المستهدف] = N'مهتم' THEN 1 ELSE 0 END) AS [مهتم], SUM(CASE WHEN [مرحلة المستهدف] = N'مؤهل' THEN 1 ELSE 0 END) AS [مؤهل] FROM {prospects} WHERE [تاريخ الإضافة] IS NOT NULL AND DATEDIFF(month, [تاريخ الإضافة], (SELECT MAX([تاريخ الإضافة]) FROM {prospects})) < 6 GROUP BY FORMAT([تاريخ الإضافة], 'yyyy-MM') ORDER BY [الشهر]"}
+  ]
+}

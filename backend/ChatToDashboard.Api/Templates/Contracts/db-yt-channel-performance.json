@@ -1,0 +1,68 @@
+{
+  "id": "db-yt-channel-performance",
+  "tables": [
+    {
+      "key": "video_daily",
+      "name": "أداء الفيديو اليومي",
+      "grain": "صف لكل يوم وفيديو",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "key": true, "note": "عنوان مقطع الفيديو"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الفيديو في اليوم"},
+        {"name": "دقائق المشاهدة", "type": "number", "note": "إجمالي وقت المشاهدة بالدقائق في اليوم"},
+        {"name": "مدة الفيديو بالدقائق", "type": "number", "note": "طول مقطع الفيديو بالدقائق"},
+        {"name": "المشتركون المكتسبون", "type": "number", "note": "المشتركون الجدد القادمون من الفيديو في اليوم"},
+        {"name": "المشتركون المفقودون", "type": "number", "note": "من ألغوا الاشتراك من الفيديو في اليوم"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات في اليوم"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات في اليوم"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات مشاركة الفيديو في اليوم"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "مصادر الزيارات",
+      "grain": "صف لكل يوم ومصدر زيارة وموقع محيل",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "مصدر الزيارة", "type": "text", "concept": "channel", "key": true, "note": "نوع المصدر، مثل بحث يوتيوب أو الفيديوهات المقترحة أو روابط خارجية"},
+        {"name": "الموقع المحيل", "type": "text", "note": "الموقع أو التطبيق الخارجي المحيل؛ يُترك فارغًا للمصادر الداخلية"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد المشاهدات القادمة من المصدر"}
+      ]
+    },
+    {
+      "key": "audience",
+      "name": "شرائح الجمهور",
+      "grain": "صف لكل دولة وفئة عمرية وجنس",
+      "columns": [
+        {"name": "الدولة", "type": "text", "concept": "region", "key": true, "note": "دولة المشاهدين"},
+        {"name": "الفئة العمرية", "type": "text", "key": true, "note": "الفئة العمرية، مثل 25-34"},
+        {"name": "الجنس", "type": "text", "concept": "gender", "key": true, "values": ["ذكر", "أنثى"], "note": "جنس المشاهدين"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الشريحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "video_daily", "column": "التاريخ"},
+    {"label": "الفيديو", "table": "video_daily", "column": "الفيديو"},
+    {"label": "الدولة", "table": "audience", "column": "الدولة"}
+  ],
+  "widgets": [
+    {"title": "صافي المشتركين", "type": "kpi", "table": "video_daily", "sql": "SELECT N'صافي المشتركين' AS label, SUM([المشتركون المكتسبون]) - SUM([المشتركون المفقودون]) AS value FROM {video_daily}"},
+    {"title": "المشتركون المكتسبون", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشتركون المكتسبون' AS label, SUM([المشتركون المكتسبون]) AS value FROM {video_daily}"},
+    {"title": "المشتركون المفقودون", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشتركون المفقودون' AS label, SUM([المشتركون المفقودون]) AS value FROM {video_daily}"},
+    {"title": "وقت المشاهدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'وقت المشاهدة (ساعة)' AS label, SUM([دقائق المشاهدة]) / 60.0 AS value FROM {video_daily}"},
+    {"title": "المشاهدات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {video_daily}"},
+    {"title": "صافي المشتركين يوميًا", "type": "bar", "table": "video_daily", "xKey": "اليوم", "yKey": "صافي المشتركين", "sql": "SELECT TOP 14 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المشتركون المكتسبون]) - SUM([المشتركون المفقودون]) AS [صافي المشتركين] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -14, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "وقت المشاهدة (دقيقة)", "type": "line", "table": "video_daily", "xKey": "بداية الأسبوع", "yKey": "دقائق المشاهدة", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [بداية الأسبوع], SUM([دقائق المشاهدة]) AS [دقائق المشاهدة] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -91, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"},
+    {"title": "أفضل الفيديوهات بوقت المشاهدة", "type": "table", "table": "video_daily", "sql": "SELECT TOP 10 [الفيديو], SUM([دقائق المشاهدة]) AS [دقائق المشاهدة], SUM([المشاهدات]) AS [المشاهدات], 100.0 * SUM([دقائق المشاهدة]) / NULLIF(SUM([المشاهدات] * [مدة الفيديو بالدقائق]), 0) AS [نسبة الاحتفاظ ٪], SUM([المشتركون المكتسبون]) AS [المشتركون المكتسبون] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [دقائق المشاهدة] DESC"},
+    {"title": "الإعجابات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {video_daily}"},
+    {"title": "التعليقات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'التعليقات' AS label, SUM([التعليقات]) AS value FROM {video_daily}"},
+    {"title": "المشاركات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشاركات' AS label, SUM([المشاركات]) AS value FROM {video_daily}"},
+    {"title": "متوسط نسبة المشاهدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'متوسط نسبة المشاهدة ٪' AS label, 100.0 * SUM([دقائق المشاهدة]) / NULLIF(SUM([المشاهدات] * [مدة الفيديو بالدقائق]), 0) AS value FROM {video_daily}"},
+    {"title": "التفاعل عبر الوقت", "type": "line", "table": "video_daily", "xKey": "بداية الأسبوع", "series": [{"key": "الإعجابات", "label": "الإعجابات"}, {"key": "التعليقات", "label": "التعليقات"}, {"key": "المشاركات", "label": "المشاركات"}], "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [بداية الأسبوع], SUM([الإعجابات]) AS [الإعجابات], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -91, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [بداية الأسبوع]"},
+    {"title": "مصادر الزيارات", "type": "pie", "table": "traffic", "sql": "SELECT TOP 6 [مصدر الزيارة] AS label, SUM([المشاهدات]) AS value FROM {traffic} GROUP BY [مصدر الزيارة] ORDER BY value DESC"},
+    {"title": "المشاهدات حسب الدولة", "type": "bar", "table": "audience", "xKey": "الدولة", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [الدولة], SUM([المشاهدات]) AS [المشاهدات] FROM {audience} GROUP BY [الدولة] ORDER BY [المشاهدات] DESC"},
+    {"title": "الجمهور حسب العمر والجنس", "type": "bar", "table": "audience", "xKey": "الفئة العمرية", "series": [{"key": "ذكور", "label": "ذكور"}, {"key": "إناث", "label": "إناث"}], "sql": "SELECT TOP 12 [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [المشاهدات] ELSE 0 END) AS [ذكور], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [المشاهدات] ELSE 0 END) AS [إناث] FROM {audience} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]"},
+    {"title": "أعلى المواقع المحيلة", "type": "bar", "table": "traffic", "xKey": "الموقع المحيل", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [الموقع المحيل], SUM([المشاهدات]) AS [المشاهدات] FROM {traffic} WHERE [الموقع المحيل] IS NOT NULL AND [الموقع المحيل] <> N'' GROUP BY [الموقع المحيل] ORDER BY [المشاهدات] DESC"}
+  ]
+}

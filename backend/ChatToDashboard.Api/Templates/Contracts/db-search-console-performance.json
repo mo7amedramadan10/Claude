@@ -1,0 +1,45 @@
+{
+  "id": "db-search-console-performance",
+  "tables": [
+    {
+      "key": "search",
+      "name": "أداء البحث",
+      "grain": "صف لكل يوم واستعلام وصفحة (كما يُصدَّر من أدوات مشرفي المواقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "الاستعلام", "type": "text", "key": true, "note": "عبارة البحث"},
+        {"name": "الصفحة", "type": "text", "key": true, "note": "رابط الصفحة التي ظهرت في النتائج"},
+        {"name": "الجهاز", "type": "text", "note": "نوع الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات من نتائج البحث"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات الظهور في نتائج البحث"},
+        {"name": "الترتيب", "type": "number", "note": "متوسط ترتيب الظهور في النتائج لهذا الصف (1 هو الأعلى)"}
+      ]
+    },
+    {
+      "key": "crawl",
+      "name": "أخطاء الزحف",
+      "grain": "صف لكل صفحة فيها خطأ زحف",
+      "columns": [
+        {"name": "رابط الصفحة", "type": "text", "concept": "record_id", "key": true, "note": "رابط الصفحة التي ظهر فيها الخطأ"},
+        {"name": "نوع الخطأ", "type": "text", "concept": "category", "note": "نوع خطأ الزحف (404، خطأ خادم، إعادة توجيه خاطئة…)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "search", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "search", "column": "الجهاز"},
+    {"label": "نوع الخطأ", "table": "crawl", "column": "نوع الخطأ"}
+  ],
+  "widgets": [
+    {"title": "النقرات", "type": "kpi", "table": "search", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {search}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "search", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {search}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "search", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "متوسط الترتيب", "type": "kpi", "table": "search", "sql": "SELECT N'متوسط الترتيب' AS label, SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {search}"},
+    {"title": "أخطاء الزحف", "type": "kpi", "table": "crawl", "sql": "SELECT N'أخطاء الزحف' AS label, COUNT(DISTINCT [رابط الصفحة]) AS value FROM {crawl}"},
+    {"title": "حركة متوسط الترتيب", "type": "line", "table": "search", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS [متوسط الترتيب] FROM {search} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {search})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "yKey": "متوسط الترتيب"},
+    {"title": "النقرات ومرات الظهور", "type": "line", "table": "search", "sql": "SELECT TOP 14 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) AS [الأسبوع], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور] FROM {search} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {search})) GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 23) ORDER BY [الأسبوع]", "xKey": "الأسبوع", "series": [{"key": "النقرات", "label": "النقرات"}, {"key": "مرات الظهور", "label": "مرات الظهور"}]},
+    {"title": "الكلمات المفتاحية", "type": "table", "table": "search", "sql": "SELECT TOP 10 [الاستعلام], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], SUM([الترتيب] * [مرات الظهور]) / NULLIF(SUM([مرات الظهور]), 0) AS [متوسط الترتيب] FROM {search} GROUP BY [الاستعلام] ORDER BY [النقرات] DESC"},
+    {"title": "الصفحات حسب النقرات", "type": "bar", "table": "search", "sql": "SELECT TOP 8 [الصفحة], SUM([النقرات]) AS [النقرات] FROM {search} GROUP BY [الصفحة] ORDER BY [النقرات] DESC", "xKey": "الصفحة", "yKey": "النقرات"},
+    {"title": "أخطاء الزحف حسب النوع", "type": "table", "table": "crawl", "sql": "SELECT TOP 10 [نوع الخطأ], COUNT(DISTINCT [رابط الصفحة]) AS [العدد] FROM {crawl} GROUP BY [نوع الخطأ] ORDER BY [العدد] DESC"}
+  ]
+}

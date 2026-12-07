@@ -1,0 +1,194 @@
+{
+ "id": "db-saas-mrr-growth",
+ "tables": [
+  {
+   "key": "moves",
+   "name": "حركات الاشتراكات",
+   "grain": "صف لكل حركة على اشتراك (جديد، ترقية، تخفيض، إلغاء، إعادة تفعيل)",
+   "columns": [
+    {
+     "name": "رقم الحركة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف حركة الاشتراك الفريد"
+    },
+    {
+     "name": "تاريخ الحركة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ حدوث الحركة على الاشتراك"
+    },
+    {
+     "name": "العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "اسم العميل أو الحساب المشترك"
+    },
+    {
+     "name": "نوع الحركة",
+     "type": "text",
+     "values": [
+      "جديد",
+      "ترقية",
+      "تخفيض",
+      "إلغاء",
+      "إعادة تفعيل"
+     ],
+     "note": "نوع التغيّر على الاشتراك"
+    },
+    {
+     "name": "قيمة الحركة",
+     "type": "number",
+     "concept": "revenue",
+     "note": "مقدار التغيّر في الإيراد الشهري المتكرر بقيمة موجبة دائمًا (بعملة المصدر)"
+    }
+   ]
+  },
+  {
+   "key": "targets",
+   "name": "مستهدفات الإيراد الجديد",
+   "grain": "صف لكل شهر",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "مستهدف الإيراد الجديد",
+     "type": "number",
+     "concept": "target",
+     "note": "قيمة الإيراد الشهري المتكرر الجديد المستهدفة للشهر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "moves",
+   "column": "تاريخ الحركة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الإيراد المتكرر (MRR)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'إجمالي الإيراد المتكرر' AS label, SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS value FROM {moves}"
+  },
+  {
+   "title": "صافي الإيراد الجديد (منذ بداية الشهر)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'صافي الإيراد الجديد (منذ بداية الشهر)' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الإيراد المتكرر الجديد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد المتكرر الجديد هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الترقيات",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الترقيات هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "التخفيضات",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'التخفيضات هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الإيراد الفاقد (Churn)",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'الإيراد الفاقد هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "صافي العملاء الجدد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'صافي العملاء الجدد هذا الشهر' AS label, SUM(CASE WHEN [تاريخ الحركة] >= m.ms THEN CASE WHEN [نوع الحركة] IN (N'جديد', N'إعادة تفعيل') THEN 1 WHEN [نوع الحركة] = N'إلغاء' THEN -1 ELSE 0 END END) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "معدل فقد الإيراد",
+   "type": "kpi",
+   "table": "moves",
+   "sql": "SELECT N'معدل فقد الإيراد هذا الشهر ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الحركة] >= m.ms AND [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) / NULLIF(SUM(CASE WHEN [تاريخ الحركة] < m.ms THEN CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END END), 0) AS value FROM {moves} CROSS JOIN (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الحركة])), MONTH(MAX([تاريخ الحركة])), 1) AS ms FROM {moves}) m"
+  },
+  {
+   "title": "الإيراد الجديد مقابل الهدف",
+   "type": "pie",
+   "table": "moves",
+   "sql": "SELECT v.label, v.value FROM (SELECT (SELECT SUM([قيمة الحركة]) FROM {moves} WHERE [نوع الحركة] = N'جديد' AND FORMAT([تاريخ الحركة], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ الحركة]), 'yyyy-MM') FROM {moves})) AS a, (SELECT SUM([مستهدف الإيراد الجديد]) FROM {targets} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ الحركة]), 'yyyy-MM') FROM {moves})) AS g) q CROSS APPLY (VALUES (N'المحقق', q.a), (N'المتبقي من الهدف', CASE WHEN q.g > ISNULL(q.a, 0) THEN q.g - ISNULL(q.a, 0) ELSE 0 END)) v(label, value)"
+  },
+  {
+   "title": "الإيراد المتكرر الجديد أسبوعيًا",
+   "type": "line",
+   "table": "moves",
+   "xKey": "الأسبوع",
+   "yKey": "الإيراد الجديد",
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS [الإيراد الجديد] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(week, -13, (SELECT MAX([تاريخ الحركة]) FROM {moves})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "صافي حركة الإيراد أسبوعيًا",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الأسبوع",
+   "yKey": "صافي الحركة",
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع الحركة] IN (N'تخفيض', N'إلغاء') THEN -[قيمة الحركة] ELSE [قيمة الحركة] END) AS [صافي الحركة] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(week, -13, (SELECT MAX([تاريخ الحركة]) FROM {moves})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "تفصيل الإيراد المتكرر",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "جديد",
+     "label": "جديد"
+    },
+    {
+     "key": "ترقيات",
+     "label": "ترقيات"
+    },
+    {
+     "key": "تخفيضات",
+     "label": "تخفيضات"
+    },
+    {
+     "key": "فاقد",
+     "label": "فاقد"
+    }
+   ],
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) AS [الأسبوع], SUM(CASE WHEN [نوع الحركة] = N'جديد' THEN [قيمة الحركة] END) AS [جديد], SUM(CASE WHEN [نوع الحركة] = N'ترقية' THEN [قيمة الحركة] END) AS [ترقيات], -SUM(CASE WHEN [نوع الحركة] = N'تخفيض' THEN [قيمة الحركة] END) AS [تخفيضات], -SUM(CASE WHEN [نوع الحركة] = N'إلغاء' THEN [قيمة الحركة] END) AS [فاقد] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(week, -13, (SELECT MAX([تاريخ الحركة]) FROM {moves})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "تفصيل العملاء",
+   "type": "bar",
+   "table": "moves",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "جدد",
+     "label": "جدد"
+    },
+    {
+     "key": "مُعاد تفعيلهم",
+     "label": "مُعاد تفعيلهم"
+    },
+    {
+     "key": "مغادرون",
+     "label": "مغادرون"
+    }
+   ],
+   "sql": "SELECT TOP 14 CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) AS [الأسبوع], COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'جديد' THEN [العميل] END) AS [جدد], COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إعادة تفعيل' THEN [العميل] END) AS [مُعاد تفعيلهم], COUNT(DISTINCT CASE WHEN [نوع الحركة] = N'إلغاء' THEN [العميل] END) AS [مغادرون] FROM {moves} WHERE [تاريخ الحركة] >= DATEADD(week, -13, (SELECT MAX([تاريخ الحركة]) FROM {moves})) GROUP BY CONVERT(varchar(10), DATEADD(day, -(DATEDIFF(day, 0, [تاريخ الحركة]) % 7), [تاريخ الحركة]), 23) ORDER BY [الأسبوع]"
+  }
+ ]
+}

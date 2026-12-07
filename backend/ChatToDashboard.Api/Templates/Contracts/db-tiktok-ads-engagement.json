@@ -1,0 +1,149 @@
+{
+ "id": "db-tiktok-ads-engagement",
+ "tables": [
+  {
+   "key": "ads",
+   "name": "أداء الإعلانات",
+   "grain": "صف لكل يوم وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "الوصول",
+     "type": "number",
+     "note": "عدد الحسابات الفريدة التي شاهدت الإعلان"
+    },
+    {
+     "name": "الإنفاق",
+     "type": "number",
+     "concept": "cost",
+     "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+    },
+    {
+     "name": "الإعجابات",
+     "type": "number",
+     "note": "عدد الإعجابات على الإعلانات المدفوعة"
+    },
+    {
+     "name": "التعليقات",
+     "type": "number",
+     "note": "عدد التعليقات على الإعلانات المدفوعة"
+    },
+    {
+     "name": "المشاركات",
+     "type": "number",
+     "note": "عدد مرات مشاركة الإعلانات المدفوعة"
+    },
+    {
+     "name": "المتابعون الجدد",
+     "type": "number",
+     "note": "عدد المتابعين المكتسبين من الإعلانات"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ads",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "ads",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الإعجابات المدفوعة",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'الإعجابات المدفوعة' AS label, SUM([الإعجابات]) AS value FROM {ads}"
+  },
+  {
+   "title": "التعليقات المدفوعة",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'التعليقات المدفوعة' AS label, SUM([التعليقات]) AS value FROM {ads}"
+  },
+  {
+   "title": "المشاركات المدفوعة",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'المشاركات المدفوعة' AS label, SUM([المشاركات]) AS value FROM {ads}"
+  },
+  {
+   "title": "المتابعون المدفوعون",
+   "type": "kpi",
+   "table": "ads",
+   "sql": "SELECT N'المتابعون المدفوعون' AS label, SUM([المتابعون الجدد]) AS value FROM {ads}"
+  },
+  {
+   "title": "التعليقات والمشاركات",
+   "type": "line",
+   "table": "ads",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "التعليقات",
+     "label": "التعليقات"
+    },
+    {
+     "key": "المشاركات",
+     "label": "المشاركات"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "الإعجابات حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "الإعجابات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الإعجابات]) AS [الإعجابات] FROM {ads} GROUP BY [الحملة] ORDER BY [الإعجابات] DESC"
+  },
+  {
+   "title": "المتابعون حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "المتابعون",
+   "sql": "SELECT TOP 12 [الحملة], SUM([المتابعون الجدد]) AS [المتابعون] FROM {ads} GROUP BY [الحملة] ORDER BY [المتابعون] DESC"
+  },
+  {
+   "title": "التكرار حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "التكرار",
+   "sql": "SELECT TOP 12 [الحملة], 1.0 * SUM([الظهور]) / NULLIF(SUM([الوصول]), 0) AS [التكرار] FROM {ads} GROUP BY [الحملة] ORDER BY [التكرار] DESC"
+  },
+  {
+   "title": "التكلفة حسب الحملة",
+   "type": "bar",
+   "table": "ads",
+   "xKey": "الحملة",
+   "yKey": "التكلفة",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الإنفاق]) AS [التكلفة] FROM {ads} GROUP BY [الحملة] ORDER BY [التكلفة] DESC"
+  }
+ ]
+}

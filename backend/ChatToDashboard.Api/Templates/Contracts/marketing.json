@@ -1,0 +1,37 @@
+{
+  "id": "marketing",
+  "tables": [
+    {
+      "key": "campaigns",
+      "name": "أداء الحملات",
+      "grain": "صف لكل يوم وحملة كما يُصدَّر من منصات الإعلان ونظام العملاء",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم القياس"},
+        {"name": "الحملة", "type": "text", "key": true, "note": "اسم الحملة التسويقية"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "قناة الحملة (بحث مدفوع، شبكات اجتماعية، بريد…)"},
+        {"name": "الإنفاق", "type": "number", "concept": "cost", "note": "الإنفاق الإعلاني في اليوم بعملة المصدر"},
+        {"name": "الزيارات", "type": "number", "concept": "visits", "note": "عدد الزيارات التي جلبتها الحملة في اليوم"},
+        {"name": "العملاء المحتملون", "type": "number", "note": "عدد العملاء المحتملين المسجَّلين من الحملة في اليوم"},
+        {"name": "العملاء الجدد", "type": "number", "concept": "conversions", "note": "عدد من تحوّلوا إلى عملاء من الحملة في اليوم"},
+        {"name": "الإيراد", "type": "number", "concept": "revenue", "note": "الإيراد المنسوب إلى الحملة في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "campaigns", "column": "التاريخ"},
+    {"label": "القناة", "table": "campaigns", "column": "القناة"},
+    {"label": "الحملة", "table": "campaigns", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "campaigns", "sql": "SELECT N'العملاء المحتملون' AS label, SUM([العملاء المحتملون]) AS value FROM {campaigns}"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "campaigns", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([العملاء الجدد]) / NULLIF(SUM([العملاء المحتملون]), 0) AS value FROM {campaigns}"},
+    {"title": "تكلفة الاستحواذ", "type": "kpi", "table": "campaigns", "sql": "SELECT N'تكلفة الاستحواذ' AS label, SUM([الإنفاق]) / NULLIF(SUM([العملاء الجدد]), 0) AS value FROM {campaigns}"},
+    {"title": "العائد على الإنفاق", "type": "kpi", "table": "campaigns", "sql": "SELECT N'العائد على الإنفاق (مرة)' AS label, SUM([الإيراد]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {campaigns}"},
+    {"title": "العملاء المحتملون شهريًا", "type": "line", "table": "campaigns", "xKey": "الشهر", "yKey": "العملاء المحتملون", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([العملاء المحتملون]) AS [العملاء المحتملون] FROM {campaigns} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المصادر", "type": "pie", "table": "campaigns", "sql": "SELECT TOP 6 [القناة] AS label, SUM([العملاء المحتملون]) AS value FROM {campaigns} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "أفضل الحملات", "type": "bar", "table": "campaigns", "xKey": "الحملة", "yKey": "العملاء المحتملون", "sql": "SELECT TOP 12 [الحملة], SUM([العملاء المحتملون]) AS [العملاء المحتملون] FROM {campaigns} GROUP BY [الحملة] ORDER BY [العملاء المحتملون] DESC"},
+    {"title": "الإنفاق مقابل الإيراد", "type": "bar", "table": "campaigns", "xKey": "الشهر", "series": [{"key": "الإنفاق", "label": "الإنفاق"}, {"key": "الإيراد", "label": "الإيراد"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإنفاق]) AS [الإنفاق], SUM([الإيراد]) AS [الإيراد] FROM {campaigns} WHERE [التاريخ] IS NOT NULL AND DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {campaigns})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أداء القنوات", "type": "table", "table": "campaigns", "sql": "SELECT TOP 10 [القناة], SUM([الإنفاق]) AS [الإنفاق], SUM([العملاء المحتملون]) AS [العملاء المحتملون], SUM([العملاء الجدد]) AS [العملاء الجدد], SUM([الإنفاق]) / NULLIF(SUM([العملاء الجدد]), 0) AS [تكلفة الاستحواذ], SUM([الإيراد]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {campaigns} GROUP BY [القناة] ORDER BY [العملاء المحتملون] DESC"},
+    {"title": "رحلة العميل", "type": "funnel", "table": "campaigns", "sql": "SELECT v.label, SUM(v.n) AS value FROM {campaigns} c CROSS APPLY (VALUES (N'الزيارات', c.[الزيارات], 1), (N'العملاء المحتملون', c.[العملاء المحتملون], 2), (N'العملاء الجدد', c.[العملاء الجدد], 3)) v(label, n, o) GROUP BY v.label, v.o ORDER BY v.o"}
+  ]
+}

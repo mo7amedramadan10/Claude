@@ -1,0 +1,61 @@
+{
+  "id": "pl-fleet-operations",
+  "tables": [
+    {
+      "key": "deliveries",
+      "name": "التوصيلات",
+      "grain": "صف لكل توصيلة",
+      "columns": [
+        {"name": "رقم التوصيلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف التوصيلة أو الرحلة"},
+        {"name": "تاريخ التوصيل", "type": "date", "concept": "order_date", "note": "تاريخ تنفيذ التوصيلة"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية للتوصيل"},
+        {"name": "المستودع", "type": "text", "note": "المستودع الذي خرجت منه التوصيلة"},
+        {"name": "رقم المركبة", "type": "text", "note": "رقم المركبة المنفِّذة كما في جدول المركبات"},
+        {"name": "حالة التسليم", "type": "text", "values": ["في الموعد", "متأخر"], "note": "هل سُلّمت التوصيلة في موعدها"},
+        {"name": "زمن التوصيل بالدقائق", "type": "number", "note": "المدة من الخروج حتى التسليم بالدقائق"},
+        {"name": "المسافة كم", "type": "number", "note": "المسافة المقطوعة في التوصيلة بالكيلومتر"}
+      ]
+    },
+    {
+      "key": "vehicles",
+      "name": "المركبات",
+      "grain": "صف لكل مركبة في الأسطول",
+      "columns": [
+        {"name": "رقم المركبة", "type": "text", "concept": "record_id", "key": true, "note": "رقم المركبة أو لوحتها"},
+        {"name": "نوع المركبة", "type": "text", "concept": "category", "note": "شاحنة أو فان أو دراجة"}
+      ]
+    },
+    {
+      "key": "costs",
+      "name": "تكاليف التشغيل",
+      "grain": "صف لكل مصروف تشغيل",
+      "columns": [
+        {"name": "رقم المصروف", "type": "text", "concept": "record_id", "key": true, "note": "معرّف قيد المصروف"},
+        {"name": "تاريخ المصروف", "type": "date", "concept": "period", "note": "تاريخ المصروف"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة التي يخصّها المصروف"},
+        {"name": "المستودع", "type": "text", "note": "المستودع الذي يخصّه المصروف"},
+        {"name": "بند التكلفة", "type": "text", "values": ["وقود", "صيانة", "أخرى"], "note": "نوع المصروف"},
+        {"name": "المبلغ", "type": "number", "concept": "cost", "note": "قيمة المصروف بالريال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ التوصيل", "table": "deliveries", "column": "تاريخ التوصيل"},
+    {"label": "المنطقة", "table": "deliveries", "column": "المنطقة"},
+    {"label": "نوع المركبة", "table": "vehicles", "column": "نوع المركبة"},
+    {"label": "المستودع", "table": "deliveries", "column": "المستودع"},
+    {"label": "تاريخ المصروف", "table": "costs", "column": "تاريخ المصروف"}
+  ],
+  "widgets": [
+    {"title": "التسليم في الموعد", "type": "kpi", "table": "deliveries", "sql": "SELECT N'التسليم في الموعد ٪' AS label, 100.0 * SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {deliveries}"},
+    {"title": "استغلال الأسطول", "type": "kpi", "table": "deliveries", "sql": "SELECT N'استغلال الأسطول ٪' AS label, 100.0 * (SELECT COUNT(DISTINCT [رقم المركبة]) FROM {deliveries}) / NULLIF((SELECT COUNT(DISTINCT [رقم المركبة]) FROM {vehicles}), 0) AS value"},
+    {"title": "التكلفة لكل كم", "type": "kpi", "table": "costs", "sql": "SELECT N'التكلفة لكل كم (ر.س)' AS label, (SELECT SUM([المبلغ]) FROM {costs}) / NULLIF((SELECT SUM([المسافة كم]) FROM {deliveries}), 0) AS value"},
+    {"title": "التوصيلات لكل مركبة", "type": "kpi", "table": "deliveries", "sql": "SELECT N'التوصيلات لكل مركبة' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT [رقم المركبة]), 0) AS value FROM {deliveries}"},
+    {"title": "متوسط زمن التوصيل", "type": "kpi", "table": "deliveries", "sql": "SELECT N'متوسط زمن التوصيل (دقيقة)' AS label, AVG([زمن التوصيل بالدقائق]) AS value FROM {deliveries}"},
+    {"title": "التوصيلات ونسبة الالتزام شهريًا", "type": "line", "table": "deliveries", "xKey": "الشهر", "series": [{"key": "التوصيلات", "label": "التوصيلات"}, {"key": "الالتزام ٪", "label": "الالتزام ٪"}], "sql": "SELECT TOP 24 FORMAT([تاريخ التوصيل], 'yyyy-MM') AS [الشهر], COUNT(*) AS [التوصيلات], 100.0 * SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام ٪] FROM {deliveries} WHERE [تاريخ التوصيل] IS NOT NULL GROUP BY FORMAT([تاريخ التوصيل], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المزيج حسب المركبة", "type": "pie", "table": "deliveries", "sql": "SELECT TOP 6 v.[نوع المركبة] AS label, COUNT(*) AS value FROM {deliveries} d JOIN {vehicles} v ON v.[رقم المركبة] = d.[رقم المركبة] GROUP BY v.[نوع المركبة] ORDER BY value DESC"},
+    {"title": "تكلفة التشغيل حسب المنطقة", "type": "bar", "table": "costs", "xKey": "المنطقة", "series": [{"key": "الوقود", "label": "الوقود"}, {"key": "الصيانة", "label": "الصيانة"}, {"key": "أخرى", "label": "أخرى"}], "sql": "SELECT TOP 12 [المنطقة], SUM(CASE WHEN [بند التكلفة] = N'وقود' THEN [المبلغ] ELSE 0 END) AS [الوقود], SUM(CASE WHEN [بند التكلفة] = N'صيانة' THEN [المبلغ] ELSE 0 END) AS [الصيانة], SUM(CASE WHEN [بند التكلفة] = N'أخرى' THEN [المبلغ] ELSE 0 END) AS [أخرى] FROM {costs} GROUP BY [المنطقة] ORDER BY SUM([المبلغ]) DESC"},
+    {"title": "تغير الالتزام حسب المنطقة", "type": "bar", "table": "deliveries", "xKey": "المنطقة", "yKey": "تغير الالتزام عن العام السابق", "sql": "SELECT TOP 12 d.[المنطقة], 100.0 * SUM(CASE WHEN YEAR(d.[تاريخ التوصيل]) = m.y AND d.[حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(SUM(CASE WHEN YEAR(d.[تاريخ التوصيل]) = m.y THEN 1 ELSE 0 END), 0) - 100.0 * SUM(CASE WHEN YEAR(d.[تاريخ التوصيل]) = m.y - 1 AND d.[حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(SUM(CASE WHEN YEAR(d.[تاريخ التوصيل]) = m.y - 1 THEN 1 ELSE 0 END), 0) AS [تغير الالتزام عن العام السابق] FROM {deliveries} d CROSS JOIN (SELECT YEAR(MAX([تاريخ التوصيل])) AS y FROM {deliveries}) m GROUP BY d.[المنطقة] ORDER BY d.[المنطقة]"},
+    {"title": "بطاقة أداء المستودعات", "type": "table", "table": "deliveries", "sql": "SELECT TOP 12 d.[المستودع], COUNT(*) AS [التوصيلات], 100.0 * SUM(CASE WHEN d.[حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام ٪], (SELECT SUM(c.[المبلغ]) FROM {costs} c WHERE c.[المستودع] = d.[المستودع]) / NULLIF(SUM(d.[المسافة كم]), 0) AS [التكلفة لكل كم], CASE WHEN 100.0 * SUM(CASE WHEN d.[حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) >= 95 THEN N'ممتاز' WHEN 100.0 * SUM(CASE WHEN d.[حالة التسليم] = N'في الموعد' THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) >= 85 THEN N'جيد' ELSE N'يحتاج تحسين' END AS [الحالة] FROM {deliveries} d GROUP BY d.[المستودع] ORDER BY [التوصيلات] DESC"}
+  ]
+}

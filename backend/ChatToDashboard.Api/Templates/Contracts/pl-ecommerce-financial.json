@@ -1,0 +1,50 @@
+{
+  "id": "pl-ecommerce-financial",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "قناة البيع: المتجر، التطبيق، المنصات"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة منتجات الطلب"},
+        {"name": "المدينة", "type": "text", "concept": "region", "note": "مدينة العميل أو التسليم"},
+        {"name": "طريقة الدفع", "type": "text", "note": "وسيلة الدفع: مدى، بطاقة ائتمان، Apple Pay، تقسيط، عند الاستلام"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم الممنوح على الطلب"},
+        {"name": "المبلغ المسترد", "type": "number", "note": "المبلغ المُعاد للعميل من هذا الطلب، صفر إن لم يوجد"},
+        {"name": "التكلفة", "type": "number", "concept": "cost", "note": "تكلفة البضاعة المباعة في الطلب"},
+        {"name": "رسوم الدفع", "type": "number", "note": "رسوم بوابة الدفع المخصومة عن الطلب"},
+        {"name": "الشحن المحصّل", "type": "number", "note": "رسوم الشحن المحصّلة من العميل"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "القناة", "table": "orders", "column": "القناة"},
+    {"label": "الفئة", "table": "orders", "column": "الفئة"},
+    {"label": "المدينة", "table": "orders", "column": "المدينة"},
+    {"label": "طريقة الدفع", "table": "orders", "column": "طريقة الدفع"},
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"}
+  ],
+  "widgets": [
+    {"title": "صافي الإيراد", "type": "kpi", "table": "orders", "sql": "SELECT N'صافي الإيراد' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "إجمالي الربح", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي الربح' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0) - ISNULL([التكلفة], 0)) AS value FROM {orders}"},
+    {"title": "الهامش", "type": "kpi", "table": "orders", "sql": "SELECT N'هامش الربح ٪' AS label, 100.0 * SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0) - ISNULL([التكلفة], 0)) / NULLIF(SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)), 0) AS value FROM {orders}"},
+    {"title": "الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "متوسط الطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "النمو", "type": "kpi", "table": "orders", "sql": "SELECT N'نمو صافي الإيراد عن العام السابق ٪' AS label, 100.0 * (SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = YEAR(m.md) THEN ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0) ELSE 0 END) - SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = YEAR(m.md) - 1 THEN ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0) ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = YEAR(m.md) - 1 THEN ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0) ELSE 0 END), 0) AS value FROM {orders} o CROSS JOIN (SELECT MAX([تاريخ الطلب]) AS md FROM {orders}) m"},
+    {"title": "الإيراد مقابل العام السابق", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "هذا العام", "label": "هذا العام"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(o.[تاريخ الطلب]) AS [الشهر], SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = YEAR(m.md) THEN ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0) ELSE 0 END) AS [هذا العام], SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = YEAR(m.md) - 1 THEN ISNULL(o.[قيمة الطلب], 0) - ISNULL(o.[الخصم], 0) - ISNULL(o.[المبلغ المسترد], 0) ELSE 0 END) AS [العام السابق] FROM {orders} o CROSS JOIN (SELECT MAX([تاريخ الطلب]) AS md FROM {orders}) m WHERE YEAR(o.[تاريخ الطلب]) >= YEAR(m.md) - 1 GROUP BY MONTH(o.[تاريخ الطلب]) ORDER BY [الشهر]"},
+    {"title": "حسب طريقة الدفع", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [طريقة الدفع] AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders} GROUP BY [طريقة الدفع] ORDER BY value DESC"},
+    {"title": "حسب الفئة", "type": "bar", "table": "orders", "xKey": "الفئة", "yKey": "صافي الإيراد", "sql": "SELECT TOP 12 [الفئة], SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS [صافي الإيراد] FROM {orders} GROUP BY [الفئة] ORDER BY [صافي الإيراد] DESC"},
+    {"title": "حسب القناة", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [القناة] AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "الإيراد التراكمي", "type": "line", "table": "orders", "xKey": "الشهر", "yKey": "الإيراد التراكمي", "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM(SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0))) OVER (ORDER BY FORMAT([تاريخ الطلب], 'yyyy-MM') ROWS UNBOUNDED PRECEDING) AS [الإيراد التراكمي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND YEAR([تاريخ الطلب]) = (SELECT YEAR(MAX([تاريخ الطلب])) FROM {orders}) GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أعلى المدن", "type": "bar", "table": "orders", "xKey": "المدينة", "yKey": "صافي الإيراد", "sql": "SELECT TOP 10 [المدينة], SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS [صافي الإيراد] FROM {orders} GROUP BY [المدينة] ORDER BY [صافي الإيراد] DESC"},
+    {"title": "نسبة الاسترجاع", "type": "kpi", "table": "orders", "sql": "SELECT N'نسبة الاسترجاع ٪' AS label, 100.0 * SUM([المبلغ المسترد]) / NULLIF(SUM([قيمة الطلب]), 0) AS value FROM {orders}"},
+    {"title": "نسبة الخصم", "type": "kpi", "table": "orders", "sql": "SELECT N'نسبة الخصم ٪' AS label, 100.0 * SUM([الخصم]) / NULLIF(SUM([قيمة الطلب]), 0) AS value FROM {orders}"},
+    {"title": "رسوم بوابات الدفع", "type": "kpi", "table": "orders", "sql": "SELECT N'رسوم بوابات الدفع' AS label, SUM([رسوم الدفع]) AS value FROM {orders}"},
+    {"title": "الشحن المحصّل", "type": "kpi", "table": "orders", "sql": "SELECT N'الشحن المحصّل' AS label, SUM([الشحن المحصّل]) AS value FROM {orders}"},
+    {"title": "كل الطلبات", "type": "table", "table": "orders", "sql": "SELECT TOP 15 [رقم الطلب] AS [الطلب], [تاريخ الطلب] AS [التاريخ], [القناة], [طريقة الدفع] AS [الدفع], [المدينة], [قيمة الطلب] AS [الإجمالي], [الخصم], [التكلفة] FROM {orders} ORDER BY [تاريخ الطلب] DESC"}
+  ]
+}

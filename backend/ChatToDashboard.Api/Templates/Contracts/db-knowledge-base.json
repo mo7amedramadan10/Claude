@@ -1,0 +1,167 @@
+{
+  "id": "db-knowledge-base",
+  "tables": [
+    {
+      "key": "article_views",
+      "name": "زيارات المقالات",
+      "grain": "صف لكل مقالة في كل يوم",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "يوم الزيارات"
+        },
+        {
+          "name": "المقالة",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عنوان مقالة المساعدة"
+        },
+        {
+          "name": "حالة المقالة",
+          "type": "text",
+          "values": [
+            "منشورة",
+            "مسودة",
+            "مؤرشفة"
+          ],
+          "note": "حالة نشر المقالة"
+        },
+        {
+          "name": "الزيارات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد مرات فتح المقالة في اليوم"
+        },
+        {
+          "name": "تقييمات مفيدة",
+          "type": "number",
+          "note": "عدد من قيّموا المقالة بأنها مفيدة"
+        },
+        {
+          "name": "تقييمات غير مفيدة",
+          "type": "number",
+          "note": "عدد من قيّموا المقالة بأنها غير مفيدة"
+        }
+      ]
+    },
+    {
+      "key": "searches",
+      "name": "عمليات البحث",
+      "grain": "صف لكل عبارة بحث في كل يوم",
+      "columns": [
+        {
+          "name": "تاريخ البحث",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "يوم البحث"
+        },
+        {
+          "name": "عبارة البحث",
+          "type": "text",
+          "key": true,
+          "note": "النص الذي بحث عنه العميل"
+        },
+        {
+          "name": "مرات البحث",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد مرات البحث بالعبارة في اليوم"
+        },
+        {
+          "name": "نتيجة البحث",
+          "type": "text",
+          "values": [
+            "بنتائج",
+            "بلا نتائج"
+          ],
+          "note": "هل أعاد البحث مقالات"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "فترة الزيارات",
+      "table": "article_views",
+      "column": "التاريخ"
+    },
+    {
+      "label": "فترة البحث",
+      "table": "searches",
+      "column": "تاريخ البحث"
+    },
+    {
+      "label": "حالة المقالة",
+      "table": "article_views",
+      "column": "حالة المقالة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "زيارات المقالات",
+      "type": "kpi",
+      "table": "article_views",
+      "sql": "SELECT N'زيارات المقالات' AS label, SUM([الزيارات]) AS value FROM {article_views}"
+    },
+    {
+      "title": "عمليات البحث",
+      "type": "kpi",
+      "table": "searches",
+      "sql": "SELECT N'عمليات البحث' AS label, SUM([مرات البحث]) AS value FROM {searches}"
+    },
+    {
+      "title": "بحث بلا نتائج",
+      "type": "kpi",
+      "table": "searches",
+      "sql": "SELECT N'بحث بلا نتائج' AS label, SUM([مرات البحث]) AS value FROM {searches} WHERE [نتيجة البحث] = N'بلا نتائج'"
+    },
+    {
+      "title": "مقالات منشورة",
+      "type": "kpi",
+      "table": "article_views",
+      "sql": "SELECT N'مقالات منشورة' AS label, COUNT(DISTINCT [المقالة]) AS value FROM {article_views} WHERE [حالة المقالة] = N'منشورة'"
+    },
+    {
+      "title": "زيارات المقالات وعمليات البحث",
+      "type": "line",
+      "table": "article_views",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "الزيارات",
+          "label": "الزيارات"
+        },
+        {
+          "key": "عمليات البحث",
+          "label": "عمليات البحث"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) AS [الأسبوع], SUM(u.v) AS [الزيارات], SUM(u.s) AS [عمليات البحث] FROM (SELECT [التاريخ] AS d, [الزيارات] AS v, 0 AS s FROM {article_views} UNION ALL SELECT [تاريخ البحث], 0, [مرات البحث] FROM {searches}) u WHERE DATEDIFF(day, u.d, (SELECT MAX([التاريخ]) FROM {article_views})) BETWEEN 0 AND 90 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "تقييم المقالات",
+      "type": "pie",
+      "table": "article_views",
+      "sql": "SELECT v.label AS label, SUM(v.value) AS value FROM {article_views} CROSS APPLY (VALUES (N'مفيدة', [تقييمات مفيدة]), (N'غير مفيدة', [تقييمات غير مفيدة]), (N'بلا تقييم', CASE WHEN [الزيارات] > [تقييمات مفيدة] + [تقييمات غير مفيدة] THEN [الزيارات] - [تقييمات مفيدة] - [تقييمات غير مفيدة] ELSE 0 END)) v(label, value) GROUP BY v.label ORDER BY value DESC"
+    },
+    {
+      "title": "أكثر المقالات زيارة",
+      "type": "table",
+      "table": "article_views",
+      "sql": "SELECT TOP 10 [المقالة], SUM([الزيارات]) AS [الزيارات], 100.0 * SUM([تقييمات مفيدة]) / NULLIF(SUM([تقييمات مفيدة]) + SUM([تقييمات غير مفيدة]), 0) AS [نسبة الإفادة ٪] FROM {article_views} GROUP BY [المقالة] ORDER BY [الزيارات] DESC"
+    },
+    {
+      "title": "أكثر عمليات البحث بلا نتائج",
+      "type": "bar",
+      "table": "searches",
+      "xKey": "عبارة البحث",
+      "yKey": "مرات البحث",
+      "sql": "SELECT TOP 12 [عبارة البحث], SUM([مرات البحث]) AS [مرات البحث] FROM {searches} WHERE [نتيجة البحث] = N'بلا نتائج' GROUP BY [عبارة البحث] ORDER BY [مرات البحث] DESC"
+    }
+  ]
+}

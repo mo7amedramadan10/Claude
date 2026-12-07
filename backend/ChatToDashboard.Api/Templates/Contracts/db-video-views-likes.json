@@ -1,0 +1,41 @@
+{
+  "id": "db-video-views-likes",
+  "tables": [
+    {
+      "key": "video_daily",
+      "name": "أداء الفيديو اليومي",
+      "grain": "صف لكل يوم وفيديو",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "key": true, "note": "عنوان مقطع الفيديو"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الفيديو في اليوم"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات التي حصل عليها الفيديو في اليوم"}
+      ]
+    },
+    {
+      "key": "comments",
+      "name": "تعليقات الفيديو",
+      "grain": "صف لكل تعليق",
+      "columns": [
+        {"name": "رقم التعليق", "type": "text", "concept": "record_id", "key": true, "note": "معرّف التعليق"},
+        {"name": "التعليق", "type": "text", "note": "نص التعليق"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "note": "عنوان الفيديو الذي كُتب عليه التعليق"},
+        {"name": "المعلّق", "type": "text", "note": "اسم صاحب التعليق"},
+        {"name": "تاريخ التعليق", "type": "date", "concept": "created_date", "note": "تاريخ كتابة التعليق"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "video_daily", "column": "التاريخ"},
+    {"label": "الفيديو", "table": "video_daily", "column": "الفيديو"}
+  ],
+  "widgets": [
+    {"title": "المشاهدات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {video_daily}"},
+    {"title": "الإعجابات الجديدة", "type": "kpi", "table": "video_daily", "sql": "SELECT N'الإعجابات الجديدة (آخر 7 أيام)' AS label, SUM([الإعجابات]) AS value FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -7, (SELECT MAX([التاريخ]) FROM {video_daily}))"},
+    {"title": "إجمالي الإعجابات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'إجمالي الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {video_daily}"},
+    {"title": "المشاهدات والإعجابات اليومية", "type": "line", "table": "video_daily", "xKey": "اليوم", "series": [{"key": "المشاهدات", "label": "المشاهدات"}, {"key": "الإعجابات", "label": "الإعجابات"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المشاهدات]) AS [المشاهدات], SUM([الإعجابات]) AS [الإعجابات] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الفيديوهات حسب المشاهدات", "type": "bar", "table": "video_daily", "xKey": "الفيديو", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [الفيديو], SUM([المشاهدات]) AS [المشاهدات] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [المشاهدات] DESC"},
+    {"title": "الفيديوهات حسب الإعجابات", "type": "bar", "table": "video_daily", "xKey": "الفيديو", "yKey": "الإعجابات", "sql": "SELECT TOP 12 [الفيديو], SUM([الإعجابات]) AS [الإعجابات] FROM {video_daily} GROUP BY [الفيديو] ORDER BY [الإعجابات] DESC"},
+    {"title": "أحدث التعليقات", "type": "table", "table": "comments", "sql": "SELECT TOP 10 [التعليق], [الفيديو], [المعلّق], [تاريخ التعليق] AS [التاريخ] FROM {comments} ORDER BY [تاريخ التعليق] DESC"}
+  ]
+}

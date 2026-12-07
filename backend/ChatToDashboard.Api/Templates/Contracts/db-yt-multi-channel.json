@@ -1,0 +1,40 @@
+{
+  "id": "db-yt-multi-channel",
+  "tables": [
+    {
+      "key": "video_daily",
+      "name": "أداء الفيديو اليومي",
+      "grain": "صف لكل يوم وفيديو في كل قناة",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "القناة", "type": "text", "key": true, "note": "اسم قناة يوتيوب"},
+        {"name": "الفيديو", "type": "text", "concept": "name", "key": true, "note": "عنوان مقطع الفيديو"},
+        {"name": "المشاهدات", "type": "number", "note": "عدد مشاهدات الفيديو في اليوم"},
+        {"name": "دقائق المشاهدة", "type": "number", "note": "إجمالي وقت المشاهدة بالدقائق في اليوم"},
+        {"name": "المشتركون المكتسبون", "type": "number", "note": "المشتركون الجدد القادمون من الفيديو في اليوم"}
+      ]
+    },
+    {
+      "key": "channels",
+      "name": "القنوات",
+      "grain": "صف لكل قناة يوتيوب",
+      "columns": [
+        {"name": "القناة", "type": "text", "key": true, "note": "اسم قناة يوتيوب كما في جدول الأداء"},
+        {"name": "إجمالي المشتركين", "type": "number", "concept": "headcount", "note": "عدد مشتركي القناة الحالي"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "video_daily", "column": "التاريخ"},
+    {"label": "القناة", "table": "video_daily", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المشاهدات", "type": "kpi", "table": "video_daily", "sql": "SELECT N'إجمالي المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {video_daily}"},
+    {"title": "إجمالي المشتركين", "type": "kpi", "table": "channels", "sql": "SELECT N'إجمالي المشتركين' AS label, SUM([إجمالي المشتركين]) AS value FROM {channels}"},
+    {"title": "المشتركون الجدد", "type": "kpi", "table": "video_daily", "sql": "SELECT N'المشتركون الجدد' AS label, SUM([المشتركون المكتسبون]) AS value FROM {video_daily}"},
+    {"title": "المشاهدات حسب القناة", "type": "bar", "table": "video_daily", "xKey": "القناة", "yKey": "المشاهدات", "sql": "SELECT TOP 12 [القناة], SUM([المشاهدات]) AS [المشاهدات] FROM {video_daily} GROUP BY [القناة] ORDER BY [المشاهدات] DESC"},
+    {"title": "المشتركون حسب القناة", "type": "bar", "table": "channels", "xKey": "القناة", "yKey": "المشتركون", "sql": "SELECT TOP 12 [القناة], SUM([إجمالي المشتركين]) AS [المشتركون] FROM {channels} GROUP BY [القناة] ORDER BY [المشتركون] DESC"},
+    {"title": "نمو المشتركين يوميًا", "type": "line", "table": "video_daily", "xKey": "اليوم", "yKey": "المشتركون الجدد", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المشتركون المكتسبون]) AS [المشتركون الجدد] FROM {video_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {video_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المشاهدات حسب الفيديو", "type": "table", "table": "video_daily", "sql": "SELECT TOP 10 [الفيديو], [القناة], SUM([المشاهدات]) AS [المشاهدات], SUM([دقائق المشاهدة]) / 60.0 AS [وقت المشاهدة ساعة] FROM {video_daily} GROUP BY [الفيديو], [القناة] ORDER BY [المشاهدات] DESC"}
+  ]
+}

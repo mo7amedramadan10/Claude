@@ -1,0 +1,147 @@
+{
+ "id": "db-email-campaigns-funnel",
+ "tables": [
+  {
+   "key": "email_daily",
+   "name": "أداء حملات البريد",
+   "grain": "صف لكل يوم وحملة بريدية كما يُصدَّر من منصة البريد",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال أو التفاعل"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة أو الرسالة البريدية"
+    },
+    {
+     "name": "المرسلة",
+     "type": "number",
+     "note": "عدد الرسائل المرسلة"
+    },
+    {
+     "name": "المستلمة",
+     "type": "number",
+     "note": "عدد الرسائل التي وصلت إلى صناديق المستلمين"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    }
+   ]
+  },
+  {
+   "key": "subscribers",
+   "name": "المشتركون",
+   "grain": "صف لكل جهة اتصال في القائمة البريدية",
+   "columns": [
+    {
+     "name": "البريد الإلكتروني",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "عنوان بريد جهة الاتصال"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ انضمام جهة الاتصال إلى القائمة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الحملة",
+   "table": "email_daily",
+   "column": "الحملة"
+  },
+  {
+   "label": "فترة الاشتراك",
+   "table": "subscribers",
+   "column": "تاريخ الاشتراك"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الرسائل المرسلة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الرسائل المرسلة' AS label, SUM([المرسلة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "معدل الفتح",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل الفتح ٪' AS label, 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily}"
+  },
+  {
+   "title": "معدل النقر",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily}"
+  },
+  {
+   "title": "المشتركون الجدد",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'المشتركون الجدد (آخر 30 يومًا)' AS label, COUNT(*) AS value FROM {subscribers} WHERE [تاريخ الاشتراك] >= DATEADD(day, -30, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers}))"
+  },
+  {
+   "title": "معدل الفتح يوميًا",
+   "type": "line",
+   "table": "email_daily",
+   "xKey": "اليوم",
+   "yKey": "معدل الفتح ٪",
+   "sql": "SELECT TOP 30 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪] FROM {email_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {email_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "معدل النقر يوميًا",
+   "type": "line",
+   "table": "email_daily",
+   "xKey": "اليوم",
+   "yKey": "معدل النقر ٪",
+   "sql": "SELECT TOP 30 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪] FROM {email_daily} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {email_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "المشتركون الجدد",
+   "type": "bar",
+   "table": "subscribers",
+   "xKey": "الأسبوع",
+   "yKey": "المشتركون الجدد",
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الاشتراك]) % 7), [تاريخ الاشتراك]), 'yyyy-MM-dd') AS [الأسبوع], COUNT(*) AS [المشتركون الجدد] FROM {subscribers} WHERE [تاريخ الاشتراك] > DATEADD(day, -84, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [تاريخ الاشتراك]) % 7), [تاريخ الاشتراك]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "أفضل الحملات حسب النقرات",
+   "type": "bar",
+   "table": "email_daily",
+   "xKey": "الحملة",
+   "yKey": "النقرات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([النقرات]) AS [النقرات] FROM {email_daily} GROUP BY [الحملة] ORDER BY [النقرات] DESC"
+  },
+  {
+   "title": "مسار البريد الإلكتروني",
+   "type": "funnel",
+   "table": "email_daily",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {email_daily} CROSS APPLY (VALUES (1, N'المرسلة', [المرسلة]), (2, N'المسلَّمة', [المستلمة]), (3, N'المفتوحة', [المفتوحة]), (4, N'المنقورة', [النقرات])) v(ord, label, value) GROUP BY v.ord, v.label ORDER BY v.ord"
+  }
+ ]
+}

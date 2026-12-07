@@ -1,0 +1,42 @@
+{
+  "id": "db-social-awareness-engagement",
+  "tables": [
+    {
+      "key": "social",
+      "name": "يوميات الشبكات الاجتماعية",
+      "grain": "صف لكل يوم وشبكة اجتماعية",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الشبكة", "type": "text", "concept": "channel", "key": true, "values": ["فيسبوك", "لينكدإن", "إكس", "إنستغرام"], "note": "الشبكة الاجتماعية"},
+        {"name": "إجمالي المتابعين", "type": "number", "concept": "headcount", "note": "رصيد المتابعين أو إعجابات الصفحة في نهاية اليوم"},
+        {"name": "المتابعون الجدد", "type": "number", "note": "المتابعون أو الإعجابات المكتسبة في اليوم"},
+        {"name": "جلسات الموقع", "type": "number", "concept": "visits", "note": "جلسات الموقع القادمة من الشبكة في اليوم"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "مستهدفات الجلسات",
+      "grain": "صف لكل شهر وشبكة",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "الشبكة", "type": "text", "concept": "channel", "key": true, "values": ["فيسبوك", "لينكدإن", "إكس", "إنستغرام"], "note": "الشبكة التي يخصّها المستهدف"},
+        {"name": "مستهدف الجلسات", "type": "number", "concept": "target", "note": "عدد جلسات الموقع المستهدفة من الشبكة في الشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "social", "column": "التاريخ"},
+    {"label": "الشبكة", "table": "social", "column": "الشبكة"}
+  ],
+  "widgets": [
+    {"title": "إعجابات صفحة فيسبوك", "type": "kpi", "table": "social", "sql": "SELECT N'إعجابات صفحة فيسبوك' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'فيسبوك' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'فيسبوك')"},
+    {"title": "متابعو لينكدإن", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو لينكدإن' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'لينكدإن' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'لينكدإن')"},
+    {"title": "متابعو إكس", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو إكس' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'إكس' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'إكس')"},
+    {"title": "متابعو إنستغرام", "type": "kpi", "table": "social", "sql": "SELECT N'متابعو إنستغرام' AS label, SUM([إجمالي المتابعين]) AS value FROM {social} WHERE [الشبكة] = N'إنستغرام' AND [التاريخ] = (SELECT MAX([التاريخ]) FROM {social} WHERE [الشبكة] = N'إنستغرام')"},
+    {"title": "جلسات من التواصل الاجتماعي", "type": "kpi", "table": "social", "sql": "SELECT N'جلسات من التواصل الاجتماعي' AS label, SUM([جلسات الموقع]) AS value FROM {social}"},
+    {"title": "نمو المتابعين حسب الشبكة", "type": "line", "table": "social", "xKey": "الشهر", "series": [{"key": "لينكدإن", "label": "لينكدإن"}, {"key": "إكس", "label": "إكس"}, {"key": "إنستغرام", "label": "إنستغرام"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الشبكة] = N'لينكدإن' THEN [المتابعون الجدد] ELSE 0 END) AS [لينكدإن], SUM(CASE WHEN [الشبكة] = N'إكس' THEN [المتابعون الجدد] ELSE 0 END) AS [إكس], SUM(CASE WHEN [الشبكة] = N'إنستغرام' THEN [المتابعون الجدد] ELSE 0 END) AS [إنستغرام] FROM {social} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "جلسات فيسبوك الشهرية", "type": "pie", "table": "social", "sql": "SELECT v.label, v.value FROM (SELECT ISNULL(SUM(s.[جلسات الموقع]), 0) AS a, ISNULL((SELECT SUM(t.[مستهدف الجلسات]) FROM {targets} t WHERE t.[الشبكة] = N'فيسبوك' AND DATEDIFF(month, t.[الشهر], (SELECT MAX([التاريخ]) FROM {social})) = 0), 0) AS g FROM {social} s WHERE s.[الشبكة] = N'فيسبوك' AND DATEDIFF(month, s.[التاريخ], (SELECT MAX([التاريخ]) FROM {social})) = 0) x CROSS APPLY (VALUES (N'المتحقق هذا الشهر', x.a), (N'المتبقي من المستهدف', CASE WHEN x.g > x.a THEN x.g - x.a ELSE 0 END)) v(label, value)"},
+    {"title": "إعجابات فيسبوك الجديدة شهريًا", "type": "bar", "table": "social", "xKey": "الشهر", "yKey": "الإعجابات الجديدة", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المتابعون الجدد]) AS [الإعجابات الجديدة] FROM {social} WHERE [الشبكة] = N'فيسبوك' AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {social}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "زيارات الموقع حسب الشبكة", "type": "bar", "table": "social", "xKey": "الشبكة", "yKey": "الجلسات", "sql": "SELECT TOP 12 [الشبكة], SUM([جلسات الموقع]) AS [الجلسات] FROM {social} GROUP BY [الشبكة] ORDER BY [الجلسات] DESC"}
+  ]
+}

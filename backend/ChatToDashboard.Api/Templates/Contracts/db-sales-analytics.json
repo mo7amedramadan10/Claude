@@ -1,0 +1,32 @@
+{
+  "id": "db-sales-analytics",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"},
+        {"name": "نوع الصفقة", "type": "text", "concept": "opportunity_type", "note": "نوع الصفقة (عمل جديد، تجديد، توسعة…)"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو الشركة صاحبة الصفقة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"},
+    {"label": "نوع الصفقة", "table": "deals", "column": "نوع الصفقة"}
+  ],
+  "widgets": [
+    {"title": "متوسط مدة الإغلاق", "type": "kpi", "table": "deals", "sql": "SELECT N'متوسط مدة الإغلاق (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الإغلاق])) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "قيمة الصفقات الجديدة", "type": "kpi", "table": "deals", "sql": "SELECT N'قيمة الصفقات الجديدة هذا الشهر' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "العملاء", "type": "kpi", "table": "deals", "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "متوسط الإيراد لكل عميل جديد", "type": "kpi", "table": "deals", "sql": "SELECT N'متوسط الإيراد لكل عميل جديد' AS label, SUM([قيمة الصفقة]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات الرابحة حسب النوع", "type": "pie", "table": "deals", "sql": "SELECT TOP 6 [نوع الصفقة] AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [نوع الصفقة] ORDER BY value DESC"},
+    {"title": "مدة الإغلاق شهريًا", "type": "line", "table": "deals", "xKey": "الشهر", "yKey": "متوسط مدة الإغلاق (يوم)", "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], AVG(1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الإغلاق])) AS [متوسط مدة الإغلاق (يوم)] FROM {deals} WHERE [تاريخ الإغلاق] IS NOT NULL AND [الحالة] = N'مكسوبة' GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "تحليل الصفقات الرابحة", "type": "table", "table": "deals", "sql": "SELECT TOP 10 [نوع الصفقة] AS [النوع], COUNT(*) AS [الصفقات], SUM([قيمة الصفقة]) AS [الإيراد], AVG([قيمة الصفقة]) AS [متوسط القيمة], AVG(1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الإغلاق])) AS [مدة الإغلاق (يوم)] FROM {deals} WHERE [الحالة] = N'مكسوبة' GROUP BY [نوع الصفقة] ORDER BY [الإيراد] DESC"}
+  ]
+}

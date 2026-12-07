@@ -1,0 +1,60 @@
+{
+  "id": "db-lead-generation",
+  "tables": [
+    {
+      "key": "contacts",
+      "name": "جهات الاتصال",
+      "grain": "صف لكل جهة اتصال (عميل محتمل) في نظام التسويق",
+      "columns": [
+        {"name": "رقم جهة الاتصال", "type": "text", "concept": "record_id", "key": true, "note": "معرّف جهة الاتصال الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء جهة الاتصال (أول تسجيل)"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "note": "المصدر الأصلي الذي جاءت منه جهة الاتصال"}
+      ]
+    },
+    {
+      "key": "traffic",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم الزيارات"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "key": true, "note": "مصدر أو قناة الزيارات"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الجلسات (الزيارات)"}
+      ]
+    },
+    {
+      "key": "landing",
+      "name": "صفحات الهبوط",
+      "grain": "صف لكل يوم وصفحة هبوط",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم"},
+        {"name": "صفحة الهبوط", "type": "text", "key": true, "note": "اسم أو رابط صفحة الهبوط"},
+        {"name": "المشاهدات", "type": "number", "concept": "visits", "note": "عدد مشاهدات الصفحة"},
+        {"name": "الإرسالات", "type": "number", "concept": "conversions", "note": "عدد مرات إرسال نموذج الصفحة"}
+      ]
+    },
+    {
+      "key": "goals",
+      "name": "الأهداف التسويقية",
+      "grain": "صف لكل شهر ومؤشر له هدف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المؤشر", "type": "text", "key": true, "values": ["معدل تحويل صفحات الهبوط", "جهات الاتصال الجديدة", "مشاهدات المدونة"], "note": "المؤشر الذي يخصّه الهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة الهدف للشهر (المعدلات تُكتب نسبة من 100)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "contacts", "column": "تاريخ الإنشاء"},
+    {"label": "المصدر", "table": "contacts", "column": "المصدر"},
+    {"label": "صفحة الهبوط", "table": "landing", "column": "صفحة الهبوط"}
+  ],
+  "widgets": [
+    {"title": "جهات الاتصال الجديدة", "type": "kpi", "table": "contacts", "sql": "SELECT N'جهات الاتصال الجديدة' AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts}"},
+    {"title": "تحويل الزيارات إلى جهات اتصال", "type": "kpi", "table": "contacts", "sql": "SELECT N'تحويل الزيارات إلى جهات اتصال ٪' AS label, 100.0 * COUNT(DISTINCT [رقم جهة الاتصال]) / NULLIF((SELECT SUM([الجلسات]) FROM {traffic}), 0) AS value FROM {contacts}"},
+    {"title": "تحويل مشاهدات صفحات الهبوط", "type": "kpi", "table": "landing", "sql": "SELECT N'تحويل مشاهدات صفحات الهبوط ٪' AS label, 100.0 * SUM([الإرسالات]) / NULLIF(SUM([المشاهدات]), 0) AS value FROM {landing}"},
+    {"title": "هدف معدل تحويل صفحات الهبوط", "type": "kpi", "table": "landing", "sql": "SELECT N'نسبة تحقيق هدف تحويل صفحات الهبوط ٪' AS label, 100.0 * (100.0 * SUM([الإرسالات]) / NULLIF(SUM([المشاهدات]), 0)) / NULLIF((SELECT AVG([المستهدف]) FROM {goals} WHERE [المؤشر] = N'معدل تحويل صفحات الهبوط'), 0) AS value FROM {landing}"},
+    {"title": "العملاء المحتملون يوميًا", "type": "line", "table": "contacts", "sql": "SELECT TOP 30 CONVERT(char(10), [تاريخ الإنشاء], 23) AS [اليوم], COUNT(DISTINCT [رقم جهة الاتصال]) AS [العملاء المحتملون] FROM {contacts} WHERE [تاريخ الإنشاء] >= DATEADD(day, -29, (SELECT MAX([تاريخ الإنشاء]) FROM {contacts})) GROUP BY CONVERT(char(10), [تاريخ الإنشاء], 23) ORDER BY [اليوم]", "xKey": "اليوم", "yKey": "العملاء المحتملون"},
+    {"title": "العملاء المحتملون حسب المصدر", "type": "pie", "table": "contacts", "sql": "SELECT TOP 6 [المصدر] AS label, COUNT(DISTINCT [رقم جهة الاتصال]) AS value FROM {contacts} GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "معدل تحويل صفحات الهبوط", "type": "table", "table": "landing", "sql": "SELECT TOP 10 [صفحة الهبوط], SUM([المشاهدات]) AS [المشاهدات], SUM([الإرسالات]) AS [الإرسالات], 100.0 * SUM([الإرسالات]) / NULLIF(SUM([المشاهدات]), 0) AS [معدل التحويل ٪] FROM {landing} GROUP BY [صفحة الهبوط] ORDER BY [المشاهدات] DESC"}
+  ]
+}

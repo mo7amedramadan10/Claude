@@ -1,0 +1,59 @@
+{
+  "id": "hr",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (حالي أو سابق)",
+      "columns": [
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي الفريد"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "المستوى الوظيفي", "type": "text", "concept": "category", "note": "فئة الموظف أو مستواه: قيادي، مدير، أخصائي، موظف…"},
+        {"name": "الجنسية", "type": "text", "concept": "nationality", "values": ["سعودي", "مصري", "أردني", "سوري", "يمني", "هندي", "باكستاني", "فلبيني", "أخرى"], "note": "جنسية الموظف («سعودي» للمواطنين)"},
+        {"name": "تاريخ التعيين", "type": "date", "concept": "hire_date", "note": "تاريخ مباشرة العمل"},
+        {"name": "تاريخ انتهاء الخدمة", "type": "date", "concept": "close_date", "note": "تاريخ آخر يوم عمل (فارغ للموظف النشط)"},
+        {"name": "حالة الموظف", "type": "text", "concept": "is_active", "values": ["نشط", "منتهٍ"], "note": "هل الموظف على رأس العمل"}
+      ]
+    },
+    {
+      "key": "attendance",
+      "name": "سجل الحضور",
+      "grain": "صف لكل موظف ويوم عمل",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم العمل"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "حالة الحضور", "type": "text", "values": ["حاضر", "غائب", "إجازة", "عن بعد"], "note": "حالة الموظف في ذلك اليوم"}
+      ]
+    },
+    {
+      "key": "requisitions",
+      "name": "طلبات التوظيف",
+      "grain": "صف لكل وظيفة شاغرة مطلوب شغلها",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف طلب التوظيف"},
+        {"name": "المسمى الوظيفي", "type": "text", "concept": "job_title", "note": "مسمى الوظيفة الشاغرة"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة صاحبة الشاغر"},
+        {"name": "تاريخ فتح الطلب", "type": "date", "concept": "created_date", "note": "تاريخ فتح الشاغر"},
+        {"name": "حالة الطلب", "type": "text", "values": ["مفتوح", "مغلق"], "note": "هل الشاغر ما زال مفتوحًا"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "الجنسية", "table": "employees", "column": "الجنسية"},
+    {"label": "تاريخ التعيين", "table": "employees", "column": "تاريخ التعيين"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الموظفين", "type": "kpi", "table": "employees", "sql": "SELECT N'إجمالي الموظفين' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "نسبة التوطين", "type": "kpi", "table": "employees", "sql": "SELECT N'نسبة التوطين ٪' AS label, 100.0 * SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "معدل الدوران", "type": "kpi", "table": "employees", "sql": "SELECT N'معدل الدوران ٪ (آخر 12 شهرًا)' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'منتهٍ' AND [تاريخ انتهاء الخدمة] >= DATEADD(year, -1, GETDATE()) THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END), 0) AS value FROM {employees}"},
+    {"title": "نسبة الحضور", "type": "kpi", "table": "attendance", "sql": "SELECT N'نسبة الحضور ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS value FROM {attendance}"},
+    {"title": "عدد الموظفين شهريًا", "type": "line", "table": "employees", "xKey": "الشهر", "yKey": "عدد الموظفين", "sql": "SELECT TOP 24 FORMAT(x.d, 'yyyy-MM') AS [الشهر], SUM(SUM(s.v)) OVER (ORDER BY MIN(x.d) ROWS UNBOUNDED PRECEDING) AS [عدد الموظفين] FROM {employees} e CROSS JOIN (VALUES (1), (-1)) s(v) CROSS APPLY (SELECT CASE WHEN s.v = 1 THEN e.[تاريخ التعيين] ELSE e.[تاريخ انتهاء الخدمة] END AS ev, DATEADD(month, -23, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)) AS st) q CROSS APPLY (SELECT CASE WHEN q.ev < q.st THEN q.st ELSE q.ev END AS d) x WHERE x.d IS NOT NULL AND (s.v = 1 OR e.[حالة الموظف] = N'منتهٍ') GROUP BY FORMAT(x.d, 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التوزيع حسب الفئة", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [المستوى الوظيفي] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المستوى الوظيفي] ORDER BY value DESC"},
+    {"title": "الموظفون حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "الموظفون", "sql": "SELECT TOP 12 [الإدارة], COUNT(*) AS [الموظفون] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY [الموظفون] DESC"},
+    {"title": "التعيينات مقابل الاستقالات", "type": "bar", "table": "employees", "xKey": "الشهر", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "الاستقالات", "label": "الاستقالات"}], "sql": "SELECT TOP 12 FORMAT(x.d, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN s.v = 1 THEN 1 ELSE 0 END) AS [التعيينات], SUM(CASE WHEN s.v = -1 THEN 1 ELSE 0 END) AS [الاستقالات] FROM {employees} e CROSS JOIN (VALUES (1), (-1)) s(v) CROSS APPLY (SELECT CASE WHEN s.v = 1 THEN e.[تاريخ التعيين] ELSE e.[تاريخ انتهاء الخدمة] END AS d) x WHERE (s.v = 1 OR e.[حالة الموظف] = N'منتهٍ') AND x.d >= DATEADD(month, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)) GROUP BY FORMAT(x.d, 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "وظائف شاغرة طويلة", "type": "table", "table": "requisitions", "sql": "SELECT TOP 10 [المسمى الوظيفي] AS [الوظيفة], [الإدارة], [تاريخ فتح الطلب] AS [تاريخ الفتح], DATEDIFF(day, [تاريخ فتح الطلب], GETDATE()) AS [أيام الشغور] FROM {requisitions} WHERE [حالة الطلب] = N'مفتوح' ORDER BY [أيام الشغور] DESC"},
+    {"title": "الغياب حسب اليوم", "type": "table", "table": "attendance", "sql": "SELECT TOP 15 [الإدارة], SUM(CASE WHEN DATEDIFF(day, '19000101', [التاريخ]) % 7 = 6 THEN 1 ELSE 0 END) AS [الأحد], SUM(CASE WHEN DATEDIFF(day, '19000101', [التاريخ]) % 7 = 0 THEN 1 ELSE 0 END) AS [الاثنين], SUM(CASE WHEN DATEDIFF(day, '19000101', [التاريخ]) % 7 = 1 THEN 1 ELSE 0 END) AS [الثلاثاء], SUM(CASE WHEN DATEDIFF(day, '19000101', [التاريخ]) % 7 = 2 THEN 1 ELSE 0 END) AS [الأربعاء], SUM(CASE WHEN DATEDIFF(day, '19000101', [التاريخ]) % 7 = 3 THEN 1 ELSE 0 END) AS [الخميس], COUNT(*) AS [إجمالي الغياب] FROM {attendance} WHERE [حالة الحضور] = N'غائب' GROUP BY [الإدارة] ORDER BY [إجمالي الغياب] DESC"}
+  ]
+}

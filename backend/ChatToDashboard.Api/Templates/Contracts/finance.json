@@ -1,0 +1,57 @@
+{
+  "id": "finance",
+  "tables": [
+    {
+      "key": "transactions",
+      "name": "الحركات المالية",
+      "grain": "صف لكل حركة مالية (قيد إيراد أو مصروف)",
+      "columns": [
+        {"name": "رقم الحركة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف القيد أو الحركة"},
+        {"name": "التاريخ", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل الحركة"},
+        {"name": "النوع", "type": "text", "values": ["إيراد", "تكلفة مبيعات", "مصروف تشغيلي", "إهلاك", "فوائد", "زكاة وضريبة"], "note": "نوع الحركة في قائمة الدخل"},
+        {"name": "البند", "type": "text", "concept": "category", "note": "بند الإيراد أو المصروف (رواتب، إيجارات، تسويق…)"},
+        {"name": "النشاط", "type": "text", "note": "النشاط أو خط الأعمال الذي تخصّه الحركة"},
+        {"name": "المبلغ", "type": "number", "note": "مبلغ الحركة بقيمة موجبة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الميزانية",
+      "grain": "صف لكل شهر وبند مصروف",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "البند", "type": "text", "concept": "category", "key": true, "note": "بند المصروف بنفس تسميته في الحركات المالية"},
+        {"name": "الميزانية", "type": "number", "concept": "budget", "note": "المبلغ المعتمد للبند في الشهر"}
+      ]
+    },
+    {
+      "key": "invoices",
+      "name": "الفواتير",
+      "grain": "صف لكل فاتورة مبيعات صادرة لعميل",
+      "columns": [
+        {"name": "رقم الفاتورة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الفاتورة"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل"},
+        {"name": "تاريخ الاستحقاق", "type": "date", "concept": "due_date", "note": "تاريخ استحقاق السداد"},
+        {"name": "المبلغ", "type": "number", "concept": "revenue", "note": "قيمة الفاتورة"},
+        {"name": "المبلغ المحصل", "type": "number", "concept": "payment_amount", "note": "ما حُصّل من الفاتورة حتى الآن"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "transactions", "column": "التاريخ"},
+    {"label": "البند", "table": "transactions", "column": "البند"},
+    {"label": "النشاط", "table": "transactions", "column": "النشاط"}
+  ],
+  "widgets": [
+    {"title": "الإيرادات", "type": "kpi", "table": "transactions", "sql": "SELECT N'الإيرادات' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] END) AS value FROM {transactions}"},
+    {"title": "المصروفات", "type": "kpi", "table": "transactions", "sql": "SELECT N'المصروفات' AS label, SUM(CASE WHEN [النوع] <> N'إيراد' THEN [المبلغ] END) AS value FROM {transactions}"},
+    {"title": "صافي الربح", "type": "kpi", "table": "transactions", "sql": "SELECT N'صافي الربح' AS label, SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) AS value FROM {transactions}"},
+    {"title": "الانحراف عن الميزانية", "type": "kpi", "table": "transactions", "sql": "SELECT N'الانحراف عن الميزانية ٪' AS label, 100.0 * (SUM(CASE WHEN [النوع] <> N'إيراد' THEN [المبلغ] END) - (SELECT SUM([الميزانية]) FROM {budget})) / NULLIF((SELECT SUM([الميزانية]) FROM {budget}), 0) AS value FROM {transactions}"},
+    {"title": "التدفق النقدي الشهري", "type": "line", "table": "transactions", "xKey": "الشهر", "yKey": "صافي التدفق", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [النوع] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) AS [صافي التدفق] FROM {transactions} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المصروفات حسب البند", "type": "pie", "table": "transactions", "sql": "SELECT TOP 6 [البند] AS label, SUM([المبلغ]) AS value FROM {transactions} WHERE [النوع] <> N'إيراد' GROUP BY [البند] ORDER BY value DESC"},
+    {"title": "الإيرادات حسب النشاط", "type": "bar", "table": "transactions", "xKey": "النشاط", "yKey": "الإيرادات", "sql": "SELECT TOP 12 [النشاط], SUM([المبلغ]) AS [الإيرادات] FROM {transactions} WHERE [النوع] = N'إيراد' GROUP BY [النشاط] ORDER BY [الإيرادات] DESC"},
+    {"title": "الميزانية مقابل الفعلي", "type": "bar", "table": "budget", "xKey": "البند", "series": [{"key": "الميزانية", "label": "الميزانية"}, {"key": "الفعلي", "label": "الفعلي"}], "sql": "SELECT TOP 12 b.[البند], SUM(b.[الميزانية]) AS [الميزانية], ISNULL((SELECT SUM(t.[المبلغ]) FROM {transactions} t WHERE t.[البند] = b.[البند] AND t.[النوع] <> N'إيراد'), 0) AS [الفعلي] FROM {budget} b GROUP BY b.[البند] ORDER BY [الميزانية] DESC"},
+    {"title": "أكبر المستحقات", "type": "table", "table": "invoices", "sql": "SELECT TOP 10 [العميل], SUM([المبلغ] - ISNULL([المبلغ المحصل], 0)) AS [المبلغ المستحق], COUNT(*) AS [عدد الفواتير], MIN([تاريخ الاستحقاق]) AS [أقدم استحقاق] FROM {invoices} WHERE [المبلغ] - ISNULL([المبلغ المحصل], 0) > 0 GROUP BY [العميل] ORDER BY [المبلغ المستحق] DESC"},
+    {"title": "دورة التحصيل", "type": "funnel", "table": "invoices", "sql": "SELECT v.label, v.value FROM (SELECT SUM([المبلغ]) AS a, SUM(CASE WHEN [تاريخ الاستحقاق] <= GETDATE() THEN [المبلغ] END) AS b, SUM([المبلغ المحصل]) AS c FROM {invoices}) t CROSS APPLY (VALUES (1, N'مفوتر', t.a), (2, N'مستحق السداد', t.b), (3, N'محصَّل', t.c)) v(o, label, value) ORDER BY v.o"}
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "db-store-sales-overview",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل أو معرّفه"},
+        {"name": "نوع العميل", "type": "text", "values": ["جديد", "متكرر"], "note": "جديد إن كان هذا أول طلب للعميل، ومتكرر إن سبق له الشراء"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب قبل الخصم والاسترداد بعملة المتجر"},
+        {"name": "الخصم", "type": "number", "concept": "discount", "note": "قيمة الخصم الممنوح على الطلب"},
+        {"name": "المبلغ المسترد", "type": "number", "note": "المبلغ المُعاد للعميل من هذا الطلب، صفر إن لم يوجد"},
+        {"name": "حالة التنفيذ", "type": "text", "values": ["منفّذ", "غير منفّذ"], "note": "هل شُحن الطلب وسُلّم أم ما زال بانتظار التنفيذ"}
+      ]
+    },
+    {
+      "key": "items",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج داخل طلب",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم الطلب الذي ينتمي إليه البند"},
+        {"name": "المنتج", "type": "text", "concept": "product", "key": true, "note": "اسم المنتج المباع"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات المباعة من المنتج في الطلب"},
+        {"name": "قيمة البند", "type": "number", "concept": "revenue", "note": "قيمة مبيعات المنتج في الطلب"}
+      ]
+    },
+    {
+      "key": "carts",
+      "name": "السلال",
+      "grain": "صف لكل سلة تسوق",
+      "columns": [
+        {"name": "رقم السلة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف سلة التسوق"},
+        {"name": "حالة السلة", "type": "text", "values": ["مكتملة", "متروكة"], "note": "هل انتهت السلة بطلب أم تُركت دون شراء"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "حالة التنفيذ", "table": "orders", "column": "حالة التنفيذ"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "الخصومات والمستردات", "type": "kpi", "table": "orders", "sql": "SELECT N'الخصومات والمستردات' AS label, SUM(ISNULL([الخصم], 0) + ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "صافي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'صافي المبيعات' AS label, SUM(ISNULL([قيمة الطلب], 0) - ISNULL([الخصم], 0) - ISNULL([المبلغ المسترد], 0)) AS value FROM {orders}"},
+    {"title": "الطلبات المكتملة", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات المكتملة' AS label, COUNT(DISTINCT CASE WHEN [حالة التنفيذ] = N'منفّذ' THEN [رقم الطلب] END) AS value FROM {orders}"},
+    {"title": "طلبات غير منفذة", "type": "kpi", "table": "orders", "sql": "SELECT N'طلبات غير منفذة' AS label, COUNT(DISTINCT CASE WHEN [حالة التنفيذ] = N'غير منفّذ' THEN [رقم الطلب] END) AS value FROM {orders}"},
+    {"title": "معدل ترك السلة", "type": "kpi", "table": "carts", "sql": "SELECT N'معدل ترك السلة ٪' AS label, 100.0 * COUNT(CASE WHEN [حالة السلة] = N'متروكة' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {carts}"},
+    {"title": "الطلبات اليومية", "type": "bar", "table": "orders", "xKey": "اليوم", "yKey": "الطلبات", "sql": "SELECT FORMAT([تاريخ الطلب], 'yyyy-MM-dd') AS [اليوم], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND [تاريخ الطلب] > DATEADD(day, -12, (SELECT MAX([تاريخ الطلب]) FROM {orders})) GROUP BY [تاريخ الطلب] ORDER BY [تاريخ الطلب]"},
+    {"title": "عملاء جدد مقابل متكررين", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [نوع العميل] AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders} GROUP BY [نوع العميل] ORDER BY value DESC"},
+    {"title": "المنتجات الأكثر مبيعًا", "type": "table", "table": "items", "sql": "SELECT TOP 10 i.[المنتج], SUM(i.[الكمية]) AS [الكمية], SUM(i.[قيمة البند]) AS [الإيرادات], 100.0 * (SUM(CASE WHEN o.[تاريخ الطلب] > DATEADD(day, -30, m.md) THEN i.[قيمة البند] ELSE 0 END) - SUM(CASE WHEN o.[تاريخ الطلب] <= DATEADD(day, -30, m.md) AND o.[تاريخ الطلب] > DATEADD(day, -60, m.md) THEN i.[قيمة البند] ELSE 0 END)) / NULLIF(SUM(CASE WHEN o.[تاريخ الطلب] <= DATEADD(day, -30, m.md) AND o.[تاريخ الطلب] > DATEADD(day, -60, m.md) THEN i.[قيمة البند] ELSE 0 END), 0) AS [التغيّر ٪] FROM {items} i JOIN {orders} o ON o.[رقم الطلب] = i.[رقم الطلب] CROSS JOIN (SELECT MAX([تاريخ الطلب]) AS md FROM {orders}) m GROUP BY i.[المنتج] ORDER BY [الإيرادات] DESC"}
+  ]
+}

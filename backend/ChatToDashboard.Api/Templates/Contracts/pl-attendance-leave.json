@@ -1,0 +1,46 @@
+{
+  "id": "pl-attendance-leave",
+  "tables": [
+    {
+      "key": "attendance",
+      "name": "سجل الحضور",
+      "grain": "صف لكل موظف ويوم عمل",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم العمل"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي"},
+        {"name": "اسم الموظف", "type": "text", "concept": "name", "note": "اسم الموظف"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "الوردية", "type": "text", "concept": "category", "note": "وردية العمل: صباحية، مسائية، ليلية"},
+        {"name": "حالة الحضور", "type": "text", "values": ["حاضر", "غائب", "إجازة", "عن بعد"], "note": "حالة الموظف في ذلك اليوم"},
+        {"name": "نوع الإجازة", "type": "text", "note": "سنوية، مرضية، اضطرارية، بدون راتب (يُملأ في أيام الإجازة فقط)"},
+        {"name": "وقت الدخول", "type": "text", "note": "وقت تسجيل الدخول بصيغة 08:05"},
+        {"name": "ساعات العمل", "type": "number", "concept": "hours", "note": "عدد ساعات العمل الفعلية في اليوم"},
+        {"name": "دقائق التأخير", "type": "number", "note": "دقائق التأخر عن بداية الدوام (صفر إن لم يتأخر)"},
+        {"name": "ساعات العمل الإضافي", "type": "number", "concept": "hours", "note": "ساعات العمل الإضافي في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "attendance", "column": "الإدارة"},
+    {"label": "الوردية", "table": "attendance", "column": "الوردية"},
+    {"label": "التاريخ", "table": "attendance", "column": "التاريخ"}
+  ],
+  "widgets": [
+    {"title": "الانضباط", "type": "kpi", "table": "attendance", "sql": "SELECT N'الانضباط ٪ (حضور بلا تأخير)' AS label, 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') AND ISNULL([دقائق التأخير], 0) = 0 THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END), 0) AS value FROM {attendance}"},
+    {"title": "نسبة الغياب", "type": "kpi", "table": "attendance", "sql": "SELECT N'نسبة الغياب ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الحضور] = N'غائب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS value FROM {attendance}"},
+    {"title": "متوسط ساعات العمل", "type": "kpi", "table": "attendance", "sql": "SELECT N'متوسط ساعات العمل (ساعة/يوم)' AS label, AVG(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN [ساعات العمل] END) AS value FROM {attendance}"},
+    {"title": "العمل عن بعد", "type": "kpi", "table": "attendance", "sql": "SELECT N'العمل عن بعد ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الحضور] = N'عن بعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {attendance}"},
+    {"title": "ساعات العمل الإضافي", "type": "kpi", "table": "attendance", "sql": "SELECT N'ساعات العمل الإضافي' AS label, SUM([ساعات العمل الإضافي]) AS value FROM {attendance}"},
+    {"title": "متوسط التأخير", "type": "kpi", "table": "attendance", "sql": "SELECT N'متوسط التأخير (دقيقة)' AS label, AVG(CASE WHEN [دقائق التأخير] > 0 THEN [دقائق التأخير] END) AS value FROM {attendance}"},
+    {"title": "نسبة الحضور الكلية", "type": "pie", "table": "attendance", "sql": "SELECT TOP 6 [حالة الحضور] AS label, COUNT(*) AS value FROM {attendance} GROUP BY [حالة الحضور] ORDER BY value DESC"},
+    {"title": "الإجازات حسب النوع", "type": "pie", "table": "attendance", "sql": "SELECT TOP 6 [نوع الإجازة] AS label, COUNT(*) AS value FROM {attendance} WHERE [حالة الحضور] = N'إجازة' GROUP BY [نوع الإجازة] ORDER BY value DESC"},
+    {"title": "الحضور حسب الوردية", "type": "bar", "table": "attendance", "xKey": "الوردية", "yKey": "الحضور ٪", "sql": "SELECT TOP 12 [الوردية], 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS [الحضور ٪] FROM {attendance} GROUP BY [الوردية] ORDER BY [الحضور ٪] DESC"},
+    {"title": "الحضور والانضباط أسبوعيًا", "type": "line", "table": "attendance", "xKey": "الأسبوع", "series": [{"key": "الحضور ٪", "label": "الحضور %"}, {"key": "الانضباط ٪", "label": "الانضباط %"}], "sql": "SELECT TOP 24 CONVERT(char(10), DATEADD(day, DATEDIFF(day, '19000107', [التاريخ]) / 7 * 7, '19000107'), 23) AS [الأسبوع], 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS [الحضور ٪], 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') AND ISNULL([دقائق التأخير], 0) = 0 THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END), 0) AS [الانضباط ٪] FROM {attendance} WHERE [التاريخ] >= DATEADD(day, -90, (SELECT MAX([التاريخ]) FROM {attendance})) GROUP BY DATEADD(day, DATEDIFF(day, '19000107', [التاريخ]) / 7 * 7, '19000107') ORDER BY [الأسبوع]"},
+    {"title": "الحالات شهريًا", "type": "bar", "table": "attendance", "xKey": "الشهر", "series": [{"key": "حاضر", "label": "حاضر"}, {"key": "إجازة", "label": "إجازة"}, {"key": "عن بعد", "label": "عن بعد"}, {"key": "غائب", "label": "غائب"}], "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [حالة الحضور] = N'حاضر' THEN 1 ELSE 0 END) AS [حاضر], SUM(CASE WHEN [حالة الحضور] = N'إجازة' THEN 1 ELSE 0 END) AS [إجازة], SUM(CASE WHEN [حالة الحضور] = N'عن بعد' THEN 1 ELSE 0 END) AS [عن بعد], SUM(CASE WHEN [حالة الحضور] = N'غائب' THEN 1 ELSE 0 END) AS [غائب] FROM {attendance} WHERE [التاريخ] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([التاريخ])), MONTH(MAX([التاريخ])), 1) FROM {attendance})) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "بطاقة أداء الإدارات", "type": "table", "table": "attendance", "sql": "SELECT TOP 15 [الإدارة], 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS [الحضور ٪], 100.0 * SUM(CASE WHEN [حالة الحضور] = N'غائب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS [الغياب ٪], AVG(CASE WHEN [دقائق التأخير] > 0 THEN [دقائق التأخير] END) AS [متوسط التأخير بالدقائق], CASE WHEN 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) >= 95 THEN N'ممتاز' WHEN 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) >= 90 THEN N'جيد' ELSE N'يحتاج تركيز' END AS [التقييم] FROM {attendance} GROUP BY [الإدارة] ORDER BY [الحضور ٪] DESC"},
+    {"title": "سجلات الفترة", "type": "kpi", "table": "attendance", "sql": "SELECT N'سجلات الفترة' AS label, COUNT(*) AS value FROM {attendance}"},
+    {"title": "أيام الإجازات", "type": "kpi", "table": "attendance", "sql": "SELECT N'أيام الإجازات' AS label, SUM(CASE WHEN [حالة الحضور] = N'إجازة' THEN 1 ELSE 0 END) AS value FROM {attendance}"},
+    {"title": "حالات التأخير", "type": "kpi", "table": "attendance", "sql": "SELECT N'حالات التأخير' AS label, SUM(CASE WHEN [دقائق التأخير] > 0 THEN 1 ELSE 0 END) AS value FROM {attendance}"},
+    {"title": "سجل الحضور اليومي", "type": "table", "table": "attendance", "sql": "SELECT TOP 15 [التاريخ], [اسم الموظف] AS [الموظف], [الإدارة], [الوردية], [وقت الدخول] AS [الدخول], [ساعات العمل] AS [الساعات], [دقائق التأخير] AS [التأخير بالدقائق], [ساعات العمل الإضافي] AS [الإضافي] FROM {attendance} ORDER BY [التاريخ] DESC"}
+  ]
+}

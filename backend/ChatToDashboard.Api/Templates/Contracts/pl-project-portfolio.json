@@ -1,0 +1,103 @@
+{
+  "id": "pl-project-portfolio",
+  "tables": [
+    {
+      "key": "projects",
+      "name": "المشاريع",
+      "grain": "صف لكل مشروع أو مبادرة",
+      "columns": [
+        {"name": "المشروع", "type": "text", "concept": "project", "key": true, "note": "اسم المشروع أو المبادرة"},
+        {"name": "المحفظة", "type": "text", "note": "المحفظة أو البرنامج الذي يتبعه المشروع"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة أو وحدة العمل المالكة للمشروع"},
+        {"name": "مدير المشروع", "type": "text", "concept": "owner", "note": "اسم مدير المشروع"},
+        {"name": "المرحلة", "type": "text", "values": ["البدء", "التخطيط", "التنفيذ", "الاختبار", "الإغلاق"], "note": "المرحلة الحالية في دورة حياة المشروع"},
+        {"name": "الحالة", "type": "text", "concept": "task_status", "values": ["في المسار", "في خطر", "متأخر", "مكتمل"], "note": "حالة صحة المشروع الحالية"},
+        {"name": "الميزانية المعتمدة", "type": "number", "concept": "budget", "note": "إجمالي الميزانية المعتمدة للمشروع"},
+        {"name": "التكلفة الفعلية", "type": "number", "concept": "cost", "note": "ما صُرف فعليًا على المشروع حتى الآن"},
+        {"name": "القيمة المكتسبة", "type": "number", "note": "قيمة العمل المنجز فعليًا حتى الآن (EV) بعملة الميزانية"},
+        {"name": "القيمة المخططة", "type": "number", "note": "قيمة العمل المخطط إنجازه حتى الآن (PV) بعملة الميزانية"},
+        {"name": "نسبة الإنجاز", "type": "number", "concept": "percentage", "note": "نسبة إنجاز المشروع من 0 إلى 100"},
+        {"name": "تاريخ الانتهاء المخطط", "type": "date", "concept": "due_date", "note": "تاريخ الانتهاء بحسب خط الأساس"},
+        {"name": "تاريخ الانتهاء المتوقع", "type": "date", "note": "تاريخ الانتهاء المتوقع حاليًا (أو الفعلي للمكتمل)"},
+        {"name": "عدد طلبات التغيير", "type": "number", "note": "عدد طلبات التغيير المسجلة على المشروع"}
+      ]
+    },
+    {
+      "key": "milestones",
+      "name": "المعالم",
+      "grain": "صف لكل معلم في مشروع",
+      "columns": [
+        {"name": "المعلم", "type": "text", "concept": "name", "key": true, "note": "اسم المعلم (Milestone)"},
+        {"name": "المشروع", "type": "text", "concept": "project", "note": "المشروع الذي يتبعه المعلم (كما في جدول المشاريع)"},
+        {"name": "تاريخ الاستحقاق", "type": "date", "concept": "due_date", "note": "الموعد المخطط لإنجاز المعلم"},
+        {"name": "تاريخ الإنجاز", "type": "date", "concept": "close_date", "note": "تاريخ الإنجاز الفعلي (فارغ إن لم يُنجز)"}
+      ]
+    },
+    {
+      "key": "risks",
+      "name": "المخاطر",
+      "grain": "صف لكل خطر مسجّل",
+      "columns": [
+        {"name": "رقم الخطر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الخطر في سجل المخاطر"},
+        {"name": "فئة الخطر", "type": "text", "concept": "category", "note": "فئة الخطر (الموارد، الموردون، التقنية، التمويل، النطاق…)"},
+        {"name": "حالة الخطر", "type": "text", "values": ["مفتوح", "مغلق"], "note": "هل ما زال الخطر مفتوحًا"}
+      ]
+    },
+    {
+      "key": "resources",
+      "name": "تخصيص الموارد",
+      "grain": "صف لكل موظف مخصص للمشاريع",
+      "columns": [
+        {"name": "الموظف", "type": "text", "concept": "name", "key": true, "note": "اسم الموظف أو المورد البشري"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "الساعات المتاحة", "type": "number", "concept": "hours", "note": "طاقة الموظف المتاحة بالساعات في الفترة"},
+        {"name": "الساعات المخصصة", "type": "number", "concept": "hours", "note": "الساعات المخصصة له على المشاريع في الفترة"}
+      ]
+    },
+    {
+      "key": "spend",
+      "name": "مصروفات المشاريع",
+      "grain": "صف لكل مشروع وشهر وفئة تكلفة",
+      "columns": [
+        {"name": "المشروع", "type": "text", "concept": "project", "key": true, "note": "المشروع (كما في جدول المشاريع)"},
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "فئة التكلفة", "type": "text", "concept": "category", "key": true, "note": "فئة التكلفة (الموارد، الموردون، التراخيص، المعدات…)"},
+        {"name": "المبلغ الفعلي", "type": "number", "concept": "cost", "note": "المصروف الفعلي للمشروع في الشهر ضمن هذه الفئة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المحفظة", "table": "projects", "column": "المحفظة"},
+    {"label": "المرحلة", "table": "projects", "column": "المرحلة"},
+    {"label": "الحالة", "table": "projects", "column": "الحالة"},
+    {"label": "الإدارة", "table": "projects", "column": "الإدارة"}
+  ],
+  "widgets": [
+    {"title": "في المسار", "type": "kpi", "table": "projects", "sql": "SELECT N'المشاريع في المسار ٪' AS label, 100.0 * SUM(CASE WHEN [الحالة] = N'في المسار' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {projects}"},
+    {"title": "استهلاك الميزانية", "type": "kpi", "table": "projects", "sql": "SELECT N'استهلاك الميزانية ٪' AS label, 100.0 * SUM([التكلفة الفعلية]) / NULLIF(SUM([الميزانية المعتمدة]), 0) AS value FROM {projects}"},
+    {"title": "معالم متأخرة", "type": "kpi", "table": "milestones", "sql": "SELECT N'المعالم المتأخرة' AS label, SUM(CASE WHEN ((m.[تاريخ الإنجاز] IS NULL AND m.[تاريخ الاستحقاق] < GETDATE()) OR m.[تاريخ الإنجاز] > m.[تاريخ الاستحقاق]) THEN 1 ELSE 0 END) AS value FROM {milestones} m"},
+    {"title": "استغلال الموارد", "type": "kpi", "table": "resources", "sql": "SELECT N'استغلال الموارد ٪' AS label, 100.0 * SUM([الساعات المخصصة]) / NULLIF(SUM([الساعات المتاحة]), 0) AS value FROM {resources}"},
+    {"title": "مخاطر مفتوحة", "type": "kpi", "table": "risks", "sql": "SELECT N'المخاطر المفتوحة' AS label, SUM(CASE WHEN [حالة الخطر] = N'مفتوح' THEN 1 ELSE 0 END) AS value FROM {risks}"},
+    {"title": "مشاريع نشطة", "type": "kpi", "table": "projects", "sql": "SELECT N'المشاريع النشطة' AS label, SUM(CASE WHEN [الحالة] <> N'مكتمل' THEN 1 ELSE 0 END) AS value FROM {projects}"},
+    {"title": "مؤشر صحة المحفظة", "type": "pie", "table": "projects", "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {projects} GROUP BY [الحالة] ORDER BY value DESC"},
+    {"title": "مؤشرات CPI وSPI لكل مشروع", "type": "table", "table": "projects", "sql": "SELECT TOP 15 [المشروع], ROUND([القيمة المكتسبة] / NULLIF([التكلفة الفعلية], 0), 2) AS [مؤشر التكلفة CPI], ROUND([القيمة المكتسبة] / NULLIF([القيمة المخططة], 0), 2) AS [مؤشر الجدول SPI], [نسبة الإنجاز] AS [الإنجاز ٪], [الحالة] FROM {projects} ORDER BY [مؤشر التكلفة CPI]"},
+    {"title": "المخاطر حسب الفئة", "type": "bar", "table": "risks", "sql": "SELECT TOP 12 [فئة الخطر], COUNT(*) AS [المخاطر المفتوحة] FROM {risks} WHERE [حالة الخطر] = N'مفتوح' GROUP BY [فئة الخطر] ORDER BY [المخاطر المفتوحة] DESC", "xKey": "فئة الخطر", "yKey": "المخاطر المفتوحة"},
+    {"title": "المعالم المتأخرة حسب الإدارة", "type": "bar", "table": "milestones", "sql": "SELECT TOP 12 p.[الإدارة], COUNT(*) AS [المعالم المتأخرة] FROM {milestones} m JOIN {projects} p ON p.[المشروع] = m.[المشروع] WHERE ((m.[تاريخ الإنجاز] IS NULL AND m.[تاريخ الاستحقاق] < GETDATE()) OR m.[تاريخ الإنجاز] > m.[تاريخ الاستحقاق]) GROUP BY p.[الإدارة] ORDER BY [المعالم المتأخرة] DESC", "xKey": "الإدارة", "yKey": "المعالم المتأخرة"},
+    {"title": "المشاريع النشطة", "type": "kpi", "table": "projects", "sql": "SELECT N'المشاريع النشطة' AS label, SUM(CASE WHEN [الحالة] <> N'مكتمل' THEN 1 ELSE 0 END) AS value FROM {projects}"},
+    {"title": "متوسط الصحة", "type": "kpi", "table": "projects", "sql": "SELECT N'متوسط الصحة ٪' AS label, AVG(CASE [الحالة] WHEN N'في المسار' THEN 100.0 WHEN N'مكتمل' THEN 100.0 WHEN N'في خطر' THEN 50.0 ELSE 0.0 END) AS value FROM {projects}"},
+    {"title": "انحراف الجدول", "type": "kpi", "table": "projects", "sql": "SELECT N'متوسط انحراف الجدول (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الانتهاء المخطط], [تاريخ الانتهاء المتوقع])) AS value FROM {projects}"},
+    {"title": "إنجاز المعالم", "type": "kpi", "table": "milestones", "sql": "SELECT N'إنجاز المعالم ٪' AS label, 100.0 * SUM(CASE WHEN [تاريخ الإنجاز] IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {milestones}"},
+    {"title": "حسب الحالة", "type": "pie", "table": "projects", "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {projects} GROUP BY [الحالة] ORDER BY value DESC"},
+    {"title": "المشاريع والمعالم المتأخرة حسب المرحلة", "type": "bar", "table": "projects", "sql": "SELECT TOP 6 p.[المرحلة], COUNT(DISTINCT p.[المشروع]) AS [المشاريع], SUM(CASE WHEN ((m.[تاريخ الإنجاز] IS NULL AND m.[تاريخ الاستحقاق] < GETDATE()) OR m.[تاريخ الإنجاز] > m.[تاريخ الاستحقاق]) THEN 1 ELSE 0 END) AS [معالم متأخرة] FROM {projects} p LEFT JOIN {milestones} m ON m.[المشروع] = p.[المشروع] GROUP BY p.[المرحلة] ORDER BY CASE p.[المرحلة] WHEN N'البدء' THEN 1 WHEN N'التخطيط' THEN 2 WHEN N'التنفيذ' THEN 3 WHEN N'الاختبار' THEN 4 WHEN N'الإغلاق' THEN 5 ELSE 9 END", "xKey": "المرحلة", "series": [{"key": "المشاريع", "label": "المشاريع"}, {"key": "معالم متأخرة", "label": "معالم متأخرة"}]},
+    {"title": "استغلال الموارد حسب الإدارة", "type": "bar", "table": "resources", "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM([الساعات المخصصة]) / NULLIF(SUM([الساعات المتاحة]), 0) AS [الاستغلال ٪] FROM {resources} GROUP BY [الإدارة] ORDER BY [الاستغلال ٪] DESC", "xKey": "الإدارة", "yKey": "الاستغلال ٪"},
+    {"title": "سجل المشاريع", "type": "table", "table": "projects", "sql": "SELECT TOP 15 [المشروع], [مدير المشروع] AS [المدير], [المرحلة], [التكلفة الفعلية] AS [الإنفاق], DATEDIFF(day, [تاريخ الانتهاء المخطط], [تاريخ الانتهاء المتوقع]) AS [التأخير (يوم)], [نسبة الإنجاز] AS [الإنجاز ٪] FROM {projects} ORDER BY [التأخير (يوم)] DESC"},
+    {"title": "استهلاك الميزانية", "type": "kpi", "table": "projects", "sql": "SELECT N'استهلاك الميزانية ٪' AS label, 100.0 * SUM([التكلفة الفعلية]) / NULLIF(SUM([الميزانية المعتمدة]), 0) AS value FROM {projects}"},
+    {"title": "انحراف التكلفة", "type": "kpi", "table": "projects", "sql": "SELECT N'انحراف التكلفة (المكتسب − الفعلي)' AS label, SUM([القيمة المكتسبة]) - SUM([التكلفة الفعلية]) AS value FROM {projects}"},
+    {"title": "CPI", "type": "kpi", "table": "projects", "sql": "SELECT N'مؤشر أداء التكلفة CPI' AS label, ROUND(SUM([القيمة المكتسبة]) / NULLIF(SUM([التكلفة الفعلية]), 0), 2) AS value FROM {projects}"},
+    {"title": "طلبات التغيير", "type": "kpi", "table": "projects", "sql": "SELECT N'طلبات التغيير' AS label, SUM([عدد طلبات التغيير]) AS value FROM {projects}"},
+    {"title": "المعتمد مقابل الفعلي حسب المحفظة", "type": "bar", "table": "projects", "sql": "SELECT TOP 12 [المحفظة], SUM([الميزانية المعتمدة]) AS [المعتمد], SUM([التكلفة الفعلية]) AS [الفعلي] FROM {projects} GROUP BY [المحفظة] ORDER BY [المعتمد] DESC", "xKey": "المحفظة", "series": [{"key": "المعتمد", "label": "المعتمد"}, {"key": "الفعلي", "label": "الفعلي"}]},
+    {"title": "الإنفاق حسب فئة التكلفة", "type": "pie", "table": "spend", "sql": "SELECT TOP 6 [فئة التكلفة] AS label, SUM([المبلغ الفعلي]) AS value FROM {spend} GROUP BY [فئة التكلفة] ORDER BY value DESC"},
+    {"title": "أكبر الانحرافات حسب الإدارة", "type": "bar", "table": "projects", "sql": "SELECT TOP 8 [الإدارة], SUM([التكلفة الفعلية]) - SUM([الميزانية المعتمدة]) AS [الانحراف عن الميزانية] FROM {projects} GROUP BY [الإدارة] ORDER BY ABS(SUM([التكلفة الفعلية]) - SUM([الميزانية المعتمدة])) DESC", "xKey": "الإدارة", "yKey": "الانحراف عن الميزانية"},
+    {"title": "الميزانية لكل مشروع", "type": "table", "table": "projects", "sql": "SELECT TOP 15 [المشروع], [الميزانية المعتمدة] AS [المعتمد], [التكلفة الفعلية] AS [الفعلي], [الميزانية المعتمدة] - [التكلفة الفعلية] AS [المتبقي], 100.0 * ([التكلفة الفعلية] - [الميزانية المعتمدة]) / NULLIF([الميزانية المعتمدة], 0) AS [الانحراف ٪] FROM {projects} ORDER BY [الانحراف ٪] DESC"}
+  ]
+}

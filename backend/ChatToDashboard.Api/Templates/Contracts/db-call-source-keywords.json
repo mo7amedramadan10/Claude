@@ -1,0 +1,150 @@
+{
+ "id": "db-call-source-keywords",
+ "tables": [
+  {
+   "key": "calls",
+   "name": "المكالمات",
+   "grain": "صف لكل مكالمة واردة كما يسجّلها نظام تتبع المكالمات",
+   "columns": [
+    {
+     "name": "رقم المكالمة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف المكالمة الفريد"
+    },
+    {
+     "name": "تاريخ المكالمة",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ ورود المكالمة"
+    },
+    {
+     "name": "المصدر",
+     "type": "text",
+     "concept": "channel",
+     "note": "مصدر المكالمة (بحث عضوي، إعلانات، خرائط، مباشر…)"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "note": "الحملة التسويقية التي ولّدت المكالمة"
+    },
+    {
+     "name": "الكلمة المفتاحية",
+     "type": "text",
+     "note": "الكلمة المفتاحية التي بحث بها المتصل"
+    },
+    {
+     "name": "حالة المكالمة",
+     "type": "text",
+     "values": [
+      "مُجابة",
+      "فائتة",
+      "بريد صوتي"
+     ],
+     "note": "نتيجة المكالمة"
+    },
+    {
+     "name": "متصل لأول مرة",
+     "type": "text",
+     "values": [
+      "نعم",
+      "لا"
+     ],
+     "note": "هل هذا أول اتصال من الرقم"
+    },
+    {
+     "name": "مدة المكالمة",
+     "type": "number",
+     "note": "مدة المكالمة بالدقائق"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "calls",
+   "column": "تاريخ المكالمة"
+  },
+  {
+   "label": "حالة المكالمة",
+   "table": "calls",
+   "column": "حالة المكالمة"
+  },
+  {
+   "label": "المصدر",
+   "table": "calls",
+   "column": "المصدر"
+  },
+  {
+   "label": "الحملة",
+   "table": "calls",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي المكالمات",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'إجمالي المكالمات' AS label, COUNT(*) AS value FROM {calls}"
+  },
+  {
+   "title": "متصلون لأول مرة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'متصلون لأول مرة' AS label, COALESCE(SUM(CASE WHEN [متصل لأول مرة] = N'نعم' THEN 1 ELSE 0 END), 0) AS value FROM {calls}"
+  },
+  {
+   "title": "المكالمات الفائتة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'المكالمات الفائتة' AS label, COALESCE(SUM(CASE WHEN [حالة المكالمة] = N'فائتة' THEN 1 ELSE 0 END), 0) AS value FROM {calls}"
+  },
+  {
+   "title": "متوسط مدة المكالمة",
+   "type": "kpi",
+   "table": "calls",
+   "sql": "SELECT N'متوسط مدة المكالمة (دقيقة)' AS label, AVG([مدة المكالمة]) AS value FROM {calls}"
+  },
+  {
+   "title": "المكالمات يوميًا",
+   "type": "line",
+   "table": "calls",
+   "xKey": "اليوم",
+   "series": [
+    {
+     "key": "كل المكالمات",
+     "label": "كل المكالمات"
+    },
+    {
+     "key": "متصلون لأول مرة",
+     "label": "متصلون لأول مرة"
+    }
+   ],
+   "sql": "SELECT TOP 30 FORMAT([تاريخ المكالمة], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [كل المكالمات], SUM(CASE WHEN [متصل لأول مرة] = N'نعم' THEN 1 ELSE 0 END) AS [متصلون لأول مرة] FROM {calls} WHERE [تاريخ المكالمة] > DATEADD(day, -30, (SELECT MAX([تاريخ المكالمة]) FROM {calls})) GROUP BY FORMAT([تاريخ المكالمة], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "المكالمات حسب المصدر",
+   "type": "pie",
+   "table": "calls",
+   "sql": "SELECT TOP 6 [المصدر] AS label, COUNT(*) AS value FROM {calls} GROUP BY [المصدر] ORDER BY value DESC"
+  },
+  {
+   "title": "المكالمات حسب الكلمة المفتاحية",
+   "type": "table",
+   "table": "calls",
+   "sql": "SELECT TOP 10 [الكلمة المفتاحية], COUNT(*) AS [المكالمات], SUM(CASE WHEN [متصل لأول مرة] = N'نعم' THEN 1 ELSE 0 END) AS [متصلون لأول مرة], AVG([مدة المكالمة]) AS [متوسط المدة بالدقائق] FROM {calls} GROUP BY [الكلمة المفتاحية] ORDER BY [المكالمات] DESC"
+  },
+  {
+   "title": "المكالمات حسب الحملة",
+   "type": "bar",
+   "table": "calls",
+   "xKey": "الحملة",
+   "yKey": "المكالمات",
+   "sql": "SELECT TOP 12 [الحملة], COUNT(*) AS [المكالمات] FROM {calls} GROUP BY [الحملة] ORDER BY [المكالمات] DESC"
+  }
+ ]
+}

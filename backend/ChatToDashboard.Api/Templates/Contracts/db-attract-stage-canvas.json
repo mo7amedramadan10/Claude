@@ -1,0 +1,118 @@
+{
+  "id": "db-attract-stage-canvas",
+  "tables": [
+    {
+      "key": "sessions",
+      "name": "جلسات الموقع",
+      "grain": "صف لكل يوم وقناة وجهاز (كما يُصدَّر من أداة تحليلات الموقع)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "note": "اليوم"
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "مباشر",
+            "بحث عضوي",
+            "بحث مدفوع",
+            "تواصل اجتماعي",
+            "إحالة",
+            "بريد إلكتروني",
+            "ذكاء اصطناعي"
+          ],
+          "note": "قناة الزيارة كما تصنّفها أداة التحليلات"
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "note": "فئة الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد الجلسات"
+        }
+      ]
+    },
+    {
+      "key": "blog",
+      "name": "مقالات المدونة",
+      "grain": "صف لكل يوم ومقالة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "اليوم"
+        },
+        {
+          "name": "المقالة",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عنوان المقالة"
+        },
+        {
+          "name": "المشاهدات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد مشاهدات المقالة في اليوم"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على دعوات الإجراء والروابط داخل المقالة"
+        },
+        {
+          "name": "المشتركون الجدد",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد من اشتركوا في المدونة عبر هذه المقالة في اليوم"
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "أهداف الزيارات",
+      "grain": "صف لكل شهر",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "أول يوم في الشهر"
+        },
+        {
+          "name": "هدف الزيارات العضوية",
+          "type": "number",
+          "concept": "target",
+          "note": "عدد الزيارات العضوية المستهدف للشهر"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "sessions", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "sessions", "column": "الجهاز"}
+  ],
+  "widgets": [
+    {"title": "الزيارات", "type": "kpi", "table": "sessions", "sql": "SELECT N'الزيارات' AS label, SUM([الجلسات]) AS value FROM {sessions}"},
+    {"title": "الزيارات العضوية", "type": "kpi", "table": "sessions", "sql": "SELECT N'الزيارات العضوية' AS label, SUM([الجلسات]) AS value FROM {sessions} WHERE [القناة] = N'بحث عضوي'"},
+    {"title": "مشاهدات المدونة", "type": "kpi", "table": "blog", "sql": "SELECT N'مشاهدات المدونة' AS label, SUM([المشاهدات]) AS value FROM {blog}"},
+    {"title": "مشتركو المدونة", "type": "kpi", "table": "blog", "sql": "SELECT N'مشتركو المدونة' AS label, SUM([المشتركون الجدد]) AS value FROM {blog}"},
+    {"title": "الزيارات حسب المصدر", "type": "bar", "table": "sessions", "xKey": "القناة", "yKey": "الزيارات", "sql": "SELECT TOP 12 [القناة], SUM([الجلسات]) AS [الزيارات] FROM {sessions} GROUP BY [القناة] ORDER BY [الزيارات] DESC"},
+    {"title": "الزيارات العضوية مقابل الهدف", "type": "kpi", "table": "sessions", "sql": "SELECT N'الزيارات العضوية من الهدف ٪' AS label, 100.0 * (SELECT SUM([الجلسات]) FROM {sessions} WHERE [القناة] = N'بحث عضوي') / NULLIF((SELECT SUM([هدف الزيارات العضوية]) FROM {targets}), 0) AS value"},
+    {"title": "الزيارات حسب الجهاز", "type": "pie", "table": "sessions", "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([الجلسات]) AS value FROM {sessions} GROUP BY [الجهاز] ORDER BY value DESC"},
+    {"title": "المشتركون الجدد يوميًا", "type": "bar", "table": "blog", "xKey": "اليوم", "yKey": "المشتركون الجدد", "sql": "SELECT TOP 14 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المشتركون الجدد]) AS [المشتركون الجدد] FROM {blog} WHERE [التاريخ] > DATEADD(day, -14, (SELECT MAX([التاريخ]) FROM {blog})) GROUP BY [التاريخ] ORDER BY [التاريخ]"},
+    {"title": "أفضل المقالات حسب معدل النقر", "type": "table", "table": "blog", "sql": "SELECT TOP 10 b.[المقالة], SUM(b.[المشاهدات]) AS [المشاهدات], SUM(b.[النقرات]) AS [النقرات], 100.0 * SUM(b.[النقرات]) / NULLIF(SUM(b.[المشاهدات]), 0) AS [معدل النقر ٪], 100.0 * (SUM(CASE WHEN b.[التاريخ] > DATEADD(day, -30, m.d) THEN b.[المشاهدات] ELSE 0 END) - SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN b.[التاريخ] <= DATEADD(day, -30, m.d) AND b.[التاريخ] > DATEADD(day, -60, m.d) THEN b.[المشاهدات] ELSE 0 END), 0) AS [التغيّر ٪] FROM {blog} b CROSS JOIN (SELECT MAX([التاريخ]) AS d FROM {blog}) m GROUP BY b.[المقالة] ORDER BY [معدل النقر ٪] DESC"}
+  ]
+}

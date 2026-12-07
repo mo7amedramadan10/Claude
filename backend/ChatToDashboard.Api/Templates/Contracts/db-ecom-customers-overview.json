@@ -1,0 +1,32 @@
+{
+  "id": "db-ecom-customers-overview",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب في المتجر",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "معرّف العميل أو بريده كما في المتجر"},
+        {"name": "نوع العميل", "type": "text", "values": ["جديد", "عائد"], "note": "هل هذا أول طلب للعميل أم عميل عائد (كما يصدّره المتجر)"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "إجمالي قيمة الطلب بعملة المتجر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "نوع العميل", "table": "orders", "column": "نوع العميل"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "متوسط قيمة الطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "تكرار الشراء", "type": "kpi", "table": "orders", "sql": "SELECT N'تكرار الشراء (طلب لكل عميل)' AS label, 1.0 * COUNT(DISTINCT [رقم الطلب]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "القيمة الدائمة للعميل (CLV)", "type": "kpi", "table": "orders", "sql": "SELECT N'القيمة الدائمة للعميل' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "معدل الاحتفاظ", "type": "kpi", "table": "orders", "sql": "SELECT N'معدل الاحتفاظ ٪' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [نوع العميل] = N'عائد' THEN [العميل] END) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}"},
+    {"title": "اتجاه المبيعات", "type": "line", "table": "orders", "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "yKey": "المبيعات"},
+    {"title": "عملاء جدد مقابل عائدين", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 CASE [نوع العميل] WHEN N'جديد' THEN N'عملاء جدد' WHEN N'عائد' THEN N'عملاء عائدون' ELSE N'غير محدد' END AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders} GROUP BY [نوع العميل] ORDER BY value DESC"},
+    {"title": "العملاء الجدد والعائدون شهريًا", "type": "bar", "table": "orders", "sql": "SELECT TOP 12 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT CASE WHEN [نوع العميل] = N'جديد' THEN [العميل] END) AS [جدد], COUNT(DISTINCT CASE WHEN [نوع العميل] = N'عائد' THEN [العميل] END) AS [عائدون] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL AND DATEDIFF(month, [تاريخ الطلب], (SELECT MAX([تاريخ الطلب]) FROM {orders})) < 12 GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]", "xKey": "الشهر", "series": [{"key": "جدد", "label": "جدد"}, {"key": "عائدون", "label": "عائدون"}]},
+    {"title": "الاحتفاظ بالعملاء", "type": "table", "table": "orders", "sql": "WITH f AS (SELECT [العميل], MIN([تاريخ الطلب]) AS d FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY [العميل]) SELECT TOP 12 FORMAT(f.d, 'yyyy-MM') AS [شهر أول طلب], COUNT(DISTINCT f.[العميل]) AS [العملاء], 100.0 * COUNT(DISTINCT CASE WHEN DATEDIFF(month, f.d, o.[تاريخ الطلب]) = 1 THEN o.[العميل] END) / NULLIF(COUNT(DISTINCT f.[العميل]), 0) AS [الشهر 1 ٪], 100.0 * COUNT(DISTINCT CASE WHEN DATEDIFF(month, f.d, o.[تاريخ الطلب]) = 2 THEN o.[العميل] END) / NULLIF(COUNT(DISTINCT f.[العميل]), 0) AS [الشهر 2 ٪], 100.0 * COUNT(DISTINCT CASE WHEN DATEDIFF(month, f.d, o.[تاريخ الطلب]) = 3 THEN o.[العميل] END) / NULLIF(COUNT(DISTINCT f.[العميل]), 0) AS [الشهر 3 ٪], 100.0 * COUNT(DISTINCT CASE WHEN DATEDIFF(month, f.d, o.[تاريخ الطلب]) = 4 THEN o.[العميل] END) / NULLIF(COUNT(DISTINCT f.[العميل]), 0) AS [الشهر 4 ٪], 100.0 * COUNT(DISTINCT CASE WHEN DATEDIFF(month, f.d, o.[تاريخ الطلب]) = 5 THEN o.[العميل] END) / NULLIF(COUNT(DISTINCT f.[العميل]), 0) AS [الشهر 5 ٪] FROM f JOIN {orders} o ON o.[العميل] = f.[العميل] GROUP BY FORMAT(f.d, 'yyyy-MM') ORDER BY [شهر أول طلب] DESC"}
+  ]
+}

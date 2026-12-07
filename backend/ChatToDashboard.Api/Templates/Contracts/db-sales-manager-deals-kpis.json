@@ -1,0 +1,44 @@
+{
+  "id": "db-sales-manager-deals-kpis",
+  "tables": [
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في خط المبيعات",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة الفريد"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ إنشاء الصفقة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الصفقة، ويُترك فارغًا للصفقة المفتوحة"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الصفقة"},
+        {"name": "الحالة", "type": "text", "concept": "deal_status", "values": ["مفتوحة", "مكسوبة", "مخسورة"], "note": "حالة الصفقة الحالية"},
+        {"name": "قيمة الصفقة", "type": "number", "concept": "revenue", "note": "قيمة الصفقة بعملة المصدر"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل مندوب وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "key": true, "note": "المندوب الذي يخصّه المستهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة المبيعات المستهدفة للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "مندوب المبيعات", "table": "deals", "column": "المندوب"},
+    {"label": "الفترة (تاريخ الإنشاء)", "table": "deals", "column": "تاريخ الإنشاء"}
+  ],
+  "widgets": [
+    {"title": "متوسط حجم الصفقة", "type": "kpi", "table": "deals", "sql": "SELECT N'متوسط حجم الصفقة' AS label, AVG([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات المنشأة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المنشأة هذا الشهر' AS label, COUNT(*) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الصفقات الرابحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الرابحة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "الصفقات الخاسرة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات الخاسرة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مخسورة'"},
+    {"title": "الصفقات المفتوحة", "type": "kpi", "table": "deals", "sql": "SELECT N'الصفقات المفتوحة' AS label, COUNT(*) AS value FROM {deals} WHERE [الحالة] = N'مفتوحة'"},
+    {"title": "الإيراد المحتمل من الجديدة", "type": "kpi", "table": "deals", "sql": "SELECT N'الإيراد المحتمل من صفقات هذا الشهر' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE DATEDIFF(month, [تاريخ الإنشاء], (SELECT MAX([تاريخ الإنشاء]) FROM {deals})) = 0"},
+    {"title": "الإيراد المحقق", "type": "kpi", "table": "deals", "sql": "SELECT N'الإيراد المحقق' AS label, SUM([قيمة الصفقة]) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة'"},
+    {"title": "متوسط حجم الصفقة شهريًا", "type": "line", "table": "deals", "xKey": "الشهر", "yKey": "متوسط حجم الصفقة", "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], AVG([قيمة الصفقة]) AS [متوسط حجم الصفقة] FROM {deals} WHERE [تاريخ الإغلاق] IS NOT NULL AND [الحالة] = N'مكسوبة' GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التقدم نحو هدف الربع", "type": "kpi", "table": "deals", "sql": "SELECT N'التقدم نحو هدف الربع ٪' AS label, 100.0 * SUM([قيمة الصفقة]) / NULLIF((SELECT SUM(t.[المستهدف]) FROM {targets} t WHERE DATEDIFF(quarter, t.[الشهر], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0), 0) AS value FROM {deals} WHERE [الحالة] = N'مكسوبة' AND DATEDIFF(quarter, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) = 0"},
+    {"title": "الصفقات الرابحة والخاسرة", "type": "bar", "table": "deals", "xKey": "الشهر", "series": [{"key": "الرابحة", "label": "الرابحة"}, {"key": "الخاسرة", "label": "الخاسرة"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الحالة] = N'مكسوبة' THEN 1 ELSE 0 END) AS [الرابحة], SUM(CASE WHEN [الحالة] = N'مخسورة' THEN 1 ELSE 0 END) AS [الخاسرة] FROM {deals} WHERE [تاريخ الإغلاق] IS NOT NULL AND [الحالة] IN (N'مكسوبة', N'مخسورة') AND DATEDIFF(month, [تاريخ الإغلاق], (SELECT MAX([تاريخ الإغلاق]) FROM {deals})) < 6 GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"}
+  ]
+}

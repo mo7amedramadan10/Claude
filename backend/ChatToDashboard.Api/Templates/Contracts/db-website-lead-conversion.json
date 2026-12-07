@@ -1,0 +1,29 @@
+{
+  "id": "db-website-lead-conversion",
+  "tables": [
+    {
+      "key": "traffic",
+      "name": "حركة الموقع",
+      "grain": "صف لكل يوم وقناة زيارات",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "القناة", "type": "text", "concept": "channel", "key": true, "note": "مصدر الزيارة مثل بحث عضوي أو مباشر أو تواصل اجتماعي أو بحث مدفوع"},
+        {"name": "المستخدمون", "type": "number", "note": "عدد زوار الموقع"},
+        {"name": "الجلسات", "type": "number", "concept": "visits", "note": "عدد الزيارات (الجلسات)"},
+        {"name": "العملاء المحتملون", "type": "number", "concept": "conversions", "note": "عدد الزوار الذين تحولوا إلى عملاء محتملين (عبّؤوا نموذجًا أو سجّلوا)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "traffic", "column": "التاريخ"},
+    {"label": "القناة", "table": "traffic", "column": "القناة"}
+  ],
+  "widgets": [
+    {"title": "زوار الموقع", "type": "kpi", "table": "traffic", "sql": "SELECT N'زوار الموقع' AS label, SUM([المستخدمون]) AS value FROM {traffic}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "traffic", "sql": "SELECT N'العملاء المحتملون' AS label, SUM([العملاء المحتملون]) AS value FROM {traffic}"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "traffic", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([العملاء المحتملون]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {traffic}"},
+    {"title": "الزوار والعملاء المحتملون شهريًا", "type": "line", "table": "traffic", "xKey": "الشهر", "series": [{"key": "الزوار", "label": "الزوار"}, {"key": "العملاء المحتملون", "label": "العملاء المحتملون"}], "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([المستخدمون]) AS [الزوار], SUM([العملاء المحتملون]) AS [العملاء المحتملون] FROM {traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "معدل التحويل حسب المصدر", "type": "bar", "table": "traffic", "xKey": "المصدر", "yKey": "معدل التحويل ٪", "sql": "SELECT TOP 12 [القناة] AS [المصدر], 100.0 * SUM([العملاء المحتملون]) / NULLIF(SUM([المستخدمون]), 0) AS [معدل التحويل ٪] FROM {traffic} GROUP BY [القناة] ORDER BY [معدل التحويل ٪] DESC"},
+    {"title": "الجلسات حسب المصدر", "type": "bar", "table": "traffic", "xKey": "المصدر", "yKey": "الجلسات", "sql": "SELECT TOP 12 [القناة] AS [المصدر], SUM([الجلسات]) AS [الجلسات] FROM {traffic} GROUP BY [القناة] ORDER BY [الجلسات] DESC"}
+  ]
+}

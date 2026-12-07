@@ -1,0 +1,111 @@
+{
+  "id": "db-survey-responses",
+  "tables": [
+    {
+      "key": "surveys",
+      "name": "الاستبيانات",
+      "grain": "صف لكل استبيان",
+      "columns": [
+        {
+          "name": "اسم الاستبيان",
+          "type": "text",
+          "concept": "name",
+          "key": true,
+          "note": "عنوان الاستبيان"
+        },
+        {
+          "name": "تاريخ إنشاء الاستبيان",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ إنشاء الاستبيان"
+        }
+      ]
+    },
+    {
+      "key": "responses",
+      "name": "ردود الاستبيانات",
+      "grain": "صف لكل رد على استبيان",
+      "columns": [
+        {
+          "name": "رقم الرد",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الرد"
+        },
+        {
+          "name": "تاريخ الرد",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ استلام الرد"
+        },
+        {
+          "name": "الاستبيان",
+          "type": "text",
+          "concept": "name",
+          "note": "عنوان الاستبيان الذي يخصّه الرد"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "responses",
+      "column": "تاريخ الرد"
+    },
+    {
+      "label": "الاستبيان",
+      "table": "responses",
+      "column": "الاستبيان"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الاستبيانات",
+      "type": "kpi",
+      "table": "surveys",
+      "sql": "SELECT N'الاستبيانات' AS label, COUNT(*) AS value FROM {surveys}"
+    },
+    {
+      "title": "استبيانات منشأة",
+      "type": "kpi",
+      "table": "surveys",
+      "sql": "SELECT N'استبيانات منشأة هذا الشهر' AS label, COUNT(*) AS value FROM {surveys} WHERE DATEDIFF(month, [تاريخ إنشاء الاستبيان], (SELECT MAX([تاريخ إنشاء الاستبيان]) FROM {surveys})) = 0"
+    },
+    {
+      "title": "إجمالي الردود",
+      "type": "kpi",
+      "table": "responses",
+      "sql": "SELECT N'إجمالي الردود' AS label, COUNT(*) AS value FROM {responses}"
+    },
+    {
+      "title": "ردود جديدة",
+      "type": "kpi",
+      "table": "responses",
+      "sql": "SELECT N'ردود جديدة' AS label, COUNT(*) AS value FROM {responses} WHERE DATEDIFF(month, [تاريخ الرد], (SELECT MAX([تاريخ الرد]) FROM {responses})) = 0"
+    },
+    {
+      "title": "الردود الجديدة يوميًا",
+      "type": "line",
+      "table": "responses",
+      "xKey": "اليوم",
+      "yKey": "الردود الجديدة",
+      "sql": "SELECT TOP 31 FORMAT([تاريخ الرد], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [الردود الجديدة] FROM {responses} WHERE [تاريخ الرد] IS NOT NULL AND DATEDIFF(day, [تاريخ الرد], (SELECT MAX([تاريخ الرد]) FROM {responses})) < 30 GROUP BY FORMAT([تاريخ الرد], 'yyyy-MM-dd') ORDER BY [اليوم]"
+    },
+    {
+      "title": "الردود حسب الاستبيان",
+      "type": "pie",
+      "table": "responses",
+      "sql": "SELECT TOP 6 [الاستبيان] AS label, COUNT(*) AS value FROM {responses} GROUP BY [الاستبيان] ORDER BY value DESC"
+    },
+    {
+      "title": "الردود الجديدة حسب الاستبيان",
+      "type": "bar",
+      "table": "responses",
+      "xKey": "الاستبيان",
+      "yKey": "الردود الجديدة",
+      "sql": "SELECT TOP 12 [الاستبيان], COUNT(*) AS [الردود الجديدة] FROM {responses} WHERE DATEDIFF(month, [تاريخ الرد], (SELECT MAX([تاريخ الرد]) FROM {responses})) = 0 GROUP BY [الاستبيان] ORDER BY [الردود الجديدة] DESC"
+    }
+  ]
+}

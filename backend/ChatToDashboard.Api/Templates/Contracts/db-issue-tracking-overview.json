@@ -1,0 +1,146 @@
+{
+  "id": "db-issue-tracking-overview",
+  "tables": [
+    {
+      "key": "issues",
+      "name": "البلاغات",
+      "grain": "صف لكل بلاغ أو مهمة في نظام التتبع",
+      "columns": [
+        {
+          "name": "رقم البلاغ",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف البلاغ أو المهمة"
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "created_date",
+          "note": "تاريخ إنشاء البلاغ"
+        },
+        {
+          "name": "تاريخ الحل",
+          "type": "date",
+          "concept": "close_date",
+          "note": "تاريخ حل البلاغ (فارغ إن لم يُحل)"
+        },
+        {
+          "name": "نوع البلاغ",
+          "type": "text",
+          "concept": "category",
+          "note": "نوع العنصر مثل خلل أو متطلب أو مهمة"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "قيد الانتظار",
+            "قيد التنفيذ",
+            "قيد المراجعة",
+            "تم"
+          ],
+          "note": "مرحلة البلاغ في سير العمل"
+        },
+        {
+          "name": "المنفذ",
+          "type": "text",
+          "concept": "owner",
+          "note": "الشخص المكلَّف بالبلاغ"
+        },
+        {
+          "name": "نقاط التقدير",
+          "type": "number",
+          "concept": "score",
+          "note": "نقاط تقدير الجهد (Story Points)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الفترة",
+      "table": "issues",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "نوع البلاغ",
+      "table": "issues",
+      "column": "نوع البلاغ"
+    },
+    {
+      "label": "المنفذ",
+      "table": "issues",
+      "column": "المنفذ"
+    },
+    {
+      "label": "الحالة",
+      "table": "issues",
+      "column": "الحالة"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "المهام المنجزة",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'المهام المنجزة هذا الشهر' AS label, COUNT(*) AS value FROM {issues} WHERE [الحالة] = N'تم' AND DATEDIFF(month, [تاريخ الحل], (SELECT MAX([تاريخ الحل]) FROM {issues})) = 0"
+    },
+    {
+      "title": "البلاغات المحلولة",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'البلاغات المحلولة' AS label, COUNT(*) AS value FROM {issues} WHERE [تاريخ الحل] IS NOT NULL"
+    },
+    {
+      "title": "البلاغات المنشأة",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'البلاغات المنشأة' AS label, COUNT(*) AS value FROM {issues}"
+    },
+    {
+      "title": "نقاط التقدير المنجزة",
+      "type": "kpi",
+      "table": "issues",
+      "sql": "SELECT N'نقاط التقدير المنجزة' AS label, SUM([نقاط التقدير]) AS value FROM {issues} WHERE [الحالة] = N'تم'"
+    },
+    {
+      "title": "البلاغات حسب الحالة",
+      "type": "pie",
+      "table": "issues",
+      "sql": "SELECT TOP 6 [الحالة] AS label, COUNT(*) AS value FROM {issues} GROUP BY [الحالة] ORDER BY value DESC"
+    },
+    {
+      "title": "البلاغات المنشأة مقابل المحلولة",
+      "type": "bar",
+      "table": "issues",
+      "xKey": "الأسبوع",
+      "series": [
+        {
+          "key": "المنشأة",
+          "label": "المنشأة"
+        },
+        {
+          "key": "المحلولة",
+          "label": "المحلولة"
+        }
+      ],
+      "sql": "SELECT TOP 13 CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) AS [الأسبوع], SUM(u.n) AS [المنشأة], SUM(u.c) AS [المحلولة] FROM (SELECT [تاريخ الإنشاء] AS d, 1 AS n, 0 AS c FROM {issues} UNION ALL SELECT [تاريخ الحل], 0, 1 FROM {issues}) u WHERE DATEDIFF(day, u.d, (SELECT MAX([تاريخ الإنشاء]) FROM {issues})) BETWEEN 0 AND 90 GROUP BY CONVERT(char(10), DATEADD(day, -(DATEDIFF(day, '19000101', u.d) % 7), u.d), 23) ORDER BY [الأسبوع]"
+    },
+    {
+      "title": "المهام المنجزة حسب المنفذ",
+      "type": "table",
+      "table": "issues",
+      "sql": "SELECT TOP 10 [المنفذ], COUNT(*) AS [المهام], SUM([نقاط التقدير]) AS [نقاط التقدير], AVG(1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الحل])) AS [متوسط أيام الحل] FROM {issues} WHERE [الحالة] = N'تم' GROUP BY [المنفذ] ORDER BY [المهام] DESC"
+    },
+    {
+      "title": "المهام المنجزة شهريًا",
+      "type": "bar",
+      "table": "issues",
+      "xKey": "الشهر",
+      "yKey": "المهام المنجزة",
+      "sql": "SELECT TOP 12 FORMAT([تاريخ الحل], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الحالة] = N'تم' THEN 1 ELSE 0 END) AS [المهام المنجزة] FROM {issues} WHERE [تاريخ الحل] IS NOT NULL AND DATEDIFF(month, [تاريخ الحل], (SELECT MAX([تاريخ الحل]) FROM {issues})) < 12 GROUP BY FORMAT([تاريخ الحل], 'yyyy-MM') ORDER BY [الشهر]"
+    }
+  ]
+}

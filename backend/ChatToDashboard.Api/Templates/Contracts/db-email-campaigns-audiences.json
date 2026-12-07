@@ -1,0 +1,246 @@
+{
+ "id": "db-email-campaigns-audiences",
+ "tables": [
+  {
+   "key": "email_daily",
+   "name": "أداء حملات البريد",
+   "grain": "صف لكل يوم وحملة وجمهور كما يُصدَّر من منصة البريد",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الإرسال أو التفاعل"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة أو الرسالة البريدية"
+    },
+    {
+     "name": "الجمهور",
+     "type": "text",
+     "key": true,
+     "note": "الجمهور أو الشريحة المرسل إليها"
+    },
+    {
+     "name": "المستلمة",
+     "type": "number",
+     "note": "عدد الرسائل التي وصلت إلى صناديق المستلمين"
+    },
+    {
+     "name": "المفتوحة",
+     "type": "number",
+     "note": "عدد الرسائل التي فُتحت"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على روابط الرسائل"
+    },
+    {
+     "name": "ارتداد دائم",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة لسبب دائم (عنوان غير موجود)"
+    },
+    {
+     "name": "ارتداد مؤقت",
+     "type": "number",
+     "note": "عدد الرسائل المرتدة لسبب مؤقت"
+    }
+   ]
+  },
+  {
+   "key": "subscribers",
+   "name": "المشتركون",
+   "grain": "صف لكل جهة اتصال في القائمة البريدية",
+   "columns": [
+    {
+     "name": "البريد الإلكتروني",
+     "type": "text",
+     "concept": "email",
+     "key": true,
+     "note": "عنوان بريد جهة الاتصال"
+    },
+    {
+     "name": "الجمهور",
+     "type": "text",
+     "note": "الجمهور أو القائمة التي ينتمي إليها المشترك"
+    },
+    {
+     "name": "تاريخ الاشتراك",
+     "type": "date",
+     "concept": "created_date",
+     "note": "تاريخ انضمام جهة الاتصال إلى القائمة"
+    },
+    {
+     "name": "حالة الاشتراك",
+     "type": "text",
+     "values": [
+      "مشترك",
+      "ملغى"
+     ],
+     "note": "هل ما زال مشتركًا أم ألغى اشتراكه"
+    },
+    {
+     "name": "تاريخ إلغاء الاشتراك",
+     "type": "date",
+     "note": "تاريخ إلغاء الاشتراك، ويُترك فارغًا للمشترك الحالي"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "email_daily",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الجمهور",
+   "table": "email_daily",
+   "column": "الجمهور"
+  },
+  {
+   "label": "الحملة",
+   "table": "email_daily",
+   "column": "الحملة"
+  },
+  {
+   "label": "جمهور المشتركين",
+   "table": "subscribers",
+   "column": "الجمهور"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "معدل فتح آخر حملة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل فتح آخر حملة ٪' AS label, 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily} WHERE [الحملة] = (SELECT TOP 1 [الحملة] FROM {email_daily} ORDER BY [التاريخ] DESC)"
+  },
+  {
+   "title": "معدل نقر آخر حملة",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'معدل نقر آخر حملة ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS value FROM {email_daily} WHERE [الحملة] = (SELECT TOP 1 [الحملة] FROM {email_daily} ORDER BY [التاريخ] DESC)"
+  },
+  {
+   "title": "الحملات",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'الحملات' AS label, COUNT(DISTINCT [الحملة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "تفاعل الجمهور (الفتح)",
+   "type": "kpi",
+   "table": "email_daily",
+   "sql": "SELECT N'مرات الفتح' AS label, SUM([المفتوحة]) AS value FROM {email_daily}"
+  },
+  {
+   "title": "معدل الفتح حسب الحملة",
+   "type": "bar",
+   "table": "email_daily",
+   "xKey": "الحملة",
+   "yKey": "معدل الفتح ٪",
+   "sql": "SELECT TOP 12 [الحملة], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪] FROM {email_daily} GROUP BY [الحملة] ORDER BY [معدل الفتح ٪] DESC"
+  },
+  {
+   "title": "معدل النقر حسب الحملة",
+   "type": "bar",
+   "table": "email_daily",
+   "xKey": "الحملة",
+   "yKey": "معدل النقر ٪",
+   "sql": "SELECT TOP 12 [الحملة], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪] FROM {email_daily} GROUP BY [الحملة] ORDER BY [معدل النقر ٪] DESC"
+  },
+  {
+   "title": "الارتداد حسب النوع",
+   "type": "pie",
+   "table": "email_daily",
+   "sql": "SELECT v.label, SUM(v.value) AS value FROM {email_daily} CROSS APPLY (VALUES (1, N'ارتداد دائم', [ارتداد دائم]), (2, N'ارتداد مؤقت', [ارتداد مؤقت])) v(ord, label, value) GROUP BY v.ord, v.label ORDER BY value DESC"
+  },
+  {
+   "title": "معدل الفتح والنقر",
+   "type": "line",
+   "table": "email_daily",
+   "xKey": "الأسبوع",
+   "series": [
+    {
+     "key": "معدل الفتح ٪",
+     "label": "معدل الفتح ٪"
+    },
+    {
+     "key": "معدل النقر ٪",
+     "label": "معدل النقر ٪"
+    }
+   ],
+   "sql": "SELECT TOP 13 FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪] FROM {email_daily} WHERE [التاريخ] > DATEADD(day, -84, (SELECT MAX([التاريخ]) FROM {email_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, '19000101', [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"
+  },
+  {
+   "title": "الجماهير",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'الجماهير' AS label, COUNT(DISTINCT [الجمهور]) AS value FROM {subscribers}"
+  },
+  {
+   "title": "جهات الاتصال المشتركة",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'جهات الاتصال المشتركة' AS label, COALESCE(SUM(CASE WHEN [حالة الاشتراك] = N'مشترك' THEN 1 ELSE 0 END), 0) AS value FROM {subscribers}"
+  },
+  {
+   "title": "المشتركون الجدد",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'المشتركون الجدد (آخر 30 يومًا)' AS label, COUNT(*) AS value FROM {subscribers} WHERE [تاريخ الاشتراك] >= DATEADD(day, -30, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers}))"
+  },
+  {
+   "title": "إلغاءات الاشتراك الجديدة",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'إلغاءات الاشتراك الجديدة (آخر 30 يومًا)' AS label, COUNT(*) AS value FROM {subscribers} WHERE [حالة الاشتراك] = N'ملغى' AND [تاريخ إلغاء الاشتراك] >= DATEADD(day, -30, (SELECT MAX([تاريخ إلغاء الاشتراك]) FROM {subscribers}))"
+  },
+  {
+   "title": "معدل إلغاء الاشتراك",
+   "type": "kpi",
+   "table": "subscribers",
+   "sql": "SELECT N'معدل إلغاء الاشتراك ٪' AS label, 100.0 * SUM(CASE WHEN [حالة الاشتراك] = N'ملغى' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {subscribers}"
+  },
+  {
+   "title": "الفتح والنقر حسب الجمهور",
+   "type": "bar",
+   "table": "email_daily",
+   "xKey": "الجمهور",
+   "series": [
+    {
+     "key": "معدل الفتح ٪",
+     "label": "معدل الفتح ٪"
+    },
+    {
+     "key": "معدل النقر ٪",
+     "label": "معدل النقر ٪"
+    }
+   ],
+   "sql": "SELECT TOP 12 [الجمهور], 100.0 * SUM([المفتوحة]) / NULLIF(SUM([المستلمة]), 0) AS [معدل الفتح ٪], 100.0 * SUM([النقرات]) / NULLIF(SUM([المستلمة]), 0) AS [معدل النقر ٪] FROM {email_daily} GROUP BY [الجمهور] ORDER BY [معدل الفتح ٪] DESC"
+  },
+  {
+   "title": "المشتركون الجدد يوميًا",
+   "type": "bar",
+   "table": "subscribers",
+   "xKey": "اليوم",
+   "yKey": "المشتركون الجدد",
+   "sql": "SELECT TOP 14 FORMAT([تاريخ الاشتراك], 'yyyy-MM-dd') AS [اليوم], COUNT(*) AS [المشتركون الجدد] FROM {subscribers} WHERE [تاريخ الاشتراك] > DATEADD(day, -14, (SELECT MAX([تاريخ الاشتراك]) FROM {subscribers})) GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM-dd') ORDER BY [اليوم]"
+  },
+  {
+   "title": "نمو القائمة البريدية",
+   "type": "line",
+   "table": "subscribers",
+   "xKey": "الشهر",
+   "yKey": "إجمالي المشتركين",
+   "sql": "SELECT TOP 24 FORMAT([تاريخ الاشتراك], 'yyyy-MM') AS [الشهر], SUM(COUNT(*)) OVER (ORDER BY MIN([تاريخ الاشتراك])) AS [إجمالي المشتركين] FROM {subscribers} WHERE [تاريخ الاشتراك] IS NOT NULL GROUP BY FORMAT([تاريخ الاشتراك], 'yyyy-MM') ORDER BY [الشهر]"
+  }
+ ]
+}

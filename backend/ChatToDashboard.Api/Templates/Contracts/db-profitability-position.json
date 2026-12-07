@@ -1,0 +1,242 @@
+{
+ "id": "db-profitability-position",
+ "tables": [
+  {
+   "key": "ledger",
+   "name": "القيود المالية",
+   "grain": "صف لكل قيد إيراد أو مصروف",
+   "columns": [
+    {
+     "name": "رقم القيد",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القيد أو المعاملة المالية"
+    },
+    {
+     "name": "تاريخ القيد",
+     "type": "date",
+     "note": "تاريخ تسجيل المعاملة"
+    },
+    {
+     "name": "نوع البند",
+     "type": "text",
+     "values": [
+      "إيراد",
+      "تكلفة المبيعات",
+      "مصروف تشغيلي",
+      "إيرادات أخرى",
+      "مصروفات أخرى",
+      "ضرائب وفوائد"
+     ],
+     "note": "تصنيف القيد في قائمة الأرباح والخسائر"
+    },
+    {
+     "name": "المبلغ",
+     "type": "number",
+     "note": "مبلغ القيد بقيمة موجبة بعملة المصدر"
+    }
+   ]
+  },
+  {
+   "key": "invoices",
+   "name": "الفواتير",
+   "grain": "صف لكل فاتورة مبيعات أو مشتريات",
+   "columns": [
+    {
+     "name": "رقم الفاتورة",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الفاتورة"
+    },
+    {
+     "name": "نوع الفاتورة",
+     "type": "text",
+     "values": [
+      "مبيعات",
+      "مشتريات"
+     ],
+     "note": "مبيعات لفواتير العملاء ومشتريات لفواتير الموردين"
+    },
+    {
+     "name": "مبلغ الفاتورة",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "إجمالي مبلغ الفاتورة"
+    },
+    {
+     "name": "الحالة",
+     "type": "text",
+     "concept": "payment_status",
+     "values": [
+      "مدفوعة",
+      "مستحقة",
+      "متأخرة",
+      "مسودة"
+     ],
+     "note": "حالة سداد الفاتورة"
+    }
+   ]
+  },
+  {
+   "key": "balances",
+   "name": "أرصدة الميزانية",
+   "grain": "صف لكل حساب في كل تاريخ إقفال",
+   "columns": [
+    {
+     "name": "تاريخ الرصيد",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "تاريخ الإقفال الذي يخصّه الرصيد مثل نهاية الشهر"
+    },
+    {
+     "name": "الحساب",
+     "type": "text",
+     "key": true,
+     "note": "اسم حساب الميزانية مثل النقد أو المخزون أو القروض"
+    },
+    {
+     "name": "التصنيف",
+     "type": "text",
+     "values": [
+      "أصول متداولة",
+      "أصول ثابتة",
+      "خصوم متداولة",
+      "خصوم طويلة الأجل",
+      "حقوق الملكية"
+     ],
+     "note": "موقع الحساب في الميزانية العمومية"
+    },
+    {
+     "name": "الرصيد",
+     "type": "number",
+     "concept": "balance",
+     "note": "رصيد الحساب في تاريخ الإقفال بقيمة موجبة"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "ledger",
+   "column": "تاريخ القيد"
+  },
+  {
+   "label": "نوع البند",
+   "table": "ledger",
+   "column": "نوع البند"
+  },
+  {
+   "label": "تاريخ الميزانية",
+   "table": "balances",
+   "column": "تاريخ الرصيد"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "إجمالي الدخل",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'إجمالي الدخل' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "المصروفات الشهرية",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'المصروفات الشهرية' AS label, SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS value FROM {ledger} WHERE FORMAT([تاريخ القيد], 'yyyy-MM') = (SELECT FORMAT(MAX([تاريخ القيد]), 'yyyy-MM') FROM {ledger})"
+  },
+  {
+   "title": "تكلفة البضاعة المباعة",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'تكلفة البضاعة المباعة' AS label, SUM(CASE WHEN [نوع البند] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش إجمالي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش إجمالي الربح ٪' AS label, 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "هامش صافي الربح",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'هامش صافي الربح ٪' AS label, 100.0 * SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) / NULLIF(SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END), 0) AS value FROM {ledger}"
+  },
+  {
+   "title": "العائد على الاستثمار (ROI)",
+   "type": "kpi",
+   "table": "ledger",
+   "sql": "SELECT N'العائد على الاستثمار ٪' AS label, 100.0 * (SELECT SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) FROM {ledger}) / NULLIF((SELECT SUM([الرصيد]) FROM {balances} WHERE [التصنيف] = N'حقوق الملكية' AND [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})), 0) AS value"
+  },
+  {
+   "title": "الدخل والمصروفات الشهرية",
+   "type": "bar",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الدخل",
+     "label": "الدخل"
+    },
+    {
+     "key": "المصروفات",
+     "label": "المصروفات"
+    }
+   ],
+   "sql": "SELECT TOP 12 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END) AS [الدخل], SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN 0 ELSE [المبلغ] END) AS [المصروفات] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL AND [تاريخ القيد] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ القيد])), MONTH(MAX([تاريخ القيد])), 1) FROM {ledger})) GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "هوامش الربح",
+   "type": "line",
+   "table": "ledger",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "هامش إجمالي الربح ٪",
+     "label": "هامش إجمالي الربح ٪"
+    },
+    {
+     "key": "هامش صافي الربح ٪",
+     "label": "هامش صافي الربح ٪"
+    }
+   ],
+   "sql": "SELECT TOP 24 FORMAT([تاريخ القيد], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE [نوع البند] WHEN N'إيراد' THEN [المبلغ] WHEN N'تكلفة المبيعات' THEN -[المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش إجمالي الربح ٪], 100.0 * SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE -[المبلغ] END) / NULLIF(SUM(CASE WHEN [نوع البند] IN (N'إيراد', N'إيرادات أخرى') THEN [المبلغ] ELSE 0 END), 0) AS [هامش صافي الربح ٪] FROM {ledger} WHERE [تاريخ القيد] IS NOT NULL GROUP BY FORMAT([تاريخ القيد], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "صافي الأصول",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'صافي الأصول' AS label, SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة', N'أصول ثابتة') THEN [الرصيد] WHEN [التصنيف] IN (N'خصوم متداولة', N'خصوم طويلة الأجل') THEN -[الرصيد] ELSE 0 END) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "الأصول المتداولة إلى الخصوم",
+   "type": "kpi",
+   "table": "balances",
+   "sql": "SELECT N'نسبة الأصول المتداولة إلى الخصوم المتداولة' AS label, 1.0 * SUM(CASE WHEN [التصنيف] IN (N'أصول متداولة') THEN [الرصيد] ELSE 0 END) / NULLIF(SUM(CASE WHEN [التصنيف] IN (N'خصوم متداولة') THEN [الرصيد] ELSE 0 END), 0) AS value FROM {balances} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances})"
+  },
+  {
+   "title": "الذمم المدينة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الذمم المدينة' AS label, SUM(CASE WHEN [نوع الفاتورة] = N'مبيعات' AND [الحالة] IN (N'مستحقة', N'متأخرة') THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الذمم الدائنة",
+   "type": "kpi",
+   "table": "invoices",
+   "sql": "SELECT N'الذمم الدائنة' AS label, SUM(CASE WHEN [نوع الفاتورة] = N'مشتريات' AND [الحالة] IN (N'مستحقة', N'متأخرة') THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {invoices}"
+  },
+  {
+   "title": "الأصول والخصوم",
+   "type": "bar",
+   "table": "balances",
+   "xKey": "التصنيف",
+   "yKey": "الرصيد",
+   "sql": "SELECT TOP 12 [التصنيف], SUM([الرصيد]) AS [الرصيد] FROM {balances} WHERE [التصنيف] <> N'حقوق الملكية' AND [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {balances}) GROUP BY [التصنيف] ORDER BY CASE [التصنيف] WHEN N'أصول متداولة' THEN 1 WHEN N'خصوم متداولة' THEN 2 WHEN N'أصول ثابتة' THEN 3 ELSE 4 END"
+  }
+ ]
+}

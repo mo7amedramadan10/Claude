@@ -1,0 +1,172 @@
+{
+ "id": "db-keyword-to-pageview",
+ "tables": [
+  {
+   "key": "site_traffic",
+   "name": "زيارات الموقع",
+   "grain": "صف لكل يوم وقناة وجهاز كما يُصدَّر من تحليلات الموقع",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "note": "قناة أو مصدر الجلسة (بحث عضوي، مباشر، تواصل اجتماعي…)"
+    },
+    {
+     "name": "الجهاز",
+     "type": "text",
+     "key": true,
+     "note": "فئة الجهاز (جوال، حاسب مكتبي، جهاز لوحي)"
+    },
+    {
+     "name": "الجلسات",
+     "type": "number",
+     "concept": "visits",
+     "note": "عدد الجلسات"
+    },
+    {
+     "name": "المستخدمون",
+     "type": "number",
+     "note": "عدد المستخدمين"
+    },
+    {
+     "name": "المشاهدات",
+     "type": "number",
+     "note": "عدد مشاهدات الصفحات"
+    },
+    {
+     "name": "الجلسات المرتدة",
+     "type": "number",
+     "note": "عدد الجلسات التي غادرت دون تفاعل"
+    }
+   ]
+  },
+  {
+   "key": "search_queries",
+   "name": "استعلامات البحث",
+   "grain": "صف لكل يوم واستعلام بحث كما يُصدَّر من أداة مشرفي المواقع",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم القياس"
+    },
+    {
+     "name": "الاستعلام",
+     "type": "text",
+     "key": true,
+     "note": "عبارة البحث التي ظهر بها الموقع"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات من نتائج البحث"
+    },
+    {
+     "name": "مرات الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الموقع في نتائج البحث"
+    },
+    {
+     "name": "الترتيب",
+     "type": "number",
+     "note": "متوسط ترتيب الموقع في نتائج البحث لهذا الاستعلام"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "site_traffic",
+   "column": "التاريخ"
+  },
+  {
+   "label": "الجهاز",
+   "table": "site_traffic",
+   "column": "الجهاز"
+  },
+  {
+   "label": "مصدر الجلسة",
+   "table": "site_traffic",
+   "column": "القناة"
+  },
+  {
+   "label": "فترة البحث",
+   "table": "search_queries",
+   "column": "التاريخ"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "الجلسات",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "إجمالي المستخدمين",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'إجمالي المستخدمين' AS label, SUM([المستخدمون]) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "المشاهدات لكل مستخدم",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'المشاهدات لكل مستخدم' AS label, 1.0 * SUM([المشاهدات]) / NULLIF(SUM([المستخدمون]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "المشاهدات لكل جلسة",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'المشاهدات لكل جلسة' AS label, 1.0 * SUM([المشاهدات]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "معدل الارتداد",
+   "type": "kpi",
+   "table": "site_traffic",
+   "sql": "SELECT N'معدل الارتداد ٪' AS label, 100.0 * SUM([الجلسات المرتدة]) / NULLIF(SUM([الجلسات]), 0) AS value FROM {site_traffic}"
+  },
+  {
+   "title": "اتجاه الجلسات",
+   "type": "line",
+   "table": "site_traffic",
+   "xKey": "الشهر",
+   "yKey": "الجلسات",
+   "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات] FROM {site_traffic} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"
+  },
+  {
+   "title": "المشاهدات حسب مصدر الجلسة",
+   "type": "pie",
+   "table": "site_traffic",
+   "sql": "SELECT TOP 6 [القناة] AS label, SUM([المشاهدات]) AS value FROM {site_traffic} GROUP BY [القناة] ORDER BY value DESC"
+  },
+  {
+   "title": "توزيع ترتيب الكلمات",
+   "type": "bar",
+   "table": "search_queries",
+   "xKey": "فئة الترتيب",
+   "yKey": "عدد الاستعلامات",
+   "sql": "SELECT b.[فئة الترتيب], COUNT(*) AS [عدد الاستعلامات] FROM (SELECT [الاستعلام], AVG([الترتيب]) AS pos FROM {search_queries} GROUP BY [الاستعلام]) k CROSS APPLY (VALUES (CASE WHEN k.pos <= 3 THEN 1 WHEN k.pos <= 10 THEN 2 WHEN k.pos <= 20 THEN 3 WHEN k.pos <= 50 THEN 4 ELSE 5 END, CASE WHEN k.pos <= 3 THEN N'1–3' WHEN k.pos <= 10 THEN N'4–10' WHEN k.pos <= 20 THEN N'11–20' WHEN k.pos <= 50 THEN N'21–50' ELSE N'أكثر من 50' END)) b(ord, [فئة الترتيب]) GROUP BY b.ord, b.[فئة الترتيب] ORDER BY b.ord"
+  },
+  {
+   "title": "أهم الاستعلامات",
+   "type": "table",
+   "table": "search_queries",
+   "sql": "SELECT TOP 10 [الاستعلام], SUM([النقرات]) AS [النقرات], SUM([مرات الظهور]) AS [مرات الظهور], AVG([الترتيب]) AS [متوسط الترتيب] FROM {search_queries} GROUP BY [الاستعلام] ORDER BY [النقرات] DESC"
+  }
+ ]
+}

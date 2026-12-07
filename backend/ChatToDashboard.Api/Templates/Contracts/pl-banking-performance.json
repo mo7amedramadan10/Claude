@@ -1,0 +1,419 @@
+{
+ "id": "pl-banking-performance",
+ "tables": [
+  {
+   "key": "accounts",
+   "name": "أرصدة الحسابات",
+   "grain": "صف لكل حساب وشهر (رصيد نهاية الشهر)",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر الذي يخصّه الرصيد"
+    },
+    {
+     "name": "رقم الحساب",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف الحساب"
+    },
+    {
+     "name": "رقم العميل",
+     "type": "text",
+     "concept": "customer",
+     "note": "معرّف العميل صاحب الحساب"
+    },
+    {
+     "name": "نوع الحساب",
+     "type": "text",
+     "concept": "category",
+     "note": "نوع الحساب: جاري، ادخار، ودائع لأجل…"
+    },
+    {
+     "name": "الشريحة",
+     "type": "text",
+     "concept": "sector",
+     "note": "شريحة العميل: الأفراد، المنشآت، الشركات…"
+    },
+    {
+     "name": "الفرع",
+     "type": "text",
+     "note": "الفرع الذي يتبعه الحساب"
+    },
+    {
+     "name": "المنطقة",
+     "type": "text",
+     "concept": "region",
+     "note": "المنطقة التي يتبعها الفرع"
+    },
+    {
+     "name": "الرصيد",
+     "type": "number",
+     "concept": "balance",
+     "note": "رصيد الحساب نهاية الشهر بالريال"
+    }
+   ]
+  },
+  {
+   "key": "loans",
+   "name": "أرصدة القروض",
+   "grain": "صف لكل قرض وشهر (الوضع نهاية الشهر)",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر الذي يخصّه الوضع"
+    },
+    {
+     "name": "رقم القرض",
+     "type": "text",
+     "concept": "record_id",
+     "key": true,
+     "note": "معرّف القرض"
+    },
+    {
+     "name": "المنتج",
+     "type": "text",
+     "concept": "product",
+     "note": "منتج التمويل: شخصي، عقاري، سيارات، تجاري…"
+    },
+    {
+     "name": "الفرع",
+     "type": "text",
+     "note": "الفرع المانح للقرض"
+    },
+    {
+     "name": "المنطقة",
+     "type": "text",
+     "concept": "region",
+     "note": "المنطقة التي يتبعها الفرع"
+    },
+    {
+     "name": "حالة القرض",
+     "type": "text",
+     "concept": "payment_status",
+     "values": [
+      "منتظم",
+      "متعثر"
+     ],
+     "note": "تصنيف القرض نهاية الشهر"
+    },
+    {
+     "name": "الرصيد القائم",
+     "type": "number",
+     "concept": "balance",
+     "note": "الرصيد المتبقي من القرض نهاية الشهر بالريال"
+    },
+    {
+     "name": "القسط المستحق",
+     "type": "number",
+     "note": "مجموع الأقساط المستحقة خلال الشهر بالريال"
+    },
+    {
+     "name": "المبلغ المسدد",
+     "type": "number",
+     "concept": "payment_amount",
+     "note": "ما سُدّد فعلًا خلال الشهر بالريال"
+    }
+   ]
+  },
+  {
+   "key": "income",
+   "name": "الدخل",
+   "grain": "صف لكل شهر وفرع وشريحة",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "الفرع",
+     "type": "text",
+     "key": true,
+     "note": "الفرع الذي يخصّه الدخل"
+    },
+    {
+     "name": "الشريحة",
+     "type": "text",
+     "concept": "sector",
+     "key": true,
+     "note": "شريحة العملاء"
+    },
+    {
+     "name": "المنطقة",
+     "type": "text",
+     "concept": "region",
+     "note": "المنطقة التي يتبعها الفرع"
+    },
+    {
+     "name": "الإيرادات",
+     "type": "number",
+     "concept": "revenue",
+     "note": "إجمالي إيرادات الشهر بالريال"
+    },
+    {
+     "name": "المصروفات",
+     "type": "number",
+     "concept": "cost",
+     "note": "إجمالي مصروفات الشهر بالريال"
+    }
+   ]
+  },
+  {
+   "key": "transactions",
+   "name": "العمليات",
+   "grain": "صف لكل شهر وقناة",
+   "columns": [
+    {
+     "name": "الشهر",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "أول يوم في الشهر"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "key": true,
+     "note": "قناة تنفيذ العمليات: التطبيق، الإنترنت، الصراف، الفروع…"
+    },
+    {
+     "name": "عدد العمليات",
+     "type": "number",
+     "concept": "quantity",
+     "note": "عدد العمليات المنفذة عبر القناة في الشهر"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "السنة",
+   "table": "accounts",
+   "column": "الشهر"
+  },
+  {
+   "label": "الشريحة",
+   "table": "accounts",
+   "column": "الشريحة"
+  },
+  {
+   "label": "المنطقة",
+   "table": "accounts",
+   "column": "المنطقة"
+  },
+  {
+   "label": "نوع الحساب",
+   "table": "accounts",
+   "column": "نوع الحساب"
+  },
+  {
+   "label": "الفرع",
+   "table": "accounts",
+   "column": "الفرع"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "العملاء",
+   "type": "kpi",
+   "table": "accounts",
+   "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts})"
+  },
+  {
+   "title": "الحسابات",
+   "type": "kpi",
+   "table": "accounts",
+   "sql": "SELECT N'الحسابات' AS label, COUNT(DISTINCT [رقم الحساب]) AS value FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts})"
+  },
+  {
+   "title": "الودائع",
+   "type": "kpi",
+   "table": "accounts",
+   "sql": "SELECT N'الودائع' AS label, SUM([الرصيد]) AS value FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts})"
+  },
+  {
+   "title": "القروض",
+   "type": "kpi",
+   "table": "loans",
+   "sql": "SELECT N'القروض' AS label, SUM([الرصيد القائم]) AS value FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans})"
+  },
+  {
+   "title": "صافي الدخل",
+   "type": "kpi",
+   "table": "income",
+   "sql": "SELECT N'صافي الدخل' AS label, SUM([الإيرادات]) - SUM([المصروفات]) AS value FROM {income}"
+  },
+  {
+   "title": "نمو الودائع",
+   "type": "kpi",
+   "table": "accounts",
+   "sql": "SELECT N'نمو الودائع ٪' AS label, 100.0 * (SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.d THEN a.[الرصيد] ELSE 0 END) - SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد] ELSE 0 END)) / NULLIF(SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد] ELSE 0 END), 0) AS value FROM {accounts} a CROSS JOIN (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') AS d, FORMAT(DATEADD(year, -1, MAX([الشهر])), 'yyyy-MM') AS p FROM {accounts}) m"
+  },
+  {
+   "title": "القروض المتعثرة NPL",
+   "type": "kpi",
+   "table": "loans",
+   "sql": "SELECT N'نسبة القروض المتعثرة ٪' AS label, 100.0 * SUM(CASE WHEN [حالة القرض] = N'متعثر' THEN [الرصيد القائم] ELSE 0 END) / NULLIF(SUM([الرصيد القائم]), 0) AS value FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans})"
+  },
+  {
+   "title": "نسبة السداد",
+   "type": "kpi",
+   "table": "loans",
+   "sql": "SELECT N'نسبة السداد ٪' AS label, 100.0 * SUM([المبلغ المسدد]) / NULLIF(SUM([القسط المستحق]), 0) AS value FROM {loans}"
+  },
+  {
+   "title": "الودائع مقابل القروض شهريًا",
+   "type": "bar",
+   "table": "accounts",
+   "xKey": "الشهر",
+   "series": [
+    {
+     "key": "الودائع",
+     "label": "الودائع"
+    },
+    {
+     "key": "القروض",
+     "label": "القروض"
+    }
+   ],
+   "sql": "SELECT TOP 12 t.m AS [الشهر], SUM(t.d) AS [الودائع], SUM(t.l) AS [القروض] FROM (SELECT FORMAT([الشهر], 'yyyy-MM') AS m, [الرصيد] AS d, 0 AS l FROM {accounts} WHERE [الشهر] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, [الرصيد القائم] FROM {loans} WHERE [الشهر] IS NOT NULL) t GROUP BY t.m ORDER BY t.m"
+  },
+  {
+   "title": "الودائع حسب الشريحة",
+   "type": "pie",
+   "table": "accounts",
+   "sql": "SELECT TOP 6 [الشريحة] AS label, SUM([الرصيد]) AS value FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts}) GROUP BY [الشريحة] ORDER BY value DESC"
+  },
+  {
+   "title": "القروض حسب المنتج",
+   "type": "bar",
+   "table": "loans",
+   "xKey": "المنتج",
+   "yKey": "القروض",
+   "sql": "SELECT TOP 12 [المنتج], SUM([الرصيد القائم]) AS [القروض] FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans}) GROUP BY [المنتج] ORDER BY [القروض] DESC"
+  },
+  {
+   "title": "صافي الدخل شهريًا",
+   "type": "bar",
+   "table": "income",
+   "xKey": "الفترة",
+   "yKey": "صافي الدخل",
+   "sql": "SELECT TOP 12 FORMAT([الشهر], 'yyyy-MM') AS [الفترة], SUM([الإيرادات]) - SUM([المصروفات]) AS [صافي الدخل] FROM {income} WHERE [الشهر] IS NOT NULL GROUP BY FORMAT([الشهر], 'yyyy-MM') ORDER BY [الفترة]"
+  },
+  {
+   "title": "العمليات حسب القناة",
+   "type": "pie",
+   "table": "transactions",
+   "sql": "SELECT TOP 6 [القناة] AS label, SUM([عدد العمليات]) AS value FROM {transactions} GROUP BY [القناة] ORDER BY value DESC"
+  },
+  {
+   "title": "ترتيب الفروع",
+   "type": "bar",
+   "table": "accounts",
+   "xKey": "الفرع",
+   "yKey": "الودائع",
+   "sql": "SELECT TOP 12 [الفرع], SUM([الرصيد]) AS [الودائع] FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts}) GROUP BY [الفرع] ORDER BY [الودائع] DESC"
+  },
+  {
+   "title": "سجل المحفظة الشهري",
+   "type": "table",
+   "table": "accounts",
+   "sql": "SELECT TOP 12 t.m AS [الشهر], SUM(t.d) AS [الودائع], SUM(t.l) AS [القروض], SUM(t.n) AS [صافي الدخل], 100.0 * SUM(t.b) / NULLIF(SUM(t.l), 0) AS [القروض المتعثرة ٪], SUM(t.x) AS [العمليات] FROM (SELECT FORMAT([الشهر], 'yyyy-MM') AS m, [الرصيد] AS d, 0 AS l, 0 AS n, 0 AS b, 0 AS x FROM {accounts} WHERE [الشهر] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, [الرصيد القائم], 0, CASE WHEN [حالة القرض] = N'متعثر' THEN [الرصيد القائم] ELSE 0 END, 0 FROM {loans} WHERE [الشهر] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, 0, [الإيرادات] - [المصروفات], 0, 0 FROM {income} WHERE [الشهر] IS NOT NULL UNION ALL SELECT FORMAT([الشهر], 'yyyy-MM'), 0, 0, 0, 0, [عدد العمليات] FROM {transactions} WHERE [الشهر] IS NOT NULL) t GROUP BY t.m ORDER BY t.m DESC"
+  },
+  {
+   "title": "المنطقة ← الفرع",
+   "type": "table",
+   "table": "accounts",
+   "sql": "SELECT TOP 15 t.g AS [المنطقة], t.f AS [الفرع], SUM(t.d) AS [الودائع], SUM(t.l) AS [القروض], SUM(t.n) AS [الدخل], 100.0 * SUM(t.b) / NULLIF(SUM(t.l), 0) AS [القروض المتعثرة ٪] FROM (SELECT [المنطقة] AS g, [الفرع] AS f, [الرصيد] AS d, 0 AS l, 0 AS n, 0 AS b FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts}) UNION ALL SELECT [المنطقة], [الفرع], 0, [الرصيد القائم], 0, CASE WHEN [حالة القرض] = N'متعثر' THEN [الرصيد القائم] ELSE 0 END FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans}) UNION ALL SELECT [المنطقة], [الفرع], 0, 0, [الإيرادات] - [المصروفات], 0 FROM {income}) t GROUP BY t.g, t.f ORDER BY t.g, [الودائع] DESC"
+  },
+  {
+   "title": "نمو الودائع",
+   "type": "kpi",
+   "table": "accounts",
+   "sql": "SELECT N'نمو الودائع ٪' AS label, 100.0 * (SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.d THEN a.[الرصيد] ELSE 0 END) - SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد] ELSE 0 END)) / NULLIF(SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد] ELSE 0 END), 0) AS value FROM {accounts} a CROSS JOIN (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') AS d, FORMAT(DATEADD(year, -1, MAX([الشهر])), 'yyyy-MM') AS p FROM {accounts}) m"
+  },
+  {
+   "title": "نمو القروض",
+   "type": "kpi",
+   "table": "loans",
+   "sql": "SELECT N'نمو القروض ٪' AS label, 100.0 * (SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.d THEN a.[الرصيد القائم] ELSE 0 END) - SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد القائم] ELSE 0 END)) / NULLIF(SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد القائم] ELSE 0 END), 0) AS value FROM {loans} a CROSS JOIN (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') AS d, FORMAT(DATEADD(year, -1, MAX([الشهر])), 'yyyy-MM') AS p FROM {loans}) m"
+  },
+  {
+   "title": "نمو الدخل",
+   "type": "kpi",
+   "table": "income",
+   "sql": "SELECT N'نمو الدخل ٪' AS label, 100.0 * (SUM(CASE WHEN YEAR(a.[الشهر]) = m.y THEN a.[الإيرادات] - a.[المصروفات] ELSE 0 END) - SUM(CASE WHEN YEAR(a.[الشهر]) = m.y - 1 THEN a.[الإيرادات] - a.[المصروفات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR(a.[الشهر]) = m.y - 1 THEN a.[الإيرادات] - a.[المصروفات] ELSE 0 END), 0) AS value FROM {income} a CROSS JOIN (SELECT YEAR(MAX([الشهر])) AS y FROM {income}) m"
+  },
+  {
+   "title": "نمو العمليات",
+   "type": "kpi",
+   "table": "transactions",
+   "sql": "SELECT N'نمو العمليات ٪' AS label, 100.0 * (SUM(CASE WHEN YEAR(a.[الشهر]) = m.y THEN a.[عدد العمليات] ELSE 0 END) - SUM(CASE WHEN YEAR(a.[الشهر]) = m.y - 1 THEN a.[عدد العمليات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR(a.[الشهر]) = m.y - 1 THEN a.[عدد العمليات] ELSE 0 END), 0) AS value FROM {transactions} a CROSS JOIN (SELECT YEAR(MAX([الشهر])) AS y FROM {transactions}) m"
+  },
+  {
+   "title": "القروض/الودائع",
+   "type": "kpi",
+   "table": "loans",
+   "sql": "SELECT N'القروض إلى الودائع ٪' AS label, 100.0 * SUM([الرصيد القائم]) / NULLIF((SELECT SUM([الرصيد]) FROM {accounts} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {accounts})), 0) AS value FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans})"
+  },
+  {
+   "title": "الودائع حسب المنطقة مقابل العام السابق",
+   "type": "bar",
+   "table": "accounts",
+   "xKey": "المنطقة",
+   "series": [
+    {
+     "key": "العام السابق",
+     "label": "العام السابق"
+    },
+    {
+     "key": "العام الحالي",
+     "label": "العام الحالي"
+    }
+   ],
+   "sql": "SELECT TOP 12 a.[المنطقة], SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.p THEN a.[الرصيد] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN FORMAT(a.[الشهر], 'yyyy-MM') = m.d THEN a.[الرصيد] ELSE 0 END) AS [العام الحالي] FROM {accounts} a CROSS JOIN (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') AS d, FORMAT(DATEADD(year, -1, MAX([الشهر])), 'yyyy-MM') AS p FROM {accounts}) m GROUP BY a.[المنطقة] ORDER BY [العام الحالي] DESC"
+  },
+  {
+   "title": "الدخل حسب الشريحة",
+   "type": "bar",
+   "table": "income",
+   "xKey": "الشريحة",
+   "yKey": "صافي الدخل",
+   "sql": "SELECT TOP 12 [الشريحة], SUM([الإيرادات]) - SUM([المصروفات]) AS [صافي الدخل] FROM {income} GROUP BY [الشريحة] ORDER BY [صافي الدخل] DESC"
+  },
+  {
+   "title": "NPL حسب الفرع",
+   "type": "bar",
+   "table": "loans",
+   "xKey": "الفرع",
+   "yKey": "القروض المتعثرة ٪",
+   "sql": "SELECT TOP 12 [الفرع], 100.0 * SUM(CASE WHEN [حالة القرض] = N'متعثر' THEN [الرصيد القائم] ELSE 0 END) / NULLIF(SUM([الرصيد القائم]), 0) AS [القروض المتعثرة ٪] FROM {loans} WHERE FORMAT([الشهر], 'yyyy-MM') = (SELECT FORMAT(MAX([الشهر]), 'yyyy-MM') FROM {loans}) GROUP BY [الفرع] ORDER BY [القروض المتعثرة ٪] DESC"
+  },
+  {
+   "title": "السداد حسب المنتج",
+   "type": "bar",
+   "table": "loans",
+   "xKey": "المنتج",
+   "yKey": "نسبة السداد ٪",
+   "sql": "SELECT TOP 12 [المنتج], 100.0 * SUM([المبلغ المسدد]) / NULLIF(SUM([القسط المستحق]), 0) AS [نسبة السداد ٪] FROM {loans} GROUP BY [المنتج] ORDER BY [نسبة السداد ٪] DESC"
+  },
+  {
+   "title": "صافي الدخل الإقليمي",
+   "type": "bar",
+   "table": "income",
+   "xKey": "المنطقة",
+   "yKey": "صافي الدخل",
+   "sql": "SELECT TOP 12 [المنطقة], SUM([الإيرادات]) - SUM([المصروفات]) AS [صافي الدخل] FROM {income} GROUP BY [المنطقة] ORDER BY [صافي الدخل] DESC"
+  }
+ ]
+}

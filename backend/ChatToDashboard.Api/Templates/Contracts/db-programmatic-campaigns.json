@@ -1,0 +1,136 @@
+{
+ "id": "db-programmatic-campaigns",
+ "tables": [
+  {
+   "key": "programmatic",
+   "name": "الإعلانات البرمجية",
+   "grain": "صف لكل يوم وحملة",
+   "columns": [
+    {
+     "name": "التاريخ",
+     "type": "date",
+     "concept": "period",
+     "key": true,
+     "note": "يوم الأداء الإعلاني"
+    },
+    {
+     "name": "الحملة",
+     "type": "text",
+     "key": true,
+     "note": "اسم الحملة الإعلانية"
+    },
+    {
+     "name": "القناة",
+     "type": "text",
+     "concept": "channel",
+     "note": "قناة العرض البرمجية: عرض، فيديو، إعلانات مدمجة، تلفاز متصل…"
+    },
+    {
+     "name": "الظهور",
+     "type": "number",
+     "concept": "impressions",
+     "note": "عدد مرات ظهور الإعلان"
+    },
+    {
+     "name": "النقرات",
+     "type": "number",
+     "concept": "clicks",
+     "note": "عدد النقرات على الإعلان"
+    },
+    {
+     "name": "التحويلات",
+     "type": "number",
+     "concept": "conversions",
+     "note": "عدد التحويلات المنسوبة للإعلان"
+    },
+    {
+     "name": "تكلفة الوسائط",
+     "type": "number",
+     "concept": "cost",
+     "note": "تكلفة شراء الوسائط الإعلانية بعملة الحساب"
+    }
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "label": "الفترة",
+   "table": "programmatic",
+   "column": "التاريخ"
+  },
+  {
+   "label": "القناة",
+   "table": "programmatic",
+   "column": "القناة"
+  },
+  {
+   "label": "الحملة",
+   "table": "programmatic",
+   "column": "الحملة"
+  }
+ ],
+ "widgets": [
+  {
+   "title": "مرات الظهور",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "النقرات",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "التحويلات",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "تكلفة الوسائط",
+   "type": "kpi",
+   "table": "programmatic",
+   "sql": "SELECT N'تكلفة الوسائط' AS label, SUM([تكلفة الوسائط]) AS value FROM {programmatic}"
+  },
+  {
+   "title": "النقرات حسب الحملة",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "الحملة",
+   "yKey": "النقرات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([النقرات]) AS [النقرات] FROM {programmatic} GROUP BY [الحملة] ORDER BY [النقرات] DESC"
+  },
+  {
+   "title": "التحويلات حسب الحملة",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "الحملة",
+   "yKey": "التحويلات",
+   "sql": "SELECT TOP 12 [الحملة], SUM([التحويلات]) AS [التحويلات] FROM {programmatic} GROUP BY [الحملة] ORDER BY [التحويلات] DESC"
+  },
+  {
+   "title": "تكلفة الوسائط حسب الحملة",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "الحملة",
+   "yKey": "تكلفة الوسائط",
+   "sql": "SELECT TOP 12 [الحملة], SUM([تكلفة الوسائط]) AS [تكلفة الوسائط] FROM {programmatic} GROUP BY [الحملة] ORDER BY [تكلفة الوسائط] DESC"
+  },
+  {
+   "title": "مرات الظهور حسب الحملة",
+   "type": "bar",
+   "table": "programmatic",
+   "xKey": "الحملة",
+   "yKey": "مرات الظهور",
+   "sql": "SELECT TOP 12 [الحملة], SUM([الظهور]) AS [مرات الظهور] FROM {programmatic} GROUP BY [الحملة] ORDER BY [مرات الظهور] DESC"
+  },
+  {
+   "title": "مؤشرات الكفاءة لكل حملة",
+   "type": "table",
+   "table": "programmatic",
+   "sql": "SELECT TOP 12 [الحملة], 1000.0 * SUM([تكلفة الوسائط]) / NULLIF(SUM([الظهور]), 0) AS [التكلفة الفعلية للألف], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [معدل النقر ٪], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل ٪], SUM([تكلفة الوسائط]) / NULLIF(SUM([النقرات]), 0) AS [التكلفة الفعلية للنقرة] FROM {programmatic} GROUP BY [الحملة] ORDER BY SUM([تكلفة الوسائط]) DESC"
+  }
+ ]
+}
