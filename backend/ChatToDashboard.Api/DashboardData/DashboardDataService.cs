@@ -50,11 +50,18 @@ public class DashboardDataService
 
     private async Task<AnalyticsTools.SourceContext?> OwnerContextAsync(DashboardHistoryEntry entry, CancellationToken ct)
     {
+        var selection = await OwnerSelectionAsync(entry, ct);
+        return selection is null ? null : await _tools.DescribeSourcesAsync(selection, ct);
+    }
+
+    /// <summary>صلاحية صاحب بيانات اللوحة على مصادرها، مثبَّتةً على كيان اللوحة (لا كيانه الحالي).</summary>
+    public async Task<SourceSelection?> OwnerSelectionAsync(DashboardHistoryEntry entry, CancellationToken ct)
+    {
         var owner = await DataOwnerAsync(entry, ct);
         if (owner is null) return null;
         var selection = await _permissions.GetEffectiveSelectionAsync(owner, SourceSelection.AllEnabled(), ct);
         if (!string.IsNullOrWhiteSpace(entry.EntityId)) selection.EntityId = entry.EntityId;
-        return await _tools.DescribeSourcesAsync(selection, ct);
+        return selection;
     }
 
     /// <summary>كل استعلامات SQL وأسماء الجداول المذكورة في عناصر اللوحة.</summary>

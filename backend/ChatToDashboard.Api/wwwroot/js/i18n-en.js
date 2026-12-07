@@ -3,6 +3,13 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  // صفحة بيانات النموذج — الخطوة 3
+  'جارٍ حساب عناصر اللوحة من صفحة البيانات…': 'Computing the dashboard widgets from the data page…',
+  'تعذّر حساب العناصر.': 'Could not compute the widgets.',
+  'لا عناصر من النموذج في هذه اللوحة.': 'This dashboard has no template widgets.',
+  'أعد حساب العناصر': 'Recompute widgets',
+  'احسب عناصر اللوحة من صفحة البيانات': 'Compute the dashboard widgets from the data page',
+  'تعذّر العثور على صاحب بيانات اللوحة.': 'Could not find the owner of this dashboard’s data.',
   // صفحة بيانات النموذج — الخطوة 2 (ربط الأعمدة بالمصدر وملؤها)
   '— بلا مصدر —': '— No source —',
   'أعد الملء من المصدر': 'Refill from source',
@@ -2111,6 +2118,19 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  '{} حُسب {} عنصر من صفحة البيانات، و{} ينتظر.': '{1} {2} widgets computed from the data page; {3} waiting.',
+  '{} حُسب {} عنصر من صفحة البيانات.': '{1} {2} widgets computed from the data page.',
+  '{} {} عنصر ينتظر ربط بياناته.': '{1} {2} widgets are waiting for their data to be linked.',
+  'حُسب {} عنصر من صفحة البيانات، و{} ينتظر.': '{1} widgets computed from the data page; {2} waiting.',
+  'حُسب {} عنصر من صفحة البيانات.': '{1} widgets computed from the data page.',
+  '{} عنصر ينتظر ربط بياناته.': '{1} widgets are waiting for their data to be linked.',
+  '{} عنصر يُحسب من صفحة البيانات': '{1} widgets computed from the data page',
+  '· {} فلتر بقيم حقيقية': '· {1} filters with real values',
+  '{} عنصر ينتظر': '{1} waiting',
+  'جدول «{}» في صفحة البيانات بلا مصدر — اربطه من «🗄️ البيانات».': 'The “{1}” table on the data page has no source — link it from “🗄️ Data”.',
+  'العمود «{}» في «{}» بلا مقابل في مصدرك — اختر له عمودًا من «🗄️ البيانات».': 'Column “{1}” in “{2}” has no match in your source — pick one from “🗄️ Data”.',
+  '«{}»: تعذّر حسابه من صفحة البيانات ({}).': '“{1}”: could not be computed from the data page ({2}).',
+  'من صفحة بيانات النموذج: جدول «{}» المملوء من «{}». محسوب بجملة النموذج نفسها بلا موديل.': 'From the template data page: table “{1}”, filled from “{2}”. Computed with the template’s own query, without a model.',
   'مُلئ الجدول: {} صف من «{}».': 'Table filled: {1} rows from “{2}”.',
   '{} صف · مُلئ {}': '{1} rows · filled {2}',
   'اقتراح: «{}» يطابق {} من {} عمود.': 'Suggestion: “{1}” matches {2} of {3} columns.',

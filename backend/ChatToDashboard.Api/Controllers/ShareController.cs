@@ -171,7 +171,7 @@ public partial class ShareController : ControllerBase
             try
             {
                 var dataStore = HttpContext.RequestServices.GetRequiredService<DashboardData.DashboardDataStore>();
-                dataEdits = await DashboardDataController.SummaryOfAsync(dataStore, entry.HistoryId!, ct);
+                dataEdits = await DashboardDataController.SummaryOfAsync(dataStore, entry.HistoryId!, ct, HttpContext.RequestServices.GetService<ChatToDashboard.Api.DashboardData.DashboardContractStore>());
             }
             catch (System.Data.Common.DbException) { }
         }

@@ -14068,9 +14068,50 @@ async function ddTplSave(key, sourceTable, mapping) {
     const link = ddTplLink(key);
     if (link) Object.assign(link, { linked: true, sourceTable: d.sourceTable, sourceName: d.sourceName, mapping: d.mapping, rows: d.rows, filledAt: d.filledAt });
     delete T.rows[key];
-    ddMsg(d.sourceTable ? `مُلئ الجدول: ${ddNum(d.rows)} صف من «${d.sourceName}».` : 'فُكّ ربط الجدول بالمصدر.', 'ok');
+    const ap = ddTplTakeApply(T, d.apply);
+    ddMsg((d.sourceTable ? `مُلئ الجدول: ${ddNum(d.rows)} صف من «${d.sourceName}».` : 'فُكّ ربط الجدول بالمصدر.')
+      + (ap ? ` ${ap}` : ''), 'ok');
   } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
   finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+// نتيجة تشغيل عناصر اللوحة من جمل النموذج (الخطوة 3): تستبدل عناصر اللوحة المفتوحة وفلاترها بما حفظه الخادم.
+function ddTplTakeApply(T, ap) {
+  if (!ap) return '';
+  T.apply = ap;
+  if (ap.widgets && state.dashboard && state.currentHistoryId === T.hid) {
+    state.dashboard.widgets = ap.widgets;
+    const ids = new Set((ap.dashboardFilters || []).map(f => f.id));
+    state.dashboard.filters = ap.dashboardFilters || [];
+    Object.keys(state.activeFilters || {}).forEach(k => { if (!ids.has(k)) delete state.activeFilters[k]; });
+    if (!state.dashboard.renderKind) renderDashboard();
+    loadDashDataSummary();
+  }
+  const n = ap.applied || 0, p = (ap.pending || []).length;
+  return n ? `حُسب ${ddNum(n)} عنصر من صفحة البيانات${p ? `، و${ddNum(p)} ينتظر` : ''}.` : (p ? `${ddNum(p)} عنصر ينتظر ربط بياناته.` : '');
+}
+async function ddTplApplyNow() {
+  const T = DD.tpl; if (!T?.hid || T.busy) return;
+  T.busy = '*'; ddMsg('جارٍ حساب عناصر اللوحة من صفحة البيانات…'); ddRenderTemplate();
+  try {
+    const r = await fetch(`/api/dashboard-contract/${encodeURIComponent(T.hid)}/apply`, { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر حساب العناصر.', 'bad'); return; }
+    ddMsg(ddTplTakeApply(T, d) || 'لا عناصر من النموذج في هذه اللوحة.', 'ok');
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+function ddTplApplyHtml(T) {
+  const ap = T.apply; if (!T.dashboard || !T.st) return '';
+  const anyLinked = (T.st.tables || []).some(x => x.sourceTable);
+  const btn = T.st.canEdit && anyLinked
+    ? `<button type="button" class="btn ghost small" id="dd-tpl-applynow" ${T.busy ? 'disabled' : ''}><span aria-hidden="true">⟳</span> ${ap ? 'أعد حساب العناصر' : 'احسب عناصر اللوحة من صفحة البيانات'}</button>` : '';
+  if (!ap) return btn ? `<div class="dd-tpl-applied">${btn}</div>` : '';
+  const pend = ap.pending || [], warn = ap.warnings || [];
+  const head = `<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> ${ddNum(ap.applied || 0)} عنصر يُحسب من صفحة البيانات</span>`
+    + (ap.filters ? ` <span class="muted">· ${ddNum(ap.filters)} فلتر بقيم حقيقية</span>` : '');
+  const items = [...pend.map(x => `<li><b>${esc(x.title)}</b>: ${esc(x.reason)}</li>`), ...warn.map(x => `<li>${esc(x)}</li>`)];
+  return `<div class="dd-tpl-applied">${head} ${btn}${items.length ? `<details${pend.length && !ap.applied ? ' open' : ''}><summary><span aria-hidden="true">⏳</span> ${ddNum(items.length)} عنصر ينتظر</summary><ul>${items.join('')}</ul></details>` : ''}</div>`;
 }
 const ddTplFits = (type, kind) => type === 'number' ? (kind === 'number' || kind === 'integer') : type === 'date' ? (kind === 'date' || kind === 'text') : true;
 // عناوين عناصر النموذج الباقية في اللوحة المفتوحة (العنوان الأصلي يُحفظ في templateTitle عند إعادة التسمية).
@@ -14110,7 +14151,8 @@ function ddRenderTemplate() {
     </div>
     ${sug && sugSrc && st.canEdit ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
       <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : ''}
-    ${!(st.sources || []).length && st.canEdit ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا.</p>' : ''}`;
+    ${!(st.sources || []).length && st.canEdit ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا.</p>' : ''}
+    ${ddTplApplyHtml(T)}`;
   const subCell = col => {
     if (!live(col)) return '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>';
     const m = mapOf(col);
@@ -14178,6 +14220,7 @@ function ddRenderTemplate() {
     </div>`;
   body.querySelectorAll('[data-dd-ttab]').forEach(b => b.addEventListener('click', () => { T.table = b.dataset.ddTtab; ddRenderTemplate(); }));
   el('dd-tpl-dropped')?.addEventListener('click', () => { T.showDropped = !T.showDropped; ddRenderTemplate(); });
+  el('dd-tpl-applynow')?.addEventListener('click', ddTplApplyNow);
   el('dd-tpl-to-copy')?.addEventListener('click', () => { DD.tpl = null; openDashDataCopy(); });
   el('dd-tpl-source')?.addEventListener('change', e => ddTplSave(t.key, e.target.value || null, null));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
@@ -14648,7 +14691,7 @@ async function bootSharedView(shareId, bySlugApi) {
     // رابط حيّ: الفلاتر تعمل وزر التحديث يعيد تنفيذ الاستعلامات بصلاحية صاحب الرابط، وتُحدَّث الأرقام عند كل فتح
     state.shareLive = !!shared.live;
     // بيانات اللوحة عُدّلت يدويًا: يظهر ذلك للمشاهد في رأس الصفحة، وتُسمّى جداول النسخة بأسماء مصادرها
-    if (shared.dataEdits && shared.dataEdits.copied) { state.dashData = shared.dataEdits; Object.entries(shared.dataEdits.labels || {}).forEach(([t, n]) => { state.tableLabels[t] = n; }); }
+    if (shared.dataEdits) { if (shared.dataEdits.copied) state.dashData = shared.dataEdits; Object.entries(shared.dataEdits.labels || {}).forEach(([t, n]) => { state.tableLabels[t] = n; }); }
     el('shared-refresh').classList.toggle('hidden', !state.shareLive);
     if (state.shareLive) sharedSetRefreshNote('يحدّث الأرقام…');
   } catch (err) {

@@ -34,11 +34,31 @@ public class DashboardContractController : ControllerBase
     private readonly HistoryStore _history;
     private readonly UserStore _users;
     private readonly EntityStore _entities;
+    private readonly DashboardContractService _apply;
 
     public DashboardContractController(DashboardContractStore store, DashboardDataService service, TemplateDataContracts contracts,
-        HistoryStore history, UserStore users, EntityStore entities)
+        HistoryStore history, UserStore users, EntityStore entities, DashboardContractService apply)
     {
-        _store = store; _service = service; _contracts = contracts; _history = history; _users = users; _entities = entities;
+        _store = store; _service = service; _contracts = contracts; _history = history; _users = users; _entities = entities; _apply = apply;
+    }
+
+    private static object ApplyDto(ContractApplyResult r) => new
+    {
+        applied = r.Applied, filters = r.Filters,
+        pending = r.Pending.Select(p => new { title = p.Title, reason = p.Reason }),
+        warnings = r.Warnings, widgets = r.Widgets, dashboardFilters = r.FiltersJson,
+    };
+
+    /// <summary>يشغّل عناصر اللوحة المطابقة للنموذج من جمله على صفحة البيانات المملوءة، ويضبط فلاترها، ويحفظ اللوحة.</summary>
+    [HttpPost("apply")]
+    public async Task<IActionResult> Apply(string historyId, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "لا تملك صلاحية تعديل هذه اللوحة." });
+        var contract = ContractOf(entry);
+        if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
+        return Ok(ApplyDto(await _apply.ApplyAsync(entry, contract, ct)));
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -141,7 +161,10 @@ public class DashboardContractController : ControllerBase
         {
             var t = await _store.SaveAndFillAsync(existing, historyId, entry.EntityId, org, contract.Id, table, source?.Table, source?.Name,
                 mapping, await UserNameAsync(ct), ct);
-            return Ok(new { key, sourceTable = t.SourceTable, sourceName = t.SourceName, mapping = t.Mapping(), rows = t.Rows, filledAt = t.FilledAt });
+            // كل تغيير في صفحة البيانات يعيد حساب عناصر اللوحة منها فورًا.
+            var applied = await _apply.ApplyAsync(entry, contract, ct);
+            return Ok(new { key, sourceTable = t.SourceTable, sourceName = t.SourceName, mapping = t.Mapping(), rows = t.Rows, filledAt = t.FilledAt,
+                apply = ApplyDto(applied) });
         }
         catch (System.Data.Common.DbException ex) { return StatusCode(500, new { error = "تعذّر ملء الجدول من المصدر: " + ex.Message }); }
     }

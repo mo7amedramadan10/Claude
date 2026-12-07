@@ -184,6 +184,32 @@ public class DashboardContractStore
         return (await c.QueryAsync<DashboardContractTable>($"SELECT * FROM {Meta} WHERE HistoryId = @historyId", new { historyId })).ToList();
     }
 
+    /// <summary>كل جداول صفحات البيانات في كيان (لتسجيلها معروفةً في فحص صلاحيات الاستعلام).</summary>
+    public async Task<IReadOnlyList<DashboardContractTable>> ListForEntityAsync(string? entityId, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var c = await _db.OpenConnectionAsync(ct);
+        return (await c.QueryAsync<DashboardContractTable>(
+            $"SELECT * FROM {Meta} WHERE (@entityId IS NULL AND EntityId IS NULL) OR EntityId = @entityId", new { entityId })).ToList();
+    }
+
+    /// <summary>اسم الجدول كما يظهر في كتالوج الكيان («ent_x.dct_y») — قيمة <c>query.table</c> للعنصر.</summary>
+    public string DisplayName(DashboardContractTable t) => _db.DisplayTable(t.EntityId, t.PhysName);
+
+    /// <summary>الاسم المؤهَّل بين أقواس للاستعمال داخل جمل SQL.</summary>
+    public string QualifiedName(DashboardContractTable t) => Phys(t);
+
+    /// <summary>القيم المميزة لعمود (خيارات فلتر)، حتى <paramref name="limit"/> قيمة.</summary>
+    public async Task<List<string>> DistinctAsync(DashboardContractTable t, string column, int limit, CancellationToken ct = default)
+    {
+        await using var c = await _db.OpenConnectionAsync(ct);
+        var q = Q(column);
+        var values = await c.QueryAsync<string?>(new CommandDefinition(
+            $"SELECT DISTINCT TOP ({Math.Clamp(limit, 1, 200)}) CONVERT(NVARCHAR(400), {q}) AS v FROM {Phys(t)} WHERE {q} IS NOT NULL ORDER BY v",
+            cancellationToken: ct));
+        return values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).ToList();
+    }
+
     /// <summary>يحفظ ربط جدول العقد ويعيد ملأه من المصدر. ربط بلا جدول مصدر = جدول فارغ بأعمدة العقد.</summary>
     public async Task<DashboardContractTable> SaveAndFillAsync(DashboardContractTable? existing, string historyId, string? entityId,
         string? organizationId, string templateId, TemplateDataTable table, string? sourceTable, string? sourceName,

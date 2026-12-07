@@ -81,6 +81,7 @@ builder.Services.AddSingleton<HistoryStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardContractStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardContractService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.History.DashboardAccessService>();
 builder.Services.AddSingleton<ShareStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationStore>();

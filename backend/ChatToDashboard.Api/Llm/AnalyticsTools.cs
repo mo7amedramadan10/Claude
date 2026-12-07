@@ -77,6 +77,7 @@ public class AnalyticsTools
     private readonly Integrations.ClientQueryService _clientQuery;
     private readonly ILogger<AnalyticsTools> _logger;
     private readonly DashboardData.DashboardDataStore? _dashboardData;
+    private readonly DashboardData.DashboardContractStore? _contractData;
 
     // Off by default — this whole feature is net-new, and defaulting off keeps every existing
     // deployment's behavior exactly as it was until someone opts in. Set
@@ -91,9 +92,11 @@ public class AnalyticsTools
         Integrations.ClientQueryService clientQuery,
         IConfiguration configuration,
         ILogger<AnalyticsTools> logger,
-        DashboardData.DashboardDataStore? dashboardData = null)
+        DashboardData.DashboardDataStore? dashboardData = null,
+        DashboardData.DashboardContractStore? contractData = null)
     {
         _dashboardData = dashboardData;
+        _contractData = contractData;
         _db = db;
         _documents = documents;
         _repository = repository;
@@ -255,6 +258,31 @@ public class AnalyticsTools
                 }
             }
             catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة جداول بيانات اللوحات"); }
+        }
+
+        // صفحات بيانات النماذج (dct_…): الحكم نفسه — معروفة لاستعلامات لوحتها، مقيَّدة على من لا دور له عليها، خارج الاكتشاف.
+        if (_contractData is not null && _dashboardData is not null)
+        {
+            try
+            {
+                var dc = (await _contractData.ListForEntityAsync(selection.EntityId, ct)).Where(t => t.SourceTable is not null).ToList();
+                if (dc.Count > 0)
+                {
+                    var readable = selection.IsAdmin || selection.UserId is null
+                        ? null
+                        : await _dashboardData.ReadableHistoryIdsAsync(selection.UserId, dc.Select(t => t.HistoryId), ct);
+                    foreach (var t in dc)
+                    {
+                        var name = _contractData.DisplayName(t);
+                        var label = "بيانات النموذج: " + (t.SourceName ?? t.TableKey);
+                        tableFiles[name] = label;
+                        tableFileLastUpdated[name] = t.FilledAt ?? t.UpdatedAt;
+                        dashboardTables[name] = t.HistoryId;
+                        if (!selection.IsAdmin && (readable is null || !readable.Contains(t.HistoryId))) restrictedFileTables[name] = label;
+                    }
+                }
+            }
+            catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة جداول صفحات بيانات النماذج"); }
         }
 
         return new SourceContext(

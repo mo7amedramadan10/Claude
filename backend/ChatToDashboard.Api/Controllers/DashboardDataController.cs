@@ -162,10 +162,11 @@ public class DashboardDataController : ControllerBase
     {
         var access = await AccessAsync(historyId, ct);
         if (access is null) return NotFound(new { error = "غير موجود" });
-        return Ok(await SummaryOfAsync(_store, historyId, ct));
+        return Ok(await SummaryOfAsync(_store, historyId, ct, HttpContext.RequestServices.GetService<DashboardContractStore>()));
     }
 
-    internal static async Task<object> SummaryOfAsync(DashboardDataStore store, string historyId, CancellationToken ct)
+    internal static async Task<object> SummaryOfAsync(DashboardDataStore store, string historyId, CancellationToken ct,
+        DashboardContractStore? contract = null)
     {
         long edits = 0, conflicts = 0; var edited = new List<string>(); var all = new List<string>(); var labels = new Dictionary<string, string>();
         var changed = new List<string>();
@@ -178,6 +179,10 @@ public class DashboardDataController : ControllerBase
             conflicts += c.Conflicts;
             if (await store.SourceChangedAsync(t, ct) == true) changed.Add(t.SourceName);
         }
+        // جداول صفحة بيانات النموذج تُعرض باسم مصدرها في سطر المصادر (لا «dct_…»).
+        if (contract is not null)
+            foreach (var t in await contract.ListForHistoryAsync(historyId, ct))
+                if (t.SourceName is not null) labels[contract.DisplayName(t)] = t.SourceName;
         return new { copied = tables.Count > 0, edits, editedTables = edited, tables = all, labels, conflicts, sourceChanged = changed.Count > 0, changedSources = changed };
     }
 

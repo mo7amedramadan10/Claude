@@ -4720,3 +4720,10 @@ body.ff-full-on { overflow: hidden; }
   border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ok); font-weight: 700; }
 #dash-data-modal .dd-tpl-colpick.miss { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
 #dash-data-modal .dd-tpl-table td.nomatch { background: color-mix(in srgb, var(--danger) 6%, transparent); }
+
+/* صفحة بيانات النموذج — الخطوة 3: حالة تشغيل العناصر من جمل النموذج */
+.jeem-scope .dd-tpl-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, var(--surface)); font-size: 13px; }
+.jeem-scope .dd-tpl-applied details { flex-basis: 100%; }
+.jeem-scope .dd-tpl-applied summary { cursor: pointer; color: var(--ink-2, var(--ink)); }
+.jeem-scope .dd-tpl-applied ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; color: var(--ink-2, var(--ink)); }
