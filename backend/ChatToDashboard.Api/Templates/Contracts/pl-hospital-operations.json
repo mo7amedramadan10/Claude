@@ -1,0 +1,61 @@
+{
+  "id": "pl-hospital-operations",
+  "tables": [
+    {
+      "key": "admissions",
+      "name": "حالات الدخول",
+      "grain": "صف لكل حالة دخول مريض إلى المستشفى",
+      "columns": [
+        {"name": "رقم الحالة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف حالة الدخول"},
+        {"name": "رقم المريض", "type": "text", "note": "رقم ملف المريض"},
+        {"name": "تاريخ الدخول", "type": "date", "concept": "created_date", "note": "تاريخ دخول المريض"},
+        {"name": "تاريخ الخروج", "type": "date", "concept": "close_date", "note": "تاريخ خروج المريض، ويُترك فارغًا إن كان ما زال منوَّمًا"},
+        {"name": "القسم", "type": "text", "concept": "department", "note": "القسم الطبي"},
+        {"name": "نوع الدخول", "type": "text", "values": ["طوارئ", "مجدول", "تحويل"], "note": "طريقة دخول المريض"},
+        {"name": "دقائق الانتظار", "type": "number", "note": "مدة انتظار المريض قبل تلقي الخدمة بالدقائق"},
+        {"name": "إعادة دخول", "type": "text", "values": ["نعم", "لا"], "note": "هل الحالة إعادة دخول خلال 30 يومًا من خروج سابق"}
+      ]
+    },
+    {
+      "key": "wards",
+      "name": "طاقة الأقسام",
+      "grain": "صف لكل قسم",
+      "columns": [
+        {"name": "القسم", "type": "text", "concept": "department", "key": true, "note": "القسم الطبي كما في حالات الدخول"},
+        {"name": "عدد الأسرّة", "type": "number", "note": "عدد الأسرّة المتاحة في القسم"},
+        {"name": "عدد الموظفين", "type": "number", "concept": "headcount", "note": "عدد الكادر الطبي والتمريضي في القسم"}
+      ]
+    },
+    {
+      "key": "quality",
+      "name": "قياسات الجودة",
+      "grain": "صف لكل مؤشر جودة وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المؤشر", "type": "text", "key": true, "note": "اسم مؤشر الجودة (العدوى المكتسبة، السقوط، أخطاء الأدوية، رضا المرضى…)"},
+        {"name": "القيمة", "type": "number", "concept": "percentage", "note": "القيمة المقيسة للمؤشر في الشهر كنسبة من 0 إلى 100"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "القيمة المستهدفة للمؤشر كنسبة من 0 إلى 100"},
+        {"name": "الاتجاه المفضل", "type": "text", "values": ["أعلى أفضل", "أقل أفضل"], "note": "هل ارتفاع قيمة المؤشر أفضل أم انخفاضها"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "نوع الدخول", "table": "admissions", "column": "نوع الدخول"},
+    {"label": "القسم", "table": "admissions", "column": "القسم"},
+    {"label": "تاريخ الدخول", "table": "admissions", "column": "تاريخ الدخول"}
+  ],
+  "widgets": [
+    {"title": "إشغال الأسرّة", "type": "kpi", "table": "admissions", "sql": "SELECT N'إشغال الأسرّة ٪' AS label, 100.0 * SUM(ABS(DATEDIFF(day, [تاريخ الدخول], ISNULL([تاريخ الخروج], GETDATE())))) / NULLIF((SELECT SUM(w.[عدد الأسرّة]) FROM {wards} w) * (DATEDIFF(day, MIN([تاريخ الدخول]), MAX([تاريخ الدخول])) + 1), 0) AS value FROM {admissions}"},
+    {"title": "المرضى", "type": "kpi", "table": "admissions", "sql": "SELECT N'المرضى' AS label, COUNT(DISTINCT [رقم المريض]) AS value FROM {admissions}"},
+    {"title": "متوسط مدة الإقامة", "type": "kpi", "table": "admissions", "sql": "SELECT N'متوسط مدة الإقامة (يوم)' AS label, AVG(1.0 * ABS(DATEDIFF(day, [تاريخ الدخول], [تاريخ الخروج]))) AS value FROM {admissions}"},
+    {"title": "متوسط الانتظار", "type": "kpi", "table": "admissions", "sql": "SELECT N'متوسط الانتظار (دقيقة)' AS label, AVG([دقائق الانتظار]) AS value FROM {admissions}"},
+    {"title": "زيارات الطوارئ", "type": "kpi", "table": "admissions", "sql": "SELECT N'زيارات الطوارئ' AS label, COUNT(CASE WHEN [نوع الدخول] = N'طوارئ' THEN 1 END) AS value FROM {admissions}"},
+    {"title": "إعادة الدخول", "type": "kpi", "table": "admissions", "sql": "SELECT N'نسبة إعادة الدخول ٪' AS label, 100.0 * COUNT(CASE WHEN [إعادة دخول] = N'نعم' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {admissions}"},
+    {"title": "مرضى لكل موظف", "type": "kpi", "table": "admissions", "sql": "SELECT N'مرضى لكل موظف' AS label, 1.0 * COUNT(DISTINCT [رقم المريض]) / NULLIF((SELECT SUM(w.[عدد الموظفين]) FROM {wards} w), 0) AS value FROM {admissions}"},
+    {"title": "الدخول مقابل الخروج", "type": "bar", "table": "admissions", "xKey": "الشهر", "series": [{"key": "الدخول", "label": "الدخول"}, {"key": "الخروج", "label": "الخروج"}], "sql": "SELECT TOP 12 FORMAT(a.[تاريخ الدخول], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الدخول], (SELECT COUNT(*) FROM {admissions} x WHERE FORMAT(x.[تاريخ الخروج], 'yyyy-MM') = FORMAT(a.[تاريخ الدخول], 'yyyy-MM')) AS [الخروج] FROM {admissions} a WHERE a.[تاريخ الدخول] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الدخول])), MONTH(MAX([تاريخ الدخول])), 1) FROM {admissions})) GROUP BY FORMAT(a.[تاريخ الدخول], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإشغال حسب القسم", "type": "bar", "table": "admissions", "xKey": "القسم", "yKey": "نسبة الإشغال ٪", "sql": "SELECT TOP 12 a.[القسم], 100.0 * SUM(ABS(DATEDIFF(day, a.[تاريخ الدخول], ISNULL(a.[تاريخ الخروج], GETDATE())))) / NULLIF((SELECT SUM(w.[عدد الأسرّة]) FROM {wards} w WHERE w.[القسم] = a.[القسم]) * (DATEDIFF(day, MIN(a.[تاريخ الدخول]), MAX(a.[تاريخ الدخول])) + 1), 0) AS [نسبة الإشغال ٪] FROM {admissions} a GROUP BY a.[القسم] ORDER BY [نسبة الإشغال ٪] DESC"},
+    {"title": "المرضى حسب القسم (أعلى 5)", "type": "bar", "table": "admissions", "xKey": "القسم", "yKey": "المرضى", "sql": "SELECT TOP 5 [القسم], COUNT(DISTINCT [رقم المريض]) AS [المرضى] FROM {admissions} GROUP BY [القسم] ORDER BY [المرضى] DESC"},
+    {"title": "متوسط مدة الإقامة حسب القسم (يوم)", "type": "bar", "table": "admissions", "xKey": "القسم", "yKey": "متوسط الإقامة بالأيام", "sql": "SELECT TOP 12 [القسم], AVG(1.0 * ABS(DATEDIFF(day, [تاريخ الدخول], [تاريخ الخروج]))) AS [متوسط الإقامة بالأيام] FROM {admissions} GROUP BY [القسم] ORDER BY [متوسط الإقامة بالأيام] DESC"},
+    {"title": "جودة الرعاية", "type": "table", "table": "quality", "sql": "SELECT TOP 12 [المؤشر], AVG([القيمة]) AS [القيمة ٪], AVG([المستهدف]) AS [المستهدف ٪], CASE WHEN (MAX([الاتجاه المفضل]) = N'أعلى أفضل' AND AVG([القيمة]) >= AVG([المستهدف])) OR (MAX([الاتجاه المفضل]) = N'أقل أفضل' AND AVG([القيمة]) <= AVG([المستهدف])) THEN N'ضمن المستهدف' WHEN ABS(AVG([القيمة]) - AVG([المستهدف])) <= 0.1 * ABS(AVG([المستهدف])) THEN N'قريب' ELSE N'خارج المستهدف' END AS [الحالة] FROM {quality} WHERE [الشهر] >= DATEADD(month, -11, (SELECT MAX([الشهر]) FROM {quality})) GROUP BY [المؤشر] ORDER BY [المؤشر]"}
+  ]
+}

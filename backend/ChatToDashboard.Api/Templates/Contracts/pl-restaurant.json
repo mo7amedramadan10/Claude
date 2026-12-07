@@ -1,0 +1,73 @@
+{
+  "id": "pl-restaurant",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب أو فاتورة في المطعم",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب أو الفاتورة"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ الطلب"},
+        {"name": "الفرع", "type": "text", "note": "فرع المطعم"},
+        {"name": "القناة", "type": "text", "concept": "channel", "values": ["صالة", "سفري", "توصيل"], "note": "قناة الطلب"},
+        {"name": "عدد الزوار", "type": "number", "note": "عدد الأشخاص في الطلب"},
+        {"name": "مبيعات الطعام", "type": "number", "concept": "revenue", "note": "قيمة أصناف الطعام في الطلب بالريال"},
+        {"name": "مبيعات المشروبات", "type": "number", "note": "قيمة المشروبات في الطلب بالريال"},
+        {"name": "دقائق التحضير", "type": "number", "note": "المدة من تسجيل الطلب إلى تقديمه بالدقائق"},
+        {"name": "تقييم الخدمة", "type": "number", "concept": "score", "note": "تقييم العميل للخدمة من 1 إلى 5 إن وُجد"}
+      ]
+    },
+    {
+      "key": "daily",
+      "name": "التشغيل اليومي",
+      "grain": "صف لكل فرع ويوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التشغيل"},
+        {"name": "الفرع", "type": "text", "key": true, "note": "فرع المطعم كما في الطلبات"},
+        {"name": "تكلفة الطعام", "type": "number", "concept": "cost", "note": "تكلفة المواد الغذائية المستهلكة في اليوم"},
+        {"name": "تكلفة المشروبات", "type": "number", "note": "تكلفة المشروبات المستهلكة في اليوم"},
+        {"name": "تكلفة العمالة", "type": "number", "note": "أجور العاملين عن اليوم"},
+        {"name": "الإيجار", "type": "number", "note": "نصيب اليوم من إيجار الفرع"},
+        {"name": "قيمة الهدر", "type": "number", "note": "قيمة المواد المهدرة أو التالفة في اليوم"},
+        {"name": "ساعات العمل", "type": "number", "concept": "hours", "note": "مجموع ساعات عمل الموظفين في اليوم"},
+        {"name": "عدد الطاولات", "type": "number", "note": "عدد الطاولات المتاحة في الفرع"},
+        {"name": "عدد الشكاوى", "type": "number", "note": "عدد شكاوى العملاء المسجلة في اليوم"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المطعم", "table": "orders", "column": "الفرع"},
+    {"label": "القناة", "table": "orders", "column": "القناة"},
+    {"label": "تاريخ الطلب", "table": "orders", "column": "تاريخ الطلب"}
+  ],
+  "widgets": [
+    {"title": "المبيعات اليومية", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط المبيعات اليومية' AS label, SUM(ISNULL([مبيعات الطعام], 0) + ISNULL([مبيعات المشروبات], 0)) / NULLIF(COUNT(DISTINCT [تاريخ الطلب]), 0) AS value FROM {orders}"},
+    {"title": "متوسط الفاتورة", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط الفاتورة (ر.س)' AS label, SUM(ISNULL([مبيعات الطعام], 0) + ISNULL([مبيعات المشروبات], 0)) / NULLIF(COUNT(*), 0) AS value FROM {orders}"},
+    {"title": "دوران الطاولات", "type": "kpi", "table": "orders", "sql": "SELECT N'دوران الطاولات (مرة/يوم)' AS label, 1.0 * COUNT(CASE WHEN [القناة] = N'صالة' THEN 1 END) / NULLIF((SELECT SUM(d.[عدد الطاولات]) FROM {daily} d), 0) AS value FROM {orders}"},
+    {"title": "الزوار اليوم", "type": "kpi", "table": "orders", "sql": "SELECT N'الزوار في آخر يوم' AS label, SUM([عدد الزوار]) AS value FROM {orders} WHERE [تاريخ الطلب] = (SELECT MAX([تاريخ الطلب]) FROM {orders})"},
+    {"title": "المبيعات الشهرية", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "المبيعات", "label": "المبيعات"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT FORMAT(o.[تاريخ الطلب], 'MM') AS [الشهر], SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = m.y THEN ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0) ELSE 0 END) AS [المبيعات], SUM(CASE WHEN YEAR(o.[تاريخ الطلب]) = m.y - 1 THEN ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0) ELSE 0 END) AS [العام السابق] FROM {orders} o CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {orders}) m WHERE o.[تاريخ الطلب] IS NOT NULL GROUP BY FORMAT(o.[تاريخ الطلب], 'MM') ORDER BY [الشهر]"},
+    {"title": "طعام ومشروبات", "type": "pie", "table": "orders", "sql": "SELECT v.label, SUM(v.value) AS value FROM {orders} CROSS APPLY (VALUES (N'طعام', [مبيعات الطعام]), (N'مشروبات', [مبيعات المشروبات])) v(label, value) GROUP BY v.label ORDER BY value DESC"},
+    {"title": "الزوار حسب يوم الأسبوع", "type": "bar", "table": "orders", "xKey": "اليوم", "yKey": "الزوار", "sql": "SELECT CASE DATEDIFF(day, 0, [تاريخ الطلب]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM([عدد الزوار]) AS [الزوار] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY DATEDIFF(day, 0, [تاريخ الطلب]) % 7 ORDER BY (DATEDIFF(day, 0, [تاريخ الطلب]) % 7 + 1) % 7"},
+    {"title": "حسب القناة", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [القناة] AS label, SUM(ISNULL([مبيعات الطعام], 0) + ISNULL([مبيعات المشروبات], 0)) AS value FROM {orders} GROUP BY [القناة] ORDER BY value DESC"},
+    {"title": "حسب الفرع", "type": "bar", "table": "orders", "xKey": "الفرع", "yKey": "المبيعات", "sql": "SELECT TOP 12 [الفرع], SUM(ISNULL([مبيعات الطعام], 0) + ISNULL([مبيعات المشروبات], 0)) AS [المبيعات] FROM {orders} GROUP BY [الفرع] ORDER BY [المبيعات] DESC"},
+    {"title": "التكلفة الأساسية", "type": "kpi", "table": "daily", "sql": "SELECT N'التكلفة الأساسية من المبيعات ٪' AS label, 100.0 * SUM(ISNULL([تكلفة الطعام], 0) + ISNULL([تكلفة المشروبات], 0) + ISNULL([تكلفة العمالة], 0)) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o), 0) AS value FROM {daily}"},
+    {"title": "تكلفة الطعام", "type": "kpi", "table": "daily", "sql": "SELECT N'تكلفة الطعام من مبيعاته ٪' AS label, 100.0 * SUM([تكلفة الطعام]) / NULLIF((SELECT SUM(o.[مبيعات الطعام]) FROM {orders} o), 0) AS value FROM {daily}"},
+    {"title": "تكلفة المشروبات", "type": "kpi", "table": "daily", "sql": "SELECT N'تكلفة المشروبات من مبيعاتها ٪' AS label, 100.0 * SUM([تكلفة المشروبات]) / NULLIF((SELECT SUM(o.[مبيعات المشروبات]) FROM {orders} o), 0) AS value FROM {daily}"},
+    {"title": "تكلفة العمالة", "type": "kpi", "table": "daily", "sql": "SELECT N'تكلفة العمالة من المبيعات ٪' AS label, 100.0 * SUM([تكلفة العمالة]) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o), 0) AS value FROM {daily}"},
+    {"title": "قيمة الهدر", "type": "kpi", "table": "daily", "sql": "SELECT N'قيمة الهدر' AS label, SUM([قيمة الهدر]) AS value FROM {daily}"},
+    {"title": "نسب التكاليف شهريًا", "type": "line", "table": "daily", "xKey": "الشهر", "series": [{"key": "الطعام ٪", "label": "الطعام %"}, {"key": "العمالة ٪", "label": "العمالة %"}, {"key": "المشروبات ٪", "label": "المشروبات %"}], "sql": "SELECT TOP 24 FORMAT(d.[التاريخ], 'yyyy-MM') AS [الشهر], 100.0 * SUM(d.[تكلفة الطعام]) / NULLIF((SELECT SUM(o.[مبيعات الطعام]) FROM {orders} o WHERE FORMAT(o.[تاريخ الطلب], 'yyyy-MM') = FORMAT(d.[التاريخ], 'yyyy-MM')), 0) AS [الطعام ٪], 100.0 * SUM(d.[تكلفة العمالة]) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE FORMAT(o.[تاريخ الطلب], 'yyyy-MM') = FORMAT(d.[التاريخ], 'yyyy-MM')), 0) AS [العمالة ٪], 100.0 * SUM(d.[تكلفة المشروبات]) / NULLIF((SELECT SUM(o.[مبيعات المشروبات]) FROM {orders} o WHERE FORMAT(o.[تاريخ الطلب], 'yyyy-MM') = FORMAT(d.[التاريخ], 'yyyy-MM')), 0) AS [المشروبات ٪] FROM {daily} d WHERE d.[التاريخ] IS NOT NULL GROUP BY FORMAT(d.[التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أين يذهب كل ريال", "type": "bar", "table": "daily", "xKey": "البند", "yKey": "النسبة من المبيعات ٪", "sql": "SELECT v.[البند], v.[النسبة من المبيعات ٪] FROM (SELECT SUM([تكلفة الطعام]) AS f, SUM([تكلفة المشروبات]) AS b, SUM([تكلفة العمالة]) AS l, SUM([الإيجار]) AS r, (SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o) AS s FROM {daily}) t CROSS APPLY (VALUES (1, N'المبيعات', 100.0 * t.s / NULLIF(t.s, 0)), (2, N'الطعام', 100.0 * t.f / NULLIF(t.s, 0)), (3, N'المشروبات', 100.0 * t.b / NULLIF(t.s, 0)), (4, N'العمالة', 100.0 * t.l / NULLIF(t.s, 0)), (5, N'الإيجار', 100.0 * t.r / NULLIF(t.s, 0)), (6, N'هامش المساهمة', 100.0 * (t.s - ISNULL(t.f, 0) - ISNULL(t.b, 0) - ISNULL(t.l, 0) - ISNULL(t.r, 0)) / NULLIF(t.s, 0))) v(o, [البند], [النسبة من المبيعات ٪]) ORDER BY v.o"},
+    {"title": "نسب التكاليف حسب الفرع", "type": "table", "table": "daily", "sql": "SELECT TOP 12 d.[الفرع], 100.0 * SUM(d.[تكلفة الطعام]) / NULLIF((SELECT SUM(o.[مبيعات الطعام]) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]), 0) AS [الطعام ٪], 100.0 * SUM(d.[تكلفة العمالة]) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]), 0) AS [العمالة ٪], 100.0 * ((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]) - SUM(ISNULL(d.[تكلفة الطعام], 0) + ISNULL(d.[تكلفة المشروبات], 0) + ISNULL(d.[تكلفة العمالة], 0) + ISNULL(d.[الإيجار], 0))) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]), 0) AS [الهامش ٪] FROM {daily} d GROUP BY d.[الفرع] ORDER BY d.[الفرع]"},
+    {"title": "الهدر شهريًا", "type": "bar", "table": "daily", "xKey": "الشهر", "yKey": "قيمة الهدر", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([قيمة الهدر]) AS [قيمة الهدر] FROM {daily} WHERE [التاريخ] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([التاريخ])), MONTH(MAX([التاريخ])), 1) FROM {daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "هامش المساهمة حسب الفرع", "type": "bar", "table": "daily", "xKey": "الفرع", "yKey": "هامش المساهمة ٪", "sql": "SELECT TOP 12 d.[الفرع], 100.0 * ((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]) - SUM(ISNULL(d.[تكلفة الطعام], 0) + ISNULL(d.[تكلفة المشروبات], 0) + ISNULL(d.[تكلفة العمالة], 0) + ISNULL(d.[الإيجار], 0))) / NULLIF((SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE o.[الفرع] = d.[الفرع]), 0) AS [هامش المساهمة ٪] FROM {daily} d GROUP BY d.[الفرع] ORDER BY [هامش المساهمة ٪] DESC"},
+    {"title": "الزوار", "type": "kpi", "table": "orders", "sql": "SELECT N'الزوار' AS label, SUM([عدد الزوار]) AS value FROM {orders}"},
+    {"title": "زمن الطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط زمن الطلب (دقيقة)' AS label, AVG([دقائق التحضير]) AS value FROM {orders}"},
+    {"title": "المبيعات لكل ساعة عمل", "type": "kpi", "table": "orders", "sql": "SELECT N'المبيعات لكل ساعة عمل (ر.س)' AS label, SUM(ISNULL([مبيعات الطعام], 0) + ISNULL([مبيعات المشروبات], 0)) / NULLIF((SELECT SUM(d.[ساعات العمل]) FROM {daily} d), 0) AS value FROM {orders}"},
+    {"title": "تقييم الخدمة", "type": "kpi", "table": "orders", "sql": "SELECT N'تقييم الخدمة (من 5)' AS label, AVG([تقييم الخدمة]) AS value FROM {orders}"},
+    {"title": "الزوار ودوران الطاولات", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "الزوار", "label": "الزوار"}, {"key": "دوران الطاولات", "label": "الدوران"}], "sql": "SELECT TOP 24 FORMAT(o.[تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM(o.[عدد الزوار]) AS [الزوار], 1.0 * COUNT(CASE WHEN o.[القناة] = N'صالة' THEN 1 END) / NULLIF((SELECT SUM(d.[عدد الطاولات]) FROM {daily} d WHERE FORMAT(d.[التاريخ], 'yyyy-MM') = FORMAT(o.[تاريخ الطلب], 'yyyy-MM')), 0) AS [دوران الطاولات] FROM {orders} o WHERE o.[تاريخ الطلب] IS NOT NULL GROUP BY FORMAT(o.[تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "زمن الطلب (دقيقة)", "type": "line", "table": "orders", "xKey": "الشهر", "yKey": "متوسط زمن الطلب بالدقائق", "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], AVG([دقائق التحضير]) AS [متوسط زمن الطلب بالدقائق] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المبيعات لكل ساعة عمل حسب اليوم", "type": "bar", "table": "daily", "xKey": "اليوم", "yKey": "المبيعات لكل ساعة عمل", "sql": "SELECT CASE DATEDIFF(day, 0, d.[التاريخ]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], (SELECT SUM(ISNULL(o.[مبيعات الطعام], 0) + ISNULL(o.[مبيعات المشروبات], 0)) FROM {orders} o WHERE DATEDIFF(day, 0, o.[تاريخ الطلب]) % 7 = DATEDIFF(day, 0, d.[التاريخ]) % 7) / NULLIF(SUM(d.[ساعات العمل]), 0) AS [المبيعات لكل ساعة عمل] FROM {daily} d WHERE d.[التاريخ] IS NOT NULL GROUP BY DATEDIFF(day, 0, d.[التاريخ]) % 7 ORDER BY (DATEDIFF(day, 0, d.[التاريخ]) % 7 + 1) % 7"},
+    {"title": "التقييم حسب الفرع", "type": "bar", "table": "orders", "xKey": "الفرع", "yKey": "التقييم", "sql": "SELECT TOP 12 [الفرع], AVG([تقييم الخدمة]) AS [التقييم] FROM {orders} GROUP BY [الفرع] ORDER BY [التقييم] DESC"},
+    {"title": "الشكاوى لكل 1000 زائر", "type": "bar", "table": "daily", "xKey": "الشهر", "yKey": "الشكاوى لكل 1000 زائر", "sql": "SELECT TOP 12 FORMAT(d.[التاريخ], 'yyyy-MM') AS [الشهر], 1000.0 * SUM(d.[عدد الشكاوى]) / NULLIF((SELECT SUM(o.[عدد الزوار]) FROM {orders} o WHERE FORMAT(o.[تاريخ الطلب], 'yyyy-MM') = FORMAT(d.[التاريخ], 'yyyy-MM')), 0) AS [الشكاوى لكل 1000 زائر] FROM {daily} d WHERE d.[التاريخ] >= DATEADD(month, -11, (SELECT DATEFROMPARTS(YEAR(MAX([التاريخ])), MONTH(MAX([التاريخ])), 1) FROM {daily})) GROUP BY FORMAT(d.[التاريخ], 'yyyy-MM') ORDER BY [الشهر]"}
+  ]
+}

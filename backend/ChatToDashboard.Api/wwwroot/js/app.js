@@ -14048,9 +14048,11 @@ function ddRenderTemplate() {
   const count = x => x.columns.filter(live).length;
   const usedText = col => {
     const all = col.widgets || []; const on = present ? all.filter(w => present.has(w)) : all;
-    const f = (col.filters || []).length ? ` · فلتر: ${col.filters.map(esc).join('، ')}` : '';
-    if (!on.length) return (col.key ? 'مفتاح الصف' : (col.filters || []).length ? '' : 'لا عنصر يستخدمه') + f;
-    return `${on.length === 1 ? 'عنصر واحد' : `${ddNum(on.length)} عناصر`}${f}`;
+    const parts = [];
+    if (on.length) parts.push(on.length === 1 ? 'عنصر واحد' : on.length === 2 ? 'عنصران' : `${ddNum(on.length)} عناصر`);
+    else if (col.key) parts.push('مفتاح الصف');
+    if ((col.filters || []).length) parts.push(`فلتر: ${col.filters.join('، ')}`);
+    return parts.join(' · ') || 'لا عنصر يستخدمه';
   };
   body.innerHTML = `
     ${T.dashboard ? `<div class="dd-viewsw" role="group" aria-label="عرض البيانات">

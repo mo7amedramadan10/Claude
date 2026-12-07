@@ -1,0 +1,108 @@
+{
+  "id": "pl-hr-command-center",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (حالي أو سابق)",
+      "columns": [
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي الفريد"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "الموقع", "type": "text", "concept": "region", "note": "مدينة أو موقع عمل الموظف"},
+        {"name": "المستوى الوظيفي", "type": "text", "concept": "category", "values": ["قيادي", "مدير", "أخصائي", "موظف"], "note": "مستوى الموظف الوظيفي"},
+        {"name": "الجنس", "type": "text", "concept": "gender", "values": ["ذكر", "أنثى"], "note": "جنس الموظف"},
+        {"name": "تاريخ التعيين", "type": "date", "concept": "hire_date", "note": "تاريخ مباشرة العمل"},
+        {"name": "تاريخ انتهاء الخدمة", "type": "date", "concept": "close_date", "note": "تاريخ آخر يوم عمل (فارغ للموظف النشط)"},
+        {"name": "سبب انتهاء الخدمة", "type": "text", "note": "استقالة، انتهاء عقد، تقاعد، فصل (فارغ للموظف النشط)"},
+        {"name": "حالة الموظف", "type": "text", "concept": "is_active", "values": ["نشط", "منتهٍ"], "note": "هل الموظف على رأس العمل"},
+        {"name": "الراتب الشهري", "type": "number", "concept": "salary", "note": "الراتب الشهري الإجمالي"},
+        {"name": "تقييم الأداء", "type": "number", "concept": "score", "note": "آخر تقييم أداء من 1 إلى 5"},
+        {"name": "تاريخ آخر ترقية", "type": "date", "note": "تاريخ آخر ترقية حصل عليها الموظف (فارغ إن لم يُرقَّ)"}
+      ]
+    },
+    {
+      "key": "attendance",
+      "name": "سجل الحضور",
+      "grain": "صف لكل موظف ويوم عمل",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم العمل"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي (كما في جدول الموظفين)"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "حالة الحضور", "type": "text", "values": ["حاضر", "غائب", "إجازة", "عن بعد"], "note": "حالة الموظف في ذلك اليوم"},
+        {"name": "ساعات العمل الإضافي", "type": "number", "concept": "hours", "note": "ساعات العمل الإضافي في اليوم"}
+      ]
+    },
+    {
+      "key": "survey",
+      "name": "ردود الاستبيان",
+      "grain": "صف لكل رد موظف على استبيان الارتباط",
+      "columns": [
+        {"name": "رقم الرد", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الرد الفريد"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "إدارة الموظف صاحب الرد"},
+        {"name": "درجة الارتباط", "type": "number", "concept": "score", "note": "تقييم الارتباط الوظيفي من 1 إلى 5"}
+      ]
+    },
+    {
+      "key": "requisitions",
+      "name": "طلبات التوظيف",
+      "grain": "صف لكل وظيفة شاغرة مطلوب شغلها",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف طلب التوظيف"},
+        {"name": "المسمى الوظيفي", "type": "text", "concept": "job_title", "note": "مسمى الوظيفة الشاغرة"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة صاحبة الشاغر"},
+        {"name": "الموقع", "type": "text", "concept": "region", "note": "مدينة أو موقع الوظيفة"},
+        {"name": "الأولوية", "type": "text", "concept": "priority", "values": ["عاجلة", "عالية", "متوسطة", "منخفضة"], "note": "أولوية شغل الوظيفة"},
+        {"name": "مرحلة الطلب", "type": "text", "note": "المرحلة الحالية لشغل الوظيفة: إعلان، فرز، مقابلات، عرض…"},
+        {"name": "حالة الطلب", "type": "text", "values": ["مفتوح", "مغلق"], "note": "هل الشاغر ما زال مفتوحًا"},
+        {"name": "تاريخ فتح الطلب", "type": "date", "concept": "created_date", "note": "تاريخ فتح الشاغر"},
+        {"name": "تاريخ إغلاق الطلب", "type": "date", "concept": "close_date", "note": "تاريخ شغل الوظيفة (فارغ إن لم تُشغل)"}
+      ]
+    },
+    {
+      "key": "applicants",
+      "name": "المتقدمون",
+      "grain": "صف لكل طلب تقديم من مرشح على وظيفة",
+      "columns": [
+        {"name": "رقم المتقدم", "type": "text", "concept": "record_id", "key": true, "note": "معرّف طلب التقديم الفريد"},
+        {"name": "المرحلة", "type": "text", "values": ["الفرز", "المقابلة", "الاختبار الفني", "العرض", "التعيين"], "note": "آخر مرحلة وصل إليها المرشح في المسار"},
+        {"name": "حالة المرشح", "type": "text", "values": ["قيد المعالجة", "تم التعيين", "مرفوض", "منسحب"], "note": "نتيجة الطلب الحالية"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "الموقع", "table": "employees", "column": "الموقع"}
+  ],
+  "widgets": [
+    {"title": "الموظفون", "type": "kpi", "table": "employees", "sql": "SELECT N'عدد الموظفين' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "تعيينات السنة", "type": "kpi", "table": "employees", "sql": "SELECT N'تعيينات السنة' AS label, COUNT(*) AS value FROM {employees} WHERE YEAR([تاريخ التعيين]) = (SELECT YEAR(MAX([تاريخ التعيين])) FROM {employees})"},
+    {"title": "معدل الدوران", "type": "kpi", "table": "employees", "sql": "SELECT N'معدل الدوران ٪ (آخر 12 شهرًا)' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'منتهٍ' AND [تاريخ انتهاء الخدمة] >= DATEADD(year, -1, GETDATE()) THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END), 0) AS value FROM {employees}"},
+    {"title": "درجة الارتباط", "type": "kpi", "table": "survey", "sql": "SELECT N'درجة الارتباط من 5' AS label, AVG([درجة الارتباط]) AS value FROM {survey}"},
+    {"title": "تطور حجم القوى العاملة", "type": "line", "table": "employees", "xKey": "الشهر", "yKey": "عدد الموظفين", "sql": "SELECT TOP 24 FORMAT(x.d, 'yyyy-MM') AS [الشهر], SUM(SUM(s.v)) OVER (ORDER BY MIN(x.d) ROWS UNBOUNDED PRECEDING) AS [عدد الموظفين] FROM {employees} e CROSS JOIN (VALUES (1), (-1)) s(v) CROSS APPLY (SELECT CASE WHEN s.v = 1 THEN e.[تاريخ التعيين] ELSE e.[تاريخ انتهاء الخدمة] END AS ev, DATEADD(month, -23, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)) AS st) q CROSS APPLY (SELECT CASE WHEN q.ev < q.st THEN q.st ELSE q.ev END AS d) x WHERE x.d IS NOT NULL AND (s.v = 1 OR e.[حالة الموظف] = N'منتهٍ') GROUP BY FORMAT(x.d, 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "نسبة الحضور الكلية", "type": "pie", "table": "attendance", "sql": "SELECT TOP 6 [حالة الحضور] AS label, COUNT(*) AS value FROM {attendance} GROUP BY [حالة الحضور] ORDER BY value DESC"},
+    {"title": "الموظفون حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "الموظفون", "sql": "SELECT TOP 12 [الإدارة], COUNT(*) AS [الموظفون] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY [الموظفون] DESC"},
+    {"title": "توزيع سنوات الخدمة", "type": "bar", "table": "employees", "xKey": "سنوات الخدمة", "yKey": "الموظفون", "sql": "SELECT CASE WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 365 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 1095 THEN N'1 إلى 3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 1825 THEN N'3 إلى 5 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 3650 THEN N'5 إلى 10 سنوات' ELSE N'أكثر من 10 سنوات' END AS [سنوات الخدمة], COUNT(*) AS [الموظفون] FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [تاريخ التعيين] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 365 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 1095 THEN N'1 إلى 3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 1825 THEN N'3 إلى 5 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], GETDATE()) < 3650 THEN N'5 إلى 10 سنوات' ELSE N'أكثر من 10 سنوات' END ORDER BY MIN(DATEDIFF(day, [تاريخ التعيين], GETDATE()))"},
+    {"title": "الإدارة والجنس", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "ذكر", "label": "ذكر"}, {"key": "أنثى", "label": "أنثى"}], "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "أسباب إنهاء الخدمة", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [سبب انتهاء الخدمة] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'منتهٍ' GROUP BY [سبب انتهاء الخدمة] ORDER BY value DESC"},
+    {"title": "متوسط الأداء", "type": "kpi", "table": "employees", "sql": "SELECT N'متوسط الأداء من 5' AS label, AVG([تقييم الأداء]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "المتميزون", "type": "kpi", "table": "employees", "sql": "SELECT N'المتميزون (تقييم 4.5 فأعلى)' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [تقييم الأداء] >= 4.5"},
+    {"title": "الأقل أداءً", "type": "kpi", "table": "employees", "sql": "SELECT N'الأقل أداءً (تقييم دون 3)' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [تقييم الأداء] < 3"},
+    {"title": "الترقيات", "type": "kpi", "table": "employees", "sql": "SELECT N'الترقيات (آخر 12 شهرًا)' AS label, COUNT(*) AS value FROM {employees} WHERE [تاريخ آخر ترقية] >= DATEADD(year, -1, GETDATE())"},
+    {"title": "الراتب حسب المستوى والإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "قيادي", "label": "قيادي"}, {"key": "مدير", "label": "مدير"}, {"key": "أخصائي", "label": "أخصائي"}, {"key": "موظف", "label": "موظف"}], "sql": "SELECT TOP 12 [الإدارة], AVG(CASE WHEN [المستوى الوظيفي] = N'قيادي' THEN [الراتب الشهري] END) AS [قيادي], AVG(CASE WHEN [المستوى الوظيفي] = N'مدير' THEN [الراتب الشهري] END) AS [مدير], AVG(CASE WHEN [المستوى الوظيفي] = N'أخصائي' THEN [الراتب الشهري] END) AS [أخصائي], AVG(CASE WHEN [المستوى الوظيفي] = N'موظف' THEN [الراتب الشهري] END) AS [موظف] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "الحضور حسب الإدارة", "type": "bar", "table": "attendance", "xKey": "الإدارة", "yKey": "الحضور ٪", "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM(CASE WHEN [حالة الحضور] IN (N'حاضر', N'عن بعد') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) AS [الحضور ٪] FROM {attendance} GROUP BY [الإدارة] ORDER BY [الحضور ٪] DESC"},
+    {"title": "الإضافي حسب الإدارة والمستوى", "type": "bar", "table": "attendance", "xKey": "الإدارة", "series": [{"key": "قيادي", "label": "قيادي"}, {"key": "مدير", "label": "مدير"}, {"key": "أخصائي", "label": "أخصائي"}, {"key": "موظف", "label": "موظف"}], "sql": "SELECT TOP 12 e.[الإدارة], SUM(CASE WHEN e.[المستوى الوظيفي] = N'قيادي' THEN a.[ساعات العمل الإضافي] ELSE 0 END) AS [قيادي], SUM(CASE WHEN e.[المستوى الوظيفي] = N'مدير' THEN a.[ساعات العمل الإضافي] ELSE 0 END) AS [مدير], SUM(CASE WHEN e.[المستوى الوظيفي] = N'أخصائي' THEN a.[ساعات العمل الإضافي] ELSE 0 END) AS [أخصائي], SUM(CASE WHEN e.[المستوى الوظيفي] = N'موظف' THEN a.[ساعات العمل الإضافي] ELSE 0 END) AS [موظف] FROM {attendance} a JOIN {employees} e ON e.[رقم الموظف] = a.[رقم الموظف] GROUP BY e.[الإدارة] ORDER BY SUM(a.[ساعات العمل الإضافي]) DESC"},
+    {"title": "مصفوفة مؤشرات الإدارات", "type": "table", "table": "employees", "sql": "SELECT TOP 12 e.[الإدارة], AVG(e.[تقييم الأداء]) AS [الأداء], (SELECT AVG(s.[درجة الارتباط]) FROM {survey} s WHERE s.[الإدارة] = e.[الإدارة]) AS [الارتباط], (SELECT SUM(a.[ساعات العمل الإضافي]) FROM {attendance} a WHERE a.[الإدارة] = e.[الإدارة]) AS [ساعات الإضافي], (SELECT 100.0 * SUM(CASE WHEN a.[حالة الحضور] = N'غائب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN a.[حالة الحضور] <> N'إجازة' THEN 1 ELSE 0 END), 0) FROM {attendance} a WHERE a.[الإدارة] = e.[الإدارة]) AS [الغياب ٪], COUNT(*) AS [العدد] FROM {employees} e WHERE e.[حالة الموظف] = N'نشط' GROUP BY e.[الإدارة] ORDER BY [العدد] DESC"},
+    {"title": "متوسط الأداء حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "yKey": "متوسط الأداء", "sql": "SELECT TOP 12 [الإدارة], AVG([تقييم الأداء]) AS [متوسط الأداء] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY [متوسط الأداء] DESC"},
+    {"title": "التعيينات الجديدة", "type": "kpi", "table": "employees", "sql": "SELECT N'التعيينات الجديدة (آخر 90 يومًا)' AS label, COUNT(*) AS value FROM {employees} WHERE [تاريخ التعيين] >= DATEADD(day, -90, GETDATE())"},
+    {"title": "من مسار التوظيف", "type": "kpi", "table": "applicants", "sql": "SELECT N'مرشحون في مسار التوظيف' AS label, COUNT(*) AS value FROM {applicants} WHERE [حالة المرشح] = N'قيد المعالجة'"},
+    {"title": "في مرحلة العرض", "type": "kpi", "table": "applicants", "sql": "SELECT N'مرشحون في مرحلة العرض' AS label, COUNT(*) AS value FROM {applicants} WHERE [حالة المرشح] = N'قيد المعالجة' AND [المرحلة] = N'العرض'"},
+    {"title": "متوسط أيام الشغور", "type": "kpi", "table": "requisitions", "sql": "SELECT N'متوسط أيام الشغور (يوم)' AS label, AVG(CASE WHEN [حالة الطلب] = N'مفتوح' THEN 1.0 * DATEDIFF(day, [تاريخ فتح الطلب], GETDATE()) END) AS value FROM {requisitions}"},
+    {"title": "زمن التوظيف", "type": "kpi", "table": "requisitions", "sql": "SELECT N'زمن التوظيف (يوم)' AS label, AVG(CASE WHEN [حالة الطلب] = N'مغلق' THEN 1.0 * DATEDIFF(day, [تاريخ فتح الطلب], [تاريخ إغلاق الطلب]) END) AS value FROM {requisitions}"},
+    {"title": "قبول العروض", "type": "kpi", "table": "applicants", "sql": "SELECT N'قبول العروض ٪' AS label, 100.0 * SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' OR ([المرحلة] IN (N'العرض', N'التعيين') AND [حالة المرشح] IN (N'مرفوض', N'منسحب')) THEN 1 ELSE 0 END), 0) AS value FROM {applicants}"},
+    {"title": "مراحل التوظيف", "type": "funnel", "table": "applicants", "sql": "SELECT g.nm AS label, SUM(CASE WHEN CASE a.[المرحلة] WHEN N'الفرز' THEN 2 WHEN N'المقابلة' THEN 3 WHEN N'الاختبار الفني' THEN 4 WHEN N'العرض' THEN 5 WHEN N'التعيين' THEN 6 ELSE 1 END >= g.i THEN 1 ELSE 0 END) AS value FROM {applicants} a CROSS JOIN (VALUES (1, N'المتقدمون'), (2, N'الفرز'), (3, N'المقابلة'), (4, N'الاختبار الفني'), (5, N'العرض'), (6, N'التعيين')) g(i, nm) GROUP BY g.i, g.nm ORDER BY g.i"},
+    {"title": "الطلبات المفتوحة والمغلقة", "type": "bar", "table": "requisitions", "xKey": "الإدارة", "series": [{"key": "مفتوح", "label": "مفتوح"}, {"key": "مغلق", "label": "مغلق"}], "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN [حالة الطلب] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوح], SUM(CASE WHEN [حالة الطلب] = N'مغلق' THEN 1 ELSE 0 END) AS [مغلق] FROM {requisitions} GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "الطلبات حسب الموقع", "type": "bar", "table": "requisitions", "xKey": "الموقع", "yKey": "الطلبات", "sql": "SELECT TOP 12 [الموقع], COUNT(*) AS [الطلبات] FROM {requisitions} GROUP BY [الموقع] ORDER BY [الطلبات] DESC"},
+    {"title": "أيام الشغور حسب الأولوية", "type": "bar", "table": "requisitions", "xKey": "الأولوية", "yKey": "متوسط أيام الشغور", "sql": "SELECT TOP 12 [الأولوية], AVG(1.0 * DATEDIFF(day, [تاريخ فتح الطلب], GETDATE())) AS [متوسط أيام الشغور] FROM {requisitions} WHERE [حالة الطلب] = N'مفتوح' GROUP BY [الأولوية] ORDER BY CASE [الأولوية] WHEN N'عاجلة' THEN 1 WHEN N'عالية' THEN 2 WHEN N'متوسطة' THEN 3 WHEN N'منخفضة' THEN 4 ELSE 5 END"},
+    {"title": "طلبات التوظيف", "type": "table", "table": "requisitions", "sql": "SELECT TOP 10 [المسمى الوظيفي] AS [الوظيفة], [الإدارة], [الأولوية], [مرحلة الطلب] AS [المرحلة], DATEDIFF(day, [تاريخ فتح الطلب], GETDATE()) AS [أيام الشغور] FROM {requisitions} WHERE [حالة الطلب] = N'مفتوح' ORDER BY [أيام الشغور] DESC"}
+  ]
+}

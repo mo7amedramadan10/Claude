@@ -1,0 +1,46 @@
+{
+  "id": "pl-recruitment-pipeline",
+  "tables": [
+    {
+      "key": "applicants",
+      "name": "المتقدمون",
+      "grain": "صف لكل طلب تقديم من مرشح على وظيفة",
+      "columns": [
+        {"name": "رقم المتقدم", "type": "text", "concept": "record_id", "key": true, "note": "معرّف طلب التقديم الفريد"},
+        {"name": "اسم المرشح", "type": "text", "concept": "name", "note": "اسم المرشح"},
+        {"name": "المسمى الوظيفي", "type": "text", "concept": "job_title", "note": "الوظيفة المتقدَّم عليها"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة صاحبة الوظيفة"},
+        {"name": "المصدر", "type": "text", "concept": "channel", "note": "قناة الاستقطاب: LinkedIn، Bayt، الإحالات، موقع الشركة…"},
+        {"name": "المرحلة", "type": "text", "values": ["الفرز", "المقابلة", "الاختبار الفني", "العرض", "التعيين"], "note": "آخر مرحلة وصل إليها المرشح في المسار"},
+        {"name": "حالة المرشح", "type": "text", "values": ["قيد المعالجة", "تم التعيين", "مرفوض", "منسحب"], "note": "نتيجة الطلب الحالية"},
+        {"name": "تاريخ التقديم", "type": "date", "concept": "created_date", "note": "تاريخ استلام الطلب"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ حسم الطلب بالتعيين أو الرفض أو الانسحاب (فارغ لما هو قيد المعالجة)"},
+        {"name": "درجة المقابلة", "type": "number", "concept": "score", "note": "درجة تقييم المقابلة (فارغ إن لم يُقابَل)"},
+        {"name": "الراتب المتوقع", "type": "number", "concept": "salary", "note": "الراتب الشهري الذي يطلبه المرشح"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الحالة", "table": "applicants", "column": "حالة المرشح"},
+    {"label": "المصدر", "table": "applicants", "column": "المصدر"},
+    {"label": "المرحلة", "table": "applicants", "column": "المرحلة"},
+    {"label": "الإدارة", "table": "applicants", "column": "الإدارة"},
+    {"label": "تاريخ التقديم", "table": "applicants", "column": "تاريخ التقديم"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المتقدمين", "type": "kpi", "table": "applicants", "sql": "SELECT N'إجمالي المتقدمين' AS label, COUNT(*) AS value FROM {applicants}"},
+    {"title": "نسبة التعيين", "type": "kpi", "table": "applicants", "sql": "SELECT N'نسبة التعيين ٪' AS label, 100.0 * SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {applicants}"},
+    {"title": "المسار النشط", "type": "kpi", "table": "applicants", "sql": "SELECT N'مرشحون قيد المعالجة' AS label, COUNT(*) AS value FROM {applicants} WHERE [حالة المرشح] = N'قيد المعالجة'"},
+    {"title": "متوسط درجة المقابلة", "type": "kpi", "table": "applicants", "sql": "SELECT N'متوسط درجة المقابلة' AS label, AVG([درجة المقابلة]) AS value FROM {applicants}"},
+    {"title": "متوسط المدة في المسار", "type": "kpi", "table": "applicants", "sql": "SELECT N'متوسط المدة في المسار (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ التقديم], CASE WHEN [حالة المرشح] = N'قيد المعالجة' THEN GETDATE() ELSE ISNULL([تاريخ الإغلاق], GETDATE()) END)) AS value FROM {applicants}"},
+    {"title": "المراحل حسب الحالة", "type": "bar", "table": "applicants", "xKey": "المرحلة", "series": [{"key": "تم التعيين", "label": "تم التعيين"}, {"key": "قيد المعالجة", "label": "قيد المعالجة"}, {"key": "مرفوض", "label": "مرفوض"}, {"key": "منسحب", "label": "منسحب"}], "sql": "SELECT TOP 12 [المرحلة], SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) AS [تم التعيين], SUM(CASE WHEN [حالة المرشح] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة], SUM(CASE WHEN [حالة المرشح] = N'مرفوض' THEN 1 ELSE 0 END) AS [مرفوض], SUM(CASE WHEN [حالة المرشح] = N'منسحب' THEN 1 ELSE 0 END) AS [منسحب] FROM {applicants} GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'الفرز' THEN 1 WHEN N'المقابلة' THEN 2 WHEN N'الاختبار الفني' THEN 3 WHEN N'العرض' THEN 4 WHEN N'التعيين' THEN 5 ELSE 6 END"},
+    {"title": "توزيع النتائج", "type": "pie", "table": "applicants", "sql": "SELECT TOP 6 [حالة المرشح] AS label, COUNT(*) AS value FROM {applicants} GROUP BY [حالة المرشح] ORDER BY value DESC"},
+    {"title": "حجم الطلبات شهريًا", "type": "line", "table": "applicants", "xKey": "الشهر", "yKey": "الطلبات", "sql": "SELECT TOP 24 FORMAT([تاريخ التقديم], 'yyyy-MM') AS [الشهر], COUNT(*) AS [الطلبات] FROM {applicants} WHERE [تاريخ التقديم] >= DATEADD(month, -23, (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ التقديم])), MONTH(MAX([تاريخ التقديم])), 1) FROM {applicants})) GROUP BY FORMAT([تاريخ التقديم], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الطلبات حسب الإدارة", "type": "bar", "table": "applicants", "xKey": "الإدارة", "series": [{"key": "تم التعيين", "label": "تم التعيين"}, {"key": "قيد المعالجة", "label": "قيد المعالجة"}, {"key": "مرفوض", "label": "مرفوض"}, {"key": "منسحب", "label": "منسحب"}], "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) AS [تم التعيين], SUM(CASE WHEN [حالة المرشح] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة], SUM(CASE WHEN [حالة المرشح] = N'مرفوض' THEN 1 ELSE 0 END) AS [مرفوض], SUM(CASE WHEN [حالة المرشح] = N'منسحب' THEN 1 ELSE 0 END) AS [منسحب] FROM {applicants} GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "فاعلية قنوات الاستقطاب", "type": "pie", "table": "applicants", "sql": "SELECT TOP 6 [المصدر] AS label, COUNT(*) AS value FROM {applicants} WHERE [حالة المرشح] = N'تم التعيين' GROUP BY [المصدر] ORDER BY value DESC"},
+    {"title": "الحالة حسب المصدر", "type": "bar", "table": "applicants", "xKey": "المصدر", "series": [{"key": "تم التعيين", "label": "تم التعيين"}, {"key": "قيد المعالجة", "label": "قيد المعالجة"}, {"key": "مرفوض", "label": "مرفوض"}, {"key": "منسحب", "label": "منسحب"}], "sql": "SELECT TOP 12 [المصدر], SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) AS [تم التعيين], SUM(CASE WHEN [حالة المرشح] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة], SUM(CASE WHEN [حالة المرشح] = N'مرفوض' THEN 1 ELSE 0 END) AS [مرفوض], SUM(CASE WHEN [حالة المرشح] = N'منسحب' THEN 1 ELSE 0 END) AS [منسحب] FROM {applicants} GROUP BY [المصدر] ORDER BY COUNT(*) DESC"},
+    {"title": "درجة المقابلة مقابل الراتب المتوقع", "type": "scatter", "table": "applicants", "xKey": "درجة المقابلة", "yKey": "الراتب المتوقع", "sql": "SELECT TOP 30 [اسم المرشح] AS label, [درجة المقابلة] AS x, [الراتب المتوقع] AS y FROM {applicants} WHERE [درجة المقابلة] IS NOT NULL AND [الراتب المتوقع] IS NOT NULL ORDER BY [تاريخ التقديم] DESC"},
+    {"title": "الحالة حسب الوظيفة", "type": "table", "table": "applicants", "sql": "SELECT TOP 12 [المسمى الوظيفي] AS [الوظيفة], SUM(CASE WHEN [حالة المرشح] = N'تم التعيين' THEN 1 ELSE 0 END) AS [تعيين], SUM(CASE WHEN [حالة المرشح] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة], SUM(CASE WHEN [حالة المرشح] = N'مرفوض' THEN 1 ELSE 0 END) AS [مرفوض], SUM(CASE WHEN [حالة المرشح] = N'منسحب' THEN 1 ELSE 0 END) AS [منسحب] FROM {applicants} GROUP BY [المسمى الوظيفي] ORDER BY COUNT(*) DESC"},
+    {"title": "المرشحون النشطون", "type": "table", "table": "applicants", "sql": "SELECT TOP 15 [اسم المرشح] AS [المرشح], [الإدارة], [المرحلة], [درجة المقابلة] AS [الدرجة], DATEDIFF(day, [تاريخ التقديم], GETDATE()) AS [الأيام], [حالة المرشح] AS [الحالة] FROM {applicants} WHERE [حالة المرشح] = N'قيد المعالجة' ORDER BY [الأيام] DESC"}
+  ]
+}

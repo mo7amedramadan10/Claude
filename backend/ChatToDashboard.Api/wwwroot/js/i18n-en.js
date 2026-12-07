@@ -3,6 +3,7 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'عنصران': '2 widgets',
   'صفحة البيانات': 'Data page',
   'صفحة بيانات النموذج': 'Template data page',
   'بيانات المصادر الحالية': 'Current source data',
@@ -2094,6 +2095,8 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  'فلتر: {}': 'Filter: {1}',
+  '{} عناصر': '{1} widgets',
   '{} عمود بلا مقابل في المصدر بعد': '{1} columns with no source match yet',
   '{} عمود': '{1} columns',
   'صفحة البيانات — {}': 'Data page — {1}',
