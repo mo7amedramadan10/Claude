@@ -1,0 +1,37 @@
+{
+  "id": "db-ig-audience",
+  "tables": [
+    {
+      "key": "account_daily",
+      "name": "أداء الحساب اليومي",
+      "grain": "صف لكل يوم من رؤى حساب إنستغرام",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "إجمالي المتابعين", "type": "number", "note": "عدد المتابعين الكلي في نهاية اليوم"},
+        {"name": "الحسابات المتابَعة", "type": "number", "note": "عدد الحسابات التي يتابعها الحساب في نهاية اليوم"}
+      ]
+    },
+    {
+      "key": "audience",
+      "name": "شرائح الجمهور",
+      "grain": "صف لكل شريحة من المتابعين ضمن نوع تقسيم",
+      "columns": [
+        {"name": "نوع الشريحة", "type": "text", "key": true, "values": ["الجنس", "الفئة العمرية", "المدينة", "الدولة"], "note": "بُعد التقسيم الذي تنتمي إليه الشريحة"},
+        {"name": "الشريحة", "type": "text", "key": true, "note": "قيمة الشريحة (ذكور، إناث، 25–34، الرياض، السعودية…)"},
+        {"name": "عدد المتابعين", "type": "number", "concept": "headcount", "note": "عدد المتابعين في هذه الشريحة"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "account_daily", "column": "التاريخ"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المتابعين", "type": "kpi", "table": "account_daily", "sql": "SELECT N'إجمالي المتابعين' AS label, MAX([إجمالي المتابعين]) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "الحسابات المتابَعة", "type": "kpi", "table": "account_daily", "sql": "SELECT N'الحسابات المتابَعة' AS label, MAX([الحسابات المتابَعة]) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "نسبة المتابَعين للمتابعين", "type": "kpi", "table": "account_daily", "sql": "SELECT N'نسبة المتابَعين إلى المتابعين ٪' AS label, 100.0 * MAX([الحسابات المتابَعة]) / NULLIF(MAX([إجمالي المتابعين]), 0) AS value FROM {account_daily} WHERE [التاريخ] = (SELECT MAX([التاريخ]) FROM {account_daily})"},
+    {"title": "المتابعون حسب الجنس", "type": "pie", "table": "audience", "sql": "SELECT TOP 6 [الشريحة] AS label, SUM([عدد المتابعين]) AS value FROM {audience} WHERE [نوع الشريحة] = N'الجنس' GROUP BY [الشريحة] ORDER BY value DESC"},
+    {"title": "المتابعون حسب الفئة العمرية", "type": "bar", "table": "audience", "xKey": "الفئة العمرية", "yKey": "عدد المتابعين", "sql": "SELECT TOP 12 [الشريحة] AS [الفئة العمرية], SUM([عدد المتابعين]) AS [عدد المتابعين] FROM {audience} WHERE [نوع الشريحة] = N'الفئة العمرية' GROUP BY [الشريحة] ORDER BY [الشريحة]"},
+    {"title": "المتابعون حسب المدينة", "type": "bar", "table": "audience", "xKey": "المدينة", "yKey": "عدد المتابعين", "sql": "SELECT TOP 10 [الشريحة] AS [المدينة], SUM([عدد المتابعين]) AS [عدد المتابعين] FROM {audience} WHERE [نوع الشريحة] = N'المدينة' GROUP BY [الشريحة] ORDER BY [عدد المتابعين] DESC"},
+    {"title": "المتابعون حسب الدولة", "type": "bar", "table": "audience", "xKey": "الدولة", "yKey": "عدد المتابعين", "sql": "SELECT TOP 10 [الشريحة] AS [الدولة], SUM([عدد المتابعين]) AS [عدد المتابعين] FROM {audience} WHERE [نوع الشريحة] = N'الدولة' GROUP BY [الشريحة] ORDER BY [عدد المتابعين] DESC"}
+  ]
+}

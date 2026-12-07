@@ -1,0 +1,50 @@
+{
+  "id": "pl-commercial-violations",
+  "tables": [
+    {
+      "key": "inspections",
+      "name": "زيارات التفتيش",
+      "grain": "صف لكل زيارة تفتيش لمنشأة، ومعها بيانات المخالفة إن وُجدت",
+      "columns": [
+        {"name": "رقم الزيارة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف زيارة التفتيش"},
+        {"name": "تاريخ الزيارة", "type": "date", "concept": "created_date", "note": "تاريخ الزيارة وتسجيل المخالفة"},
+        {"name": "المنشأة", "type": "text", "concept": "name", "note": "اسم المنشأة أو رقم سجلها"},
+        {"name": "فئة المنشأة", "type": "text", "concept": "category", "note": "نشاط المنشأة (مطاعم، تجزئة، ورش…)"},
+        {"name": "الحي", "type": "text", "note": "الحي الذي تقع فيه المنشأة"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية"},
+        {"name": "فريق التفتيش", "type": "text", "concept": "owner", "note": "الفريق أو المفتش المنفّذ للزيارة"},
+        {"name": "نتيجة الزيارة", "type": "text", "values": ["ممتثلة", "مخالفة"], "note": "هل كانت المنشأة ممتثلة أم سُجّلت عليها مخالفة"},
+        {"name": "شدة المخالفة", "type": "text", "values": ["بسيطة", "متوسطة", "جسيمة"], "note": "شدة المخالفة، وتُترك فارغة للزيارة الممتثلة"},
+        {"name": "الغرامة", "type": "number", "concept": "payment_amount", "note": "قيمة الغرامة المفروضة بالريال"},
+        {"name": "حالة القضية", "type": "text", "values": ["مفتوحة", "مغلقة", "معترض عليها"], "note": "حالة قضية المخالفة، وتُترك فارغة للزيارة الممتثلة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق القضية إن أُغلقت"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المنطقة", "table": "inspections", "column": "المنطقة"},
+    {"label": "فئة المنشأة", "table": "inspections", "column": "فئة المنشأة"},
+    {"label": "حالة القضية", "table": "inspections", "column": "حالة القضية"},
+    {"label": "الحي", "table": "inspections", "column": "الحي"},
+    {"label": "فريق التفتيش", "table": "inspections", "column": "فريق التفتيش"},
+    {"label": "تاريخ الزيارة", "table": "inspections", "column": "تاريخ الزيارة"}
+  ],
+  "widgets": [
+    {"title": "نسبة الامتثال", "type": "kpi", "table": "inspections", "sql": "SELECT N'نسبة الامتثال ٪' AS label, 100.0 * COUNT(CASE WHEN [نتيجة الزيارة] = N'ممتثلة' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {inspections}"},
+    {"title": "الغرامات", "type": "kpi", "table": "inspections", "sql": "SELECT N'الغرامات' AS label, SUM(CASE WHEN [نتيجة الزيارة] = N'مخالفة' THEN [الغرامة] END) AS value FROM {inspections}"},
+    {"title": "نسبة إغلاق القضايا", "type": "kpi", "table": "inspections", "sql": "SELECT N'نسبة إغلاق القضايا ٪' AS label, 100.0 * COUNT(CASE WHEN [نتيجة الزيارة] = N'مخالفة' AND [حالة القضية] = N'مغلقة' THEN 1 END) / NULLIF(COUNT(CASE WHEN [نتيجة الزيارة] = N'مخالفة' THEN 1 END), 0) AS value FROM {inspections}"},
+    {"title": "متوسط أيام الإغلاق", "type": "kpi", "table": "inspections", "sql": "SELECT N'متوسط أيام الإغلاق (يوم)' AS label, AVG(CASE WHEN [نتيجة الزيارة] = N'مخالفة' AND [حالة القضية] = N'مغلقة' THEN 1.0 * ABS(DATEDIFF(day, [تاريخ الزيارة], [تاريخ الإغلاق])) END) AS value FROM {inspections}"},
+    {"title": "المخالفات شهريًا", "type": "line", "table": "inspections", "xKey": "الشهر", "series": [{"key": "المخالفات", "label": "المخالفات"}, {"key": "متوسط متحرك 3 أشهر", "label": "متوسط متحرك 3 أشهر"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الزيارة], 'yyyy-MM') AS [الشهر], COUNT(*) AS [المخالفات], AVG(1.0 * COUNT(*)) OVER (ORDER BY FORMAT([تاريخ الزيارة], 'yyyy-MM') ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS [متوسط متحرك 3 أشهر] FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' AND [تاريخ الزيارة] IS NOT NULL GROUP BY FORMAT([تاريخ الزيارة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الامتثال حسب الحي", "type": "bar", "table": "inspections", "xKey": "الحي", "yKey": "نسبة الامتثال ٪", "sql": "SELECT TOP 12 [الحي], 100.0 * COUNT(CASE WHEN [نتيجة الزيارة] = N'ممتثلة' THEN 1 END) / NULLIF(COUNT(*), 0) AS [نسبة الامتثال ٪] FROM {inspections} GROUP BY [الحي] ORDER BY [نسبة الامتثال ٪] DESC"},
+    {"title": "المخالفات حسب فئة المنشأة", "type": "bar", "table": "inspections", "xKey": "فئة المنشأة", "yKey": "المخالفات", "sql": "SELECT TOP 12 [فئة المنشأة], COUNT(*) AS [المخالفات] FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' GROUP BY [فئة المنشأة] ORDER BY [المخالفات] DESC"},
+    {"title": "الغرامات حسب المنطقة", "type": "bar", "table": "inspections", "xKey": "المنطقة", "yKey": "الغرامات", "sql": "SELECT TOP 12 [المنطقة], SUM([الغرامة]) AS [الغرامات] FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' GROUP BY [المنطقة] ORDER BY [الغرامات] DESC"},
+    {"title": "حسب الشدة", "type": "pie", "table": "inspections", "sql": "SELECT TOP 6 [شدة المخالفة] AS label, COUNT(*) AS value FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' GROUP BY [شدة المخالفة] ORDER BY value DESC"},
+    {"title": "قضايا مفتوحة", "type": "kpi", "table": "inspections", "sql": "SELECT N'قضايا مفتوحة' AS label, COUNT(CASE WHEN [نتيجة الزيارة] = N'مخالفة' AND [حالة القضية] = N'مفتوحة' THEN 1 END) AS value FROM {inspections}"},
+    {"title": "مخالفات جسيمة", "type": "kpi", "table": "inspections", "sql": "SELECT N'مخالفات جسيمة' AS label, COUNT(CASE WHEN [نتيجة الزيارة] = N'مخالفة' AND [شدة المخالفة] = N'جسيمة' THEN 1 END) AS value FROM {inspections}"},
+    {"title": "نسبة التكرار", "type": "kpi", "table": "inspections", "sql": "SELECT N'نسبة المخالفات المتكررة ٪' AS label, 100.0 * (COUNT(*) - COUNT(DISTINCT [المنشأة])) / NULLIF(COUNT(*), 0) AS value FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة'"},
+    {"title": "متوسط الغرامة", "type": "kpi", "table": "inspections", "sql": "SELECT N'متوسط الغرامة (ر.س)' AS label, AVG(CASE WHEN [نتيجة الزيارة] = N'مخالفة' THEN [الغرامة] END) AS value FROM {inspections}"},
+    {"title": "سجل الإنفاذ حسب الفئة", "type": "table", "table": "inspections", "sql": "SELECT TOP 12 [فئة المنشأة] AS [الفئة], COUNT(*) AS [المخالفات], COUNT(CASE WHEN [حالة القضية] = N'مفتوحة' THEN 1 END) AS [القضايا المفتوحة], SUM([الغرامة]) AS [الغرامات], 100.0 * (COUNT(*) - COUNT(DISTINCT [المنشأة])) / NULLIF(COUNT(*), 0) AS [التكرار ٪] FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' GROUP BY [فئة المنشأة] ORDER BY [المخالفات] DESC"},
+    {"title": "التغير الشهري والسنوي", "type": "bar", "table": "inspections", "xKey": "فئة المنشأة", "series": [{"key": "التغير الشهري ٪", "label": "التغير الشهري %"}, {"key": "التغير السنوي ٪", "label": "التغير السنوي %"}], "sql": "SELECT TOP 12 i.[فئة المنشأة], 100.0 * (COUNT(CASE WHEN DATEDIFF(month, i.[تاريخ الزيارة], m.d) = 0 THEN 1 END) - COUNT(CASE WHEN DATEDIFF(month, i.[تاريخ الزيارة], m.d) = 1 THEN 1 END)) / NULLIF(COUNT(CASE WHEN DATEDIFF(month, i.[تاريخ الزيارة], m.d) = 1 THEN 1 END), 0) AS [التغير الشهري ٪], 100.0 * (COUNT(CASE WHEN DATEDIFF(year, i.[تاريخ الزيارة], m.d) = 0 THEN 1 END) - COUNT(CASE WHEN DATEDIFF(year, i.[تاريخ الزيارة], m.d) = 1 THEN 1 END)) / NULLIF(COUNT(CASE WHEN DATEDIFF(year, i.[تاريخ الزيارة], m.d) = 1 THEN 1 END), 0) AS [التغير السنوي ٪] FROM {inspections} i CROSS JOIN (SELECT MAX([تاريخ الزيارة]) AS d FROM {inspections}) m WHERE i.[نتيجة الزيارة] = N'مخالفة' GROUP BY i.[فئة المنشأة] ORDER BY COUNT(*) DESC"},
+    {"title": "نسبة الإغلاق حسب فريق التفتيش", "type": "bar", "table": "inspections", "xKey": "فريق التفتيش", "yKey": "نسبة الإغلاق ٪", "sql": "SELECT TOP 12 [فريق التفتيش], 100.0 * COUNT(CASE WHEN [حالة القضية] = N'مغلقة' THEN 1 END) / NULLIF(COUNT(*), 0) AS [نسبة الإغلاق ٪] FROM {inspections} WHERE [نتيجة الزيارة] = N'مخالفة' GROUP BY [فريق التفتيش] ORDER BY [نسبة الإغلاق ٪] DESC"}
+  ]
+}

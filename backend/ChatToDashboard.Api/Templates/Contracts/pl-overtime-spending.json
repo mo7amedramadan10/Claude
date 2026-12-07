@@ -1,0 +1,38 @@
+{
+  "id": "pl-overtime-spending",
+  "tables": [
+    {
+      "key": "overtime",
+      "name": "العمل الإضافي",
+      "grain": "صف لكل تسجيل عمل إضافي (موظف ويوم)",
+      "columns": [
+        {"name": "رقم السجل", "type": "text", "concept": "record_id", "key": true, "note": "معرّف تسجيل العمل الإضافي"},
+        {"name": "التاريخ", "type": "date", "concept": "period", "note": "يوم العمل الإضافي"},
+        {"name": "رقم الموظف", "type": "text", "note": "الرقم الوظيفي للموظف"},
+        {"name": "اسم الموظف", "type": "text", "concept": "name", "note": "اسم الموظف"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "المسمى الوظيفي", "type": "text", "concept": "job_title", "note": "مسمى وظيفة الموظف"},
+        {"name": "سبب الإضافي", "type": "text", "concept": "category", "note": "سبب العمل الإضافي: ضغط العمل، مشاريع، تغطية غياب، طوارئ"},
+        {"name": "ساعات العمل الإضافي", "type": "number", "concept": "hours", "note": "عدد ساعات العمل الإضافي"},
+        {"name": "تكلفة العمل الإضافي", "type": "number", "concept": "cost", "note": "قيمة الأجر الإضافي المستحق عن هذه الساعات"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "التاريخ", "table": "overtime", "column": "التاريخ"},
+    {"label": "الإدارة", "table": "overtime", "column": "الإدارة"}
+  ],
+  "widgets": [
+    {"title": "ساعات الإضافي", "type": "kpi", "table": "overtime", "sql": "SELECT N'ساعات الإضافي' AS label, SUM([ساعات العمل الإضافي]) AS value FROM {overtime}"},
+    {"title": "تكلفة الإضافي", "type": "kpi", "table": "overtime", "sql": "SELECT N'تكلفة الإضافي' AS label, SUM([تكلفة العمل الإضافي]) AS value FROM {overtime}"},
+    {"title": "الموظفون المستفيدون", "type": "kpi", "table": "overtime", "sql": "SELECT N'الموظفون المستفيدون' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {overtime}"},
+    {"title": "متوسط التكلفة للموظف", "type": "kpi", "table": "overtime", "sql": "SELECT N'متوسط التكلفة للموظف' AS label, SUM([تكلفة العمل الإضافي]) / NULLIF(COUNT(DISTINCT [رقم الموظف]), 0) AS value FROM {overtime}"},
+    {"title": "التغير السنوي", "type": "kpi", "table": "overtime", "sql": "SELECT N'التغير السنوي في التكلفة ٪' AS label, 100.0 * (SUM(CASE WHEN YEAR(o.[التاريخ]) = m.y THEN o.[تكلفة العمل الإضافي] ELSE 0 END) - SUM(CASE WHEN YEAR(o.[التاريخ]) = m.y - 1 THEN o.[تكلفة العمل الإضافي] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR(o.[التاريخ]) = m.y - 1 THEN o.[تكلفة العمل الإضافي] ELSE 0 END), 0) AS value FROM {overtime} o CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y FROM {overtime}) m"},
+    {"title": "تكلفة الإضافي شهريًا", "type": "line", "table": "overtime", "xKey": "الشهر", "yKey": "التكلفة", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([تكلفة العمل الإضافي]) AS [التكلفة] FROM {overtime} WHERE [التاريخ] >= DATEADD(month, -23, (SELECT DATEFROMPARTS(YEAR(MAX([التاريخ])), MONTH(MAX([التاريخ])), 1) FROM {overtime})) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الساعات حسب السبب", "type": "pie", "table": "overtime", "sql": "SELECT TOP 6 [سبب الإضافي] AS label, SUM([ساعات العمل الإضافي]) AS value FROM {overtime} GROUP BY [سبب الإضافي] ORDER BY value DESC"},
+    {"title": "خريطة الإدارات والأشهر", "type": "table", "table": "overtime", "sql": "SELECT TOP 12 o.[الإدارة], SUM(CASE WHEN MONTH(o.[التاريخ]) = 1 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [يناير], SUM(CASE WHEN MONTH(o.[التاريخ]) = 2 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [فبراير], SUM(CASE WHEN MONTH(o.[التاريخ]) = 3 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [مارس], SUM(CASE WHEN MONTH(o.[التاريخ]) = 4 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [أبريل], SUM(CASE WHEN MONTH(o.[التاريخ]) = 5 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [مايو], SUM(CASE WHEN MONTH(o.[التاريخ]) = 6 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [يونيو], SUM(CASE WHEN MONTH(o.[التاريخ]) = 7 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [يوليو], SUM(CASE WHEN MONTH(o.[التاريخ]) = 8 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [أغسطس], SUM(CASE WHEN MONTH(o.[التاريخ]) = 9 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [سبتمبر], SUM(CASE WHEN MONTH(o.[التاريخ]) = 10 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [أكتوبر], SUM(CASE WHEN MONTH(o.[التاريخ]) = 11 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [نوفمبر], SUM(CASE WHEN MONTH(o.[التاريخ]) = 12 THEN o.[ساعات العمل الإضافي] ELSE 0 END) AS [ديسمبر] FROM {overtime} o CROSS JOIN (SELECT YEAR(MAX([التاريخ])) AS y FROM {overtime}) m WHERE YEAR(o.[التاريخ]) = m.y GROUP BY o.[الإدارة] ORDER BY SUM(o.[ساعات العمل الإضافي]) DESC"},
+    {"title": "أعلى الموظفين ساعات", "type": "bar", "table": "overtime", "xKey": "الموظف", "yKey": "الساعات", "sql": "SELECT TOP 10 [اسم الموظف] AS [الموظف], SUM([ساعات العمل الإضافي]) AS [الساعات] FROM {overtime} GROUP BY [اسم الموظف] ORDER BY [الساعات] DESC"},
+    {"title": "الساعات حسب الإدارة", "type": "bar", "table": "overtime", "xKey": "الإدارة", "yKey": "الساعات", "sql": "SELECT TOP 12 [الإدارة], SUM([ساعات العمل الإضافي]) AS [الساعات] FROM {overtime} GROUP BY [الإدارة] ORDER BY [الساعات] DESC"},
+    {"title": "الساعات حسب المسمى", "type": "bar", "table": "overtime", "xKey": "المسمى الوظيفي", "yKey": "الساعات", "sql": "SELECT TOP 12 [المسمى الوظيفي], SUM([ساعات العمل الإضافي]) AS [الساعات] FROM {overtime} GROUP BY [المسمى الوظيفي] ORDER BY [الساعات] DESC"}
+  ]
+}

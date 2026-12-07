@@ -1,0 +1,63 @@
+{
+  "id": "pl-facilities-management",
+  "tables": [
+    {
+      "key": "work_orders",
+      "name": "أوامر العمل",
+      "grain": "صف لكل أمر عمل أو بلاغ صيانة",
+      "columns": [
+        {"name": "رقم الأمر", "type": "text", "concept": "record_id", "key": true, "note": "معرّف أمر العمل"},
+        {"name": "تاريخ الإنشاء", "type": "date", "concept": "created_date", "note": "تاريخ فتح أمر العمل"},
+        {"name": "تاريخ الاستحقاق", "type": "date", "concept": "due_date", "note": "الموعد المحدد لإنجاز الأمر بحسب مستوى الخدمة أو خطة الصيانة"},
+        {"name": "تاريخ الإغلاق", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الأمر، ويُترك فارغًا إن لم يُغلق"},
+        {"name": "الحالة", "type": "text", "concept": "task_status", "values": ["مفتوح", "قيد التنفيذ", "مغلق"], "note": "حالة أمر العمل الحالية"},
+        {"name": "نوع الأمر", "type": "text", "concept": "category", "values": ["تصحيحي", "وقائي"], "note": "صيانة تصحيحية (عطل) أو وقائية مخططة"},
+        {"name": "الأولوية", "type": "text", "concept": "priority", "values": ["حرجة", "عالية", "متوسطة", "منخفضة"], "note": "أولوية أمر العمل"},
+        {"name": "الموقع", "type": "text", "concept": "region", "note": "المبنى أو الموقع الذي يخصّه الأمر"},
+        {"name": "فئة الأصل", "type": "text", "note": "فئة الأصل مثل تكييف أو كهرباء أو سباكة أو مصاعد"},
+        {"name": "مقدم الخدمة", "type": "text", "concept": "supplier", "note": "المورّد أو المقاول المنفّذ للأمر"},
+        {"name": "عدد الزيارات", "type": "number", "note": "عدد زيارات الفني حتى إنجاز الأمر (1 = أُصلح من أول مرة)"},
+        {"name": "التكلفة", "type": "number", "concept": "cost", "note": "تكلفة تنفيذ الأمر بالريال"}
+      ]
+    },
+    {
+      "key": "buildings",
+      "name": "المباني",
+      "grain": "صف لكل مبنى أو موقع",
+      "columns": [
+        {"name": "الموقع", "type": "text", "concept": "region", "key": true, "note": "اسم المبنى أو الموقع كما في أوامر العمل"},
+        {"name": "المساحة بالمتر المربع", "type": "number", "note": "المساحة الإجمالية للمبنى بالمتر المربع"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الموقع", "table": "work_orders", "column": "الموقع"},
+    {"label": "فئة الأصل", "table": "work_orders", "column": "فئة الأصل"},
+    {"label": "الأولوية", "table": "work_orders", "column": "الأولوية"},
+    {"label": "مقدم الخدمة", "table": "work_orders", "column": "مقدم الخدمة"},
+    {"label": "تاريخ الإنشاء", "table": "work_orders", "column": "تاريخ الإنشاء"}
+  ],
+  "widgets": [
+    {"title": "أوامر عمل مفتوحة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'أوامر عمل مفتوحة' AS label, COUNT(CASE WHEN [الحالة] <> N'مغلق' THEN 1 END) AS value FROM {work_orders}"},
+    {"title": "المغلقة هذا الشهر", "type": "kpi", "table": "work_orders", "sql": "SELECT N'المغلقة هذا الشهر' AS label, COUNT(*) AS value FROM {work_orders} WHERE [الحالة] = N'مغلق' AND [تاريخ الإغلاق] > EOMONTH((SELECT MAX([تاريخ الإغلاق]) FROM {work_orders}), -1)"},
+    {"title": "الالتزام بمستوى الخدمة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'الالتزام بمستوى الخدمة ٪' AS label, 100.0 * COUNT(CASE WHEN [الحالة] = N'مغلق' AND [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END), 0) AS value FROM {work_orders}"},
+    {"title": "الإصلاح من أول مرة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'الإصلاح من أول مرة ٪' AS label, 100.0 * COUNT(CASE WHEN [عدد الزيارات] = 1 THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {work_orders} WHERE [الحالة] = N'مغلق' AND [نوع الأمر] = N'تصحيحي'"},
+    {"title": "الصيانة الوقائية", "type": "kpi", "table": "work_orders", "sql": "SELECT N'إنجاز الصيانة الوقائية ٪' AS label, 100.0 * COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {work_orders} WHERE [نوع الأمر] = N'وقائي'"},
+    {"title": "أعمار الأوامر المتراكمة", "type": "bar", "table": "work_orders", "xKey": "العمر بالأيام", "yKey": "عدد الأوامر", "sql": "SELECT CASE WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 7 THEN N'0–7' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 14 THEN N'8–14' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'15–30' ELSE N'+30' END AS [العمر بالأيام], COUNT(*) AS [عدد الأوامر] FROM {work_orders} WHERE [الحالة] <> N'مغلق' AND [تاريخ الإنشاء] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 7 THEN N'0–7' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 14 THEN N'8–14' WHEN DATEDIFF(day, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'15–30' ELSE N'+30' END ORDER BY MIN(DATEDIFF(day, [تاريخ الإنشاء], GETDATE()))"},
+    {"title": "مستوى الخدمة حسب الأولوية", "type": "bar", "table": "work_orders", "xKey": "الأولوية", "yKey": "مستوى الخدمة ٪", "sql": "SELECT [الأولوية], 100.0 * COUNT(CASE WHEN [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(*), 0) AS [مستوى الخدمة ٪] FROM {work_orders} WHERE [الحالة] = N'مغلق' AND [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY CASE [الأولوية] WHEN N'حرجة' THEN 1 WHEN N'عالية' THEN 2 WHEN N'متوسطة' THEN 3 WHEN N'منخفضة' THEN 4 ELSE 5 END"},
+    {"title": "الإصلاح من أول مرة", "type": "line", "table": "work_orders", "xKey": "الشهر", "yKey": "الإصلاح من أول مرة ٪", "sql": "SELECT TOP 24 FORMAT([تاريخ الإغلاق], 'yyyy-MM') AS [الشهر], 100.0 * COUNT(CASE WHEN [عدد الزيارات] = 1 THEN 1 END) / NULLIF(COUNT(*), 0) AS [الإصلاح من أول مرة ٪] FROM {work_orders} WHERE [تاريخ الإغلاق] IS NOT NULL AND [الحالة] = N'مغلق' AND [نوع الأمر] = N'تصحيحي' GROUP BY FORMAT([تاريخ الإغلاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الوقائية: المخطط مقابل المنفذ", "type": "bar", "table": "work_orders", "xKey": "الشهر", "series": [{"key": "المخطط", "label": "المخطط"}, {"key": "المنفذ", "label": "المنفذ"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الاستحقاق], 'yyyy-MM') AS [الشهر], COUNT(*) AS [المخطط], COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END) AS [المنفذ] FROM {work_orders} WHERE [نوع الأمر] = N'وقائي' AND [تاريخ الاستحقاق] > EOMONTH((SELECT MAX([تاريخ الاستحقاق]) FROM {work_orders}), -12) GROUP BY FORMAT([تاريخ الاستحقاق], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المتأخرة حسب فئة الأصل", "type": "bar", "table": "work_orders", "xKey": "فئة الأصل", "yKey": "الأوامر المتأخرة", "sql": "SELECT TOP 12 [فئة الأصل], COUNT(*) AS [الأوامر المتأخرة] FROM {work_orders} WHERE [الحالة] <> N'مغلق' AND [تاريخ الاستحقاق] < GETDATE() GROUP BY [فئة الأصل] ORDER BY [الأوامر المتأخرة] DESC"},
+    {"title": "مؤشرات جانبية", "type": "table", "table": "work_orders", "sql": "SELECT TOP 12 [الموقع], COUNT(CASE WHEN [الحالة] <> N'مغلق' THEN 1 END) AS [أوامر مفتوحة], COUNT(CASE WHEN [الحالة] <> N'مغلق' AND [تاريخ الاستحقاق] < GETDATE() THEN 1 END) AS [متأخرة], ROUND(AVG(CASE WHEN [الحالة] = N'مغلق' THEN 1.0 * DATEDIFF(day, [تاريخ الإنشاء], [تاريخ الإغلاق]) END), 1) AS [متوسط زمن الإغلاق باليوم] FROM {work_orders} GROUP BY [الموقع] ORDER BY [أوامر مفتوحة] DESC"},
+    {"title": "إجمالي الإنفاق", "type": "kpi", "table": "work_orders", "sql": "SELECT N'إجمالي الإنفاق (ر.س)' AS label, SUM([التكلفة]) AS value FROM {work_orders}"},
+    {"title": "نسبة الصيانة التصحيحية", "type": "kpi", "table": "work_orders", "sql": "SELECT N'نسبة الصيانة التصحيحية من الإنفاق ٪' AS label, 100.0 * SUM(CASE WHEN [نوع الأمر] = N'تصحيحي' THEN [التكلفة] ELSE 0 END) / NULLIF(SUM([التكلفة]), 0) AS value FROM {work_orders}"},
+    {"title": "متوسط تكلفة الأمر", "type": "kpi", "table": "work_orders", "sql": "SELECT N'متوسط تكلفة الأمر (ر.س)' AS label, SUM([التكلفة]) / NULLIF(COUNT(DISTINCT [رقم الأمر]), 0) AS value FROM {work_orders}"},
+    {"title": "مستوى خدمة المحفظة", "type": "kpi", "table": "work_orders", "sql": "SELECT N'مستوى خدمة المحفظة ٪' AS label, 100.0 * COUNT(CASE WHEN [الحالة] = N'مغلق' AND [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END), 0) AS value FROM {work_orders}"},
+    {"title": "الموردون الملتزمون", "type": "kpi", "table": "work_orders", "sql": "SELECT N'الموردون الملتزمون (مستوى خدمة 90٪ فأكثر)' AS label, COUNT(*) AS value FROM (SELECT [مقدم الخدمة] FROM {work_orders} WHERE [الحالة] = N'مغلق' GROUP BY [مقدم الخدمة] HAVING 100.0 * COUNT(CASE WHEN [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(*), 0) >= 90) s"},
+    {"title": "التكلفة لكل متر مربع", "type": "line", "table": "work_orders", "xKey": "الشهر", "yKey": "التكلفة لكل متر مربع", "sql": "SELECT TOP 24 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], SUM([التكلفة]) / NULLIF((SELECT SUM([المساحة بالمتر المربع]) FROM {buildings}), 0) AS [التكلفة لكل متر مربع] FROM {work_orders} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التصحيحي مقابل المخطط", "type": "bar", "table": "work_orders", "xKey": "الشهر", "series": [{"key": "مخطط", "label": "مخطط"}, {"key": "تصحيحي", "label": "تصحيحي"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الإنشاء], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الأمر] = N'وقائي' THEN [التكلفة] ELSE 0 END) AS [مخطط], SUM(CASE WHEN [نوع الأمر] = N'تصحيحي' THEN [التكلفة] ELSE 0 END) AS [تصحيحي] FROM {work_orders} WHERE [تاريخ الإنشاء] > EOMONTH((SELECT MAX([تاريخ الإنشاء]) FROM {work_orders}), -12) GROUP BY FORMAT([تاريخ الإنشاء], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التكلفة/م² حسب المبنى", "type": "bar", "table": "work_orders", "xKey": "المبنى", "yKey": "التكلفة لكل متر مربع", "sql": "SELECT TOP 12 w.[الموقع] AS [المبنى], SUM(w.[التكلفة]) / NULLIF(MAX(b.[المساحة بالمتر المربع]), 0) AS [التكلفة لكل متر مربع] FROM {work_orders} w JOIN {buildings} b ON b.[الموقع] = w.[الموقع] GROUP BY w.[الموقع] ORDER BY [التكلفة لكل متر مربع] DESC"},
+    {"title": "الإنفاق حسب فئة الأصل", "type": "pie", "table": "work_orders", "sql": "SELECT TOP 6 [فئة الأصل] AS label, SUM([التكلفة]) AS value FROM {work_orders} GROUP BY [فئة الأصل] ORDER BY value DESC"},
+    {"title": "بطاقة أداء مقدمي الخدمة", "type": "table", "table": "work_orders", "sql": "SELECT TOP 12 [مقدم الخدمة] AS [المقدم], COUNT(*) AS [الأوامر], ROUND(100.0 * COUNT(CASE WHEN [الحالة] = N'مغلق' AND [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END), 0), 1) AS [مستوى الخدمة ٪], SUM([التكلفة]) AS [الإنفاق], CASE WHEN 100.0 * COUNT(CASE WHEN [الحالة] = N'مغلق' AND [تاريخ الإغلاق] <= [تاريخ الاستحقاق] THEN 1 END) / NULLIF(COUNT(CASE WHEN [الحالة] = N'مغلق' THEN 1 END), 0) >= 90 THEN N'ملتزم' ELSE N'تحت المراقبة' END AS [التقييم] FROM {work_orders} GROUP BY [مقدم الخدمة] ORDER BY [الأوامر] DESC"}
+  ]
+}

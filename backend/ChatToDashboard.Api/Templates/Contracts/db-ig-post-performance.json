@@ -1,0 +1,46 @@
+{
+  "id": "db-ig-post-performance",
+  "tables": [
+    {
+      "key": "account_daily",
+      "name": "أداء الحساب اليومي",
+      "grain": "صف لكل يوم من رؤى حساب إنستغرام",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور محتوى الحساب في اليوم"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت المحتوى في اليوم"},
+        {"name": "متابعون جدد", "type": "number", "note": "عدد المتابعين الجدد في اليوم"}
+      ]
+    },
+    {
+      "key": "posts",
+      "name": "المنشورات",
+      "grain": "صف لكل منشور على الحساب",
+      "columns": [
+        {"name": "رقم المنشور", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المنشور في المنصة"},
+        {"name": "المنشور", "type": "text", "concept": "name", "note": "عنوان المنشور أو مطلع نصّه"},
+        {"name": "تاريخ النشر", "type": "date", "concept": "created_date", "note": "تاريخ نشر المنشور"},
+        {"name": "نوع المنشور", "type": "text", "concept": "category", "note": "صورة، فيديو قصير، منشور متعدد…"},
+        {"name": "الإعجابات", "type": "number", "note": "عدد الإعجابات على المنشور"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات على المنشور"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت المنشور"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور المنشور"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "account_daily", "column": "التاريخ"},
+    {"label": "تاريخ النشر", "table": "posts", "column": "تاريخ النشر"},
+    {"label": "نوع المنشور", "table": "posts", "column": "نوع المنشور"}
+  ],
+  "widgets": [
+    {"title": "مرات الظهور", "type": "kpi", "table": "account_daily", "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {account_daily}"},
+    {"title": "الوصول", "type": "kpi", "table": "account_daily", "sql": "SELECT N'الوصول' AS label, SUM([الوصول]) AS value FROM {account_daily}"},
+    {"title": "المنشورات الجديدة", "type": "kpi", "table": "posts", "sql": "SELECT N'المنشورات الجديدة' AS label, COUNT([رقم المنشور]) AS value FROM {posts}"},
+    {"title": "المتابعون الجدد", "type": "kpi", "table": "account_daily", "sql": "SELECT N'المتابعون الجدد' AS label, SUM([متابعون جدد]) AS value FROM {account_daily}"},
+    {"title": "الظهور والوصول يوميًا", "type": "line", "table": "account_daily", "xKey": "اليوم", "series": [{"key": "مرات الظهور", "label": "مرات الظهور"}, {"key": "الوصول اليومي", "label": "الوصول"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الظهور]) AS [مرات الظهور], SUM([الوصول]) AS [الوصول اليومي] FROM {account_daily} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {account_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المتابعون الجدد أسبوعيًا", "type": "bar", "table": "account_daily", "xKey": "الأسبوع", "yKey": "المتابعون الجدد", "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([متابعون جدد]) AS [المتابعون الجدد] FROM {account_daily} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {account_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "المنشورات الجديدة حسب الإعجابات", "type": "table", "table": "posts", "sql": "SELECT TOP 10 [المنشور], [تاريخ النشر], [الإعجابات], [التعليقات], [الوصول] FROM {posts} ORDER BY [الإعجابات] DESC"},
+    {"title": "المنشورات الجديدة حسب التعليقات", "type": "table", "table": "posts", "sql": "SELECT TOP 10 [المنشور], [تاريخ النشر], [التعليقات], [الإعجابات], [الظهور] FROM {posts} ORDER BY [التعليقات] DESC"}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "pl-volleyball-performance",
+  "tables": [
+    {
+      "key": "match_stats",
+      "name": "إحصاءات المباريات",
+      "grain": "صف لكل لاعب في كل مباراة",
+      "columns": [
+        {"name": "تاريخ المباراة", "type": "date", "concept": "period", "key": true, "note": "تاريخ المباراة"},
+        {"name": "اللاعب", "type": "text", "concept": "name", "key": true, "note": "اسم اللاعب"},
+        {"name": "الفريق", "type": "text", "note": "الفريق الذي ينتمي إليه اللاعب"},
+        {"name": "البطولة", "type": "text", "concept": "category", "note": "البطولة أو المسابقة مثل الدوري أو الكأس أو مباراة ودية"},
+        {"name": "نقاط الهجوم", "type": "number", "note": "عدد النقاط التي سجّلها اللاعب من الضرب الهجومي"},
+        {"name": "نقاط الحائط", "type": "number", "note": "عدد النقاط التي سجّلها اللاعب من حائط الصد"},
+        {"name": "نقاط الإرسال", "type": "number", "note": "عدد النقاط المباشرة من الإرسال"},
+        {"name": "المحاولات", "type": "number", "note": "إجمالي محاولات اللاعب (هجوم وصد وإرسال) في المباراة"},
+        {"name": "الأخطاء", "type": "number", "note": "عدد أخطاء اللاعب في المباراة"}
+      ]
+    },
+    {
+      "key": "ratings",
+      "name": "تقييمات اللاعبين",
+      "grain": "صف لكل تقييم مهارة للاعب في تاريخ تقييم",
+      "columns": [
+        {"name": "تاريخ التقييم", "type": "date", "concept": "period", "key": true, "note": "تاريخ جلسة التقييم"},
+        {"name": "اللاعب", "type": "text", "concept": "name", "key": true, "note": "اسم اللاعب"},
+        {"name": "المهارة", "type": "text", "key": true, "note": "المهارة المقيَّمة مثل التغذية أو الدقة أو الاتزان أو رد الفعل أو الرؤية"},
+        {"name": "المجال", "type": "text", "concept": "category", "values": ["بدني", "فني", "تكتيكي", "ذهني", "انسجام", "انضباط"], "note": "مجال التقييم الذي تتبعه المهارة"},
+        {"name": "الدرجة", "type": "number", "concept": "score", "note": "درجة تقييم المدرب من 0 إلى 100"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ المباراة", "table": "match_stats", "column": "تاريخ المباراة"},
+    {"label": "اللاعب", "table": "match_stats", "column": "اللاعب"},
+    {"label": "الفريق", "table": "match_stats", "column": "الفريق"},
+    {"label": "البطولة", "table": "match_stats", "column": "البطولة"}
+  ],
+  "widgets": [
+    {"title": "عدد اللاعبين", "type": "kpi", "table": "match_stats", "sql": "SELECT N'عدد اللاعبين' AS label, COUNT(DISTINCT [اللاعب]) AS value FROM {match_stats}"},
+    {"title": "عدد الفرق", "type": "kpi", "table": "match_stats", "sql": "SELECT N'عدد الفرق' AS label, COUNT(DISTINCT [الفريق]) AS value FROM {match_stats}"},
+    {"title": "كفاءة اللاعبين", "type": "kpi", "table": "match_stats", "sql": "SELECT N'كفاءة اللاعبين ٪' AS label, 100.0 * (SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) - SUM([الأخطاء])) / NULLIF(SUM([المحاولات]), 0) AS value FROM {match_stats}"},
+    {"title": "متوسط النقاط اليومية", "type": "kpi", "table": "match_stats", "sql": "SELECT N'متوسط النقاط اليومية' AS label, (SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال])) / NULLIF(COUNT(DISTINCT [تاريخ المباراة]), 0) AS value FROM {match_stats}"},
+    {"title": "المعدلات البدنية والفنية", "type": "bar", "table": "ratings", "xKey": "المهارة", "yKey": "متوسط الدرجة", "sql": "SELECT TOP 12 [المهارة], AVG([الدرجة]) AS [متوسط الدرجة] FROM {ratings} GROUP BY [المهارة] ORDER BY [متوسط الدرجة] DESC"},
+    {"title": "عجلة المهارات", "type": "pie", "table": "ratings", "sql": "SELECT TOP 6 [المجال] AS label, AVG([الدرجة]) AS value FROM {ratings} WHERE [المجال] IS NOT NULL GROUP BY [المجال] ORDER BY value DESC"},
+    {"title": "النقاط الشهرية", "type": "line", "table": "match_stats", "xKey": "الشهر", "yKey": "النقاط", "sql": "SELECT TOP 24 FORMAT([تاريخ المباراة], 'yyyy-MM') AS [الشهر], SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) AS [النقاط] FROM {match_stats} WHERE [تاريخ المباراة] IS NOT NULL GROUP BY FORMAT([تاريخ المباراة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أفضل 5 لاعبين", "type": "bar", "table": "match_stats", "xKey": "اللاعب", "yKey": "الكفاءة ٪", "sql": "SELECT TOP 5 [اللاعب], 100.0 * (SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) - SUM([الأخطاء])) / NULLIF(SUM([المحاولات]), 0) AS [الكفاءة ٪] FROM {match_stats} GROUP BY [اللاعب] ORDER BY [الكفاءة ٪] DESC"},
+    {"title": "إحصاءات الموسم حسب البطولة", "type": "bar", "table": "match_stats", "xKey": "البطولة", "series": [{"key": "نقاط الهجوم", "label": "الهجوم"}, {"key": "نقاط الحائط", "label": "الحائط"}, {"key": "نقاط الإرسال", "label": "الإرسال"}], "sql": "SELECT TOP 12 [البطولة], SUM([نقاط الهجوم]) AS [نقاط الهجوم], SUM([نقاط الحائط]) AS [نقاط الحائط], SUM([نقاط الإرسال]) AS [نقاط الإرسال] FROM {match_stats} GROUP BY [البطولة] ORDER BY SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) DESC"},
+    {"title": "الانسجام", "type": "kpi", "table": "ratings", "sql": "SELECT N'الانسجام ٪' AS label, AVG([الدرجة]) AS value FROM {ratings} WHERE [المجال] = N'انسجام'"},
+    {"title": "أداء اللاعبين التفصيلي", "type": "table", "table": "match_stats", "sql": "SELECT TOP 15 [اللاعب], ROUND(100.0 * (SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) - SUM([الأخطاء])) / NULLIF(SUM([المحاولات]), 0), 1) AS [الكفاءة ٪], SUM([نقاط الهجوم]) + SUM([نقاط الحائط]) + SUM([نقاط الإرسال]) AS [النقاط], ROUND(100.0 * (SUM([المحاولات]) - SUM([الأخطاء])) / NULLIF(SUM([المحاولات]), 0), 1) AS [الدقة ٪], SUM([نقاط الهجوم]) AS [الهجوم], SUM([نقاط الحائط]) AS [الحائط], SUM([نقاط الإرسال]) AS [الإرسال], SUM([الأخطاء]) AS [الأخطاء] FROM {match_stats} GROUP BY [اللاعب] ORDER BY [النقاط] DESC"}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "pl-payroll-movements",
+  "tables": [
+    {
+      "key": "payroll",
+      "name": "مسير الرواتب",
+      "grain": "صف لكل موظف وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في شهر المسير"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "إدارة الموظف في ذلك الشهر"},
+        {"name": "الراتب الأساسي", "type": "number", "concept": "salary", "note": "الراتب الأساسي للشهر"},
+        {"name": "بدل السكن", "type": "number", "note": "بدل السكن للشهر"},
+        {"name": "بدل النقل", "type": "number", "note": "بدل النقل للشهر"},
+        {"name": "بدلات أخرى", "type": "number", "note": "مجموع أي بدلات أو إضافات أخرى للشهر"},
+        {"name": "الاستقطاعات", "type": "number", "note": "مجموع الاستقطاعات (تأمينات، سلف، جزاءات) للشهر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الشهر", "table": "payroll", "column": "الشهر"},
+    {"label": "الإدارة", "table": "payroll", "column": "الإدارة"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الرواتب", "type": "kpi", "table": "payroll", "sql": "SELECT N'إجمالي الرواتب' AS label, SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([بدل السكن], 0) + ISNULL([بدل النقل], 0) + ISNULL([بدلات أخرى], 0)) AS value FROM {payroll}"},
+    {"title": "إجمالي الاستقطاعات", "type": "kpi", "table": "payroll", "sql": "SELECT N'إجمالي الاستقطاعات' AS label, SUM([الاستقطاعات]) AS value FROM {payroll}"},
+    {"title": "عدد الإدارات", "type": "kpi", "table": "payroll", "sql": "SELECT N'عدد الإدارات' AS label, COUNT(DISTINCT [الإدارة]) AS value FROM {payroll}"},
+    {"title": "عدد الموظفين", "type": "kpi", "table": "payroll", "sql": "SELECT N'عدد الموظفين' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {payroll}"},
+    {"title": "الرواتب شهريًا", "type": "line", "table": "payroll", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(p.[الشهر]) AS [الشهر], SUM(CASE WHEN YEAR(p.[الشهر]) = m.y THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END) AS [العام الحالي], SUM(CASE WHEN YEAR(p.[الشهر]) = m.y - 1 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END) AS [العام السابق] FROM {payroll} p CROSS JOIN (SELECT YEAR(MAX([الشهر])) AS y FROM {payroll}) m WHERE p.[الشهر] IS NOT NULL GROUP BY MONTH(p.[الشهر]) ORDER BY MONTH(p.[الشهر])"},
+    {"title": "مكوّنات الراتب", "type": "pie", "table": "payroll", "sql": "SELECT c.nm AS label, SUM(CASE c.i WHEN 1 THEN p.[الراتب الأساسي] WHEN 2 THEN p.[بدل السكن] WHEN 3 THEN p.[بدل النقل] ELSE p.[بدلات أخرى] END) AS value FROM {payroll} p CROSS JOIN (VALUES (1, N'الأساسي'), (2, N'السكن'), (3, N'النقل'), (4, N'بدلات أخرى')) c(i, nm) GROUP BY c.nm ORDER BY value DESC"},
+    {"title": "الرواتب حسب الإدارة", "type": "bar", "table": "payroll", "xKey": "الإدارة", "yKey": "الرواتب", "sql": "SELECT TOP 12 [الإدارة], SUM(ISNULL([الراتب الأساسي], 0) + ISNULL([بدل السكن], 0) + ISNULL([بدل النقل], 0) + ISNULL([بدلات أخرى], 0)) AS [الرواتب] FROM {payroll} GROUP BY [الإدارة] ORDER BY [الرواتب] DESC"},
+    {"title": "أكبر الحركات الشهرية", "type": "table", "table": "payroll", "sql": "SELECT TOP 10 p.[الإدارة], SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 0 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END) AS [رواتب آخر شهر], SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 0 THEN ISNULL(p.[الاستقطاعات], 0) ELSE 0 END) AS [استقطاعات آخر شهر], 100.0 * (SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 0 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END) - SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 1 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END)) / NULLIF(SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 1 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END), 0) AS [التغيّر عن الشهر السابق ٪] FROM {payroll} p CROSS JOIN (SELECT MAX([الشهر]) AS mx FROM {payroll}) m GROUP BY p.[الإدارة] ORDER BY ABS(SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 0 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END) - SUM(CASE WHEN DATEDIFF(month, p.[الشهر], m.mx) = 1 THEN ISNULL(p.[الراتب الأساسي], 0) + ISNULL(p.[بدل السكن], 0) + ISNULL(p.[بدل النقل], 0) + ISNULL(p.[بدلات أخرى], 0) ELSE 0 END)) DESC"}
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "pl-headcount-statistics",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (حالي أو سابق)",
+      "columns": [
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي الفريد"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "الموقع", "type": "text", "concept": "region", "note": "موقع العمل أو المدينة (المقر الرئيسي، جدة، عن بعد…)"},
+        {"name": "نوع التوظيف", "type": "text", "concept": "category", "note": "دوام كامل، دوام جزئي، متعاقد"},
+        {"name": "تاريخ التعيين", "type": "date", "concept": "hire_date", "note": "تاريخ مباشرة العمل"},
+        {"name": "تاريخ انتهاء الخدمة", "type": "date", "concept": "close_date", "note": "تاريخ آخر يوم عمل (فارغ للموظف النشط)"},
+        {"name": "حالة الموظف", "type": "text", "concept": "is_active", "values": ["نشط", "منتهٍ"], "note": "هل الموظف على رأس العمل"}
+      ]
+    },
+    {
+      "key": "payroll",
+      "name": "مسير الرواتب",
+      "grain": "صف لكل موظف وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في شهر المسير"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي"},
+        {"name": "إجمالي الراتب", "type": "number", "concept": "salary", "note": "الراتب الشهري الإجمالي مع البدلات"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "الموقع", "table": "employees", "column": "الموقع"},
+    {"label": "النوع", "table": "employees", "column": "نوع التوظيف"}
+  ],
+  "widgets": [
+    {"title": "نبض القوى العاملة", "type": "kpi", "table": "employees", "sql": "SELECT N'عدد الموظفين الحالي' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "التعيينات منذ بداية العام", "type": "kpi", "table": "employees", "sql": "SELECT N'التعيينات منذ بداية العام' AS label, COUNT(*) AS value FROM {employees} WHERE YEAR([تاريخ التعيين]) = (SELECT YEAR(MAX([تاريخ التعيين])) FROM {employees})"},
+    {"title": "حالات الخروج منذ بداية العام", "type": "kpi", "table": "employees", "sql": "SELECT N'حالات الخروج منذ بداية العام' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'منتهٍ' AND YEAR([تاريخ انتهاء الخدمة]) = (SELECT YEAR(MAX([تاريخ التعيين])) FROM {employees})"},
+    {"title": "نسبة الاحتفاظ", "type": "kpi", "table": "employees", "sql": "SELECT N'نسبة الاحتفاظ ٪ (آخر 12 شهرًا)' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الموظف] = N'نشط' OR [تاريخ انتهاء الخدمة] >= DATEADD(year, -1, GETDATE()) THEN 1 ELSE 0 END), 0) AS value FROM {employees}"},
+    {"title": "متوسط التكلفة لكل موظف", "type": "kpi", "table": "payroll", "sql": "SELECT N'متوسط التكلفة الشهرية لكل موظف' AS label, SUM([إجمالي الراتب]) / NULLIF(COUNT(*), 0) AS value FROM {payroll}"},
+    {"title": "اتجاه العدد مقابل العام السابق", "type": "line", "table": "payroll", "xKey": "الشهر", "series": [{"key": "العام الحالي", "label": "العام الحالي"}, {"key": "العام السابق", "label": "العام السابق"}], "sql": "SELECT MONTH(p.[الشهر]) AS [الشهر], COUNT(DISTINCT CASE WHEN YEAR(p.[الشهر]) = m.y THEN p.[رقم الموظف] END) AS [العام الحالي], COUNT(DISTINCT CASE WHEN YEAR(p.[الشهر]) = m.y - 1 THEN p.[رقم الموظف] END) AS [العام السابق] FROM {payroll} p CROSS JOIN (SELECT YEAR(MAX([الشهر])) AS y FROM {payroll}) m WHERE p.[الشهر] IS NOT NULL GROUP BY MONTH(p.[الشهر]) ORDER BY MONTH(p.[الشهر])"},
+    {"title": "القوى العاملة حسب النوع", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [نوع التوظيف] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [نوع التوظيف] ORDER BY value DESC"},
+    {"title": "التعيين والخروج شهريًا", "type": "bar", "table": "employees", "xKey": "الشهر", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "حالات الخروج", "label": "حالات الخروج"}], "sql": "SELECT TOP 12 FORMAT(x.d, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN s.v = 1 THEN 1 ELSE 0 END) AS [التعيينات], SUM(CASE WHEN s.v = -1 THEN 1 ELSE 0 END) AS [حالات الخروج] FROM {employees} e CROSS JOIN (VALUES (1), (-1)) s(v) CROSS APPLY (SELECT CASE WHEN s.v = 1 THEN e.[تاريخ التعيين] ELSE e.[تاريخ انتهاء الخدمة] END AS d) x WHERE (s.v = 1 OR e.[حالة الموظف] = N'منتهٍ') AND x.d >= DATEADD(month, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)) GROUP BY FORMAT(x.d, 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "العدد حسب الموقع", "type": "bar", "table": "employees", "xKey": "الموقع", "yKey": "عدد الموظفين", "sql": "SELECT TOP 12 [الموقع], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الموقع] ORDER BY [عدد الموظفين] DESC"}
+  ]
+}

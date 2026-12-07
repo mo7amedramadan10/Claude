@@ -1,0 +1,68 @@
+{
+  "id": "db-fb-page-ads-engagement",
+  "tables": [
+    {
+      "key": "page_daily",
+      "name": "أداء الصفحة اليومي",
+      "grain": "صف لكل يوم من رؤى صفحة فيسبوك",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "تفاعل الصفحة", "type": "number", "note": "عدد التفاعلات مع الصفحة نفسها في اليوم"},
+        {"name": "تفاعل المنشورات", "type": "number", "note": "عدد التفاعلات مع منشورات الصفحة في اليوم"},
+        {"name": "إعجابات جديدة", "type": "number", "note": "عدد الإعجابات الجديدة بالصفحة في اليوم"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت محتوى الصفحة في اليوم"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور محتوى الصفحة في اليوم"},
+        {"name": "مشاهدات الفيديو", "type": "number", "note": "عدد مشاهدات الفيديو في اليوم"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على المنشورات في اليوم"},
+        {"name": "التفاعلات", "type": "number", "note": "عدد الإعجابات والتفاعلات التعبيرية في اليوم"},
+        {"name": "التعليقات", "type": "number", "note": "عدد التعليقات في اليوم"},
+        {"name": "المشاركات", "type": "number", "note": "عدد مرات المشاركة في اليوم"}
+      ]
+    },
+    {
+      "key": "audience",
+      "name": "شرائح الجمهور",
+      "grain": "صف لكل شريحة من المتابعين ضمن نوع تقسيم",
+      "columns": [
+        {"name": "نوع الشريحة", "type": "text", "key": true, "values": ["الجنس", "الفئة العمرية", "المدينة", "الدولة"], "note": "بُعد التقسيم الذي تنتمي إليه الشريحة"},
+        {"name": "الشريحة", "type": "text", "key": true, "note": "قيمة الشريحة (ذكور، إناث، 25–34، الرياض…)"},
+        {"name": "عدد المتابعين", "type": "number", "concept": "headcount", "note": "عدد المتابعين في هذه الشريحة"}
+      ]
+    },
+    {
+      "key": "ads_daily",
+      "name": "أداء الإعلانات اليومي",
+      "grain": "صف لكل إعلان ويوم",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الإعلان", "type": "text", "concept": "name", "key": true, "note": "اسم الإعلان"},
+        {"name": "المبلغ المنفق", "type": "number", "concept": "cost", "note": "الإنفاق الإعلاني في اليوم بعملة الحساب"},
+        {"name": "نقرات الروابط", "type": "number", "concept": "clicks", "note": "عدد النقرات على رابط الإعلان"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور الإعلان"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت الإعلان"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "page_daily", "column": "التاريخ"},
+    {"label": "فترة الإعلانات", "table": "ads_daily", "column": "التاريخ"},
+    {"label": "الإعلان", "table": "ads_daily", "column": "الإعلان"}
+  ],
+  "widgets": [
+    {"title": "تفاعل الصفحة", "type": "kpi", "table": "page_daily", "sql": "SELECT N'تفاعل الصفحة' AS label, SUM([تفاعل الصفحة]) AS value FROM {page_daily}"},
+    {"title": "تفاعل المنشورات", "type": "kpi", "table": "page_daily", "sql": "SELECT N'تفاعل المنشورات' AS label, SUM([تفاعل المنشورات]) AS value FROM {page_daily}"},
+    {"title": "إعجابات الصفحة", "type": "kpi", "table": "page_daily", "sql": "SELECT N'إعجابات الصفحة الجديدة' AS label, SUM([إعجابات جديدة]) AS value FROM {page_daily}"},
+    {"title": "الوصول", "type": "kpi", "table": "page_daily", "sql": "SELECT N'الوصول' AS label, SUM([الوصول]) AS value FROM {page_daily}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "page_daily", "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {page_daily}"},
+    {"title": "مشاهدات الفيديو", "type": "kpi", "table": "page_daily", "sql": "SELECT N'مشاهدات الفيديو' AS label, SUM([مشاهدات الفيديو]) AS value FROM {page_daily}"},
+    {"title": "التفاعل يوميًا", "type": "line", "table": "page_daily", "xKey": "اليوم", "series": [{"key": "تفاعل الصفحة", "label": "تفاعل الصفحة"}, {"key": "تفاعل المنشورات", "label": "تفاعل المنشورات"}], "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([تفاعل الصفحة]) AS [تفاعل الصفحة], SUM([تفاعل المنشورات]) AS [تفاعل المنشورات] FROM {page_daily} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {page_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المتابعون حسب الجنس", "type": "pie", "table": "audience", "sql": "SELECT TOP 6 [الشريحة] AS label, SUM([عدد المتابعين]) AS value FROM {audience} WHERE [نوع الشريحة] = N'الجنس' GROUP BY [الشريحة] ORDER BY value DESC"},
+    {"title": "التفاعلات حسب النوع", "type": "bar", "table": "page_daily", "xKey": "الأسبوع", "series": [{"key": "النقرات", "label": "النقرات"}, {"key": "التفاعلات", "label": "التفاعلات"}, {"key": "التعليقات", "label": "التعليقات"}, {"key": "المشاركات", "label": "المشاركات"}], "sql": "SELECT TOP 14 FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') AS [الأسبوع], SUM([النقرات]) AS [النقرات], SUM([التفاعلات]) AS [التفاعلات], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات] FROM {page_daily} WHERE [التاريخ] >= DATEADD(week, -12, (SELECT MAX([التاريخ]) FROM {page_daily})) GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, 0, [التاريخ]) % 7), [التاريخ]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"},
+    {"title": "المبلغ المنفق", "type": "kpi", "table": "ads_daily", "sql": "SELECT N'المبلغ المنفق' AS label, SUM([المبلغ المنفق]) AS value FROM {ads_daily}"},
+    {"title": "نقرات الروابط", "type": "kpi", "table": "ads_daily", "sql": "SELECT N'نقرات الروابط' AS label, SUM([نقرات الروابط]) AS value FROM {ads_daily}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "ads_daily", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([نقرات الروابط]) / NULLIF(SUM([الظهور]), 0) AS value FROM {ads_daily}"},
+    {"title": "معدل التكرار", "type": "kpi", "table": "ads_daily", "sql": "SELECT N'معدل التكرار (ظهور لكل حساب)' AS label, SUM([الظهور]) / NULLIF(SUM([الوصول]), 0) AS value FROM {ads_daily}"},
+    {"title": "تكلفة النقرة حسب الإعلان", "type": "bar", "table": "ads_daily", "xKey": "الإعلان", "yKey": "تكلفة النقرة", "sql": "SELECT TOP 12 [الإعلان], SUM([المبلغ المنفق]) / NULLIF(SUM([نقرات الروابط]), 0) AS [تكلفة النقرة] FROM {ads_daily} GROUP BY [الإعلان] ORDER BY [تكلفة النقرة] DESC"},
+    {"title": "مرات الظهور حسب الإعلان", "type": "bar", "table": "ads_daily", "xKey": "الإعلان", "yKey": "مرات الظهور", "sql": "SELECT TOP 12 [الإعلان], SUM([الظهور]) AS [مرات الظهور] FROM {ads_daily} GROUP BY [الإعلان] ORDER BY [مرات الظهور] DESC"}
+  ]
+}

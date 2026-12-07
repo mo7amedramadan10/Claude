@@ -1,0 +1,50 @@
+{
+  "id": "pl-manufacturing-oee",
+  "tables": [
+    {
+      "key": "batches",
+      "name": "دفعات الإنتاج",
+      "grain": "صف لكل دفعة إنتاج على آلة في وردية",
+      "columns": [
+        {"name": "رقم الدفعة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف دفعة الإنتاج"},
+        {"name": "تاريخ الإنتاج", "type": "date", "concept": "order_date", "note": "تاريخ تشغيل الدفعة"},
+        {"name": "الآلة", "type": "text", "concept": "name", "note": "الآلة أو خط الإنتاج"},
+        {"name": "المشغل", "type": "text", "concept": "owner", "note": "اسم مشغّل الآلة"},
+        {"name": "الوردية", "type": "text", "note": "وردية العمل: صباحية أو مسائية أو ليلية"},
+        {"name": "المنتج", "type": "text", "concept": "product", "note": "المنتج المصنَّع في الدفعة"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "العميل الذي أُنتجت له الدفعة"},
+        {"name": "كمية الإنتاج", "type": "number", "concept": "quantity", "note": "إجمالي الكمية المنتجة بالطن"},
+        {"name": "كمية الهدر", "type": "number", "concept": "quantity", "note": "كمية الهدر أو المرفوض بالطن"},
+        {"name": "ساعات التشغيل", "type": "number", "concept": "hours", "note": "ساعات تشغيل الآلة الفعلية للدفعة"},
+        {"name": "ساعات التوقف", "type": "number", "concept": "hours", "note": "ساعات توقف الآلة أثناء الدفعة"},
+        {"name": "سبب التوقف", "type": "text", "note": "السبب الرئيسي للتوقف مثل عطل ميكانيكي أو تغيير القوالب أو نقص المواد"},
+        {"name": "السرعة الفعلية", "type": "number", "note": "متوسط سرعة الآلة الفعلية (متر في الدقيقة)"},
+        {"name": "السرعة المعيارية", "type": "number", "note": "السرعة التصميمية المثالية للآلة (متر في الدقيقة)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الإنتاج", "table": "batches", "column": "تاريخ الإنتاج"},
+    {"label": "الآلة", "table": "batches", "column": "الآلة"},
+    {"label": "الوردية", "table": "batches", "column": "الوردية"},
+    {"label": "المنتج", "table": "batches", "column": "المنتج"}
+  ],
+  "widgets": [
+    {"title": "الإنتاج", "type": "kpi", "table": "batches", "sql": "SELECT N'الإنتاج (طن)' AS label, SUM([كمية الإنتاج]) AS value FROM {batches}"},
+    {"title": "الهدر", "type": "kpi", "table": "batches", "sql": "SELECT N'الهدر (طن)' AS label, SUM([كمية الهدر]) AS value FROM {batches}"},
+    {"title": "نسبة الهدر", "type": "kpi", "table": "batches", "sql": "SELECT N'نسبة الهدر ٪' AS label, 100.0 * SUM([كمية الهدر]) / NULLIF(SUM([كمية الإنتاج]), 0) AS value FROM {batches}"},
+    {"title": "OEE", "type": "kpi", "table": "batches", "sql": "SELECT N'الفعالية الكلية للمعدات OEE ٪' AS label, 100.0 * (SUM([ساعات التشغيل]) / NULLIF(SUM([ساعات التشغيل]) + SUM([ساعات التوقف]), 0)) * (SUM([السرعة الفعلية]) / NULLIF(SUM([السرعة المعيارية]), 0)) * ((SUM([كمية الإنتاج]) - SUM([كمية الهدر])) / NULLIF(SUM([كمية الإنتاج]), 0)) AS value FROM {batches}"},
+    {"title": "متوسط السرعة", "type": "kpi", "table": "batches", "sql": "SELECT N'متوسط السرعة (م/دقيقة)' AS label, AVG([السرعة الفعلية]) AS value FROM {batches}"},
+    {"title": "الإتاحة", "type": "kpi", "table": "batches", "sql": "SELECT N'الإتاحة ٪' AS label, 100.0 * SUM([ساعات التشغيل]) / NULLIF(SUM([ساعات التشغيل]) + SUM([ساعات التوقف]), 0) AS value FROM {batches}"},
+    {"title": "الإنتاج والهدر شهريًا", "type": "line", "table": "batches", "xKey": "الشهر", "series": [{"key": "الإنتاج", "label": "الإنتاج (طن)"}, {"key": "الهدر", "label": "الهدر (طن)"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الإنتاج], 'yyyy-MM') AS [الشهر], SUM([كمية الإنتاج]) AS [الإنتاج], SUM([كمية الهدر]) AS [الهدر] FROM {batches} WHERE [تاريخ الإنتاج] IS NOT NULL GROUP BY FORMAT([تاريخ الإنتاج], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإنتاج حسب الوردية", "type": "pie", "table": "batches", "sql": "SELECT TOP 6 [الوردية] AS label, SUM([كمية الإنتاج]) AS value FROM {batches} GROUP BY [الوردية] ORDER BY value DESC"},
+    {"title": "الإنتاج حسب الآلة", "type": "bar", "table": "batches", "xKey": "الآلة", "yKey": "الإنتاج", "sql": "SELECT TOP 12 [الآلة], SUM([كمية الإنتاج]) AS [الإنتاج] FROM {batches} GROUP BY [الآلة] ORDER BY [الإنتاج] DESC"},
+    {"title": "الإنتاج مقابل الهدر حسب المنتج", "type": "bar", "table": "batches", "xKey": "المنتج", "series": [{"key": "الإنتاج", "label": "الإنتاج"}, {"key": "الهدر", "label": "الهدر"}], "sql": "SELECT TOP 12 [المنتج], SUM([كمية الإنتاج]) AS [الإنتاج], SUM([كمية الهدر]) AS [الهدر] FROM {batches} GROUP BY [المنتج] ORDER BY [الإنتاج] DESC"},
+    {"title": "أسباب التوقف", "type": "pie", "table": "batches", "sql": "SELECT TOP 6 [سبب التوقف] AS label, SUM([ساعات التوقف]) AS value FROM {batches} WHERE [ساعات التوقف] > 0 AND [سبب التوقف] IS NOT NULL GROUP BY [سبب التوقف] ORDER BY value DESC"},
+    {"title": "أعلى 10 عملاء", "type": "bar", "table": "batches", "xKey": "العميل", "yKey": "الإنتاج", "sql": "SELECT TOP 10 [العميل], SUM([كمية الإنتاج]) AS [الإنتاج] FROM {batches} GROUP BY [العميل] ORDER BY [الإنتاج] DESC"},
+    {"title": "عدد الآلات", "type": "kpi", "table": "batches", "sql": "SELECT N'عدد الآلات' AS label, COUNT(DISTINCT [الآلة]) AS value FROM {batches}"},
+    {"title": "OEE لكل آلة (المستهدف 85%)", "type": "bar", "table": "batches", "xKey": "الآلة", "yKey": "الفعالية الكلية ٪", "sql": "SELECT TOP 12 [الآلة], 100.0 * (SUM([ساعات التشغيل]) / NULLIF(SUM([ساعات التشغيل]) + SUM([ساعات التوقف]), 0)) * (SUM([السرعة الفعلية]) / NULLIF(SUM([السرعة المعيارية]), 0)) * ((SUM([كمية الإنتاج]) - SUM([كمية الهدر])) / NULLIF(SUM([كمية الإنتاج]), 0)) AS [الفعالية الكلية ٪] FROM {batches} GROUP BY [الآلة] ORDER BY [الفعالية الكلية ٪] DESC"},
+    {"title": "أداء الآلات", "type": "table", "table": "batches", "sql": "SELECT TOP 12 [الآلة], SUM([ساعات التشغيل]) AS [التشغيل بالساعات], SUM([ساعات التوقف]) AS [التوقف بالساعات], ROUND(100.0 * SUM([ساعات التشغيل]) / NULLIF(SUM([ساعات التشغيل]) + SUM([ساعات التوقف]), 0), 1) AS [الإتاحة ٪], SUM([كمية الإنتاج]) AS [الإنتاج], SUM([كمية الهدر]) AS [الهدر], ROUND(100.0 * SUM([السرعة الفعلية]) / NULLIF(SUM([السرعة المعيارية]), 0), 1) AS [الكفاءة ٪], ROUND(100.0 * (SUM([ساعات التشغيل]) / NULLIF(SUM([ساعات التشغيل]) + SUM([ساعات التوقف]), 0)) * (SUM([السرعة الفعلية]) / NULLIF(SUM([السرعة المعيارية]), 0)) * ((SUM([كمية الإنتاج]) - SUM([كمية الهدر])) / NULLIF(SUM([كمية الإنتاج]), 0)), 1) AS [الفعالية الكلية ٪] FROM {batches} GROUP BY [الآلة] ORDER BY [الإنتاج] DESC"},
+    {"title": "سجل الدفعات", "type": "table", "table": "batches", "sql": "SELECT TOP 15 [رقم الدفعة] AS [الدفعة], [الآلة], [المشغل], [الوردية], [كمية الإنتاج] AS [الإنتاج بالطن], [كمية الهدر] AS [الهدر], [العميل] FROM {batches} ORDER BY [تاريخ الإنتاج] DESC"}
+  ]
+}

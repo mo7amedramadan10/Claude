@@ -1,0 +1,110 @@
+{
+  "id": "pl-inventory-control",
+  "tables": [
+    {
+      "key": "stock",
+      "name": "أرصدة المخزون",
+      "grain": "صف لكل صنف ومستودع في كل تاريخ رصيد (لقطة نهاية الشهر)",
+      "columns": [
+        {"name": "تاريخ الرصيد", "type": "date", "concept": "period", "key": true, "note": "تاريخ لقطة الرصيد، لقطة واحدة لكل شهر"},
+        {"name": "الصنف", "type": "text", "concept": "product", "key": true, "note": "اسم الصنف أو رمزه"},
+        {"name": "المستودع", "type": "text", "key": true, "note": "المستودع الذي يوجد فيه الرصيد"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة الصنف، مثل مواد خام أو قطع غيار"},
+        {"name": "تصنيف ABC", "type": "text", "note": "تصنيف الصنف حسب الأهمية: A أو B أو C"},
+        {"name": "الكمية المتاحة", "type": "number", "concept": "stock_level", "note": "الكمية المتاحة من الصنف بالوحدات"},
+        {"name": "تكلفة الوحدة", "type": "number", "concept": "cost", "note": "تكلفة الوحدة الواحدة بالريال"},
+        {"name": "حد إعادة الطلب", "type": "number", "note": "الكمية التي يُعاد الطلب عند بلوغها"},
+        {"name": "تاريخ آخر حركة", "type": "date", "note": "تاريخ آخر حركة صرف أو استلام على الصنف"}
+      ]
+    },
+    {
+      "key": "moves",
+      "name": "حركات المخزون",
+      "grain": "صف لكل حركة وارد أو صادر",
+      "columns": [
+        {"name": "رقم الحركة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الحركة"},
+        {"name": "تاريخ الحركة", "type": "date", "concept": "order_date", "note": "تاريخ الاستلام أو الصرف"},
+        {"name": "الفئة", "type": "text", "concept": "category", "note": "فئة الصنف المتحرك"},
+        {"name": "نوع الحركة", "type": "text", "values": ["وارد", "صادر"], "note": "وارد للاستلام وصادر للصرف"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "كمية الحركة بالوحدات"},
+        {"name": "قيمة الحركة", "type": "number", "note": "قيمة الحركة بالتكلفة بالريال"},
+        {"name": "المورد", "type": "text", "concept": "supplier", "note": "اسم المورد في حركات الوارد"},
+        {"name": "تاريخ أمر الشراء", "type": "date", "note": "تاريخ أمر الشراء لحركات الوارد"}
+      ]
+    },
+    {
+      "key": "orders",
+      "name": "طلبات الصرف",
+      "grain": "صف لكل طلب صرف أو شحن من المستودع",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ استلام الطلب"},
+        {"name": "تاريخ الشحن", "type": "date", "note": "تاريخ شحن الطلب"},
+        {"name": "المستودع", "type": "text", "note": "المستودع المنفِّذ للطلب"},
+        {"name": "الكمية المطلوبة", "type": "number", "concept": "quantity", "note": "الكمية المطلوبة في الطلب"},
+        {"name": "الكمية المنفذة", "type": "number", "note": "الكمية التي شُحنت فعلًا"},
+        {"name": "عدد البنود", "type": "number", "note": "عدد بنود الالتقاط في الطلب"},
+        {"name": "أخطاء الالتقاط", "type": "number", "note": "عدد البنود التي التُقطت خطأ"}
+      ]
+    },
+    {
+      "key": "warehouses",
+      "name": "المستودعات",
+      "grain": "صف لكل مستودع",
+      "columns": [
+        {"name": "المستودع", "type": "text", "key": true, "note": "اسم المستودع"},
+        {"name": "السعة التخزينية", "type": "number", "note": "إجمالي السعة بمواقع التخزين أو المتر المكعب"},
+        {"name": "المساحة المستغلة", "type": "number", "note": "المستغل من السعة بالوحدة نفسها"}
+      ]
+    },
+    {
+      "key": "counts",
+      "name": "الجرد الدوري",
+      "grain": "صف لكل صنف ومستودع في كل عملية جرد",
+      "columns": [
+        {"name": "تاريخ الجرد", "type": "date", "concept": "period", "key": true, "note": "تاريخ عملية الجرد"},
+        {"name": "الصنف", "type": "text", "concept": "product", "key": true, "note": "اسم الصنف أو رمزه"},
+        {"name": "المستودع", "type": "text", "key": true, "note": "المستودع الذي جُرد"},
+        {"name": "الكمية الدفترية", "type": "number", "note": "الكمية المسجلة في النظام وقت الجرد"},
+        {"name": "الكمية الفعلية", "type": "number", "note": "الكمية المعدودة فعليًا"},
+        {"name": "تكلفة الوحدة", "type": "number", "concept": "cost", "note": "تكلفة الوحدة الواحدة بالريال"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المستودع", "table": "stock", "column": "المستودع"},
+    {"label": "الفئة", "table": "stock", "column": "الفئة"},
+    {"label": "تصنيف ABC", "table": "stock", "column": "تصنيف ABC"},
+    {"label": "تاريخ الحركة", "table": "moves", "column": "تاريخ الحركة"}
+  ],
+  "widgets": [
+    {"title": "قيمة المخزون", "type": "kpi", "table": "stock", "sql": "SELECT N'قيمة المخزون (ر.س)' AS label, SUM([الكمية المتاحة] * [تكلفة الوحدة]) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "الكمية المتاحة", "type": "kpi", "table": "stock", "sql": "SELECT N'الكمية المتاحة (وحدة)' AS label, SUM([الكمية المتاحة]) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "الدوران", "type": "kpi", "table": "stock", "sql": "SELECT N'معدل الدوران (مرة)' AS label, (SELECT SUM([قيمة الحركة]) FROM {moves} WHERE [نوع الحركة] = N'صادر') / NULLIF(SUM([الكمية المتاحة] * [تكلفة الوحدة]), 0) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "أيام التغطية", "type": "kpi", "table": "stock", "sql": "SELECT N'أيام التغطية (يوم)' AS label, SUM([الكمية المتاحة] * [تكلفة الوحدة]) / NULLIF((SELECT SUM([قيمة الحركة]) / NULLIF(DATEDIFF(day, MIN([تاريخ الحركة]), MAX([تاريخ الحركة])) + 1, 0) FROM {moves} WHERE [نوع الحركة] = N'صادر'), 0) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "نسبة النفاد", "type": "kpi", "table": "stock", "sql": "SELECT N'نسبة النفاد ٪' AS label, 100.0 * SUM(CASE WHEN [الكمية المتاحة] <= 0 THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "مؤشر صحة المخزون", "type": "pie", "table": "stock", "sql": "SELECT TOP 6 h.st AS label, COUNT(*) AS value FROM {stock} s CROSS APPLY (SELECT CASE WHEN s.[الكمية المتاحة] <= 0 THEN N'نافد' WHEN s.[الكمية المتاحة] <= s.[حد إعادة الطلب] THEN N'تحت حد الطلب' WHEN DATEDIFF(day, s.[تاريخ آخر حركة], s.[تاريخ الرصيد]) > 180 THEN N'راكد' ELSE N'سليم' END AS st) h WHERE s.[تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock}) GROUP BY h.st ORDER BY value DESC"},
+    {"title": "القيمة والدوران شهريًا", "type": "line", "table": "stock", "xKey": "الشهر", "series": [{"key": "قيمة المخزون", "label": "قيمة المخزون"}, {"key": "معدل الدوران السنوي", "label": "الدوران"}], "sql": "SELECT TOP 24 s.m AS [الشهر], s.v AS [قيمة المخزون], 12.0 * (SELECT SUM(mv.[قيمة الحركة]) FROM {moves} mv WHERE mv.[نوع الحركة] = N'صادر' AND FORMAT(mv.[تاريخ الحركة], 'yyyy-MM') = s.m) / NULLIF(s.v, 0) AS [معدل الدوران السنوي] FROM (SELECT FORMAT([تاريخ الرصيد], 'yyyy-MM') AS m, SUM([الكمية المتاحة] * [تكلفة الوحدة]) AS v FROM {stock} WHERE [تاريخ الرصيد] IS NOT NULL GROUP BY FORMAT([تاريخ الرصيد], 'yyyy-MM')) s ORDER BY s.m"},
+    {"title": "حسب تصنيف ABC", "type": "pie", "table": "stock", "sql": "SELECT TOP 6 [تصنيف ABC] AS label, SUM([الكمية المتاحة] * [تكلفة الوحدة]) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock}) GROUP BY [تصنيف ABC] ORDER BY value DESC"},
+    {"title": "الحركة مقابل المخزون", "type": "table", "table": "stock", "sql": "SELECT TOP 12 s.c AS [الفئة], s.v AS [قيمة المخزون], x.o / NULLIF((SELECT DATEDIFF(month, MIN([تاريخ الحركة]), MAX([تاريخ الحركة])) + 1 FROM {moves}), 0) AS [الحركة الشهرية], x.o / NULLIF(s.v, 0) AS [الدوران], CASE WHEN x.o / NULLIF(s.v, 0) >= 6 THEN N'سريع' WHEN x.o / NULLIF(s.v, 0) >= 2 THEN N'متوسط' ELSE N'بطيء' END AS [الحالة] FROM (SELECT [الفئة] AS c, SUM([الكمية المتاحة] * [تكلفة الوحدة]) AS v FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock}) GROUP BY [الفئة]) s OUTER APPLY (SELECT SUM(mv.[قيمة الحركة]) AS o FROM {moves} mv WHERE mv.[نوع الحركة] = N'صادر' AND mv.[الفئة] = s.c) x ORDER BY s.v DESC"},
+    {"title": "نسبة التلبية", "type": "kpi", "table": "orders", "sql": "SELECT N'نسبة التلبية ٪' AS label, 100.0 * SUM([الكمية المنفذة]) / NULLIF(SUM([الكمية المطلوبة]), 0) AS value FROM {orders}"},
+    {"title": "تنفيذ الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'الطلبات المنفذة كاملة ٪' AS label, 100.0 * SUM(CASE WHEN [الكمية المنفذة] >= [الكمية المطلوبة] THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {orders}"},
+    {"title": "دقة الالتقاط", "type": "kpi", "table": "orders", "sql": "SELECT N'دقة الالتقاط ٪' AS label, 100.0 * (1 - 1.0 * SUM([أخطاء الالتقاط]) / NULLIF(SUM([عدد البنود]), 0)) AS value FROM {orders}"},
+    {"title": "زمن الشحن", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط زمن الشحن (يوم)' AS label, AVG(CAST(DATEDIFF(day, [تاريخ الطلب], [تاريخ الشحن]) AS FLOAT)) AS value FROM {orders} WHERE [تاريخ الشحن] >= [تاريخ الطلب]"},
+    {"title": "استغلال المساحة", "type": "kpi", "table": "warehouses", "sql": "SELECT N'استغلال المساحة ٪' AS label, 100.0 * SUM([المساحة المستغلة]) / NULLIF(SUM([السعة التخزينية]), 0) AS value FROM {warehouses}"},
+    {"title": "الوارد مقابل الصادر", "type": "bar", "table": "moves", "xKey": "الشهر", "series": [{"key": "الوارد", "label": "الوارد"}, {"key": "الصادر", "label": "الصادر"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الحركة], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [نوع الحركة] = N'وارد' THEN [الكمية] ELSE 0 END) AS [الوارد], SUM(CASE WHEN [نوع الحركة] = N'صادر' THEN [الكمية] ELSE 0 END) AS [الصادر] FROM {moves} WHERE [تاريخ الحركة] > EOMONTH((SELECT MAX([تاريخ الحركة]) FROM {moves}), -12) GROUP BY FORMAT([تاريخ الحركة], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الاستغلال حسب المستودع", "type": "bar", "table": "warehouses", "xKey": "المستودع", "yKey": "الاستغلال ٪", "sql": "SELECT TOP 12 [المستودع], 100.0 * SUM([المساحة المستغلة]) / NULLIF(SUM([السعة التخزينية]), 0) AS [الاستغلال ٪] FROM {warehouses} GROUP BY [المستودع] ORDER BY [الاستغلال ٪] DESC"},
+    {"title": "التلبية ودقة الالتقاط", "type": "line", "table": "orders", "xKey": "الشهر", "series": [{"key": "التلبية ٪", "label": "التلبية ٪"}, {"key": "دقة الالتقاط ٪", "label": "دقة الالتقاط ٪"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], 100.0 * SUM([الكمية المنفذة]) / NULLIF(SUM([الكمية المطلوبة]), 0) AS [التلبية ٪], 100.0 * (1 - 1.0 * SUM([أخطاء الالتقاط]) / NULLIF(SUM([عدد البنود]), 0)) AS [دقة الالتقاط ٪] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الطلبات حسب المستودع", "type": "bar", "table": "orders", "xKey": "المستودع", "yKey": "عدد الطلبات", "sql": "SELECT TOP 12 [المستودع], COUNT(DISTINCT [رقم الطلب]) AS [عدد الطلبات] FROM {orders} GROUP BY [المستودع] ORDER BY [عدد الطلبات] DESC"},
+    {"title": "دقة المخزون", "type": "kpi", "table": "counts", "sql": "SELECT N'دقة المخزون ٪' AS label, 100.0 * SUM(CASE WHEN [الكمية الفعلية] = [الكمية الدفترية] THEN 1.0 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {counts}"},
+    {"title": "الانكماش", "type": "kpi", "table": "counts", "sql": "SELECT N'الانكماش ٪' AS label, 100.0 * SUM(CASE WHEN [الكمية الدفترية] > [الكمية الفعلية] THEN ([الكمية الدفترية] - [الكمية الفعلية]) * [تكلفة الوحدة] ELSE 0 END) / NULLIF(SUM([الكمية الدفترية] * [تكلفة الوحدة]), 0) AS value FROM {counts}"},
+    {"title": "فرق الجرد الدوري", "type": "kpi", "table": "counts", "sql": "SELECT N'فرق الجرد الدوري (ر.س)' AS label, SUM(ABS([الكمية الدفترية] - [الكمية الفعلية]) * [تكلفة الوحدة]) AS value FROM {counts}"},
+    {"title": "تنبيهات إعادة الطلب", "type": "kpi", "table": "stock", "sql": "SELECT N'تنبيهات إعادة الطلب' AS label, SUM(CASE WHEN [الكمية المتاحة] <= [حد إعادة الطلب] THEN 1 ELSE 0 END) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "المخزون الراكد", "type": "kpi", "table": "stock", "sql": "SELECT N'قيمة المخزون الراكد (ر.س)' AS label, SUM(CASE WHEN DATEDIFF(day, [تاريخ آخر حركة], [تاريخ الرصيد]) > 180 THEN [الكمية المتاحة] * [تكلفة الوحدة] ELSE 0 END) AS value FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock})"},
+    {"title": "دقة المخزون", "type": "pie", "table": "counts", "sql": "SELECT h.st AS label, COUNT(*) AS value FROM {counts} c CROSS APPLY (SELECT CASE WHEN c.[الكمية الفعلية] = c.[الكمية الدفترية] THEN N'مطابق' ELSE N'غير مطابق' END AS st) h GROUP BY h.st ORDER BY value DESC"},
+    {"title": "الانكماش وفرق الجرد", "type": "line", "table": "counts", "xKey": "الشهر", "series": [{"key": "الانكماش ٪", "label": "الانكماش ٪"}, {"key": "فرق الجرد ٪", "label": "فرق الجرد ٪"}], "sql": "SELECT TOP 24 FORMAT([تاريخ الجرد], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN [الكمية الدفترية] > [الكمية الفعلية] THEN ([الكمية الدفترية] - [الكمية الفعلية]) * [تكلفة الوحدة] ELSE 0 END) / NULLIF(SUM([الكمية الدفترية] * [تكلفة الوحدة]), 0) AS [الانكماش ٪], 100.0 * SUM(ABS([الكمية الدفترية] - [الكمية الفعلية]) * [تكلفة الوحدة]) / NULLIF(SUM([الكمية الدفترية] * [تكلفة الوحدة]), 0) AS [فرق الجرد ٪] FROM {counts} WHERE [تاريخ الجرد] IS NOT NULL GROUP BY FORMAT([تاريخ الجرد], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "أولوية إعادة التزويد", "type": "table", "table": "stock", "sql": "SELECT TOP 10 [الصنف], SUM([الكمية المتاحة]) AS [المتاح], SUM([حد إعادة الطلب]) AS [حد الطلب], CASE WHEN SUM([الكمية المتاحة]) <= 0.5 * SUM([حد إعادة الطلب]) THEN N'عاجلة' WHEN SUM([الكمية المتاحة]) <= SUM([حد إعادة الطلب]) THEN N'عالية' ELSE N'عادية' END AS [الأولوية] FROM {stock} WHERE [تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock}) GROUP BY [الصنف] ORDER BY 1.0 * SUM([الكمية المتاحة]) / NULLIF(SUM([حد إعادة الطلب]), 0)"},
+    {"title": "القيمة حسب العمر", "type": "bar", "table": "stock", "xKey": "عمر المخزون", "yKey": "القيمة", "sql": "SELECT TOP 4 b.lbl AS [عمر المخزون], SUM(s.[الكمية المتاحة] * s.[تكلفة الوحدة]) AS [القيمة] FROM {stock} s CROSS APPLY (SELECT DATEDIFF(day, s.[تاريخ آخر حركة], s.[تاريخ الرصيد]) AS age) a CROSS APPLY (SELECT CASE WHEN a.age <= 90 THEN 1 WHEN a.age <= 180 THEN 2 WHEN a.age <= 365 THEN 3 ELSE 4 END AS o, CASE WHEN a.age <= 90 THEN N'0–90 يوم' WHEN a.age <= 180 THEN N'91–180 يوم' WHEN a.age <= 365 THEN N'181–365 يوم' ELSE N'أكثر من 365 يوم' END AS lbl) b WHERE s.[تاريخ الرصيد] = (SELECT MAX([تاريخ الرصيد]) FROM {stock}) GROUP BY b.o, b.lbl ORDER BY b.o"},
+    {"title": "مدة توريد الموردين", "type": "bar", "table": "moves", "xKey": "المورد", "yKey": "متوسط مدة التوريد يوم", "sql": "SELECT TOP 12 [المورد], AVG(CAST(DATEDIFF(day, [تاريخ أمر الشراء], [تاريخ الحركة]) AS FLOAT)) AS [متوسط مدة التوريد يوم] FROM {moves} WHERE [نوع الحركة] = N'وارد' AND [تاريخ الحركة] >= [تاريخ أمر الشراء] GROUP BY [المورد] ORDER BY [متوسط مدة التوريد يوم] DESC"}
+  ]
+}

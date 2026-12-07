@@ -1,0 +1,45 @@
+{
+  "id": "db-ig-account-overview",
+  "tables": [
+    {
+      "key": "account_daily",
+      "name": "أداء الحساب اليومي",
+      "grain": "صف لكل يوم من رؤى حساب إنستغرام",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "اليوم الذي تخصّه الأرقام"},
+        {"name": "الظهور", "type": "number", "concept": "impressions", "note": "مرات ظهور محتوى الحساب في اليوم"},
+        {"name": "الوصول", "type": "number", "note": "عدد الحسابات الفريدة التي رأت المحتوى في اليوم"},
+        {"name": "متابعون جدد", "type": "number", "note": "عدد المتابعين الجدد في اليوم"},
+        {"name": "زيارات الملف الشخصي", "type": "number", "concept": "visits", "note": "عدد زيارات الملف الشخصي في اليوم"},
+        {"name": "نقرات الرابط", "type": "number", "concept": "clicks", "note": "نقرات رابط الموقع في الملف الشخصي"},
+        {"name": "نقرات البريد", "type": "number", "concept": "clicks", "note": "نقرات زر البريد الإلكتروني في الملف الشخصي"},
+        {"name": "إجمالي المتابعين", "type": "number", "note": "عدد المتابعين الكلي في نهاية اليوم"},
+        {"name": "الحسابات المتابَعة", "type": "number", "note": "عدد الحسابات التي يتابعها الحساب في نهاية اليوم"}
+      ]
+    },
+    {
+      "key": "posts",
+      "name": "المنشورات",
+      "grain": "صف لكل منشور على الحساب",
+      "columns": [
+        {"name": "رقم المنشور", "type": "text", "concept": "record_id", "key": true, "note": "معرّف المنشور في المنصة"},
+        {"name": "تاريخ النشر", "type": "date", "concept": "created_date", "note": "تاريخ نشر المنشور"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "account_daily", "column": "التاريخ"},
+    {"label": "تاريخ النشر", "table": "posts", "column": "تاريخ النشر"}
+  ],
+  "widgets": [
+    {"title": "مرات الظهور", "type": "kpi", "table": "account_daily", "sql": "SELECT N'مرات الظهور' AS label, SUM([الظهور]) AS value FROM {account_daily}"},
+    {"title": "الوصول", "type": "kpi", "table": "account_daily", "sql": "SELECT N'الوصول' AS label, SUM([الوصول]) AS value FROM {account_daily}"},
+    {"title": "المتابعون الجدد", "type": "kpi", "table": "account_daily", "sql": "SELECT N'المتابعون الجدد' AS label, SUM([متابعون جدد]) AS value FROM {account_daily}"},
+    {"title": "المنشورات الجديدة", "type": "kpi", "table": "posts", "sql": "SELECT N'المنشورات الجديدة' AS label, COUNT([رقم المنشور]) AS value FROM {posts}"},
+    {"title": "زيارات الملف الشخصي", "type": "kpi", "table": "account_daily", "sql": "SELECT N'زيارات الملف الشخصي' AS label, SUM([زيارات الملف الشخصي]) AS value FROM {account_daily}"},
+    {"title": "مرات الظهور يوميًا", "type": "line", "table": "account_daily", "xKey": "اليوم", "yKey": "مرات الظهور", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الظهور]) AS [مرات الظهور] FROM {account_daily} WHERE [التاريخ] >= DATEADD(day, -29, (SELECT MAX([التاريخ]) FROM {account_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المتابِعون مقابل المتابَعين", "type": "bar", "table": "account_daily", "xKey": "الشهر", "series": [{"key": "المتابِعون", "label": "المتابِعون"}, {"key": "المتابَعون", "label": "المتابَعون"}], "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], MAX([إجمالي المتابعين]) AS [المتابِعون], MAX([الحسابات المتابَعة]) AS [المتابَعون] FROM {account_daily} WHERE DATEDIFF(month, [التاريخ], (SELECT MAX([التاريخ]) FROM {account_daily})) < 12 GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "نشاط الحساب يوميًا", "type": "bar", "table": "account_daily", "xKey": "اليوم", "series": [{"key": "زيارات الملف", "label": "زيارات الملف"}, {"key": "نقرات الرابط", "label": "نقرات الرابط"}, {"key": "نقرات البريد", "label": "نقرات البريد"}], "sql": "SELECT TOP 14 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([زيارات الملف الشخصي]) AS [زيارات الملف], SUM([نقرات الرابط]) AS [نقرات الرابط], SUM([نقرات البريد]) AS [نقرات البريد] FROM {account_daily} WHERE [التاريخ] >= DATEADD(day, -13, (SELECT MAX([التاريخ]) FROM {account_daily})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "المنشورات والمتابعون الجدد", "type": "line", "table": "account_daily", "xKey": "الأسبوع", "series": [{"key": "المتابعون الجدد", "label": "المتابعون الجدد"}, {"key": "المنشورات", "label": "المنشورات"}], "sql": "SELECT TOP 36 FORMAT(DATEADD(day, -(DATEDIFF(day, 0, u.[يوم]) % 7), u.[يوم]), 'yyyy-MM-dd') AS [الأسبوع], SUM(u.[متابعون]) AS [المتابعون الجدد], SUM(u.[منشورات]) AS [المنشورات] FROM (SELECT [التاريخ] AS [يوم], [متابعون جدد] AS [متابعون], 0 AS [منشورات] FROM {account_daily} UNION ALL SELECT [تاريخ النشر], 0, 1 FROM {posts}) u CROSS JOIN (SELECT MAX([التاريخ]) AS [أحدث] FROM {account_daily}) m WHERE u.[يوم] >= DATEADD(week, -12, m.[أحدث]) AND u.[يوم] <= m.[أحدث] GROUP BY FORMAT(DATEADD(day, -(DATEDIFF(day, 0, u.[يوم]) % 7), u.[يوم]), 'yyyy-MM-dd') ORDER BY [الأسبوع]"}
+  ]
+}

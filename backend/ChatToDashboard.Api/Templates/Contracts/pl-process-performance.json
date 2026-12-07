@@ -1,0 +1,48 @@
+{
+  "id": "pl-process-performance",
+  "tables": [
+    {
+      "key": "requests",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب أو معاملة",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب"},
+        {"name": "تاريخ التسجيل", "type": "date", "concept": "created_date", "note": "تاريخ تسجيل الطلب"},
+        {"name": "ساعة التسجيل", "type": "number", "note": "ساعة تسجيل الطلب من اليوم (0 إلى 23)"},
+        {"name": "تاريخ الاستلام", "type": "date", "note": "تاريخ استلام الموظف للطلب"},
+        {"name": "ساعات حتى الاستلام", "type": "number", "concept": "hours", "note": "عدد الساعات بين تسجيل الطلب واستلام الموظف له"},
+        {"name": "تاريخ الإنجاز", "type": "date", "concept": "close_date", "note": "تاريخ إغلاق الطلب، ويُترك فارغًا إن لم يُنجز"},
+        {"name": "وحدة العمل", "type": "text", "concept": "department", "note": "الوحدة أو الإدارة المسؤولة عن الطلب"},
+        {"name": "نوع الطلب", "type": "text", "concept": "category", "note": "نوع الطلب مثل جديد أو تعديل أو إلغاء أو استفسار"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية للطلب"},
+        {"name": "الموظف", "type": "text", "concept": "owner", "note": "الموظف المعالج للطلب"},
+        {"name": "الإجراء المتخذ", "type": "text", "note": "نتيجة معالجة الطلب مثل مكتمل أو مرفوض أو معاد"},
+        {"name": "عدد مرات الإرجاع", "type": "number", "note": "عدد مرات إرجاع الطلب لاستكمال نواقصه (0 إن لم يُرجع)"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الوحدة", "table": "requests", "column": "وحدة العمل"},
+    {"label": "النوع", "table": "requests", "column": "نوع الطلب"},
+    {"label": "المنطقة", "table": "requests", "column": "المنطقة"},
+    {"label": "تاريخ التسجيل", "table": "requests", "column": "تاريخ التسجيل"}
+  ],
+  "widgets": [
+    {"title": "نسبة الإرجاع", "type": "kpi", "table": "requests", "sql": "SELECT N'نسبة الإرجاع ٪' AS label, 100.0 * COUNT(CASE WHEN [عدد مرات الإرجاع] > 0 THEN 1 END) / NULLIF(COUNT(*), 0) AS value FROM {requests}"},
+    {"title": "عدد الطلبات", "type": "kpi", "table": "requests", "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {requests}"},
+    {"title": "متوسط زمن الإنجاز (إدارة)", "type": "kpi", "table": "requests", "sql": "SELECT N'متوسط زمن الإنجاز من التسجيل (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ التسجيل], [تاريخ الإنجاز])) AS value FROM {requests} WHERE [تاريخ الإنجاز] IS NOT NULL"},
+    {"title": "متوسط زمن الإنجاز (موظف)", "type": "kpi", "table": "requests", "sql": "SELECT N'متوسط زمن الإنجاز لدى الموظف (يوم)' AS label, AVG(1.0 * DATEDIFF(day, [تاريخ الاستلام], [تاريخ الإنجاز])) AS value FROM {requests} WHERE [تاريخ الإنجاز] IS NOT NULL AND [تاريخ الاستلام] IS NOT NULL"},
+    {"title": "من التسجيل للاستلام", "type": "kpi", "table": "requests", "sql": "SELECT N'من التسجيل للاستلام (ساعة)' AS label, AVG([ساعات حتى الاستلام]) AS value FROM {requests}"},
+    {"title": "نوع الطلب", "type": "pie", "table": "requests", "sql": "SELECT TOP 6 [نوع الطلب] AS label, COUNT(*) AS value FROM {requests} GROUP BY [نوع الطلب] ORDER BY value DESC"},
+    {"title": "حسب وحدة العمل", "type": "bar", "table": "requests", "xKey": "وحدة العمل", "yKey": "نسبة الإرجاع ٪", "sql": "SELECT TOP 12 [وحدة العمل], 100.0 * COUNT(CASE WHEN [عدد مرات الإرجاع] > 0 THEN 1 END) / NULLIF(COUNT(*), 0) AS [نسبة الإرجاع ٪] FROM {requests} GROUP BY [وحدة العمل] ORDER BY [نسبة الإرجاع ٪] DESC"},
+    {"title": "نسبة الاستلام في الوقت شهريًا", "type": "line", "table": "requests", "xKey": "الشهر", "yKey": "الاستلام في الوقت ٪", "sql": "SELECT TOP 24 FORMAT([تاريخ التسجيل], 'yyyy-MM') AS [الشهر], 100.0 * COUNT(CASE WHEN [ساعات حتى الاستلام] <= 24 THEN 1 END) / NULLIF(COUNT(*), 0) AS [الاستلام في الوقت ٪] FROM {requests} WHERE [تاريخ التسجيل] IS NOT NULL GROUP BY FORMAT([تاريخ التسجيل], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "الإجراء المتخذ", "type": "pie", "table": "requests", "sql": "SELECT TOP 6 [الإجراء المتخذ] AS label, COUNT(*) AS value FROM {requests} WHERE [الإجراء المتخذ] IS NOT NULL GROUP BY [الإجراء المتخذ] ORDER BY value DESC"},
+    {"title": "تدفق الطلبات خلال الدوام", "type": "bar", "table": "requests", "xKey": "الساعة", "yKey": "عدد الطلبات", "sql": "SELECT TOP 12 [ساعة التسجيل] AS [الساعة], COUNT(*) AS [عدد الطلبات] FROM {requests} WHERE [ساعة التسجيل] BETWEEN 7 AND 18 GROUP BY [ساعة التسجيل] ORDER BY [ساعة التسجيل]"},
+    {"title": "زمن الإنجاز الشهري", "type": "bar", "table": "requests", "xKey": "الشهر", "series": [{"key": "أقل من يوم", "label": "أقل من يوم"}, {"key": "من يوم إلى 3 أيام", "label": "1–3 أيام"}, {"key": "أكثر من 3 أيام", "label": "أكثر من 3"}], "sql": "SELECT TOP 12 FORMAT([تاريخ الإنجاز], 'yyyy-MM') AS [الشهر], COUNT(CASE WHEN DATEDIFF(day, [تاريخ التسجيل], [تاريخ الإنجاز]) < 1 THEN 1 END) AS [أقل من يوم], COUNT(CASE WHEN DATEDIFF(day, [تاريخ التسجيل], [تاريخ الإنجاز]) BETWEEN 1 AND 3 THEN 1 END) AS [من يوم إلى 3 أيام], COUNT(CASE WHEN DATEDIFF(day, [تاريخ التسجيل], [تاريخ الإنجاز]) > 3 THEN 1 END) AS [أكثر من 3 أيام] FROM {requests} WHERE [تاريخ الإنجاز] > EOMONTH((SELECT MAX([تاريخ الإنجاز]) FROM {requests}), -12) GROUP BY FORMAT([تاريخ الإنجاز], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "فئات الإرجاع", "type": "bar", "table": "requests", "xKey": "مرات الإرجاع", "yKey": "عدد الطلبات", "sql": "SELECT CASE WHEN [عدد مرات الإرجاع] = 1 THEN N'مرة' WHEN [عدد مرات الإرجاع] = 2 THEN N'مرتان' ELSE N'3 مرات أو أكثر' END AS [مرات الإرجاع], COUNT(*) AS [عدد الطلبات] FROM {requests} WHERE [عدد مرات الإرجاع] >= 1 GROUP BY CASE WHEN [عدد مرات الإرجاع] = 1 THEN N'مرة' WHEN [عدد مرات الإرجاع] = 2 THEN N'مرتان' ELSE N'3 مرات أو أكثر' END ORDER BY MIN([عدد مرات الإرجاع])"},
+    {"title": "حسب المنطقة", "type": "pie", "table": "requests", "sql": "SELECT TOP 6 [المنطقة] AS label, COUNT(*) AS value FROM {requests} GROUP BY [المنطقة] ORDER BY value DESC"},
+    {"title": "الطلبات المغلقة لكل موظف", "type": "funnel", "table": "requests", "sql": "SELECT TOP 7 [الموظف] AS label, COUNT(*) AS value FROM {requests} WHERE [تاريخ الإنجاز] IS NOT NULL GROUP BY [الموظف] ORDER BY value DESC"},
+    {"title": "شجرة التحليل", "type": "table", "table": "requests", "sql": "SELECT TOP 15 [وحدة العمل], [المنطقة], COUNT(*) AS [عدد الطلبات], ROUND(100.0 * COUNT(CASE WHEN [عدد مرات الإرجاع] > 0 THEN 1 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الإرجاع ٪], ROUND(AVG(1.0 * DATEDIFF(day, [تاريخ التسجيل], [تاريخ الإنجاز])), 1) AS [متوسط زمن الإنجاز باليوم] FROM {requests} GROUP BY [وحدة العمل], [المنطقة] ORDER BY [عدد الطلبات] DESC"},
+    {"title": "متوسط زمن الإنجاز لكل موظف", "type": "bar", "table": "requests", "xKey": "الموظف", "yKey": "متوسط زمن الإنجاز باليوم", "sql": "SELECT TOP 12 [الموظف], AVG(1.0 * DATEDIFF(day, [تاريخ الاستلام], [تاريخ الإنجاز])) AS [متوسط زمن الإنجاز باليوم] FROM {requests} WHERE [تاريخ الإنجاز] IS NOT NULL AND [تاريخ الاستلام] IS NOT NULL GROUP BY [الموظف] ORDER BY [متوسط زمن الإنجاز باليوم] DESC"}
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "pl-exec-hr-scorecard",
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (حالي أو سابق)",
+      "columns": [
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي الفريد"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "الإدارة التي يتبعها الموظف"},
+        {"name": "الجنسية", "type": "text", "concept": "nationality", "values": ["سعودي", "مصري", "أردني", "سوري", "يمني", "هندي", "باكستاني", "فلبيني", "أخرى"], "note": "جنسية الموظف («سعودي» للمواطنين)"},
+        {"name": "تاريخ التعيين", "type": "date", "concept": "hire_date", "note": "تاريخ مباشرة العمل"},
+        {"name": "تاريخ انتهاء الخدمة", "type": "date", "concept": "close_date", "note": "تاريخ آخر يوم عمل (فارغ للموظف النشط)"},
+        {"name": "سبب انتهاء الخدمة", "type": "text", "values": ["استقالة", "انتهاء عقد", "تقاعد", "فصل"], "note": "سبب الخروج (فارغ للموظف النشط)"},
+        {"name": "حالة الموظف", "type": "text", "concept": "is_active", "values": ["نشط", "منتهٍ"], "note": "هل الموظف على رأس العمل"},
+        {"name": "تاريخ انتهاء الوثائق", "type": "date", "concept": "due_date", "note": "أقرب تاريخ انتهاء لوثائق الموظف (إقامة، رخصة عمل، جواز)"},
+        {"name": "تقييم الأداء", "type": "number", "concept": "score", "note": "آخر تقييم أداء من 1 إلى 5"}
+      ]
+    },
+    {
+      "key": "payroll",
+      "name": "مسير الرواتب",
+      "grain": "صف لكل موظف وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في شهر المسير"},
+        {"name": "رقم الموظف", "type": "text", "concept": "record_id", "key": true, "note": "الرقم الوظيفي"},
+        {"name": "الإدارة", "type": "text", "concept": "department", "note": "إدارة الموظف في ذلك الشهر"},
+        {"name": "إجمالي الراتب", "type": "number", "concept": "salary", "note": "الراتب الشهري الإجمالي مع البدلات وبدون العمل الإضافي"},
+        {"name": "أجر العمل الإضافي", "type": "number", "concept": "cost", "note": "قيمة العمل الإضافي المصروفة في الشهر"},
+        {"name": "ساعات العمل الفعلية", "type": "number", "concept": "hours", "note": "ساعات العمل المنجزة في الشهر"},
+        {"name": "ساعات العمل المقررة", "type": "number", "concept": "hours", "note": "ساعات الدوام المتاحة في الشهر"}
+      ]
+    },
+    {
+      "key": "requisitions",
+      "name": "طلبات التوظيف",
+      "grain": "صف لكل وظيفة شاغرة مطلوب شغلها",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف طلب التوظيف"},
+        {"name": "تاريخ فتح الطلب", "type": "date", "concept": "created_date", "note": "تاريخ فتح الشاغر"},
+        {"name": "تاريخ إغلاق الطلب", "type": "date", "concept": "close_date", "note": "تاريخ شغل الوظيفة (فارغ إن لم تُشغل)"},
+        {"name": "حالة الطلب", "type": "text", "values": ["مفتوح", "مغلق"], "note": "هل الشاغر ما زال مفتوحًا"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الإدارة", "table": "employees", "column": "الإدارة"},
+    {"label": "تاريخ التعيين", "table": "employees", "column": "تاريخ التعيين"},
+    {"label": "الجنسية", "table": "employees", "column": "الجنسية"}
+  ],
+  "widgets": [
+    {"title": "العدد الإجمالي", "type": "kpi", "table": "employees", "sql": "SELECT N'العدد الإجمالي' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "نسبة السعودة", "type": "kpi", "table": "employees", "sql": "SELECT N'نسبة السعودة ٪' AS label, 100.0 * SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'"},
+    {"title": "الدوران الاختياري", "type": "kpi", "table": "employees", "sql": "SELECT N'الدوران الاختياري ٪ (آخر 12 شهرًا)' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'منتهٍ' AND [سبب انتهاء الخدمة] = N'استقالة' AND [تاريخ انتهاء الخدمة] >= DATEADD(year, -1, GETDATE()) THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END), 0) AS value FROM {employees}"},
+    {"title": "زمن شغل الوظيفة", "type": "kpi", "table": "requisitions", "sql": "SELECT N'زمن شغل الوظيفة (يوم)' AS label, AVG(CASE WHEN [حالة الطلب] = N'مغلق' THEN 1.0 * DATEDIFF(day, [تاريخ فتح الطلب], [تاريخ إغلاق الطلب]) END) AS value FROM {requisitions}"},
+    {"title": "تكلفة القوى العاملة", "type": "kpi", "table": "payroll", "sql": "SELECT N'تكلفة القوى العاملة (آخر سنة)' AS label, SUM(ISNULL([إجمالي الراتب], 0) + ISNULL([أجر العمل الإضافي], 0)) AS value FROM {payroll} WHERE YEAR([الشهر]) = (SELECT YEAR(MAX([الشهر])) FROM {payroll})"},
+    {"title": "التكلفة لكل موظف", "type": "kpi", "table": "payroll", "sql": "SELECT N'التكلفة لكل موظف (آخر سنة)' AS label, SUM(ISNULL([إجمالي الراتب], 0) + ISNULL([أجر العمل الإضافي], 0)) / NULLIF(COUNT(DISTINCT [رقم الموظف]), 0) AS value FROM {payroll} WHERE YEAR([الشهر]) = (SELECT YEAR(MAX([الشهر])) FROM {payroll})"},
+    {"title": "الإضافي % من الرواتب", "type": "kpi", "table": "payroll", "sql": "SELECT N'الإضافي ٪ من الرواتب' AS label, 100.0 * SUM([أجر العمل الإضافي]) / NULLIF(SUM([إجمالي الراتب]), 0) AS value FROM {payroll}"},
+    {"title": "مخاطر انتهاء الوثائق", "type": "kpi", "table": "employees", "sql": "SELECT N'وثائق تنتهي خلال 90 يومًا' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [تاريخ انتهاء الوثائق] <= DATEADD(day, 90, GETDATE())"},
+    {"title": "التعيين والدوران", "type": "line", "table": "employees", "xKey": "الشهر", "series": [{"key": "التعيينات", "label": "التعيينات"}, {"key": "حالات الخروج", "label": "حالات الخروج"}], "sql": "SELECT TOP 12 FORMAT(x.d, 'yyyy-MM') AS [الشهر], SUM(CASE WHEN s.v = 1 THEN 1 ELSE 0 END) AS [التعيينات], SUM(CASE WHEN s.v = -1 THEN 1 ELSE 0 END) AS [حالات الخروج] FROM {employees} e CROSS JOIN (VALUES (1), (-1)) s(v) CROSS APPLY (SELECT CASE WHEN s.v = 1 THEN e.[تاريخ التعيين] ELSE e.[تاريخ انتهاء الخدمة] END AS d) x WHERE (s.v = 1 OR e.[حالة الموظف] = N'منتهٍ') AND x.d >= DATEADD(month, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)) GROUP BY FORMAT(x.d, 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "تكلفة القوى العاملة حسب الإدارة", "type": "bar", "table": "payroll", "xKey": "الإدارة", "yKey": "التكلفة", "sql": "SELECT TOP 12 [الإدارة], SUM(ISNULL([إجمالي الراتب], 0) + ISNULL([أجر العمل الإضافي], 0)) AS [التكلفة] FROM {payroll} GROUP BY [الإدارة] ORDER BY [التكلفة] DESC"},
+    {"title": "السعودة حسب الإدارة", "type": "bar", "table": "employees", "xKey": "الإدارة", "series": [{"key": "سعودي", "label": "سعودي"}, {"key": "غير سعودي", "label": "غير سعودي"}], "sql": "SELECT TOP 12 [الإدارة], SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 1 ELSE 0 END) AS [سعودي], SUM(CASE WHEN [الجنسية] = N'سعودي' THEN 0 ELSE 1 END) AS [غير سعودي] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الإدارة] ORDER BY COUNT(*) DESC"},
+    {"title": "العدد حسب الجنسية", "type": "pie", "table": "employees", "sql": "SELECT TOP 6 [الجنسية] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الجنسية] ORDER BY value DESC"},
+    {"title": "التكلفة لكل موظف حسب الإدارة", "type": "bar", "table": "payroll", "xKey": "الإدارة", "yKey": "التكلفة لكل موظف", "sql": "SELECT TOP 12 [الإدارة], SUM(ISNULL([إجمالي الراتب], 0) + ISNULL([أجر العمل الإضافي], 0)) / NULLIF(COUNT(DISTINCT [رقم الموظف]), 0) AS [التكلفة لكل موظف] FROM {payroll} GROUP BY [الإدارة] ORDER BY [التكلفة لكل موظف] DESC"},
+    {"title": "الاستغلال مقابل الإضافي", "type": "bar", "table": "payroll", "xKey": "الإدارة", "series": [{"key": "الاستغلال ٪", "label": "الاستغلال %"}, {"key": "الإضافي ٪ من الرواتب", "label": "الإضافي % من الرواتب"}], "sql": "SELECT TOP 12 [الإدارة], 100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([ساعات العمل المقررة]), 0) AS [الاستغلال ٪], 100.0 * SUM([أجر العمل الإضافي]) / NULLIF(SUM([إجمالي الراتب]), 0) AS [الإضافي ٪ من الرواتب] FROM {payroll} GROUP BY [الإدارة] ORDER BY [الاستغلال ٪] DESC"},
+    {"title": "بطاقة أداء الإدارات", "type": "table", "table": "employees", "sql": "SELECT TOP 15 e.[الإدارة], SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS [العدد], 100.0 * SUM(CASE WHEN e.[حالة الموظف] = N'نشط' AND e.[الجنسية] = N'سعودي' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END), 0) AS [السعودة ٪], (SELECT SUM(ISNULL(p.[إجمالي الراتب], 0) + ISNULL(p.[أجر العمل الإضافي], 0)) / NULLIF(COUNT(DISTINCT p.[رقم الموظف]), 0) FROM {payroll} p WHERE p.[الإدارة] = e.[الإدارة]) AS [التكلفة لكل موظف], 100.0 * SUM(CASE WHEN e.[حالة الموظف] = N'منتهٍ' AND e.[تاريخ انتهاء الخدمة] >= DATEADD(year, -1, GETDATE()) THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END), 0) AS [الدوران ٪], AVG(CASE WHEN e.[حالة الموظف] = N'نشط' THEN e.[تقييم الأداء] END) AS [الأداء] FROM {employees} e GROUP BY e.[الإدارة] ORDER BY [العدد] DESC"}
+  ]
+}
