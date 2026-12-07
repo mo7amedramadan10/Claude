@@ -1,0 +1,110 @@
+{
+  "id": "db-fb-ads-campaign-drill",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "الوصول المدفوع",
+          "type": "number",
+          "note": "عدد الأشخاص الذين وصلهم المحتوى عبر الإعلان المدفوع"
+        },
+        {
+          "name": "الوصول العضوي",
+          "type": "number",
+          "note": "عدد الأشخاص الذين وصلهم المحتوى بلا إعلان"
+        },
+        {
+          "name": "الوصول الفيروسي",
+          "type": "number",
+          "note": "عدد الأشخاص الذين وصلهم المحتوى عبر مشاركات الآخرين"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة التحويلات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة التحويلات المنسوبة للإعلان بعملة الحساب"
+        },
+        {
+          "name": "العملاء المحتملون",
+          "type": "number",
+          "note": "عدد العملاء المحتملين المسجَّلين"
+        }
+      ]
+    },
+    {
+      "key": "budgets",
+      "name": "ميزانيات الحملات",
+      "grain": "صف لكل حملة",
+      "columns": [
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الميزانية",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية القصوى المعتمدة للحملة"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الإنفاق", "type": "kpi", "table": "ads", "sql": "SELECT N'إجمالي الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "النقرات", "type": "kpi", "table": "ads", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "الوصول", "type": "kpi", "table": "ads", "sql": "SELECT N'الوصول' AS label, SUM([الوصول المدفوع]) + SUM([الوصول العضوي]) + SUM([الوصول الفيروسي]) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "الإنفاق مقابل الميزانية", "type": "pie", "table": "ads", "sql": "SELECT N'المنفق' AS label, SUM([الإنفاق]) AS value FROM {ads} UNION ALL SELECT N'المتبقي من الميزانية', CASE WHEN (SELECT SUM([الميزانية]) FROM {budgets}) > ISNULL((SELECT SUM([الإنفاق]) FROM {ads}), 0) THEN (SELECT SUM([الميزانية]) FROM {budgets}) - ISNULL((SELECT SUM([الإنفاق]) FROM {ads}), 0) ELSE 0 END"},
+    {"title": "الظهور والنقرات", "type": "line", "table": "ads", "xKey": "اليوم", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([مرات الظهور]) AS [مرات الظهور], SUM([النقرات]) AS [النقرات] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]", "series": [{"key": "مرات الظهور", "label": "مرات الظهور"}, {"key": "النقرات", "label": "النقرات"}]},
+    {"title": "الوصول حسب النوع", "type": "bar", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الوصول العضوي]) AS [عضوي], SUM([الوصول الفيروسي]) AS [فيروسي], SUM([الوصول المدفوع]) AS [مدفوع] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {ads}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "عضوي", "label": "عضوي"}, {"key": "فيروسي", "label": "فيروسي"}, {"key": "مدفوع", "label": "مدفوع"}]},
+    {"title": "تكلفة التحويل حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} GROUP BY [الحملة] ORDER BY [تكلفة التحويل] DESC", "yKey": "تكلفة التحويل"},
+    {"title": "مؤشرات الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([مرات الظهور]), 0) AS [تكلفة الألف ظهور], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة], SUM([الإنفاق]) / NULLIF(SUM([العملاء المحتملون]), 0) AS [تكلفة العميل المحتمل], SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق], SUM([الإنفاق]) AS [الإنفاق] FROM {ads} GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"}
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "db-fb-ads-performance",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة ودولة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "الدولة التي ظهر فيها الإعلان"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التفاعلات",
+          "type": "number",
+          "note": "عدد التفاعلات مع الإعلان"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"},
+    {"label": "الدولة", "table": "ads", "column": "الدولة"}
+  ],
+  "widgets": [
+    {"title": "النقرات (الكل)", "type": "kpi", "table": "ads", "sql": "SELECT N'النقرات (الكل)' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "المبلغ المنفق", "type": "kpi", "table": "ads", "sql": "SELECT N'المبلغ المنفق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة الألف ظهور (CPM)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة الألف ظهور' AS label, 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "التفاعلات يوميًا", "type": "line", "table": "ads", "xKey": "اليوم", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([التفاعلات]) AS [التفاعلات] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]", "yKey": "التفاعلات"},
+    {"title": "الإنفاق حسب الدولة", "type": "pie", "table": "ads", "sql": "SELECT TOP 6 [الدولة] AS label, SUM([الإنفاق]) AS value FROM {ads} GROUP BY [الدولة] ORDER BY value DESC"},
+    {"title": "مقارنة أداء الحملات", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([مرات الظهور]) / 1000.0 AS [مرات الظهور (ألف)], SUM([النقرات]) AS [النقرات] FROM {ads} GROUP BY [الحملة] ORDER BY [مرات الظهور (ألف)] DESC", "series": [{"key": "مرات الظهور (ألف)", "label": "مرات الظهور (ألف)"}, {"key": "النقرات", "label": "النقرات"}]}
+  ]
+}

@@ -3,6 +3,23 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'صفحة البيانات': 'Data page',
+  'صفحة بيانات النموذج': 'Template data page',
+  'بيانات المصادر الحالية': 'Current source data',
+  'لا يوجد له مقابل': 'No match',
+  'حُذف عنصره من اللوحة': 'Its widget was removed',
+  'تعريف الأعمدة': 'Column definitions',
+  'العمود': 'Column',
+  'ما يُكتب فيه': 'What goes in it',
+  'القيم المعتمدة': 'Allowed values',
+  'يستخدمه': 'Used by',
+  'مفتاح الصف': 'Row key',
+  'لا عنصر يستخدمه': 'No widget uses it',
+  'عنصر واحد': '1 widget',
+  'إخفاؤها': 'Hide them',
+  'إظهارها': 'Show them',
+  'لا صفحة بيانات معرَّفة لهذا النموذج بعد.': 'This template has no data page yet.',
+  'لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود.': 'No data in this table yet — its columns fill from your source once you map each one.',
   // بيانات اللوحة — المرحلة 2
   "المصدر تغيّر": "Source changed",
   "منذ آخر سحب": "since the last pull",
@@ -2077,6 +2094,9 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  '{} عمود بلا مقابل في المصدر بعد': '{1} columns with no source match yet',
+  '{} عمود': '{1} columns',
+  'صفحة البيانات — {}': 'Data page — {1}',
   "آخر سحب {}": "last pull {1}",
   "مفتاح الصف: {}": "Row key: {1}",
   "سُحبت بيانات المصدر: {}": "Source data pulled: {1}",

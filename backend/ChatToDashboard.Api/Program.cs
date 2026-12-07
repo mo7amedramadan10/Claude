@@ -117,6 +117,7 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Email.EmailScheduleStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Email.EmailScheduleService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ChatToDashboard.Api.Email.EmailScheduleService>());
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformDashboardTemplates>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Templates.TemplateDataContracts>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Data.DataFingerprintService>();
 // محادثة Claude عبر Claude Code CLI على الخادم (ClaudeChat/) — انظر ClaudeCliService.
 builder.Services.AddSingleton<ChatToDashboard.Api.ClaudeChat.ClaudeCliService>();

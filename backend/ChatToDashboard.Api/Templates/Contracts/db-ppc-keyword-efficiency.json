@@ -1,0 +1,84 @@
+{
+  "id": "db-ppc-keyword-efficiency",
+  "tables": [
+    {
+      "key": "keywords",
+      "name": "أداء الكلمات المفتاحية",
+      "grain": "صف لكل يوم وحملة وكلمة مفتاحية",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        }
+      ]
+    },
+    {
+      "key": "market",
+      "name": "الكلمات المفتاحية في السوق",
+      "grain": "صف لكل كلمة مفتاحية من أداة تخطيط الكلمات",
+      "columns": [
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "حجم البحث",
+          "type": "number",
+          "note": "متوسط عدد عمليات البحث الشهرية عن الكلمة في السوق"
+        },
+        {
+          "name": "تكلفة النقرة في السوق",
+          "type": "number",
+          "concept": "unit_price",
+          "note": "تكلفة النقرة التقديرية للكلمة في السوق بعملة الحساب"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "keywords", "column": "التاريخ"},
+    {"label": "الحملة", "table": "keywords", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "متوسط تكلفة النقرة", "type": "kpi", "table": "keywords", "sql": "SELECT N'متوسط تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {keywords}"},
+    {"title": "تكلفة التحويل", "type": "kpi", "table": "keywords", "sql": "SELECT N'تكلفة التحويل' AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {keywords}"},
+    {"title": "التحويلات حسب الكلمة والحملة", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [الكلمة المفتاحية], [الحملة], SUM([التحويلات]) AS [التحويلات], 100.0 * (SUM(CASE WHEN [التاريخ] > DATEADD(day, -30, mx.m) THEN [التحويلات] END) - SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [التحويلات] END)) / NULLIF(SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [التحويلات] END), 0) AS [التغيّر ٪] FROM {keywords} CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {keywords}) mx GROUP BY [الكلمة المفتاحية], [الحملة], mx.m ORDER BY [التحويلات] DESC"},
+    {"title": "أعلى الكلمات تكلفة للنقرة", "type": "table", "table": "market", "sql": "SELECT TOP 10 [الكلمة المفتاحية], MAX([تكلفة النقرة في السوق]) AS [تكلفة النقرة], MAX([حجم البحث]) AS [حجم البحث] FROM {market} GROUP BY [الكلمة المفتاحية] ORDER BY [تكلفة النقرة] DESC"},
+    {"title": "أعلى الكلمات حجم بحث", "type": "table", "table": "market", "sql": "SELECT TOP 10 [الكلمة المفتاحية], MAX([حجم البحث]) AS [حجم البحث], MAX([تكلفة النقرة في السوق]) AS [تكلفة النقرة] FROM {market} GROUP BY [الكلمة المفتاحية] ORDER BY [حجم البحث] DESC"}
+  ]
+}

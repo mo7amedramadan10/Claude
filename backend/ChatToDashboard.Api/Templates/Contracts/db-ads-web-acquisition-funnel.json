@@ -1,0 +1,135 @@
+{
+  "id": "db-ads-web-acquisition-funnel",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        }
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "أداء الكلمات المفتاحية",
+      "grain": "صف لكل يوم وكلمة مفتاحية",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        }
+      ]
+    },
+    {
+      "key": "web",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم ومصدر زيارات وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "المصدر",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "مصدر الزيارات كما يظهر في تحليلات الموقع"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية التي جاءت منها الزيارة (فارغ لغير الإعلانات)"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد جلسات الموقع"
+        },
+        {
+          "name": "عدد الأحداث",
+          "type": "number",
+          "note": "عدد كل الأحداث المسجَّلة على الموقع"
+        },
+        {
+          "name": "الأحداث الرئيسية",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد الأحداث الرئيسية (التحويلات) على الموقع"
+        },
+        {
+          "name": "العملاء المحتملون",
+          "type": "number",
+          "note": "عدد العملاء المحتملين المسجَّلين"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"},
+    {"label": "مصدر الزيارات", "table": "web", "column": "المصدر"}
+  ],
+  "widgets": [
+    {"title": "تكلفة الإعلانات", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة الإعلانات' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "النقرات", "type": "kpi", "table": "ads", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "الجلسات", "type": "kpi", "table": "web", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"},
+    {"title": "عدد الأحداث", "type": "kpi", "table": "web", "sql": "SELECT N'عدد الأحداث' AS label, SUM([عدد الأحداث]) AS value FROM {web}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "web", "sql": "SELECT N'العملاء المحتملون' AS label, SUM([العملاء المحتملون]) AS value FROM {web}"},
+    {"title": "قمع الاكتساب", "type": "funnel", "table": "ads", "sql": "SELECT f.label, f.value FROM (SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value, 1 AS o FROM {ads} UNION ALL SELECT N'النقرات', SUM([النقرات]), 2 FROM {ads} UNION ALL SELECT N'الجلسات', SUM([الجلسات]), 3 FROM {web} UNION ALL SELECT N'الأحداث الرئيسية', SUM([الأحداث الرئيسية]), 4 FROM {web} UNION ALL SELECT N'العملاء المحتملون', SUM([العملاء المحتملون]), 5 FROM {web}) f ORDER BY f.o"},
+    {"title": "الجلسات حسب المصدر", "type": "bar", "table": "web", "xKey": "المصدر", "sql": "SELECT TOP 12 [المصدر], SUM([الجلسات]) AS [الجلسات] FROM {web} GROUP BY [المصدر] ORDER BY [الجلسات] DESC", "yKey": "الجلسات"},
+    {"title": "عدد الأحداث يوميًا", "type": "line", "table": "web", "xKey": "اليوم", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([عدد الأحداث]) AS [عدد الأحداث] FROM {web} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {web})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]", "yKey": "عدد الأحداث"},
+    {"title": "النقرات حسب الكلمة المفتاحية", "type": "bar", "table": "keywords", "xKey": "الكلمة المفتاحية", "sql": "SELECT TOP 12 [الكلمة المفتاحية], SUM([النقرات]) AS [النقرات] FROM {keywords} GROUP BY [الكلمة المفتاحية] ORDER BY [النقرات] DESC", "yKey": "النقرات"},
+    {"title": "أداء الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 a.[الحملة], SUM(a.[النقرات]) AS [النقرات], (SELECT SUM(w.[الجلسات]) FROM {web} w WHERE w.[الحملة] = a.[الحملة]) AS [الجلسات], (SELECT SUM(w.[الأحداث الرئيسية]) FROM {web} w WHERE w.[الحملة] = a.[الحملة]) AS [الأحداث الرئيسية], SUM(a.[الإنفاق]) AS [التكلفة], 100.0 * (SUM(CASE WHEN a.[التاريخ] > DATEADD(day, -30, mx.m) THEN a.[الإنفاق] END) - SUM(CASE WHEN a.[التاريخ] <= DATEADD(day, -30, mx.m) AND a.[التاريخ] > DATEADD(day, -60, mx.m) THEN a.[الإنفاق] END)) / NULLIF(SUM(CASE WHEN a.[التاريخ] <= DATEADD(day, -30, mx.m) AND a.[التاريخ] > DATEADD(day, -60, mx.m) THEN a.[الإنفاق] END), 0) AS [التغيّر ٪] FROM {ads} a CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {ads}) mx GROUP BY a.[الحملة] ORDER BY [التكلفة] DESC"}
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "db-pmax-campaigns",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة وجهاز",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "key": true,
+          "note": "نوع الجهاز: جوال، حاسب مكتبي، جهاز لوحي"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "التفاعلات",
+          "type": "number",
+          "note": "عدد التفاعلات مع الإعلان (نقرات ومشاهدات وتفاعل) كما تحسبها المنصة"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة التحويلات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة التحويلات المنسوبة للإعلان بعملة الحساب"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الجهاز", "table": "ads", "column": "الجهاز"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "التحويلات", "type": "kpi", "table": "ads", "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}"},
+    {"title": "تكلفة التحويل", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة التحويل' AS label, SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads}"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "ads", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([التفاعلات]), 0) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "التفاعلات", "type": "kpi", "table": "ads", "sql": "SELECT N'التفاعلات' AS label, SUM([التفاعلات]) AS value FROM {ads}"},
+    {"title": "التحويلات ومعدل التحويل", "type": "line", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([التحويلات]) AS [التحويلات], 100.0 * SUM([التحويلات]) / NULLIF(SUM([التفاعلات]), 0) AS [معدل التحويل ٪] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "التحويلات", "label": "التحويلات"}, {"key": "معدل التحويل ٪", "label": "معدل التحويل ٪"}]},
+    {"title": "النقرات حسب الجهاز", "type": "pie", "table": "ads", "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([النقرات]) AS value FROM {ads} GROUP BY [الجهاز] ORDER BY value DESC"},
+    {"title": "العائد على الإنفاق الإعلاني", "type": "line", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "yKey": "العائد على الإنفاق"},
+    {"title": "تكلفة التحويل", "type": "line", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "yKey": "تكلفة التحويل"},
+    {"title": "أداء الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], SUM([التفاعلات]) AS [التفاعلات], SUM([التحويلات]) AS [التحويلات], 100.0 * SUM([التحويلات]) / NULLIF(SUM([التفاعلات]), 0) AS [معدل التحويل ٪], SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل], SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد (ROAS)] FROM {ads} GROUP BY [الحملة] ORDER BY [التحويلات] DESC"}
+  ]
+}

@@ -59,15 +59,64 @@ public class TemplatesController : ControllerBase
     private readonly ChatToDashboard.Api.Users.PermissionsService _permissions;
 
     private readonly ChatToDashboard.Api.Freeform.FreeformDashboardTemplates _ffDashboards;
+    private readonly TemplateDataContracts _contracts;
     public TemplatesController(
         TemplateStore templates, ChatToDashboard.Api.Semantics.WidgetFeasibilityService feasibility,
-        ChatToDashboard.Api.Users.PermissionsService permissions, ChatToDashboard.Api.Freeform.FreeformDashboardTemplates ffDashboards)
+        ChatToDashboard.Api.Users.PermissionsService permissions, ChatToDashboard.Api.Freeform.FreeformDashboardTemplates ffDashboards,
+        TemplateDataContracts contracts)
     {
+        _contracts = contracts;
         _templates = templates;
         _feasibility = feasibility;
         _permissions = permissions;
         _ffDashboards = ffDashboards;
     }
+
+    /// <summary>
+    /// «صفحة بيانات» نموذج لوحة: جداوله وأعمدته الثابتة (الشكل نفسه في كل الكيانات واللوحات بصرف النظر عن
+    /// البيانات)، ولكل عمود العناصر والفلاتر التي تقرؤه — فتعرف الواجهة أي عمود يسقط حين يُحذف عنصره من اللوحة.
+    /// لا تُعاد جمل SQL هنا.
+    /// </summary>
+    [HttpGet("{id}/data-contract")]
+    public IActionResult DataContract(string id)
+    {
+        var c = _contracts.Find(id);
+        if (c is null) return NotFound(new { error = "لا صفحة بيانات معرَّفة لهذا النموذج بعد." });
+        var usage = TemplateDataContracts.Usage(c);
+        return Ok(new
+        {
+            id = c.Id,
+            interactive = c.Interactive,
+            widgets = c.Widgets.Select(w => new { title = w.Title, type = w.Type, table = w.Table }),
+            filters = c.Filters.Select(f => new { label = f.Label, table = f.Table, column = f.Column }),
+            tables = c.Tables.Select(t => new
+            {
+                key = t.Key,
+                name = t.Name,
+                grain = t.Grain,
+                columns = t.Columns.Select(col =>
+                {
+                    var u = usage[(t.Key, col.Name)];
+                    return new
+                    {
+                        name = col.Name,
+                        type = col.Type,
+                        concept = col.Concept,
+                        conceptLabel = col.Concept is null ? null : ChatToDashboard.Api.Semantics.ConceptCatalog.Find(col.Concept)?.Label,
+                        key = col.Key,
+                        values = col.Values,
+                        note = col.Note,
+                        widgets = u.Widgets,
+                        filters = u.Filters,
+                    };
+                }),
+            }),
+        });
+    }
+
+    /// <summary>معرّفات النماذج التي لها صفحة بيانات (لإظهار الزر في المعرض).</summary>
+    [HttpGet("data-contracts")]
+    public IActionResult DataContractIds() => Ok(new { ids = _contracts.Ids.OrderBy(x => x, StringComparer.Ordinal) });
 
     /// <summary>جدوى كل قالب لوحة لمشروع المستخدم الحالي، حتميًا من معاني أعمدته (طبقة المعنى):
     /// عدد العناصر القابلة للبناء وأكثر المفاهيم نقصًا. <c>buildable</c> null قبل تحليل أي جدول.</summary>

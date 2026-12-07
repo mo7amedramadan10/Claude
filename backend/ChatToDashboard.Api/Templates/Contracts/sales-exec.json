@@ -1,0 +1,55 @@
+{
+  "id": "sales-exec",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل طلب مبيعات",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الطلب الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ إنشاء الطلب"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "note": "المنطقة الجغرافية للطلب"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "note": "قطاع العميل"},
+        {"name": "المنتج", "type": "text", "concept": "product", "note": "المنتج أو الخدمة المباعة"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "قيمة الطلب بعملة المصدر"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الوحدات في الطلب"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل منطقة وشهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المنطقة", "type": "text", "concept": "region", "key": true, "note": "المنطقة التي يخصّها المستهدف"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة المبيعات المستهدفة للشهر"}
+      ]
+    },
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة في مسار البيع",
+      "columns": [
+        {"name": "رقم الصفقة", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الصفقة"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["تأهيل", "عرض", "تفاوض", "فوز"], "note": "مرحلة الصفقة الحالية"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "المنطقة", "table": "orders", "column": "المنطقة"},
+    {"label": "القطاع", "table": "orders", "column": "القطاع"},
+    {"label": "تاريخ الطلب", "table": "orders", "column": "تاريخ الطلب"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "عدد الطلبات", "type": "kpi", "table": "orders", "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "متوسط قيمة الطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "نسبة تحقيق المستهدف", "type": "kpi", "table": "orders", "sql": "SELECT N'نسبة تحقيق المستهدف ٪' AS label, 100.0 * (SELECT SUM([قيمة الطلب]) FROM {orders}) / NULLIF((SELECT SUM([المستهدف]) FROM {targets}), 0) AS value"},
+    {"title": "المبيعات الشهرية", "type": "line", "table": "orders", "xKey": "الشهر", "yKey": "المبيعات", "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "التوزيع حسب القطاع", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [القطاع] AS label, SUM([قيمة الطلب]) AS value FROM {orders} GROUP BY [القطاع] ORDER BY value DESC"},
+    {"title": "المبيعات حسب المنطقة", "type": "bar", "table": "orders", "xKey": "المنطقة", "yKey": "المبيعات", "sql": "SELECT TOP 12 [المنطقة], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} GROUP BY [المنطقة] ORDER BY [المبيعات] DESC"},
+    {"title": "مقارنة ربع سنوية", "type": "bar", "table": "orders", "xKey": "الربع", "yKey": "المبيعات", "sql": "SELECT TOP 8 CONCAT(YEAR([تاريخ الطلب]), N' ر', DATEPART(quarter, [تاريخ الطلب])) AS [الربع], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]), DATEPART(quarter, [تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب]), DATEPART(quarter, [تاريخ الطلب])"},
+    {"title": "أعلى المنتجات", "type": "table", "table": "orders", "sql": "SELECT TOP 10 [المنتج], SUM([قيمة الطلب]) AS [المبيعات], SUM([الكمية]) AS [الكمية], COUNT(DISTINCT [رقم الطلب]) AS [عدد الطلبات] FROM {orders} GROUP BY [المنتج] ORDER BY [المبيعات] DESC"},
+    {"title": "مراحل الصفقات", "type": "funnel", "table": "deals", "sql": "SELECT [المرحلة] AS label, COUNT(*) AS value FROM {deals} GROUP BY [المرحلة] ORDER BY value DESC"}
+  ]
+}

@@ -50,4 +50,7 @@
     <EmbeddedResource Include="Integrations/vendor/chart.umd.js" LogicalName="vendor.chart.umd.js" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Templates\Contracts\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

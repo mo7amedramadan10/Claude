@@ -1,0 +1,80 @@
+{
+  "id": "db-app-ad-campaigns",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء حملات التطبيق",
+      "grain": "صف لكل يوم وحملة ودولة ومتجر",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "الدولة التي ظهر فيها الإعلان"
+        },
+        {
+          "name": "المتجر",
+          "type": "text",
+          "key": true,
+          "note": "متجر التطبيقات: App Store أو Google Play"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التثبيتات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد تثبيتات التطبيق المنسوبة للإعلان"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "المتجر", "table": "ads", "column": "المتجر"},
+    {"label": "الدولة", "table": "ads", "column": "الدولة"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "النقرات", "type": "kpi", "table": "ads", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "ads", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "التكلفة", "type": "kpi", "table": "ads", "sql": "SELECT N'التكلفة' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "التثبيتات", "type": "kpi", "table": "ads", "sql": "SELECT N'التثبيتات' AS label, SUM([التثبيتات]) AS value FROM {ads}"},
+    {"title": "تكلفة الاكتساب (CPA)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة الاكتساب' AS label, SUM([الإنفاق]) / NULLIF(SUM([التثبيتات]), 0) AS value FROM {ads}"},
+    {"title": "التثبيتات وتكلفة الاكتساب", "type": "line", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([التثبيتات]) AS [التثبيتات], SUM([الإنفاق]) / NULLIF(SUM([التثبيتات]), 0) AS [تكلفة الاكتساب] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "التثبيتات", "label": "التثبيتات"}, {"key": "تكلفة الاكتساب", "label": "تكلفة الاكتساب"}]},
+    {"title": "الإنفاق حسب الدولة", "type": "pie", "table": "ads", "sql": "SELECT TOP 6 [الدولة] AS label, SUM([الإنفاق]) AS value FROM {ads} GROUP BY [الدولة] ORDER BY value DESC"},
+    {"title": "أداء الحملات حسب الدولة", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الدولة], SUM([مرات الظهور]) AS [الظهور], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], SUM([الإنفاق]) AS [التكلفة], SUM([التثبيتات]) AS [التثبيتات], SUM([الإنفاق]) / NULLIF(SUM([التثبيتات]), 0) AS [تكلفة الاكتساب], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} GROUP BY [الدولة] ORDER BY [التكلفة] DESC"}
+  ]
+}

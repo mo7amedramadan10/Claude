@@ -5028,6 +5028,9 @@ function openDashGalPreview(d) {
           <button type="button" class="btn btn-soft" id="gal-demo-btn">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>معاينة تفاعلية بأرقام توضيحية
           </button>` : ''}
+          <button type="button" class="btn btn-soft" id="gal-data-btn">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>صفحة البيانات
+          </button>
           <span class="muted" style="font-size:var(--fs-xs)">${galHost.kind === 'ff' ? 'يُرفق النموذج في المحادثة، ثم اكتب ما تريده بالتحديد ويُبنى عليه كصفحة لوحة بهوية مشروعك وبياناته.' : 'تُنشأ لوحة جديدة ببيانات مشروعك، وتقدر تعدّلها بعدها من المحادثة.'}</span>
         </div>
       </div>
@@ -5037,6 +5040,7 @@ function openDashGalPreview(d) {
     galEl('list').classList.remove('hidden');
   });
   el('gal-use-btn').addEventListener('click', () => galUseTemplate(d));
+  el('gal-data-btn')?.addEventListener('click', () => openTemplateData(d.id, d.name));
   el('gal-demo-btn')?.addEventListener('click', () => {
     if (d.renderKind === 'network') return openNetworkGalDemo(d);
     if (d.renderKind === 'workflow') return openWorkflowGalDemo(d);
@@ -13965,6 +13969,16 @@ function ddTable() { return (DD.ov?.tables || []).find(t => t.id === DD.tid) || 
 async function openDashData(focusTable) {
   const d = state.dashboard;
   if (!d || !(d.widgets || []).length || state.shareId) return;
+  // لوحة مبنية على نموذج له صفحة بيانات: تُفتح صفحة بيانات النموذج (الجداول والأعمدة الثابتة) أولًا.
+  if (!focusTable && !d.renderKind && d.templateKey) {
+    const c = await ddContract(d.templateKey);
+    if (c) { ddOpenTemplate(c, d.name || '', { dashboard: true }); return; }
+  }
+  return openDashDataCopy(focusTable);
+}
+async function openDashDataCopy(focusTable) {
+  const d = state.dashboard;
+  if (!d || !(d.widgets || []).length || state.shareId) return;
   if (d.renderKind) { alert('اللوحات التفاعلية تقرأ بياناتها من جداول المصادر مباشرة، ولا تدعم بيانات خاصة باللوحة بعد.'); return; }
   if (state.dashboardRole === 'viewer') { alert('بيانات اللوحة يفتحها مالكها أو محرّرها.'); return; }
   // اللوحة يجب أن تكون محفوظة وبآخر حالتها (النسخ والتوجيه يجريان على النسخة المحفوظة).
@@ -13982,9 +13996,102 @@ function closeDashData() {
   if (el('dash-data-modal').classList.contains('hidden')) return;
   el('dash-data-modal').classList.add('hidden');
   DD.seq++;
+  if (DD.tpl) { DD.tpl = null; return; }
   if (DD.dirty && state.dashboard && state.currentHistoryId === DD.hid) applyFilters();
   loadDashDataSummary();
 }
+// ---------- صفحة بيانات النموذج: جداول وأعمدة ثابتة لكل نموذج (عقد البيانات) ----------
+// الشكل نفسه في كل الكيانات واللوحات المبنية على النموذج بصرف النظر عن البيانات. العمود الذي حُذفت كل
+// عناصره من اللوحة يسقط من الصفحة. ربط كل عمود بمصدره وملؤه خطوة تالية — حتى ذلك كل عمود «بلا مقابل».
+const DD_CONTRACTS = {};
+const DD_TPL_TYPE = { text: 'نص', number: 'رقم', date: 'تاريخ' };
+async function ddContract(id) {
+  if (!id) return null;
+  if (id in DD_CONTRACTS) return DD_CONTRACTS[id];
+  try {
+    const r = await fetch(`/api/templates/${encodeURIComponent(id)}/data-contract`);
+    DD_CONTRACTS[id] = r.ok ? await r.json() : null;
+  } catch { return null; }
+  return DD_CONTRACTS[id];
+}
+async function openTemplateData(id, name) {
+  const c = await ddContract(id);
+  if (!c) { alert('لا صفحة بيانات معرَّفة لهذا النموذج بعد.'); return; }
+  ddOpenTemplate(c, name || '', { dashboard: false });
+}
+function ddOpenTemplate(contract, name, opts) {
+  DD.seq++;
+  DD.tpl = { c: contract, name, dashboard: !!opts.dashboard, table: contract.tables[0]?.key || null, showDropped: false };
+  el('dd-title').textContent = 'صفحة البيانات' + (name ? ` — ${name}` : '');
+  ddMsg('');
+  el('dash-data-modal').classList.remove('hidden');
+  ddRenderTemplate();
+  el('dd-close').focus();
+}
+// عناوين عناصر النموذج الباقية في اللوحة المفتوحة (العنوان الأصلي يُحفظ في templateTitle عند إعادة التسمية).
+function ddTplPresentTitles() {
+  if (!DD.tpl?.dashboard || !state.dashboard) return null;
+  return new Set((state.dashboard.widgets || []).map(w => w.templateTitle || w.title));
+}
+function ddTplDropped(col, present) {
+  if (!present || col.key) return false;
+  const usedByWidget = (col.widgets || []).some(t => present.has(t));
+  return !usedByWidget && !(col.filters || []).length;
+}
+function ddRenderTemplate() {
+  const T = DD.tpl; const c = T.c; const body = el('dd-body');
+  const present = ddTplPresentTitles();
+  const t = c.tables.find(x => x.key === T.table) || c.tables[0];
+  const live = col => !ddTplDropped(col, present);
+  const cols = t.columns.filter(col => T.showDropped || live(col));
+  const dropped = t.columns.filter(col => !live(col));
+  const count = x => x.columns.filter(live).length;
+  const usedText = col => {
+    const all = col.widgets || []; const on = present ? all.filter(w => present.has(w)) : all;
+    const f = (col.filters || []).length ? ` · فلتر: ${col.filters.map(esc).join('، ')}` : '';
+    if (!on.length) return (col.key ? 'مفتاح الصف' : (col.filters || []).length ? '' : 'لا عنصر يستخدمه') + f;
+    return `${on.length === 1 ? 'عنصر واحد' : `${ddNum(on.length)} عناصر`}${f}`;
+  };
+  body.innerHTML = `
+    ${T.dashboard ? `<div class="dd-viewsw" role="group" aria-label="عرض البيانات">
+      <button type="button" class="dd-tab on" aria-pressed="true">صفحة بيانات النموذج</button>
+      <button type="button" class="dd-tab" aria-pressed="false" id="dd-tpl-to-copy">بيانات المصادر الحالية</button>
+    </div>` : ''}
+    <p class="dd-info">هذه صفحة البيانات الثابتة لنموذج <b>${esc(T.name || c.id)}</b>: الجداول والأعمدة نفسها في كل لوحة تُبنى عليه، وكل عناصر اللوحة تُحسب منها.${c.interactive ? ' (نموذج تفاعلي: أسماء الأعمدة هنا هي المفاتيح التي يقرؤها المحرّك.)' : ''}</p>
+    ${c.tables.length > 1 ? `<div class="dd-tabs" role="tablist" aria-label="جداول النموذج">${c.tables.map(x =>
+      `<button type="button" role="tab" class="dd-tab${x.key === t.key ? ' on' : ''}" aria-selected="${x.key === t.key}" data-dd-ttab="${esc(x.key)}">${esc(x.name)}<small>${ddNum(count(x))} عمود</small></button>`).join('')}</div>` : ''}
+    <div class="dd-tpl-head">
+      <span><b>${esc(t.name)}</b>${t.grain ? ` — ${esc(t.grain)}` : ''}</span>
+      <span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(cols.filter(live).length)} عمود بلا مقابل في المصدر بعد</span>
+    </div>
+    <div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
+      <table class="dd-table dd-tpl-table">
+        <thead>
+          <tr>${cols.map(col => `<th scope="col" class="${live(col) ? 'nomatch' : 'dropped'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}</tr>
+          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${live(col) ? 'nomatch' : 'dropped'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${live(col) ? '<span class="dd-tpl-miss"><span aria-hidden="true">✕</span> لا يوجد له مقابل</span>' : '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>'}</th>`).join('')}</tr>
+        </thead>
+        <tbody><tr><td colspan="${cols.length || 1}" class="dd-tpl-empty">لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود.</td></tr></tbody>
+      </table>
+    </div>
+    ${dropped.length ? `<p class="dd-info dd-tpl-droppednote"><span aria-hidden="true">ℹ️</span> ${dropped.length === 1 ? 'عمود واحد سقط' : `${ddNum(dropped.length)} أعمدة سقطت`} من الصفحة لأن عناصرها حُذفت من هذه اللوحة: ${dropped.map(x => esc(x.name)).join('، ')}. <button type="button" class="link-btn" id="dd-tpl-dropped">${T.showDropped ? 'إخفاؤها' : 'إظهارها'}</button></p>` : ''}
+    <h4 class="dd-tpl-h">تعريف الأعمدة</h4>
+    <div class="dd-table-wrap dd-tpl-defs">
+      <table class="dd-table">
+        <thead><tr><th scope="col">العمود</th><th scope="col">النوع</th><th scope="col">ما يُكتب فيه</th><th scope="col">القيم المعتمدة</th><th scope="col">يستخدمه</th></tr></thead>
+        <tbody>${cols.map(col => `<tr class="${live(col) ? '' : 'dropped'}">
+          <th scope="row">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}${col.conceptLabel ? `<small class="muted"> · ${esc(col.conceptLabel)}</small>` : ''}</th>
+          <td>${esc(DD_TPL_TYPE[col.type] || col.type)}</td>
+          <td>${esc(col.note || '')}</td>
+          <td>${(col.values || []).map(v => `<span class="dd-badge">${esc(v)}</span>`).join(' ')}</td>
+          <td title="${esc(((present ? (col.widgets || []).filter(w => present.has(w)) : col.widgets) || []).join('، '))}">${esc(usedText(col))}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  body.querySelectorAll('[data-dd-ttab]').forEach(b => b.addEventListener('click', () => { T.table = b.dataset.ddTtab; ddRenderTemplate(); }));
+  el('dd-tpl-dropped')?.addEventListener('click', () => { T.showDropped = !T.showDropped; ddRenderTemplate(); });
+  el('dd-tpl-to-copy')?.addEventListener('click', () => { DD.tpl = null; openDashDataCopy(); });
+}
+
 async function ddLoad() {
   const seq = ++DD.seq;
   const res = await fetch(ddApi(''));

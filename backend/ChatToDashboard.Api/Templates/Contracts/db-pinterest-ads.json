@@ -1,0 +1,101 @@
+{
+  "id": "db-pinterest-ads",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وإعلان (مع حملته ومجموعته)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مجموعة الإعلانات",
+          "type": "text",
+          "key": true,
+          "note": "اسم المجموعة الإعلانية داخل الحملة"
+        },
+        {
+          "name": "الإعلان",
+          "type": "text",
+          "key": true,
+          "note": "اسم الإعلان"
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "is_active",
+          "values": [
+            "نشط",
+            "متوقف"
+          ],
+          "note": "حالة الإعلان الحالية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "التفاعلات",
+          "type": "number",
+          "note": "عدد التفاعلات مع الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "قيمة التحويلات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة التحويلات المنسوبة للإعلان بعملة الحساب"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"},
+    {"label": "مجموعة الإعلانات", "table": "ads", "column": "مجموعة الإعلانات"},
+    {"label": "حالة الإعلان", "table": "ads", "column": "الحالة"}
+  ],
+  "widgets": [
+    {"title": "الإنفاق", "type": "kpi", "table": "ads", "sql": "SELECT N'الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "التفاعلات", "type": "kpi", "table": "ads", "sql": "SELECT N'التفاعلات' AS label, SUM([التفاعلات]) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "معدل النقر المدفوع", "type": "kpi", "table": "ads", "sql": "SELECT N'معدل النقر المدفوع ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة الألف ظهور (CPM)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة الألف ظهور' AS label, 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "الإنفاق والظهور", "type": "line", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الإنفاق]) AS [الإنفاق], SUM([مرات الظهور]) AS [مرات الظهور] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "الإنفاق", "label": "الإنفاق"}, {"key": "مرات الظهور", "label": "مرات الظهور"}]},
+    {"title": "الإنفاق حسب الحملة", "type": "pie", "table": "ads", "sql": "SELECT TOP 6 [الحملة] AS label, SUM([الإنفاق]) AS value FROM {ads} GROUP BY [الحملة] ORDER BY value DESC"},
+    {"title": "الظهور حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([مرات الظهور]) AS [مرات الظهور] FROM {ads} GROUP BY [الحملة] ORDER BY [مرات الظهور] DESC", "yKey": "مرات الظهور"},
+    {"title": "الإنفاق حسب مجموعة الإعلانات", "type": "bar", "table": "ads", "xKey": "مجموعة الإعلانات", "sql": "SELECT TOP 12 [مجموعة الإعلانات], SUM([الإنفاق]) AS [الإنفاق] FROM {ads} GROUP BY [مجموعة الإعلانات] ORDER BY [الإنفاق] DESC", "yKey": "الإنفاق"},
+    {"title": "الحملات النشطة", "type": "kpi", "table": "ads", "sql": "SELECT N'الحملات النشطة' AS label, COUNT(DISTINCT CASE WHEN [الحالة] = N'نشط' THEN [الحملة] END) AS value FROM {ads}"},
+    {"title": "مجموعات الإعلانات", "type": "kpi", "table": "ads", "sql": "SELECT N'مجموعات الإعلانات' AS label, COUNT(DISTINCT [مجموعة الإعلانات]) AS value FROM {ads}"},
+    {"title": "الإعلانات النشطة", "type": "kpi", "table": "ads", "sql": "SELECT N'الإعلانات النشطة' AS label, COUNT(DISTINCT CASE WHEN [الحالة] = N'نشط' THEN [الإعلان] END) AS value FROM {ads}"},
+    {"title": "نظرة على الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], SUM([الإنفاق]) AS [الإنفاق], SUM([مرات الظهور]) AS [مرات الظهور], SUM([التفاعلات]) AS [التفاعلات], SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد] FROM {ads} GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"},
+    {"title": "نظرة على مجموعات الإعلانات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [مجموعة الإعلانات] AS [المجموعة], SUM([الإنفاق]) AS [الإنفاق], SUM([مرات الظهور]) AS [مرات الظهور], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪] FROM {ads} GROUP BY [مجموعة الإعلانات] ORDER BY [الإنفاق] DESC"},
+    {"title": "نظرة على الإعلانات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الإعلان], SUM([الإنفاق]) AS [الإنفاق], SUM([مرات الظهور]) AS [مرات الظهور], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} GROUP BY [الإعلان] ORDER BY [الإنفاق] DESC"}
+  ]
+}

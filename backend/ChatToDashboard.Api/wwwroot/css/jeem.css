@@ -4691,3 +4691,19 @@ body.ff-full-on { overflow: hidden; }
 .jeem-scope .link-badge.dd-link.on { border-style: solid; border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 .jeem-scope .link-badge.dd-link:disabled { cursor: default; opacity: .8; }
 #dash-data-modal .dd-key label { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+/* صفحة بيانات النموذج (عقد البيانات): أعمدة ثابتة، والعمود بلا مقابل في المصدر بالأحمر */
+#dash-data-modal .dd-viewsw { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+#dash-data-modal .dd-tpl-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--fs-sm); flex: none; }
+#dash-data-modal .dd-badge.st-nomatch { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: color-mix(in srgb, var(--danger) 9%, transparent); }
+#dash-data-modal .dd-tpl-wrap { flex: none; max-height: none; }
+#dash-data-modal .dd-tpl-table th.nomatch { background: color-mix(in srgb, var(--danger) 9%, var(--surface)); border-bottom-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+#dash-data-modal .dd-tpl-table th.dropped, #dash-data-modal tr.dropped > * { color: var(--ink-3); text-decoration: line-through; }
+#dash-data-modal .dd-tpl-sub th { position: static; font-weight: 400; font-size: var(--fs-xs); }
+#dash-data-modal .dd-tpl-type { display: block; color: var(--ink-3); }
+#dash-data-modal .dd-tpl-miss { display: block; color: var(--danger); font-weight: 700; }
+#dash-data-modal th.dropped .dd-tpl-miss { color: var(--ink-3); font-weight: 400; text-decoration: none; }
+#dash-data-modal .dd-tpl-empty { text-align: center; color: var(--ink-3); padding: 22px 12px; max-width: none; }
+#dash-data-modal .dd-tpl-h { margin: 4px 0 0; font-size: var(--fs-sm); flex: none; }
+#dash-data-modal .dd-tpl-defs { flex: 1 1 auto; min-height: 140px; }
+#dash-data-modal .dd-tpl-defs th[scope="row"] { position: static; background: none; white-space: nowrap; font-weight: 700; }

@@ -1,0 +1,127 @@
+{
+  "id": "db-paid-social-search",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم ومنصة وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "values": [
+            "فيسبوك",
+            "جوجل"
+          ],
+          "note": "المنصة الإعلانية التي يخصّها الصف"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة التحويلات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة التحويلات المنسوبة للإعلان بعملة الحساب"
+        }
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "أداء الكلمات المفتاحية",
+      "grain": "صف لكل يوم وكلمة مفتاحية",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "المنصة", "table": "ads", "column": "المنصة"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "إجمالي الإنفاق", "type": "kpi", "table": "ads", "sql": "SELECT N'إجمالي الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "إنفاق فيسبوك", "type": "kpi", "table": "ads", "sql": "SELECT N'إنفاق فيسبوك' AS label, SUM(CASE WHEN [المنصة] = N'فيسبوك' THEN [الإنفاق] END) AS value FROM {ads}"},
+    {"title": "إنفاق جوجل", "type": "kpi", "table": "ads", "sql": "SELECT N'إنفاق جوجل' AS label, SUM(CASE WHEN [المنصة] = N'جوجل' THEN [الإنفاق] END) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة التحويلات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة التحويل (جوجل)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة التحويل (جوجل)' AS label, SUM(CASE WHEN [المنصة] = N'جوجل' THEN [الإنفاق] END) / NULLIF(SUM(CASE WHEN [المنصة] = N'جوجل' THEN [التحويلات] END), 0) AS value FROM {ads}"},
+    {"title": "مقارنة المنصتين: معدل النقر", "type": "bar", "table": "ads", "xKey": "المنصة", "sql": "SELECT TOP 12 [المنصة], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪] FROM {ads} GROUP BY [المنصة] ORDER BY [معدل النقر ٪] DESC", "yKey": "معدل النقر ٪"},
+    {"title": "مقارنة المنصتين: تكلفة النقرة", "type": "bar", "table": "ads", "xKey": "المنصة", "sql": "SELECT TOP 12 [المنصة], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {ads} GROUP BY [المنصة] ORDER BY [تكلفة النقرة] DESC", "yKey": "تكلفة النقرة"},
+    {"title": "مقارنة المنصتين: الظهور", "type": "bar", "table": "ads", "xKey": "المنصة", "sql": "SELECT TOP 12 [المنصة], SUM([مرات الظهور]) AS [مرات الظهور] FROM {ads} GROUP BY [المنصة] ORDER BY [مرات الظهور] DESC", "yKey": "مرات الظهور"},
+    {"title": "الحملات حسب الإنفاق", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], [المنصة], SUM([الإنفاق]) AS [الإنفاق], SUM([مرات الظهور]) AS [مرات الظهور] FROM {ads} GROUP BY [الحملة], [المنصة] ORDER BY [الإنفاق] DESC"},
+    {"title": "أداء الكلمات المفتاحية", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [الكلمة المفتاحية] AS [الكلمة], SUM([مرات الظهور]) AS [مرات الظهور], SUM([النقرات]) AS [النقرات], SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {keywords} GROUP BY [الكلمة المفتاحية] ORDER BY [النقرات] DESC"}
+  ]
+}

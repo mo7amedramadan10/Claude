@@ -1,0 +1,38 @@
+{
+  "id": "db-site-ad-monetization",
+  "tables": [
+    {
+      "key": "ad_revenue",
+      "name": "إيرادات الإعلانات",
+      "grain": "صف لكل يوم ودولة ونوع عرض كما يُصدَّر من منصة الإعلانات",
+      "columns": [
+        {"name": "التاريخ", "type": "date", "concept": "period", "key": true, "note": "يوم التقرير"},
+        {"name": "الدولة", "type": "text", "concept": "region", "key": true, "note": "دولة الزائر"},
+        {"name": "نوع العرض", "type": "text", "concept": "category", "key": true, "note": "نوع عرض السعر مثل CPC أو CPM أو vCPM أو CPE"},
+        {"name": "الأرباح التقديرية", "type": "number", "concept": "revenue", "note": "الأرباح الإعلانية التقديرية بالريال"},
+        {"name": "مشاهدات الصفحات", "type": "number", "concept": "visits", "note": "عدد مشاهدات الصفحات التي عُرضت فيها إعلانات"},
+        {"name": "مرات الظهور", "type": "number", "concept": "impressions", "note": "عدد مرات ظهور الإعلانات"},
+        {"name": "النقرات", "type": "number", "concept": "clicks", "note": "عدد النقرات على الإعلانات"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ad_revenue", "column": "التاريخ"},
+    {"label": "الدولة", "table": "ad_revenue", "column": "الدولة"},
+    {"label": "نوع العرض", "table": "ad_revenue", "column": "نوع العرض"}
+  ],
+  "widgets": [
+    {"title": "الأرباح التقديرية", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'الأرباح التقديرية (ر.س)' AS label, SUM([الأرباح التقديرية]) AS value FROM {ad_revenue}"},
+    {"title": "العائد لكل ألف صفحة", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'العائد لكل ألف صفحة (ر.س)' AS label, 1000.0 * SUM([الأرباح التقديرية]) / NULLIF(SUM([مشاهدات الصفحات]), 0) AS value FROM {ad_revenue}"},
+    {"title": "العائد لكل ألف ظهور", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'العائد لكل ألف ظهور (ر.س)' AS label, 1000.0 * SUM([الأرباح التقديرية]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ad_revenue}"},
+    {"title": "مشاهدات الصفحات", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'مشاهدات الصفحات' AS label, SUM([مشاهدات الصفحات]) AS value FROM {ad_revenue}"},
+    {"title": "ظهور الصفحات", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'مرات ظهور الإعلانات' AS label, SUM([مرات الظهور]) AS value FROM {ad_revenue}"},
+    {"title": "النقرات", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ad_revenue}"},
+    {"title": "تكلفة النقرة", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'تكلفة النقرة (ر.س)' AS label, SUM([الأرباح التقديرية]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ad_revenue}"},
+    {"title": "معدل النقر للصفحات", "type": "kpi", "table": "ad_revenue", "sql": "SELECT N'معدل النقر للصفحات ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مشاهدات الصفحات]), 0) AS value FROM {ad_revenue}"},
+    {"title": "الأرباح التقديرية يوميًا", "type": "line", "table": "ad_revenue", "xKey": "اليوم", "yKey": "الأرباح", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([الأرباح التقديرية]) AS [الأرباح] FROM {ad_revenue} WHERE [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {ad_revenue})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]"},
+    {"title": "الأرباح حسب نوع العرض", "type": "pie", "table": "ad_revenue", "sql": "SELECT TOP 6 [نوع العرض] AS label, SUM([الأرباح التقديرية]) AS value FROM {ad_revenue} GROUP BY [نوع العرض] ORDER BY value DESC"},
+    {"title": "الأرباح حسب الدولة", "type": "bar", "table": "ad_revenue", "xKey": "الدولة", "yKey": "الأرباح", "sql": "SELECT TOP 12 [الدولة], SUM([الأرباح التقديرية]) AS [الأرباح] FROM {ad_revenue} GROUP BY [الدولة] ORDER BY [الأرباح] DESC"},
+    {"title": "العائد لكل ألف صفحة", "type": "line", "table": "ad_revenue", "xKey": "الشهر", "yKey": "العائد لكل ألف صفحة", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], 1000.0 * SUM([الأرباح التقديرية]) / NULLIF(SUM([مشاهدات الصفحات]), 0) AS [العائد لكل ألف صفحة] FROM {ad_revenue} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]"}
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "db-ppc-adgroups-keywords",
+  "tables": [
+    {
+      "key": "keywords",
+      "name": "أداء الكلمات المفتاحية",
+      "grain": "صف لكل يوم وكلمة مفتاحية (مع حملتها ومجموعتها الإعلانية)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مجموعة الإعلانات",
+          "type": "text",
+          "key": true,
+          "note": "اسم المجموعة الإعلانية داخل الحملة"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "keywords", "column": "التاريخ"},
+    {"label": "الحملة", "table": "keywords", "column": "الحملة"},
+    {"label": "المجموعة الإعلانية", "table": "keywords", "column": "مجموعة الإعلانات"}
+  ],
+  "widgets": [
+    {"title": "مرات الظهور", "type": "kpi", "table": "keywords", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {keywords}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "keywords", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {keywords}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "keywords", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {keywords}"},
+    {"title": "التحويلات", "type": "kpi", "table": "keywords", "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {keywords}"},
+    {"title": "معدل التحويل", "type": "kpi", "table": "keywords", "sql": "SELECT N'معدل التحويل ٪' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS value FROM {keywords}"},
+    {"title": "النقرات ومعدل النقر حسب المجموعة الإعلانية", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [مجموعة الإعلانات] AS [المجموعة الإعلانية], [الحملة], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], 100.0 * (SUM(CASE WHEN [التاريخ] > DATEADD(day, -30, mx.m) THEN [النقرات] END) - SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [النقرات] END)) / NULLIF(SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [النقرات] END), 0) AS [التغيّر ٪] FROM {keywords} CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {keywords}) mx GROUP BY [مجموعة الإعلانات], [الحملة], mx.m ORDER BY [النقرات] DESC"},
+    {"title": "النقرات ومعدل النقر حسب الكلمة", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [الكلمة المفتاحية], [الحملة], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], 100.0 * (SUM(CASE WHEN [التاريخ] > DATEADD(day, -30, mx.m) THEN [النقرات] END) - SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [النقرات] END)) / NULLIF(SUM(CASE WHEN [التاريخ] <= DATEADD(day, -30, mx.m) AND [التاريخ] > DATEADD(day, -60, mx.m) THEN [النقرات] END), 0) AS [الاتجاه ٪] FROM {keywords} CROSS JOIN (SELECT MAX([التاريخ]) AS m FROM {keywords}) mx GROUP BY [الكلمة المفتاحية], [الحملة], mx.m ORDER BY [النقرات] DESC"}
+  ]
+}

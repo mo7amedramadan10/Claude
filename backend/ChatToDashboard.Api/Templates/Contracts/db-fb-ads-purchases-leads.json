@@ -1,0 +1,85 @@
+{
+  "id": "db-fb-ads-purchases-leads",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "نقرات الروابط",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على رابط الإعلان المؤدي للموقع"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "الوصول",
+          "type": "number",
+          "note": "عدد الأشخاص الذين شاهدوا الإعلان"
+        },
+        {
+          "name": "المشتريات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد عمليات الشراء المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة المشتريات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المشتريات المنسوبة للإعلان بعملة الحساب"
+        },
+        {
+          "name": "العملاء المحتملون",
+          "type": "number",
+          "note": "عدد العملاء المحتملين المسجَّلين"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "المبلغ المنفق", "type": "kpi", "table": "ads", "sql": "SELECT N'المبلغ المنفق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "تكلفة العميل المحتمل", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة العميل المحتمل' AS label, SUM([الإنفاق]) / NULLIF(SUM([العملاء المحتملون]), 0) AS value FROM {ads}"},
+    {"title": "المشتريات", "type": "kpi", "table": "ads", "sql": "SELECT N'المشتريات' AS label, SUM([المشتريات]) AS value FROM {ads}"},
+    {"title": "العملاء المحتملون", "type": "kpi", "table": "ads", "sql": "SELECT N'العملاء المحتملون' AS label, SUM([العملاء المحتملون]) AS value FROM {ads}"},
+    {"title": "المشتريات حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([المشتريات]) AS [المشتريات] FROM {ads} GROUP BY [الحملة] ORDER BY [المشتريات] DESC", "yKey": "المشتريات"},
+    {"title": "العملاء المحتملون حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([العملاء المحتملون]) AS [العملاء المحتملون] FROM {ads} GROUP BY [الحملة] ORDER BY [العملاء المحتملون] DESC", "yKey": "العملاء المحتملون"},
+    {"title": "النقرات حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([النقرات]) AS [النقرات (الكل)], SUM([نقرات الروابط]) AS [نقرات الروابط] FROM {ads} GROUP BY [الحملة] ORDER BY [النقرات (الكل)] DESC", "series": [{"key": "النقرات (الكل)", "label": "النقرات (الكل)"}, {"key": "نقرات الروابط", "label": "نقرات الروابط"}]},
+    {"title": "تفاصيل الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], SUM([الوصول]) AS [الوصول], 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([مرات الظهور]), 0) AS [تكلفة الألف ظهور], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], SUM([قيمة المشتريات]) AS [قيمة المشتريات], SUM([قيمة المشتريات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} GROUP BY [الحملة] ORDER BY [قيمة المشتريات] DESC"}
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "db-fb-ads-ecommerce",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "نقرات الروابط",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على رابط الإعلان المؤدي للموقع"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "الوصول",
+          "type": "number",
+          "note": "عدد الأشخاص الذين شاهدوا الإعلان"
+        },
+        {
+          "name": "المشتريات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد عمليات الشراء المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة المشتريات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المشتريات المنسوبة للإعلان بعملة الحساب"
+        },
+        {
+          "name": "العملاء المحتملون",
+          "type": "number",
+          "note": "عدد العملاء المحتملين المسجَّلين"
+        },
+        {
+          "name": "التفاعلات",
+          "type": "number",
+          "note": "عدد التفاعلات مع الإعلان"
+        },
+        {
+          "name": "التعليقات",
+          "type": "number",
+          "note": "عدد التعليقات على المنشور"
+        },
+        {
+          "name": "المشاركات",
+          "type": "number",
+          "note": "عدد مرات مشاركة المنشور"
+        }
+      ]
+    },
+    {
+      "key": "budgets",
+      "name": "ميزانيات الحملات",
+      "grain": "صف لكل حملة",
+      "columns": [
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الميزانية",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية القصوى المعتمدة للحملة"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "عمليات الشراء", "type": "kpi", "table": "ads", "sql": "SELECT N'عمليات الشراء' AS label, SUM([المشتريات]) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة المشتريات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "الميزانية المنفقة", "type": "kpi", "table": "ads", "sql": "SELECT N'الميزانية المنفقة' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "نقرات الروابط", "type": "kpi", "table": "ads", "sql": "SELECT N'نقرات الروابط' AS label, SUM([نقرات الروابط]) AS value FROM {ads}"},
+    {"title": "تكلفة الألف ظهور (CPM)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة الألف ظهور' AS label, 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([نقرات الروابط]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة العميل المحتمل (CPL)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة العميل المحتمل' AS label, SUM([الإنفاق]) / NULLIF(SUM([العملاء المحتملون]), 0) AS value FROM {ads}"},
+    {"title": "عمليات الشراء يوميًا", "type": "line", "table": "ads", "xKey": "اليوم", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([المشتريات]) AS [عمليات الشراء] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]", "yKey": "عمليات الشراء"},
+    {"title": "المشتريات حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([المشتريات]) AS [المشتريات] FROM {ads} GROUP BY [الحملة] ORDER BY [المشتريات] DESC", "yKey": "المشتريات"},
+    {"title": "العائد على الإنفاق حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([قيمة المشتريات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} GROUP BY [الحملة] ORDER BY [العائد على الإنفاق] DESC", "yKey": "العائد على الإنفاق"},
+    {"title": "تفاعل المنشورات", "type": "bar", "table": "ads", "xKey": "الشهر", "sql": "SELECT TOP 12 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([التفاعلات]) AS [التفاعلات], SUM([التعليقات]) AS [التعليقات], SUM([المشاركات]) AS [المشاركات] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > EOMONTH((SELECT MAX([التاريخ]) FROM {ads}), -12) GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "التفاعلات", "label": "التفاعلات"}, {"key": "التعليقات", "label": "التعليقات"}, {"key": "المشاركات", "label": "المشاركات"}]},
+    {"title": "أداء الحملات", "type": "table", "table": "ads", "sql": "SELECT TOP 10 [الحملة], SUM([الإنفاق]) AS [الإنفاق], SUM([الوصول]) AS [الوصول], 1.0 * SUM([مرات الظهور]) / NULLIF(SUM([الوصول]), 0) AS [التكرار], SUM([المشتريات]) AS [المشتريات], SUM([قيمة المشتريات]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق] FROM {ads} GROUP BY [الحملة] ORDER BY [الإنفاق] DESC"},
+    {"title": "تقدّم الميزانية", "type": "pie", "table": "ads", "sql": "SELECT N'المنفق' AS label, SUM([الإنفاق]) AS value FROM {ads} UNION ALL SELECT N'المتبقي من الميزانية', CASE WHEN (SELECT SUM([الميزانية]) FROM {budgets}) > ISNULL((SELECT SUM([الإنفاق]) FROM {ads}), 0) THEN (SELECT SUM([الميزانية]) FROM {budgets}) - ISNULL((SELECT SUM([الإنفاق]) FROM {ads}), 0) ELSE 0 END"}
+  ]
+}

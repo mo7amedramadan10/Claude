@@ -1,0 +1,75 @@
+{
+  "id": "pl-opportunities-tracker",
+  "tables": [
+    {
+      "key": "opportunities",
+      "name": "الفرص",
+      "grain": "صف لكل فرصة أو عرض",
+      "columns": [
+        {"name": "رقم الفرصة", "type": "text", "concept": "record_id", "key": true, "note": "الرقم المرجعي الفريد للفرصة"},
+        {"name": "اسم الفرصة", "type": "text", "concept": "name", "note": "عنوان الفرصة أو المنافسة"},
+        {"name": "مدير الحساب", "type": "text", "concept": "owner", "note": "مدير الحساب المسؤول عن الفرصة"},
+        {"name": "الجهة المالكة", "type": "text", "concept": "department", "note": "الشركة أو الوحدة التي تملك الفرصة"},
+        {"name": "القطاع", "type": "text", "concept": "sector", "note": "قطاع العميل (صحي، حكومي، مالي…)"},
+        {"name": "نوع القطاع", "type": "text", "values": ["عام", "خاص"], "note": "هل العميل من القطاع العام أم الخاص"},
+        {"name": "نوع الفرصة", "type": "text", "concept": "opportunity_type", "note": "طلب عروض، اتفاقية إطارية، طلب عرض سعر…"},
+        {"name": "خط الأعمال", "type": "text", "concept": "category", "note": "خط الأعمال أو الخدمة التي تخصّها الفرصة"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم الجهة العميلة"},
+        {"name": "قناة التقديم", "type": "text", "concept": "channel", "note": "المنصة أو القناة التي قُدِّم عبرها العرض"},
+        {"name": "تاريخ التقديم", "type": "date", "concept": "created_date", "note": "تاريخ تقديم العرض أو الموعد المقرر لتقديمه"},
+        {"name": "قيمة الفرصة", "type": "number", "concept": "revenue", "note": "قيمة الفرصة بدون الضريبة بعملة المصدر"},
+        {"name": "المرحلة", "type": "text", "concept": "deal_stage", "values": ["تأهيل", "إعداد الاستجابة", "مقدّمة", "متأخرة", "مكسوبة", "خاسرة"], "note": "المرحلة الحالية للفرصة"}
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "المستهدفات",
+      "grain": "صف لكل شهر",
+      "columns": [
+        {"name": "الشهر", "type": "date", "concept": "period", "key": true, "note": "أول يوم في الشهر"},
+        {"name": "المستهدف", "type": "number", "concept": "target", "note": "قيمة الفرص المكسوبة المستهدفة للشهر"}
+      ]
+    },
+    {
+      "key": "agreements",
+      "name": "الاتفاقيات الإطارية",
+      "grain": "صف لكل اتفاقية إطارية سارية",
+      "columns": [
+        {"name": "رقم الاتفاقية", "type": "text", "concept": "record_id", "key": true, "note": "معرّف الاتفاقية الإطارية"},
+        {"name": "سقف الاتفاقية", "type": "number", "concept": "budget", "note": "القيمة القصوى المتاحة في الاتفاقية"},
+        {"name": "المستغل من السقف", "type": "number", "note": "قيمة أوامر الشراء الصادرة على الاتفاقية حتى الآن"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ التقديم", "table": "opportunities", "column": "تاريخ التقديم"},
+    {"label": "مدير الحساب", "table": "opportunities", "column": "مدير الحساب"},
+    {"label": "الجهة المالكة", "table": "opportunities", "column": "الجهة المالكة"},
+    {"label": "نوع الفرصة", "table": "opportunities", "column": "نوع الفرصة"}
+  ],
+  "widgets": [
+    {"title": "العروض المقدّمة", "type": "kpi", "table": "opportunities", "sql": "SELECT N'قيمة العروض المقدّمة' AS label, SUM(CASE WHEN [المرحلة] IN (N'مقدّمة', N'مكسوبة', N'خاسرة') THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {opportunities}"},
+    {"title": "الفرص المكسوبة", "type": "kpi", "table": "opportunities", "sql": "SELECT N'قيمة الفرص المكسوبة' AS label, SUM(CASE WHEN [المرحلة] = N'مكسوبة' THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {opportunities}"},
+    {"title": "المستهدف السنوي", "type": "kpi", "table": "targets", "sql": "SELECT N'المستهدف السنوي' AS label, SUM([المستهدف]) AS value FROM {targets} WHERE YEAR([الشهر]) = (SELECT YEAR(MAX([الشهر])) FROM {targets})"},
+    {"title": "استغلال الاتفاقيات الإطارية", "type": "kpi", "table": "agreements", "sql": "SELECT N'استغلال الاتفاقيات الإطارية ٪' AS label, 100.0 * SUM([المستغل من السقف]) / NULLIF(SUM([سقف الاتفاقية]), 0) AS value FROM {agreements}"},
+    {"title": "قيمة العروض المقدّمة حسب الجهة المالكة", "type": "pie", "table": "opportunities", "sql": "SELECT TOP 6 [الجهة المالكة] AS label, SUM([قيمة الفرصة]) AS value FROM {opportunities} WHERE [المرحلة] IN (N'مقدّمة', N'مكسوبة', N'خاسرة') GROUP BY [الجهة المالكة] ORDER BY value DESC"},
+    {"title": "قيمة الفرص حسب القطاع", "type": "bar", "table": "opportunities", "xKey": "القطاع", "series": [{"key": "متأخرة", "label": "متأخرة"}, {"key": "مقدّمة", "label": "مقدّمة"}, {"key": "مكسوبة", "label": "مكسوبة"}], "sql": "SELECT TOP 12 [القطاع], SUM(CASE WHEN [المرحلة] = N'متأخرة' THEN [قيمة الفرصة] ELSE 0 END) AS [متأخرة], SUM(CASE WHEN [المرحلة] = N'مقدّمة' THEN [قيمة الفرصة] ELSE 0 END) AS [مقدّمة], SUM(CASE WHEN [المرحلة] = N'مكسوبة' THEN [قيمة الفرصة] ELSE 0 END) AS [مكسوبة] FROM {opportunities} GROUP BY [القطاع] ORDER BY SUM([قيمة الفرصة]) DESC"},
+    {"title": "عام أم خاص", "type": "pie", "table": "opportunities", "sql": "SELECT TOP 6 CASE [نوع القطاع] WHEN N'عام' THEN N'القطاع العام' WHEN N'خاص' THEN N'القطاع الخاص' ELSE N'غير محدد' END AS label, SUM([قيمة الفرصة]) AS value FROM {opportunities} GROUP BY CASE [نوع القطاع] WHEN N'عام' THEN N'القطاع العام' WHEN N'خاص' THEN N'القطاع الخاص' ELSE N'غير محدد' END ORDER BY value DESC"},
+    {"title": "عدد الفرص حسب ربع التقديم", "type": "bar", "table": "opportunities", "xKey": "الربع", "yKey": "عدد الفرص", "sql": "SELECT TOP 8 CONCAT(YEAR([تاريخ التقديم]), N' ر', DATEPART(quarter, [تاريخ التقديم])) AS [الربع], COUNT(*) AS [عدد الفرص] FROM {opportunities} WHERE [تاريخ التقديم] IS NOT NULL GROUP BY YEAR([تاريخ التقديم]), DATEPART(quarter, [تاريخ التقديم]) ORDER BY YEAR([تاريخ التقديم]), DATEPART(quarter, [تاريخ التقديم])"},
+    {"title": "عدد الفرص حسب مدير الحساب", "type": "bar", "table": "opportunities", "xKey": "مدير الحساب", "yKey": "عدد الفرص", "sql": "SELECT TOP 10 [مدير الحساب], COUNT(*) AS [عدد الفرص] FROM {opportunities} GROUP BY [مدير الحساب] ORDER BY [عدد الفرص] DESC"},
+    {"title": "مسار الفرص من التأهيل حتى التعاقد", "type": "stages", "table": "opportunities", "sql": "SELECT [المرحلة] AS stage, [المرحلة] AS label, COUNT(*) AS [count], CASE [المرحلة] WHEN N'مكسوبة' THEN 'ok' WHEN N'خاسرة' THEN 'bad' WHEN N'متأخرة' THEN 'bad' WHEN N'إعداد الاستجابة' THEN 'warn' ELSE 'info' END AS tone, SUM([قيمة الفرصة]) AS value FROM {opportunities} GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'تأهيل' THEN 1 WHEN N'إعداد الاستجابة' THEN 2 WHEN N'متأخرة' THEN 3 WHEN N'مقدّمة' THEN 4 WHEN N'مكسوبة' THEN 5 WHEN N'خاسرة' THEN 6 ELSE 7 END"},
+    {"title": "الفرص حسب خط الأعمال", "type": "pie", "table": "opportunities", "sql": "SELECT TOP 6 [خط الأعمال] AS label, COUNT(*) AS value FROM {opportunities} GROUP BY [خط الأعمال] ORDER BY value DESC"},
+    {"title": "الفرص حسب النوع", "type": "pie", "table": "opportunities", "sql": "SELECT TOP 6 [نوع الفرصة] AS label, COUNT(*) AS value FROM {opportunities} GROUP BY [نوع الفرصة] ORDER BY value DESC"},
+    {"title": "الفرص حسب ربع التقديم", "type": "bar", "table": "opportunities", "xKey": "الربع", "yKey": "عدد الفرص", "sql": "SELECT TOP 8 CONCAT(YEAR([تاريخ التقديم]), N' ر', DATEPART(quarter, [تاريخ التقديم])) AS [الربع], COUNT(*) AS [عدد الفرص] FROM {opportunities} WHERE [تاريخ التقديم] IS NOT NULL GROUP BY YEAR([تاريخ التقديم]), DATEPART(quarter, [تاريخ التقديم]) ORDER BY YEAR([تاريخ التقديم]), DATEPART(quarter, [تاريخ التقديم])"},
+    {"title": "الفرص حسب العميل", "type": "bar", "table": "opportunities", "xKey": "العميل", "yKey": "عدد الفرص", "sql": "SELECT TOP 10 [العميل], COUNT(*) AS [عدد الفرص] FROM {opportunities} GROUP BY [العميل] ORDER BY [عدد الفرص] DESC"},
+    {"title": "إجمالي الفرص المكسوبة", "type": "kpi", "table": "opportunities", "sql": "SELECT N'عدد الفرص المكسوبة' AS label, SUM(CASE WHEN [المرحلة] = N'مكسوبة' THEN 1 ELSE 0 END) AS value FROM {opportunities}"},
+    {"title": "قيمة الفرص المكسوبة", "type": "kpi", "table": "opportunities", "sql": "SELECT N'قيمة الفرص المكسوبة' AS label, SUM(CASE WHEN [المرحلة] = N'مكسوبة' THEN [قيمة الفرصة] ELSE 0 END) AS value FROM {opportunities}"},
+    {"title": "متوسط قيمة الفرصة", "type": "kpi", "table": "opportunities", "sql": "SELECT N'متوسط قيمة الفرصة المكسوبة' AS label, AVG(CASE WHEN [المرحلة] = N'مكسوبة' THEN [قيمة الفرصة] END) AS value FROM {opportunities}"},
+    {"title": "نسبة الفوز", "type": "kpi", "table": "opportunities", "sql": "SELECT N'نسبة الفوز ٪' AS label, 100.0 * SUM(CASE WHEN [المرحلة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {opportunities}"},
+    {"title": "قيمة الفرص المكسوبة حسب مدير الحساب", "type": "bar", "table": "opportunities", "xKey": "مدير الحساب", "yKey": "قيمة المكسوب", "sql": "SELECT TOP 10 [مدير الحساب], SUM([قيمة الفرصة]) AS [قيمة المكسوب] FROM {opportunities} WHERE [المرحلة] = N'مكسوبة' GROUP BY [مدير الحساب] ORDER BY [قيمة المكسوب] DESC"},
+    {"title": "عدد الفرص المكسوبة حسب مدير الحساب", "type": "bar", "table": "opportunities", "xKey": "مدير الحساب", "yKey": "عدد المكسوب", "sql": "SELECT TOP 10 [مدير الحساب], COUNT(*) AS [عدد المكسوب] FROM {opportunities} WHERE [المرحلة] = N'مكسوبة' GROUP BY [مدير الحساب] ORDER BY [عدد المكسوب] DESC"},
+    {"title": "الفرص المكسوبة حسب خط الأعمال", "type": "pie", "table": "opportunities", "sql": "SELECT TOP 6 [خط الأعمال] AS label, SUM([قيمة الفرصة]) AS value FROM {opportunities} WHERE [المرحلة] = N'مكسوبة' GROUP BY [خط الأعمال] ORDER BY value DESC"},
+    {"title": "الفرص المكسوبة حسب العميل", "type": "bar", "table": "opportunities", "xKey": "العميل", "yKey": "قيمة المكسوب", "sql": "SELECT TOP 10 [العميل], SUM([قيمة الفرصة]) AS [قيمة المكسوب] FROM {opportunities} WHERE [المرحلة] = N'مكسوبة' GROUP BY [العميل] ORDER BY [قيمة المكسوب] DESC"},
+    {"title": "سجل الفرص", "type": "table", "table": "opportunities", "sql": "SELECT TOP 15 [مدير الحساب], [رقم الفرصة] AS [الرقم المرجعي], [اسم الفرصة], [الجهة المالكة], [قيمة الفرصة] AS [القيمة بدون الضريبة], [قناة التقديم], [تاريخ التقديم], [القطاع], [المرحلة] FROM {opportunities} ORDER BY [تاريخ التقديم] DESC"}
+  ]
+}

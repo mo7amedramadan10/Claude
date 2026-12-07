@@ -1,0 +1,151 @@
+{
+  "id": "db-paid-ads-web-traffic",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم ومنصة وحملة وإعلان",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "key": true,
+          "note": "المنصة الإعلانية: إعلانات فيسبوك أو إعلانات جوجل"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "الإعلان",
+          "type": "text",
+          "key": true,
+          "note": "اسم الإعلان"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "نقرات الروابط",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على رابط الإعلان المؤدي للموقع"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد التحويلات المنسوبة للإعلان"
+        }
+      ]
+    },
+    {
+      "key": "keywords",
+      "name": "أداء الكلمات المفتاحية",
+      "grain": "صف لكل يوم وكلمة مفتاحية",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الكلمة المفتاحية",
+          "type": "text",
+          "key": true,
+          "note": "الكلمة المفتاحية المستهدفة"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        }
+      ]
+    },
+    {
+      "key": "web",
+      "name": "زيارات الموقع",
+      "grain": "صف لكل يوم",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الجلسات",
+          "type": "number",
+          "concept": "visits",
+          "note": "عدد جلسات الموقع"
+        },
+        {
+          "name": "المستخدمون الجدد",
+          "type": "number",
+          "note": "عدد المستخدمين الجدد للموقع"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "المنصة", "table": "ads", "column": "المنصة"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "المبلغ المنفق", "type": "kpi", "table": "ads", "sql": "SELECT N'المبلغ المنفق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "النقرات", "type": "kpi", "table": "ads", "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "ads", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة النقرة (CPC)", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "التحويلات", "type": "kpi", "table": "ads", "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}"},
+    {"title": "الجلسات", "type": "kpi", "table": "web", "sql": "SELECT N'الجلسات' AS label, SUM([الجلسات]) AS value FROM {web}"},
+    {"title": "المستخدمون الجدد", "type": "kpi", "table": "web", "sql": "SELECT N'المستخدمون الجدد' AS label, SUM([المستخدمون الجدد]) AS value FROM {web}"},
+    {"title": "الجلسات والمستخدمون الجدد", "type": "line", "table": "web", "xKey": "الشهر", "sql": "SELECT TOP 24 FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], SUM([الجلسات]) AS [الجلسات], SUM([المستخدمون الجدد]) AS [المستخدمون الجدد] FROM {web} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY [الشهر]", "series": [{"key": "الجلسات", "label": "الجلسات"}, {"key": "المستخدمون الجدد", "label": "المستخدمون الجدد"}]},
+    {"title": "الإنفاق حسب المصدر", "type": "pie", "table": "ads", "sql": "SELECT TOP 6 [المنصة] AS label, SUM([الإنفاق]) AS value FROM {ads} GROUP BY [المنصة] ORDER BY value DESC"},
+    {"title": "التحويلات حسب الحملة", "type": "bar", "table": "ads", "xKey": "الحملة", "sql": "SELECT TOP 12 [الحملة], SUM([التحويلات]) AS [التحويلات] FROM {ads} GROUP BY [الحملة] ORDER BY [التحويلات] DESC", "yKey": "التحويلات"},
+    {"title": "نقرات الروابط حسب الإعلان", "type": "bar", "table": "ads", "xKey": "الإعلان", "sql": "SELECT TOP 12 [الإعلان], SUM([نقرات الروابط]) AS [نقرات الروابط] FROM {ads} GROUP BY [الإعلان] ORDER BY [نقرات الروابط] DESC", "yKey": "نقرات الروابط"},
+    {"title": "الكلمات المفتاحية", "type": "table", "table": "keywords", "sql": "SELECT TOP 10 [الكلمة المفتاحية] AS [الكلمة], SUM([النقرات]) AS [النقرات], 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS [معدل النقر ٪], SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة] FROM {keywords} GROUP BY [الكلمة المفتاحية] ORDER BY [النقرات] DESC"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "pl-sales-performance",
+  "tables": [
+    {
+      "key": "orders",
+      "name": "الطلبات",
+      "grain": "صف لكل أمر بيع",
+      "columns": [
+        {"name": "رقم الطلب", "type": "text", "concept": "record_id", "key": true, "note": "رقم أمر البيع الفريد"},
+        {"name": "تاريخ الطلب", "type": "date", "concept": "order_date", "note": "تاريخ أمر البيع"},
+        {"name": "العميل", "type": "text", "concept": "customer", "note": "اسم العميل"},
+        {"name": "المدينة", "type": "text", "concept": "region", "note": "مدينة العميل أو التسليم"},
+        {"name": "العلامة التجارية", "type": "text", "concept": "product", "note": "العلامة التجارية للمنتج المباع"},
+        {"name": "القناة", "type": "text", "concept": "channel", "note": "قناة البيع (جملة، تجزئة، إلكتروني…)"},
+        {"name": "المندوب", "type": "text", "concept": "owner", "note": "مندوب المبيعات المسؤول عن الأمر"},
+        {"name": "الكمية", "type": "number", "concept": "quantity", "note": "عدد الصناديق أو الوحدات المباعة"},
+        {"name": "قيمة الطلب", "type": "number", "concept": "revenue", "note": "قيمة أمر البيع بعملة المصدر"}
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "تاريخ الطلب", "table": "orders", "column": "تاريخ الطلب"},
+    {"label": "المدينة", "table": "orders", "column": "المدينة"},
+    {"label": "العلامة التجارية", "table": "orders", "column": "العلامة التجارية"},
+    {"label": "القناة", "table": "orders", "column": "القناة"},
+    {"label": "المندوب", "table": "orders", "column": "المندوب"}
+  ],
+  "widgets": [
+    {"title": "إجمالي المبيعات", "type": "kpi", "table": "orders", "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الطلب]) AS value FROM {orders}"},
+    {"title": "الصناديق المباعة", "type": "kpi", "table": "orders", "sql": "SELECT N'الصناديق المباعة' AS label, SUM([الكمية]) AS value FROM {orders}"},
+    {"title": "أوامر البيع", "type": "kpi", "table": "orders", "sql": "SELECT N'أوامر البيع' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}"},
+    {"title": "العملاء", "type": "kpi", "table": "orders", "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders}"},
+    {"title": "المدن", "type": "kpi", "table": "orders", "sql": "SELECT N'المدن' AS label, COUNT(DISTINCT [المدينة]) AS value FROM {orders}"},
+    {"title": "المناديب", "type": "kpi", "table": "orders", "sql": "SELECT N'المناديب' AS label, COUNT(DISTINCT [المندوب]) AS value FROM {orders}"},
+    {"title": "المبيعات الشهرية", "type": "line", "table": "orders", "xKey": "الشهر", "yKey": "المبيعات", "sql": "SELECT TOP 24 FORMAT([تاريخ الطلب], 'yyyy-MM') AS [الشهر], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY FORMAT([تاريخ الطلب], 'yyyy-MM') ORDER BY [الشهر]"},
+    {"title": "المبيعات حسب المدينة", "type": "bar", "table": "orders", "xKey": "المدينة", "yKey": "المبيعات", "sql": "SELECT TOP 12 [المدينة], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} GROUP BY [المدينة] ORDER BY [المبيعات] DESC"},
+    {"title": "مبيعات العلامات شهريًا", "type": "bar", "table": "orders", "xKey": "العلامة التجارية", "series": [{"key": "قبل شهرين", "label": "قبل شهرين"}, {"key": "الشهر السابق", "label": "الشهر السابق"}, {"key": "أحدث شهر", "label": "أحدث شهر"}], "sql": "SELECT TOP 12 o.[العلامة التجارية], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 2 THEN o.[قيمة الطلب] ELSE 0 END) AS [قبل شهرين], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 1 THEN o.[قيمة الطلب] ELSE 0 END) AS [الشهر السابق], SUM(CASE WHEN DATEDIFF(month, o.[تاريخ الطلب], m.[أحدث تاريخ]) = 0 THEN o.[قيمة الطلب] ELSE 0 END) AS [أحدث شهر] FROM {orders} o CROSS JOIN (SELECT MAX([تاريخ الطلب]) AS [أحدث تاريخ] FROM {orders}) m GROUP BY o.[العلامة التجارية] ORDER BY SUM(o.[قيمة الطلب]) DESC"},
+    {"title": "أعلى العلامات", "type": "pie", "table": "orders", "sql": "SELECT TOP 6 [العلامة التجارية] AS label, SUM([قيمة الطلب]) AS value FROM {orders} GROUP BY [العلامة التجارية] ORDER BY value DESC"},
+    {"title": "حسب القناة", "type": "bar", "table": "orders", "xKey": "القناة", "yKey": "المبيعات", "sql": "SELECT TOP 12 [القناة], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} GROUP BY [القناة] ORDER BY [المبيعات] DESC"},
+    {"title": "حسب المندوب", "type": "bar", "table": "orders", "xKey": "المندوب", "yKey": "المبيعات", "sql": "SELECT TOP 12 [المندوب], SUM([قيمة الطلب]) AS [المبيعات] FROM {orders} GROUP BY [المندوب] ORDER BY [المبيعات] DESC"},
+    {"title": "متوسط قيمة العملية", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط قيمة العملية' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "متوسط الكمية للطلب", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط الكمية للطلب' AS label, SUM([الكمية]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}"},
+    {"title": "متوسط المبيعات الشهرية", "type": "kpi", "table": "orders", "sql": "SELECT N'متوسط المبيعات الشهرية' AS label, SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT FORMAT([تاريخ الطلب], 'yyyy-MM')), 0) AS value FROM {orders}"},
+    {"title": "أداء فريق المبيعات", "type": "table", "table": "orders", "sql": "SELECT TOP 15 [المندوب], SUM([الكمية]) AS [الكمية], COUNT(DISTINCT [رقم الطلب]) AS [الأوامر], SUM([قيمة الطلب]) AS [المبيعات], 100.0 * SUM([قيمة الطلب]) / NULLIF((SELECT SUM([قيمة الطلب]) FROM {orders}), 0) AS [الحصة ٪], SUM([قيمة الطلب]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS [متوسط العملية] FROM {orders} GROUP BY [المندوب] ORDER BY [المبيعات] DESC"},
+    {"title": "أوامر البيع", "type": "table", "table": "orders", "sql": "SELECT TOP 15 [رقم الطلب] AS [الأمر], [تاريخ الطلب] AS [التاريخ], [العميل], [المدينة], [المندوب], [القناة], [الكمية], [قيمة الطلب] AS [القيمة] FROM {orders} ORDER BY [تاريخ الطلب] DESC"}
+  ]
+}

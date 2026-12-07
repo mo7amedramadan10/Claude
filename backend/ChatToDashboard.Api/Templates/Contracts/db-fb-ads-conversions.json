@@ -1,0 +1,76 @@
+{
+  "id": "db-fb-ads-conversions",
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات",
+      "grain": "صف لكل يوم وحملة",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "period",
+          "key": true,
+          "note": "تاريخ اليوم الذي تخصّه الأرقام"
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "key": true,
+          "note": "اسم الحملة الإعلانية"
+        },
+        {
+          "name": "مرات الظهور",
+          "type": "number",
+          "concept": "impressions",
+          "note": "عدد مرات ظهور الإعلان"
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "concept": "clicks",
+          "note": "عدد النقرات على الإعلان"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المنفق على الإعلان بعملة الحساب"
+        },
+        {
+          "name": "الإضافة إلى السلة",
+          "type": "number",
+          "note": "عدد مرات الإضافة إلى السلة"
+        },
+        {
+          "name": "المشتريات",
+          "type": "number",
+          "concept": "conversions",
+          "note": "عدد عمليات الشراء المنسوبة للإعلان"
+        },
+        {
+          "name": "قيمة المشتريات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المشتريات المنسوبة للإعلان بعملة الحساب"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {"label": "الفترة", "table": "ads", "column": "التاريخ"},
+    {"label": "الحملة", "table": "ads", "column": "الحملة"}
+  ],
+  "widgets": [
+    {"title": "الإنفاق", "type": "kpi", "table": "ads", "sql": "SELECT N'الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}"},
+    {"title": "مرات الظهور", "type": "kpi", "table": "ads", "sql": "SELECT N'مرات الظهور' AS label, SUM([مرات الظهور]) AS value FROM {ads}"},
+    {"title": "الإضافة إلى السلة", "type": "kpi", "table": "ads", "sql": "SELECT N'الإضافة إلى السلة' AS label, SUM([الإضافة إلى السلة]) AS value FROM {ads}"},
+    {"title": "قيمة المشتريات", "type": "kpi", "table": "ads", "sql": "SELECT N'قيمة المشتريات' AS label, SUM([قيمة المشتريات]) AS value FROM {ads}"},
+    {"title": "العائد على الإنفاق (ROAS)", "type": "kpi", "table": "ads", "sql": "SELECT N'العائد على الإنفاق (مرّة)' AS label, SUM([قيمة المشتريات]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}"},
+    {"title": "معدل النقر (CTR)", "type": "kpi", "table": "ads", "sql": "SELECT N'معدل النقر ٪' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([مرات الظهور]), 0) AS value FROM {ads}"},
+    {"title": "متوسط تكلفة النقرة", "type": "kpi", "table": "ads", "sql": "SELECT N'متوسط تكلفة النقرة' AS label, SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}"},
+    {"title": "تكلفة التحويل", "type": "kpi", "table": "ads", "sql": "SELECT N'تكلفة التحويل' AS label, SUM([الإنفاق]) / NULLIF(SUM([المشتريات]), 0) AS value FROM {ads}"},
+    {"title": "قيمة المشتريات يوميًا", "type": "line", "table": "ads", "xKey": "اليوم", "sql": "SELECT TOP 31 FORMAT([التاريخ], 'yyyy-MM-dd') AS [اليوم], SUM([قيمة المشتريات]) AS [قيمة المشتريات] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] > DATEADD(day, -30, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY FORMAT([التاريخ], 'yyyy-MM-dd') ORDER BY [اليوم]", "yKey": "قيمة المشتريات"},
+    {"title": "مسار التحويل", "type": "funnel", "table": "ads", "sql": "SELECT v.label, SUM(v.value) AS value FROM {ads} CROSS APPLY (VALUES (N'مرات الظهور', [مرات الظهور], 1), (N'النقرات', [النقرات], 2), (N'الإضافة إلى السلة', [الإضافة إلى السلة], 3), (N'المشتريات', [المشتريات], 4)) v(label, value, o) GROUP BY v.label, v.o ORDER BY v.o"}
+  ]
+}
