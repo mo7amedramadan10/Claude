@@ -145,4 +145,34 @@ public static class DashboardDataSql
     /// <summary>توحيد اسم العمود لمطابقة أعمدة ملف مرفوع بأعمدة جدول اللوحة.</summary>
     public static string NormalizeHeader(string name) =>
         Regex.Replace((name ?? "").Trim().ToLowerInvariant(), @"[\s_\-\.]+", "");
+
+    /// <summary>خطة دمج صف معدَّل يدويًا مع صفه في المصدر.</summary>
+    public sealed record RowMerge(List<int> TakeSource, Dictionary<string, string?> Original, Dictionary<string, string?> Conflicts);
+
+    /// <summary>
+    /// قاعدة دمج الصف المعدَّل: الخلية غير المعدَّلة تأخذ قيمة المصدر. الخلية المعدَّلة تبقى بتعديل المستخدم؛ فإن صار المصدر
+    /// مساويًا للتعديل زال التعديل (لا فرق)، وإن تغيّر المصدر عن «الأصل» المحفوظ إلى قيمة أخرى سُجّل تعارض بقيمة المصدر الجديدة،
+    /// وإن عاد المصدر إلى الأصل زال التعارض. القيم نصوص موحّدة (<see cref="Format"/>).
+    /// </summary>
+    public static RowMerge MergeRow(IReadOnlyList<string> columns, IReadOnlyDictionary<string, string?> original,
+        IReadOnlyDictionary<string, string?> conflicts, IReadOnlyList<string?> mine, IReadOnlyList<string?> source)
+    {
+        var orig = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var conf = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var cols = new HashSet<string>(columns, StringComparer.OrdinalIgnoreCase);
+        // عمود معدَّل اختفى من المصدر: يبقى تعديله كما هو.
+        foreach (var o in original) if (!cols.Contains(o.Key)) orig[o.Key] = o.Value;
+        var take = new List<int>();
+        for (var i = 0; i < columns.Count; i++)
+        {
+            var name = columns[i];
+            var edited = original.Any(o => string.Equals(o.Key, name, StringComparison.OrdinalIgnoreCase));
+            if (!edited) { if (mine[i] != source[i]) take.Add(i); continue; }
+            var was = original.First(o => string.Equals(o.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
+            if (source[i] == mine[i]) continue;              // المصدر لحق بالتعديل: لم يعد تعديلًا
+            orig[name] = was;
+            if (source[i] != was) conf[name] = source[i];     // المصدر غيّر الخلية نفسها: تعارض
+        }
+        return new RowMerge(take, orig, conf);
+    }
 }

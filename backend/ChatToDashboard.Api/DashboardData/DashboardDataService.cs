@@ -318,4 +318,79 @@ public class DashboardDataService
         catch (Exception ex) { _logger.LogWarning(ex, "تعذّر تنظيف بيانات اللوحات اليتيمة"); }
         return removed;
     }
+
+    // ---- المرحلة 2: السحب من المصدر والتحديث التلقائي ----
+
+    /// <summary>يسحب من المصدر جدولًا واحدًا من بيانات اللوحة أو كلها. الأعمدة الجديدة تُنسخ معانيها.</summary>
+    public async Task<List<PullReport>> PullAsync(string historyId, string? tableId, bool force, CancellationToken ct)
+    {
+        var reports = new List<PullReport>();
+        foreach (var t in await _store.ListForHistoryAsync(historyId, ct))
+        {
+            if (!string.IsNullOrWhiteSpace(tableId) && !string.Equals(t.Id, tableId, StringComparison.OrdinalIgnoreCase)) continue;
+            var r = await _store.PullAsync(t, force, ct);
+            if (r.Ok && r.AddedColumns.Count > 0) await CopySemanticsAsync(t, ct);
+            reports.Add(r);
+        }
+        return reports;
+    }
+
+    /// <summary>نتيجة دفع تحديث مصدر إلى اللوحات المرتبطة به.</summary>
+    public record PushOutcome(int Linked, bool Auto, IReadOnlyList<PushedDashboard> Dashboards);
+    public record PushedDashboard(string HistoryId, string Title, PullReport Report);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime At, PushOutcome Outcome)> _lastPush = new();
+
+    /// <summary>اسم جدول المصدر كما يُحفظ في بيانات اللوحات، من ملف في «البيانات».</summary>
+    public string? SourceTableOf(Repository.RepositoryFile file) =>
+        string.IsNullOrWhiteSpace(file.TableName) ? null : _db.DisplayTable(file.EntityId, _db.BareTableName(file.TableName!));
+
+    /// <summary>
+    /// يُنادى بعد كل استبدال لبيانات ملف مصدر (رفع نسخة، مزامنة رابط، نظام خارجي، سجلات تصميم). إن كان خيار «حدّث اللوحات
+    /// المرتبطة تلقائيًا» مفعّلًا على المصدر تُسحب البيانات إلى كل لوحة مرتبطة بقاعدة الدمج نفسها وبلا إجبار: جدول سيفقد
+    /// تعديلات يدوية يُتخطّى ويُذكر في التقرير. لا يرمي استثناءً (تحديث المصدر نفسه نجح).
+    /// </summary>
+    public async Task<PushOutcome> PushFromSourceAsync(Repository.RepositoryFile file, CancellationToken ct, bool always = false)
+    {
+        var outcome = new PushOutcome(0, false, Array.Empty<PushedDashboard>());
+        try
+        {
+            var source = SourceTableOf(file);
+            if (source is null) return outcome;
+            var tables = await _store.ListBySourceAsync(file.EntityId, source, ct);
+            if (tables.Count == 0) return outcome;
+            var auto = always || await _store.GetAutoPushAsync(file.EntityId, source, ct);
+            var done = new List<PushedDashboard>();
+            if (auto)
+                foreach (var t in tables)
+                {
+                    var entry = await _history.GetByIdAsync(t.HistoryId, ct);
+                    var r = await _store.PullAsync(t, false, ct);
+                    if (r.Ok && r.AddedColumns.Count > 0) await CopySemanticsAsync(t, ct);
+                    done.Add(new PushedDashboard(t.HistoryId, entry?.Question ?? "", r));
+                }
+            outcome = new PushOutcome(tables.Count, auto, done);
+            _lastPush[file.Id] = (DateTime.UtcNow, outcome);
+            if (auto) _logger.LogInformation("تحديث المصدر {File}: سُحب إلى {Count} لوحة مرتبطة", file.Id, done.Count(d => d.Report.Ok));
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "تعذّر دفع تحديث المصدر {File} إلى اللوحات المرتبطة", file.Id); }
+        return outcome;
+    }
+
+    /// <summary>تقرير آخر دفع لملف (خلال دقيقتين) — يقرؤه متحكم «البيانات» ليعرضه بعد التحديث.</summary>
+    public PushOutcome? TakeLastPush(string fileId) =>
+        _lastPush.TryRemove(fileId, out var v) && DateTime.UtcNow - v.At < TimeSpan.FromMinutes(2) ? v.Outcome : null;
+
+    public static object ReportDto(PullReport r) => new
+    {
+        tableId = r.TableId, name = r.Name, ok = r.Ok, error = r.Error, needsForce = r.NeedsForce, lostEdits = r.LostEdits, mode = r.Mode,
+        updated = r.Updated, added = r.Added, removed = r.Removed, kept = r.Kept, conflicts = r.Conflicts, goneFlagged = r.GoneFlagged,
+        addedColumns = r.AddedColumns, missingColumns = r.MissingColumns, at = r.At,
+    };
+
+    public static object? PushDto(PushOutcome? o) => o is null || o.Linked == 0 ? null : new
+    {
+        linked = o.Linked, auto = o.Auto,
+        dashboards = o.Dashboards.Select(d => new { historyId = d.HistoryId, title = d.Title, report = ReportDto(d.Report) }),
+    };
 }

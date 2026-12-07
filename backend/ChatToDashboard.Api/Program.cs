@@ -528,6 +528,11 @@ using (var scope = app.Services.CreateScope())
         // بيانات لوحات لم تعد لوحاتها موجودة (أُزيحت بحد السجل أو مُسح السجل) تُحذف جداولها.
         var orphanData = await scope.ServiceProvider.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>().CleanupOrphansAsync(CancellationToken.None);
         if (orphanData > 0) logger.LogInformation("Removed {Count} orphan dashboard-data table(s).", orphanData);
+        // تحديث بيانات مصدر (رفع نسخة، مزامنة رابط أو نظام، سجلات تصميم) يُدفع إلى اللوحات التي لها نسخة منه إن اختار صاحبه ذلك.
+        {
+            var ddService = app.Services.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>();
+            app.Services.GetRequiredService<ChatToDashboard.Api.Repository.RepositoryStore>().DataUpdated = (file, ct) => ddService.PushFromSourceAsync(file, ct);
+        }
 
         // Files and external integrations predate project-level isolation entirely — every
         // one of them, on any pre-existing install, implicitly belonged to "the" single

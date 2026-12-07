@@ -485,8 +485,17 @@ public class RepositoryStore
 
         _logger.LogInformation("Updated data for repository file {Id}{Schema}", id,
             schemaChangedAt is not null ? " (schema changed)" : "");
-        return (await ListAsync(null, ct)).FirstOrDefault(f => f.Id == id);
+        var file = (await ListAsync(null, ct)).FirstOrDefault(f => f.Id == id);
+        // «بيانات اللوحة»: اللوحات التي لها نسخة من هذا الجدول تُحدَّث إن اختار صاحب المصدر ذلك (يُضبط في Program.cs).
+        if (file is not null && newColumnsJson is not null && DataUpdated is { } hook)
+        {
+            try { await hook(file, ct); } catch (Exception ex) { _logger.LogWarning(ex, "DataUpdated hook failed for file {Id}", id); }
+        }
+        return file;
     }
+
+    /// <summary>يُنادى بعد كل استبدال ناجح لبيانات جدول ملف (أيًّا كان الطريق).</summary>
+    public Func<RepositoryFile, CancellationToken, Task>? DataUpdated { get; set; }
 
     /// <summary>Edits display name/description/category without touching the data.</summary>
     public async Task<bool> UpdateMetaAsync(string id, string displayName, string description, string category, CancellationToken ct = default)

@@ -95,4 +95,50 @@ public class DashboardDataTests
     [Fact]
     public void OrganizationPurge_CoversDashboardData() =>
         Assert.Contains(OrganizationPurge.Deletes, d => d.Table == "DashboardDataTables");
+
+    // ---- المرحلة 2: قاعدة دمج الصف المعدَّل مع المصدر ----
+
+    private static DashboardDataSql.RowMerge Merge(Dictionary<string, string?> orig, string?[] mine, string?[] source) =>
+        DashboardDataSql.MergeRow(new[] { "Region", "Revenue", "Quantity" }, orig, new Dictionary<string, string?>(), mine, source);
+
+    [Fact]
+    public void MergeRow_UneditedCellsTakeSource_EditedCellKeepsUserValue()
+    {
+        var m = Merge(new() { ["Revenue"] = "100" }, new[] { "جدة", "999", "2" }, new[] { "جدة", "100", "5" });
+        Assert.Equal(new[] { 2 }, m.TakeSource);                    // الكمية غير معدَّلة فتأخذ المصدر
+        Assert.Equal("100", m.Original["Revenue"]);                 // التعديل باقٍ
+        Assert.Empty(m.Conflicts);                                  // المصدر لم يغيّر الخلية المعدَّلة
+    }
+
+    [Fact]
+    public void MergeRow_SourceChangedEditedCell_IsConflictNotOverwrite()
+    {
+        var m = Merge(new() { ["Revenue"] = "100" }, new[] { "جدة", "999", "2" }, new[] { "جدة", "555", "2" });
+        Assert.Empty(m.TakeSource);
+        Assert.Equal("555", m.Conflicts["Revenue"]);
+        Assert.Equal("100", m.Original["Revenue"]);
+    }
+
+    [Fact]
+    public void MergeRow_SourceCaughtUpWithEdit_EditDisappears()
+    {
+        var m = Merge(new() { ["Revenue"] = "100" }, new[] { "جدة", "999", "2" }, new[] { "جدة", "999", "2" });
+        Assert.Empty(m.Original); Assert.Empty(m.Conflicts); Assert.Empty(m.TakeSource);
+    }
+
+    [Fact]
+    public void MergeRow_NullsAndRemovedColumns()
+    {
+        // خلية معدَّلة أصلها فارغ والمصدر ما زال فارغًا: لا تعارض. وتعديل على عمود اختفى من المصدر يبقى.
+        var m = DashboardDataSql.MergeRow(new[] { "Region" }, new Dictionary<string, string?> { ["Region"] = null, ["Old"] = "x" },
+            new Dictionary<string, string?>(), new string?[] { "أبها" }, new string?[] { null });
+        Assert.Empty(m.Conflicts);
+        Assert.True(m.Original.ContainsKey("Region") && m.Original["Old"] == "x");
+    }
+
+    [Fact]
+    public void Purge_CoversSourceOptions()
+    {
+        Assert.Contains(ChatToDashboard.Api.Organizations.OrganizationPurge.Deletes, d => d.Table == "DashboardDataSourceOptions");
+    }
 }

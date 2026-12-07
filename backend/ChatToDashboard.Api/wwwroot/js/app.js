@@ -3758,6 +3758,8 @@ function renderDashboard() {
     dashDataEditsText() && (editable && !state.shareId
       ? `<button type="button" class="dd-edits-chip" data-act="dash-data" title="فتح بيانات اللوحة">${esc(dashDataEditsText())}</button>`
       : `<span class="dd-edits-chip">${esc(dashDataEditsText())}</span>`),
+    editable && !state.shareId && dashDataSourceText()
+      && `<button type="button" class="dd-edits-chip warn" data-act="dash-data" title="فتح بيانات اللوحة للسحب من المصدر أو حسم التعارضات">${esc(dashDataSourceText())}</button>`,
     state.dashboardIsActive && dashboardStatusBadgesHtml(),
   ].filter(Boolean);
   const metaHtml = metaBits.join('<span class="dot-sep"></span>');
@@ -6960,6 +6962,7 @@ async function loadFiles() {
   const res = await fetch('/api/repository/files');
   if (!res.ok) return; // شاشة غير متاحة لحساب مقيَّد (403) أو خطأ — تبقى القائمة كما هي
   state.files = await res.json();
+  loadDdLinks(); // «بيانات اللوحة»: أي لوحات لها نسخة من كل ملف (تُرسم الشارة عند وصولها)
   dashGalFeasibility = null; // تغيّر الملفات يغيّر جدوى النماذج
   kpiDeltaCache.clear(); // وبيانات المؤشرات قد تكون تغيّرت (تحديث ملف)
   const knownSourceFileIds = new Set(state.sourceFiles.map(f => f.id));
@@ -7071,6 +7074,7 @@ function renderRepo() {
               <span class="fr-name">${esc(f.displayName)}</span>
               <span class="cat-badge">${esc(f.category || 'عام')}</span>
               ${f.sourceUrl ? `<span class="link-badge${f.syncError ? ' bad' : ''}${f.sourceProvider === 'design' ? ' design' : f.sourceProvider === 'system' ? ' system' : ''}" title="${esc(f.syncError ? 'فشلت آخر مزامنة: ' + f.syncError : (f.sourceProvider === 'design' ? 'سجلات أدخلتها صفحة تصميم حر — يتحدّث تلقائيًا بعد كل إدخال · آخر تحديث ' : f.sourceProvider === 'system' ? 'بيانات مسحوبة من نظام خارجي ربطته المنظمة · آخر مزامنة ' : 'مرتبط برابط · آخر مزامنة ') + (f.lastSyncedAt ? relTime(f.lastSyncedAt) : '—'))}">${f.syncError ? '⚠️' : f.sourceProvider === 'design' ? '📝' : f.sourceProvider === 'system' ? '🔌' : '🔗'} ${esc(LINK_PROVIDER_LABEL[f.sourceProvider] || 'رابط')}${f.lastSyncedAt ? ` · ${esc(relTime(f.lastSyncedAt))}` : ''}</span>` : ''}
+              ${ddLinkChipHtml(f)}
               ${f.sourceUrl && (f.sourceSheets || []).length > 1 ? `<select class="link-sheet-pick" data-id="${esc(f.id)}" title="الورقة المقروءة من الملف — التغيير يزامن فورًا">${f.sourceSheets.map((n, i) => `<option value="${esc(n)}"${(f.sourceSheet ? n === f.sourceSheet : i === 0) ? ' selected' : ''}>📑 ${esc(n)}</option>`).join('')}</select>` : (f.sourceUrl && f.sourceSheet ? `<span class="cat-badge" title="الورقة المقروءة">📑 ${esc(f.sourceSheet)}</span>` : '')}
               ${staleBadge}
             </div>
@@ -7195,6 +7199,69 @@ el('link-form').addEventListener('submit', async e => {
   } catch (ex) { err.textContent = 'تعذّر الربط: ' + ex.message; err.classList.remove('hidden'); }
   finally { btn.disabled = false; btn.textContent = 'ربط وتنزيل'; }
 });
+// ---------- «بيانات اللوحة» من جهة المصدر: اللوحات المرتبطة بكل ملف وخيار تحديثها تلقائيًا ----------
+async function loadDdLinks() {
+  try {
+    const res = await fetch('/api/dashboard-data-links');
+    const next = res.ok ? ((await res.json()).files || {}) : {};
+    const changed = JSON.stringify(next) !== JSON.stringify(state.ddLinks || {});
+    state.ddLinks = next;
+    if (changed && el('screen-repo') && !el('screen-repo').classList.contains('hidden')) renderRepo();
+  } catch { state.ddLinks = state.ddLinks || {}; }
+}
+function ddLinkChipHtml(f) {
+  const l = (state.ddLinks || {})[f.id]; if (!l) return '';
+  const names = l.dashboards.map(d => d.title || 'لوحة').join('، ');
+  const tip = `لوحات لها نسخة من بيانات هذا الملف: ${names}. ${l.auto ? 'تُحدَّث بياناتها تلقائيًا مع كل تحديث لهذا الملف (تعديلاتها اليدوية تبقى).' : 'لا تتأثر بتحديث هذا الملف حتى يُسحب من داخل كل لوحة.'}${l.canManage ? ' اضغط للتبديل.' : ''}`;
+  return `<button type="button" class="link-badge dd-link${l.auto ? ' on' : ''}" data-dd-link="${esc(f.id)}" aria-pressed="${l.auto}" title="${esc(tip)}"${l.canManage ? '' : ' disabled'}><span aria-hidden="true">📊</span> ${ddNum(l.count)} ${l.count === 1 ? 'لوحة مرتبطة' : 'لوحات مرتبطة'} · التحديث التلقائي ${l.auto ? 'مفعّل' : 'موقوف'}</button>`;
+}
+function ddPushText(push) {
+  if (!push || !push.linked) return '';
+  if (!push.auto) return `📊 ${ddNum(push.linked)} ${push.linked === 1 ? 'لوحة لها نسخة' : 'لوحات لها نسخة'} من هذه البيانات لم تتغيّر — اسحب من المصدر من داخل اللوحة، أو فعّل «التحديث التلقائي» على الملف.`;
+  const ok = push.dashboards.filter(d => d.report.ok); const skipped = push.dashboards.filter(d => !d.report.ok);
+  const conflicts = ok.reduce((n, d) => n + (d.report.conflicts || 0) + (d.report.goneFlagged || 0), 0);
+  let msg = `📊 حُدّثت بيانات ${ddNum(ok.length)} ${ok.length === 1 ? 'لوحة مرتبطة' : 'لوحات مرتبطة'}`;
+  if (ok.length === 1) msg += ` («${ok[0].title || 'لوحة'}»: ${ddPullText(ok[0].report)})`;
+  else if (conflicts) msg += ` ⚠️ ${ddNum(conflicts)} ${conflicts === 1 ? 'تعارض ينتظر' : 'تعارضات تنتظر'} القرار داخل اللوحات`;
+  if (skipped.length) msg += ` · ⚠️ لم تُحدَّث ${ddNum(skipped.length)}: ${skipped.map(d => `«${d.title || 'لوحة'}» (${ddPullText(d.report)})`).join('، ')}`;
+  return msg + '.';
+}
+async function ddLastPushToast(fileId) {
+  try {
+    const res = await fetch(`/api/dashboard-data-links/${encodeURIComponent(fileId)}/last`);
+    const push = res.ok ? (await res.json()).push : null;
+    const text = ddPushText(push);
+    if (text) linkToast(text, 12000, !!(push.auto && push.dashboards.some(d => !d.report.ok)));
+    return !!text;
+  } catch { return false; }
+}
+// قبل تحديث ملف له لوحات مرتبطة والخيار موقوف: يُسأل صاحبه مرة هل تُحدَّث معه (ويُحفظ الخيار على الملف).
+async function ddAskAutoBeforeUpdate(fileId) {
+  const l = (state.ddLinks || {})[fileId];
+  if (!l || l.auto || !l.canManage) return;
+  const names = l.dashboards.map(d => `«${d.title || 'لوحة'}»`).join('، ');
+  if (!confirm(`هذا الملف له نسخة داخل ${l.count === 1 ? 'لوحة' : `${ddNum(l.count)} لوحات`}: ${names}.\n\nتحديث بياناتها تلقائيًا الآن ومع كل تحديث قادم لهذا الملف؟ (تعديلاتها اليدوية تبقى، والتعارض يُعلَّم ولا يُمحى)\n\nموافق = حدّثها معه · إلغاء = حدّث الملف وحده`)) return;
+  const res = await fetch(`/api/dashboard-data-links/${encodeURIComponent(fileId)}/auto`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: true }) });
+  if (res.ok) l.auto = true;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dd-link]'); if (!b || b.disabled) return;
+  e.stopPropagation();
+  const id = b.dataset.ddLink; const l = (state.ddLinks || {})[id]; if (!l) return;
+  const on = !l.auto; b.disabled = true;
+  try {
+    const res = await fetch(`/api/dashboard-data-links/${encodeURIComponent(id)}/auto`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+    if (!res.ok) { const p = await res.json().catch(() => ({})); linkToast(p.error || 'تعذّر حفظ الخيار.', 6000, true); return; }
+    l.auto = on;
+    if (on) {
+      // التفعيل يجلب للوحات المرتبطة بيانات الملف الحالية الآن، لا مع التحديث القادم فقط.
+      const pr = await fetch(`/api/dashboard-data-links/${encodeURIComponent(id)}/push`, { method: 'POST' });
+      const push = pr.ok ? await pr.json() : null;
+      linkToast('فُعّل التحديث التلقائي. ' + (ddPushText(push) || ''), 12000);
+    } else linkToast('أُوقف التحديث التلقائي — اللوحات المرتبطة لن تتغيّر مع تحديث هذا الملف حتى يُسحب من داخلها.', 7000);
+  } finally { renderRepo(); }
+});
+
 async function syncLinkedFile(id, btn, sheet) {
   if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
   try {
@@ -7210,6 +7277,9 @@ async function syncLinkedFile(id, btn, sheet) {
       msg += ` ⚠️ تغيّرت الأعمدة (${parts.join(' — ')}). ما بُني على الأعمدة المختفية يحتاج «تصحيح الأعمدة» من قائمة العنصر.`;
     }
     linkToast(msg, d.schemaChanged ? 10000 : 4500);
+    const push = await fetch(`/api/dashboard-data-links/${encodeURIComponent(id)}/last`).then(x => x.ok ? x.json() : null).catch(() => null);
+    const extra = ddPushText(push?.push);
+    if (extra) linkToast(msg + ' ' + extra, 14000);
   } catch (ex) { await loadFiles(); renderRepo(); linkToast('فشلت المزامنة وبقي الجدول القديم: ' + ex.message, 8000, true); }
 }
 function openUploadModal() { el('upload-modal').classList.remove('hidden'); }
@@ -7289,6 +7359,7 @@ el('file-update-input').addEventListener('change', async e => {
     if (row) row.textContent = `⏳ ${p.pagesRead}/${p.totalPages}`;
   });
   try {
+    await ddAskAutoBeforeUpdate(targetId);
     const form = new FormData();
     form.append('files', file);
     form.append('progressToken', progressToken);
@@ -7305,6 +7376,7 @@ el('file-update-input').addEventListener('change', async e => {
       throw new Error(err.error || `فشل التحديث (${updateRes.status})`);
     }
     await loadFiles(); await loadSources();
+    await ddLastPushToast(targetId);
   } catch (err) {
     alert('تعذّر تحديث بيانات الملف: ' + err.message);
     if (row) { row.disabled = false; row.textContent = '🔄'; }
@@ -13935,8 +14007,15 @@ function ddRender() {
   const pending = (ov.sources || []);
   body.innerHTML = `
     ${tables.length > 1 ? `<div class="dd-tabs" role="tablist" aria-label="جداول اللوحة">${tables.map(x =>
-      `<button type="button" role="tab" class="dd-tab${x.id === DD.tid ? ' on' : ''}" aria-selected="${x.id === DD.tid}" data-dd-tab="${esc(x.id)}">${esc(x.name)}<small>${ddNum(x.rows)}</small>${x.edits ? `<span class="dd-dot" title="فيه تعديل يدوي">✎</span>` : ''}</button>`).join('')}</div>` : ''}
+      `<button type="button" role="tab" class="dd-tab${x.id === DD.tid ? ' on' : ''}" aria-selected="${x.id === DD.tid}" data-dd-tab="${esc(x.id)}">${x.sourceChanged ? '<span class="dd-dot warn" title="المصدر تغيّر">⚠</span>' : ''}${esc(x.name)}<small>${ddNum(x.rows)}</small>${x.edits ? `<span class="dd-dot" title="فيه تعديل يدوي">✎</span>` : ''}</button>`).join('')}</div>` : ''}
     <p class="dd-info">نسخة خاصة بهذه اللوحة من <b>${esc(t.name)}</b> · نُسخت ${esc(ddWhen(t.copiedAt))}. أي تعديل هنا يغيّر هذه اللوحة وحدها — <b>المصدر لا يتغيّر</b>.</p>
+    <div class="dd-srcbar${t.sourceChanged ? ' changed' : ''}" id="dd-srcbar">
+      <span class="dd-srcstate">${t.sourceMissing ? '<span aria-hidden="true">⚠️</span> المصدر لم يعد موجودًا — بيانات اللوحة باقية كما هي'
+        : t.sourceChanged ? '<span aria-hidden="true">⚠️</span> <b>المصدر تغيّر</b> منذ آخر سحب' : '<span aria-hidden="true">✓</span> مطابقة لآخر سحب من المصدر'}${t.pulledAt ? ` · آخر سحب ${esc(ddWhen(t.pulledAt))}` : ''}</span>
+      ${ov.canEdit && !t.sourceMissing ? `<button type="button" class="btn btn-sm${t.sourceChanged ? ' btn-primary' : ''}" id="dd-pull" title="يجلب بيانات المصدر الحالية إلى هذه اللوحة مع الحفاظ على تعديلاتك اليدوية">⬇ اسحب من المصدر</button>` : ''}
+      <button type="button" class="btn btn-sm btn-ghost" id="dd-key-btn" title="${t.keyColumn ? 'العمود الذي يُعرف به الصف نفسه عند السحب، فتبقى تعديلاتك على صفوفها' : 'بلا مفتاح صف لا يُعرف أي صف هو أي صف بعد تحديث المصدر، فالسحب يستبدل كل الصفوف'}"${ov.canEdit ? '' : ' disabled'}><span aria-hidden="true">🔑</span> ${t.keyColumn ? `مفتاح الصف: ${esc(t.keyColumn)}` : 'بلا مفتاح صف — السحب يستبدل الكل'}</button>
+      ${(t.goneColumns || []).length ? `<span class="dd-gonecols" title="بقيت بقيمها في بيانات اللوحة"><span aria-hidden="true">⚠️</span> أعمدة لم تعد في المصدر: ${t.goneColumns.map(esc).join('، ')}</span>` : ''}
+    </div>
     <div class="dd-bar">
       <div class="dd-chips" role="group" aria-label="تصفية الصفوف" id="dd-chips"></div>
       <input type="search" id="dd-q" class="dd-q" placeholder="بحث في الصفوف…" aria-label="بحث في الصفوف" value="${esc(DD.q)}">
@@ -13955,12 +14034,14 @@ function ddRender() {
     <div class="dd-table-wrap" id="dd-wrap" tabindex="0" aria-label="صفوف الجدول"></div>
     <div class="dd-pager" id="dd-pager"></div>
     ${pending.length ? `<div class="dd-pending"><span>⚠️ ${pending.length === 1 ? 'جدول واحد ما زال' : `${ddNum(pending.length)} جداول ما زالت`} تُقرأ من المصدر مباشرة: ${pending.map(s => esc(s.name)).join('، ')}</span>${ov.canCopy ? `<button type="button" class="btn btn-sm" id="dd-copy">انسخها إلى اللوحة</button>` : ''}</div>` : ''}`;
-  body.querySelectorAll('[data-dd-tab]').forEach(b => b.addEventListener('click', () => { DD.tid = b.dataset.ddTab; DD.offset = 0; DD.only = ''; DD.q = ''; DD.adding = false; DD.up = null; ddMsg(''); ddRender(); }));
+  body.querySelectorAll('[data-dd-tab]').forEach(b => b.addEventListener('click', () => { DD.tid = b.dataset.ddTab; DD.offset = 0; DD.only = ''; DD.q = ''; DD.adding = false; DD.up = null; DD.keying = null; ddMsg(''); ddRender(); }));
   let qTimer = null;
   el('dd-q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { DD.q = e.target.value.trim(); DD.offset = 0; ddLoadRows(); }, 300); });
   el('dd-xl-btn').addEventListener('click', e => { e.stopPropagation(); const p = el('dd-xl-panel'); const open = p.classList.toggle('hidden'); el('dd-xl-btn').setAttribute('aria-expanded', String(!open)); });
   el('dd-xl-panel').addEventListener('click', () => { el('dd-xl-panel').classList.add('hidden'); el('dd-xl-btn').setAttribute('aria-expanded', 'false'); });
-  el('dd-add-btn')?.addEventListener('click', () => { DD.adding = !DD.adding; DD.up = null; ddRenderPanel(); });
+  el('dd-add-btn')?.addEventListener('click', () => { DD.adding = !DD.adding; DD.up = null; DD.keying = null; ddRenderPanel(); });
+  el('dd-pull')?.addEventListener('click', () => ddPull(false));
+  el('dd-key-btn')?.addEventListener('click', ddOpenKey);
   el('dd-up-btn')?.addEventListener('click', () => el('dd-file').click());
   el('dd-copy')?.addEventListener('click', ddCopy);
   ddRenderPanel();
@@ -14030,9 +14111,84 @@ function ddPatchQueries(widgets, filters) {
   (widgets || []).forEach((w, i) => { if (d.widgets[i] && w && w.query) d.widgets[i].query = w.query; });
   (filters || []).forEach((f, i) => { if (d.filters && d.filters[i] && f && f.table) d.filters[i].table = f.table; });
 }
+// نص تقرير السحب من المصدر (يُستخدم في صفحة البيانات وفي إشعار «البيانات» بعد تحديث مصدر).
+function ddPullText(r) {
+  if (!r) return '';
+  if (r.needsForce) return `لم تُحدَّث: فيها ${ddNum(r.lostEdits)} ${r.lostEdits === 1 ? 'تعديل يدوي' : 'تعديلات يدوية'} كانت ستضيع (${r.mode === 'replace' ? 'بلا مفتاح صف' : 'صفوف رُفعت من Excel بدل المصدر'})`;
+  if (!r.ok) return r.error || 'تعذّر السحب';
+  const bits = [];
+  if (r.mode === 'replace') bits.push(`استُبدلت الصفوف (${ddNum(r.added)} صف)`);
+  else {
+    if (r.updated) bits.push(`${ddNum(r.updated)} صف تحدّث`);
+    if (r.added) bits.push(`${ddNum(r.added)} صف جديد`);
+    if (r.removed) bits.push(`${ddNum(r.removed)} صف حُذف`);
+    if (r.kept) bits.push(`${ddNum(r.kept)} صف بقي بتعديلك`);
+  }
+  if (r.addedColumns?.length) bits.push(`أعمدة جديدة: ${r.addedColumns.join('، ')}`);
+  if (r.missingColumns?.length) bits.push(`أعمدة لم تعد في المصدر: ${r.missingColumns.join('، ')}`);
+  const tail = (r.conflicts || r.goneFlagged) ? ` ⚠️ ${ddNum((r.conflicts || 0) + (r.goneFlagged || 0))} ${(r.conflicts || 0) + (r.goneFlagged || 0) === 1 ? 'تعارض ينتظر قرارك' : 'تعارضات تنتظر قرارك'}` : '';
+  return (bits.length ? bits.join(' · ') : 'لا تغيير — البيانات مطابقة للمصدر') + tail;
+}
+async function ddPull(force) {
+  const t = ddTable(); const btn = el('dd-pull'); if (!t) return;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ السحب…'; }
+  try {
+    const res = await fetch(ddApi('/pull'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tableId: t.id, force: !!force }) });
+    const p = await ddJson(res);
+    if (!res.ok) { ddMsg(p?.error || 'تعذّر السحب من المصدر.', 'bad'); return; }
+    const r = (p.reports || [])[0];
+    if (r?.needsForce && !force) {
+      const why = r.mode === 'replace'
+        ? `هذا الجدول بلا مفتاح صف، فالسحب يستبدل كل الصفوف وسيضيع ${ddNum(r.lostEdits)} ${r.lostEdits === 1 ? 'تعديل يدوي' : 'تعديلات يدوية'} (الصفوف المضافة يدويًا تبقى).\n\nلتُدمج التعديلات بدل أن تضيع: ألغِ الآن واختر «مفتاح الصف» أولًا.\n\nمتابعة الاستبدال؟`
+        : `في الجدول ${ddNum(r.lostEdits)} صف رُفعت من Excel بدل بيانات المصدر، والسحب سيعيدها إلى قيم المصدر.\n\nمتابعة؟`;
+      if (confirm(why)) return ddPull(true);
+      ddMsg('لم يُسحب شيء — بيانات اللوحة كما هي.'); return;
+    }
+    if (!r?.ok) { ddMsg(r?.error || 'تعذّر السحب من المصدر.', 'bad'); return; }
+    DD.dirty = true; DD.offset = 0;
+    if (r.conflicts || r.goneFlagged) DD.only = 'conflict';
+    await ddLoad();
+    ddMsg('سُحبت بيانات المصدر: ' + ddPullText(r), r.conflicts || r.goneFlagged ? 'warn' : 'ok');
+  } finally { const b = el('dd-pull'); if (b) { b.disabled = false; b.textContent = '⬇ اسحب من المصدر'; } }
+}
+async function ddOpenKey() {
+  const t = ddTable(); if (!t) return;
+  if (DD.keying) { DD.keying = null; ddRenderPanel(); return; }
+  DD.adding = false; DD.up = null; DD.keying = { loading: true }; ddRenderPanel();
+  const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/key-candidates`));
+  const p = await ddJson(res);
+  if (!DD.keying) return;
+  DD.keying = res.ok ? p : { error: p?.error || 'تعذّر فحص الأعمدة.' };
+  ddRenderPanel();
+}
 function ddRenderPanel() {
   const panel = el('dd-panel'); if (!panel) return;
   const t = ddTable();
+  if (DD.keying) {
+    const k = DD.keying;
+    if (k.loading) { panel.innerHTML = `<div class="dd-add"><span class="muted">جارٍ فحص الأعمدة التي تصلح مفتاحًا…</span></div>`; return; }
+    if (k.error) { panel.innerHTML = `<div class="dd-add"><span>${esc(k.error)}</span></div>`; return; }
+    const list = k.candidates || [];
+    panel.innerHTML = `<form class="dd-add dd-key" id="dd-key-form">
+      <b>مفتاح الصف</b>
+      <p class="dd-info">عمود قيمته لا تتكرر (رقم الطلب، كود العميل…). به يُعرف الصف نفسه بعد تحديث المصدر، فتبقى تعديلاتك اليدوية على صفوفها وتظهر التعارضات. بلا مفتاح: السحب يستبدل كل الصفوف.</p>
+      ${list.length ? `<label><span>العمود</span><select id="dd-key-sel"><option value="">بلا مفتاح</option>${list.map(c => `<option value="${esc(c)}"${(k.current || k.suggested) === c ? ' selected' : ''}>${esc(c)}${k.suggested === c && !k.current ? ' (مقترح)' : ''}</option>`).join('')}</select></label>`
+        : `<p class="dd-info"><span aria-hidden="true">⚠️</span> لا يوجد في المصدر عمود قيمه فريدة وبلا فراغات، فلا مفتاح ممكن لهذا الجدول. أضف للمصدر عمودًا يميّز كل صف (رقمًا تسلسليًّا مثلًا) ثم حدّثه.</p>`}
+      <div class="dd-add-acts">${list.length ? '<button type="submit" class="btn btn-sm btn-primary">حفظ</button>' : ''}<button type="button" class="btn btn-sm btn-ghost" id="dd-key-cancel">إغلاق</button></div>
+    </form>`;
+    el('dd-key-cancel').addEventListener('click', () => { DD.keying = null; ddRenderPanel(); });
+    el('dd-key-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const column = el('dd-key-sel')?.value || null;
+      const res = await fetch(ddApi(`/tables/${encodeURIComponent(t.id)}/key`), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ column }) });
+      const p = await ddJson(res);
+      if (!res.ok) { ddMsg(p?.error || 'تعذّر حفظ المفتاح.', 'bad'); return; }
+      t.keyColumn = p.keyColumn || null; DD.keying = null;
+      ddRender();
+      ddMsg(t.keyColumn ? `مفتاح الصف: «${t.keyColumn}». السحب القادم يدمج ويحفظ تعديلاتك.` : 'أُلغي مفتاح الصف — السحب يستبدل كل الصفوف.', 'ok');
+    });
+    return;
+  }
   if (DD.adding) {
     panel.innerHTML = `<form class="dd-add" id="dd-add-form">
       <b>صف جديد</b>
@@ -14099,7 +14255,8 @@ el('dd-file').addEventListener('change', async e => {
 function ddRenderChips(counts) {
   const box = el('dd-chips'); if (!box) return;
   const items = [['', 'الكل', counts.total + counts.deleted, ''], ['modified', 'معدَّل', counts.modified, '✎'], ['added', 'مضاف يدويًا', counts.added, '＋'], ['deleted', 'محذوف', counts.deleted, '🗑']];
-  box.innerHTML = items.map(([k, label, n, icon]) => `<button type="button" class="dd-chip${DD.only === k ? ' on' : ''}" aria-pressed="${DD.only === k}" data-dd-only="${k}">${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label} <small>${ddNum(n)}</small></button>`).join('');
+  if (counts.conflicts || DD.only === 'conflict') items.push(['conflict', 'تعارض', counts.conflicts || 0, '⚠']);
+  box.innerHTML = items.map(([k, label, n, icon]) => `<button type="button" class="dd-chip${DD.only === k ? ' on' : ''}${k === 'conflict' ? ' warn' : ''}" aria-pressed="${DD.only === k}" data-dd-only="${k}">${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label} <small>${ddNum(n)}</small></button>`).join('');
   box.querySelectorAll('[data-dd-only]').forEach(b => b.addEventListener('click', () => { DD.only = b.dataset.ddOnly; DD.offset = 0; ddLoadRows(); }));
 }
 async function ddLoadRows() {
@@ -14113,7 +14270,7 @@ async function ddLoadRows() {
   if (seq !== DD.seq) return;
   if (!res.ok) { wrap.innerHTML = ''; ddMsg(p?.error || 'تعذّر تحميل الصفوف.', 'bad'); return; }
   DD.page = p;
-  Object.assign(t, { rows: p.counts.total, modified: p.counts.modified, added: p.counts.added, deleted: p.counts.deleted, edits: p.counts.edits });
+  Object.assign(t, { rows: p.counts.total, modified: p.counts.modified, added: p.counts.added, deleted: p.counts.deleted, edits: p.counts.edits, conflicts: p.counts.conflicts });
   ddRenderChips(p.counts);
   const cols = p.columns; const canEdit = DD.ov.canEdit;
   if (!p.rows.length) {
@@ -14129,23 +14286,26 @@ async function ddLoadRows() {
           const e = (r.edits || {})[c.name];
           const was = mod ? (r.original[c.name] == null ? 'فارغ' : r.original[c.name]) : '';
           const tip = mod ? `القيمة الأصلية: ${was}${e ? ` — عدّلها ${e.by || 'مستخدم'} ${ddWhen(e.at)}` : ''}` : '';
-          return `<td class="dd-cell${mod ? ' mod' : ''} k-${c.kind}" data-col="${esc(c.name)}"${editable ? ' tabindex="0" role="button"' : ''}${tip ? ` title="${esc(tip)}"` : ''}>`
+          const hasConf = Object.prototype.hasOwnProperty.call(r.conflicts || {}, c.name);
+          const confV = hasConf ? (r.conflicts[c.name] == null ? 'فارغ' : r.conflicts[c.name]) : '';
+          const confHtml = hasConf ? `<span class="dd-conf"><small><span aria-hidden="true">⚠</span> تعارض — في المصدر الآن: <b>${esc(confV)}</b></small>${editable ? `<span class="dd-conf-acts"><button type="button" class="btn btn-sm" data-dd-res="source" data-col="${esc(c.name)}">خذ قيمة المصدر</button><button type="button" class="btn btn-sm btn-ghost" data-dd-res="mine" data-col="${esc(c.name)}">أبقِ تعديلي</button></span>` : ''}</span>` : '';
+          return `<td class="dd-cell${mod ? ' mod' : ''}${hasConf ? ' conf' : ''} k-${c.kind}" data-col="${esc(c.name)}"${editable ? ' tabindex="0" role="button"' : ''}${tip ? ` title="${esc(tip)}"` : ''}>`
             + `<span class="dd-v">${v == null ? '<span class="dd-null">—</span>' : esc(v)}</span>`
             + (mod ? `<small class="dd-was">كان: ${esc(was)}</small>${editable ? `<button type="button" class="dd-undo" data-dd-revert="${esc(c.name)}" title="إرجاع القيمة الأصلية" aria-label="إرجاع القيمة الأصلية للعمود ${esc(c.name)}">↶</button>` : ''}` : '')
-            + '</td>';
+            + confHtml + '</td>';
         }).join('');
         const who = r.by ? `<small class="muted">${esc(r.state === 'added' ? 'أضافه' : r.state === 'deleted' ? 'حذفه' : 'عدّله')} ${esc(r.by)} · ${esc(ddWhen(r.at))}</small>` : '';
         const acts = !canEdit ? '' : `<td class="dd-acts">${r.state === 'deleted'
           ? `<button type="button" class="btn btn-sm btn-ghost" data-dd-restore>↩ استعادة</button>`
           : `${r.state === 'modified' ? `<button type="button" class="btn btn-sm btn-ghost" data-dd-revert-row title="إرجاع كل خلايا الصف إلى قيمها الأصلية">↶ الأصل</button>` : ''}<button type="button" class="btn btn-sm btn-ghost dd-del" data-dd-del title="حذف الصف من بيانات اللوحة (يبقى في المصدر ويمكن استعادته)" aria-label="حذف الصف">🗑</button>`}</td>`;
-        return `<tr class="dd-row st-${r.state}" data-rid="${r.id}"><td class="dd-st"><span class="dd-badge st-${r.state}"><span aria-hidden="true">${icon}</span> ${label}</span></td>${cells}<td class="dd-srccol">${esc(r.source || '')}${who}</td>${acts}</tr>`;
+        return `<tr class="dd-row st-${r.state}" data-rid="${r.id}"><td class="dd-st"><span class="dd-badge st-${r.state}"><span aria-hidden="true">${icon}</span> ${label}</span>${r.gone ? `<span class="dd-badge st-gone" title="هذا الصف عدّلته يدويًّا ثم حُذف من المصدر"><span aria-hidden="true">⚠</span> حُذف من المصدر</span>${canEdit ? `<span class="dd-conf-acts"><button type="button" class="btn btn-sm" data-dd-gone="source">احذفه</button><button type="button" class="btn btn-sm btn-ghost" data-dd-gone="mine" title="يبقى صفًّا يدويًّا خاصًّا باللوحة">أبقِه</button></span>` : ''}` : ''}</td>${cells}<td class="dd-srccol">${esc(r.source || '')}${who}</td>${acts}</tr>`;
       }).join('')}</tbody></table>`;
   }
   const from = p.matching ? DD.offset + 1 : 0; const to = DD.offset + p.rows.length;
   el('dd-pager').innerHTML = `<span>${ddNum(from)}–${ddNum(to)} من ${ddNum(p.matching)}</span>
     <button type="button" class="btn btn-sm btn-ghost" id="dd-prev"${DD.offset <= 0 ? ' disabled' : ''}>السابق</button>
     <button type="button" class="btn btn-sm btn-ghost" id="dd-next"${to >= p.matching ? ' disabled' : ''}>التالي</button>
-    ${p.counts.edits ? `<span class="dd-sum">✎ ${ddNum(p.counts.edits)} ${p.counts.edits === 1 ? 'صف عليه تعديل يدوي' : 'صف عليها تعديل يدوي'}</span>` : `<span class="dd-sum muted">مطابقة للمصدر وقت النسخ</span>`}`;
+    ${p.counts.edits ? `<span class="dd-sum">✎ ${ddNum(p.counts.edits)} ${p.counts.edits === 1 ? 'صف عليه تعديل يدوي' : 'صف عليها تعديل يدوي'}</span>` : `<span class="dd-sum muted">بلا تعديلات يدوية</span>`}`;
   el('dd-prev').addEventListener('click', () => { DD.offset = Math.max(0, DD.offset - DD.limit); ddLoadRows(); });
   el('dd-next').addEventListener('click', () => { DD.offset += DD.limit; ddLoadRows(); });
   // تبويب الجدول يعكس عدّاده بعد التعديل
@@ -14190,6 +14350,10 @@ function ddEditCell(td) {
 el('dd-body').addEventListener('click', async e => {
   const tr = e.target.closest('tr.dd-row'); if (!tr || !DD.ov?.canEdit) return;
   const rid = tr.dataset.rid;
+  const res = e.target.closest('[data-dd-res]');
+  if (res) { e.stopPropagation(); if (await ddRowCall(rid, '/resolve', 'POST', { column: res.dataset.col, take: res.dataset.ddRes })) ddLoadRows(); return; }
+  const gone = e.target.closest('[data-dd-gone]');
+  if (gone) { e.stopPropagation(); if (await ddRowCall(rid, '/resolve', 'POST', { take: gone.dataset.ddGone })) ddLoadRows(); return; }
   const revert = e.target.closest('[data-dd-revert]');
   if (revert) { e.stopPropagation(); if (await ddRowCall(rid, '/revert', 'POST', { column: revert.dataset.ddRevert })) ddLoadRows(); return; }
   if (e.target.closest('[data-dd-revert-row]')) { if (await ddRowCall(rid, '/revert', 'POST', {})) ddLoadRows(); return; }
@@ -14231,6 +14395,12 @@ function ddApplySummary(s, id) {
 function dashDataEditsText() {
   const n = dashDataNow()?.edits;
   return n ? `✎ ${ddNum(n)} تعديل يدوي على البيانات` : '';
+}
+// للمحرّر فقط: المصدر تغيّر بعد آخر سحب، أو تعارضات تنتظر قراره.
+function dashDataSourceText() {
+  const s = dashDataNow(); if (!s || state.shareId) return '';
+  if (s.conflicts) return `⚠️ ${ddNum(s.conflicts)} ${s.conflicts === 1 ? 'تعارض في البيانات ينتظر قرارك' : 'تعارضات في البيانات تنتظر قرارك'}`;
+  return s.sourceChanged ? '⚠️ المصدر تغيّر — اسحب' : '';
 }
 
 async function bootSharedView(shareId, bySlugApi) {
