@@ -206,7 +206,15 @@ public class RepositoryStore
     /// EntityStore.ResolveCurrentEntityIdAsync) so a brand new organization/project never
     /// sees another project's files, which is exactly the leak this parameter closes.
     /// </summary>
-    public async Task<IReadOnlyList<RepositoryFile>> ListAsync(string? entityId, CancellationToken ct = default)
+    public Task<IReadOnlyList<RepositoryFile>> ListAsync(string? entityId, CancellationToken ct = default) =>
+        ListAsync(entityId, includeUsage: false, ct);
+
+    /// <summary>
+    /// مع <paramref name="includeUsage"/> يُحسب لكل ملف عدد اللوحات التي تذكر جدوله وآخر استخدام — مسح LIKE على كل
+    /// اللوحات يكلّف قرابة ثانية لكل نداء، فلا تطلبه إلا صفحة «البيانات» التي تعرضه؛ وصف المصادر (مع كل عنصر يُنفَّذ
+    /// ولكل لوحة في «السجل») لا يحتاجه.
+    /// </summary>
+    public async Task<IReadOnlyList<RepositoryFile>> ListAsync(string? entityId, bool includeUsage, CancellationToken ct = default)
     {
         await EnsureSchemaAsync(ct);
         await using var connection = await _db.OpenConnectionAsync(ct);
@@ -235,7 +243,7 @@ public class RepositoryStore
         // structured query, both serialized into WidgetsJson.
         var usageCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var lastUsedAt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
-        try
+        if (includeUsage) try
         {
             // استعلام واحد لكل الملفات بدل استعلامين لكل ملف (كان يُستدعى مع كل وصف للمصادر، أي مع كل عنصر يُنفَّذ ولكل
             // لوحة في «السجل» — ثوانٍ كثيرة على كيان فيه ملفات ولوحات عديدة). الحكم نفسه: LIKE على اسم الجدول المجرد.

@@ -51,7 +51,7 @@ public class RepositoryController : ControllerBase
         if (user is null) return Unauthorized();
 
         var selection = await _permissions.GetEffectiveSelectionAsync(user, null, ct);
-        var files = await _store.ListAsync(selection.EntityId, ct);
+        var files = await _store.ListAsync(selection.EntityId, includeUsage: true, ct);
         if (user.Role == UserRoles.Admin) return Ok(files);
 
         var visible = files.Where(f =>

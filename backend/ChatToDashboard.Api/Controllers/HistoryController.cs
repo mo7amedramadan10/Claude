@@ -107,13 +107,15 @@ public class HistoryController : ControllerBase
         var entityId = await CurrentEntityIdAsync(ct);
         var entries = await _store.ListAsync(UserId, entityId: entityId, ct: ct);
         var roles = await _store.GetMyRolesAsync(UserId, entries.Select(e => e.Id).ToList(), ct);
+        var memo = new Dictionary<string, (Llm.AnalyticsTools.SourceContext, IReadOnlyList<Data.TableSchema>)>(StringComparer.OrdinalIgnoreCase);
+        var owners = new Dictionary<string, AppUser?>(StringComparer.OrdinalIgnoreCase);
         var results = new List<object>();
         foreach (var entry in entries)
         {
             // Ownership always wins over a (possibly stale, e.g. left over from before an
             // ownership transfer) Editor/Viewer row for the same user.
             var myRole = entry.IsActive && entry.OwnerId == UserId ? "owner" : roles.GetValueOrDefault(entry.Id);
-            results.Add(await EnrichAsync(entry, ct, myRole));
+            results.Add(await EnrichAsync(entry, ct, myRole, memo, owners));
         }
         return Ok(results);
     }
@@ -530,7 +532,9 @@ public class HistoryController : ControllerBase
     /// <summary>Wraps a raw entry with the caller-facing fields the frontend needs: the
     /// caller's role, and — for an Active dashboard — the live disabled state from
     /// re-validating the Owner's permission on every open (not just at save/transfer time).</summary>
-    private async Task<object> EnrichAsync(DashboardHistoryEntry entry, CancellationToken ct, string? myRole = null)
+    private async Task<object> EnrichAsync(DashboardHistoryEntry entry, CancellationToken ct, string? myRole = null,
+        Dictionary<string, (Llm.AnalyticsTools.SourceContext, IReadOnlyList<Data.TableSchema>)>? memo = null,
+        Dictionary<string, AppUser?>? owners = null)
     {
         bool disabled = false;
         string? disabledReason = null;
@@ -545,11 +549,16 @@ public class HistoryController : ControllerBase
             }
             else
             {
-                var owner = await _users.FindByIdAsync(entry.OwnerId, ct);
+                AppUser? owner;
+                if (owners is null || !owners.TryGetValue(entry.OwnerId, out owner))
+                {
+                    owner = await _users.FindByIdAsync(entry.OwnerId, ct);
+                    if (owners is not null) owners[entry.OwnerId] = owner;
+                }
                 ownerName = owner?.DisplayName ?? owner?.Username;
                 var reason = owner is null
                     ? "تعذّر العثور على مالك اللوحة."
-                    : await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, ct);
+                    : await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, memo, ct);
                 if (reason is not null)
                 {
                     disabled = true;

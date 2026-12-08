@@ -28,14 +28,27 @@ public class DashboardAccessService
 
     /// <summary>Null if <paramref name="candidate"/> may own a dashboard whose widgets are
     /// <paramref name="widgetsJson"/>; otherwise the Arabic reason they can't.</summary>
-    public async Task<string?> CheckEligibilityAsync(AppUser candidate, string widgetsJson, CancellationToken ct = default)
+    public Task<string?> CheckEligibilityAsync(AppUser candidate, string widgetsJson, CancellationToken ct = default) =>
+        CheckEligibilityAsync(candidate, widgetsJson, null, ct);
+
+    /// <summary>
+    /// مع <paramref name="memo"/> يُحسب سياق مصادر كل مالك ومخططه مرة واحدة ويُعاد استخدامه لكل لوحاته في الطلب نفسه
+    /// (قائمة «السجل» تفحص كل لوحة نشطة — وأغلبها لمالك واحد). الذاكرة تعيش مدة الطلب فقط فلا تتأخر أي صلاحية.
+    /// </summary>
+    public async Task<string?> CheckEligibilityAsync(AppUser candidate, string widgetsJson,
+        Dictionary<string, (AnalyticsTools.SourceContext Context, IReadOnlyList<Data.TableSchema> Schema)>? memo, CancellationToken ct = default)
     {
         var blob = ExtractQueryBlob(widgetsJson);
         if (blob.Length == 0) return null; // no data-backed widgets to depend on
 
-        var selection = await _permissions.GetEffectiveSelectionAsync(candidate, SourceSelection.AllEnabled(), ct);
-        var context = await _tools.DescribeSourcesAsync(selection, ct);
-        return AnalyticsTools.CheckSourcePermission(blob, context, await _tools.GetSchemaAsync(context.EntityId, ct));
+        if (memo is null || !memo.TryGetValue(candidate.Id, out var scope))
+        {
+            var selection = await _permissions.GetEffectiveSelectionAsync(candidate, SourceSelection.AllEnabled(), ct);
+            var context = await _tools.DescribeSourcesAsync(selection, ct);
+            scope = (context, await _tools.GetSchemaAsync(context.EntityId, ct));
+            if (memo is not null) memo[candidate.Id] = scope;
+        }
+        return AnalyticsTools.CheckSourcePermission(blob, scope.Context, scope.Schema);
     }
 
     /// <summary>Convenience overload resolving the user by id first.</summary>
