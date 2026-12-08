@@ -1873,8 +1873,8 @@ function loadKpiDeltas() {
   if (state.shareId) return;
   const activeByTable = {};
   getActiveFilters().forEach(({ def, values }) => {
-    if (!def.table || def.type === 'date_range' || def.type === 'numeric_range') return;
-    (activeByTable[normalizeTableKey(def.table)] ||= []).push({ field: def.field, values });
+    if (!def.table) return;
+    (activeByTable[normalizeTableKey(def.table)] ||= []).push(filterConditionOf(def, values));
   });
   const sources = { systems: [...state.onSystems], files: [...state.onFiles] };
   el.dash.querySelectorAll('.widget.kpi .kpi-delta').forEach(async slot => {
@@ -4187,10 +4187,13 @@ function buildRangeFilterControl(f) {
   wrap.className = 'filter-range';
   const [from = '', to = ''] = state.activeFilters[f.id] || [];
   const inputType = f.type === 'date_range' ? 'date' : 'number';
-  wrap.innerHTML = `<span>${esc(f.label)}</span>
-    <input type="${inputType}" data-role="from" value="${esc(from)}">
+  // حدّا المدى من البيانات (فلاتر صفحة بيانات النموذج تحملهما) يقيّدان منتقي التاريخ ويظهران تلميحًا.
+  const lim = `${f.min != null ? ` min="${esc(f.min)}"` : ''}${f.max != null ? ` max="${esc(f.max)}"` : ''}`;
+  const hint = (f.min != null && f.max != null) ? ` title="${esc(`البيانات من ${f.min} إلى ${f.max}`)}"` : '';
+  wrap.innerHTML = `<span${hint}>${esc(f.label)}</span>
+    <input type="${inputType}" data-role="from" value="${esc(from)}"${lim} aria-label="${esc(f.label)} — من">
     <span>—</span>
-    <input type="${inputType}" data-role="to" value="${esc(to)}">`;
+    <input type="${inputType}" data-role="to" value="${esc(to)}"${lim} aria-label="${esc(f.label)} — إلى">`;
   const apply = () => {
     const fromVal = wrap.querySelector('[data-role="from"]').value;
     const toVal = wrap.querySelector('[data-role="to"]').value;
@@ -4212,9 +4215,16 @@ function clearAllFilters() {
   applyFilters();
 }
 
-// Equality/IN filters only (date_range/numeric_range aren't supported by the deterministic
-// backend yet — see WidgetQueryService — so they narrow the visible selection but don't
-// re-query; this is a known v1 limitation, not a silent bug).
+// شرط الفلتر كما يفهمه الخادم: قيم للمساواة/IN، أو حدّان from/to لفلتر المدى (تاريخ أو رقم) —
+// WidgetQueryService.RangeClause يحوّلهما شرطًا شاملًا بمعاملات مكتوبة النوع.
+function filterConditionOf(def, values) {
+  if (def.type === 'date_range' || def.type === 'numeric_range') {
+    const [from = '', to = ''] = values || [];
+    return { field: def.field, values: [], from: from || null, to: to || null };
+  }
+  return { field: def.field, values };
+}
+
 //
 // Two calls can overlap: nothing here awaits or cancels a previous still-in-flight call
 // before starting a new one, and every UI entry point (a filter dropdown, "✕ مسح كل
@@ -4256,8 +4266,8 @@ async function applyFilters() {
   updateFiltersLoadingUI();
   const activeByTable = {};
   getActiveFilters().forEach(({ def, values }) => {
-    if (!def.table || def.type === 'date_range' || def.type === 'numeric_range') return;
-    (activeByTable[normalizeTableKey(def.table)] ||= []).push({ field: def.field, values });
+    if (!def.table) return;
+    (activeByTable[normalizeTableKey(def.table)] ||= []).push(filterConditionOf(def, values));
   });
 
   if (state.currentUser) el('autosave-status')?.classList.remove('hidden');
@@ -6814,7 +6824,8 @@ async function loadSources() {
   // chat request (see SourceSelection.AllowsSystem, reused verbatim for integration ids).
   state.systems = [...(data.systems || []), ...(data.integrations || [])];
   state.sourceFiles = data.files || [];
-  state.tableLabels = data.tableLabels || {};
+  // أسماء جداول بيانات اللوحة (من ملخصها) تُدمج هنا حتى لا يمسحها تحميل المصادر إن وصل بعد الملخص.
+  state.tableLabels = Object.assign({}, data.tableLabels || {}, state.dashDataLabels || {});
 
   // Newly appearing sources start enabled; the user's explicit choices are preserved.
   state.systems.forEach(s => { if (!knownSystems.has(s.id)) state.onSystems.add(s.id); });
@@ -14805,6 +14816,7 @@ function ddApplySummary(s, id) {
   const before = JSON.stringify(state.dashData || null);
   state.dashData = s && s.copied ? Object.assign({}, s, { hid: id }) : null;
   let relabeled = false;
+  state.dashDataLabels = Object.assign({}, state.dashDataLabels || {}, (s && s.labels) || {});
   Object.entries((s && s.labels) || {}).forEach(([t, n]) => { if (state.tableLabels[t] !== n) { state.tableLabels[t] = n; relabeled = true; } });
   if ((relabeled || before !== JSON.stringify(state.dashData)) && state.dashboard && !state.dashboard.renderKind && !state.loading) renderDashboard();
 }

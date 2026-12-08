@@ -219,6 +219,19 @@ public class DashboardContractStore
         return values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).ToList();
     }
 
+    /// <summary>أصغر وأكبر قيمة في عمود (تاريخ yyyy-MM-dd أو رقم) — لحدود فلتر المدى؛ null بلا قيم.</summary>
+    public async Task<(string Min, string Max)?> RangeAsync(DashboardContractTable t, string column, bool date, CancellationToken ct = default)
+    {
+        await using var c = await _db.OpenConnectionAsync(ct);
+        var q = Q(column);
+        var expr = date ? $"CONVERT(NVARCHAR(10), MIN({q}), 23), CONVERT(NVARCHAR(10), MAX({q}), 23)"
+                        : $"CONVERT(NVARCHAR(40), MIN({q})), CONVERT(NVARCHAR(40), MAX({q}))";
+        var row = await c.QueryFirstOrDefaultAsync<(string? Min, string? Max)>(new CommandDefinition(
+            $"SELECT {expr} FROM {Phys(t)}", cancellationToken: ct));
+        if (string.IsNullOrWhiteSpace(row.Min) || string.IsNullOrWhiteSpace(row.Max)) return null;
+        return (row.Min!, row.Max!);
+    }
+
     /// <summary>يحفظ ربط جدول العقد ويعيد ملأه من المصدر. ربط بلا جدول مصدر = جدول فارغ بأعمدة العقد.</summary>
     public async Task<DashboardContractTable> SaveAndFillAsync(DashboardContractTable? existing, string historyId, string? entityId,
         string? organizationId, string templateId, TemplateDataTable table, string? sourceTable, string? sourceName,

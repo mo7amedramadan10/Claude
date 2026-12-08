@@ -164,23 +164,45 @@ public class DashboardContractService
             .Where(t => t is not null).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var filters = new JsonArray();
         var contractFilters = 0;
+        var filterIndex = 0;
         foreach (var f in contract.Filters)
         {
+            filterIndex++; // المعرّف بترتيب الفلتر في العقد فيبقى ثابتًا مهما سقط غيره (القيم النشطة محفوظة به)
             if (!links.TryGetValue(f.Table, out var link) || !link.IsReady) continue;
             var col = contract.Tables.FirstOrDefault(t => t.Key == f.Table)?.Columns.FirstOrDefault(c => c.Name == f.Column);
-            if (col is null || col.Type != "text") continue; // فلاتر المدى (تاريخ/رقم) لا يعيد تنفيذها المسار الحتمي بعد
+            if (col is null || col.Type is not ("text" or "date" or "number")) continue;
             if (!link.IsManual && (!link.Mapping().TryGetValue(f.Column, out var src) || string.IsNullOrWhiteSpace(src))) continue;
-            List<string> values;
-            try { values = await _store.DistinctAsync(link, f.Column, MaxFilterOptions, ct); }
-            catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة قيم فلتر «{Label}»", f.Label); continue; }
-            if (values.Count < 2) continue;
-            var fo = new JsonObject
+            JsonObject fo;
+            if (col.Type == "text")
             {
-                ["id"] = $"tpl-{f.Table}-{contractFilters + 1}",
-                ["label"] = f.Label, ["field"] = f.Column, ["table"] = displayOf[f.Table], ["type"] = "multi_select",
-                ["options"] = new JsonArray(values.Select(v => (JsonNode)new JsonObject { ["label"] = v, ["value"] = v }).ToArray()),
-                ["appliesTo"] = "dashboard",
-            };
+                List<string> values;
+                try { values = await _store.DistinctAsync(link, f.Column, MaxFilterOptions, ct); }
+                catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة قيم فلتر «{Label}»", f.Label); continue; }
+                if (values.Count < 2) continue;
+                fo = new JsonObject
+                {
+                    ["id"] = $"tpl-{f.Table}-{filterIndex}",
+                    ["label"] = f.Label, ["field"] = f.Column, ["table"] = displayOf[f.Table], ["type"] = "multi_select",
+                    ["options"] = new JsonArray(values.Select(v => (JsonNode)new JsonObject { ["label"] = v, ["value"] = v }).ToArray()),
+                    ["appliesTo"] = "dashboard",
+                };
+            }
+            else
+            {
+                // فلتر مدى (تاريخ أو رقم): حدّاه من بيانات الصفحة نفسها، ويُعاد تنفيذه بلا موديل (RangeClause).
+                (string Min, string Max)? range;
+                try { range = await _store.RangeAsync(link, f.Column, col.Type == "date", ct); }
+                catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة مدى فلتر «{Label}»", f.Label); continue; }
+                if (range is null || range.Value.Min == range.Value.Max) continue;
+                fo = new JsonObject
+                {
+                    ["id"] = $"tpl-{f.Table}-{filterIndex}",
+                    ["label"] = f.Label, ["field"] = f.Column, ["table"] = displayOf[f.Table],
+                    ["type"] = col.Type == "date" ? "date_range" : "numeric_range",
+                    ["min"] = range.Value.Min, ["max"] = range.Value.Max,
+                    ["appliesTo"] = "dashboard",
+                };
+            }
             var prev = oldFilters.OfType<JsonObject>().FirstOrDefault(o => Str(o["label"]) == f.Label);
             if (prev is not null && Str(prev["display"]) is { } display) fo["display"] = display;
             filters.Add(fo);

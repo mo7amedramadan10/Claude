@@ -60,6 +60,10 @@ public class FilterCondition
 {
     [JsonPropertyName("field")] public string Field { get; set; } = "";
     [JsonPropertyName("values")] public List<string> Values { get; set; } = new();
+    /// <summary>بداية مدى (تاريخ أو رقم) لفلتر date_range/numeric_range — شاملة. فارغة = بلا حد أدنى.</summary>
+    [JsonPropertyName("from")] public string? From { get; set; }
+    /// <summary>نهاية المدى — شاملة (التاريخ يشمل يومه كله).</summary>
+    [JsonPropertyName("to")] public string? To { get; set; }
 }
 
 /// <summary>Body of POST /api/widgets/filter-values.</summary>

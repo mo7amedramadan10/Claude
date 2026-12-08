@@ -457,7 +457,15 @@ public class WidgetQueryService
         var p = 0;
         foreach (var f in filters)
         {
-            if (string.IsNullOrWhiteSpace(f.Field) || f.Values is not { Count: > 0 }) continue;
+            if (string.IsNullOrWhiteSpace(f.Field)) continue;
+            if (f.Values is not { Count: > 0 })
+            {
+                // فلتر مدى (تاريخ أو رقم): حدّان شاملان بمعاملات مكتوبة النوع، والعمود يُحوَّل بـ TRY_CONVERT
+                // فلا يكسر الاستعلام عمود نصي فيه قيم غير صالحة (تُستبعد فقط).
+                var range = RangeClause(table, f, parameters, ref p);
+                if (range is not null) { clauses.Add(range.Value.Clause); notes.Add(range.Value.Note); }
+                continue;
+            }
             var col = FindColumn(table, f.Field);
             if (col is null) continue; // field belongs to a different table — not applicable here
 
@@ -471,6 +479,49 @@ public class WidgetQueryService
         }
         return (clauses, notes.Count > 0 ? " مع تطبيق فلتر: " + string.Join("، ", notes) : "");
     }
+
+    /// <summary>
+    /// شرط مدى لفلتر date_range/numeric_range: يُقبل الحدّان رقمين (عمود رقمي) أو تاريخين (أي عمود آخر)؛
+    /// الحد غير الصالح يُهمل، وبلا حد صالح لا شرط. نهاية التاريخ شاملة ليومها كله (&lt; اليوم التالي).
+    /// </summary>
+    internal static (string Clause, string Note)? RangeClause(
+        TableSchema table, FilterCondition f, DynamicParameters parameters, ref int p)
+    {
+        var col = FindColumn(table, f.Field);
+        if (col is null) return null;
+        var from = f.From?.Trim(); var to = f.To?.Trim();
+        if (string.IsNullOrEmpty(from) && string.IsNullOrEmpty(to)) return null;
+        var parts = new List<string>();
+        var q = Quote(col.Name);
+        var numeric = IsNumericColumn(col)
+            || ((string.IsNullOrEmpty(from) || TryNumber(from, out _)) && (string.IsNullOrEmpty(to) || TryNumber(to, out _))
+                && !LooksLikeDate(from) && !LooksLikeDate(to));
+        if (numeric)
+        {
+            if (!string.IsNullOrEmpty(from) && TryNumber(from, out var a)) { var n = $"@wf{p++}"; parameters.Add(n, a); parts.Add($"TRY_CONVERT(float, {q}) >= {n}"); }
+            if (!string.IsNullOrEmpty(to) && TryNumber(to, out var b)) { var n = $"@wf{p++}"; parameters.Add(n, b); parts.Add($"TRY_CONVERT(float, {q}) <= {n}"); }
+        }
+        else
+        {
+            if (!string.IsNullOrEmpty(from) && TryDate(from, out var a)) { var n = $"@wf{p++}"; parameters.Add(n, a.Date, System.Data.DbType.Date); parts.Add($"TRY_CONVERT(date, {q}) >= {n}"); }
+            if (!string.IsNullOrEmpty(to) && TryDate(to, out var b)) { var n = $"@wf{p++}"; parameters.Add(n, b.Date.AddDays(1), System.Data.DbType.Date); parts.Add($"TRY_CONVERT(date, {q}) < {n}"); }
+        }
+        if (parts.Count == 0) return null;
+        return ("(" + string.Join(" AND ", parts) + ")", $"{col.Name} من {(string.IsNullOrEmpty(from) ? "…" : from)} إلى {(string.IsNullOrEmpty(to) ? "…" : to)}");
+    }
+
+    private static bool IsNumericColumn(TableColumn c)
+    {
+        var t = (c.SqlType ?? "").ToLowerInvariant();
+        var i = t.IndexOf('(');
+        if (i > 0) t = t[..i];
+        return t is "int" or "bigint" or "smallint" or "tinyint" or "float" or "real" or "decimal" or "numeric" or "money" or "smallmoney" or "number" or "integer";
+    }
+    private static bool LooksLikeDate(string? v) => !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, @"^\d{4}-\d{1,2}-\d{1,2}");
+    private static bool TryNumber(string v, out double d) =>
+        double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d);
+    private static bool TryDate(string v, out DateTime d) =>
+        DateTime.TryParse(v, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d);
 
     private async Task<WidgetQueryResult> BuildTableWidgetAsync(
         System.Data.Common.DbConnection connection, TableSchema table, string tableRef,
@@ -590,7 +641,7 @@ public class WidgetQueryService
     /// <summary>اقتباس معرّف بحسب المزوّد — للمسارات التي تبني SQL خارج هذه الخدمة (تصحيح الأعمدة).</summary>
     public string QuoteIdentifier(string identifier) => Quote(identifier);
 
-    private string Quote(string identifier) => $"[{identifier.Replace("]", "]]")}]";
+    private static string Quote(string identifier) => $"[{identifier.Replace("]", "]]")}]";
 
     private string PeriodExpr(string dateColName, string granularity)
     {
