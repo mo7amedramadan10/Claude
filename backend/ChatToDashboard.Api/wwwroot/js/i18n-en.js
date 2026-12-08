@@ -3,6 +3,10 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'أعد ربط الأعمدة آليًا': 'Re-match columns automatically',
+  'جيم يقرأ عيّنة من قيم كل عمود في الملف ويختار له العمود المناسب من جديد': 'Jeem reads sample values of each file column and picks the right column again',
+  'سيختار جيم عمود الملف المناسب لكل عمود من جديد بقراءة قيمه، ويستبدل أي اختيار يدوي سابق في هذا الجدول. متابعة؟': 'Jeem will re-pick the matching file column for each column by reading its values, replacing any earlier manual choice in this table. Continue?',
+  'تعذّر ربط الأعمدة بالموديل فرُبطت بالأسماء فقط — راجع الربط في «🗄️ البيانات».': 'Could not match columns with the model, so they were matched by name only — review the mapping in «🗄️ Data».',
   // صفحة بيانات النموذج — الخطوة 3
   'جارٍ حساب عناصر اللوحة من صفحة البيانات…': 'Computing the dashboard widgets from the data page…',
   'تعذّر حساب العناصر.': 'Could not compute the widgets.',

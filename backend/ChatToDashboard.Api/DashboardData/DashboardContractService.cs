@@ -33,9 +33,23 @@ public class DashboardContractService
     private readonly ILogger<DashboardContractService> _logger;
 
     public DashboardContractService(DashboardContractStore store, DashboardDataService data, WidgetQueryService widgets,
-        HistoryStore history, ContractValueMapper mapper, Semantics.ColumnSemanticsService semantics, ILogger<DashboardContractService> logger)
+        HistoryStore history, ContractValueMapper mapper, Semantics.ColumnSemanticsService semantics, ContractColumnMatcher columns,
+        ILogger<DashboardContractService> logger)
     {
-        _store = store; _data = data; _widgets = widgets; _history = history; _mapper = mapper; _semantics = semantics; _logger = logger;
+        _store = store; _data = data; _widgets = widgets; _history = history; _mapper = mapper; _semantics = semantics; _columns = columns; _logger = logger;
+    }
+
+    private readonly ContractColumnMatcher _columns;
+
+    /// <summary>
+    /// ربط أعمدة جدول عقد بملف مصدر اختاره المستخدم: بالموديل (يرى قيم الأعمدة) وإلا بالأسماء والمعاني.
+    /// </summary>
+    public async Task<Dictionary<string, string?>> SuggestMappingAsync(DashboardHistoryEntry entry, TemplateDataContract contract,
+        TemplateDataTable table, ContractSourceTable source, CancellationToken ct)
+    {
+        var (sug, _) = await _columns.SuggestAsync($"{contract.Id} — {table.Name}", entry.EntityId, table, new[] { source },
+            new Dictionary<string, Build.ProfiledTable?>(StringComparer.OrdinalIgnoreCase), ct);
+        return sug.SourceTable == source.Table ? sug.Mapping : ContractMatcher.MapColumns(table, source).Mapping;
     }
 
     private readonly Semantics.ColumnSemanticsService _semantics;
@@ -97,6 +111,7 @@ public class DashboardContractService
             catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "تعذّر تحليل معاني الأعمدة قبل ربط صفحة البيانات"); }
         }
         var existing = (await _store.ListForHistoryAsync(entry.Id, ct)).ToDictionary(t => t.TableKey, StringComparer.Ordinal);
+        var profiles = new Dictionary<string, Build.ProfiledTable?>(StringComparer.OrdinalIgnoreCase);
         foreach (var table in contract.Tables)
         {
             existing.TryGetValue(table.Key, out var link);
@@ -108,7 +123,9 @@ public class DashboardContractService
                     link.IsManual ? Array.Empty<string>() : table.Columns.Where(c => mm.GetValueOrDefault(c.Name) is null).Select(c => c.Name).ToList(), link.Rows));
                 continue;
             }
-            var sug = ContractMatcher.Suggest(table, candidates);
+            // الموديل يرى عيّنة قيم كل عمود فيربط بالمعنى لا بالاسم وحده؛ تعذّره يعود للربط الحتمي.
+            var (sug, matchWarning) = await _columns.SuggestAsync($"{contract.Id} — {table.Name}", entry.EntityId, table, candidates, profiles, ct);
+            if (matchWarning is not null) warnings.Add(matchWarning);
             var source = sug.SourceTable is null ? null : candidates.First(c => c.Table == sug.SourceTable);
             if (source is null)
             {

@@ -14398,7 +14398,8 @@ function ddRenderTemplate() {
         <select id="dd-tpl-upmode" aria-label="طريقة الرفع" ${canEdit ? '' : 'disabled'}><option value="append">إضافة إلى الصفوف</option><option value="replace">استبدال كل الصفوف</option></select>
         <input type="file" id="dd-tpl-file" accept=".xlsx,.xls,.csv" hidden>` : ''}` : ''}
       ${src ? `<span class="muted">${ddNum(link.rows || 0)} صف${link.filledAt ? ` · مُلئ ${esc(formatUpdatedAt(new Date(link.filledAt)))}` : ''}</span>
-        ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>` : ''}` : ''}
+        ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>
+        <button type="button" class="btn ghost small" id="dd-tpl-rematch" ${canEdit ? '' : 'disabled'} title="جيم يقرأ عيّنة من قيم كل عمود في الملف ويختار له العمود المناسب من جديد"><span aria-hidden="true">🪄</span> أعد ربط الأعمدة آليًا</button>` : ''}` : ''}
       ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
     </div>
     ${sug && sugSrc && st.canEdit && !ddTplDirectWidgets(T).length ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
@@ -14542,6 +14543,10 @@ function ddRenderTemplate() {
     ddTplSetValue(t.key, sel.dataset.col, sel.dataset.val, sel.value === '__none' ? null : sel.value)));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
   el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
+  el('dd-tpl-rematch')?.addEventListener('click', () => {
+    if (!confirm('سيختار جيم عمود الملف المناسب لكل عمود من جديد بقراءة قيمه، ويستبدل أي اختيار يدوي سابق في هذا الجدول. متابعة؟')) return;
+    ddTplSave(t.key, link.sourceTable, null);
+  });
   body.querySelectorAll('.dd-tpl-colpick').forEach(sel => sel.addEventListener('change', () =>
     ddTplSave(t.key, link.sourceTable, { ...(link.mapping || {}), [sel.dataset.col]: sel.value || null })));
 }

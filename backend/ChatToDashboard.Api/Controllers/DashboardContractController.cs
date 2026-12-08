@@ -239,7 +239,7 @@ public class DashboardContractController : ControllerBase
         }
         // اختيار جدول مصدر بلا ربط أعمدة = الربط المقترح على هذا الجدول.
         var requested = request?.Mapping;
-        if (source is not null && requested is null) requested = ContractMatcher.MapColumns(table, source).Mapping;
+        if (source is not null && requested is null) requested = await _apply.SuggestMappingAsync(entry, contract, table, source, ct);
         var mapping = new Dictionary<string, string?>();
         foreach (var col in table.Columns)
         {
