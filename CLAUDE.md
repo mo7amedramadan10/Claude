@@ -3182,3 +3182,29 @@ naming policy تلقائية في السيريلايزر.
   عنصر المستهدف يبقى، الصفقات `noData` بالسبب، العنصر الخاص لا يُمس، فلتر المنطقة بأربع قيم، التحديث بفلتر «الرياض» = 313,600، فكّ مقابل عمود ← `noData`
   بالسبب وإعادته تعيد العنصر، `apply`، لا `dct_` في المصادر)؛ Playwright (1400، 390، الإنجليزية) 28 فحصًا بلا أخطاء JS ولا تمرير أفقي.
   `ContractApplyTests` 469/469. **لم يُجرَّب** على بيانات عميل حقيقية ولا على أكثر من نموذج واحد حيًّا (`sales-exec`).
+
+### الخطوة 4 ✅ البناء من نموذج بلا بيانات: الكتابة اليدوية ورفع Excel (2026-12-08)
+
+- **الوضع اليدوي**: عمود `DashboardContractTables.Mode` (`manual` أو null، بـ`COL_LENGTH`)؛ `IsManual`، و`IsReady` = مربوط بمصدر أو يدوي — كل
+  مكان كان يشترط `SourceTable != null` صار `IsReady` (`PendingReason`، فلاتر العقد، تسجيل `dct_` في `AnalyticsTools`). في اليدوي كل الأعمدة متاحة
+  (لا ربط)، والجدول **الفارغ** يُبقي عناصره «تنتظر» بسبب «جدول «X» … فارغ». `SetManualAsync` يُنشئ الجدول إن غاب وإلا **تبقى صفوفه** (نقطة بداية)؛
+  `SaveAndFillAsync` (الربط بمصدر) يعيد `Mode` إلى null ويُعيد البناء من المصدر (الواجهة تؤكّد قبل حذف صفوف يدوية). `refill` على جدول يدوي 400.
+  `InsertRowsAsync`/`UpdateRowAsync`/`DeleteRowAsync`/`AllValuesAsync`، و`ConvertRow` (ساكنة، مختبَرة) تحوّل النص لنوع العمود عبر
+  `DashboardDataSql.TryConvert` (أرقام عربية، فواصل، تواريخ). `RowsAsync` صار يعيد `__rid`. `Rows` يُحدَّث بعد كل تعديل.
+- **API** (`DashboardContractController`): `PUT tables/{key}/manual`، `POST tables/{key}/rows {values}`، `PUT|DELETE tables/{key}/rows/{rid}` (للجدول اليدوي
+  فقط، وإلا 400)، `GET tables/{key}/export.xlsx[?empty=true]` (العناوين بتلميح لكل عمود بنوعه وقيمه)، `POST tables/{key}/upload?mode=append|replace`
+  (multipart؛ `UploadParser`؛ مطابقة العناوين بـ`NormalizeHeader`؛ يعيد `added/total/rejected/firstRejected/unmatched` و`apply`). تعديل الصفوف **لا** يعيد
+  الحساب؛ الواجهة تنادي `apply` عند الإغلاق (`T.dirty`، يُعلَّم قبل الطلب حتى لو أُغلقت الصفحة قبل الرد)، والرفع يعيده فورًا.
+- **«ابدأ بلا بيانات»**: `POST /api/history/blank-from-template {templateId}` (`HistoryController`) — لوحة مسودة بعناصر العقد (عنوان/نوع/`templateTitle`/صفحة
+  الكتالوج، `noData` بسبب «اكتب بيانات «X»…») و`TemplateId`، وكل جداول العقد يدوية فارغة. زر `#gal-blank-btn` في معاينة المعرض (غير التفاعلية، مضيف
+  المحادثة فقط) → `startBlankFromTemplate`: تُفتح اللوحة من رد الإنشاء مباشرة (لا تنتظر `loadHistory`) ثم صفحة بياناتها.
+- **الواجهة** (`ddRenderTemplate`): خيار «✍️ اكتب البيانات بنفسك (أو ارفعها من Excel)» (`__manual`) في قائمة المصدر، الجدول خانات قابلة للتعديل (`.dd-tpl-cell`،
+  Enter/مغادرة يحفظ، Escape يعيد القيمة ولا يغلق النافذة، القيمة المرفوضة `.bad`)، سطر جديد `.dd-tpl-newrow` بـ«＋ أضف» (Enter)، 🗑 لكل صف، `datalist` للقيم
+  المعتمدة، وأزرار نموذج Excel/Excel بالبيانات/رفع Excel مع «إضافة/استبدال». الاقتراح لا يظهر للجدول اليدوي.
+- **أداء**: (1) `WidgetQueryService.PrepareScopeAsync` + `ExecuteSqlFilterAsync(..., QueryScope?, ct)`: وصف المصادر والمخطط مرة واحدة لكل عناصر اللوحة في `ApplyAsync`
+  (كان ~1.8 ثانية لكل عنصر: 14 ثانية للوحة → 1.1). (2) `RepositoryStore.ListAsync`: عدّ استخدام الملفات في اللوحات صار استعلامًا واحدًا (`VALUES` + `LEFT JOIN … LIKE`،
+  دفعات 500) بدل استعلامين لكل ملف — يُستدعى مع كل وصف للمصادر. باقٍ: «السجل» يفحص صلاحية مالك كل لوحة نشطة بوصف مصادر لكل واحدة (8 ثوانٍ لـ47 لوحة هنا).
+- تحقق حي على SQL Server: API 26/26 (الإنشاء بعشرة عناصر تنتظر وجداول يدوية، إضافة بأرقام عربية، رفض قيمة، تعديل، الحساب 4500 والعدّ 2 والمصدر «يدويًا» وفلتر
+  المنطقة، الجدول الفارغ ينتظر، Excel فارغ وبالبيانات، رفع CSV بإضافة ثم استبدال مع قيمة مرفوضة، حذف، refill 400، الصفوف على جدول غير يدوي 400، الملخص «بيانات
+  مكتوبة في اللوحة»، لا `dct_` في «البيانات»)؛ Playwright (1400، 390، الإنجليزية) 55/55 من المعرض حتى اللوحة المحسوبة (5,000)؛ رجوع الخطوة 3: API 16/16 والواجهة
+  28/28. `ContractApplyTests` 471/471. **لم يُجرَّب** إلا على `sales-exec`.

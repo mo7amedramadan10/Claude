@@ -211,18 +211,34 @@ public class WidgetQueryService
     /// BuildFilterClauses, which only accepts a schema-verified column name and always
     /// parameterizes the values, never string-interpolates them.
     /// </summary>
+    public Task<SqlFilterResult> ExecuteSqlFilterAsync(
+        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, CancellationToken ct) =>
+        ExecuteSqlFilterAsync(tableName, sql, filters, selection, null, ct);
+
+    /// <summary>
+    /// سياق المصادر والمخطط محسوبين مرة واحدة لتنفيذ عدة عناصر متتالية بالصلاحية نفسها (مثل حساب كل عناصر لوحة من
+    /// صفحة بيانات النموذج) — بدل إعادة وصف المصادر وقراءة المخطط لكل عنصر. الفحوص نفسها تجري عليه.
+    /// </summary>
+    public sealed record QueryScope(AnalyticsTools.SourceContext Context, IReadOnlyList<TableSchema> Schema);
+
+    public async Task<QueryScope> PrepareScopeAsync(SourceSelection selection, CancellationToken ct)
+    {
+        var context = await _tools.DescribeSourcesAsync(selection, ct);
+        return new QueryScope(context, await _db.GetSchemaAsync(context.EntityId, ct));
+    }
+
     public async Task<SqlFilterResult> ExecuteSqlFilterAsync(
-        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, CancellationToken ct)
+        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, QueryScope? scope, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(tableName))
             throw new WidgetQueryValidationException("لم يتم تحديد الجدول.");
         if (string.IsNullOrWhiteSpace(sql) || AnalyticsTools.ValidateReadOnlySql(sql) is not null)
             throw new WidgetQueryValidationException("الاستعلام المخزّن لهذا العنصر غير صالح.");
 
-        var table = await ResolveTableAsync(tableName, selection, ct);
-
-        var context = await _tools.DescribeSourcesAsync(selection, ct);
-        var schema = await _db.GetSchemaAsync(context.EntityId, ct);
+        scope ??= await PrepareScopeAsync(selection, ct);
+        var table = ResolveTable(tableName, scope);
+        var context = scope.Context;
+        var schema = scope.Schema;
         if (AnalyticsTools.CheckSourcePermission(sql, context, schema) is not null)
             throw new WidgetQueryValidationException("لا يوجد صلاحية لتنفيذ هذا الاستعلام.");
 
@@ -395,10 +411,13 @@ public class WidgetQueryService
         return depth;
     }
 
-    private async Task<TableSchema> ResolveTableAsync(string tableName, SourceSelection selection, CancellationToken ct)
+    private async Task<TableSchema> ResolveTableAsync(string tableName, SourceSelection selection, CancellationToken ct) =>
+        ResolveTable(tableName, await PrepareScopeAsync(selection, ct));
+
+    private static TableSchema ResolveTable(string tableName, QueryScope scope)
     {
-        var context = await _tools.DescribeSourcesAsync(selection, ct);
-        var schema = await _db.GetSchemaAsync(context.EntityId, ct);
+        var context = scope.Context;
+        var schema = scope.Schema;
 
         // tableName comes straight from the client (the widget wizard's own picker, or a
         // stored widget's query.table replayed on a filter click) — unlike query_data's SQL,

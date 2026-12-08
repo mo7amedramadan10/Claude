@@ -4727,3 +4727,15 @@ body.ff-full-on { overflow: hidden; }
 .jeem-scope .dd-tpl-applied details { flex-basis: 100%; }
 .jeem-scope .dd-tpl-applied summary { cursor: pointer; color: var(--ink-2, var(--ink)); }
 .jeem-scope .dd-tpl-applied ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; color: var(--ink-2, var(--ink)); }
+
+/* صفحة بيانات النموذج — الكتابة اليدوية (الخطوة 4) */
+#dash-data-modal .dd-tpl-src select#dd-tpl-upmode { min-height: 32px; min-width: 0; width: auto; max-width: 100%; }
+.jeem-scope .dd-tpl-table td.dd-tpl-edit { padding: 2px 3px; }
+.jeem-scope .dd-tpl-cell { width: 100%; min-width: 96px; min-height: 30px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm, 13px); }
+.jeem-scope .dd-tpl-cell:hover { border-color: var(--line); }
+.jeem-scope .dd-tpl-cell:focus { outline: none; border-color: var(--brand, #127DBD); background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand, #127DBD) 25%, transparent); }
+.jeem-scope .dd-tpl-cell.bad { border-color: var(--danger, #C0392B); background: color-mix(in srgb, var(--danger, #C0392B) 8%, var(--surface)); }
+.jeem-scope .dd-tpl-newrow td { background: color-mix(in srgb, var(--brand, #127DBD) 6%, var(--surface)); }
+.jeem-scope .dd-tpl-newrow .dd-tpl-cell { border-color: var(--line); background: var(--surface); }
+.jeem-scope .dd-tpl-table .dd-tpl-act { width: 1%; white-space: nowrap; text-align: center; }

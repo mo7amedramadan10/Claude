@@ -237,19 +237,25 @@ public class RepositoryStore
         var lastUsedAt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (var f in files.Where(f => !string.IsNullOrWhiteSpace(f.TableName)))
+            // استعلام واحد لكل الملفات بدل استعلامين لكل ملف (كان يُستدعى مع كل وصف للمصادر، أي مع كل عنصر يُنفَّذ ولكل
+            // لوحة في «السجل» — ثوانٍ كثيرة على كيان فيه ملفات ولوحات عديدة). الحكم نفسه: LIKE على اسم الجدول المجرد.
+            // دفعات بحد 500 ملف (معاملان لكل ملف، والحد الأقصى لمعاملات SQL Server 2100).
+            foreach (var withTable in files.Where(f => !string.IsNullOrWhiteSpace(f.TableName)).Chunk(500))
             {
-                var bare = _db.BareTableName(f.TableName!);
-                var count = await connection.ExecuteScalarAsync<int>(
-                    $"SELECT COUNT(*) FROM {HistoryTable} WHERE WidgetsJson LIKE @pattern",
-                    new { pattern = $"%{bare}%" });
-                usageCounts[f.Id] = count;
-                if (count > 0)
+                var p = new DynamicParameters();
+                var values = string.Join(", ", withTable.Select((f, i) =>
                 {
-                    var last = await connection.ExecuteScalarAsync<DateTime?>(
-                        $"SELECT MAX(CreatedAt) FROM {HistoryTable} WHERE WidgetsJson LIKE @pattern",
-                        new { pattern = $"%{bare}%" });
-                    if (last is not null) lastUsedAt[f.Id] = last.Value;
+                    p.Add("id" + i, f.Id);
+                    p.Add("pt" + i, $"%{_db.BareTableName(f.TableName!)}%");
+                    return $"(@id{i}, @pt{i})";
+                }));
+                var usage = await connection.QueryAsync<(string Id, int Cnt, DateTime? Last)>(
+                    $"SELECT v.Id, COUNT(h.Id) AS Cnt, MAX(h.CreatedAt) AS Last FROM (VALUES {values}) AS v(Id, Pat) " +
+                    $"LEFT JOIN {HistoryTable} h ON h.WidgetsJson LIKE v.Pat GROUP BY v.Id", p);
+                foreach (var u in usage)
+                {
+                    usageCounts[u.Id] = u.Cnt;
+                    if (u.Cnt > 0 && u.Last is not null) lastUsedAt[u.Id] = u.Last.Value;
                 }
             }
         }

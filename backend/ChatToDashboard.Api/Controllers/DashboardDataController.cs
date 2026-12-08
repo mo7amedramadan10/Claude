@@ -183,6 +183,7 @@ public class DashboardDataController : ControllerBase
         if (contract is not null)
             foreach (var t in await contract.ListForHistoryAsync(historyId, ct))
                 if (t.SourceName is not null) labels[contract.DisplayName(t)] = t.SourceName;
+                else if (t.IsManual) labels[contract.DisplayName(t)] = "بيانات مكتوبة في اللوحة";
         return new { copied = tables.Count > 0, edits, editedTables = edited, tables = all, labels, conflicts, sourceChanged = changed.Count > 0, changedSources = changed };
     }
 

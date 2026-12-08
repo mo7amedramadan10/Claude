@@ -265,7 +265,7 @@ public class AnalyticsTools
         {
             try
             {
-                var dc = (await _contractData.ListForEntityAsync(selection.EntityId, ct)).Where(t => t.SourceTable is not null).ToList();
+                var dc = (await _contractData.ListForEntityAsync(selection.EntityId, ct)).Where(t => t.IsReady).ToList();
                 if (dc.Count > 0)
                 {
                     var readable = selection.IsAdmin || selection.UserId is null

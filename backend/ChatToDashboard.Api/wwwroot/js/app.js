@@ -3509,6 +3509,36 @@ async function useInteractiveTemplate(d, inPlace) {
   openHistoryEntry(json.id);
 }
 
+// «ابدأ بلا بيانات» (الخطوة 4 من صفحة بيانات النموذج): لوحة من النموذج بلا مصدر ولا موديل؛ عناصرها تنتظر البيانات،
+// وتُفتح صفحة بياناتها مباشرة ليكتب المستخدم الصفوف أو يرفعها من Excel.
+async function startBlankFromTemplate(d) {
+  closeDashGallery(); setChatMode('dashboard'); showScreen('chat');
+  el.dash.innerHTML = dashLoadingHtml('جارٍ إنشاء اللوحة من النموذج', 'لوحة بلا بيانات — تكتب بياناتها بنفسك في صفحة البيانات.');
+  let res, json;
+  try {
+    res = await fetch('/api/history/blank-from-template', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ templateId: d.id }),
+    });
+    json = await res.json().catch(() => null);
+  } catch { res = null; json = null; }
+  dashLoadingDone();
+  if (!res || !res.ok || !json?.id) {
+    el.dash.innerHTML = `<div class="empty"><div>
+        <div class="big">تعذّر إنشاء اللوحة</div>
+        <div>${esc(json?.error || 'حدث خطأ غير متوقع — حاول مرة أخرى.')}</div>
+      </div></div>`;
+    return;
+  }
+  // اللوحة الجديدة تُفتح من رد الإنشاء مباشرة (تحميل «السجل» كاملًا قد يطول)، والسجل يُحدَّث في الخلفية.
+  state.history = [json, ...(state.history || []).filter(h => h.id !== json.id)];
+  openHistoryEntry(json.id);
+  loadHistory().catch(() => {});
+  // صفحة البيانات تُفتح فوق اللوحة بعد رسمها.
+  for (let i = 0; i < 50 && !(state.currentHistoryId === json.id && state.dashboard?.templateKey); i++) await new Promise(r => setTimeout(r, 100));
+  if (state.currentHistoryId === json.id) openDashData();
+}
+
 // ---------- §1.7/§9: المشاهد لا يرى أزرار التنفيذ في اللوحات التفاعلية ----------
 // قائمة واحدة مركزية بعناصر التنفيذ (إضافة، تعديل، حذف، نقل، إسناد، تشغيل مؤقت، إرسال...)
 // لكل محرك، محصورة بمعرّف جذره — بدل تعديل ترميز كل محرك على حدة. عرض فقط: الفلاتر
@@ -5031,6 +5061,9 @@ function openDashGalPreview(d) {
           <button type="button" class="btn btn-soft" id="gal-data-btn">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>صفحة البيانات
           </button>
+          ${!d.renderKind && galHost.kind !== 'ff' ? `<button type="button" class="btn btn-soft" id="gal-blank-btn" title="لوحة بلا مصدر: تكتب بياناتها بنفسك في صفحة البيانات أو ترفعها من Excel، وتُحسب عناصرها منها">
+            <span aria-hidden="true">✍️</span> ابدأ بلا بيانات
+          </button>` : ''}
           <span class="muted" style="font-size:var(--fs-xs)">${galHost.kind === 'ff' ? 'يُرفق النموذج في المحادثة، ثم اكتب ما تريده بالتحديد ويُبنى عليه كصفحة لوحة بهوية مشروعك وبياناته.' : 'تُنشأ لوحة جديدة ببيانات مشروعك، وتقدر تعدّلها بعدها من المحادثة.'}</span>
         </div>
       </div>
@@ -5041,6 +5074,7 @@ function openDashGalPreview(d) {
   });
   el('gal-use-btn').addEventListener('click', () => galUseTemplate(d));
   el('gal-data-btn')?.addEventListener('click', () => openTemplateData(d.id, d.name));
+  el('gal-blank-btn')?.addEventListener('click', () => startBlankFromTemplate(d));
   el('gal-demo-btn')?.addEventListener('click', () => {
     if (d.renderKind === 'network') return openNetworkGalDemo(d);
     if (d.renderKind === 'workflow') return openWorkflowGalDemo(d);
@@ -13996,7 +14030,7 @@ function closeDashData() {
   if (el('dash-data-modal').classList.contains('hidden')) return;
   el('dash-data-modal').classList.add('hidden');
   DD.seq++;
-  if (DD.tpl) { DD.tpl = null; return; }
+  if (DD.tpl) { const T = DD.tpl; DD.tpl = null; if (T.dirty) ddTplApplyQuiet(T); return; }
   if (DD.dirty && state.dashboard && state.currentHistoryId === DD.hid) applyFilters();
   loadDashDataSummary();
 }
@@ -14097,21 +14131,93 @@ async function ddTplApplyNow() {
     const d = await r.json().catch(() => ({}));
     if (DD.tpl !== T) return;
     if (!r.ok) { ddMsg(d.error || 'تعذّر حساب العناصر.', 'bad'); return; }
+    T.dirty = false;
     ddMsg(ddTplTakeApply(T, d) || 'لا عناصر من النموذج في هذه اللوحة.', 'ok');
   } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
   finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
 }
 function ddTplApplyHtml(T) {
   const ap = T.apply; if (!T.dashboard || !T.st) return '';
-  const anyLinked = (T.st.tables || []).some(x => x.sourceTable);
+  const anyLinked = (T.st.tables || []).some(x => x.sourceTable || x.mode === 'manual');
   const btn = T.st.canEdit && anyLinked
     ? `<button type="button" class="btn ghost small" id="dd-tpl-applynow" ${T.busy ? 'disabled' : ''}><span aria-hidden="true">⟳</span> ${ap ? 'أعد حساب العناصر' : 'احسب عناصر اللوحة من صفحة البيانات'}</button>` : '';
   if (!ap) return btn ? `<div class="dd-tpl-applied">${btn}</div>` : '';
   const pend = ap.pending || [], warn = ap.warnings || [];
   const head = `<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> ${ddNum(ap.applied || 0)} عنصر يُحسب من صفحة البيانات</span>`
     + (ap.filters ? ` <span class="muted">· ${ddNum(ap.filters)} فلتر بقيم حقيقية</span>` : '');
-  const items = [...pend.map(x => `<li><b>${esc(x.title)}</b>: ${esc(x.reason)}</li>`), ...warn.map(x => `<li>${esc(x)}</li>`)];
+  const items = [...pend.map(x => `<li><b>${esc(x.title)}</b>: <span>${esc(x.reason)}</span></li>`), ...warn.map(x => `<li>${esc(x)}</li>`)];
   return `<div class="dd-tpl-applied">${head} ${btn}${items.length ? `<details${pend.length && !ap.applied ? ' open' : ''}><summary><span aria-hidden="true">⏳</span> ${ddNum(items.length)} عنصر ينتظر</summary><ul>${items.join('')}</ul></details>` : ''}</div>`;
+}
+// ---- الكتابة اليدوية في صفحة البيانات (الخطوة 4) ----
+const ddTplApi = (T, path) => `/api/dashboard-contract/${encodeURIComponent(T.hid)}${path}`;
+// بعد إغلاق الصفحة بتعديلات يدوية: تُحسب العناصر من جديد بصمت.
+async function ddTplApplyQuiet(T) {
+  try {
+    const r = await fetch(ddTplApi(T, '/apply'), { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) ddTplTakeApply(T, d);
+  } catch { /* تبقى اللوحة كما هي */ }
+}
+async function ddTplSetManual(key) {
+  const T = DD.tpl; if (!T?.hid || T.busy) return;
+  T.busy = key; ddMsg('جارٍ تحويل الجدول إلى الكتابة اليدوية…'); ddRenderTemplate();
+  try {
+    const r = await fetch(ddTplApi(T, `/tables/${encodeURIComponent(key)}/manual`), { method: 'PUT' });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر التحويل.', 'bad'); return; }
+    const link = ddTplLink(key);
+    if (link) Object.assign(link, { linked: true, mode: 'manual', sourceTable: null, sourceName: null, rows: d.rows, suggested: null });
+    delete T.rows[key];
+    const ap = ddTplTakeApply(T, d.apply);
+    ddMsg((d.rows ? `صار الجدول مكتوبًا يدويًا وبقيت صفوفه (${ddNum(d.rows)} صف) — عدّلها كما تريد.` : 'صار الجدول مكتوبًا يدويًا — اكتب أول صف بالأسفل أو ارفع ملف Excel.')
+      + (ap ? ` ${ap}` : ''), 'ok');
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+async function ddTplRowOp(key, method, rid, values) {
+  const T = DD.tpl; if (!T?.hid) return false;
+  // تُعلَّم الصفحة «معدَّلة» قبل الطلب: لو أُغلقت قبل وصول الرد تُحسب العناصر بعد الإغلاق رغم ذلك.
+  T.dirty = true;
+  try {
+    const r = await fetch(ddTplApi(T, `/tables/${encodeURIComponent(key)}/rows${rid ? '/' + rid : ''}`), {
+      method, headers: { 'Content-Type': 'application/json' }, body: method === 'DELETE' ? undefined : JSON.stringify({ values }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return false;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر الحفظ.', 'bad'); return false; }
+    T.dirty = true;
+    return true;
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); return false; }
+}
+async function ddTplUpload(key, file, mode) {
+  const T = DD.tpl; if (!T?.hid || !file || T.busy) return;
+  const link = ddTplLink(key);
+  if (mode === 'replace' && (link?.rows || 0) > 0 && !confirm(`ستُحذف الصفوف الحالية (${ddNum(link.rows)} صف) وتحل محلها صفوف الملف. متابعة؟`)) return;
+  T.busy = key; ddMsg('جارٍ قراءة الملف…'); ddRenderTemplate();
+  try {
+    const fd = new FormData(); fd.append('file', file);
+    const r = await fetch(ddTplApi(T, `/tables/${encodeURIComponent(key)}/upload?mode=${mode}`), { method: 'POST', body: fd });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر رفع الملف.', 'bad'); return; }
+    if (link) link.rows = d.total;
+    delete T.rows[key];
+    T.dirty = false;
+    const ap = ddTplTakeApply(T, d.apply);
+    const parts = [`${d.mode === 'replace' ? 'استُبدلت الصفوف بـ' : 'أُضيف '}${ddNum(d.added)} صف (المجموع ${ddNum(d.total)}).`];
+    if (d.rejected) parts.push(`رُفضت ${ddNum(d.rejected)} قيمة${d.firstRejected ? ` — أولها ${d.firstRejected}` : ''}.`);
+    if ((d.unmatched || []).length) parts.push(`أعمدة لم توجد في الملف: ${d.unmatched.join('، ')}.`);
+    if (ap) parts.push(ap);
+    ddMsg(parts.join(' '), d.rejected ? 'warn' : 'ok');
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+function ddTplInput(col, value, attrs) {
+  const v = value == null ? '' : col.type === 'date' ? String(value).slice(0, 10) : String(value);
+  const type = col.type === 'date' ? 'date' : 'text';
+  const list = (col.values || []).length ? ` list="dd-tpl-vals-${esc(btoa(unescape(encodeURIComponent(col.name))).replace(/[^a-z0-9]/gi, ''))}"` : '';
+  return `<input type="${type}" class="dd-tpl-cell" ${col.type === 'number' ? 'inputmode="decimal" dir="ltr"' : ''}${list} value="${esc(v)}" data-col="${esc(col.name)}" aria-label="${esc(col.name)}" ${attrs || ''}>`;
 }
 const ddTplFits = (type, kind) => type === 'number' ? (kind === 'number' || kind === 'integer') : type === 'date' ? (kind === 'date' || kind === 'text') : true;
 // عناوين عناصر النموذج الباقية في اللوحة المفتوحة (العنوان الأصلي يُحفظ في templateTitle عند إعادة التسمية).
@@ -14133,28 +14239,37 @@ function ddRenderTemplate() {
   const st = T.st || null; const link = st ? ddTplLink(t.key) : null;
   const canEdit = !!st?.canEdit && !T.busy;
   const src = link?.sourceTable ? (st.sources || []).find(s => s.table === link.sourceTable) || { table: link.sourceTable, name: link.sourceName, columns: [] } : null;
-  const mapOf = col => (link?.sourceTable && link.mapping && link.mapping[col.name]) || null;
+  const manual = link?.mode === 'manual';
+  const mapOf = col => manual ? '✍️' : (link?.sourceTable && link.mapping && link.mapping[col.name]) || null;
   const unmapped = cols.filter(col => live(col) && !mapOf(col)).length;
-  if (link?.sourceTable && !T.rows?.[t.key]) ddTplLoadRows(t.key);
+  if ((link?.sourceTable || manual) && !T.rows?.[t.key]) ddTplLoadRows(t.key);
   const rowsData = T.rows?.[t.key];
-  const sug = link && !link.sourceTable ? link.suggested : null;
+  const sug = link && !link.sourceTable && link.mode !== 'manual' ? link.suggested : null;
   const sugSrc = sug ? (st.sources || []).find(s => s.table === sug.sourceTable) : null;
   const srcBar = !st ? '' : `
     <div class="dd-tpl-src">
       <label>المصدر <select id="dd-tpl-source" ${canEdit ? '' : 'disabled'}>
         <option value="">— بلا مصدر —</option>
+        <option value="__manual"${manual ? ' selected' : ''}>✍️ اكتب البيانات بنفسك (أو ارفعها من Excel)</option>
         ${(st.sources || []).map(s => `<option value="${esc(s.table)}"${src && s.table === src.table ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
       </select></label>
+      ${manual ? `<span class="muted">${ddNum(link.rows || 0)} صف مكتوب في اللوحة</span>
+        <a class="btn ghost small" href="${esc(ddTplApi(T, `/tables/${encodeURIComponent(t.key)}/export.xlsx?empty=true`))}"><span aria-hidden="true">⬇</span> نموذج Excel فارغ</a>
+        ${link.rows ? `<a class="btn ghost small" href="${esc(ddTplApi(T, `/tables/${encodeURIComponent(t.key)}/export.xlsx`))}"><span aria-hidden="true">⬇</span> Excel بالبيانات</a>` : ''}
+        ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-up" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⬆</span> رفع Excel</button>
+        <select id="dd-tpl-upmode" aria-label="طريقة الرفع" ${canEdit ? '' : 'disabled'}><option value="append">إضافة إلى الصفوف</option><option value="replace">استبدال كل الصفوف</option></select>
+        <input type="file" id="dd-tpl-file" accept=".xlsx,.xls,.csv" hidden>` : ''}` : ''}
       ${src ? `<span class="muted">${ddNum(link.rows || 0)} صف${link.filledAt ? ` · مُلئ ${esc(formatUpdatedAt(new Date(link.filledAt)))}` : ''}</span>
         ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>` : ''}` : ''}
       ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
     </div>
     ${sug && sugSrc && st.canEdit ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
       <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : ''}
-    ${!(st.sources || []).length && st.canEdit ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا.</p>' : ''}
+    ${!(st.sources || []).length && st.canEdit && !manual ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا، أو اختر «اكتب البيانات بنفسك».</p>' : ''}
     ${ddTplApplyHtml(T)}`;
   const subCell = col => {
     if (!live(col)) return '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>';
+    if (manual) return `<span class="dd-tpl-from"><span aria-hidden="true">✍️</span> يُكتب هنا</span>`;
     const m = mapOf(col);
     if (src && st?.canEdit) {
       const opts = (src.columns || []).filter(sc => ddTplFits(col.type, sc.kind));
@@ -14165,11 +14280,21 @@ function ddRenderTemplate() {
     }
     return m ? `<span class="dd-tpl-from"><span aria-hidden="true">←</span> ${esc(m)}</span>` : '<span class="dd-tpl-miss"><span aria-hidden="true">✕</span> لا يوجد له مقابل</span>';
   };
-  const bodyRows = rowsData?.rows?.length
+  const editRows = manual && !!st?.canEdit;
+  const vals = editRows ? cols.filter(col => (col.values || []).length).map(col =>
+    `<datalist id="dd-tpl-vals-${esc(btoa(unescape(encodeURIComponent(col.name))).replace(/[^a-z0-9]/gi, ''))}">${col.values.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`).join('') : '';
+  const bodyRows = editRows
+    ? (rowsData?.rows || []).map(r => `<tr data-rid="${esc(String(r.__rid))}">${cols.map(col => `<td class="dd-tpl-edit">${ddTplInput(col, r[col.name], canEdit ? '' : 'disabled')}</td>`).join('')}
+        <td class="dd-tpl-act"><button type="button" class="dd-mini" data-dd-tdel="${esc(String(r.__rid))}" aria-label="حذف الصف" title="حذف الصف" ${canEdit ? '' : 'disabled'}>🗑</button></td></tr>`).join('')
+      + `<tr class="dd-tpl-newrow">${cols.map(col => `<td class="dd-tpl-edit">${ddTplInput(col, null, (canEdit ? '' : 'disabled ') + 'data-new="1" placeholder="' + esc(DD_TPL_TYPE[col.type] || '') + '"')}</td>`).join('')}
+        <td class="dd-tpl-act"><button type="button" class="btn primary small" id="dd-tpl-addrow" ${canEdit ? '' : 'disabled'}>＋ أضف</button></td></tr>`
+      + (rowsData?.loading ? `<tr><td colspan="${cols.length + 1}" class="dd-tpl-empty">جارٍ تحميل الصفوف…</td></tr>`
+        : !(rowsData?.rows || []).length ? `<tr><td colspan="${cols.length + 1}" class="dd-tpl-empty">لا صفوف بعد — اكتب أول صف في السطر أعلاه ثم «أضف»، أو ارفع ملف Excel بالأعمدة نفسها.</td></tr>` : '')
+    : rowsData?.rows?.length
     ? rowsData.rows.map(r => `<tr>${cols.map(col => mapOf(col) && live(col)
         ? `<td>${esc(r[col.name] == null ? '' : col.type === 'date' ? String(r[col.name]).slice(0, 10) : col.type === 'number' ? ddNum(r[col.name]) : String(r[col.name]))}</td>`
         : '<td class="nomatch"></td>').join('')}</tr>`).join('')
-    : `<tr><td colspan="${cols.length || 1}" class="dd-tpl-empty">${rowsData?.loading ? 'جارٍ تحميل الصفوف…' : src ? 'لا صفوف في المصدر.' : 'لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود.'}</td></tr>`;
+    : `<tr><td colspan="${cols.length || 1}" class="dd-tpl-empty">${rowsData?.loading ? 'جارٍ تحميل الصفوف…' : src ? 'لا صفوف في المصدر.' : manual ? 'لا صفوف بعد.' : 'لا بيانات في هذا الجدول بعد — تُملأ أعمدته من مصدرك حين تحدّد مقابل كل عمود، أو اختر «اكتب البيانات بنفسك».'}</td></tr>`;
   const dropped = t.columns.filter(col => !live(col));
   const count = x => x.columns.filter(live).length;
   const usedText = col => {
@@ -14190,18 +14315,19 @@ function ddRenderTemplate() {
       `<button type="button" role="tab" class="dd-tab${x.key === t.key ? ' on' : ''}" aria-selected="${x.key === t.key}" data-dd-ttab="${esc(x.key)}">${esc(x.name)}<small>${ddNum(count(x))} عمود</small></button>`).join('')}</div>` : ''}
     <div class="dd-tpl-head">
       <span><b>${esc(t.name)}</b>${t.grain ? ` — ${esc(t.grain)}` : ''}</span>
-      ${unmapped ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل في المصدر بعد</span>`
+      ${manual ? `<span class="dd-badge st-mapped"><span aria-hidden="true">✍️</span> مكتوب يدويًا في هذه اللوحة</span>` : unmapped ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل في المصدر بعد</span>`
         : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل الأعمدة لها مقابل</span>'}
     </div>
     ${srcBar}
     <div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
       <table class="dd-table dd-tpl-table">
         <thead>
-          <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}</tr>
-          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${subCell(col)}</th>`).join('')}</tr>
+          <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act"></th>' : ''}</tr>
+          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${subCell(col)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act" aria-label="إجراءات"></th>' : ''}</tr>
         </thead>
         <tbody>${bodyRows}</tbody>
       </table>
+      ${vals}
     </div>
     ${rowsData?.rows?.length && rowsData.total > rowsData.rows.length ? `<p class="dd-info">يُعرض أول ${ddNum(rowsData.rows.length)} من ${ddNum(rowsData.total)} صف.</p>` : ''}
     ${dropped.length ? `<p class="dd-info dd-tpl-droppednote"><span aria-hidden="true">ℹ️</span> ${dropped.length === 1 ? 'عمود واحد سقط' : `${ddNum(dropped.length)} أعمدة سقطت`} من الصفحة لأن عناصرها حُذفت من هذه اللوحة: ${dropped.map(x => esc(x.name)).join('، ')}. <button type="button" class="link-btn" id="dd-tpl-dropped">${T.showDropped ? 'إخفاؤها' : 'إظهارها'}</button></p>` : ''}
@@ -14222,7 +14348,53 @@ function ddRenderTemplate() {
   el('dd-tpl-dropped')?.addEventListener('click', () => { T.showDropped = !T.showDropped; ddRenderTemplate(); });
   el('dd-tpl-applynow')?.addEventListener('click', ddTplApplyNow);
   el('dd-tpl-to-copy')?.addEventListener('click', () => { DD.tpl = null; openDashDataCopy(); });
-  el('dd-tpl-source')?.addEventListener('change', e => ddTplSave(t.key, e.target.value || null, null));
+  el('dd-tpl-source')?.addEventListener('change', e => {
+    const v = e.target.value || null;
+    if (v === '__manual') { ddTplSetManual(t.key); return; }
+    if (manual && (link.rows || 0) > 0 && !confirm(v
+      ? `سيُملأ الجدول من المصدر وتُحذف الصفوف المكتوبة يدويًا (${ddNum(link.rows)} صف). نزّلها Excel أولًا إن أردت الاحتفاظ بها. متابعة؟`
+      : `سيُفرَّغ الجدول وتُحذف الصفوف المكتوبة يدويًا (${ddNum(link.rows)} صف). متابعة؟`)) { e.target.value = '__manual'; return; }
+    ddTplSave(t.key, v, null);
+  });
+  el('dd-tpl-up')?.addEventListener('click', () => el('dd-tpl-file').click());
+  el('dd-tpl-file')?.addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) ddTplUpload(t.key, f, el('dd-tpl-upmode')?.value || 'append'); });
+  if (editRows) {
+    const tbody = body.querySelector('.dd-tpl-table tbody');
+    // تعديل خلية يُحفظ عند مغادرتها (أو Enter)؛ القيمة المرفوضة تبقى معلَّمة برسالة.
+    tbody.querySelectorAll('tr[data-rid] .dd-tpl-cell').forEach(inp => {
+      inp.dataset.orig = inp.value;
+      const save = async () => {
+        if (inp.value === inp.dataset.orig) return;
+        const rid = inp.closest('tr').dataset.rid;
+        const ok = await ddTplRowOp(t.key, 'PUT', rid, { [inp.dataset.col]: inp.value });
+        inp.classList.toggle('bad', !ok);
+        if (ok) { inp.dataset.orig = inp.value; const row = (T.rows[t.key]?.rows || []).find(x => String(x.__rid) === rid); if (row) row[inp.dataset.col] = inp.value; ddMsg('حُفظ. تُحسب عناصر اللوحة عند إغلاق الصفحة أو بزر «أعد حساب العناصر».', 'ok'); }
+      };
+      inp.addEventListener('change', save);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } if (e.key === 'Escape' && inp.value !== inp.dataset.orig) { e.stopPropagation(); inp.value = inp.dataset.orig; inp.classList.remove('bad'); } });
+    });
+    const addRow = async () => {
+      const values = {};
+      tbody.querySelectorAll('.dd-tpl-newrow .dd-tpl-cell').forEach(i => { if (i.value.trim()) values[i.dataset.col] = i.value; });
+      if (!Object.keys(values).length) { ddMsg('اكتب قيمة واحدة على الأقل في السطر الجديد.', 'bad'); return; }
+      if (!await ddTplRowOp(t.key, 'POST', null, values)) return;
+      if (link) link.rows = (link.rows || 0) + 1;
+      delete T.rows[t.key];
+      ddMsg('أُضيف الصف. تُحسب عناصر اللوحة عند إغلاق الصفحة أو بزر «أعد حساب العناصر».', 'ok');
+      T.focusNew = true;
+      ddRenderTemplate();
+    };
+    el('dd-tpl-addrow')?.addEventListener('click', addRow);
+    tbody.querySelectorAll('.dd-tpl-newrow .dd-tpl-cell').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addRow(); } }));
+    tbody.querySelectorAll('[data-dd-tdel]').forEach(b => b.addEventListener('click', async () => {
+      if (!await ddTplRowOp(t.key, 'DELETE', b.dataset.ddTdel)) return;
+      if (link) link.rows = Math.max(0, (link.rows || 1) - 1);
+      delete T.rows[t.key];
+      ddMsg('حُذف الصف.', 'ok');
+      ddRenderTemplate();
+    }));
+    if (T.focusNew && !rowsData?.loading) { T.focusNew = false; tbody.querySelector('.dd-tpl-newrow .dd-tpl-cell')?.focus(); }
+  }
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
   el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
   body.querySelectorAll('.dd-tpl-colpick').forEach(sel => sel.addEventListener('change', () =>

@@ -60,11 +60,15 @@ public class DashboardContractService
         foreach (var key in TemplateDataContracts.TablesOf(cw.Sql))
         {
             var name = contract.Tables.FirstOrDefault(t => t.Key == key)?.Name ?? key;
-            if (!links.TryGetValue(key, out var link) || link.SourceTable is null)
-                return $"جدول «{name}» في صفحة البيانات بلا مصدر — اربطه من «🗄️ البيانات».";
+            if (!links.TryGetValue(key, out var link) || !link.IsReady)
+                return $"جدول «{name}» في صفحة البيانات بلا مصدر — اربطه أو اكتب بياناته من «🗄️ البيانات».";
+            if (link.IsManual && link.Rows == 0)
+                return $"جدول «{name}» في صفحة البيانات فارغ — اكتب صفوفه أو ارفعها من Excel في «🗄️ البيانات».";
         }
         foreach (var (key, column) in TemplateDataContracts.ColumnsOf(contract, cw))
         {
+            // الجدول المكتوب يدويًا كل أعمدته متاحة للكتابة.
+            if (links[key].IsManual) continue;
             var map = links[key].Mapping();
             if (!map.TryGetValue(column, out var src) || string.IsNullOrWhiteSpace(src))
             {
@@ -91,6 +95,8 @@ public class DashboardContractService
         var selection = await _data.OwnerSelectionAsync(entry, ct);
         if (selection is null) return new ContractApplyResult(0, pending, new[] { "تعذّر العثور على صاحب بيانات اللوحة." }, 0, null, null);
 
+        // سياق المصادر والمخطط مرة واحدة لكل العناصر (وصفها لكل عنصر يكلّف ثانية أو أكثر على كيان فيه ملفات كثيرة).
+        WidgetQueryService.QueryScope? scope = null;
         var applied = 0;
         foreach (var node in widgets)
         {
@@ -120,7 +126,8 @@ public class DashboardContractService
             List<object> rows;
             try
             {
-                var result = await _widgets.ExecuteSqlFilterAsync(displayOf[cw.Table], sql, null, selection, ct);
+                scope ??= await _widgets.PrepareScopeAsync(selection, ct);
+                var result = await _widgets.ExecuteSqlFilterAsync(displayOf[cw.Table], sql, null, selection, scope, ct);
                 rows = result.Data as List<object> ?? new List<object>();
             }
             catch (Exception ex) when (ex is WidgetQueryValidationException or System.Data.Common.DbException)
@@ -135,7 +142,9 @@ public class DashboardContractService
             w["query"] = new JsonObject { ["table"] = displayOf[cw.Table], ["sql"] = sql };
             var mainLink = links[cw.Table];
             var mainName = contract.Tables.FirstOrDefault(t => t.Key == cw.Table)?.Name ?? cw.Table;
-            w["source"] = $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceName}». محسوب بجملة النموذج نفسها بلا موديل.";
+            w["source"] = mainLink.IsManual
+                ? $"من صفحة بيانات النموذج: جدول «{mainName}» المكتوب يدويًا في اللوحة. محسوب بجملة النموذج نفسها بلا موديل."
+                : $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceName}». محسوب بجملة النموذج نفسها بلا موديل.";
             w["data"] = JsonSerializer.SerializeToNode(rows.Select(r => ((IDictionary<string, object?>)r)
                 .ToDictionary(kv => kv.Key, kv => kv.Value)).ToList());
             SetOrRemove(w, "xKey", cw.XKey);
@@ -157,10 +166,10 @@ public class DashboardContractService
         var contractFilters = 0;
         foreach (var f in contract.Filters)
         {
-            if (!links.TryGetValue(f.Table, out var link) || link.SourceTable is null) continue;
+            if (!links.TryGetValue(f.Table, out var link) || !link.IsReady) continue;
             var col = contract.Tables.FirstOrDefault(t => t.Key == f.Table)?.Columns.FirstOrDefault(c => c.Name == f.Column);
             if (col is null || col.Type != "text") continue; // فلاتر المدى (تاريخ/رقم) لا يعيد تنفيذها المسار الحتمي بعد
-            if (!link.Mapping().TryGetValue(f.Column, out var src) || string.IsNullOrWhiteSpace(src)) continue;
+            if (!link.IsManual && (!link.Mapping().TryGetValue(f.Column, out var src) || string.IsNullOrWhiteSpace(src))) continue;
             List<string> values;
             try { values = await _store.DistinctAsync(link, f.Column, MaxFilterOptions, ct); }
             catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة قيم فلتر «{Label}»", f.Label); continue; }

@@ -27,13 +27,15 @@ public class HistoryController : ControllerBase
     private readonly DashboardData.DashboardDataService _dashboardData;
     private readonly DashboardData.DashboardDataStore _dashboardDataStore;
     private readonly DashboardData.DashboardContractStore _contractStore;
+    private readonly Templates.TemplateDataContracts _contracts;
 
     public HistoryController(
         HistoryStore store, DashboardAccessService access, UserStore users, WidgetQueryService widgets,
         EntityStore projects, PermissionsService permissions, PublishedDashboardStore published,
         DashboardData.DashboardDataService dashboardData, DashboardData.DashboardDataStore dashboardDataStore,
-        DashboardData.DashboardContractStore contractStore)
+        DashboardData.DashboardContractStore contractStore, Templates.TemplateDataContracts contracts)
     {
+        _contracts = contracts;
         _contractStore = contractStore;
         _dashboardData = dashboardData;
         _dashboardDataStore = dashboardDataStore;
@@ -264,6 +266,59 @@ public class HistoryController : ControllerBase
 
         var activated = await _store.GetByIdAsync(saved.Id, ct);
         return Ok(await EnrichAsync(activated!, ct, "owner"));
+    }
+
+    /// <summary>
+    /// «ابدأ بلا بيانات»: لوحة جديدة من نموذج له صفحة بيانات، بلا مصدر ولا موديل — عناصر النموذج بعناوينه وصفحاته تنتظر
+    /// البيانات، وكل جداول صفحة البيانات «مكتوبة يدويًا» فارغة. يكتب المستخدم الصفوف أو يرفعها من Excel ثم تُحسب العناصر منها
+    /// بجمل النموذج نفسها. تُحفظ مسودة كأي لوحة محادثة جديدة.
+    /// </summary>
+    [HttpPost("blank-from-template")]
+    public async Task<IActionResult> CreateBlankFromTemplate([FromBody] CreateFromTemplateRequest request, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.TemplateId)) return BadRequest(new { error = "templateId مطلوب." });
+        var template = Templates.BuiltinTemplates.Dashboards.FirstOrDefault(d => d.Id == request.TemplateId);
+        var contract = _contracts.Find(request.TemplateId);
+        if (template is null || contract is null || !string.IsNullOrWhiteSpace(template.RenderKind))
+            return BadRequest(new { error = "هذا النموذج ليس له صفحة بيانات تُكتب يدويًا." });
+
+        var widgets = new System.Text.Json.Nodes.JsonArray();
+        var reasonOf = new Dictionary<string, string>();
+        foreach (var cw in contract.Widgets)
+        {
+            var tables = Templates.TemplateDataContracts.TablesOf(cw.Sql)
+                .Select(k => contract.Tables.FirstOrDefault(t => t.Key == k)?.Name ?? k).Distinct().ToList();
+            var page = template.Widgets.FirstOrDefault(x => x.Title == cw.Title)?.Page;
+            var w = new System.Text.Json.Nodes.JsonObject
+            {
+                ["id"] = "w" + Guid.NewGuid().ToString("N")[..8],
+                ["type"] = cw.Type, ["title"] = cw.Title, ["templateTitle"] = cw.Title,
+                ["data"] = new System.Text.Json.Nodes.JsonArray(), ["noData"] = true,
+                ["missingReason"] = $"اكتب بيانات {string.Join(" و", tables.Select(n => $"«{n}»"))} في صفحة البيانات «🗄️ البيانات» ليُحسب هذا العنصر.",
+            };
+            if (!string.IsNullOrWhiteSpace(page)) w["page"] = page;
+            widgets.Add(w);
+        }
+        var entityId = await CurrentEntityIdAsync(ct);
+        var entry = new DashboardHistoryEntry
+        {
+            UserId = UserId,
+            Question = template.Name,
+            QueryDescription = template.Name,
+            Summary = template.Description,
+            WidgetsJson = widgets.ToJsonString(),
+            FiltersJson = "[]",
+            ActiveFiltersJson = "{}",
+            EntityId = entityId,
+            TemplateId = template.Id,
+        };
+        var saved = await _store.SaveAsync(entry, ct);
+        var org = string.IsNullOrWhiteSpace(entityId) ? null : (await _entities.FindByIdAsync(entityId!, ct))?.OrganizationId;
+        var me = await _users.FindByIdAsync(UserId, ct);
+        var name = string.IsNullOrWhiteSpace(me?.DisplayName) ? me?.Username : me!.DisplayName;
+        foreach (var t in contract.Tables)
+            await _contractStore.SetManualAsync(null, saved.Id, entityId, org, contract.Id, t, name, ct);
+        return Ok(await EnrichAsync(saved, ct));
     }
 
     /// <summary>Promotes a Draft the caller owns to Active — they become its Owner, which

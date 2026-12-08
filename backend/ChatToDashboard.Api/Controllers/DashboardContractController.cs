@@ -6,6 +6,9 @@ using ChatToDashboard.Api.History;
 using ChatToDashboard.Api.Semantics;
 using ChatToDashboard.Api.Templates;
 using ChatToDashboard.Api.Users;
+using ChatToDashboard.Api.Repository;
+using ClosedXML.Excel;
+using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,11 +38,13 @@ public class DashboardContractController : ControllerBase
     private readonly UserStore _users;
     private readonly EntityStore _entities;
     private readonly DashboardContractService _apply;
+    private readonly UploadParser _parser;
 
     public DashboardContractController(DashboardContractStore store, DashboardDataService service, TemplateDataContracts contracts,
-        HistoryStore history, UserStore users, EntityStore entities, DashboardContractService apply)
+        HistoryStore history, UserStore users, EntityStore entities, DashboardContractService apply, UploadParser parser)
     {
         _store = store; _service = service; _contracts = contracts; _history = history; _users = users; _entities = entities; _apply = apply;
+        _parser = parser;
     }
 
     private static object ApplyDto(ContractApplyResult r) => new
@@ -104,7 +109,7 @@ public class DashboardContractController : ControllerBase
                 var sug = canEdit ? ContractMatcher.Suggest(t, candidates) : null;
                 return new
                 {
-                    key = t.Key, linked = s is not null,
+                    key = t.Key, linked = s is not null, mode = s?.Mode,
                     sourceTable = s?.SourceTable, sourceName = s?.SourceName,
                     mapping = s?.Mapping(), rows = s?.Rows ?? 0, filledAt = s?.FilledAt, updatedBy = s?.UpdatedBy,
                     suggested = sug is null || sug.SourceTable is null ? null : new { sourceTable = sug.SourceTable, mapping = sug.Mapping, matched = sug.Matched },
@@ -177,6 +182,7 @@ public class DashboardContractController : ControllerBase
         if (entry is null) return NotFound(new { error = "غير موجود" });
         var saved = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key);
         if (saved is null) return NotFound(new { error = "الجدول لم يُربط بمصدر بعد." });
+        if (saved.IsManual) return BadRequest(new { error = "هذا الجدول مكتوب يدويًا — لا مصدر يُعاد الملء منه." });
         return await Map(historyId, key, new DashboardContractMapRequest { SourceTable = saved.SourceTable, Mapping = saved.Mapping() }, ct);
     }
 
@@ -191,6 +197,179 @@ public class DashboardContractController : ControllerBase
         var saved = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
         if (saved is null) return Ok(new { total = 0, rows = Array.Empty<object>() });
         var rows = await _store.RowsAsync(saved, table, offset, limit, ct);
-        return Ok(new { total = saved.Rows, rows });
+        return Ok(new { total = saved.Rows, rows, mode = saved.Mode });
+    }
+
+    // ---- الكتابة اليدوية ورفع Excel (الخطوة 4) ----
+
+    private const long MaxUploadBytes = 30L * 1024 * 1024;
+
+    /// <summary>جدول العقد المحفوظ للتعديل اليدوي، أو خطأ جاهز.</summary>
+    private async Task<(DashboardHistoryEntry? Entry, TemplateDataContract? Contract, TemplateDataTable? Table, DashboardContractTable? Saved, IActionResult? Error)>
+        ManualAsync(string historyId, string key, bool requireManual, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return (null, null, null, null, NotFound(new { error = "غير موجود" }));
+        if (!canEdit) return (null, null, null, null, StatusCode(403, new { error = "لا تملك صلاحية تعديل بيانات هذه اللوحة." }));
+        var contract = ContractOf(entry);
+        var table = contract?.Tables.FirstOrDefault(t => t.Key == key);
+        if (contract is null || table is null) return (null, null, null, null, NotFound(new { error = "الجدول غير موجود في صفحة بيانات النموذج." }));
+        var saved = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
+        if (requireManual && (saved is null || !saved.IsManual))
+            return (null, null, null, null, BadRequest(new { error = "حوّل الجدول إلى «اكتب البيانات بنفسك» أولًا." }));
+        return (entry, contract, table, saved, null);
+    }
+
+    /// <summary>يحوّل جدول العقد إلى الكتابة اليدوية (تبقى صفوفه الحالية)، ثم يعيد حساب العناصر.</summary>
+    [HttpPut("tables/{key}/manual")]
+    public async Task<IActionResult> SetManual(string historyId, string key, CancellationToken ct)
+    {
+        var (entry, contract, table, saved, error) = await ManualAsync(historyId, key, false, ct);
+        if (error is not null) return error;
+        var org = string.IsNullOrWhiteSpace(entry!.EntityId) ? null : (await _entities.FindByIdAsync(entry.EntityId!, ct))?.OrganizationId;
+        var t = await _store.SetManualAsync(saved, historyId, entry.EntityId, org, contract!.Id, table!, await UserNameAsync(ct), ct);
+        var applied = await _apply.ApplyAsync(entry, contract, ct);
+        return Ok(new { key, mode = t.Mode, rows = t.Rows, apply = ApplyDto(applied) });
+    }
+
+    public class RowRequest
+    {
+        [JsonPropertyName("values")] public Dictionary<string, string?>? Values { get; set; }
+    }
+
+    [HttpPost("tables/{key}/rows")]
+    public async Task<IActionResult> AddRow(string historyId, string key, [FromBody] RowRequest? request, CancellationToken ct)
+    {
+        var (_, _, table, saved, error) = await ManualAsync(historyId, key, true, ct);
+        if (error is not null) return error;
+        if (saved!.Rows >= DashboardDataStore.MaxRows) return BadRequest(new { error = "بلغ الجدول الحد الأقصى للصفوف." });
+        var row = DashboardContractStore.ConvertRow(table!, request?.Values ?? new(), out var bad);
+        if (bad is not null) return BadRequest(new { error = bad });
+        await _store.InsertRowsAsync(saved, table!, new[] { row }, false, await UserNameAsync(ct), ct);
+        return Ok(new { rows = saved.Rows });
+    }
+
+    [HttpPut("tables/{key}/rows/{rid:long}")]
+    public async Task<IActionResult> UpdateRow(string historyId, string key, long rid, [FromBody] RowRequest? request, CancellationToken ct)
+    {
+        var (_, _, table, saved, error) = await ManualAsync(historyId, key, true, ct);
+        if (error is not null) return error;
+        var input = request?.Values ?? new();
+        var row = DashboardContractStore.ConvertRow(table!, input, out var bad);
+        if (bad is not null) return BadRequest(new { error = bad });
+        foreach (var k in input.Keys) if (!row.ContainsKey(k) && table!.Columns.Any(c => c.Name == k)) row[k] = null;
+        if (!await _store.UpdateRowAsync(saved!, table!, rid, row, await UserNameAsync(ct), ct)) return NotFound(new { error = "الصف غير موجود." });
+        return Ok(new { ok = true });
+    }
+
+    [HttpDelete("tables/{key}/rows/{rid:long}")]
+    public async Task<IActionResult> DeleteRow(string historyId, string key, long rid, CancellationToken ct)
+    {
+        var (_, _, _, saved, error) = await ManualAsync(historyId, key, true, ct);
+        if (error is not null) return error;
+        if (!await _store.DeleteRowAsync(saved!, rid, await UserNameAsync(ct), ct)) return NotFound(new { error = "الصف غير موجود." });
+        return Ok(new { rows = saved!.Rows });
+    }
+
+    /// <summary>ملف Excel بأعمدة جدول العقد: فارغ للتعبئة أو بالصفوف الحالية.</summary>
+    [HttpGet("tables/{key}/export.xlsx")]
+    public async Task<IActionResult> Export(string historyId, string key, [FromQuery] bool empty = false, CancellationToken ct = default)
+    {
+        var (entry, _) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        var contract = ContractOf(entry);
+        var table = contract?.Tables.FirstOrDefault(t => t.Key == key);
+        if (contract is null || table is null) return NotFound(new { error = "الجدول غير موجود" });
+        var saved = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.Worksheets.Add("البيانات");
+        sheet.RightToLeft = true;
+        for (var i = 0; i < table.Columns.Count; i++)
+        {
+            var cell = sheet.Cell(1, i + 1);
+            cell.Value = table.Columns[i].Name;
+            var col = table.Columns[i];
+            var hint = col.Type == "number" ? "رقم" : col.Type == "date" ? "تاريخ (2026-03-31)" : "نص";
+            if (col.Values is { Count: > 0 }) hint += " — القيم: " + string.Join("، ", col.Values);
+            if (!string.IsNullOrWhiteSpace(col.Note)) hint += "\n" + col.Note;
+            cell.CreateComment().AddText(hint);
+        }
+        sheet.Row(1).Style.Font.Bold = true;
+        sheet.SheetView.FreezeRows(1);
+        if (!empty && saved is not null)
+        {
+            var rows = await _store.AllValuesAsync(saved, table, ct);
+            for (var r = 0; r < rows.Count; r++)
+                for (var i = 0; i < table.Columns.Count; i++)
+                {
+                    var cell = sheet.Cell(r + 2, i + 1);
+                    switch (rows[r][i])
+                    {
+                        case null: break;
+                        case DateTime dt: cell.Value = dt; cell.Style.DateFormat.Format = "yyyy-mm-dd"; break;
+                        case double or float or decimal or long or int: cell.Value = System.Convert.ToDouble(rows[r][i]); break;
+                        default: cell.Value = rows[r][i]!.ToString(); break;
+                    }
+                }
+        }
+        for (var i = 0; i < table.Columns.Count; i++) sheet.Column(i + 1).Width = Math.Clamp(table.Columns[i].Name.Length + 6, 12, 40);
+        using var ms = new MemoryStream();
+        workbook.SaveAs(ms);
+        var safe = string.Concat(table.Name.Where(ch => !Path.GetInvalidFileNameChars().Contains(ch))).Trim();
+        if (safe.Length == 0) safe = "data";
+        return File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", (empty ? "نموذج - " : "") + safe + ".xlsx");
+    }
+
+    /// <summary>
+    /// رفع ملف Excel/CSV إلى جدول مكتوب يدويًا: الأعمدة تُطابَق بأسماء أعمدة العقد (بعد التوحيد)، والقيم تُحوَّل إلى أنواعها،
+    /// ثم إضافة الصفوف أو استبدال كل الصفوف بها، ثم إعادة حساب العناصر.
+    /// </summary>
+    [HttpPost("tables/{key}/upload")]
+    [RequestSizeLimit(MaxUploadBytes)]
+    public async Task<IActionResult> Upload(string historyId, string key, IFormFile? file, [FromQuery] string? mode, CancellationToken ct)
+    {
+        var (entry, contract, table, saved, error) = await ManualAsync(historyId, key, true, ct);
+        if (error is not null) return error;
+        if (file is null || file.Length == 0) return BadRequest(new { error = "اختر ملفًا." });
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (ext is not (".xlsx" or ".csv" or ".xls")) return BadRequest(new { error = "الصيغ المقبولة: ‎.xlsx أو ‎.csv" });
+        DataTable data;
+        try
+        {
+            await using var stream = file.OpenReadStream();
+            var pending = await _parser.ParseAsync(file.FileName, stream, null, null, ct);
+            if (!_parser.TryTake(pending.Token, out var parsed) || parsed.Table is null || parsed.Table.Columns.Count == 0)
+                return BadRequest(new { error = "تعذّرت قراءة جدول من هذا الملف." });
+            data = parsed.Table;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return BadRequest(new { error = "تعذّرت قراءة الملف: " + ex.Message }); }
+
+        var byNorm = data.Columns.Cast<DataColumn>().GroupBy(c => DashboardDataSql.NormalizeHeader(c.ColumnName)).ToDictionary(g => g.Key, g => g.First().ColumnName);
+        var map = table!.Columns.Select(c => (Col: c, Header: byNorm.TryGetValue(DashboardDataSql.NormalizeHeader(c.Name), out var h) ? h : null))
+            .Where(x => x.Header is not null).ToList();
+        if (map.Count == 0)
+            return BadRequest(new { error = "لا يطابق أي عمود في الملف أعمدة الجدول — نزّل «نموذج Excel» واملأه بالعناوين نفسها." });
+        var replace = string.Equals(mode, "replace", StringComparison.OrdinalIgnoreCase);
+        var after = (replace ? 0 : saved!.Rows) + data.Rows.Count;
+        if (after > DashboardDataStore.MaxRows) return BadRequest(new { error = $"سيتجاوز الجدول الحد الأقصى ({DashboardDataStore.MaxRows:N0} صف)." });
+
+        var rows = new List<Dictionary<string, object?>>(data.Rows.Count);
+        var rejected = 0; string? firstRejected = null;
+        foreach (DataRow dr in data.Rows)
+        {
+            var input = map.ToDictionary(m => m.Col.Name, m => dr[m.Header!] is DBNull ? null : DashboardDataSql.Format(dr[m.Header!]));
+            var row = DashboardContractStore.ConvertRow(table, input, out var bad);
+            if (bad is not null) { rejected++; firstRejected ??= bad; }
+            if (row.Values.Any(v => v is not null)) rows.Add(row);
+        }
+        if (rows.Count == 0) return BadRequest(new { error = "لا توجد صفوف صالحة في الملف." + (firstRejected is null ? "" : " أول قيمة مرفوضة: " + firstRejected) });
+        var n = await _store.InsertRowsAsync(saved!, table, rows, replace, await UserNameAsync(ct), ct);
+        var applied = await _apply.ApplyAsync(entry!, contract!, ct);
+        return Ok(new
+        {
+            mode = replace ? "replace" : "append", added = n, total = saved!.Rows, rejected, firstRejected,
+            matched = map.Select(m => m.Col.Name), unmatched = table.Columns.Where(c => map.All(m => m.Col.Name != c.Name)).Select(c => c.Name),
+            apply = ApplyDto(applied),
+        });
     }
 }

@@ -31,6 +31,13 @@ public class DashboardContractTable
     public DateTime? FilledAt { get; set; }
     public string? UpdatedBy { get; set; }
     public DateTime UpdatedAt { get; set; }
+    /// <summary>«manual» = البيانات تُكتب يدويًا أو تُرفع من Excel في صفحة البيانات نفسها (بلا مصدر)، وإلا null = من مصدر.</summary>
+    public string? Mode { get; set; }
+
+    public const string ManualMode = "manual";
+    public bool IsManual => Mode == ManualMode;
+    /// <summary>هل يمكن حساب العناصر من هذا الجدول: مربوط بمصدر أو مكتوب يدويًا.</summary>
+    public bool IsReady => SourceTable is not null || IsManual;
 
     public Dictionary<string, string?> Mapping() =>
         string.IsNullOrWhiteSpace(MappingJson) ? new() :
@@ -168,6 +175,8 @@ public class DashboardContractStore
                 );
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DashboardContractTables_History')
                     CREATE INDEX IX_DashboardContractTables_History ON {Meta} (HistoryId);
+                IF COL_LENGTH('dbo.DashboardContractTables', 'Mode') IS NULL
+                    ALTER TABLE {Meta} ADD Mode NVARCHAR(16) NULL;
                 """);
             _ready = true;
         }
@@ -225,6 +234,7 @@ public class DashboardContractStore
         var clean = table.Columns.ToDictionary(col => col.Name,
             col => mapping.TryGetValue(col.Name, out var v) && !string.IsNullOrWhiteSpace(v) && sourceTable is not null ? v : null);
         t.SourceTable = sourceTable; t.SourceName = sourceTable is null ? null : sourceName;
+        t.Mode = null;
         t.MappingJson = JsonSerializer.Serialize(clean);
         t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow;
 
@@ -255,7 +265,7 @@ public class DashboardContractStore
         else
             await c.ExecuteAsync(new CommandDefinition($"""
                 UPDATE {Meta} SET SourceTable = @SourceTable, SourceName = @SourceName, MappingJson = @MappingJson, Rows = @Rows,
-                    FilledAt = @FilledAt, UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, PhysName = @PhysName WHERE Id = @Id
+                    FilledAt = @FilledAt, UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, PhysName = @PhysName, Mode = @Mode WHERE Id = @Id
                 """, t, transaction: tx, cancellationToken: ct));
         await tx.CommitAsync(ct);
         return t;
@@ -269,9 +279,136 @@ public class DashboardContractStore
         if (exists == 0) return new();
         var cols = string.Join(", ", table.Columns.Select(col => Q(col.Name)));
         var rows = await c.QueryAsync(new CommandDefinition(
-            $"SELECT {cols} FROM {Phys(t)} ORDER BY [__rid] OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY",
+            $"SELECT [__rid], {cols} FROM {Phys(t)} ORDER BY [__rid] OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY",
             new { offset = Math.Max(0, offset), limit = Math.Clamp(limit, 1, 500) }, cancellationToken: ct));
         return rows.Select(r => ((IDictionary<string, object?>)r).ToDictionary(kv => kv.Key, kv => kv.Value)).ToList();
+    }
+
+    // ---- الكتابة اليدوية (الخطوة 4) ----
+
+    private static string CreateSql(string phys, TemplateDataTable table) =>
+        $"CREATE TABLE {phys} ([__rid] BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY, " +
+        string.Join(", ", table.Columns.Select(col => $"{Q(col.Name)} {ContractMatcher.SqlType(col.Type)} NULL")) + ")";
+
+    /// <summary>
+    /// يحوّل جدول العقد إلى «مكتوب يدويًا»: يُنشأ فارغًا إن لم يوجد، وإلا تبقى صفوفه الحالية (المملوءة من المصدر) نقطة بداية
+    /// تُعدَّل يدويًا. لا يُقرأ أي مصدر بعدها.
+    /// </summary>
+    public async Task<DashboardContractTable> SetManualAsync(DashboardContractTable? existing, string historyId, string? entityId,
+        string? organizationId, string templateId, TemplateDataTable table, string? userName, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        var t = existing ?? new DashboardContractTable
+        {
+            Id = Guid.NewGuid().ToString("N")[..12], HistoryId = historyId, EntityId = entityId, OrganizationId = organizationId,
+            TemplateId = templateId, TableKey = table.Key,
+        };
+        if (string.IsNullOrWhiteSpace(t.PhysName)) t.PhysName = PhysPrefix + t.Id;
+        t.SourceTable = null; t.SourceName = null; t.Mode = DashboardContractTable.ManualMode;
+        t.MappingJson = JsonSerializer.Serialize(table.Columns.ToDictionary(col => col.Name, _ => (string?)null));
+        t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow;
+        await using var c = await _db.OpenConnectionAsync(ct);
+        await using var tx = await c.BeginTransactionAsync(ct);
+        var exists = await c.ExecuteScalarAsync<int>(new CommandDefinition(
+            "SELECT CASE WHEN OBJECT_ID(@n) IS NULL THEN 0 ELSE 1 END", new { n = Phys(t) }, transaction: tx, cancellationToken: ct));
+        if (exists == 0)
+            await c.ExecuteAsync(new CommandDefinition(CreateSql(Phys(t), table), transaction: tx, cancellationToken: ct));
+        t.Rows = await c.ExecuteScalarAsync<long>(new CommandDefinition($"SELECT COUNT_BIG(*) FROM {Phys(t)}", transaction: tx, cancellationToken: ct));
+        if (existing is null)
+            await c.ExecuteAsync(new CommandDefinition($"""
+                INSERT INTO {Meta} (Id, HistoryId, EntityId, OrganizationId, TemplateId, TableKey, PhysName, SourceTable, SourceName, MappingJson, Rows, FilledAt, UpdatedBy, UpdatedAt, Mode)
+                VALUES (@Id, @HistoryId, @EntityId, @OrganizationId, @TemplateId, @TableKey, @PhysName, @SourceTable, @SourceName, @MappingJson, @Rows, @FilledAt, @UpdatedBy, @UpdatedAt, @Mode)
+                """, t, transaction: tx, cancellationToken: ct));
+        else
+            await c.ExecuteAsync(new CommandDefinition($"""
+                UPDATE {Meta} SET SourceTable = NULL, SourceName = NULL, MappingJson = @MappingJson, Rows = @Rows,
+                    UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, Mode = @Mode WHERE Id = @Id
+                """, t, transaction: tx, cancellationToken: ct));
+        await tx.CommitAsync(ct);
+        return t;
+    }
+
+    /// <summary>يحوّل قيمًا نصية (كما كتبها المستخدم أو قرأها ملف) إلى قيم بأنواع أعمدة العقد. يعيد رسالة الخطأ الأولى إن رُفضت قيمة.</summary>
+    internal static Dictionary<string, object?> ConvertRow(TemplateDataTable table, IReadOnlyDictionary<string, string?> input, out string? error)
+    {
+        error = null;
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var col in table.Columns)
+        {
+            if (!input.TryGetValue(col.Name, out var raw)) continue;
+            var kind = col.Type == "number" ? "number" : col.Type == "date" ? "date" : "text";
+            if (!DashboardDataSql.TryConvert(raw, kind, out var v, out var e)) { error ??= $"«{col.Name}»: {e}"; continue; }
+            if (v is string str && str.Length > 1000) v = str[..1000];
+            if (v is decimal d) v = (double)d;
+            row[col.Name] = v;
+        }
+        return row;
+    }
+
+    private async Task TouchAsync(System.Data.Common.DbConnection c, System.Data.Common.DbTransaction? tx, DashboardContractTable t, string? userName, CancellationToken ct)
+    {
+        t.Rows = await c.ExecuteScalarAsync<long>(new CommandDefinition($"SELECT COUNT_BIG(*) FROM {Phys(t)}", transaction: tx, cancellationToken: ct));
+        t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow; t.FilledAt = DateTime.UtcNow;
+        await c.ExecuteAsync(new CommandDefinition($"UPDATE {Meta} SET Rows = @Rows, UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, FilledAt = @FilledAt WHERE Id = @Id",
+            t, transaction: tx, cancellationToken: ct));
+    }
+
+    /// <summary>يضيف صفوفًا (أو يستبدل كل الصفوف بها) في جدول العقد. الصف الفارغ يُتجاهل.</summary>
+    public async Task<int> InsertRowsAsync(DashboardContractTable t, TemplateDataTable table, IReadOnlyList<Dictionary<string, object?>> rows,
+        bool replace, string? userName, CancellationToken ct = default)
+    {
+        await using var c = await _db.OpenConnectionAsync(ct);
+        await using var tx = await c.BeginTransactionAsync(ct);
+        if (replace) await c.ExecuteAsync(new CommandDefinition($"DELETE FROM {Phys(t)}", transaction: tx, cancellationToken: ct));
+        var n = 0;
+        foreach (var row in rows)
+        {
+            var cols = table.Columns.Where(col => row.TryGetValue(col.Name, out var v) && v is not null).ToList();
+            if (cols.Count == 0) continue;
+            var p = new DynamicParameters();
+            for (var i = 0; i < cols.Count; i++) p.Add("p" + i, row[cols[i].Name]);
+            await c.ExecuteAsync(new CommandDefinition(
+                $"INSERT INTO {Phys(t)} ({string.Join(", ", cols.Select(col => Q(col.Name)))}) VALUES ({string.Join(", ", cols.Select((_, i) => "@p" + i))})",
+                p, transaction: tx, cancellationToken: ct));
+            n++;
+        }
+        await TouchAsync(c, tx, t, userName, ct);
+        await tx.CommitAsync(ct);
+        return n;
+    }
+
+    /// <summary>يعدّل خلايا صف (الأعمدة المرسلة فقط؛ القيمة الفارغة = NULL).</summary>
+    public async Task<bool> UpdateRowAsync(DashboardContractTable t, TemplateDataTable table, long rid, Dictionary<string, object?> values,
+        string? userName, CancellationToken ct = default)
+    {
+        var cols = table.Columns.Where(col => values.ContainsKey(col.Name)).ToList();
+        if (cols.Count == 0) return true;
+        await using var c = await _db.OpenConnectionAsync(ct);
+        var p = new DynamicParameters(); p.Add("rid", rid);
+        for (var i = 0; i < cols.Count; i++) p.Add("p" + i, values[cols[i].Name]);
+        var n = await c.ExecuteAsync(new CommandDefinition(
+            $"UPDATE {Phys(t)} SET {string.Join(", ", cols.Select((col, i) => $"{Q(col.Name)} = @p{i}"))} WHERE [__rid] = @rid", p, cancellationToken: ct));
+        if (n > 0) await TouchAsync(c, null, t, userName, ct);
+        return n > 0;
+    }
+
+    public async Task<bool> DeleteRowAsync(DashboardContractTable t, long rid, string? userName, CancellationToken ct = default)
+    {
+        await using var c = await _db.OpenConnectionAsync(ct);
+        var n = await c.ExecuteAsync(new CommandDefinition($"DELETE FROM {Phys(t)} WHERE [__rid] = @rid", new { rid }, cancellationToken: ct));
+        if (n > 0) await TouchAsync(c, null, t, userName, ct);
+        return n > 0;
+    }
+
+    /// <summary>كل صفوف الجدول بقيمها الخام (للتصدير إلى Excel).</summary>
+    public async Task<List<object?[]>> AllValuesAsync(DashboardContractTable t, TemplateDataTable table, CancellationToken ct = default)
+    {
+        await using var c = await _db.OpenConnectionAsync(ct);
+        var exists = await c.ExecuteScalarAsync<int>("SELECT CASE WHEN OBJECT_ID(@n) IS NULL THEN 0 ELSE 1 END", new { n = Phys(t) });
+        if (exists == 0) return new();
+        var cols = string.Join(", ", table.Columns.Select(col => Q(col.Name)));
+        var rows = await c.QueryAsync(new CommandDefinition($"SELECT TOP ({DashboardDataStore.MaxRows}) {cols} FROM {Phys(t)} ORDER BY [__rid]", cancellationToken: ct));
+        return rows.Select(r => ((IDictionary<string, object?>)r).Values.ToArray()).ToList();
     }
 
     public async Task DeleteAsync(DashboardContractTable t, CancellationToken ct = default)

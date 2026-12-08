@@ -59,4 +59,31 @@ public class ContractApplyTests
         Assert.Contains("قيمة الطلب", reason);
         Assert.Contains("بلا مقابل", reason);
     }
+
+    [Fact]
+    public void PendingReason_ManualTable_AllColumnsAvailable_ButEmptyIsPending()
+    {
+        var c = Contract();
+        var orders = new DashboardContractTable { TableKey = "orders", Mode = DashboardContractTable.ManualMode, Rows = 0, MappingJson = "{}" };
+        var links = new Dictionary<string, DashboardContractTable> { ["orders"] = orders };
+        Assert.Contains("فارغ", DashboardContractService.PendingReason(c, c.Widgets[0], links));
+        orders.Rows = 3;
+        Assert.Null(DashboardContractService.PendingReason(c, c.Widgets[0], links));
+        Assert.True(orders.IsReady);
+    }
+
+    [Fact]
+    public void ConvertRow_TypesValues_AndReportsFirstBadValue()
+    {
+        var t = Contract().Tables[0];
+        var row = DashboardContractStore.ConvertRow(t, new Dictionary<string, string?> { ["المنطقة"] = "الرياض", ["قيمة الطلب"] = "١٬٥٠٠" }, out var err);
+        Assert.Null(err);
+        Assert.Equal("الرياض", row["المنطقة"]);
+        Assert.Equal(1500d, row["قيمة الطلب"]);
+        DashboardContractStore.ConvertRow(t, new Dictionary<string, string?> { ["قيمة الطلب"] = "abc" }, out err);
+        Assert.Contains("قيمة الطلب", err);
+        var empty = DashboardContractStore.ConvertRow(t, new Dictionary<string, string?> { ["قيمة الطلب"] = "" }, out err);
+        Assert.Null(err);
+        Assert.Null(empty["قيمة الطلب"]);
+    }
 }
