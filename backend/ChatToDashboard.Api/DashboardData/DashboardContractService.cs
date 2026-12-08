@@ -11,6 +11,9 @@ public sealed record ContractApplyResult(
     int Applied, IReadOnlyList<ContractPending> Pending, IReadOnlyList<string> Warnings, int Filters,
     JsonNode? Widgets, JsonNode? FiltersJson);
 
+/// <summary>نتيجة الربط الآلي لجدول في صفحة البيانات: من أي ملف مُلئ، وكم عمودًا وُجد له مقابل، وما الناقص.</summary>
+public sealed record ContractLinkReport(string Key, string Name, string? SourceName, int Matched, int Total, IReadOnlyList<string> Missing, long Rows);
+
 /// <summary>عنصر من النموذج لم يُشغَّل بعد ولماذا.</summary>
 public sealed record ContractPending(string Title, string Reason);
 
@@ -26,12 +29,128 @@ public class DashboardContractService
     private readonly DashboardDataService _data;
     private readonly WidgetQueryService _widgets;
     private readonly HistoryStore _history;
+    private readonly ContractValueMapper _mapper;
     private readonly ILogger<DashboardContractService> _logger;
 
     public DashboardContractService(DashboardContractStore store, DashboardDataService data, WidgetQueryService widgets,
-        HistoryStore history, ILogger<DashboardContractService> logger)
+        HistoryStore history, ContractValueMapper mapper, Semantics.ColumnSemanticsService semantics, ILogger<DashboardContractService> logger)
     {
-        _store = store; _data = data; _widgets = widgets; _history = history; _logger = logger;
+        _store = store; _data = data; _widgets = widgets; _history = history; _mapper = mapper; _semantics = semantics; _logger = logger;
+    }
+
+    private readonly Semantics.ColumnSemanticsService _semantics;
+
+    /// <summary>
+    /// يكمل مقابلة القيم لجدول مملوء من مصدر: لكل عمود نصي يقارنه النموذج بقيم ثابتة، قيم المصدر التي لا تطابق قيمة نموذج
+    /// ولا سبقت مقابلتها تُقابَل (حتميًا ثم بالموديل) وتُحفظ. البيانات لا تتغيّر. يعيد تحذيرًا إن تعذّر الموديل.
+    /// </summary>
+    public async Task<string?> MapValuesAsync(DashboardHistoryEntry entry, TemplateDataContract contract, DashboardContractTable link, CancellationToken ct)
+    {
+        if (link.IsManual || link.SourceTable is null) return null;
+        var table = contract.Tables.FirstOrDefault(t => t.Key == link.TableKey);
+        if (table is null) return null;
+        var mapping = link.Mapping();
+        var maps = link.ValueMaps();
+        var ask = new Dictionary<string, (IReadOnlyCollection<string>, IReadOnlyList<string>)>(StringComparer.Ordinal);
+        foreach (var ((key, column), terms) in ContractValues.Terms(contract))
+        {
+            if (key != link.TableKey || !mapping.TryGetValue(column, out var src) || string.IsNullOrWhiteSpace(src)) continue;
+            List<string> values;
+            try { values = await _store.DistinctAsync(link, column, MaxValuesPerColumn, ct); }
+            catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة قيم «{Column}»", column); continue; }
+            maps.TryGetValue(column, out var known);
+            var unknown = values.Where(v => !terms.Contains(v) && (known is null || !known.ContainsKey(v))).ToList();
+            if (unknown.Count > 0) ask[column] = (terms, unknown);
+        }
+        if (ask.Count == 0) return null;
+        var (suggested, warning) = await _mapper.SuggestAsync($"{contract.Id} — {table.Name}", entry.EntityId, ask, ct);
+        foreach (var (column, m) in suggested)
+        {
+            if (!maps.TryGetValue(column, out var cur)) maps[column] = cur = new Dictionary<string, string?>(StringComparer.Ordinal);
+            foreach (var (v, to) in m) cur[v] = to;
+        }
+        await _store.SetValueMapsAsync(link, maps, ct);
+        return warning;
+    }
+
+    /// <summary>
+    /// يربط كل جدول في صفحة البيانات بأنسب ملف من مصادر صاحب اللوحة (الاقتراح نفسه في الصفحة) ويملؤه ويقابل قيمه؛ والجدول
+    /// الذي لا يناسبه ملف يُترك فارغًا للكتابة اليدوية. <paramref name="onlyTables"/> يقصر البحث على جداول بعينها (المصادر المختارة).
+    /// الجداول المربوطة سلفًا أو المكتوبة يدويًا ببيانات لا تُمس.
+    /// </summary>
+    public async Task<(List<ContractLinkReport> Reports, List<string> Warnings)> AutoLinkAsync(DashboardHistoryEntry entry,
+        TemplateDataContract contract, ISet<string>? onlyTables, string? organizationId, string? userName, CancellationToken ct)
+    {
+        var reports = new List<ContractLinkReport>();
+        var warnings = new List<string>();
+        IReadOnlyList<ContractSourceTable> candidates = await _data.CandidateTablesAsync(entry, ct);
+        bool Wanted(ContractSourceTable c) => onlyTables is null || onlyTables.Contains(c.Table) || onlyTables.Contains(c.Table[(c.Table.IndexOf('.') + 1)..]);
+        candidates = candidates.Where(Wanted).ToList();
+        // الربط يعتمد على معاني الأعمدة (Value WO VAT = الإيراد…): جدول لم يُحلَّل بعد يُحلَّل أولًا بمهلة، كما في البناء المرحلي.
+        if (candidates.Count > 0)
+        {
+            try
+            {
+                await _semantics.EnsureAnalyzedAsync(entry.EntityId, candidates.Select(c => c.Table), TimeSpan.FromSeconds(45), ct);
+                candidates = (await _data.CandidateTablesAsync(entry, ct)).Where(Wanted).ToList();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "تعذّر تحليل معاني الأعمدة قبل ربط صفحة البيانات"); }
+        }
+        var existing = (await _store.ListForHistoryAsync(entry.Id, ct)).ToDictionary(t => t.TableKey, StringComparer.Ordinal);
+        foreach (var table in contract.Tables)
+        {
+            existing.TryGetValue(table.Key, out var link);
+            if (link is not null && (link.SourceTable is not null || (link.IsManual && link.Rows > 0)))
+            {
+                var mm = link.Mapping();
+                reports.Add(new ContractLinkReport(table.Key, table.Name, link.IsManual ? null : link.SourceName,
+                    link.IsManual ? table.Columns.Count : mm.Count(kv => kv.Value is not null), table.Columns.Count,
+                    link.IsManual ? Array.Empty<string>() : table.Columns.Where(c => mm.GetValueOrDefault(c.Name) is null).Select(c => c.Name).ToList(), link.Rows));
+                continue;
+            }
+            var sug = ContractMatcher.Suggest(table, candidates);
+            var source = sug.SourceTable is null ? null : candidates.First(c => c.Table == sug.SourceTable);
+            if (source is null)
+            {
+                link = await _store.SetManualAsync(link, entry.Id, entry.EntityId, organizationId, contract.Id, table, userName, ct);
+                reports.Add(new ContractLinkReport(table.Key, table.Name, null, 0, table.Columns.Count, table.Columns.Select(c => c.Name).ToList(), link.Rows));
+                continue;
+            }
+            try
+            {
+                link = await _store.SaveAndFillAsync(link, entry.Id, entry.EntityId, organizationId, contract.Id, table, source.Table, source.Name,
+                    sug.Mapping, userName, ct);
+                if (await MapValuesAsync(entry, contract, link, ct) is { } w) warnings.Add(w);
+                reports.Add(new ContractLinkReport(table.Key, table.Name, source.Name, sug.Matched, table.Columns.Count,
+                    table.Columns.Where(c => sug.Mapping.GetValueOrDefault(c.Name) is null).Select(c => c.Name).ToList(), link.Rows));
+            }
+            catch (System.Data.Common.DbException ex)
+            {
+                _logger.LogWarning(ex, "تعذّر ملء «{Table}» من «{Source}»", table.Name, source.Name);
+                warnings.Add($"تعذّر ملء «{table.Name}» من «{source.Name}»: {ex.Message}");
+                link = await _store.SetManualAsync(link, entry.Id, entry.EntityId, organizationId, contract.Id, table, userName, ct);
+                reports.Add(new ContractLinkReport(table.Key, table.Name, null, 0, table.Columns.Count, table.Columns.Select(c => c.Name).ToList(), link.Rows));
+            }
+        }
+        return (reports, warnings.Distinct().ToList());
+    }
+
+    /// <summary>أقصى عدد قيم مميزة تُقابَل لعمود واحد (العمود الأكثر تنوّعًا ليس عمود حالة).</summary>
+    internal const int MaxValuesPerColumn = 80;
+
+    /// <summary>المقابلات الفعّالة بأسماء الأعمدة لكل جداول صفحة البيانات (لتعديل جمل العناصر).</summary>
+    internal static Dictionary<string, Dictionary<string, string>> ActiveMaps(IEnumerable<DashboardContractTable> links)
+    {
+        var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        foreach (var l in links.Where(l => !l.IsManual))
+            foreach (var (column, map) in l.ValueMaps())
+            {
+                var active = ContractValues.Active(map);
+                if (active.Count == 0) continue;
+                if (!result.TryGetValue(column, out var cur)) result[column] = cur = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var (k, v) in active) cur.TryAdd(k, v);
+            }
+        return result;
     }
 
     /// <summary>يبدّل في جملة العقد كل <c>{key}</c> (خارج النصوص المقتبسة) بالاسم المؤهَّل لجدول صفحة البيانات.</summary>
@@ -61,9 +180,9 @@ public class DashboardContractService
         {
             var name = contract.Tables.FirstOrDefault(t => t.Key == key)?.Name ?? key;
             if (!links.TryGetValue(key, out var link) || !link.IsReady)
-                return $"جدول «{name}» في صفحة البيانات بلا مصدر — اربطه أو اكتب بياناته من «🗄️ البيانات».";
+                return $"بيانات «{name}» غير موجودة في مصادرك — اربطها بملف أو اكتبها من «🗄️ البيانات».";
             if (link.IsManual && link.Rows == 0)
-                return $"جدول «{name}» في صفحة البيانات فارغ — اكتب صفوفه أو ارفعها من Excel في «🗄️ البيانات».";
+                return $"بيانات «{name}» غير موجودة في مصادرك — اكتبها أو ارفعها من Excel في «🗄️ البيانات».";
         }
         foreach (var (key, column) in TemplateDataContracts.ColumnsOf(contract, cw))
         {
@@ -73,13 +192,15 @@ public class DashboardContractService
             if (!map.TryGetValue(column, out var src) || string.IsNullOrWhiteSpace(src))
             {
                 var name = contract.Tables.First(t => t.Key == key).Name;
-                return $"العمود «{column}» في «{name}» بلا مقابل في مصدرك — اختر له عمودًا من «🗄️ البيانات».";
+                return $"«{column}» غير موجود في مصدر «{name}» — اختر له عمودًا من «🗄️ البيانات».";
             }
         }
         return null;
     }
 
-    public async Task<ContractApplyResult> ApplyAsync(DashboardHistoryEntry entry, TemplateDataContract contract, CancellationToken ct)
+    /// <param name="strict">كل عناصر النموذج تُحسب من صفحة البيانات وحدها: ما لا يمكن حسابه يصير «بلا بيانات» بسببه حتى لو كان
+    /// يعرض بيانات من مكان آخر (البناء من النموذج، ونقل لوحة قديمة إلى صفحة النموذج).</param>
+    public async Task<ContractApplyResult> ApplyAsync(DashboardHistoryEntry entry, TemplateDataContract contract, CancellationToken ct, bool strict = false)
     {
         var pending = new List<ContractPending>();
         var warnings = new List<string>();
@@ -91,6 +212,7 @@ public class DashboardContractService
         var displayOf = links.Values.ToDictionary(t => t.TableKey, t => _store.DisplayName(t), StringComparer.Ordinal);
         var qualified = links.Values.ToDictionary(t => t.TableKey, t => _store.QualifiedName(t), StringComparer.Ordinal);
         var ours = new HashSet<string>(displayOf.Values, StringComparer.OrdinalIgnoreCase);
+        var valueMaps = ActiveMaps(links.Values);
 
         var selection = await _data.OwnerSelectionAsync(entry, ct);
         if (selection is null) return new ContractApplyResult(0, pending, new[] { "تعذّر العثور على صاحب بيانات اللوحة." }, 0, null, null);
@@ -114,7 +236,7 @@ public class DashboardContractService
             {
                 pending.Add(new ContractPending(cw.Title, reason));
                 // عنصر كان يُحسب من صفحة البيانات (أو بلا بيانات أصلًا) يصير «بلا بيانات» بالسبب؛ غيره يبقى كما هو.
-                if (driven || isNoData)
+                if (strict || driven || isNoData)
                 {
                     w["noData"] = true; w["missingReason"] = reason; w["data"] = new JsonArray();
                     w.Remove("query");
@@ -122,7 +244,8 @@ public class DashboardContractService
                 continue;
             }
 
-            var sql = Bind(cw.Sql, qualified);
+            // مقابلة القيم تُطبَّق على الجملة لا على البيانات: «المكسوبة» تُقرأ «Won» عند هذا العميل.
+            var sql = ContractValues.Canonicalize(Bind(cw.Sql, qualified), valueMaps);
             List<object> rows;
             try
             {
@@ -134,6 +257,11 @@ public class DashboardContractService
             {
                 _logger.LogWarning(ex, "تعذّر تشغيل عنصر النموذج «{Title}» على صفحة البيانات", cw.Title);
                 warnings.Add($"«{cw.Title}»: تعذّر حسابه من صفحة البيانات ({ex.Message}).");
+                if (strict)
+                {
+                    w["noData"] = true; w["missingReason"] = "تعذّر حسابه من صفحة البيانات."; w["data"] = new JsonArray(); w.Remove("query");
+                    pending.Add(new ContractPending(cw.Title, "تعذّر حسابه من صفحة البيانات."));
+                }
                 continue;
             }
 

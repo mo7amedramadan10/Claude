@@ -279,8 +279,6 @@ public class DashboardContractStore
                 $"INSERT INTO {Phys(t)} ({into}) SELECT TOP ({DashboardDataStore.MaxRows}) {read} FROM {_db.QualifiedTable(sourceTable)} AS s",
                 transaction: tx, commandTimeout: 300, cancellationToken: ct));
             t.FilledAt = DateTime.UtcNow;
-            // ربط القيم المحفوظ (قيم المصدر ← القيم المعتمدة في النموذج) يُطبَّق مع كل ملء.
-            await ApplyValueMapsAsync(c, tx, t, table, ct);
         }
         else t.FilledAt = null;
         t.Rows = rows;
@@ -299,63 +297,14 @@ public class DashboardContractStore
         return t;
     }
 
-    /// <summary>يبدّل في جدول العقد قيم المصدر بالقيم المعتمدة حسب <see cref="DashboardContractTable.ValueMaps"/> (للأعمدة النصية ذات القيم المعتمدة).</summary>
-    private async Task ApplyValueMapsAsync(DbConnection c, DbTransaction? tx, DashboardContractTable t, TemplateDataTable table, CancellationToken ct)
-    {
-        foreach (var (column, map) in t.ValueMaps())
-        {
-            var col = table.Columns.FirstOrDefault(x => x.Name == column);
-            if (col is null || col.Type != "text" || col.Values is not { Count: > 0 }) continue;
-            var pairs = map.Where(kv => kv.Value is not null && col.Values.Contains(kv.Value) && kv.Key != kv.Value).ToList();
-            if (pairs.Count == 0) continue;
-            var q = Q(column);
-            var p = new DynamicParameters();
-            var cases = new System.Text.StringBuilder();
-            var ins = new List<string>();
-            for (var i = 0; i < pairs.Count; i++)
-            {
-                p.Add("s" + i, pairs[i].Key); p.Add("a" + i, pairs[i].Value);
-                cases.Append($" WHEN @s{i} THEN @a{i}");
-                ins.Add("@s" + i);
-            }
-            await c.ExecuteAsync(new CommandDefinition(
-                $"UPDATE {Phys(t)} SET {q} = CASE {q}{cases} ELSE {q} END WHERE {q} IN ({string.Join(", ", ins)})",
-                p, transaction: tx, commandTimeout: 300, cancellationToken: ct));
-        }
-    }
-
-    /// <summary>يحفظ ربط القيم ويطبّقه على الجدول الحالي (لا يعيد الملء من المصدر).</summary>
-    public async Task SetValueMapsAsync(DashboardContractTable t, TemplateDataTable table,
-        Dictionary<string, Dictionary<string, string?>> maps, CancellationToken ct = default)
+    /// <summary>يحفظ مقابلة القيم (قيمة المصدر ← قيمة النموذج). البيانات نفسها لا تتغيّر — المقابلة تُطبَّق على جمل العناصر.</summary>
+    public async Task SetValueMapsAsync(DashboardContractTable t, Dictionary<string, Dictionary<string, string?>> maps, CancellationToken ct = default)
     {
         await EnsureSchemaAsync(ct);
-        t.ValueMapJson = maps.Count == 0 ? null : JsonSerializer.Serialize(maps);
+        var clean = maps.Where(kv => kv.Value.Count > 0).ToDictionary(kv => kv.Key, kv => kv.Value);
+        t.ValueMapJson = clean.Count == 0 ? null : JsonSerializer.Serialize(clean);
         await using var c = await _db.OpenConnectionAsync(ct);
-        await using var tx = await c.BeginTransactionAsync(ct);
-        await c.ExecuteAsync(new CommandDefinition($"UPDATE {Meta} SET ValueMapJson = @ValueMapJson WHERE Id = @Id", t, transaction: tx, cancellationToken: ct));
-        var exists = await c.ExecuteScalarAsync<int>(new CommandDefinition(
-            "SELECT CASE WHEN OBJECT_ID(@n) IS NULL THEN 0 ELSE 1 END", new { n = Phys(t) }, transaction: tx, cancellationToken: ct));
-        if (exists == 1 && !t.IsManual) await ApplyValueMapsAsync(c, tx, t, table, ct);
-        await tx.CommitAsync(ct);
-    }
-
-    /// <summary>لكل عمود نصي له قيم معتمدة: القيم الموجودة في الجدول وليست من القيم المعتمدة (حتى <paramref name="limit"/> لكل عمود).</summary>
-    public async Task<Dictionary<string, List<string>>> OffListValuesAsync(DashboardContractTable t, TemplateDataTable table, int limit, CancellationToken ct = default)
-    {
-        var result = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        await using var c = await _db.OpenConnectionAsync(ct);
-        var exists = await c.ExecuteScalarAsync<int>("SELECT CASE WHEN OBJECT_ID(@n) IS NULL THEN 0 ELSE 1 END", new { n = Phys(t) });
-        if (exists == 0) return result;
-        foreach (var col in table.Columns.Where(x => x.Type == "text" && x.Values is { Count: > 0 }))
-        {
-            var q = Q(col.Name);
-            var values = (await c.QueryAsync<string?>(new CommandDefinition(
-                $"SELECT TOP ({Math.Clamp(limit, 1, 200)}) v FROM (SELECT DISTINCT CONVERT(NVARCHAR(400), {q}) AS v FROM {Phys(t)} WHERE {q} IS NOT NULL) d ORDER BY v",
-                cancellationToken: ct)))
-                .Where(v => !string.IsNullOrWhiteSpace(v) && !col.Values!.Contains(v!)).Select(v => v!).ToList();
-            if (values.Count > 0) result[col.Name] = values;
-        }
-        return result;
+        await c.ExecuteAsync(new CommandDefinition($"UPDATE {Meta} SET ValueMapJson = @ValueMapJson WHERE Id = @Id", t, cancellationToken: ct));
     }
 
     /// <summary>صفحة من صفوف جدول العقد (القيم نصوصًا بأسماء أعمدة العقد).</summary>

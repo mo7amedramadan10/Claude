@@ -2901,15 +2901,20 @@ function NoDataPlaceholderCard(w) {
     card.appendChild(body);
     return card;
   }
+  // عنصر من نموذج له صفحة بيانات: يُحسب من الصفحة وحدها، فالحل الوحيد ربط عموده أو كتابة بياناته هناك (لا موديل ولا مصدر آخر).
+  const fromPage = !!(state.dashboard?.templateKey && !state.dashboard.renderKind && w.templateTitle && !state.shareId);
   body.innerHTML = `
     <svg class="icon icon-lg nodata-icon" aria-hidden="true"><use href="#i-database"/></svg>
     <p class="nodata-reason">${esc(w.missingReason || 'لم يتم العثور على مصدر بيانات مطابق لهذا العنصر.')}</p>
-    ${editable ? `<div class="nodata-actions">
+    ${editable && fromPage ? `<div class="nodata-actions">
+      <button type="button" class="btn btn-soft btn-sm" data-act="data"><span aria-hidden="true">🗄️</span> افتح صفحة البيانات</button>
+    </div>` : editable ? `<div class="nodata-actions">
       <button type="button" class="btn btn-soft btn-sm" data-act="manual">اختر مصدر يدويًا</button>
       <button type="button" class="btn btn-ghost btn-sm" data-act="ask">اطلب من جيم</button>
     </div>` : ''}`;
   card.appendChild(body);
-  if (editable) {
+  if (editable && fromPage) body.querySelector('[data-act="data"]').addEventListener('click', () => openDashData());
+  else if (editable) {
     body.querySelector('[data-act="manual"]').addEventListener('click', () => openFillPlaceholderWizard(w));
     body.querySelector('[data-act="ask"]').addEventListener('click', () => askForPlaceholderWidget(w));
   }
@@ -3507,6 +3512,50 @@ async function useInteractiveTemplate(d, inPlace) {
   }
   await loadHistory();
   openHistoryEntry(json.id);
+}
+
+// «استخدم هذا النموذج»: اللوحة تُبنى من صفحة بيانات النموذج — تُملأ جداولها من ملفاتك (المختارة) وتُقابَل قيمها، وكل العناصر
+// تُحسب بجمل النموذج نفسه بلا موديل يكتب جملًا. ما لا يوجد في مصادرك يبقى «بلا بيانات» بسببه. نموذج بلا صفحة بيانات (نموذج
+// أضافه مالك المنصّة بلا عقد) يعود إلى البناء القديم بالمحادثة.
+async function buildFromTemplate(d, displayText) {
+  const shown = displayText || `📊 بناء لوحة «${d.name}»`;
+  state.messages.push({ role: 'user', text: shown });
+  state.loading = true; el.send.disabled = true;
+  renderMessages();
+  el.dash.innerHTML = dashLoadingHtml('جارٍ بناء اللوحة من صفحة بيانات النموذج', 'تُملأ جداول النموذج من ملفاتك وتُحسب كل العناصر من جمل النموذج نفسه.');
+  let res = null, json = null;
+  try {
+    res = await fetch('/api/history/build-from-template', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ templateId: d.id, files: [...(state.onFiles || [])] }),
+    });
+    json = await res.json().catch(() => null);
+  } catch { res = null; }
+  state.loading = false; el.send.disabled = false;
+  if (res && res.status === 400 && json?.code === 'no_contract') {
+    state.messages.pop();
+    dashLoadingDone();
+    return ask(shown, undefined, { kind: 'dashboard', key: d.id });
+  }
+  dashLoadingDone();
+  if (!res || !res.ok || !json?.entry?.id) {
+    state.messages.push({ role: 'bot', text: json?.error || 'تعذّر بناء اللوحة من النموذج — حاول مرة أخرى.', error: true });
+    renderMessages(); renderDashboard();
+    return;
+  }
+  // openHistoryEntry يضيف رسالتي السجل (اسم النموذج + ملخص البناء) فتُستبدل رسالة المستخدم المؤقتة.
+  state.messages.pop();
+  state.history = [json.entry, ...(state.history || []).filter(h => h.id !== json.entry.id)];
+  state.activeFilters = {}; state.crossFilterDefs = {}; state.filterRefreshWarning = null;
+  revealDashboardOnNextRender = true;
+  openHistoryEntry(json.entry.id);
+  const msg = state.messages[state.messages.length - 2];
+  if (msg?.role === 'user') msg.text = shown;
+  if ((json.warnings || []).length) state.messages.push({ role: 'bot', text: json.warnings.join('\n') });
+  if ((json.apply?.pending || []).length)
+    state.messages.push({ role: 'bot', html: `<span aria-hidden="true">🗄️</span> ${ddNum(json.apply.pending.length)} عنصر ينتظر بيانات غير موجودة في مصادرك — <button type="button" class="link-btn" data-open-dash-data>افتح صفحة البيانات</button> لتربط عمودًا أو تكتب البيانات بنفسك.` });
+  renderMessages();
+  loadHistory().catch(() => {});
 }
 
 // «ابدأ بلا بيانات» (الخطوة 4 من صفحة بيانات النموذج): لوحة من النموذج بلا مصدر ولا موديل؛ عناصرها تنتظر البيانات،
@@ -4692,6 +4741,7 @@ function renderMessages() {
 el('messages').addEventListener('click', e => {
   const semLink = e.target.closest('[data-act="open-sem"]');
   if (semLink) { openSemModalForTable(semLink.dataset.table); return; }
+  if (e.target.closest('[data-open-dash-data]')) { openDashData(); return; }
   const speakBtn = e.target.closest('.msg-speak-btn');
   if (!speakBtn) return;
   const msg = state.messages[Number(speakBtn.dataset.idx)];
@@ -4958,7 +5008,7 @@ async function galUseTemplate(d) {
   startBlankDashboard();
   setChatMode('dashboard');
   if (d.renderKind) return useInteractiveTemplate(d);
-  ask(`📊 بناء لوحة «${d.name}»`, undefined, { kind: 'dashboard', key: d.id });
+  buildFromTemplate(d);
 }
 function openDashGallery() {
   galSetHost('chat');
@@ -9642,7 +9692,9 @@ async function ffTrackAsk(text) {
         if (!state.dashboard?.widgets?.length) state.messages.push({ role: 'bot', text: 'تعذّر إنشاء اللوحة التفاعلية — راجع مصادر المشروع ثم حاول مرة أخرى.', error: true });
         renderMessages();
       } else {
-        await ask(text, text, t ? { kind: 'dashboard', key: t.dashId } : undefined);
+        const d = t ? DASH_GALLERY.find(x => x.id === t.dashId) : null;
+        if (d) await buildFromTemplate(d, text);
+        else await ask(text, text, t ? { kind: 'dashboard', key: t.dashId } : undefined);
       }
     } finally { el('ff-send').disabled = false; el('ff-status').textContent = ''; ffTrackHead(); ffRenderAttach(); }
     return;
@@ -11852,6 +11904,7 @@ function ffRenderScope() {
 }
 el('ff-scope-sel').addEventListener('change', () => { FF.scopeChoice = el('ff-scope-sel').value; ffRenderScope(); });
 el('ff-messages').addEventListener('click', e => {
+  if (e.target.closest('[data-open-dash-data]') && ffTrackActive()) { openDashData(); return; }
   const b = e.target.closest('.ff-shorten-msg'); if (!b || !FF.design || FF.busy) return;
   const i = +b.dataset.i || 0; FF.messages.forEach(m => { if (m.extraHtml && m.extraHtml.includes('ff-shorten-msg')) m.extraHtml = ''; });
   ffAsk('اختصر نصوص هذه الشريحة حتى تتسع كلها داخل مساحتها بلا فيض ولا قص، محافظًا على المعنى والأرقام وتصميم القالب كما هو.', { scope: { kind: 'slide', index: i }, display: `✂️ اختصر نصوص الشريحة ${i + 1} لتتسع داخلها` });
@@ -14115,7 +14168,9 @@ async function ddTplSave(key, sourceTable, mapping) {
     delete T.rows[key];
     const ap = ddTplTakeApply(T, d.apply);
     ddMsg((d.sourceTable ? `مُلئ الجدول: ${ddNum(d.rows)} صف من «${d.sourceName}».` : 'فُكّ ربط الجدول بالمصدر.')
-      + (ap ? ` ${ap}` : ''), 'ok');
+      + (ap ? ` ${ap}` : '') + (d.valueWarning ? ` ${d.valueWarning}` : ''), d.valueWarning ? 'warn' : 'ok');
+    // قيم المصدر الجديدة ومقابلتها تُقرأ من الخادم.
+    ddTplLoadState();
   } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
   finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
 }
@@ -14241,6 +14296,78 @@ function ddTplDropped(col, present) {
   const usedByWidget = (col.widgets || []).some(t => present.has(t));
   return !usedByWidget && !(col.filters || []).length;
 }
+// عناصر النموذج في اللوحة المفتوحة التي ما زالت تقرأ من ملفات المصدر مباشرة (لوحة بُنيت قبل صفحة البيانات).
+function ddTplDirectWidgets(T) {
+  if (!T.dashboard || !state.dashboard) return [];
+  const titles = new Set(); T.c.tables.forEach(t => t.columns.forEach(col => (col.widgets || []).forEach(w => titles.add(w))));
+  return (state.dashboard.widgets || []).filter(w => titles.has(w.templateTitle || w.title) && !w.noData
+    && w.query?.table && !/\.dct_/i.test(w.query.table));
+}
+function ddTplAdoptHtml(T) {
+  if (!T.st?.canEdit) return '';
+  const n = ddTplDirectWidgets(T).length;
+  if (!n) return '';
+  return `<div class="dd-tpl-adopt" role="status"><span aria-hidden="true">⚠️</span> <span>${n === 1 ? 'عنصر واحد' : `${ddNum(n)} عنصر`} في هذه اللوحة ${n === 1 ? 'يقرأ' : 'تقرأ'} من ملفاتك مباشرة لا من صفحة البيانات — بُنيت قبل صفحة النموذج.
+    النقل يملأ صفحة البيانات من ملفاتك ويحسب كل العناصر من جمل النموذج عليها، وما لا يوجد في مصادرك يصير «بلا بيانات» بسببه.</span>
+    <button type="button" class="btn primary small" id="dd-tpl-adopt" ${T.busy ? 'disabled' : ''}>انقل اللوحة إلى صفحة النموذج</button></div>`;
+}
+async function ddTplAdopt() {
+  const T = DD.tpl; if (!T?.hid || T.busy) return;
+  T.busy = '*'; ddMsg('جارٍ ملء صفحة البيانات من ملفاتك وحساب العناصر منها…'); ddRenderTemplate();
+  try {
+    const r = await fetch(ddTplApi(T, '/adopt'), { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر النقل.', 'bad'); return; }
+    T.rows = {};
+    const ap = ddTplTakeApply(T, d.apply);
+    ddMsg(['نُقلت اللوحة إلى صفحة النموذج.', ap, ...(d.warnings || [])].filter(Boolean).join(' '), (d.warnings || []).length ? 'warn' : 'ok');
+    await ddTplLoadState();
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
+// مقابلة القيم: قيم ملفك تبقى كما هي في البيانات، ويُحدَّد لكل قيمة ما تعنيه من قيم النموذج فتُترجم جمل العناصر وقت التشغيل.
+function ddTplValuesHtml(T, link) {
+  const list = link?.values || [];
+  if (!list.length) return '';
+  const canEdit = !!T.st?.canEdit && !T.busy;
+  const pending = list.reduce((n, c) => n + c.sourceValues.filter(v => v.status === 'pending' || v.status === 'none').length, 0);
+  const rows = list.map(c => {
+    const own = c.sourceValues.filter(v => v.status !== 'same');
+    const same = c.sourceValues.filter(v => v.status === 'same');
+    const items = own.map(v => `<li class="dd-val ${v.status}">
+        <span class="dd-val-src" dir="auto">${esc(v.value)}</span><span aria-hidden="true">←</span>
+        ${canEdit ? `<select class="dd-tpl-valpick" data-col="${esc(c.column)}" data-val="${esc(v.value)}" aria-label="ما تعنيه «${esc(v.value)}» في ${esc(c.column)}">
+          <option value="__none"${v.status !== 'mapped' ? ' selected' : ''}>${v.status === 'pending' ? '⚠ لم تُقابَل بعد' : '— لا تقابل أي قيمة'}</option>
+          ${c.terms.map(x => `<option value="${esc(x)}"${v.to === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}
+        </select>` : `<span>${v.to ? esc(v.to) : '— لا مقابل'}</span>`}
+      </li>`).join('');
+    return `<div class="dd-val-col"><b>${esc(c.column)}</b>
+      <span class="muted">قيم النموذج: ${c.terms.map(esc).join('، ')}</span>
+      ${items ? `<ul>${items}</ul>` : ''}
+      ${same.length ? `<p class="muted">مطابقة كما هي: ${same.map(v => esc(v.value)).join('، ')}</p>` : ''}</div>`;
+  }).join('');
+  return `<details class="dd-tpl-vals"${pending || T.valsOpen ? ' open' : ''}><summary><span aria-hidden="true">🔁</span> مقابلة القيم
+    ${pending ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(pending)} قيمة بلا مقابل</span>` : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل القيم مقابَلة</span>'}</summary>
+    <p class="dd-info">قيم ملفك تبقى كما هي في البيانات والرسوم والفلاتر. هنا فقط تحدّد ما تعنيه كل قيمة من قيم النموذج، فتعدّ الرسمة «Won» مثلًا ضمن «مكسوبة». القيمة بلا مقابل لا تدخل في الرسوم التي تبحث عن قيمة نموذج بعينها.</p>
+    ${rows}</details>`;
+}
+async function ddTplSetValue(key, column, value, to) {
+  const T = DD.tpl; if (!T?.hid || T.busy) return;
+  T.busy = key; ddMsg('جارٍ حفظ المقابلة وإعادة حساب العناصر…'); ddRenderTemplate();
+  try {
+    const r = await fetch(ddTplApi(T, `/tables/${encodeURIComponent(key)}/values`), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ column, map: { [value]: to } }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (DD.tpl !== T) return;
+    if (!r.ok) { ddMsg(d.error || 'تعذّر حفظ المقابلة.', 'bad'); return; }
+    const v = ddTplLink(key)?.values?.find(c => c.column === column)?.sourceValues.find(x => x.value === value);
+    if (v) { v.to = to; v.status = to ? 'mapped' : 'none'; }
+    ddMsg(`حُفظ: «${value}» ${to ? `= «${to}»` : 'بلا مقابل'}. ${ddTplTakeApply(T, d.apply)}`, 'ok');
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+  finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
+}
 function ddRenderTemplate() {
   const T = DD.tpl; const c = T.c; const body = el('dd-body');
   const present = ddTplPresentTitles();
@@ -14274,9 +14401,11 @@ function ddRenderTemplate() {
         ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>` : ''}` : ''}
       ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
     </div>
-    ${sug && sugSrc && st.canEdit ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
+    ${sug && sugSrc && st.canEdit && !ddTplDirectWidgets(T).length ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
       <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : ''}
     ${!(st.sources || []).length && st.canEdit && !manual ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا، أو اختر «اكتب البيانات بنفسك».</p>' : ''}
+    ${ddTplAdoptHtml(T)}
+    ${ddTplValuesHtml(T, link)}
     ${ddTplApplyHtml(T)}`;
   const subCell = col => {
     if (!live(col)) return '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>';
@@ -14406,6 +14535,11 @@ function ddRenderTemplate() {
     }));
     if (T.focusNew && !rowsData?.loading) { T.focusNew = false; tbody.querySelector('.dd-tpl-newrow .dd-tpl-cell')?.focus(); }
   }
+  el('dd-tpl-adopt')?.addEventListener('click', ddTplAdopt);
+  // القسم يبقى مفتوحًا أو مطويًا كما تركه المستخدم عبر إعادة الرسم (لا يُطوى بعد مقابلة آخر قيمة).
+  body.querySelector('.dd-tpl-vals')?.addEventListener('toggle', e => { T.valsOpen = e.target.open; });
+  body.querySelectorAll('.dd-tpl-valpick').forEach(sel => sel.addEventListener('change', () =>
+    ddTplSetValue(t.key, sel.dataset.col, sel.dataset.val, sel.value === '__none' ? null : sel.value)));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
   el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
   body.querySelectorAll('.dd-tpl-colpick').forEach(sel => sel.addEventListener('change', () =>

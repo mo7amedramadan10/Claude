@@ -14,6 +14,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ChatToDashboard.Api.Controllers;
 
+public class DashboardContractValuesRequest
+{
+    [JsonPropertyName("column")] public string Column { get; set; } = "";
+    /// <summary>قيمة المصدر ← قيمة النموذج، أو null = تبقى كما هي (لا تُعدّ مقابلة لأي قيمة في النموذج).</summary>
+    [JsonPropertyName("map")] public Dictionary<string, string?> Map { get; set; } = new();
+}
+
 public class DashboardContractMapRequest
 {
     /// <summary>جدول المصدر كما أعادته قائمة المرشّحين، أو null لفكّ الربط.</summary>
@@ -47,7 +54,7 @@ public class DashboardContractController : ControllerBase
         _parser = parser;
     }
 
-    private static object ApplyDto(ContractApplyResult r) => new
+    internal static object ApplyDto(ContractApplyResult r) => new
     {
         applied = r.Applied, filters = r.Filters,
         pending = r.Pending.Select(p => new { title = p.Title, reason = p.Reason }),
@@ -99,6 +106,7 @@ public class DashboardContractController : ControllerBase
         if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
         var saved = await _store.ListForHistoryAsync(historyId, ct);
         var candidates = canEdit ? await _service.CandidateTablesAsync(entry, ct) : Array.Empty<ContractSourceTable>();
+        var values = await ValuesOfAsync(contract, saved, ct);
         return Ok(new
         {
             templateId = contract.Id, canEdit,
@@ -112,11 +120,97 @@ public class DashboardContractController : ControllerBase
                     key = t.Key, linked = s is not null, mode = s?.Mode,
                     sourceTable = s?.SourceTable, sourceName = s?.SourceName,
                     mapping = s?.Mapping(), rows = s?.Rows ?? 0, filledAt = s?.FilledAt, updatedBy = s?.UpdatedBy,
+                    values = values.GetValueOrDefault(t.Key),
                     suggested = sug is null || sug.SourceTable is null ? null : new { sourceTable = sug.SourceTable, mapping = sug.Mapping, matched = sug.Matched },
                 };
             }),
         });
     }
+
+    /// <summary>
+    /// مقابلة القيم لكل جدول مملوء من مصدر: لكل عمود يقارنه النموذج بقيم ثابتة — قيم النموذج، وقيم المصدر الموجودة في الجدول
+    /// بحالة كل منها: same (هي نفسها قيمة نموذج)، mapped (مقابلة)، none (لا مقابل عمدًا)، pending (لم تُقابَل بعد).
+    /// </summary>
+    private async Task<Dictionary<string, List<object>>> ValuesOfAsync(TemplateDataContract contract, IReadOnlyList<DashboardContractTable> saved, CancellationToken ct)
+    {
+        var result = new Dictionary<string, List<object>>(StringComparer.Ordinal);
+        var terms = ContractValues.Terms(contract);
+        foreach (var link in saved.Where(l => !l.IsManual && l.SourceTable is not null && l.TemplateId == contract.Id))
+        {
+            var mapping = link.Mapping();
+            var maps = link.ValueMaps();
+            var list = new List<object>();
+            foreach (var ((key, column), set) in terms)
+            {
+                if (key != link.TableKey || mapping.GetValueOrDefault(column) is null) continue;
+                List<string> present;
+                try { present = await _store.DistinctAsync(link, column, DashboardContractService.MaxValuesPerColumn, ct); }
+                catch (System.Data.Common.DbException) { continue; }
+                maps.TryGetValue(column, out var m);
+                list.Add(new
+                {
+                    column, terms = set,
+                    sourceValues = present.Select(v =>
+                    {
+                        if (set.Contains(v)) return (object)new { value = v, to = v, status = "same" };
+                        if (m is not null && m.TryGetValue(v, out var to))
+                            return new { value = v, to, status = to is null ? "none" : "mapped" };
+                        return new { value = v, to = (string?)null, status = "pending" };
+                    }).ToList(),
+                });
+            }
+            if (list.Count > 0) result[link.TableKey] = list;
+        }
+        return result;
+    }
+
+    /// <summary>يحفظ مقابلة قيم عمود (قيمة المصدر ← قيمة النموذج أو null) ويعيد حساب العناصر. البيانات لا تتغيّر.</summary>
+    [HttpPut("tables/{key}/values")]
+    public async Task<IActionResult> SetValues(string historyId, string key, [FromBody] DashboardContractValuesRequest request, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "لا تملك صلاحية تعديل بيانات هذه اللوحة." });
+        var contract = ContractOf(entry);
+        if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
+        var link = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
+        if (link is null || link.IsManual || link.SourceTable is null) return BadRequest(new { error = "مقابلة القيم لجدول مملوء من مصدر فقط." });
+        if (!ContractValues.Terms(contract).TryGetValue((key, request.Column ?? ""), out var terms))
+            return BadRequest(new { error = "هذا العمود ليس له قيم في النموذج." });
+        var maps = link.ValueMaps();
+        if (!maps.TryGetValue(request.Column!, out var cur)) maps[request.Column!] = cur = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (v, to) in request.Map ?? new())
+        {
+            if (string.IsNullOrEmpty(v) || v.Length > 400) continue;
+            if (to is not null && !terms.Contains(to)) return BadRequest(new { error = $"«{to}» ليست من قيم النموذج لهذا العمود." });
+            cur[v] = to;
+        }
+        await _store.SetValueMapsAsync(link, maps, ct);
+        return Ok(new { apply = ApplyDto(await _apply.ApplyAsync(entry, contract, ct)) });
+    }
+
+    /// <summary>
+    /// ينقل لوحة قائمة إلى صفحة بيانات النموذج: كل جدول بلا مصدر يُربط بأنسب ملف ويُملأ ويقابل قيمه، ثم تُحسب كل عناصر النموذج
+    /// من الصفحة وحدها (ما لا يمكن حسابه يصير «بلا بيانات» بسببه).
+    /// </summary>
+    [HttpPost("adopt")]
+    public async Task<IActionResult> Adopt(string historyId, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "لا تملك صلاحية تعديل هذه اللوحة." });
+        var contract = ContractOf(entry);
+        if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
+        var org = string.IsNullOrWhiteSpace(entry.EntityId) ? null : (await _entities.FindByIdAsync(entry.EntityId!, ct))?.OrganizationId;
+        var (reports, warnings) = await _apply.AutoLinkAsync(entry, contract, null, org, await UserNameAsync(ct), ct);
+        var applied = await _apply.ApplyAsync(entry, contract, ct, strict: true);
+        return Ok(new { tables = reports.Select(ReportDto), warnings, apply = ApplyDto(applied) });
+    }
+
+    internal static object ReportDto(ContractLinkReport r) => new
+    {
+        key = r.Key, name = r.Name, sourceName = r.SourceName, matched = r.Matched, total = r.Total, missing = r.Missing, rows = r.Rows,
+    };
 
     private async Task<string> UserNameAsync(CancellationToken ct)
     {
@@ -166,10 +260,12 @@ public class DashboardContractController : ControllerBase
         {
             var t = await _store.SaveAndFillAsync(existing, historyId, entry.EntityId, org, contract.Id, table, source?.Table, source?.Name,
                 mapping, await UserNameAsync(ct), ct);
+            // قيم المصدر الجديدة تُقابَل بقيم النموذج (البيانات نفسها لا تتغيّر).
+            var valueWarning = await _apply.MapValuesAsync(entry, contract, t, ct);
             // كل تغيير في صفحة البيانات يعيد حساب عناصر اللوحة منها فورًا.
             var applied = await _apply.ApplyAsync(entry, contract, ct);
             return Ok(new { key, sourceTable = t.SourceTable, sourceName = t.SourceName, mapping = t.Mapping(), rows = t.Rows, filledAt = t.FilledAt,
-                apply = ApplyDto(applied) });
+                valueWarning, apply = ApplyDto(applied) });
         }
         catch (System.Data.Common.DbException ex) { return StatusCode(500, new { error = "تعذّر ملء الجدول من المصدر: " + ex.Message }); }
     }

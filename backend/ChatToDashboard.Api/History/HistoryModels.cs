@@ -138,6 +138,10 @@ public class CreateFromTemplateRequest
 {
     [JsonPropertyName("templateId")]
     public string TemplateId { get; set; } = "";
+
+    /// <summary>الملفات المختارة في المحادثة (معرّفاتها) لتُملأ منها صفحة البيانات؛ null = كل ملفات الكيان المتاحة.</summary>
+    [JsonPropertyName("files")]
+    public List<string>? Files { get; set; }
 }
 
 /// <summary>Body of PUT /api/history/{id}/rename — renames the title/description only,

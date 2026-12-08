@@ -52,12 +52,12 @@ public class ContractApplyTests
         Assert.Contains("المستهدفات", DashboardContractService.PendingReason(c, c.Widgets[1], links));
 
         links["targets"] = Link("targets", null, ("المستهدف", null));
-        Assert.Contains("بلا مصدر", DashboardContractService.PendingReason(c, c.Widgets[1], links));
+        Assert.Contains("غير موجودة في مصادرك", DashboardContractService.PendingReason(c, c.Widgets[1], links));
 
         links["orders"] = Link("orders", "ent_a.sales", ("المنطقة", "Region"), ("قيمة الطلب", null));
         var reason = DashboardContractService.PendingReason(c, c.Widgets[0], links);
         Assert.Contains("قيمة الطلب", reason);
-        Assert.Contains("بلا مقابل", reason);
+        Assert.Contains("غير موجود في مصدر", reason);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class ContractApplyTests
         var c = Contract();
         var orders = new DashboardContractTable { TableKey = "orders", Mode = DashboardContractTable.ManualMode, Rows = 0, MappingJson = "{}" };
         var links = new Dictionary<string, DashboardContractTable> { ["orders"] = orders };
-        Assert.Contains("فارغ", DashboardContractService.PendingReason(c, c.Widgets[0], links));
+        Assert.Contains("غير موجودة في مصادرك", DashboardContractService.PendingReason(c, c.Widgets[0], links));
         orders.Rows = 3;
         Assert.Null(DashboardContractService.PendingReason(c, c.Widgets[0], links));
         Assert.True(orders.IsReady);

@@ -50,7 +50,7 @@ public class ColumnSemanticsService
 
     /// <summary>الجداول قيد التحليل الآن (مفتاح المشروع|الجدول) — تمنع تشغيل التحليل نفسه مرتين من الرفع
     /// وقائمة المعاني وبناء اللوحة في وقت واحد.</summary>
-    private readonly HashSet<string> _inFlight = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Task> _inFlight = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>حد التوازي لنداءات الموديل في التحليل الخلفي على مستوى التطبيق.</summary>
     private readonly SemaphoreSlim _gate = new(3);
 
@@ -84,14 +84,20 @@ public class ColumnSemanticsService
     private Task? RunAnalysisAsync(string entityId, string tableName)
     {
         var key = entityId + "|" + tableName;
-        lock (_inFlight) { if (!_inFlight.Add(key)) return null; }
-        return Task.Run(async () =>
+        // جدول قيد التحليل بالفعل (رُفع للتو مثلًا) يعيد مهمته نفسها فينتظرها من يحتاج نتيجته، بلا تشغيل ثانٍ.
+        lock (_inFlight)
         {
-            await _gate.WaitAsync();
-            try { await AnalyzeTableAsync(entityId, tableName, CancellationToken.None); }
-            catch (Exception ex) { _logger.LogWarning(ex, "فشل تحليل معاني الجدول {Table}", tableName); }
-            finally { _gate.Release(); lock (_inFlight) { _inFlight.Remove(key); } }
-        });
+            if (_inFlight.TryGetValue(key, out var running)) return running;
+            var task = Task.Run(async () =>
+            {
+                await _gate.WaitAsync();
+                try { await AnalyzeTableAsync(entityId, tableName, CancellationToken.None); }
+                catch (Exception ex) { _logger.LogWarning(ex, "فشل تحليل معاني الجدول {Table}", tableName); }
+                finally { _gate.Release(); lock (_inFlight) { _inFlight.Remove(key); } }
+            });
+            _inFlight[key] = task;
+            return task;
+        }
     }
 
     /// <summary>الجداول التي لم يُنتج لها الموديل أو المستخدم أي صف بعد (لم تُحلَّل، أو تخمينات أسماء فقط

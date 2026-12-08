@@ -28,13 +28,18 @@ public class HistoryController : ControllerBase
     private readonly DashboardData.DashboardDataStore _dashboardDataStore;
     private readonly DashboardData.DashboardContractStore _contractStore;
     private readonly Templates.TemplateDataContracts _contracts;
+    private readonly DashboardData.DashboardContractService _contractService;
+    private readonly Repository.RepositoryStore _repository;
 
     public HistoryController(
         HistoryStore store, DashboardAccessService access, UserStore users, WidgetQueryService widgets,
         EntityStore projects, PermissionsService permissions, PublishedDashboardStore published,
         DashboardData.DashboardDataService dashboardData, DashboardData.DashboardDataStore dashboardDataStore,
-        DashboardData.DashboardContractStore contractStore, Templates.TemplateDataContracts contracts)
+        DashboardData.DashboardContractStore contractStore, Templates.TemplateDataContracts contracts,
+        DashboardData.DashboardContractService contractService, Repository.RepositoryStore repository)
     {
+        _contractService = contractService;
+        _repository = repository;
         _contracts = contracts;
         _contractStore = contractStore;
         _dashboardData = dashboardData;
@@ -284,23 +289,7 @@ public class HistoryController : ControllerBase
         if (template is null || contract is null || !string.IsNullOrWhiteSpace(template.RenderKind))
             return BadRequest(new { error = "هذا النموذج ليس له صفحة بيانات تُكتب يدويًا." });
 
-        var widgets = new System.Text.Json.Nodes.JsonArray();
-        var reasonOf = new Dictionary<string, string>();
-        foreach (var cw in contract.Widgets)
-        {
-            var tables = Templates.TemplateDataContracts.TablesOf(cw.Sql)
-                .Select(k => contract.Tables.FirstOrDefault(t => t.Key == k)?.Name ?? k).Distinct().ToList();
-            var page = template.Widgets.FirstOrDefault(x => x.Title == cw.Title)?.Page;
-            var w = new System.Text.Json.Nodes.JsonObject
-            {
-                ["id"] = "w" + Guid.NewGuid().ToString("N")[..8],
-                ["type"] = cw.Type, ["title"] = cw.Title, ["templateTitle"] = cw.Title,
-                ["data"] = new System.Text.Json.Nodes.JsonArray(), ["noData"] = true,
-                ["missingReason"] = $"اكتب بيانات {string.Join(" و", tables.Select(n => $"«{n}»"))} في صفحة البيانات «🗄️ البيانات» ليُحسب هذا العنصر.",
-            };
-            if (!string.IsNullOrWhiteSpace(page)) w["page"] = page;
-            widgets.Add(w);
-        }
+        var widgets = TemplateWidgets(template, contract);
         var entityId = await CurrentEntityIdAsync(ct);
         var entry = new DashboardHistoryEntry
         {
@@ -321,6 +310,85 @@ public class HistoryController : ControllerBase
         foreach (var t in contract.Tables)
             await _contractStore.SetManualAsync(null, saved.Id, entityId, org, contract.Id, t, name, ct);
         return Ok(await EnrichAsync(saved, ct));
+    }
+
+    /// <summary>عناصر النموذج بعناوينها وأنواعها وصفحاتها، كلها «تنتظر بيانات» حتى تُحسب من صفحة البيانات.</summary>
+    private static System.Text.Json.Nodes.JsonArray TemplateWidgets(Templates.BuiltinDashboardTemplate template, Templates.TemplateDataContract contract)
+    {
+        var widgets = new System.Text.Json.Nodes.JsonArray();
+        foreach (var cw in contract.Widgets)
+        {
+            var tables = Templates.TemplateDataContracts.TablesOf(cw.Sql)
+                .Select(k => contract.Tables.FirstOrDefault(t => t.Key == k)?.Name ?? k).Distinct().ToList();
+            var page = template.Widgets.FirstOrDefault(x => x.Title == cw.Title)?.Page;
+            var w = new System.Text.Json.Nodes.JsonObject
+            {
+                ["id"] = "w" + Guid.NewGuid().ToString("N")[..8],
+                ["type"] = cw.Type, ["title"] = cw.Title, ["templateTitle"] = cw.Title,
+                ["data"] = new System.Text.Json.Nodes.JsonArray(), ["noData"] = true,
+                ["missingReason"] = $"اكتب بيانات {string.Join(" و", tables.Select(n => $"«{n}»"))} في صفحة البيانات «🗄️ البيانات» ليُحسب هذا العنصر.",
+            };
+            if (!string.IsNullOrWhiteSpace(page)) w["page"] = page;
+            widgets.Add(w);
+        }
+        return widgets;
+    }
+
+    /// <summary>
+    /// «استخدم هذا النموذج» لنموذج له صفحة بيانات: لوحة بعناصر النموذج، تُربط كل جداول صفحة البيانات بأنسب ملف (من الملفات
+    /// المختارة إن حُدّدت) وتُملأ منه وتُقابَل قيمه، ثم تُحسب كل العناصر بجمل النموذج على الصفحة وحدها — بلا موديل يكتب جملًا.
+    /// ما لا يوجد في المصادر يبقى «بلا بيانات» بسببه، وجدوله فارغ للكتابة اليدوية. نموذج بلا صفحة بيانات → 400 <c>no_contract</c>.
+    /// </summary>
+    [HttpPost("build-from-template")]
+    public async Task<IActionResult> BuildFromTemplate([FromBody] CreateFromTemplateRequest request, CancellationToken ct)
+    {
+        var template = Templates.BuiltinTemplates.Dashboards.FirstOrDefault(d => d.Id == request.TemplateId);
+        var contract = string.IsNullOrWhiteSpace(request.TemplateId) ? null : _contracts.Find(request.TemplateId);
+        if (template is null || contract is null || !string.IsNullOrWhiteSpace(template.RenderKind))
+            return BadRequest(new { error = "هذا النموذج ليس له صفحة بيانات.", code = "no_contract" });
+
+        var entityId = await CurrentEntityIdAsync(ct);
+        var entry = await _store.SaveAsync(new DashboardHistoryEntry
+        {
+            UserId = UserId, Question = template.Name, QueryDescription = template.Name, Summary = template.Description,
+            WidgetsJson = TemplateWidgets(template, contract).ToJsonString(), FiltersJson = "[]", ActiveFiltersJson = "{}",
+            EntityId = entityId, TemplateId = template.Id,
+        }, ct);
+        var org = string.IsNullOrWhiteSpace(entityId) ? null : (await _entities.FindByIdAsync(entityId!, ct))?.OrganizationId;
+        var me = await _users.FindByIdAsync(UserId, ct);
+        var name = string.IsNullOrWhiteSpace(me?.DisplayName) ? me?.Username : me!.DisplayName;
+
+        // الملفات المختارة في المحادثة تقصر البحث على جداولها.
+        HashSet<string>? only = null;
+        if (request.Files is not null)
+        {
+            only = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var id in request.Files.Take(500))
+                if (await _repository.FindAsync(id, ct) is { TableName: { Length: > 0 } tn } f && f.EntityId == entityId)
+                    only.Add(tn);
+        }
+        var (reports, warnings) = await _contractService.AutoLinkAsync(entry, contract, only, org, name, ct);
+        var applied = await _contractService.ApplyAsync(entry, contract, ct, strict: true);
+
+        // ملخص اللوحة: من أين مُلئت صفحة البيانات، وكم عنصرًا حُسب، وما ينتظر.
+        var lines = new List<string>();
+        foreach (var r in reports)
+            lines.Add(r.SourceName is null
+                ? $"«{r.Name}»: غير موجودة في مصادرك — اكتبها أو ارفعها من «🗄️ البيانات»."
+                : $"«{r.Name}»: من «{r.SourceName}» ({r.Rows:N0} صف، {r.Matched} من {r.Total} عمود)" +
+                  (r.Missing.Count > 0 ? $"، غير موجود: {string.Join("، ", r.Missing.Take(6))}{(r.Missing.Count > 6 ? "…" : "")}." : "."));
+        var total = contract.Widgets.Count;
+        var summary = $"بُنيت «{template.Name}» من صفحة بيانات النموذج: {applied.Applied} من {total} عنصر محسوب من بياناتك" +
+            (applied.Pending.Count > 0 ? $"، و{applied.Pending.Count} ينتظر بيانات غير موجودة في مصادرك." : ".") +
+            "\n" + string.Join("\n", lines.Select(l => "• " + l));
+        entry.Summary = summary;
+        await _store.UpdateContentAsync(entry.Id, summary, entry.WidgetsJson, entry.FiltersJson, entry.ActiveFiltersJson, ct);
+        var saved = await _store.GetByIdAsync(entry.Id, ct) ?? entry;
+        return Ok(new
+        {
+            entry = await EnrichAsync(saved, ct), tables = reports.Select(DashboardContractController.ReportDto), warnings,
+            apply = DashboardContractController.ApplyDto(applied),
+        });
     }
 
     /// <summary>Promotes a Draft the caller owns to Active — they become its Owner, which
