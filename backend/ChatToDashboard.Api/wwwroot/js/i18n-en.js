@@ -3,6 +3,10 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'بيانات هذه اللوحة في صفحة بيانات النموذج.':'This dashboard\'s data lives in the template data page.',
+  'عناصرها تُحسب من جداول صفحة بيانات النموذج، لا من ملفاتك مباشرة.':'Its widgets are computed from the template data page tables, not directly from your files.',
+  'افتح صفحة بيانات النموذج':'Open the template data page',
+  'عناصرها لا تقرأ من ملفاتك مباشرة، فلا شيء يُنسخ إليها هنا.':'Its widgets do not read your files directly, so there is nothing to copy here.',
   'أعد ربط الأعمدة آليًا': 'Re-match columns automatically',
   'جيم يقرأ عيّنة من قيم كل عمود في الملف ويختار له العمود المناسب من جديد': 'Jeem reads sample values of each file column and picks the right column again',
   'سيختار جيم عمود الملف المناسب لكل عمود من جديد بقراءة قيمه، ويستبدل أي اختيار يدوي سابق في هذا الجدول. متابعة؟': 'Jeem will re-pick the matching file column for each column by reading its values, replacing any earlier manual choice in this table. Continue?',

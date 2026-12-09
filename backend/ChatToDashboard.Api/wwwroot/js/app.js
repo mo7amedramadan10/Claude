@@ -14447,10 +14447,6 @@ function ddRenderTemplate() {
     return parts.join(' · ') || 'لا عنصر يستخدمه';
   };
   body.innerHTML = `
-    ${T.dashboard ? `<div class="dd-viewsw" role="group" aria-label="عرض البيانات">
-      <button type="button" class="dd-tab on" aria-pressed="true">صفحة بيانات النموذج</button>
-      <button type="button" class="dd-tab" aria-pressed="false" id="dd-tpl-to-copy">بيانات المصادر الحالية</button>
-    </div>` : ''}
     <p class="dd-info">هذه صفحة البيانات الثابتة لنموذج <b>${esc(T.name || c.id)}</b>: الجداول والأعمدة نفسها في كل لوحة تُبنى عليه، وكل عناصر اللوحة تُحسب منها.${c.interactive ? ' (نموذج تفاعلي: أسماء الأعمدة هنا هي المفاتيح التي يقرؤها المحرّك.)' : ''}</p>
     ${c.tables.length > 1 ? `<div class="dd-tabs" role="tablist" aria-label="جداول النموذج">${c.tables.map(x =>
       `<button type="button" role="tab" class="dd-tab${x.key === t.key ? ' on' : ''}" aria-selected="${x.key === t.key}" data-dd-ttab="${esc(x.key)}">${esc(x.name)}<small>${ddNum(count(x))} عمود</small></button>`).join('')}</div>` : ''}
@@ -14616,7 +14612,11 @@ function ddRender() {
 function ddRenderSources(body) {
   const ov = DD.ov; const src = ov.sources || [];
   if (!src.length) {
-    body.innerHTML = `<div class="dd-empty"><b>لا توجد جداول بيانات لهذه اللوحة.</b><span>عناصرها لا تحمل استعلامات على ملفاتك (بُنيت من مصدر خارجي أو كُتبت أرقامها حرفيًا).</span></div>`;
+    const tk = state.dashboard?.templateKey && !state.dashboard?.renderKind;
+    body.innerHTML = tk
+      ? `<div class="dd-empty"><b>بيانات هذه اللوحة في صفحة بيانات النموذج.</b><span>عناصرها تُحسب من جداول صفحة بيانات النموذج، لا من ملفاتك مباشرة.</span><button type="button" class="btn btn-sm" id="dd-go-tpl">افتح صفحة بيانات النموذج</button></div>`
+      : `<div class="dd-empty"><b>لا توجد جداول بيانات لهذه اللوحة.</b><span>عناصرها لا تقرأ من ملفاتك مباشرة، فلا شيء يُنسخ إليها هنا.</span></div>`;
+    el('dd-go-tpl')?.addEventListener('click', () => { closeDashData(); openDashData(); });
     return;
   }
   const tooBig = src.filter(s => s.tooBig);
