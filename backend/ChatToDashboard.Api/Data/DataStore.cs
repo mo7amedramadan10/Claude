@@ -35,10 +35,43 @@ public class DataStore
 
     public async Task<DbConnection> OpenConnectionAsync(CancellationToken ct = default)
     {
-        var connection = CreateConnection();
-        await connection.OpenAsync(ct);
-        return connection;
+        // إعادة المحاولة عند تعذّر الاتصال المؤقت (2026-12-09: «Connection Timeout Expired … pre-login handshake» ظهر
+        // للمستخدم أثناء تحويل لوحة إلى شرائح — خادم قاعدة مشغول أو انقطاع شبكة لحظي). محاولتان إضافيتان بتأخير
+        // 1 ثم 3 ثوانٍ؛ الأخطاء غير المؤقتة (كلمة مرور، قاعدة غير موجودة) تُرمى فورًا.
+        for (var attempt = 0; ; attempt++)
+        {
+            var connection = CreateConnection();
+            try
+            {
+                await connection.OpenAsync(ct);
+                return connection;
+            }
+            catch (SqlException ex) when (attempt < 2 && IsTransientConnectError(ex) && !ct.IsCancellationRequested)
+            {
+                await connection.DisposeAsync();
+                SqlConnection.ClearPool((SqlConnection)connection);
+                await Task.Delay(attempt == 0 ? 1000 : 3000, ct);
+            }
+            catch
+            {
+                await connection.DisposeAsync();
+                throw;
+            }
+        }
     }
+
+    /// <summary>أرقام أخطاء SqlClient التي تعني تعذّرًا مؤقتًا في الاتصال يستحق المحاولة ثانية.</summary>
+    internal static bool IsTransientConnectError(SqlException ex) =>
+        ex.Errors.Cast<SqlError>().Any(e => TransientConnectErrors.Contains(e.Number)) || TransientConnectErrors.Contains(ex.Number)
+        // على لينكس يُبلَّغ تعذّر الوصول للخادم (رفض الاتصال، الخادم يُعاد تشغيله) برقم 0 وخطورة 20 (خطأ شبكة).
+        || (ex.Number == 0 && ex.Class >= 20);
+
+    private static readonly HashSet<int> TransientConnectErrors = new()
+    {
+        -2,     // انتهت المهلة (ومنها مهلة مصافحة ما قبل الدخول)
+        20, 53, 64, 121, 233, 258, 10053, 10054, 10060, 10061, 11001,
+        4221, 10928, 10929, 40143, 40197, 40501, 40540, 40613, 42108, 42109, 49918, 49919, 49920,
+    };
 
     /// <summary>
     /// Creates the target database if it doesn't exist yet (fresh SQL Server container, new
