@@ -2560,4 +2560,9 @@ window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {},
   '{} ينتظر بياناته': '{1} waiting for data',
   '{} ناقص': '{1} missing',
   'هذه الجداول والأعمدة نفسها في كل لوحة تُبنى على نموذج {}، وكل عناصر اللوحة تُحسب منها.': 'These same tables and columns are used by every dashboard built on {1}, and all its widgets are computed from them.',
+  'تعذّر إعادة الملء من النسخة الجديدة: {}': 'Could not refill from the new version: {1}',
+});
+
+Object.assign(window.JEEM_I18N_EN, {
+  'الملف لم يعد ضمن مصادر صاحب اللوحة — بقيت البيانات السابقة.': "The file is no longer among the dashboard owner's sources — the previous data was kept.",
 });

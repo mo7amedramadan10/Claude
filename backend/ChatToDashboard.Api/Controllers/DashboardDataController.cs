@@ -533,10 +533,12 @@ public class DashboardDataLinksController : ControllerBase
     private readonly RepositoryStore _files;
     private readonly HistoryStore _history;
     private readonly PermissionsService _permissions;
+    private readonly DashboardContractService _contract;
 
-    public DashboardDataLinksController(DashboardDataStore store, DashboardDataService service, RepositoryStore files, HistoryStore history, PermissionsService permissions)
+    public DashboardDataLinksController(DashboardDataStore store, DashboardDataService service, RepositoryStore files, HistoryStore history,
+        PermissionsService permissions, DashboardContractService contract)
     {
-        _store = store; _service = service; _files = files; _history = history; _permissions = permissions;
+        _store = store; _service = service; _files = files; _history = history; _permissions = permissions; _contract = contract;
     }
 
     private static bool CanSee(RepositoryFile f, AppUser user) =>
@@ -618,6 +620,12 @@ public class DashboardDataLinksController : ControllerBase
     {
         var (file, error) = await FileAsync(fileId, false, ct);
         if (error is not null) return error;
-        return Ok(new { push = DashboardDataService.PushDto(_service.TakeLastPush(file!.Id)) });
+        // صفحات بيانات النماذج المربوطة بهذا الملف تتبعه دائمًا (لا تعديلات يدوية فيها تضيع) — تقريرها مع تقرير النسخ.
+        var follow = _contract.TakeLastFollow(file!.Id)?.Select(r => new
+        {
+            historyId = r.HistoryId, title = r.Title, table = r.Table, ok = r.Ok, error = r.Error, rows = r.Rows,
+            remapped = r.Remapped, lost = r.Lost, applied = r.Applied, pending = r.Pending,
+        });
+        return Ok(new { push = DashboardDataService.PushDto(_service.TakeLastPush(file.Id)), templates = follow });
     }
 }

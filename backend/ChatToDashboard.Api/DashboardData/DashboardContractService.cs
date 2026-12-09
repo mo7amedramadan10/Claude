@@ -14,6 +14,10 @@ public sealed record ContractApplyResult(
 /// <summary>نتيجة الربط الآلي لجدول في صفحة البيانات: من أي ملف مُلئ، وكم عمودًا وُجد له مقابل، وما الناقص.</summary>
 public sealed record ContractLinkReport(string Key, string Name, string? SourceName, int Matched, int Total, IReadOnlyList<string> Missing, long Rows);
 
+/// <summary>ما حدث لجدول في صفحة بيانات نموذج بعد تحديث ملفه المصدر.</summary>
+public sealed record ContractFollowReport(string HistoryId, string Title, string Table, bool Ok, string? Error, long Rows,
+    IReadOnlyList<string> Remapped, IReadOnlyList<string> Lost, int Applied, int Pending);
+
 /// <summary>عنصر من النموذج لم يُشغَّل بعد ولماذا.</summary>
 public sealed record ContractPending(string Title, string Reason);
 
@@ -34,10 +38,110 @@ public class DashboardContractService
 
     public DashboardContractService(DashboardContractStore store, DashboardDataService data, WidgetQueryService widgets,
         HistoryStore history, ContractValueMapper mapper, Semantics.ColumnSemanticsService semantics, ContractColumnMatcher columns,
-        ILogger<DashboardContractService> logger)
+        TemplateDataContracts contracts, ILogger<DashboardContractService> logger)
     {
-        _store = store; _data = data; _widgets = widgets; _history = history; _mapper = mapper; _semantics = semantics; _columns = columns; _logger = logger;
+        _store = store; _data = data; _widgets = widgets; _history = history; _mapper = mapper; _semantics = semantics; _columns = columns;
+        _contracts = contracts; _logger = logger;
     }
+
+    private readonly TemplateDataContracts _contracts;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime At, List<ContractFollowReport> Reports)> _lastFollow = new();
+
+    /// <summary>
+    /// يُنادى بعد كل استبدال لبيانات ملف (رفع نسخة، مزامنة رابط، نظام خارجي): كل جدول في صفحة بيانات نموذج مربوط بهذا الملف
+    /// يُعاد ملؤه منه ثم تُحسب عناصر لوحته. الجدول المربوط بملف لا يحمل تعديلات يدوية، فإعادة الملء لا تُضيّع شيئًا.
+    /// إن اختفى عمود مربوط (تغيّر اسمه في النسخة الجديدة) أو تغيّرت أعمدة الملف يُعاد ربط الأعمدة الناقصة فقط (بالموديل ثم
+    /// بالأسماء) ويبقى الربط الصحيح كما هو؛ وما لم يُوجد له مقابل يصير فارغًا وعناصره «تنتظر» بسببها. لا يرمي استثناءً.
+    /// </summary>
+    public async Task<List<ContractFollowReport>> FollowSourceAsync(Repository.RepositoryFile file, CancellationToken ct)
+    {
+        var reports = new List<ContractFollowReport>();
+        try
+        {
+            var source = _data.SourceTableOf(file);
+            if (source is null) return reports;
+            bool Same(string? a) => a is not null && (string.Equals(a, source, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(a[(a.IndexOf('.') + 1)..], source[(source.IndexOf('.') + 1)..], StringComparison.OrdinalIgnoreCase));
+            var links = (await _store.ListForEntityAsync(file.EntityId, ct)).Where(l => !l.IsManual && Same(l.SourceTable)).ToList();
+            foreach (var group in links.GroupBy(l => l.HistoryId))
+            {
+                var entry = await _history.GetByIdAsync(group.Key, ct);
+                var contract = entry is null || !string.IsNullOrWhiteSpace(entry.RenderKind) ? null : _contracts.Find(entry.TemplateId);
+                if (entry is null || contract is null) continue;
+                var src = (await _data.CandidateTablesAsync(entry, ct)).FirstOrDefault(c => Same(c.Table));
+                foreach (var link in group)
+                {
+                    var table = contract.Tables.FirstOrDefault(t => t.Key == link.TableKey);
+                    if (table is null || link.TemplateId != contract.Id) continue;
+                    if (src is null)
+                    {
+                        reports.Add(new ContractFollowReport(entry.Id, entry.Question ?? "", table.Name, false,
+                            "الملف لم يعد ضمن مصادر صاحب اللوحة — بقيت البيانات السابقة.", link.Rows, Array.Empty<string>(), Array.Empty<string>(), 0, 0));
+                        continue;
+                    }
+                    var (mapping, remapped, lost) = await RemapAsync(entry, contract, table, link, src, file, ct);
+                    try
+                    {
+                        var t = await _store.SaveAndFillAsync(link, entry.Id, entry.EntityId, link.OrganizationId, contract.Id, table, src.Table, src.Name,
+                            mapping, $"تحديث الملف «{src.Name}»", ct);
+                        await MapValuesAsync(entry, contract, t, ct);
+                        reports.Add(new ContractFollowReport(entry.Id, entry.Question ?? "", table.Name, true, null, t.Rows, remapped, lost, 0, 0));
+                    }
+                    catch (System.Data.Common.DbException ex)
+                    {
+                        _logger.LogWarning(ex, "تعذّر إعادة ملء «{Table}» بعد تحديث «{Source}»", table.Name, src.Name);
+                        reports.Add(new ContractFollowReport(entry.Id, entry.Question ?? "", table.Name, false,
+                            "تعذّر إعادة الملء من النسخة الجديدة: " + ex.Message, link.Rows, remapped, lost, 0, 0));
+                    }
+                }
+                if (!reports.Any(r => r.HistoryId == entry.Id && r.Ok)) continue;
+                var applied = await ApplyAsync(entry, contract, ct);
+                for (var i = 0; i < reports.Count; i++)
+                    if (reports[i].HistoryId == entry.Id)
+                        reports[i] = reports[i] with { Applied = applied.Applied, Pending = applied.Pending.Count };
+            }
+            if (reports.Count > 0)
+            {
+                _lastFollow[file.Id] = (DateTime.UtcNow, reports);
+                _logger.LogInformation("تحديث الملف {File}: أُعيد ملء {Count} جدول في صفحات بيانات النماذج", file.Id, reports.Count(r => r.Ok));
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "تعذّر تتبّع تحديث الملف {File} في صفحات بيانات النماذج", file.Id); }
+        return reports;
+    }
+
+    /// <summary>
+    /// الربط بعد تحديث المصدر: الأعمدة المربوطة الموجودة تبقى؛ المربوطة التي اختفت والفارغة تُقترح من جديد إن تغيّرت أعمدة الملف
+    /// (لا نداء موديل في التحديث العادي بلا تغيّر أعمدة). يعيد الربط وأسماء أعمدة العقد التي رُبطت من جديد والتي ضاع مقابلها.
+    /// </summary>
+    private async Task<(Dictionary<string, string?> Mapping, List<string> Remapped, List<string> Lost)> RemapAsync(DashboardHistoryEntry entry,
+        TemplateDataContract contract, TemplateDataTable table, DashboardContractTable link, ContractSourceTable src,
+        Repository.RepositoryFile file, CancellationToken ct)
+    {
+        var have = new HashSet<string>(src.Columns.Select(c => c.Name), StringComparer.OrdinalIgnoreCase);
+        var old = link.Mapping();
+        var mapping = table.Columns.ToDictionary(c => c.Name, c => old.GetValueOrDefault(c.Name) is { } v && have.Contains(v) ? v : null);
+        var gone = table.Columns.Where(c => old.GetValueOrDefault(c.Name) is { } v && !have.Contains(v)).Select(c => c.Name).ToList();
+        var schemaChanged = file.SchemaChangedAt is { } at && (link.FilledAt is null || at >= link.FilledAt.Value.AddSeconds(-5));
+        var remapped = new List<string>();
+        if (gone.Count > 0 || (schemaChanged && mapping.Values.Any(v => v is null)))
+        {
+            Dictionary<string, string?> sug;
+            try { sug = await SuggestMappingAsync(entry, contract, table, src, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "تعذّر اقتراح الربط بعد تحديث المصدر"); sug = new(); }
+            var used = new HashSet<string>(mapping.Values.Where(v => v is not null)!, StringComparer.OrdinalIgnoreCase);
+            foreach (var col in table.Columns)
+            {
+                if (mapping[col.Name] is not null) continue;
+                if (sug.GetValueOrDefault(col.Name) is { } s && have.Contains(s) && used.Add(s)) { mapping[col.Name] = s; remapped.Add(col.Name); }
+            }
+        }
+        return (mapping, remapped, gone.Where(g => mapping[g] is null).ToList());
+    }
+
+    /// <summary>تقرير آخر تتبّع لملف (خلال دقيقتين) — يُقرأ مرة بعد التحديث مع تقرير «بيانات اللوحة».</summary>
+    public List<ContractFollowReport>? TakeLastFollow(string fileId) =>
+        _lastFollow.TryRemove(fileId, out var v) && DateTime.UtcNow - v.At < TimeSpan.FromMinutes(2) ? v.Reports : null;
 
     private readonly ContractColumnMatcher _columns;
 

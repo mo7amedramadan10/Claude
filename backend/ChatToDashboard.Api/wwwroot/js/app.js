@@ -7281,7 +7281,7 @@ function renderPending() {
 // رسالة حالة للمزامنة بمدة أطول من tpladmToast (تقرير الأعمدة المتغيّرة يحتاج وقتًا للقراءة)
 function linkToast(msg, ms, bad) {
   let t = document.querySelector('.toast');
-  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  if (!t) { t = document.createElement('div'); t.className = 'toast jeem-scope'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.innerHTML = `${bad ? '⚠️' : tplIc('check')}<span>${esc(msg)}</span>`;
   t.classList.remove('is-on'); void t.offsetWidth; t.classList.add('is-on');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), ms || 2800);
@@ -7331,12 +7331,34 @@ function ddPushText(push) {
   if (skipped.length) msg += ` · ⚠️ لم تُحدَّث ${ddNum(skipped.length)}: ${skipped.map(d => `«${d.title || 'لوحة'}» (${ddPullText(d.report)})`).join('، ')}`;
   return msg + '.';
 }
+// صفحات بيانات النماذج التي أُعيد ملؤها من الملف بعد تحديثه: لكل لوحة الجداول وما أُعيد ربطه وما ضاع مقابله.
+function ddFollowText(list) {
+  if (!list?.length) return '';
+  const byDash = new Map();
+  for (const r of list) { if (!byDash.has(r.historyId)) byDash.set(r.historyId, []); byDash.get(r.historyId).push(r); }
+  const q = c => `«${c}»`; const sep = L('، ', ', ');
+  const parts = [...byDash.values()].map(rs => {
+    const t = q(rs[0].title || L('لوحة', 'dashboard'));
+    const bad = rs.filter(r => !r.ok);
+    if (bad.length === rs.length) return `⚠️ ${t}: ${bad.map(r => r.error).join(sep)}`;
+    let m = t + ': ' + L(`أُعيد ملء صفحة البيانات و${ddNum(rs[0].applied)} عنصر محسوب`, `data page refilled, ${ddNum(rs[0].applied)} widgets computed`);
+    const remapped = rs.flatMap(r => r.remapped || []); const lost = rs.flatMap(r => r.lost || []);
+    if (remapped.length) m += ' · ' + L(`أُعيد ربط ${remapped.map(q).join(sep)} بأعمدة الملف الجديدة`, `${remapped.map(q).join(sep)} re-linked to the new file's columns`);
+    if (lost.length) m += ' · ⚠️ ' + L(`لا مقابل في الملف الجديد لـ ${lost.map(q).join(sep)} — اختر لها عمودًا من «🗄️ البيانات»`, `no match in the new file for ${lost.map(q).join(sep)} — pick a column from «🗄️ Data»`);
+    if (rs[0].pending) m += ' · ' + L(`${ddNum(rs[0].pending)} عنصر ينتظر بيانات`, `${ddNum(rs[0].pending)} widgets waiting for data`);
+    if (bad.length) m += ' · ⚠️ ' + bad.map(r => `${q(r.table)}: ${r.error}`).join(sep);
+    return m;
+  });
+  return L('📄 صفحات بيانات النماذج — ', '📄 Template data pages — ') + parts.join(' | ') + '.';
+}
 async function ddLastPushToast(fileId) {
   try {
     const res = await fetch(`/api/dashboard-data-links/${encodeURIComponent(fileId)}/last`);
-    const push = res.ok ? (await res.json()).push : null;
-    const text = ddPushText(push);
-    if (text) linkToast(text, 12000, !!(push.auto && push.dashboards.some(d => !d.report.ok)));
+    const body = res.ok ? await res.json() : null;
+    const push = body?.push || null;
+    const text = [ddPushText(push), ddFollowText(body?.templates)].filter(Boolean).join(' ');
+    const warn = !!(push?.auto && push.dashboards.some(d => !d.report.ok)) || !!body?.templates?.some(r => !r.ok || r.lost?.length);
+    if (text) linkToast(text, 14000, warn);
     return !!text;
   } catch { return false; }
 }
@@ -7383,7 +7405,7 @@ async function syncLinkedFile(id, btn, sheet) {
     }
     linkToast(msg, d.schemaChanged ? 10000 : 4500);
     const push = await fetch(`/api/dashboard-data-links/${encodeURIComponent(id)}/last`).then(x => x.ok ? x.json() : null).catch(() => null);
-    const extra = ddPushText(push?.push);
+    const extra = [ddPushText(push?.push), ddFollowText(push?.templates)].filter(Boolean).join(' ');
     if (extra) linkToast(msg + ' ' + extra, 14000);
   } catch (ex) { await loadFiles(); renderRepo(); linkToast('فشلت المزامنة وبقي الجدول القديم: ' + ex.message, 8000, true); }
 }
@@ -16862,7 +16884,7 @@ const tpladmVarChips = kind => `<div class="var-chips" role="group" aria-label="
 
 function tpladmToast(msg, undo) {
   let t = document.querySelector('.toast');
-  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  if (!t) { t = document.createElement('div'); t.className = 'toast jeem-scope'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.innerHTML = `${tplIc('check')}<span>${esc(msg)}</span>${undo ? '<button type="button" class="toast-undo">تراجع</button>' : ''}`;
   if (undo) t.querySelector('.toast-undo').addEventListener('click', () => { clearTimeout(t._h); t.classList.remove('is-on'); undo(); });
   t.classList.remove('is-on'); void t.offsetWidth; t.classList.add('is-on');

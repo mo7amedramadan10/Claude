@@ -547,7 +547,13 @@ using (var scope = app.Services.CreateScope())
         // تحديث بيانات مصدر (رفع نسخة، مزامنة رابط أو نظام، سجلات تصميم) يُدفع إلى اللوحات التي لها نسخة منه إن اختار صاحبه ذلك.
         {
             var ddService = app.Services.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardDataService>();
-            app.Services.GetRequiredService<ChatToDashboard.Api.Repository.RepositoryStore>().DataUpdated = (file, ct) => ddService.PushFromSourceAsync(file, ct);
+            var contractService = app.Services.GetRequiredService<ChatToDashboard.Api.DashboardData.DashboardContractService>();
+            // وصفحات بيانات النماذج المربوطة بالملف تُعاد ملأها منه دائمًا (مع إعادة ربط الأعمدة التي تغيّر اسمها) وتُحسب لوحاتها.
+            app.Services.GetRequiredService<ChatToDashboard.Api.Repository.RepositoryStore>().DataUpdated = async (file, ct) =>
+            {
+                await ddService.PushFromSourceAsync(file, ct);
+                await contractService.FollowSourceAsync(file, ct);
+            };
         }
 
         // Files and external integrations predate project-level isolation entirely — every

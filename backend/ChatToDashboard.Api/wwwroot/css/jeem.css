@@ -4866,3 +4866,7 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 .dd-tpl-stwait { display: flex; justify-content: center; padding: 18px 0 6px; }
 .dd-tpl-sterr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
   background: color-mix(in srgb, var(--danger, #c0392b) 8%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--danger, #c0392b) 30%, transparent); }
+
+/* التنبيه العائم: رسائل طويلة (تقرير تحديث الملف) تلتف داخل الشاشة بدل سطر واحد يخرج عنها */
+.toast { max-width: min(760px, calc(100vw - 32px)); border-radius: 16px; line-height: 1.6; }
+.toast > span { min-width: 0; overflow-wrap: anywhere; }

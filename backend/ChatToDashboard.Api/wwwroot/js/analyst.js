@@ -364,7 +364,7 @@
 
   function toast(msg) {
     let t = document.querySelector('.toast');
-    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    if (!t) { t = document.createElement('div'); t.className = 'toast jeem-scope'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.innerHTML = `${ic('check')}<span>${escAn(msg)}</span>`;
     t.classList.remove('is-on'); void t.offsetWidth; t.classList.add('is-on');
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 2800);
