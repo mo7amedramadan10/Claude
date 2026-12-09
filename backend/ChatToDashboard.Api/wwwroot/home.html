@@ -138,6 +138,26 @@ h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.3; margin: 8px 0 12px; 
 .diff .card { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; align-items: start; }
 .diff .card .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--blue-50); margin: 0; }
 
+/* الجديد في جيم */
+.newgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.newgrid .card { position: relative; border-top: 4px solid var(--k, var(--blue)); }
+.newgrid .card .ic { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--k, var(--blue)) 12%, var(--surface)); }
+.badge-new { position: absolute; top: 18px; inset-inline-end: 18px; font-size: 12px; font-weight: 700; color: var(--teal); background: #E6F8F7; padding: 3px 10px; border-radius: 999px; }
+/* تطبيق الجوال */
+.mobile .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+.mobile h2 { text-align: start; }
+.mobile .lead { margin-bottom: 20px; }
+.mlist { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; }
+.mlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; color: var(--ink-2); font-size: 16px; }
+.mlist li span:first-child { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--blue-50); font-size: 17px; }
+.mlist b { color: var(--ink); }
+.phones { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 22px; padding: 10px 0 0; }
+.phones::before { content: ""; position: absolute; inset: 12% 4% 0; border-radius: 40px; background: radial-gradient(70% 60% at 50% 40%, rgba(40, 182, 230, .22), transparent 70%); pointer-events: none; }
+.phone { position: relative; width: min(250px, 46%); padding: 10px; border-radius: 40px; background: #0F1B26; box-shadow: var(--shadow-lg); }
+.phone::before { content: ""; position: absolute; top: 18px; left: 50%; width: 30%; height: 16px; transform: translateX(-50%); border-radius: 0 0 12px 12px; background: #0F1B26; z-index: 1; }
+.phone img { width: 100%; height: auto; aspect-ratio: 585 / 996; object-fit: cover; object-position: top; border-radius: 31px; background: var(--surface-2); }
+.phone.p2 { transform: translateY(-34px); }
+.store-note { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-3); margin-top: 14px; }
 /* الحوكمة: لوحة داكنة */
 .gov { background: var(--navy); color: #E6EEF5; }
 .gov h2 { color: #fff; }
@@ -180,6 +200,8 @@ footer img { height: 26px; }
 /* التجاوب */
 @media (max-width: 980px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .mobile .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .newgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .products { grid-template-columns: minmax(0, 1fr); }
   .ptabs { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
   .ptab { flex: 0 0 auto; width: auto; grid-template-columns: 36px auto; scroll-snap-align: start; }
@@ -194,7 +216,11 @@ footer img { height: 26px; }
 }
 @media (max-width: 760px) {
   section { padding: 60px 0; }
-  .pains, .steps, .grid3, .diff { grid-template-columns: minmax(0, 1fr); }
+  .pains, .steps, .grid3, .diff, .newgrid { grid-template-columns: minmax(0, 1fr); }
+  .phone { padding: 7px; border-radius: 30px; }
+  .phone img { border-radius: 24px; }
+  .phone::before { top: 12px; height: 12px; }
+  .phone.p2 { transform: translateY(-20px); }
   .hero { padding-top: 40px; }
   .hero-art .float { width: 52%; inset-inline-start: -8px; bottom: -22px; }
   .final .box { padding: 40px 22px; }
@@ -220,6 +246,8 @@ footer img { height: 26px; }
     <nav class="nav" aria-label="أقسام الصفحة" data-i-aria="navLabel">
       <a href="#products" data-i="navProducts">المنتجات</a>
       <a href="#how" data-i="navHow">كيف يعمل</a>
+      <a href="#new" data-i="navNew">الجديد</a>
+      <a href="#mobile" data-i="navMobile">تطبيق الجوال</a>
       <a href="#why" data-i="navWhy">ما يميّزنا</a>
       <a href="#governance" data-i="navGov">الحوكمة</a>
     </nav>
@@ -278,7 +306,7 @@ footer img { height: 26px; }
       <div class="sec-head reveal">
         <span class="kicker" data-i="howKicker">الحل</span>
         <h2 data-i="howTitle">مساحة واحدة، وثلاث خطوات</h2>
-        <p data-i="howLead">«تصميم حر» في جيم يجمع كل ما تحتاجه الإدارة من مخرجات في مكان واحد، فوق بياناتك مباشرة.</p>
+        <p data-i="howLead">صفحة «التصاميم» في جيم تجمع كل ما تحتاجه الإدارة من مخرجات في مكان واحد، فوق بياناتك مباشرة.</p>
       </div>
       <div class="steps">
         <div class="step reveal"><div class="n">1</div><h3 data-i="s1t">اختر النوع</h3><p data-i="s1d">مستند، أو عرض شرائح، أو تصميم، أو لوحة، أو مشهد متحرك، أو لوحة متابعة.</p></div>
@@ -313,7 +341,7 @@ footer img { height: 26px; }
       <div class="sec-head reveal">
         <span class="kicker" data-i="prKicker">المنتجات</span>
         <h2 data-i="prTitle">ستة منتجات… ولكل منها قوالبه الجاهزة</h2>
-        <p data-i="prLead">كل نوع في «تصميم حر» منتج متكامل بمعرض قوالب خاص به، يبدأ منه فريقك في ثوانٍ.</p>
+        <p data-i="prLead">كل نوع في «التصاميم» منتج متكامل بمعرض قوالب خاص به، يبدأ منه فريقك في ثوانٍ.</p>
       </div>
       <div class="products reveal">
         <div class="ptabs" role="tablist" aria-label="المنتجات" data-i-aria="prTabs" id="ptabs"></div>
@@ -336,6 +364,47 @@ footer img { height: 26px; }
         <div class="card reveal"><div class="ic" aria-hidden="true">✏️</div><h3 data-i="t4t">تعديل مباشر</h3><p data-i="t4d">عدّل النصوص والصور والجداول والأشكال بنفسك، أو اطلب من جيم تعديل شريحة أو عنصر واحد فقط.</p></div>
         <div class="card reveal"><div class="ic" aria-hidden="true">🎨</div><h3 data-i="t5t">هوية جهتك</h3><p data-i="t5d">الشعار والألوان والخطوط تُطبَّق بضغطة، مع إمكانية التبديل بين أكثر من هوية.</p></div>
         <div class="card reveal"><div class="ic" aria-hidden="true">⇄</div><h3 data-i="t6t">تحويل بين الأنواع</h3><p data-i="t6d">حوّل المستند إلى عرض، واللوحة إلى صفحة، مع بقاء الأصل كما هو.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الجديد في جيم -->
+  <section id="new">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker" data-i="nwKicker">الجديد في جيم</span>
+        <h2 data-i="nwTitle">قدرات جديدة تنقل جيم من صناعة المخرجات إلى إدارتها</h2>
+        <p data-i="nwLead">من ربط أنظمتك وكتابة بياناتك، إلى عرضها مباشرة في الاجتماع وإرسالها بالبريد في موعدها.</p>
+      </div>
+      <div class="newgrid">
+        <div class="card reveal" style="--k: var(--k-track)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">🗄️</div><h3 data-i="n1t">صفحة بيانات لكل لوحة</h3><p data-i="n1d">لكل نموذج جداوله وأعمدته الثابتة: اربطها بملفاتك فيقترح جيم مقابل كل عمود ويقابل القيم، أو اكتب البيانات بنفسك وارفعها من Excel، وأضف زملاء يُدخلونها برابط.</p></div>
+        <div class="card reveal" style="--k: var(--teal)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">🔌</div><h3 data-i="n2t">ربط الأنظمة الخارجية</h3><p data-i="n2d">21 نظامًا جاهزًا للربط — منها: Azure DevOps، Odoo، Google Sheets، قواعد SQL، وأي واجهة برمجية — بمزامنة تلقائية تسحب المتغيّر فقط، وتمنح كل كيان ما يخصّه.</p></div>
+        <div class="card reveal" style="--k: var(--k-slides)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">🎥</div><h3 data-i="n3t">عرض مباشر في الاجتماع</h3><p data-i="n3d">قدّم العرض والحاضرون يتابعون شريحتك على أجهزتهم برابط واحد، أو مباشرة داخل اجتماع Microsoft Teams أو Zoom، بلا مشاركة شاشة.</p></div>
+        <div class="card reveal" style="--k: var(--k-doc)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">✉️</div><h3 data-i="n4t">البريد والإرسال المجدول</h3><p data-i="n4d">أرسل أي تصميم أو لوحة داخل نص الرسالة نفسها، الآن أو يوميًا وأسبوعيًا وشهريًا، بأرقام محدّثة لحظة الإرسال ورابط للنسخة الحيّة.</p></div>
+        <div class="card reveal" style="--k: var(--k-design)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">📤</div><h3 data-i="n5t">تصدير بالتصميم نفسه</h3><p data-i="n5d">نزّل العرض المنشور PowerPoint أو PDF بشرائحه كما تراها تمامًا — الخلفيات والرسوم والخطوط — من الرابط العام مباشرة.</p></div>
+        <div class="card reveal" style="--k: var(--k-motion)"><span class="badge-new" data-i="nwBadge">جديد</span><div class="ic" aria-hidden="true">📈</div><h3 data-i="n6t">لوحات منشورة أذكى</h3><p data-i="n6d">الرابط المنشور يحمل الفلاتر والتصفية بالنقر، والتغيّر عن الشهر السابق مع خط اتجاه لكل مؤشر، وتوقّع الأشهر القادمة — بأرقام تتحدّث عند كل فتح.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- تطبيق الجوال -->
+  <section class="alt mobile" id="mobile">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="kicker" data-i="mbKicker">تطبيق «جيم» للجوال</span>
+        <h2 data-i="mbTitle">قراراتك في جيبك</h2>
+        <p class="lead" data-i="mbLead">كل ما نُشر لك في مكان واحد على جوالك: العروض واللوحات والمستندات، بأرقامها الحيّة، دون فتح الحاسب.</p>
+        <ul class="mlist">
+          <li><span aria-hidden="true">📥</span><span data-i-html="mb1"><b>كل ما يُنشر لك</b> — منشوراتك وما شاركه زملاؤك، مع تنبيه «جديد» لما لم تفتحه بعد.</span></li>
+          <li><span aria-hidden="true">📊</span><span data-i-html="mb2"><b>لوحات حيّة على الشاشة الصغيرة</b> — مؤشرات وفلاتر ورسوم مصمّمة للجوال، تتحدّث عند كل فتح.</span></li>
+          <li><span aria-hidden="true">🏢</span><span data-i-html="mb3"><b>بين كياناتك بلمسة</b> — انتقل بين الإدارات والمشاريع التي تتابعها.</span></li>
+          <li><span aria-hidden="true">📲</span><span data-i-html="mb4"><b>بلا متجر تطبيقات</b> — أضفه إلى الشاشة الرئيسية من المتصفح، بالعربية والإنجليزية والوضع الليلي.</span></li>
+        </ul>
+        <a class="btn btn-primary" href="/m/"><span data-i="mbCta">افتح التطبيق على جوالك</span> <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="phones reveal">
+        <div class="phone p1"><img data-mimg="home" src="/img/home/mobile-home-ar.jpg" alt="قائمة التصاميم المنشورة في تطبيق جيم للجوال" data-i-alt="mbAlt1" width="585" height="996" loading="lazy"></div>
+        <div class="phone p2"><img src="/img/home/mobile-viewer-ar.jpg" alt="لوحة متابعة بمؤشراتها مفتوحة في تطبيق جيم للجوال" data-i-alt="mbAlt2" width="585" height="996" loading="lazy"></div>
       </div>
     </div>
   </section>
@@ -431,7 +500,7 @@ footer img { height: 26px; }
       p1t: 'تقارير تستغرق أيامًا', p1d: 'كل تقرير وكل عرض يُبنى يدويًا من جديد، فيضيع وقت الفرق في التنسيق بدل التحليل.',
       p2t: 'أدوات متفرقة', p2d: 'أداة للمستندات وأخرى للعروض وثالثة للوحات، وكل منها يحتاج خبرة ومصدر بيانات منفصلًا.',
       p3t: 'أرقام تتقادم', p3d: 'ما إن يُرسل الملف حتى تتغيّر البيانات، فتُتخذ القرارات على أرقام لم تعد صحيحة.',
-      howKicker: 'الحل', howTitle: 'مساحة واحدة، وثلاث خطوات', howLead: '«تصميم حر» في جيم يجمع كل ما تحتاجه الإدارة من مخرجات في مكان واحد، فوق بياناتك مباشرة.',
+      howKicker: 'الحل', howTitle: 'مساحة واحدة، وثلاث خطوات', howLead: 'صفحة «التصاميم» في جيم تجمع كل ما تحتاجه الإدارة من مخرجات في مكان واحد، فوق بياناتك مباشرة.',
       s1t: 'اختر النوع', s1d: 'مستند، أو عرض شرائح، أو تصميم، أو لوحة، أو مشهد متحرك، أو لوحة متابعة.',
       s2t: 'اختر القالب', s2d: 'من معرض قوالب جاهزة لكل نوع، مع معاينة تفاعلية قبل الاستخدام، أو ابدأ من ملفك أو من الصفر.',
       s3t: 'اطلب بالعربية', s3d: 'صِف ما تريد، فيبنيه جيم من بياناتك الحقيقية بهوية جهتك، ثم عدّله بنفسك أو انشره برابط.',
@@ -441,7 +510,7 @@ footer img { height: 26px; }
       f2n: 'الخطوة 2 · لوحة متابعة', f2t: 'لوحة من هذه البيانات', f2d: 'بنقرة «اعمل لوحة متابعة منه» تصير الإدخالات جدولًا تُبنى عليه مؤشرات ورسوم بالفلاتر.',
       f3n: 'الخطوة 3 · عرض تقديمي', f3t: 'عرض من اللوحة', f3d: '«تحويل إلى» شرائح من القالب الذي تختاره، برسوم مربوطة بالبيانات الحقيقية لا صور ثابتة.',
       flNote: '🔄 ومع كل إدخال جديد يكفي «تحديث البيانات» لتتحدّث اللوحة والعرض — بلا إعادة بناء.',
-      prKicker: 'المنتجات', prTitle: 'ستة منتجات… ولكل منها قوالبه الجاهزة', prLead: 'كل نوع في «تصميم حر» منتج متكامل بمعرض قوالب خاص به، يبدأ منه فريقك في ثوانٍ.', prTabs: 'المنتجات',
+      prKicker: 'المنتجات', prTitle: 'ستة منتجات… ولكل منها قوالبه الجاهزة', prLead: 'كل نوع في «التصاميم» منتج متكامل بمعرض قوالب خاص به، يبدأ منه فريقك في ثوانٍ.', prTabs: 'المنتجات',
       exLabel: 'مثال:', shotAlt: 'لقطة من منتج',
       p_doc: { n: 'المستندات', s: 'تقارير ومذكرات جاهزة للطباعة', v: 'تقارير ومذكرات ومحاضر بصفحات A4 منسّقة بترويسة وفهرس، وبأرقام من بياناتك، جاهزة للطباعة والتصدير بصيغة PDF.', ex: 'تقرير الأداء الشهري للإدارة، أو مذكرة عرض قرار.', t: '6 قوالب', f: ['تقرير أداء دوري', 'مذكرة داخلية', 'محضر اجتماع', 'مقترح وعرض سعر', 'سياسة أو إجراء', 'ملخص صفحة واحدة'] },
       p_slides: { n: 'العروض التقديمية', s: 'شرائح احترافية بهوية جهتك', v: 'عروض تقديمية بتنقّل وشريط مصغّرات وعرض بملء الشاشة، تُصدَّر بصيغة PDF أو PowerPoint، أو تُنشر برابط يتحدّث مع البيانات.', ex: 'عرض النتائج الربعية لمجلس الإدارة.', t: '226 قالبًا', f: ['قوالب احترافية مصمّمة بالصور', 'بالعربية والإنجليزية', 'رفع عرض PowerPoint كما هو', 'تعديل شريحة دون المساس بالبقية'] },
@@ -469,6 +538,20 @@ footer img { height: 26px; }
       st1: 'منتجات في مساحة واحدة', st2: 'قالبًا جاهزًا للبدء', st3: 'مؤشر أداء في المكتبة', st4v: '25 ثانية', st4: 'تقريبًا لبناء لوحة كاملة من قالب',
       imNote: 'زمن البناء من قياس فعلي على ملف مبيعات من 240 صفًا؛ ويختلف بحسب حجم البيانات وعدد العناصر.',
       fTitle: 'ابدأ الآن من بيانات جهتك', fLead: 'سجّل الدخول، واختر النوع والقالب، ودع جيم يحوّل بياناتك إلى ما تحتاجه الإدارة.',
+      navNew: 'الجديد', navMobile: 'تطبيق الجوال',
+      nwKicker: 'الجديد في جيم', nwTitle: 'قدرات جديدة تنقل جيم من صناعة المخرجات إلى إدارتها', nwLead: 'من ربط أنظمتك وكتابة بياناتك، إلى عرضها مباشرة في الاجتماع وإرسالها بالبريد في موعدها.', nwBadge: 'جديد',
+      n1t: 'صفحة بيانات لكل لوحة', n1d: 'لكل نموذج جداوله وأعمدته الثابتة: اربطها بملفاتك فيقترح جيم مقابل كل عمود ويقابل القيم، أو اكتب البيانات بنفسك وارفعها من Excel، وأضف زملاء يُدخلونها برابط.',
+      n2t: 'ربط الأنظمة الخارجية', n2d: '21 نظامًا جاهزًا للربط — منها: Azure DevOps، Odoo، Google Sheets، قواعد SQL، وأي واجهة برمجية — بمزامنة تلقائية تسحب المتغيّر فقط، وتمنح كل كيان ما يخصّه.',
+      n3t: 'عرض مباشر في الاجتماع', n3d: 'قدّم العرض والحاضرون يتابعون شريحتك على أجهزتهم برابط واحد، أو مباشرة داخل اجتماع Microsoft Teams أو Zoom، بلا مشاركة شاشة.',
+      n4t: 'البريد والإرسال المجدول', n4d: 'أرسل أي تصميم أو لوحة داخل نص الرسالة نفسها، الآن أو يوميًا وأسبوعيًا وشهريًا، بأرقام محدّثة لحظة الإرسال ورابط للنسخة الحيّة.',
+      n5t: 'تصدير بالتصميم نفسه', n5d: 'نزّل العرض المنشور PowerPoint أو PDF بشرائحه كما تراها تمامًا — الخلفيات والرسوم والخطوط — من الرابط العام مباشرة.',
+      n6t: 'لوحات منشورة أذكى', n6d: 'الرابط المنشور يحمل الفلاتر والتصفية بالنقر، والتغيّر عن الشهر السابق مع خط اتجاه لكل مؤشر، وتوقّع الأشهر القادمة — بأرقام تتحدّث عند كل فتح.',
+      mbKicker: 'تطبيق «جيم» للجوال', mbTitle: 'قراراتك في جيبك', mbLead: 'كل ما نُشر لك في مكان واحد على جوالك: العروض واللوحات والمستندات، بأرقامها الحيّة، دون فتح الحاسب.',
+      mb1: '<b>كل ما يُنشر لك</b> — منشوراتك وما شاركه زملاؤك، مع تنبيه «جديد» لما لم تفتحه بعد.',
+      mb2: '<b>لوحات حيّة على الشاشة الصغيرة</b> — مؤشرات وفلاتر ورسوم مصمّمة للجوال، تتحدّث عند كل فتح.',
+      mb3: '<b>بين كياناتك بلمسة</b> — انتقل بين الإدارات والمشاريع التي تتابعها.',
+      mb4: '<b>بلا متجر تطبيقات</b> — أضفه إلى الشاشة الرئيسية من المتصفح، بالعربية والإنجليزية والوضع الليلي.',
+      mbCta: 'افتح التطبيق على جوالك', mbAlt1: 'قائمة التصاميم المنشورة في تطبيق جيم للجوال', mbAlt2: 'لوحة متابعة بمؤشراتها مفتوحة في تطبيق جيم للجوال',
       foot: '© جيم — من بياناتك إلى قرارك.'
     },
     en: {
@@ -481,7 +564,7 @@ footer img { height: 26px; }
       p1t: 'Reports take days', p1d: 'Every report and every deck is rebuilt by hand, so teams spend their time formatting instead of analysing.',
       p2t: 'Scattered tools', p2d: 'One tool for documents, another for decks, a third for dashboards — each with its own skills and data source.',
       p3t: 'Numbers go stale', p3d: 'As soon as a file is sent the data changes, and decisions are made on figures that are no longer true.',
-      howKicker: 'The solution', howTitle: 'One workspace, three steps', howLead: 'Jeem’s Freeform workspace brings every output leadership needs into one place, built directly on your data.',
+      howKicker: 'The solution', howTitle: 'One workspace, three steps', howLead: 'Jeem’s Designs workspace brings every output leadership needs into one place, built directly on your data.',
       s1t: 'Pick a type', s1d: 'A document, a slide deck, a design, a dashboard, an animation or a follow-up dashboard.',
       s2t: 'Pick a template', s2d: 'From a gallery of ready templates for each type, with an interactive preview — or start from your own file or from scratch.',
       s3t: 'Ask in plain language', s3d: 'Describe what you need; Jeem builds it from your real data in your brand. Then edit it yourself or publish it as a link.',
@@ -491,7 +574,7 @@ footer img { height: 26px; }
       f2n: 'Step 2 · Dashboard', f2t: 'A dashboard on that data', f2d: 'One click on “Build a dashboard from it” turns the entries into a table with KPIs, charts and filters.',
       f3n: 'Step 3 · Presentation', f3t: 'A deck from the dashboard', f3d: '“Convert to” slides from the template you pick, with charts bound to the real data — not static images.',
       flNote: '🔄 As new entries arrive, “Refresh data” updates the dashboard and the deck — no rebuilding.',
-      prKicker: 'Products', prTitle: 'Six products — each with its own ready templates', prLead: 'Every Freeform type is a complete product with its own template gallery, so your team starts in seconds.', prTabs: 'Products',
+      prKicker: 'Products', prTitle: 'Six products — each with its own ready templates', prLead: 'Every Designs type is a complete product with its own template gallery, so your team starts in seconds.', prTabs: 'Products',
       exLabel: 'Example:', shotAlt: 'Product screenshot',
       p_doc: { n: 'Documents', s: 'Print-ready reports and memos', v: 'Reports, memos and minutes on formatted A4 pages with header and contents, using figures from your data — ready to print or export as PDF.', ex: 'A monthly performance report for leadership, or a decision memo.', t: '6 templates', f: ['Periodic performance report', 'Internal memo', 'Meeting minutes', 'Proposal & quotation', 'Policy or procedure', 'One-page summary'] },
       p_slides: { n: 'Presentations', s: 'Professional slides in your brand', v: 'Presentations with navigation, a thumbnail strip and full-screen mode, exported to PDF or PowerPoint, or published as a link that stays in sync with your data.', ex: 'Quarterly results for the board.', t: '226 templates', f: ['Professionally designed templates', 'Arabic & English', 'Upload PowerPoint as-is', 'Edit one slide without touching the rest'] },
@@ -519,6 +602,20 @@ footer img { height: 26px; }
       st1: 'products in one workspace', st2: 'ready templates to start from', st3: 'KPIs in the library', st4v: '~25 s', st4: 'to build a full dashboard from a template',
       imNote: 'Build time measured on a 240-row sales file; it varies with data size and the number of elements.',
       fTitle: 'Start now with your organization’s data', fLead: 'Sign in, pick a type and a template, and let Jeem turn your data into what leadership needs.',
+      navNew: 'What’s new', navMobile: 'Mobile app',
+      nwKicker: 'What’s new in Jeem', nwTitle: 'New capabilities that take Jeem from making outputs to running them', nwLead: 'From connecting your systems and entering your data, to presenting live in meetings and emailing on schedule.', nwBadge: 'New',
+      n1t: 'A data page for every dashboard', n1d: 'Each template has fixed tables and columns: link them to your files and Jeem suggests a match for every column and maps the values — or type the data yourself, upload it from Excel, and invite colleagues to fill it in by link.',
+      n2t: 'External systems', n2d: '21 ready connectors — including Azure DevOps, Odoo, Google Sheets, SQL databases and any REST API — with automatic sync that pulls only what changed, and per-entity access.',
+      n3t: 'Present live in meetings', n3d: 'Present while attendees follow your slide on their own devices from one link, or right inside Microsoft Teams and Zoom — no screen sharing.',
+      n4t: 'Email and scheduled sending', n4d: 'Send any design or dashboard inside the email body itself — now, or daily, weekly or monthly — with numbers refreshed at send time and a link to the live version.',
+      n5t: 'Export with the exact design', n5d: 'Download a published presentation as PowerPoint or PDF, slides exactly as you see them — backgrounds, charts and fonts — straight from the public link.',
+      n6t: 'Smarter published dashboards', n6d: 'Published links carry filters and click-to-filter, change vs. the previous month with a trend line on every KPI, and a forecast of the coming months — refreshed on every open.',
+      mbKicker: 'The Jeem mobile app', mbTitle: 'Your decisions in your pocket', mbLead: 'Everything published for you in one place on your phone — presentations, dashboards and documents with live numbers, no laptop needed.',
+      mb1: '<b>Everything shared with you</b> — your publications and what colleagues shared, with a “New” badge for what you haven’t opened yet.',
+      mb2: '<b>Live dashboards on a small screen</b> — KPIs, filters and charts designed for mobile, refreshed on every open.',
+      mb3: '<b>Switch entities in a tap</b> — move between the departments and projects you follow.',
+      mb4: '<b>No app store needed</b> — add it to your home screen from the browser, in Arabic or English, with dark mode.',
+      mbCta: 'Open the app on your phone', mbAlt1: 'The published designs list in the Jeem mobile app', mbAlt2: 'A tracking dashboard with its KPIs open in the Jeem mobile app',
       foot: '© Jeem — From your data to your decision.'
     }
   };
@@ -570,6 +667,7 @@ footer img { height: 26px; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-i-aria]'), function (el) { var v = t[el.getAttribute('data-i-aria')]; if (typeof v === 'string') el.setAttribute('aria-label', v); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i-alt]'), function (el) { var v = t[el.getAttribute('data-i-alt')]; if (typeof v === 'string') el.alt = v; });
     Array.prototype.forEach.call(document.querySelectorAll('img[data-img]'), function (el) { el.src = img(el.getAttribute('data-img')); });
+    Array.prototype.forEach.call(document.querySelectorAll('img[data-mimg]'), function (el) { el.src = '/img/home/mobile-' + el.getAttribute('data-mimg') + '-' + l + '.jpg'; });
     Array.prototype.forEach.call(document.querySelectorAll('.lang [data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
     renderTabs(); renderPanel();
     try { localStorage.setItem('jeemHomeLang', l); } catch (e) { /* التخزين غير متاح */ }
