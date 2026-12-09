@@ -26,3 +26,6 @@ node_modules/
 
 # مجلد عمل محادثة Claude CLI (يُنشأ بجوار التطبيق)
 claude-chat/
+
+# مخرجات محلية للمستخدم (لا تُرفع)
+Claude outputs/
