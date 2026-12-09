@@ -245,25 +245,24 @@ public class RepositoryStore
         var lastUsedAt = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         if (includeUsage) try
         {
-            // استعلام واحد لكل الملفات بدل استعلامين لكل ملف (كان يُستدعى مع كل وصف للمصادر، أي مع كل عنصر يُنفَّذ ولكل
-            // لوحة في «السجل» — ثوانٍ كثيرة على كيان فيه ملفات ولوحات عديدة). الحكم نفسه: LIKE على اسم الجدول المجرد.
-            // دفعات بحد 500 ملف (معاملان لكل ملف، والحد الأقصى لمعاملات SQL Server 2100).
-            foreach (var withTable in files.Where(f => !string.IsNullOrWhiteSpace(f.TableName)).Chunk(500))
+            // قراءة نص اللوحات مرة واحدة (بلا تخزين الكل في الذاكرة) ثم بحث نصي لكل ملف، بدل LIKE على كل اللوحات لكل ملف
+            // داخل SQL — كان المسح يتكرر بعدد الملفات على حقل نصي كبير بمقارنة الترتيب العربي (7 ثوانٍ لـ51 ملفًا و60 لوحة).
+            // الحكم نفسه: اسم الجدول المجرد يظهر في نص عناصر اللوحة، بلا حساسية لحالة الأحرف. لوحات الكيان نفسه فقط (جداول
+            // كل كيان في مخططه)، ومعها لوحات قديمة بلا كيان.
+            var needles = files.Where(f => !string.IsNullOrWhiteSpace(f.TableName))
+                .Select(f => (f.Id, Name: _db.BareTableName(f.TableName!))).Where(n => n.Name.Length > 0).ToList();
+            var historyWhere = entityId is null ? "" : " WHERE EntityId = @entityId OR EntityId IS NULL";
+            var rows = await connection.QueryAsync<(string Json, DateTime CreatedAt)>(new CommandDefinition(
+                $"SELECT WidgetsJson, CreatedAt FROM {HistoryTable}{historyWhere}", new { entityId },
+                flags: CommandFlags.None, cancellationToken: ct));
+            foreach (var (json, created) in rows)
             {
-                var p = new DynamicParameters();
-                var values = string.Join(", ", withTable.Select((f, i) =>
+                if (string.IsNullOrEmpty(json)) continue;
+                foreach (var (id, name) in needles)
                 {
-                    p.Add("id" + i, f.Id);
-                    p.Add("pt" + i, $"%{_db.BareTableName(f.TableName!)}%");
-                    return $"(@id{i}, @pt{i})";
-                }));
-                var usage = await connection.QueryAsync<(string Id, int Cnt, DateTime? Last)>(
-                    $"SELECT v.Id, COUNT(h.Id) AS Cnt, MAX(h.CreatedAt) AS Last FROM (VALUES {values}) AS v(Id, Pat) " +
-                    $"LEFT JOIN {HistoryTable} h ON h.WidgetsJson LIKE v.Pat GROUP BY v.Id", p);
-                foreach (var u in usage)
-                {
-                    usageCounts[u.Id] = u.Cnt;
-                    if (u.Cnt > 0 && u.Last is not null) lastUsedAt[u.Id] = u.Last.Value;
+                    if (json.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    usageCounts[id] = usageCounts.GetValueOrDefault(id) + 1;
+                    if (!lastUsedAt.TryGetValue(id, out var last) || created > last) lastUsedAt[id] = created;
                 }
             }
         }
