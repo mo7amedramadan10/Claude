@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Text.Json.Serialization;
 using ChatToDashboard.Api.Users;
 using ChatToDashboard.Api.Widgets;
@@ -38,6 +39,9 @@ public class WidgetsController : ControllerBase
     private readonly WidgetQueryService _service;
     private readonly PermissionsService _permissions;
 
+    internal const int MaxForecastPoints = 2000;
+    private static readonly Presentations.PresentationAssistantService.RateLimiter AnonForecastLimiter = new(30, TimeSpan.FromMinutes(10));
+
     public WidgetsController(WidgetQueryService service, PermissionsService permissions)
     {
         _service = service;
@@ -75,15 +79,23 @@ public class WidgetsController : ControllerBase
     /// for a wizard-built widget or a chat-authored one, since neither the original SQL nor an
     /// LLM call is needed, just the numbers already on screen.
     /// </summary>
+    /// <remarks>
+    /// مفتوح للزوار (2026-12-09، قرار المستخدم): زر التوقع يظهر في رابط المشاركة العام، والخدمة لا تلمس قاعدة البيانات —
+    /// تحسب فقط على الأرقام المرسلة. الحماية: حد للمدخلات (MaxForecastPoints) وسقف طلبات للزائر المجهول لكل عنوان IP.
+    /// </remarks>
     [HttpPost("forecast")]
+    [AllowAnonymous]
     public async Task<IActionResult> Forecast([FromBody] ForecastWidgetRequest request, CancellationToken ct)
     {
         var user = await _permissions.GetCurrentUserAsync(User, ct);
-        if (user is null) return Unauthorized();
+        if (user is null && !AnonForecastLimiter.TryConsume(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "anon"))
+            return StatusCode(429, new { error = "طلبات توقع كثيرة في وقت قصير — انتظر قليلًا ثم حاول." });
 
         if (request.Values is null || request.Values.Count < 2)
             return BadRequest(new { error = "محتاج نقطتين بيانات على الأقل عشان نقدر نتوقع." });
 
+        if (request.Values.Count > MaxForecastPoints || request.Labels.Count > MaxForecastPoints)
+            return BadRequest(new { error = $"الحد الأقصى للتوقع {MaxForecastPoints} نقطة." });
         var periods = Math.Clamp(request.Periods <= 0 ? 3 : request.Periods, 1, 12);
         ForecastOutcome outcome;
         try
