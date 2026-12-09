@@ -144,6 +144,57 @@ public class WidgetsController : ControllerBase
         }
     }
 
+    /// <summary>أقصى عدد عناصر في طلب دفعة واحد، وعدد ما يُنفَّذ منها في وقت واحد.</summary>
+    internal const int MaxBatchItems = 80;
+    private const int BatchParallelism = 4;
+
+    /// <summary>
+    /// تطبيق الفلاتر على كل عناصر اللوحة في طلب واحد. المصادر والصلاحيات والمخطط تُحسب مرة واحدة (كانت تُحسب لكل عنصر في
+    /// طلبه المستقل — 32 مرة للوحة بـ32 عنصرًا)، والاستعلامات تُنفَّذ بالتوازي بحد. النتيجة بترتيب العناصر: لكل عنصر
+    /// <c>{data}</c> أو <c>{error}</c> (فشل عنصر لا يُسقط الباقي).
+    /// </summary>
+    [HttpPost("sql-filter/batch")]
+    public async Task<IActionResult> SqlFilterBatch([FromBody] SqlFilterBatchRequest request, CancellationToken ct)
+    {
+        var user = await _permissions.GetCurrentUserAsync(User, ct);
+        if (user is null) return Unauthorized();
+        if (request.Items.Count > MaxBatchItems) return BadRequest(new { error = $"أقصى عدد عناصر في الطلب {MaxBatchItems}." });
+        var effective = await _permissions.GetEffectiveSelectionAsync(user, request.Sources, ct);
+        var scope = await _service.PrepareScopeAsync(effective, ct);
+        var results = new object?[request.Items.Count];
+        using var gate = new SemaphoreSlim(BatchParallelism);
+        await Task.WhenAll(request.Items.Select(async (item, i) =>
+        {
+            await gate.WaitAsync(ct);
+            try { results[i] = new { data = (await _service.ExecuteSqlFilterAsync(item.Table, item.Sql, request.Filters, effective, scope, ct)).Data }; }
+            catch (WidgetQueryValidationException ex) { results[i] = new { error = ex.Message }; }
+            catch (Exception ex) when (ex is not OperationCanceledException) { results[i] = new { error = "تعذّر تنفيذ استعلام هذا العنصر." }; }
+            finally { gate.Release(); }
+        }));
+        return Ok(new { items = results });
+    }
+
+    /// <summary>التغيّر عن الفترة السابقة لعدة مؤشرات في طلب واحد (السياق نفسه مرة واحدة). لكل مؤشر <c>delta</c> أو null.</summary>
+    [HttpPost("kpi-delta/batch")]
+    public async Task<IActionResult> KpiDeltaBatch([FromBody] SqlFilterBatchRequest request, CancellationToken ct)
+    {
+        var user = await _permissions.GetCurrentUserAsync(User, ct);
+        if (user is null) return Unauthorized();
+        if (request.Items.Count > MaxBatchItems) return BadRequest(new { error = $"أقصى عدد عناصر في الطلب {MaxBatchItems}." });
+        var effective = await _permissions.GetEffectiveSelectionAsync(user, request.Sources, ct);
+        var scope = await _service.PrepareScopeAsync(effective, ct);
+        var results = new KpiDeltaResult?[request.Items.Count];
+        using var gate = new SemaphoreSlim(BatchParallelism);
+        await Task.WhenAll(request.Items.Select(async (item, i) =>
+        {
+            await gate.WaitAsync(ct);
+            try { results[i] = await _service.ComputeKpiDeltaAsync(item.Table, item.Sql, request.Filters, effective, scope, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { results[i] = null; }
+            finally { gate.Release(); }
+        }));
+        return Ok(new { items = results.Select(d => new { delta = d }) });
+    }
+
     /// <summary>بطاقة المؤشر: التغيّر بين آخر 30 يومًا والـ30 السابقة بإعادة تنفيذ استعلام المؤشر على نافذتين.</summary>
     [HttpPost("kpi-delta")]
     public async Task<IActionResult> KpiDelta([FromBody] SqlFilterRequest request, CancellationToken ct)

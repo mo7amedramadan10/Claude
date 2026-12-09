@@ -583,6 +583,36 @@ public class HistoryController : ControllerBase
         return BadRequest(new { error = "هذا العنصر غير قابل بالتحديث." });
     }
 
+    /// <summary>
+    /// تحديث عدة عناصر من لوحة نشطة في طلب واحد (الفلتر والتحديث): الشروط نفسها في RefreshWidget — المالك وأهليته
+    /// تُفحص مرة واحدة، والعناصر بالفهرس فقط. 409 بالسبب إن فقد المالك صلاحيته. لكل عنصر {data…} أو {error}.
+    /// </summary>
+    [HttpPost("{id}/widgets/refresh-batch")]
+    public async Task<IActionResult> RefreshWidgetsBatch(string id, [FromBody] IndexedRefreshBatchRequest request, CancellationToken ct)
+    {
+        if (request.Items.Count > IndexedWidgetRefresher.MaxItems)
+            return BadRequest(new { error = $"أقصى عدد عناصر في الطلب {IndexedWidgetRefresher.MaxItems}." });
+        var entry = await _store.GetByIdAsync(id, ct);
+        if (entry is null || !entry.IsActive) return NotFound(new { error = "غير موجود" });
+        var role = await ResolveRoleAsync(entry, ct);
+        if (role is null && !IsAdmin && !await CanViewAsPublishedAsync(entry, ct))
+            return NotFound(new { error = "غير موجود" });
+        if (string.IsNullOrWhiteSpace(entry.OwnerId))
+            return Conflict(new { disabled = true, reason = "هذه اللوحة ليس لها مالك — لا يمكن تحديثها." });
+        var owner = await _users.FindByIdAsync(entry.OwnerId, ct);
+        if (owner is null)
+            return Conflict(new { disabled = true, reason = "تعذّر العثور على مالك اللوحة." });
+        if (await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, ct) is not null)
+            return Conflict(new
+            {
+                disabled = true,
+                reason = "هذه اللوحة لم يعد لمالكها صلاحية وصول صالحة للبيانات ولا يمكن تحديثها — " +
+                         "قم بنقل الملكية إلى شخص يملك صلاحية الوصول.",
+            });
+        var selection = await _permissions.GetEffectiveSelectionAsync(owner, SourceSelection.AllEnabled(), ct);
+        return Ok(new { items = await IndexedWidgetRefresher.RefreshAsync(_widgets, entry.WidgetsJson, request.Items, selection, ct) });
+    }
+
     /// <summary>"owner" | "editor" | "viewer" | null for a Draft or an Active dashboard the
     /// caller has no standing on. Admins are never blocked but are not implicitly a role
     /// holder either (kept separate — see IsAdmin checks at each call site).</summary>

@@ -1878,30 +1878,69 @@ function loadKpiDeltas() {
     (activeByTable[normalizeTableKey(def.table)] ||= []).push(filterConditionOf(def, values));
   });
   const sources = { systems: [...state.onSystems], files: [...state.onFiles] };
-  el.dash.querySelectorAll('.widget.kpi .kpi-delta').forEach(async slot => {
-    const card = slot.closest('.widget');
-    const w = findWidget(card?.dataset.widgetId);
-    if (!w?.query?.sql || !w.query.table || w.query.integrationId) { slot.remove(); return; }
+  if (!state.shareId) {
+    // داخل المنصة: كل المؤشرات التي تنقصها القيمة في طلب واحد لكل مجموعة فلاتر (السياق يُحسب مرة على الخادم).
+    const groups = {};
+    el.dash.querySelectorAll('.widget.kpi .kpi-delta').forEach(slot => {
+      const w = findWidget(slot.closest('.widget')?.dataset.widgetId);
+      if (!w?.query?.sql || !w.query.table || w.query.integrationId) { slot.remove(); return; }
+      const filters = activeByTable[normalizeTableKey(w.query.table)] || [];
+      const key = `${w.query.table}|${w.query.sql}|${JSON.stringify(filters)}`;
+      const d = kpiDeltaCache.get(key);
+      if (d !== undefined) { renderKpiDelta(slot, d); return; }
+      (groups[JSON.stringify(filters)] ||= { filters, list: [] }).list.push({ slot, w, key });
+    });
+    Object.values(groups).forEach(async g => {
+      for (let i = 0; i < g.list.length; i += 80) {
+        const part = g.list.slice(i, i + 80);
+        let out = [];
+        try {
+          const res = await fetch('/api/widgets/kpi-delta/batch', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sources, filters: g.filters, items: part.map(x => ({ table: x.w.query.table, sql: x.w.query.sql })) }),
+          });
+          out = res.ok ? ((await res.json()).items || []) : [];
+        } catch { out = []; }
+        part.forEach((x, k) => {
+          const d = out[k]?.delta ?? null;
+          kpiDeltaCache.set(x.key, d);
+          if (x.slot.isConnected) renderKpiDelta(x.slot, d);
+        });
+      }
+    });
+    return;
+  }
+  // رابط المشاركة الحيّ: كل المؤشرات بالفهرس في طلب واحد (بصلاحية صاحب الرابط).
+  const all = state.dashboard?.widgets || [];
+  const list = [];
+  el.dash.querySelectorAll('.widget.kpi .kpi-delta').forEach(slot => {
+    const w = findWidget(slot.closest('.widget')?.dataset.widgetId);
+    const index = w ? all.indexOf(w) : -1;
+    if (!w?.query?.sql || !w.query.table || w.query.integrationId || index < 0) { slot.remove(); return; }
     const filters = activeByTable[normalizeTableKey(w.query.table)] || [];
     const key = `${w.query.table}|${w.query.sql}|${JSON.stringify(filters)}`;
-    let d = kpiDeltaCache.get(key);
-    if (d === undefined) {
-      try {
-        const index = state.shareId ? (state.dashboard?.widgets || []).indexOf(w) : -1;
-        const res = state.shareId
-          ? (index < 0 ? null : await fetch(`/api/share/${encodeURIComponent(state.shareId)}/widgets/${index}/kpi-delta`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filters }),
-            }))
-          : await fetch('/api/widgets/kpi-delta', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ sources, table: w.query.table, sql: w.query.sql, filters }),
-            });
-        d = res?.ok ? (await res.json()).delta : null;
-      } catch { d = null; }
-      kpiDeltaCache.set(key, d ?? null);
-    }
-    if (slot.isConnected) renderKpiDelta(slot, d);
+    const d = kpiDeltaCache.get(key);
+    if (d !== undefined) { renderKpiDelta(slot, d); return; }
+    list.push({ slot, index, filters, key });
   });
+  (async () => {
+    for (let i = 0; i < list.length; i += 80) {
+      const part = list.slice(i, i + 80);
+      let out = [];
+      try {
+        const res = await fetch(`/api/share/${encodeURIComponent(state.shareId)}/widgets/kpi-delta-batch`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: part.map(x => ({ index: x.index, filters: x.filters })) }),
+        });
+        out = res.ok ? ((await res.json()).items || []) : [];
+      } catch { out = []; }
+      part.forEach((x, k) => {
+        const d = out[k]?.delta ?? null;
+        kpiDeltaCache.set(x.key, d);
+        if (x.slot.isConnected) renderKpiDelta(x.slot, d);
+      });
+    }
+  })();
 }
 function renderKpiDelta(slot, d) {
   if (!d || d.deltaPct == null || !isFinite(d.deltaPct)) { slot.remove(); return; }
@@ -4341,7 +4380,75 @@ async function applyFilters() {
   // short of a full page reload. `failed` tracks whatever doesn't clear even after the
   // retry, so the user gets an honest status instead of the previous silent no-op.
   let failed = 0;
+  // عناصر الاستعلام المخزَّن (الأغلب، ومنها كل عناصر النماذج) في طلب واحد بدل طلب لكل عنصر: الخادم يحسب المصادر
+  // والصلاحيات مرة واحدة. ما لا يغطيه الطلب (لوحة نشطة، رابط مشاركة، فشل الطلب كله) يمر من المسار القديم أدناه.
+  const batched = new Set();
+  if (!state.shareId && !state.dashboardIsActive) {
+    const items = widgets.filter(w => w.query?.sql && w.query.table && !w.query.integrationId);
+    const groups = {};
+    items.forEach(w => { const f = activeByTable[normalizeTableKey(w.query.table)] || []; (groups[JSON.stringify(f)] ||= { filters: f, ws: [] }).ws.push(w); });
+    await Promise.all(Object.values(groups).map(async g => {
+      for (let i = 0; i < g.ws.length; i += 80) {
+        const part = g.ws.slice(i, i + 80);
+        try {
+          const res = await fetch('/api/widgets/sql-filter/batch', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sources, filters: g.filters, items: part.map(w => ({ table: w.query.table, sql: w.query.sql })) }),
+          });
+          if (mySeq !== applyFiltersSeq) return;
+          if (!res.ok) continue;
+          const payload = await res.json();
+          if (mySeq !== applyFiltersSeq) return;
+          (payload.items || []).forEach((r, k) => {
+            const w = part[k]; if (!w) return;
+            batched.add(w);
+            if (r && 'data' in r) w.data = r.data; else failed++;
+          });
+        } catch { /* يمر العنصر من المسار الفردي أدناه */ }
+      }
+    }));
+    if (mySeq !== applyFiltersSeq) return;
+  } else if ((state.shareId && state.shareLive) || (state.dashboardIsActive && state.currentHistoryId)) {
+    // اللوحة النشطة والرابط الحيّ: كل العناصر بالفهرس في طلب واحد (المالك وأهليته تُفحص مرة واحدة على الخادم).
+    const isShare = !!(state.shareId && state.shareLive);
+    const url = isShare
+      ? `/api/share/${encodeURIComponent(state.shareId)}/widgets/refresh-batch`
+      : `/api/history/${encodeURIComponent(state.currentHistoryId)}/widgets/refresh-batch`;
+    const idx = [];
+    widgets.forEach((w, index) => { if (w.query && w.query.table && !w.query.integrationId) idx.push(index); });
+    let stop = false;
+    for (let i = 0; i < idx.length && !stop; i += 80) {
+      const part = idx.slice(i, i + 80);
+      try {
+        const res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: part.map(index => ({ index, filters: activeByTable[normalizeTableKey(widgets[index].query.table)] || [] })) }),
+        });
+        if (mySeq !== applyFiltersSeq) return;
+        if (res.status === 409) {
+          const payload = await res.json().catch(() => null);
+          if (mySeq !== applyFiltersSeq) return;
+          if (isShare) { state.shareLive = false; state.filterRefreshWarning = payload?.reason || null; }
+          else { state.dashboardDisabled = true; state.dashboardDisabledReason = payload?.reason || 'هذه اللوحة معطّلة حاليًا.'; }
+          widgets.forEach(w => batched.add(w)); stop = true; break;
+        }
+        if (!res.ok) continue;
+        const payload = await res.json();
+        if (mySeq !== applyFiltersSeq) return;
+        (payload.items || []).forEach((r, k) => {
+          const w = widgets[part[k]]; if (!w || !r) return;
+          batched.add(w);
+          if ('error' in r) { failed++; return; }
+          w.data = r.data;
+          if ('xKey' in r) w.xKey = r.xKey;
+          if ('yKey' in r) w.yKey = r.yKey;
+          if ('source' in r) w.source = r.source;
+        });
+      } catch { /* يمر العنصر من المسار الفردي أدناه */ }
+    }
+  }
   await Promise.all(widgets.map(async (w, index) => {
+    if (batched.has(w)) return;
     if (!w.query || !w.query.table || w.query.integrationId) return;
     const filters = activeByTable[normalizeTableKey(w.query.table)] || [];
     for (let attempt = 0; attempt < 2; attempt++) {

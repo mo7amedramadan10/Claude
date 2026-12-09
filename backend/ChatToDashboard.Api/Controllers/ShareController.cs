@@ -306,6 +306,41 @@ public partial class ShareController : ControllerBase
         return BadRequest(new { error = "هذا العنصر غير قابل بالتحديث." });
     }
 
+    /// <summary>تحديث عدة عناصر في رابط حيّ بطلب واحد (بصلاحية صاحب الرابط، بالفهرس فقط). 409 إن فقد صلاحيته.</summary>
+    [HttpPost("{id}/widgets/refresh-batch")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RefreshWidgetsBatch(string id, [FromBody] IndexedRefreshBatchRequest request, CancellationToken ct)
+    {
+        if (request.Items.Count > IndexedWidgetRefresher.MaxItems)
+            return BadRequest(new { error = $"أقصى عدد عناصر في الطلب {IndexedWidgetRefresher.MaxItems}." });
+        var entry = await _store.GetAsync(id, ct);
+        if (entry is null || !IsLive(entry)) return NotFound(new { error = "الرابط غير موجود أو غير نشط." });
+        var owner = await _users.FindByIdAsync(entry.CreatedByUserId, ct);
+        if (owner is null) return Conflict(new { disabled = true, reason = "تعذّر العثور على صاحب الرابط — الأرقام المعروضة لقطة وقت المشاركة." });
+        if (await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, ct) is not null)
+            return Conflict(new { disabled = true, reason = "صاحب الرابط لم تعد له صلاحية وصول صالحة للبيانات — الأرقام المعروضة لقطة وقت المشاركة." });
+        var selection = await _permissions.GetEffectiveSelectionAsync(owner, SourceSelection.AllEnabled(), ct);
+        return Ok(new { items = await IndexedWidgetRefresher.RefreshAsync(_widgets, entry.WidgetsJson, request.Items, selection, ct) });
+    }
+
+    /// <summary>التغيّر عن الفترة السابقة لعدة مؤشرات في رابط حيّ بطلب واحد؛ أي تعذّر = delta null.</summary>
+    [HttpPost("{id}/widgets/kpi-delta-batch")]
+    [AllowAnonymous]
+    public async Task<IActionResult> KpiDeltaBatch(string id, [FromBody] IndexedRefreshBatchRequest request, CancellationToken ct)
+    {
+        if (request.Items.Count > IndexedWidgetRefresher.MaxItems)
+            return BadRequest(new { error = $"أقصى عدد عناصر في الطلب {IndexedWidgetRefresher.MaxItems}." });
+        var entry = await _store.GetAsync(id, ct);
+        if (entry is null || !IsLive(entry)) return NotFound(new { error = "الرابط غير موجود أو غير نشط." });
+        var none = request.Items.Select(_ => new { delta = (KpiDeltaResult?)null }).ToList();
+        var owner = await _users.FindByIdAsync(entry.CreatedByUserId, ct);
+        if (owner is null || await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, ct) is not null)
+            return Ok(new { items = none });
+        var selection = await _permissions.GetEffectiveSelectionAsync(owner, SourceSelection.AllEnabled(), ct);
+        var deltas = await IndexedWidgetRefresher.KpiDeltasAsync(_widgets, entry.WidgetsJson, request.Items, selection, ct);
+        return Ok(new { items = deltas.Select(d => new { delta = d }) });
+    }
+
     /// <summary>
     /// «التغيّر عن الفترة السابقة» والخط المصغّر لمؤشر في رابط مشاركة حيّ (طلب المستخدم: تظهر في صفحة النشر كما في
     /// التصميم). بالفهرس فقط مثل RefreshWidget، وبصلاحية صاحب الرابط؛ أي تعذّر يعيد delta = null (يُخفى الحامل).

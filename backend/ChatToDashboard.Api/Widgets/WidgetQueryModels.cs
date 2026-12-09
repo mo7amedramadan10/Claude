@@ -124,6 +124,22 @@ public class SqlFilterRequest
     [JsonPropertyName("filters")] public List<FilterCondition>? Filters { get; set; }
 }
 
+/// <summary>
+/// تطبيق الفلاتر على عدة عناصر في طلب واحد: المصادر والصلاحيات تُحسب مرة لكل الطلب بدل مرة لكل عنصر.
+/// </summary>
+public class SqlFilterBatchRequest
+{
+    [JsonPropertyName("sources")] public SourceSelection? Sources { get; set; }
+    [JsonPropertyName("filters")] public List<FilterCondition>? Filters { get; set; }
+    [JsonPropertyName("items")] public List<SqlFilterBatchItem> Items { get; set; } = new();
+}
+
+public class SqlFilterBatchItem
+{
+    [JsonPropertyName("table")] public string Table { get; set; } = "";
+    [JsonPropertyName("sql")] public string Sql { get; set; } = "";
+}
+
 /// <summary>نتيجة «التغيّر عن الفترة السابقة» لمؤشر (انظر WidgetQueryService.ComputeKpiDeltaAsync).</summary>
 public sealed record KpiDeltaResult(
     [property: JsonPropertyName("column")] string Column,
@@ -139,4 +155,16 @@ public sealed record KpiDeltaResult(
 public class SqlFilterResult
 {
     [JsonPropertyName("data")] public object Data { get; set; } = new List<object>();
+}
+
+/// <summary>تحديث عدة عناصر من لوحة محفوظة (نشطة أو رابط مشاركة حيّ) بالفهرس فقط في طلب واحد.</summary>
+public class IndexedRefreshBatchRequest
+{
+    [JsonPropertyName("items")] public List<IndexedRefreshItem> Items { get; set; } = new();
+}
+
+public class IndexedRefreshItem
+{
+    [JsonPropertyName("index")] public int Index { get; set; }
+    [JsonPropertyName("filters")] public List<FilterCondition>? Filters { get; set; }
 }

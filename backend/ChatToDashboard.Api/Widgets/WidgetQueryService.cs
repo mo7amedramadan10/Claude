@@ -265,15 +265,19 @@ public class WidgetQueryService
     /// يستخدمه الاستعلام (أو أول عمود تاريخ في الجدول)، مع الفلاتر النشطة إن وُجدت. بلا موديل. null
     /// عندما لا يوجد عمود تاريخ، أو لا يرجع الاستعلام صفًا واحدًا برقم (مؤشر غير مجمَّع).
     /// </summary>
+    public Task<KpiDeltaResult?> ComputeKpiDeltaAsync(
+        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, CancellationToken ct) =>
+        ComputeKpiDeltaAsync(tableName, sql, filters, selection, null, ct);
+
+    /// <param name="scope">سياق مصادر محسوب مسبقًا لعدة مؤشرات في طلب واحد (وإلا يُحسب هنا).</param>
     public async Task<KpiDeltaResult?> ComputeKpiDeltaAsync(
-        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, CancellationToken ct)
+        string tableName, string sql, List<FilterCondition>? filters, SourceSelection selection, QueryScope? scope, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(tableName) || string.IsNullOrWhiteSpace(sql) || AnalyticsTools.ValidateReadOnlySql(sql) is not null)
             return null;
-        var table = await ResolveTableAsync(tableName, selection, ct);
-        var context = await _tools.DescribeSourcesAsync(selection, ct);
-        var schema = await _db.GetSchemaAsync(context.EntityId, ct);
-        if (AnalyticsTools.CheckSourcePermission(sql, context, schema) is not null) return null;
+        scope ??= await PrepareScopeAsync(selection, ct);
+        var table = ResolveTable(tableName, scope);
+        if (AnalyticsTools.CheckSourcePermission(sql, scope.Context, scope.Schema) is not null) return null;
 
         var dateCols = table.Columns.Where(IsDate).Select(c => c.Name).ToList();
         if (dateCols.Count == 0) return null;
