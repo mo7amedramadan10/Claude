@@ -305,4 +305,40 @@ public partial class ShareController : ControllerBase
         catch (WidgetQueryValidationException ex) { return BadRequest(new { error = ex.Message }); }
         return BadRequest(new { error = "هذا العنصر غير قابل بالتحديث." });
     }
+
+    /// <summary>
+    /// «التغيّر عن الفترة السابقة» والخط المصغّر لمؤشر في رابط مشاركة حيّ (طلب المستخدم: تظهر في صفحة النشر كما في
+    /// التصميم). بالفهرس فقط مثل RefreshWidget، وبصلاحية صاحب الرابط؛ أي تعذّر يعيد delta = null (يُخفى الحامل).
+    /// </summary>
+    [HttpPost("{id}/widgets/{index:int}/kpi-delta")]
+    [AllowAnonymous]
+    public async Task<IActionResult> KpiDelta(string id, int index, [FromBody] RefreshDashboardWidgetRequest request, CancellationToken ct)
+    {
+        var entry = await _store.GetAsync(id, ct);
+        if (entry is null || !IsLive(entry)) return NotFound(new { error = "الرابط غير موجود أو غير نشط." });
+        var owner = await _users.FindByIdAsync(entry.CreatedByUserId, ct);
+        if (owner is null) return Ok(new { delta = (KpiDeltaResult?)null });
+        if (await _access.CheckEligibilityAsync(owner, entry.WidgetsJson, ct) is not null) return Ok(new { delta = (KpiDeltaResult?)null });
+        string table, sql;
+        try
+        {
+            var widgets = JsonDocument.Parse(entry.WidgetsJson).RootElement;
+            if (index < 0 || index >= widgets.GetArrayLength()) return BadRequest(new { error = "عنصر غير موجود." });
+            var w = widgets[index];
+            if (!w.TryGetProperty("query", out var q) || q.ValueKind != JsonValueKind.Object
+                || !q.TryGetProperty("sql", out var s) || s.ValueKind != JsonValueKind.String
+                || !q.TryGetProperty("table", out var t) || t.ValueKind != JsonValueKind.String)
+                return Ok(new { delta = (KpiDeltaResult?)null });
+            table = t.GetString() ?? ""; sql = s.GetString() ?? "";
+            if (table.Length == 0 || sql.Trim().Length == 0) return Ok(new { delta = (KpiDeltaResult?)null });
+        }
+        catch (JsonException) { return BadRequest(new { error = "بيانات اللوحة تالفة." }); }
+        try
+        {
+            var selection = await _permissions.GetEffectiveSelectionAsync(owner, SourceSelection.AllEnabled(), ct);
+            return Ok(new { delta = await _widgets.ComputeKpiDeltaAsync(table, sql, request.Filters, selection, ct) });
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception) { return Ok(new { delta = (KpiDeltaResult?)null }); }
+    }
 }

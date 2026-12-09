@@ -1856,7 +1856,7 @@ function KpiCard(w) {
   card.appendChild(body);
   // «التغيّر عن الفترة السابقة»: يُملأ لاحقًا من /api/widgets/kpi-delta (loadKpiDeltas) لمؤشر له
   // استعلام محفوظ على جدول فيه عمود تاريخ — ويُزال الحامل إن لم يتوفر ذلك.
-  if (w.query?.sql && w.query.table && !state.shareId) {
+  if (w.query?.sql && w.query.table && (!state.shareId || state.shareLive)) {
     const delta = document.createElement('div');
     delta.className = 'kpi-delta pending';
     card.appendChild(delta);
@@ -1870,7 +1870,8 @@ function KpiCard(w) {
 // بمفتاح (الجدول + الاستعلام + الفلاتر) فلا يُعاد حسابه عند كل إعادة رسم.
 const kpiDeltaCache = new Map();
 function loadKpiDeltas() {
-  if (state.shareId) return;
+  // رابط المشاركة الحيّ يطلبها بالفهرس من /api/share/{id}/widgets/{i}/kpi-delta (بصلاحية صاحب الرابط)؛ اللقطة المجمّدة لا.
+  if (state.shareId && !state.shareLive) { el.dash.querySelectorAll('.widget.kpi .kpi-delta').forEach(s => s.remove()); return; }
   const activeByTable = {};
   getActiveFilters().forEach(({ def, values }) => {
     if (!def.table) return;
@@ -1886,11 +1887,16 @@ function loadKpiDeltas() {
     let d = kpiDeltaCache.get(key);
     if (d === undefined) {
       try {
-        const res = await fetch('/api/widgets/kpi-delta', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sources, table: w.query.table, sql: w.query.sql, filters }),
-        });
-        d = res.ok ? (await res.json()).delta : null;
+        const index = state.shareId ? (state.dashboard?.widgets || []).indexOf(w) : -1;
+        const res = state.shareId
+          ? (index < 0 ? null : await fetch(`/api/share/${encodeURIComponent(state.shareId)}/widgets/${index}/kpi-delta`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filters }),
+            }))
+          : await fetch('/api/widgets/kpi-delta', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sources, table: w.query.table, sql: w.query.sql, filters }),
+            });
+        d = res?.ok ? (await res.json()).delta : null;
       } catch { d = null; }
       kpiDeltaCache.set(key, d ?? null);
     }
