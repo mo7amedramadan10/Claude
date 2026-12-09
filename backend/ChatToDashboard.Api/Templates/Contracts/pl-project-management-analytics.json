@@ -4,7 +4,7 @@
     {
       "key": "tasks",
       "name": "مهام المشاريع",
-      "grain": "مهمة واحدة في مشروع لكل صف",
+      "grain": "مهمة واحدة في مشروع لكل صف (من نظام إدارة المشاريع)",
       "columns": [
         {
           "name": "رقم المهمة",
@@ -111,6 +111,20 @@
           "type": "number",
           "concept": "hours",
           "note": "ساعات العمل المسجّلة فعليًا على المهمة."
+        }
+      ]
+    },
+    {
+      "key": "costs",
+      "name": "تكاليف المهام",
+      "grain": "تكلفة مهمة واحدة لكل صف (من النظام المالي)",
+      "columns": [
+        {
+          "name": "رقم المهمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "رقم المهمة نفسه في نظام إدارة المشاريع (يربط التكلفة بمهمتها)."
         },
         {
           "name": "الميزانية المخططة",
@@ -159,25 +173,25 @@
       "title": "الميزانية الفعلية",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks}"
+      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "الميزانية المخططة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks}"
+      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "نسبة انحراف التكلفة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "انحراف التكلفة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'انحراف التكلفة' AS label, SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS value FROM {tasks}"
+      "sql": "SELECT N'انحراف التكلفة' AS label, SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "الساعات الفعلية",
@@ -207,7 +221,7 @@
       "title": "الميزانية المخططة مقابل الفعلية حسب الربع",
       "type": "bar",
       "table": "tasks",
-      "sql": "SELECT TOP 16 CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) AS [الربع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} WHERE [تاريخ الانتهاء المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) ORDER BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط]))",
+      "sql": "SELECT TOP 16 CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) AS [الربع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة] WHERE [تاريخ الانتهاء المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) ORDER BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط]))",
       "xKey": "الربع",
       "series": [
         {
@@ -224,7 +238,7 @@
       "title": "الميزانية مقابل التكلفة الفعلية حسب القسم",
       "type": "bar",
       "table": "tasks",
-      "sql": "SELECT TOP 12 [القسم] AS [القسم], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} GROUP BY [القسم] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "sql": "SELECT TOP 12 [القسم] AS [القسم], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة] GROUP BY [القسم] ORDER BY SUM([الميزانية المخططة]) DESC",
       "xKey": "القسم",
       "series": [
         {
@@ -241,7 +255,7 @@
       "title": "الميزانية مقابل التكلفة الفعلية حسب المشروع",
       "type": "bar",
       "table": "tasks",
-      "sql": "SELECT TOP 12 [المشروع] AS [المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} GROUP BY [المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "sql": "SELECT TOP 12 [المشروع] AS [المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة] GROUP BY [المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
       "xKey": "المشروع",
       "series": [
         {
@@ -288,7 +302,7 @@
       "title": "نسبة انحراف التكلفة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "درجة كفاءة مديري المشاريع",
@@ -363,19 +377,19 @@
       "title": "الميزانية الفعلية",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks}"
+      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "الميزانية المخططة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks}"
+      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "نسبة انحراف التكلفة",
       "type": "kpi",
       "table": "tasks",
-      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة]"
     },
     {
       "title": "الساعات الفعلية",
@@ -405,7 +419,7 @@
       "title": "الميزانية المخططة مقابل الفعلية حسب حالة المشروع",
       "type": "bar",
       "table": "tasks",
-      "sql": "SELECT TOP 12 [حالة المشروع] AS [حالة المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "sql": "SELECT TOP 12 [حالة المشروع] AS [حالة المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة] WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
       "xKey": "حالة المشروع",
       "series": [
         {
@@ -422,7 +436,7 @@
       "title": "تفاصيل مهام المشاريع",
       "type": "table",
       "table": "tasks",
-      "sql": "SELECT TOP 15 [القسم], [المشروع], [المهمة], [حالة المهمة], [الأولوية], CONVERT(NVARCHAR(10), [تاريخ البدء الفعلي], 23) AS [تاريخ البدء الفعلي], CONVERT(NVARCHAR(10), [تاريخ الانتهاء الفعلي], 23) AS [تاريخ الانتهاء الفعلي], DATEDIFF(DAY, [تاريخ البدء الفعلي], [تاريخ الانتهاء الفعلي]) AS [المدة بالأيام], [حالة المشروع], [مستوى المخاطر], [الميزانية الفعلية], [الميزانية المخططة], [الميزانية الفعلية] - [الميزانية المخططة] AS [انحراف التكلفة], 100.0 * ([الميزانية الفعلية] - [الميزانية المخططة]) / NULLIF([الميزانية المخططة], 0) AS [نسبة انحراف التكلفة] FROM {tasks} ORDER BY [الميزانية الفعلية] DESC"
+      "sql": "SELECT TOP 15 t.[رقم المهمة] AS [رقم المهمة], [القسم], [المشروع], [المهمة], [حالة المهمة], [الأولوية], CONVERT(NVARCHAR(10), [تاريخ البدء الفعلي], 23) AS [تاريخ البدء الفعلي], CONVERT(NVARCHAR(10), [تاريخ الانتهاء الفعلي], 23) AS [تاريخ الانتهاء الفعلي], DATEDIFF(DAY, [تاريخ البدء الفعلي], [تاريخ الانتهاء الفعلي]) AS [المدة بالأيام], [حالة المشروع], [مستوى المخاطر], [الميزانية الفعلية], [الميزانية المخططة], [الميزانية الفعلية] - [الميزانية المخططة] AS [انحراف التكلفة], 100.0 * ([الميزانية الفعلية] - [الميزانية المخططة]) / NULLIF([الميزانية المخططة], 0) AS [نسبة انحراف التكلفة] FROM {tasks} t LEFT JOIN {costs} c ON c.[رقم المهمة] = t.[رقم المهمة] ORDER BY [الميزانية الفعلية] DESC"
     }
   ]
 }

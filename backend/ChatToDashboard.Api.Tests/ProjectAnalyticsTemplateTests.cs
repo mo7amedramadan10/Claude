@@ -5,7 +5,7 @@ using Xunit;
 namespace ChatToDashboard.Api.Tests;
 
 /// <summary>نموذج «تحليلات إدارة المشاريع»: في الكتالوج بصفحاته الثلاث، العناوين فريدة داخل كل صفحة (المؤشرات تتكرر بين
-/// الصفحات بالجملة نفسها)، صفحة بياناته بجدول مهام واحد، ومدخل المعاينة بالعناوين والصفحات نفسها.</summary>
+/// الصفحات بالجملة نفسها)، صفحة بياناته بجدولين (المهام والتكاليف)، ومدخل المعاينة بالعناوين والصفحات نفسها.</summary>
 public class ProjectAnalyticsTemplateTests
 {
     private static string ApiRoot()
@@ -27,7 +27,9 @@ public class ProjectAnalyticsTemplateTests
         var contracts = new TemplateDataContracts(Path.Combine(ApiRoot(), "Templates", "Contracts"));
         var c = contracts.Find(t.Id);
         Assert.NotNull(c);
-        Assert.Single(c!.Tables);
+        // جدولان مربوطان برقم المهمة: المهام (إدارة المشاريع) والتكاليف (المالية).
+        Assert.Equal(new[] { "tasks", "costs" }, c!.Tables.Select(x => x.Key));
+        Assert.All(c.Tables, x => Assert.Contains(x.Columns, col => col.Name == "رقم المهمة" && col.Key));
         // العنوان المكرر بين الصفحات له الجملة نفسها في العقد.
         Assert.All(c.Widgets.GroupBy(w => w.Title), g => Assert.Single(g.Select(w => w.Sql).Distinct()));
         Assert.Contains(c.Filters, f => f.Column == "مستوى خبرة الموظف");
