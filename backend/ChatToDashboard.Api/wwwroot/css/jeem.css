@@ -4861,3 +4861,8 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 }
 @media (prefers-reduced-motion: reduce) { #dash-data-modal .dd-view { transition: none; } }
 #dash-data-modal button.dd-badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); }
+
+/* صفحة بيانات النموذج: حالة تحميل الربط والمصادر وخطؤه (2026-12-09) */
+.dd-tpl-stwait { display: flex; justify-content: center; padding: 18px 0 6px; }
+.dd-tpl-sterr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--danger, #c0392b) 8%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--danger, #c0392b) 30%, transparent); }

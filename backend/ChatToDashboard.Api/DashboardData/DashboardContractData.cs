@@ -75,13 +75,27 @@ public static class ContractMatcher
         _ => true,
     };
 
+    // التوحيد والتخمين من الاسم مكلفان (قواعد مرادفات لكل مفهوم)، والاقتراح يقارن كل عمود عقد بكل عمود في كل ملف — فكانت
+    // صفحة البيانات تأخذ ثوانٍ في كيان بملفات كثيرة (2026-12-09). النتيجة تُحفظ لكل اسم مرة واحدة (حد أقصى ثم تُفرَّغ).
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Norm, string? Guess)> NameMemo = new(StringComparer.Ordinal);
+    private const int NameMemoLimit = 50_000;
+
+    private static (string Norm, string? Guess) NameInfo(string name)
+    {
+        if (NameMemo.TryGetValue(name, out var v)) return v;
+        if (NameMemo.Count >= NameMemoLimit) NameMemo.Clear();
+        v = (ConceptCatalog.Normalize(name), ConceptCatalog.GuessFromName(name)?.Concept.Id);
+        NameMemo[name] = v;
+        return v;
+    }
+
     private static string? ConceptOf(string name, string? stored) =>
-        !string.IsNullOrWhiteSpace(stored) ? stored : ConceptCatalog.GuessFromName(name)?.Concept.Id;
+        !string.IsNullOrWhiteSpace(stored) ? stored : NameInfo(name).Guess;
 
     internal static int Score(TemplateDataColumn c, ContractSourceColumn s)
     {
         if (!Compatible(c.Type, s.Kind)) return 0;
-        if (ConceptCatalog.Normalize(c.Name) == ConceptCatalog.Normalize(s.Name)) return 3;
+        if (NameInfo(c.Name).Norm == NameInfo(s.Name).Norm) return 3;
         var want = ConceptOf(c.Name, c.Concept);
         var have = ConceptOf(s.Name, s.Concept);
         if (want is not null && have is not null && want == have) return 2;

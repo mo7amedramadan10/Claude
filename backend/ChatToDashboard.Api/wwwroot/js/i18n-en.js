@@ -2530,6 +2530,8 @@ window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
 });
 // صفحة بيانات النموذج بأقسام (ملخص الحالة، التبويبات)
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'جارٍ تحميل المصادر والربط…':'Loading sources and column links…',
+  'أعد المحاولة':'Try again',
   'حالة صفحة البيانات': 'Data page status',
   'بلا مصدر بعد': 'No source yet',
   'مكتوب في اللوحة': 'Typed in the dashboard',
@@ -2549,6 +2551,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   'اختر الملف المصدر من «المصدر» أعلاه، فيقترح جيم مقابل كل عمود وتعدّله هنا.': 'Choose the source file under “Source” above; Jeem suggests a match for each column and you can adjust it here.',
 });
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  'تعذّر تحميل حالة صفحة البيانات ({}).':'Could not load the data page status ({1}).',
   '{} من {}': '{1} of {2}',
   '{} عمود بلا مقابل': '{1} columns without a match',
   '{} عمود بلا مقابل — اربطه': '{1} columns without a match — link them',

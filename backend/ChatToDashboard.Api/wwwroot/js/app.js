@@ -14139,15 +14139,25 @@ function ddOpenTemplate(contract, name, opts) {
 async function ddTplLoadState() {
   const T = DD.tpl; const hid = T?.hid || state.currentHistoryId;
   if (!T?.dashboard || !hid) return;
+  // حالة التحميل والخطأ ظاهرتان (2026-12-09: كانت الصفحة تُعرض بلا شريط المصدر وتقول «اختر الملف من المصدر أعلاه» حتى يصل
+  // الرد، وتبقى كذلك بصمت إن فشل).
+  if (!T.st) { T.stErr = ''; T.stWait = true; ddRenderTemplate(); }
+  let err = '';
   try {
     const r = await fetch(`/api/dashboard-contract/${encodeURIComponent(hid)}`);
-    if (!r.ok) return;
-    const st = await r.json();
+    const st = await r.json().catch(() => null);
     if (DD.tpl !== T) return;
-    T.hid = hid; T.st = st; T.rows = {};
-    ddTplShowNewTab(T);
-    ddRenderTemplate();
-  } catch { /* الصفحة تبقى بأعمدتها بلا ربط */ }
+    if (r.ok && st) {
+      T.hid = hid; T.st = st; T.rows = {}; T.stWait = false; T.stErr = '';
+      ddTplShowNewTab(T);
+      ddRenderTemplate();
+      return;
+    }
+    err = st?.error || `تعذّر تحميل حالة صفحة البيانات (${r.status}).`;
+  } catch { err = 'تعذّر الاتصال بالخادم.'; }
+  if (DD.tpl !== T) return;
+  T.stWait = false;
+  if (!T.st) { T.stErr = err; ddRenderTemplate(); }
 }
 function ddTplLink(key) { return DD.tpl?.st?.tables.find(x => x.key === key) || null; }
 async function ddTplLoadRows(key) {
@@ -14501,7 +14511,8 @@ function ddRenderTemplate() {
   const viewTabs = `<div class="dd-views" role="tablist" aria-label="أقسام صفحة البيانات">${views.map(([k, ic, l, n, warn]) =>
     `<button type="button" role="tab" id="dd-view-${k}" class="dd-view${k === view ? ' on' : ''}" aria-selected="${k === view}" aria-controls="dd-panel-${k}" data-dd-view="${k}"><span aria-hidden="true">${ic}</span> ${l}${n ? ` <small class="${warn ? 'warn' : ''}">${n}</small>` : ''}</button>`).join('')}</div>`;
   const panel = (k, html) => `<div class="dd-panel" id="dd-panel-${k}" role="tabpanel" aria-labelledby="dd-view-${k}"${k === view ? '' : ' hidden'}>${html}</div>`;
-  const mapCards = !src && !manual
+  const mapCards = T.dashboard && !st ? ''
+    : !src && !manual
     ? '<p class="dd-empty-note"><span aria-hidden="true">☝️</span> اختر الملف المصدر من «المصدر» أعلاه، فيقترح جيم مقابل كل عمود وتعدّله هنا.</p>'
     : `<div class="dd-map-grid">${cols.map(col => {
         const m = mapOf(col); const cls = !live(col) ? 'dropped' : m ? 'ok' : 'miss';
@@ -14521,6 +14532,9 @@ function ddRenderTemplate() {
         ${manual ? `<span class="dd-badge st-mapped"><span aria-hidden="true">✍️</span> مكتوب يدويًا في هذه اللوحة</span>` : unmapped && (src || sug) ? `<button type="button" class="dd-badge st-nomatch" data-dd-view="map"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل — اربطه</button>` : ''}
       </div>
       ${srcBar}
+      ${T.dashboard && !st ? (T.stErr
+        ? `<div class="dd-tpl-sterr" role="alert"><span aria-hidden="true">⚠️</span> <span>${esc(T.stErr)}</span> <button type="button" class="btn ghost small" id="dd-tpl-retry">أعد المحاولة</button></div>`
+        : `<div class="dd-tpl-stwait" role="status">${typeof JEEM_LOADER !== 'undefined' ? JEEM_LOADER.html({ title: 'جارٍ تحميل المصادر والربط…', size: 32 }) : 'جارٍ تحميل المصادر والربط…'}</div>`) : ''}
       ${ddTplApplyHtml(T)}
     </section>
     ${viewTabs}
@@ -14621,6 +14635,7 @@ function ddRenderTemplate() {
   body.querySelectorAll('.dd-tpl-valpick').forEach(sel => sel.addEventListener('change', () =>
     ddTplSetValue(t.key, sel.dataset.col, sel.dataset.val, sel.value === '__none' ? null : sel.value)));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
+  el('dd-tpl-retry')?.addEventListener('click', () => ddTplLoadState());
   el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
   el('dd-tpl-rematch')?.addEventListener('click', () => {
     if (!confirm('سيختار جيم عمود الملف المناسب لكل عمود من جديد بقراءة قيمه، ويستبدل أي اختيار يدوي سابق في هذا الجدول. متابعة؟')) return;
