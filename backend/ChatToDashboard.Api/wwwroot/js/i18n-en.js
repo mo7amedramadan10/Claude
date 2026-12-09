@@ -2528,3 +2528,33 @@ window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
   "سيُفرَّغ الجدول وتُحذف الصفوف المكتوبة يدويًا ({} صف). متابعة؟": "The table will be emptied and the {1} manually typed rows deleted. Continue?",
   "لا توجد صفوف صالحة في الملف. أول قيمة مرفوضة: {}": "No valid rows in the file. First rejected value: {1}",
 });
+// صفحة بيانات النموذج بأقسام (ملخص الحالة، التبويبات)
+window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'حالة صفحة البيانات': 'Data page status',
+  'بلا مصدر بعد': 'No source yet',
+  'مكتوب في اللوحة': 'Typed in the dashboard',
+  'اختر ملفًا أو اكتب البيانات بنفسك': 'Choose a file or type the data yourself',
+  'الأعمدة المربوطة': 'Linked columns',
+  'كلها تُكتب هنا': 'All typed here',
+  'كل عمود له مقابل في المصدر': 'Every column has a source match',
+  'مقابلة القيم': 'Value mapping',
+  'مكتملة': 'Complete',
+  'عناصر اللوحة': 'Dashboard widgets',
+  'كلها تُحسب من هذه الصفحة': 'All computed from this page',
+  'أقسام صفحة البيانات': 'Data page sections',
+  'ربط الأعمدة': 'Column linking',
+  'بلا مقابل': 'No match',
+  'حُذف عنصره': 'Widget removed',
+  'إجراءات': 'Actions',
+  'اختر الملف المصدر من «المصدر» أعلاه، فيقترح جيم مقابل كل عمود وتعدّله هنا.': 'Choose the source file under “Source” above; Jeem suggests a match for each column and you can adjust it here.',
+});
+window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {}, {
+  '{} من {}': '{1} of {2}',
+  '{} عمود بلا مقابل': '{1} columns without a match',
+  '{} عمود بلا مقابل — اربطه': '{1} columns without a match — link them',
+  '{} بلا مقابل': '{1} without a match',
+  '{} عمود بقيم معتمدة': '{1} columns with approved values',
+  '{} ينتظر بياناته': '{1} waiting for data',
+  '{} ناقص': '{1} missing',
+  'هذه الجداول والأعمدة نفسها في كل لوحة تُبنى على نموذج {}، وكل عناصر اللوحة تُحسب منها.': 'These same tables and columns are used by every dashboard built on {1}, and all its widgets are computed from them.',
+});

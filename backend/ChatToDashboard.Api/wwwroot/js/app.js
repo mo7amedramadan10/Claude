@@ -14358,10 +14358,10 @@ function ddTplValuesHtml(T, link) {
       ${items ? `<ul>${items}</ul>` : ''}
       ${same.length ? `<p class="muted">مطابقة كما هي: ${same.map(v => esc(v.value)).join('، ')}</p>` : ''}</div>`;
   }).join('');
-  return `<details class="dd-tpl-vals"${pending || T.valsOpen ? ' open' : ''}><summary><span aria-hidden="true">🔁</span> مقابلة القيم
-    ${pending ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(pending)} قيمة بلا مقابل</span>` : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل القيم مقابَلة</span>'}</summary>
+  return `<div class="dd-tpl-vals"><div class="dd-vals-head">
+    ${pending ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(pending)} قيمة بلا مقابل</span>` : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل القيم مقابَلة</span>'}</div>
     <p class="dd-info">قيم ملفك تبقى كما هي في البيانات والرسوم والفلاتر. هنا فقط تحدّد ما تعنيه كل قيمة من قيم النموذج، فتعدّ الرسمة «Won» مثلًا ضمن «مكسوبة». القيمة بلا مقابل لا تدخل في الرسوم التي تبحث عن قيمة نموذج بعينها.</p>
-    ${rows}</details>`;
+    <div class="dd-val-cols">${rows}</div></div>`;
 }
 async function ddTplSetValue(key, column, value, to) {
   const T = DD.tpl; if (!T?.hid || T.busy) return;
@@ -14416,12 +14416,9 @@ function ddRenderTemplate() {
       ${st.canEnter && !st.canEdit && !manual ? `<button type="button" class="btn primary small" id="dd-tpl-tomanual" ${canEnter ? '' : 'disabled'}><span aria-hidden="true">✍️</span> ${src ? 'عدّل البيانات يدويًا' : 'اكتب البيانات بنفسك'}</button>` : ''}
       ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
     </div>
-    ${sug && sugSrc && st.canEdit && !ddTplDirectWidgets(T).length ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.
-      <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : ''}
-    ${!(st.sources || []).length && st.canEdit && !manual ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا، أو اختر «اكتب البيانات بنفسك».</p>' : ''}
-    ${ddTplAdoptHtml(T)}
-    ${ddTplValuesHtml(T, link)}
-    ${ddTplApplyHtml(T)}`;
+    ${!(st.sources || []).length && st.canEdit && !manual ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا، أو اختر «اكتب البيانات بنفسك».</p>' : ''}`;
+  const sugHtml = st && sug && sugSrc && st.canEdit && !ddTplDirectWidgets(T).length ? `<div class="dd-tpl-sug"><span aria-hidden="true">💡</span> <span>اقتراح: «${esc(sugSrc.name)}» يطابق ${ddNum(sug.matched)} من ${ddNum(t.columns.length)} عمود.</span>
+      <button type="button" class="btn primary small" id="dd-tpl-apply" ${canEdit ? '' : 'disabled'}>طبّق الاقتراح واملأ</button></div>` : '';
   const subCell = col => {
     if (!live(col)) return '<span class="dd-tpl-miss">حُذف عنصره من اللوحة</span>';
     if (manual) return `<span class="dd-tpl-from"><span aria-hidden="true">✍️</span> يُكتب هنا</span>`;
@@ -14434,6 +14431,13 @@ function ddRenderTemplate() {
       </select>`;
     }
     return m ? `<span class="dd-tpl-from"><span aria-hidden="true">←</span> ${esc(m)}</span>` : '<span class="dd-tpl-miss"><span aria-hidden="true">✕</span> لا يوجد له مقابل</span>';
+  };
+  const headCell = col => {
+    const m = mapOf(col);
+    const state = !live(col) ? '<span class="dd-th-m">حُذف عنصره</span>'
+      : manual ? '' : m ? `<span class="dd-th-m ok"><span aria-hidden="true">←</span> ${esc(m)}</span>`
+      : '<span class="dd-th-m miss"><span aria-hidden="true">✕</span> بلا مقابل</span>';
+    return `<span class="dd-th-n">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</span><span class="dd-th-t">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${state}`;
   };
   const editRows = manual && !!st?.canEnter;
   const vals = editRows ? cols.filter(col => (col.values || []).length).map(col =>
@@ -14460,30 +14464,74 @@ function ddRenderTemplate() {
     if ((col.filters || []).length) parts.push(`فلتر: ${col.filters.join('، ')}`);
     return parts.join(' · ') || 'لا عنصر يستخدمه';
   };
+  // ملخص الحالة أعلى الصفحة: المصدر، الأعمدة المربوطة، مقابلة القيم، عناصر اللوحة
+  const liveCols = t.columns.filter(live);
+  const mappedN = liveCols.filter(col => mapOf(col)).length;
+  const valList = link?.values || [];
+  const valPending = valList.reduce((n, x) => n + x.sourceValues.filter(v => v.status === 'pending' || v.status === 'none').length, 0);
+  const ws = ddTplWidgetsOf(T);
+  const tplTitles = new Set(); c.tables.forEach(x => x.columns.forEach(col => (col.widgets || []).forEach(w => tplTitles.add(w))));
+  const tws = ws ? ws.filter(w => tplTitles.has(w.templateTitle || w.title)) : null;
+  const doneN = tws ? tws.filter(w => !w.noData).length : 0;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const meter = (a, b) => `<span class="dd-meter" role="img" aria-label="${ddNum(pct(a, b))}٪"><i style="width:${pct(a, b)}%"></i></span>`;
+  const stat = (cls, icon, label, value, sub, extra) => `<div class="dd-stat ${cls}"><span class="dd-stat-l"><span aria-hidden="true">${icon}</span> ${label}</span><b class="dd-stat-v">${value}</b>${extra || ''}${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const stats = !st ? '' : `<section class="dd-stats" aria-label="حالة صفحة البيانات">
+    ${stat(src || manual ? 'ok' : 'warn', src ? '🗂️' : manual ? '✍️' : '⚪', 'المصدر', src ? esc(src.name) : manual ? 'مكتوب في اللوحة' : 'بلا مصدر بعد',
+      src || manual ? `${ddNum(link.rows || 0)} صف${src && link.filledAt ? ` · مُلئ ${esc(formatUpdatedAt(new Date(link.filledAt)))}` : ''}` : 'اختر ملفًا أو اكتب البيانات بنفسك')}
+    ${stat(manual || mappedN === liveCols.length ? 'ok' : mappedN ? 'warn' : 'bad', manual || mappedN === liveCols.length ? '✓' : '✕', 'الأعمدة المربوطة',
+      manual ? 'كلها تُكتب هنا' : `${ddNum(mappedN)} من ${ddNum(liveCols.length)}`, manual ? '' : mappedN === liveCols.length ? 'كل عمود له مقابل في المصدر' : `${ddNum(liveCols.length - mappedN)} عمود بلا مقابل`, manual ? '' : meter(mappedN, liveCols.length))}
+    ${valList.length ? stat(valPending ? 'warn' : 'ok', valPending ? '⚠' : '✓', 'مقابلة القيم', valPending ? `${ddNum(valPending)} بلا مقابل` : 'مكتملة', `${ddNum(valList.length)} عمود بقيم معتمدة`) : ''}
+    ${tws && tws.length ? stat(doneN === tws.length ? 'ok' : doneN ? 'warn' : 'bad', doneN === tws.length ? '✓' : '⏳', 'عناصر اللوحة', `${ddNum(doneN)} من ${ddNum(tws.length)}`,
+      doneN === tws.length ? 'كلها تُحسب من هذه الصفحة' : `${ddNum(tws.length - doneN)} ينتظر بياناته`, meter(doneN, tws.length)) : ''}
+  </section>`;
+  // أقسام الصفحة: الجدول، ربط الأعمدة، مقابلة القيم، تعريف الأعمدة
+  const views = [['data', '▦', 'البيانات', rowsData?.total != null ? ddNum(rowsData.total) : (link?.rows ? ddNum(link.rows) : '')],
+    ...(manual ? [] : [['map', '⇄', 'ربط الأعمدة', mappedN < liveCols.length ? `${ddNum(liveCols.length - mappedN)} ناقص` : '', mappedN < liveCols.length]]),
+    ...(valList.length ? [['values', '🔁', 'مقابلة القيم', valPending ? ddNum(valPending) : '', !!valPending]] : []),
+    ['defs', 'ℹ', 'تعريف الأعمدة', ddNum(cols.length)]];
+  if (!views.some(v => v[0] === T.view)) T.view = src || manual ? 'data' : 'map';
+  const view = T.view;
+  const viewTabs = `<div class="dd-views" role="tablist" aria-label="أقسام صفحة البيانات">${views.map(([k, ic, l, n, warn]) =>
+    `<button type="button" role="tab" id="dd-view-${k}" class="dd-view${k === view ? ' on' : ''}" aria-selected="${k === view}" aria-controls="dd-panel-${k}" data-dd-view="${k}"><span aria-hidden="true">${ic}</span> ${l}${n ? ` <small class="${warn ? 'warn' : ''}">${n}</small>` : ''}</button>`).join('')}</div>`;
+  const panel = (k, html) => `<div class="dd-panel" id="dd-panel-${k}" role="tabpanel" aria-labelledby="dd-view-${k}"${k === view ? '' : ' hidden'}>${html}</div>`;
+  const mapCards = !src && !manual
+    ? '<p class="dd-empty-note"><span aria-hidden="true">☝️</span> اختر الملف المصدر من «المصدر» أعلاه، فيقترح جيم مقابل كل عمود وتعدّله هنا.</p>'
+    : `<div class="dd-map-grid">${cols.map(col => {
+        const m = mapOf(col); const cls = !live(col) ? 'dropped' : m ? 'ok' : 'miss';
+        return `<div class="dd-mapc ${cls}"><div class="dd-mapc-h"><b>${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</b><span class="dd-chip-t">${esc(DD_TPL_TYPE[col.type] || col.type)}</span></div>
+          ${col.note ? `<p class="dd-mapc-n">${esc(col.note)}</p>` : ''}${subCell(col)}</div>`;
+      }).join('')}</div>`;
   body.innerHTML = `
+    ${stats}
     ${ddTplShareHtml(T)}
-    <p class="dd-info">هذه صفحة البيانات الثابتة لنموذج <b>${esc(T.name || c.id)}</b>: الجداول والأعمدة نفسها في كل لوحة تُبنى عليه، وكل عناصر اللوحة تُحسب منها.${c.interactive ? ' (نموذج تفاعلي: أسماء الأعمدة هنا هي المفاتيح التي يقرؤها المحرّك.)' : ''}</p>
+    ${ddTplAdoptHtml(T)}
+    ${sugHtml}
     ${c.tables.length > 1 ? `<div class="dd-tabs" role="tablist" aria-label="جداول النموذج">${c.tables.map(x =>
       `<button type="button" role="tab" class="dd-tab${x.key === t.key ? ' on' : ''}" aria-selected="${x.key === t.key}" data-dd-ttab="${esc(x.key)}">${esc(x.name)}<small>${ddNum(count(x))} عمود</small></button>`).join('')}</div>` : ''}
-    <div class="dd-tpl-head">
-      <span><b>${esc(t.name)}</b>${t.grain ? ` — ${esc(t.grain)}` : ''}</span>
-      ${manual ? `<span class="dd-badge st-mapped"><span aria-hidden="true">✍️</span> مكتوب يدويًا في هذه اللوحة</span>` : unmapped ? `<span class="dd-badge st-nomatch"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل في المصدر بعد</span>`
-        : '<span class="dd-badge st-mapped"><span aria-hidden="true">✓</span> كل الأعمدة لها مقابل</span>'}
-    </div>
-    ${srcBar}
-    <div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
+    <section class="dd-card">
+      <div class="dd-tpl-head">
+        <div class="dd-tpl-title"><b>${esc(t.name)}</b>${t.grain ? `<small>${esc(t.grain)}</small>` : ''}</div>
+        ${manual ? `<span class="dd-badge st-mapped"><span aria-hidden="true">✍️</span> مكتوب يدويًا في هذه اللوحة</span>` : unmapped && (src || sug) ? `<button type="button" class="dd-badge st-nomatch" data-dd-view="map"><span aria-hidden="true">✕</span> ${ddNum(unmapped)} عمود بلا مقابل — اربطه</button>` : ''}
+      </div>
+      ${srcBar}
+      ${ddTplApplyHtml(T)}
+    </section>
+    ${viewTabs}
+    ${panel('data', `<div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
       <table class="dd-table dd-tpl-table">
         <thead>
-          <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${col.key ? '<span aria-hidden="true">🔑</span> ' : ''}${esc(col.name)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act"></th>' : ''}</tr>
-          <tr class="dd-tpl-sub">${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}"><span class="dd-tpl-type">${esc(DD_TPL_TYPE[col.type] || col.type)}</span>${subCell(col)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act" aria-label="إجراءات"></th>' : ''}</tr>
+          <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${headCell(col)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act"><span class="visually-hidden">إجراءات</span></th>' : ''}</tr>
         </thead>
         <tbody>${bodyRows}</tbody>
       </table>
       ${vals}
     </div>
-    ${rowsData?.rows?.length && rowsData.total > rowsData.rows.length ? `<p class="dd-info">يُعرض أول ${ddNum(rowsData.rows.length)} من ${ddNum(rowsData.total)} صف.</p>` : ''}
-    ${dropped.length ? `<p class="dd-info dd-tpl-droppednote"><span aria-hidden="true">ℹ️</span> ${dropped.length === 1 ? 'عمود واحد سقط' : `${ddNum(dropped.length)} أعمدة سقطت`} من الصفحة لأن عناصرها حُذفت من هذه اللوحة: ${dropped.map(x => esc(x.name)).join('، ')}. <button type="button" class="link-btn" id="dd-tpl-dropped">${T.showDropped ? 'إخفاؤها' : 'إظهارها'}</button></p>` : ''}
-    <h4 class="dd-tpl-h">تعريف الأعمدة</h4>
+    ${rowsData?.rows?.length && rowsData.total > rowsData.rows.length ? `<p class="dd-foot-note">يُعرض أول ${ddNum(rowsData.rows.length)} من ${ddNum(rowsData.total)} صف.</p>` : ''}
+    ${dropped.length ? `<p class="dd-foot-note dd-tpl-droppednote"><span aria-hidden="true">ℹ️</span> ${dropped.length === 1 ? 'عمود واحد سقط' : `${ddNum(dropped.length)} أعمدة سقطت`} من الصفحة لأن عناصرها حُذفت من هذه اللوحة: ${dropped.map(x => esc(x.name)).join('، ')}. <button type="button" class="link-btn" id="dd-tpl-dropped">${T.showDropped ? 'إخفاؤها' : 'إظهارها'}</button></p>` : ''}`)}
+    ${manual ? '' : panel('map', mapCards)}
+    ${valList.length ? panel('values', ddTplValuesHtml(T, link)) : ''}
+    ${panel('defs', `<p class="dd-info">هذه الجداول والأعمدة نفسها في كل لوحة تُبنى على نموذج <b>${esc(T.name || c.id)}</b>، وكل عناصر اللوحة تُحسب منها.${c.interactive ? ' (نموذج تفاعلي: أسماء الأعمدة هنا هي المفاتيح التي يقرؤها المحرّك.)' : ''}</p>
     <div class="dd-table-wrap dd-tpl-defs">
       <table class="dd-table">
         <thead><tr><th scope="col">العمود</th><th scope="col">النوع</th><th scope="col">ما يُكتب فيه</th><th scope="col">القيم المعتمدة</th><th scope="col">يستخدمه</th></tr></thead>
@@ -14495,7 +14543,17 @@ function ddRenderTemplate() {
           <td title="${esc(((present ? (col.widgets || []).filter(w => present.has(w)) : col.widgets) || []).join('، '))}">${esc(usedText(col))}</td>
         </tr>`).join('')}</tbody>
       </table>
-    </div>`;
+    </div>`)}`;
+  body.querySelectorAll('.dd-badge[data-dd-view]').forEach(b => b.addEventListener('click', () => { T.view = b.dataset.ddView; ddRenderTemplate(); }));
+  body.querySelectorAll('.dd-view[data-dd-view]').forEach((b, i, all) => {
+    b.addEventListener('click', () => { T.view = b.dataset.ddView; ddRenderTemplate(); el('dd-view-' + T.view)?.focus(); });
+    b.addEventListener('keydown', e => {
+      const rtl = document.documentElement.dir !== 'ltr';
+      const step = e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : e.key === 'ArrowRight' ? (rtl ? -1 : 1) : 0;
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : step ? (i + step + all.length) % all.length : -1;
+      if (to < 0) return; e.preventDefault(); all[to].click();
+    });
+  });
   body.querySelectorAll('[data-dd-ttab]').forEach(b => b.addEventListener('click', () => { T.table = b.dataset.ddTtab; ddRenderTemplate(); }));
   el('dd-tpl-dropped')?.addEventListener('click', () => { T.showDropped = !T.showDropped; ddRenderTemplate(); });
   el('dd-tpl-applynow')?.addEventListener('click', ddTplApplyNow);
@@ -14554,7 +14612,6 @@ function ddRenderTemplate() {
   });
   ddTplBindShare(T);
   // القسم يبقى مفتوحًا أو مطويًا كما تركه المستخدم عبر إعادة الرسم (لا يُطوى بعد مقابلة آخر قيمة).
-  body.querySelector('.dd-tpl-vals')?.addEventListener('toggle', e => { T.valsOpen = e.target.open; });
   body.querySelectorAll('.dd-tpl-valpick').forEach(sel => sel.addEventListener('change', () =>
     ddTplSetValue(t.key, sel.dataset.col, sel.dataset.val, sel.value === '__none' ? null : sel.value)));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));

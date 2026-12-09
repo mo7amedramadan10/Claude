@@ -4778,3 +4778,86 @@ body.is-datapage #dd-close { display: none; }
 #dash-data-modal .dd-tpl-share-results li > span, #dash-data-modal .dd-tpl-share-list li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #dash-data-modal .dd-tpl-entrant { border-inline-start: 3px solid var(--brand, var(--primary)); padding-inline-start: 10px; }
 @media (max-width: 640px) { #dash-data-modal .dd-who { display: none; } }
+
+/* صفحة بيانات النموذج — تصميم بأقسام: ملخص الحالة، بطاقة المصدر، تبويبات (البيانات/ربط الأعمدة/مقابلة القيم/تعريف الأعمدة) */
+#dash-data-modal .dd-body { gap: 14px; }
+#dash-data-modal .dd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; flex: none; }
+#dash-data-modal .dd-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+#dash-data-modal .dd-stat-l { font-size: var(--fs-xs); color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+#dash-data-modal .dd-stat-l > span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
+  background: var(--surface-2, #F3F5F7); color: var(--ink-2, var(--ink)); }
+#dash-data-modal .dd-stat.ok .dd-stat-l > span { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+#dash-data-modal .dd-stat.warn .dd-stat-l > span { color: #8a5a00; background: color-mix(in srgb, var(--warn) 18%, transparent); }
+#dash-data-modal .dd-stat.bad .dd-stat-l > span { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+#dash-data-modal .dd-stat-v { font-size: 18px; line-height: 1.35; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#dash-data-modal .dd-stat small { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+#dash-data-modal .dd-meter { display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 2px 0; }
+#dash-data-modal .dd-meter i { display: block; height: 100%; border-radius: inherit; background: var(--brand-600, #127DBD); }
+#dash-data-modal .dd-stat.ok .dd-meter i { background: var(--ok); }
+#dash-data-modal .dd-stat.warn .dd-meter i { background: var(--warn); }
+#dash-data-modal .dd-stat.bad .dd-meter i { background: var(--danger); }
+#dash-data-modal .dd-card { flex: none; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+#dash-data-modal .dd-card .dd-tpl-head { margin: 0; }
+#dash-data-modal .dd-tpl-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#dash-data-modal .dd-tpl-title b { font-size: 16px; }
+#dash-data-modal .dd-tpl-title small { color: var(--ink-3); font-size: var(--fs-xs); }
+#dash-data-modal .dd-card .dd-tpl-src { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+#dash-data-modal .dd-card .dd-tpl-src select { min-height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+#dash-data-modal .dd-card .dd-tpl-applied { margin: 0; padding: 0; border: 0; background: none; }
+#dash-data-modal .dd-tpl-sug, #dash-data-modal .dd-tpl-adopt { margin: 0; flex: none; border-radius: 12px; }
+#dash-data-modal .dd-tpl-sug > span:nth-child(2) { flex: 1 1 260px; min-width: 0; }
+#dash-data-modal .dd-tpl-share { border-radius: 14px; }
+#dash-data-modal .dd-views { display: flex; gap: 4px; flex: none; padding: 4px; border-radius: 12px; background: var(--surface-2, #F3F5F7); overflow-x: auto; scrollbar-width: thin; }
+#dash-data-modal .dd-view { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink-2, var(--ink)); font: inherit;
+  font-size: var(--fs-sm); padding: 8px 14px; border-radius: 9px; cursor: pointer; min-height: 38px; white-space: nowrap; }
+#dash-data-modal .dd-view:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+#dash-data-modal .dd-view.on { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+#dash-data-modal .dd-view:focus-visible { outline: 2px solid var(--brand-600, #127DBD); outline-offset: 1px; }
+#dash-data-modal .dd-view small { font-size: var(--fs-xs); padding: 1px 7px; border-radius: 999px; background: var(--line); color: var(--ink-2, var(--ink)); font-weight: 600; }
+#dash-data-modal .dd-view small.warn { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+#dash-data-modal .dd-panel { display: flex; flex-direction: column; gap: 10px; flex: none; }
+#dash-data-modal .dd-panel[hidden] { display: none; }
+#dash-data-modal .dd-panel .dd-tpl-wrap { border-radius: 14px; max-height: min(68vh, 760px); }
+#dash-data-modal .dd-tpl-table th { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+#dash-data-modal .dd-tpl-table td { padding: 9px 12px; }
+#dash-data-modal .dd-tpl-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2, #F3F5F7) 55%, transparent); }
+#dash-data-modal .dd-tpl-table tbody tr:hover td { background: color-mix(in srgb, var(--brand-600, #127DBD) 6%, transparent); }
+#dash-data-modal .dd-tpl-table th.nomatch { background: color-mix(in srgb, var(--danger) 7%, var(--surface-2, #F3F5F7)); }
+#dash-data-modal .dd-th-n { display: block; font-weight: 700; color: var(--ink); white-space: nowrap; }
+#dash-data-modal .dd-th-t { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 500; color: var(--ink-3); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+#dash-data-modal .dd-th-m { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+#dash-data-modal .dd-th-m.ok { color: var(--ok); }
+#dash-data-modal .dd-th-m.miss { color: var(--danger); }
+#dash-data-modal .dd-foot-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); }
+#dash-data-modal .dd-empty-note { margin: 0; padding: 28px 16px; text-align: center; color: var(--ink-2, var(--ink)); border: 1px dashed var(--line); border-radius: 14px; }
+#dash-data-modal .dd-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+#dash-data-modal .dd-mapc { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); }
+#dash-data-modal .dd-mapc.ok .dd-tpl-colpick { border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok) 5%, var(--surface)); }
+#dash-data-modal .dd-mapc.miss { border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 4%, var(--surface)); }
+#dash-data-modal .dd-mapc.dropped { opacity: .6; }
+#dash-data-modal .dd-mapc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+#dash-data-modal .dd-mapc-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dash-data-modal .dd-chip-t { flex: none; font-size: 11px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+#dash-data-modal .dd-mapc-n { margin: 0; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.6; }
+#dash-data-modal .dd-mapc .dd-tpl-colpick { margin-top: auto; min-height: 36px; font-size: var(--fs-sm); border-radius: 9px; padding: 4px 8px; }
+#dash-data-modal .dd-mapc .dd-tpl-from, #dash-data-modal .dd-mapc .dd-tpl-miss { margin-top: auto; font-size: var(--fs-sm); }
+#dash-data-modal .dd-panel .dd-tpl-vals { margin: 0; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+#dash-data-modal .dd-vals-head { display: flex; gap: 8px; align-items: center; }
+#dash-data-modal .dd-val-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+#dash-data-modal .dd-val-cols .dd-val-col { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+#dash-data-modal .dd-val-cols .dd-val-col ul { grid-template-columns: 1fr; }
+#dash-data-modal .dd-panel .dd-tpl-defs { border-radius: 14px; max-height: min(68vh, 760px); }
+body.is-datapage #dash-data-modal .dd-box { padding: 20px clamp(16px, 3vw, 36px); background: var(--bg, #F7F8FA); }
+body.is-datapage #dash-data-modal .dd-head h3 { font-size: 22px; }
+body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%; margin-inline: auto; }
+:root[data-theme="dark"] #dash-data-modal .dd-view.on { box-shadow: none; outline: 1px solid var(--line); }
+@media (max-width: 640px) {
+  #dash-data-modal .dd-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #dash-data-modal .dd-stat { padding: 10px; }
+  #dash-data-modal .dd-stat-v { font-size: 15px; }
+  #dash-data-modal .dd-card { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #dash-data-modal .dd-view { transition: none; } }
+#dash-data-modal button.dd-badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); }
