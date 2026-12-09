@@ -82,8 +82,14 @@ public class TemplatesController : ControllerBase
     {
         var c = _contracts.Find(id);
         if (c is null) return NotFound(new { error = "لا صفحة بيانات معرَّفة لهذا النموذج بعد." });
+        return Ok(ContractDto(c));
+    }
+
+    /// <summary>عقد بيانات النموذج للواجهة (بلا جمل SQL): الجداول والأعمدة واستخدام كل عمود. يُستخدم أيضًا في صفحة البيانات الكاملة.</summary>
+    internal static object ContractDto(TemplateDataContract c)
+    {
         var usage = TemplateDataContracts.Usage(c);
-        return Ok(new
+        return new
         {
             id = c.Id,
             interactive = c.Interactive,
@@ -111,7 +117,7 @@ public class TemplatesController : ControllerBase
                     };
                 }),
             }),
-        });
+        };
     }
 
     /// <summary>معرّفات النماذج التي لها صفحة بيانات (لإظهار الزر في المعرض).</summary>

@@ -3,6 +3,38 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  // صفحة البيانات الكاملة ومُدخلو البيانات
+  "افتح في تبويب جديد": "Open in a new tab",
+  "صفحة البيانات كاملة في تبويب مستقل — رابطها يُشارَك مع من يُدخل البيانات": "The full data page in its own tab — share its link with whoever enters the data",
+  "شارك صفحة البيانات لإدخال البيانات": "Share the data page for data entry",
+  "رابط صفحة البيانات": "Data page link",
+  "نسخ الرابط": "Copy link",
+  "الرابط يفتحه من تضيفه هنا بالاسم (بعد تسجيل دخوله): يكتب في هذه الصفحة فقط ولا يعدّل اللوحة، وكل تعديل يُسجَّل باسمه. تعديله جدولًا مربوطًا بملف يفصله عن الملف ويصير مكتوبًا يدويًا.": "Only the people you add here by name can open the link (after signing in). They can write on this page only, not edit the dashboard, and every change is recorded under their name. Editing a table linked to a file detaches it from the file and makes it manually typed.",
+  "أضف مُدخلًا من منظمتك": "Add a data entrant from your organization",
+  "ابحث بالاسم…": "Search by name…",
+  "مضاف": "Added",
+  "لا نتائج.": "No results.",
+  "مُدخلو البيانات": "Data entrants",
+  "لا أحد بعد — من تضيفه يرى هذه الصفحة وحدها ويكتب فيها.": "No one yet — the people you add see only this page and write on it.",
+  "إزالة": "Remove",
+  "أُضيف المُدخل — أرسل له الرابط.": "Data entrant added — send them the link.",
+  "أُزيل المُدخل.": "Data entrant removed.",
+  "نُسخ رابط صفحة البيانات.": "Data page link copied.",
+  "انسخ الرابط من الحقل.": "Copy the link from the field.",
+  "أُضفت لإدخال بيانات هذه اللوحة: تكتب في الصفحة وترفع ملفات Excel، وكل تعديل يُسجَّل باسمك. اللوحة نفسها يعدّلها مالكها.": "You were added to enter this dashboard’s data: you can write on this page and upload Excel files, and every change is recorded under your name. The dashboard itself is edited by its owner.",
+  "عدّل البيانات يدويًا": "Edit the data manually",
+  "اكتب البيانات بنفسك": "Type the data yourself",
+  "حُفظ. تُحدَّث عناصر اللوحة تلقائيًا بعد ثوانٍ.": "Saved. The dashboard widgets update automatically in a few seconds.",
+  "أُضيف الصف. تُحدَّث عناصر اللوحة تلقائيًا بعد ثوانٍ.": "Row added. The dashboard widgets update automatically in a few seconds.",
+  "صفحة البيانات": "Data page",
+  "جارٍ تحميل صفحة البيانات…": "Loading the data page…",
+  "تعذّر فتح صفحة البيانات.": "Couldn’t open the data page.",
+  "صفحة البيانات غير موجودة، أو ليست لك صلاحية عليها — اطلب من مالك اللوحة إضافتك مُدخلًا للبيانات.": "The data page doesn’t exist, or you don’t have access to it — ask the dashboard owner to add you as a data entrant.",
+  "تعذّر العثور على منظمة هذا الرابط — اكتب اسم منظمتك.": "Couldn’t find this link’s organization — type your organization’s name.",
+  "إدارة مُدخلي البيانات لمالك اللوحة ومحرّرها.": "Managing data entrants is for the dashboard’s owner and editors.",
+  "إضافة مُدخلي البيانات لمالك اللوحة ومحرّرها.": "Adding data entrants is for the dashboard’s owner and editors.",
+  "اختر مستخدمًا نشطًا من منظمتك.": "Choose an active user from your organization.",
+
   'بيانات هذه اللوحة في صفحة بيانات النموذج.':'This dashboard\'s data lives in the template data page.',
   'عناصرها تُحسب من جداول صفحة بيانات النموذج، لا من ملفاتك مباشرة.':'Its widgets are computed from the template data page tables, not directly from your files.',
   'افتح صفحة بيانات النموذج':'Open the template data page',
@@ -2187,6 +2219,11 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  "{} مُدخل": "{1} entrant(s)",
+  "إزالة {}": "Remove {1}",
+  "صفحة البيانات — {}": "Data page — {1}",
+  "سيُفصل هذا الجدول عن الملف «{}» ويصير مكتوبًا يدويًا: تبقى صفوفه الحالية وتعدّلها هنا، لكنه لن يتحدّث من الملف بعد ذلك. متابعة؟": "This table will be detached from the file “{1}” and become manually typed: its current rows stay and you edit them here, but it will no longer update from the file. Continue?",
+
   "{} قيمة بلا مقابل": "{1} values without a match",
   "قيم النموذج: {}": "Template values: {1}",
   "مطابقة كما هي: {}": "Matching as is: {1}",

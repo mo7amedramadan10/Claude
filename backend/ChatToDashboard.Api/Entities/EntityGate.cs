@@ -14,6 +14,8 @@ public static class EntityGate
     {
         "/api/auth", "/api/entities", "/api/projects", "/api/entity-types", "/api/templates", "/api/presentations",
         "/api/organizations",
+        // صفحة بيانات لوحة: مُدخل البيانات المضاف بالاسم قد لا يكون له دور في أي كيان؛ الصلاحية يفحصها المتحكم بدوره على اللوحة.
+        "/api/dashboard-contract",
     };
 
     public const string Code = "no_entity";

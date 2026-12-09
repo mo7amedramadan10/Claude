@@ -38,7 +38,8 @@ public static class ScreenAccess
         ("/api/chat", Dashboards),
         ("/api/history", Dashboards),
         ("/api/dashboard-data", Dashboards),
-        ("/api/dashboard-contract", Dashboards),
+        // /api/dashboard-contract لا يخضع لصلاحيات الشاشات: صفحة البيانات الكاملة يفتحها مُدخل البيانات بالاسم أيًّا كانت شاشاته،
+        // والصلاحية دوره على اللوحة (DashboardContractController).
         ("/api/share", Dashboards),
         ("/api/widgets", Dashboards),
         ("/api/interactive", Dashboards),

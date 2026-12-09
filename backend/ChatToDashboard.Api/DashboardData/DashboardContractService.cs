@@ -155,11 +155,12 @@ public class DashboardContractService
     /// <summary>أقصى عدد قيم مميزة تُقابَل لعمود واحد (العمود الأكثر تنوّعًا ليس عمود حالة).</summary>
     internal const int MaxValuesPerColumn = 80;
 
-    /// <summary>المقابلات الفعّالة بأسماء الأعمدة لكل جداول صفحة البيانات (لتعديل جمل العناصر).</summary>
+    /// <summary>المقابلات الفعّالة بأسماء الأعمدة لكل جداول صفحة البيانات (لتعديل جمل العناصر). تشمل الجدول المكتوب يدويًا:
+    /// جدول مربوط حُوِّل إلى الكتابة اليدوية تبقى صفوفه بقيم الملف فتبقى مقابلتها سارية (وجدول يدوي من البداية بلا مقابلات).</summary>
     internal static Dictionary<string, Dictionary<string, string>> ActiveMaps(IEnumerable<DashboardContractTable> links)
     {
         var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
-        foreach (var l in links.Where(l => !l.IsManual))
+        foreach (var l in links)
             foreach (var (column, map) in l.ValueMaps())
             {
                 var active = ContractValues.Active(map);

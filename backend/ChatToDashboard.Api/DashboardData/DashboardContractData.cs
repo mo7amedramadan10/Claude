@@ -457,6 +457,9 @@ public class DashboardContractStore
     public async Task DeleteForHistoryAsync(string historyId, CancellationToken ct = default)
     {
         foreach (var t in await ListForHistoryAsync(historyId, ct)) await DeleteAsync(t, ct);
+        // مُدخلو بيانات اللوحة يُحذفون معها (DashboardDataEntrantStore)
+        await using var c = await _db.OpenConnectionAsync(ct);
+        await c.ExecuteAsync("IF OBJECT_ID('dbo.DashboardDataEntrants') IS NOT NULL DELETE FROM [dbo].[DashboardDataEntrants] WHERE HistoryId = @historyId", new { historyId });
     }
 
     /// <summary>عند الإقلاع ومسح السجل: يحذف جداول لوحات لم تعد موجودة.</summary>
@@ -467,6 +470,7 @@ public class DashboardContractStore
         var orphans = (await c.QueryAsync<DashboardContractTable>(
             $"SELECT * FROM {Meta} d WHERE NOT EXISTS (SELECT 1 FROM [dbo].[DashboardHistory] h WHERE h.Id = d.HistoryId)")).ToList();
         foreach (var t in orphans) await DeleteAsync(t, ct);
+        await c.ExecuteAsync("IF OBJECT_ID('dbo.DashboardDataEntrants') IS NOT NULL DELETE e FROM [dbo].[DashboardDataEntrants] e WHERE NOT EXISTS (SELECT 1 FROM [dbo].[DashboardHistory] h WHERE h.Id = e.HistoryId)");
         return orphans.Count;
     }
 }

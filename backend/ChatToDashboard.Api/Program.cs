@@ -84,6 +84,7 @@ builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardContrac
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardContractService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.ContractValueMapper>();
 builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.ContractColumnMatcher>();
+builder.Services.AddSingleton<ChatToDashboard.Api.DashboardData.DashboardDataEntrantStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.History.DashboardAccessService>();
 builder.Services.AddSingleton<ShareStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Presentations.PresentationStore>();
@@ -437,6 +438,10 @@ app.MapGet("/p/{org}/{slug}", (IWebHostEnvironment env) =>
 // الرابط المقروء للوحة متابعة مشارَكة: /d/{اسم-المنظمة}/{اسم-اللوحة} — التطبيق نفسه في وضع المشاركة (bootSharedView).
 // الصفحة تحت مسار بمقطعين فتُحوَّل مراجع index.html النسبية (css/ js/ img/) إلى مطلقة وإلا حلّها المتصفح تحت /d/{org}/.
 app.MapGet("/d/{org}/{slug}", (HttpContext ctx, IWebHostEnvironment env) => SpaIndex.Result(ctx, env))
+    .AllowAnonymous();
+// صفحة بيانات لوحة كاملة في تبويب مستقل: /data/{اسم-المنظمة}/{معرّف اللوحة} — التطبيق نفسه في وضع صفحة البيانات (bootDataPage).
+// تتطلب الدخول (اسم المنظمة في الرابط لشاشة الدخول)، والصلاحية دور المستخدم على اللوحة أو إضافته مُدخلًا للبيانات.
+app.MapGet("/data/{org}/{id}", (HttpContext ctx, IWebHostEnvironment env) => SpaIndex.Result(ctx, env))
     .AllowAnonymous();
 
 // الصفحة الرئيسية (wwwroot/home.html): «/» للزائر غير المسجَّل؛ والمسجَّل دخوله يذهب إلى التطبيق مباشرة. أي «/» بسلسلة استعلام

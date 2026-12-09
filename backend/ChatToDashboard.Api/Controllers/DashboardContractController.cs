@@ -46,12 +46,15 @@ public class DashboardContractController : ControllerBase
     private readonly EntityStore _entities;
     private readonly DashboardContractService _apply;
     private readonly UploadParser _parser;
+    private readonly DashboardDataEntrantStore _entrants;
+    private readonly Organizations.OrganizationStore _orgs;
 
     public DashboardContractController(DashboardContractStore store, DashboardDataService service, TemplateDataContracts contracts,
-        HistoryStore history, UserStore users, EntityStore entities, DashboardContractService apply, UploadParser parser)
+        HistoryStore history, UserStore users, EntityStore entities, DashboardContractService apply, UploadParser parser,
+        DashboardDataEntrantStore entrants, Organizations.OrganizationStore orgs)
     {
         _store = store; _service = service; _contracts = contracts; _history = history; _users = users; _entities = entities; _apply = apply;
-        _parser = parser;
+        _parser = parser; _entrants = entrants; _orgs = orgs;
     }
 
     internal static object ApplyDto(ContractApplyResult r) => new
@@ -65,9 +68,11 @@ public class DashboardContractController : ControllerBase
     [HttpPost("apply")]
     public async Task<IActionResult> Apply(string historyId, CancellationToken ct)
     {
-        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        var a = await AccessFullAsync(historyId, ct);
+        var entry = a.Entry;
         if (entry is null) return NotFound(new { error = "غير موجود" });
-        if (!canEdit) return StatusCode(403, new { error = "لا تملك صلاحية تعديل هذه اللوحة." });
+        // مُدخل البيانات يعيد حساب العناصر بعد كتابته (الحساب لا يغيّر إلا ما تعرضه اللوحة من بيانات الصفحة نفسها)
+        if (!a.CanEnter) return StatusCode(403, new { error = "لا تملك صلاحية تعديل هذه اللوحة." });
         var contract = ContractOf(entry);
         if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
         return Ok(ApplyDto(await _apply.ApplyAsync(entry, contract, ct)));
@@ -78,14 +83,121 @@ public class DashboardContractController : ControllerBase
 
     private async Task<(DashboardHistoryEntry? Entry, bool CanEdit)> AccessAsync(string historyId, CancellationToken ct)
     {
+        var a = await AccessFullAsync(historyId, ct);
+        return (a.Entry, a.CanEdit);
+    }
+
+    /// <summary>صلاحية المستخدم على صفحة بيانات اللوحة.</summary>
+    /// <param name="Entry">null = لا يرى الصفحة (أو غير موجودة).</param>
+    /// <param name="CanEdit">مالك اللوحة أو محرّرها أو المسؤول: الربط بالمصادر والمقابلة وإدارة المُدخلين.</param>
+    /// <param name="CanEnter">من يكتب في الصفحة: من يملك التعديل، أو مُدخل بيانات مضاف بالاسم (من منظمة اللوحة).</param>
+    internal sealed record ContractAccess(DashboardHistoryEntry? Entry, bool CanEdit, bool CanEnter, bool IsEntrant);
+
+    private async Task<ContractAccess> AccessFullAsync(string historyId, CancellationToken ct)
+    {
         var entry = await _history.GetByIdAsync(historyId, ct);
-        if (entry is null) return (null, false);
+        if (entry is null) return new(null, false, false, false);
         var role = await _history.ResolveRoleAsync(UserId, entry, ct);
         var creator = entry.UserId == UserId;
         var owner = role == "owner" || (!entry.IsActive && creator);
         var editor = role == DashboardRoles.Editor;
-        if (!(IsAdmin || owner || editor || role is not null || creator)) return (null, false);
-        return (entry, IsAdmin || owner || editor);
+        var canEdit = IsAdmin || owner || editor;
+        if (IsAdmin && !await SameOrganizationAsync(entry, ct)) return new(null, false, false, false);
+        var entrant = !canEdit && await _entrants.IsEntrantAsync(historyId, UserId, ct) && await SameOrganizationAsync(entry, ct);
+        if (!(canEdit || role is not null || creator || entrant)) return new(null, false, false, false);
+        return new(entry, canEdit, canEdit || entrant, entrant);
+    }
+
+    /// <summary>منظمة اللوحة (من كيانها، وإلا من صاحبها) = منظمة المستخدم الحالي.</summary>
+    private async Task<bool> SameOrganizationAsync(DashboardHistoryEntry entry, CancellationToken ct)
+        => (await OrganizationOfAsync(entry, ct)) is { } org && org == (await _users.FindByIdAsync(UserId, ct))?.OrganizationId;
+
+    private async Task<string?> OrganizationOfAsync(DashboardHistoryEntry entry, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(entry.EntityId) && (await _entities.FindByIdAsync(entry.EntityId!, ct))?.OrganizationId is { } o) return o;
+        return (await _users.FindByIdAsync(entry.OwnerId ?? entry.UserId, ct))?.OrganizationId;
+    }
+
+    private static IEnumerable<object> WidgetsOf(DashboardHistoryEntry entry)
+    {
+        var list = new List<object>();
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(string.IsNullOrWhiteSpace(entry.WidgetsJson) ? "[]" : entry.WidgetsJson);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) return list;
+            foreach (var w in doc.RootElement.EnumerateArray())
+            {
+                string? Str(System.Text.Json.JsonElement e, string n) => e.ValueKind == System.Text.Json.JsonValueKind.Object && e.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() : null;
+                var noData = w.TryGetProperty("noData", out var nd) && nd.ValueKind == System.Text.Json.JsonValueKind.True;
+                var table = w.TryGetProperty("query", out var q) ? Str(q, "table") : null;
+                list.Add(new { title = Str(w, "title"), templateTitle = Str(w, "templateTitle"), noData, table });
+            }
+        }
+        catch (System.Text.Json.JsonException) { }
+        return list;
+    }
+
+    private async Task<List<object>> EntrantsDtoAsync(string historyId, CancellationToken ct)
+    {
+        var result = new List<object>();
+        foreach (var e in await _entrants.ListAsync(historyId, ct))
+        {
+            var u = await _users.FindByIdAsync(e.UserId, ct);
+            if (u is null) continue;
+            result.Add(new { userId = u.Id, username = u.Username, displayName = u.DisplayName, active = u.IsActive, addedAt = e.CreatedAt, addedBy = e.CreatedBy });
+        }
+        return result;
+    }
+
+    // ---- مُدخلو البيانات: مستخدمون من المنظمة بالاسم يكتبون في صفحة البيانات فقط ----
+
+    public class EntrantRequest
+    {
+        [JsonPropertyName("userId")] public string UserId { get; set; } = "";
+    }
+
+    /// <summary>مرشّحو الإضافة: مستخدمو منظمة اللوحة النشطون بالبحث (≤20).</summary>
+    [HttpGet("entrants/candidates")]
+    public async Task<IActionResult> EntrantCandidates(string historyId, [FromQuery] string? q, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "إضافة مُدخلي البيانات لمالك اللوحة ومحرّرها." });
+        var org = await OrganizationOfAsync(entry, ct);
+        if (org is null) return Ok(new { items = Array.Empty<object>() });
+        var users = await _users.SearchAsync(org, (q ?? "").Trim(), 20, ct);
+        var existing = (await _entrants.ListAsync(historyId, ct)).Select(x => x.UserId).ToHashSet();
+        return Ok(new
+        {
+            items = users.Where(u => u.Id != (entry.OwnerId ?? entry.UserId))
+                .Select(u => new { userId = u.Id, username = u.Username, displayName = u.DisplayName, added = existing.Contains(u.Id) }),
+        });
+    }
+
+    [HttpPost("entrants")]
+    public async Task<IActionResult> AddEntrant(string historyId, [FromBody] EntrantRequest request, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "إضافة مُدخلي البيانات لمالك اللوحة ومحرّرها." });
+        if (ContractOf(entry) is null) return BadRequest(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
+        var u = string.IsNullOrWhiteSpace(request?.UserId) ? null : await _users.FindByIdAsync(request.UserId, ct);
+        var org = await OrganizationOfAsync(entry, ct);
+        if (u is null || !u.IsActive || org is null || u.OrganizationId != org || UserStore.IsReservedUsername(u.Username))
+            return BadRequest(new { error = "اختر مستخدمًا نشطًا من منظمتك." });
+        if (!await _entrants.AddAsync(historyId, u.Id, await UserNameAsync(ct), ct))
+            return BadRequest(new { error = $"بلغت اللوحة الحد الأقصى ({DashboardDataEntrantStore.MaxPerDashboard}) لمُدخلي البيانات." });
+        return Ok(new { entrants = await EntrantsDtoAsync(historyId, ct) });
+    }
+
+    [HttpDelete("entrants/{userId}")]
+    public async Task<IActionResult> RemoveEntrant(string historyId, string userId, CancellationToken ct)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "إدارة مُدخلي البيانات لمالك اللوحة ومحرّرها." });
+        await _entrants.RemoveAsync(historyId, userId, ct);
+        return Ok(new { entrants = await EntrantsDtoAsync(historyId, ct) });
     }
 
     private TemplateDataContract? ContractOf(DashboardHistoryEntry entry) =>
@@ -98,18 +210,28 @@ public class DashboardContractController : ControllerBase
     };
 
     [HttpGet]
-    public async Task<IActionResult> Get(string historyId, CancellationToken ct)
+    public async Task<IActionResult> Get(string historyId, [FromQuery] string? full = null, CancellationToken ct = default)
     {
-        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        var a = await AccessFullAsync(historyId, ct);
+        var (entry, canEdit) = (a.Entry, a.CanEdit);
         if (entry is null) return NotFound(new { error = "غير موجود" });
         var contract = ContractOf(entry);
         if (contract is null) return NotFound(new { error = "هذه اللوحة ليست مبنية على نموذج له صفحة بيانات." });
+        var orgId = await OrganizationOfAsync(entry, ct);
+        var org = orgId is null ? null : await _orgs.FindByIdAsync(orgId, ct);
         var saved = await _store.ListForHistoryAsync(historyId, ct);
         var candidates = canEdit ? await _service.CandidateTablesAsync(entry, ct) : Array.Empty<ContractSourceTable>();
         var values = await ValuesOfAsync(contract, saved, ct);
         return Ok(new
         {
-            templateId = contract.Id, canEdit,
+            templateId = contract.Id, canEdit, canEnter = a.CanEnter, isEntrant = a.IsEntrant,
+            name = entry.Question,
+            // رابط الصفحة الكاملة (يُفتح في تبويب جديد ويُشارَك مع مُدخلي البيانات)
+            link = org is null ? null : $"/data/{org.Slug}/{entry.Id}",
+            // عناصر اللوحة (العنوان والعنوان الأصلي وما تقرؤه) لصفحة البيانات الكاملة التي لا تحمّل اللوحة نفسها
+            widgets = WidgetsOf(entry),
+            contract = full is "1" or "true" ? TemplatesController.ContractDto(contract) : null,
+            entrants = canEdit ? await EntrantsDtoAsync(historyId, ct) : null,
             sources = candidates.Select(SourceDto),
             tables = contract.Tables.Select(t =>
             {
@@ -304,9 +426,10 @@ public class DashboardContractController : ControllerBase
     private async Task<(DashboardHistoryEntry? Entry, TemplateDataContract? Contract, TemplateDataTable? Table, DashboardContractTable? Saved, IActionResult? Error)>
         ManualAsync(string historyId, string key, bool requireManual, CancellationToken ct)
     {
-        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        var acc = await AccessFullAsync(historyId, ct);
+        var entry = acc.Entry;
         if (entry is null) return (null, null, null, null, NotFound(new { error = "غير موجود" }));
-        if (!canEdit) return (null, null, null, null, StatusCode(403, new { error = "لا تملك صلاحية تعديل بيانات هذه اللوحة." }));
+        if (!acc.CanEnter) return (null, null, null, null, StatusCode(403, new { error = "لا تملك صلاحية تعديل بيانات هذه اللوحة." }));
         var contract = ContractOf(entry);
         var table = contract?.Tables.FirstOrDefault(t => t.Key == key);
         if (contract is null || table is null) return (null, null, null, null, NotFound(new { error = "الجدول غير موجود في صفحة بيانات النموذج." }));

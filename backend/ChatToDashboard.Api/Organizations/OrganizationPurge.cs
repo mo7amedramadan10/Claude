@@ -82,6 +82,7 @@ public class OrganizationPurge
         new("SharedDashboard", new[] { In("Id", "sh") }),
         new("PublishedDashboards", new[] { In("EntityId", "e"), In("DashboardId", "h") }),
         new("DashboardRoles", new[] { In("DashboardId", "h"), In("UserId", "u") }),
+        new("DashboardDataEntrants", new[] { In("HistoryId", "h"), In("UserId", "u") }),
         new("DashboardHistory", new[] { In("Id", "h") }),
         new("InquiryConversations", new[] { In("UserId", "u") }),
         // التكاملات

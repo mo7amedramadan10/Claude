@@ -81,13 +81,15 @@ public class ContractValuesTests
     }
 
     [Fact]
-    public void ActiveMaps_SkipNullsIdentitiesAndManualTables()
+    public void ActiveMaps_SkipNullsAndIdentities_KeepConvertedManualTables()
     {
         var link = new DashboardContractTable { SourceTable = "ent_x.T", ValueMapJson = """{"المرحلة":{"Won":"مكسوبة","Hold":null,"مقدّمة":"مقدّمة"}}""" };
         var manual = new DashboardContractTable { Mode = DashboardContractTable.ManualMode, ValueMapJson = """{"الحالة":{"A":"نشط"}}""" };
         var maps = DashboardContractService.ActiveMaps(new[] { link, manual });
-        Assert.Single(maps);
+        Assert.Equal(2, maps.Count);
         Assert.Equal(new Dictionary<string, string> { ["Won"] = "مكسوبة" }, maps["المرحلة"]);
+        // جدول مربوط حُوِّل إلى الكتابة اليدوية: صفوفه بقيم الملف فتبقى مقابلتها سارية
+        Assert.Equal(new Dictionary<string, string> { ["A"] = "نشط" }, maps["الحالة"]);
     }
 
     /// <summary>
