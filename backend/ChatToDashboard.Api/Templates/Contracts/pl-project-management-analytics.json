@@ -1,0 +1,428 @@
+{
+  "id": "pl-project-management-analytics",
+  "tables": [
+    {
+      "key": "tasks",
+      "name": "مهام المشاريع",
+      "grain": "مهمة واحدة في مشروع لكل صف",
+      "columns": [
+        {
+          "name": "رقم المهمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المهمة في نظام إدارة المشاريع."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم أو الإدارة المسؤولة عن المشروع."
+        },
+        {
+          "name": "المشروع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المشروع الذي تتبع له المهمة."
+        },
+        {
+          "name": "المهمة",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم المهمة."
+        },
+        {
+          "name": "حالة المهمة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "لم تبدأ",
+            "قيد التنفيذ",
+            "مكتملة"
+          ],
+          "note": "حالة المهمة الحالية."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "منخفضة",
+            "متوسطة",
+            "عالية"
+          ],
+          "note": "أولوية المهمة."
+        },
+        {
+          "name": "حالة المشروع",
+          "type": "text",
+          "values": [
+            "متأخر",
+            "في المسار",
+            "مكتمل"
+          ],
+          "note": "حالة المشروع الذي تتبع له المهمة."
+        },
+        {
+          "name": "مستوى المخاطر",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "مستوى مخاطر المشروع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة تنفيذ المشروع."
+        },
+        {
+          "name": "مستوى خبرة الموظف",
+          "type": "text",
+          "note": "مستوى خبرة الموظف المسند إليه المهمة (مبتدئ، متوسط، خبير…)."
+        },
+        {
+          "name": "تاريخ البدء الفعلي",
+          "type": "date",
+          "note": "تاريخ بدء المهمة فعليًا."
+        },
+        {
+          "name": "تاريخ الانتهاء الفعلي",
+          "type": "date",
+          "note": "تاريخ انتهاء المهمة فعليًا (فارغ إن لم تنتهِ)."
+        },
+        {
+          "name": "تاريخ الانتهاء المخطط",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ الانتهاء المخطط للمهمة في خط الأساس."
+        },
+        {
+          "name": "الساعات المخططة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المقدّرة للمهمة."
+        },
+        {
+          "name": "الساعات الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المسجّلة فعليًا على المهمة."
+        },
+        {
+          "name": "الميزانية المخططة",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية المعتمدة للمهمة بعملة البيانات."
+        },
+        {
+          "name": "الميزانية الفعلية",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة الفعلية المصروفة على المهمة بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الدولة",
+      "table": "tasks",
+      "column": "الدولة"
+    },
+    {
+      "label": "تاريخ الانتهاء المخطط",
+      "table": "tasks",
+      "column": "تاريخ الانتهاء المخطط"
+    },
+    {
+      "label": "مستوى خبرة الموظف",
+      "table": "tasks",
+      "column": "مستوى خبرة الموظف"
+    },
+    {
+      "label": "القسم",
+      "table": "tasks",
+      "column": "القسم"
+    },
+    {
+      "label": "المشروع",
+      "table": "tasks",
+      "column": "المشروع"
+    }
+  ],
+  "widgets": [
+    {
+      "title": "الميزانية الفعلية",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الميزانية المخططة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة انحراف التكلفة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "انحراف التكلفة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'انحراف التكلفة' AS label, SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الساعات الفعلية",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الساعات الفعلية' AS label, SUM([الساعات الفعلية]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الساعات المخططة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الساعات المخططة' AS label, SUM([الساعات المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة انحراف الوقت",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة انحراف الوقت ٪' AS label, 100.0 * (SUM([الساعات الفعلية]) - SUM([الساعات المخططة])) / NULLIF(SUM([الساعات المخططة]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "انحراف الوقت",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'انحراف الوقت (ساعة)' AS label, SUM([الساعات الفعلية]) - SUM([الساعات المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الميزانية المخططة مقابل الفعلية حسب الربع",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 16 CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) AS [الربع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} WHERE [تاريخ الانتهاء المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط])) ORDER BY CONCAT(YEAR([تاريخ الانتهاء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الانتهاء المخطط]))",
+      "xKey": "الربع",
+      "series": [
+        {
+          "key": "الميزانية المخططة",
+          "label": "الميزانية المخططة"
+        },
+        {
+          "key": "الميزانية الفعلية",
+          "label": "الميزانية الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "الميزانية مقابل التكلفة الفعلية حسب القسم",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 [القسم] AS [القسم], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} GROUP BY [القسم] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "xKey": "القسم",
+      "series": [
+        {
+          "key": "الميزانية المخططة",
+          "label": "الميزانية المخططة"
+        },
+        {
+          "key": "التكلفة الفعلية",
+          "label": "التكلفة الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "الميزانية مقابل التكلفة الفعلية حسب المشروع",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 [المشروع] AS [المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [التكلفة الفعلية] FROM {tasks} GROUP BY [المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "xKey": "المشروع",
+      "series": [
+        {
+          "key": "الميزانية المخططة",
+          "label": "الميزانية المخططة"
+        },
+        {
+          "key": "التكلفة الفعلية",
+          "label": "التكلفة الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "عدد المشاريع حسب الحالة",
+      "type": "pie",
+      "table": "tasks",
+      "sql": "SELECT TOP 6 [حالة المشروع] AS label, COUNT(DISTINCT [المشروع]) AS value FROM {tasks} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY value DESC"
+    },
+    {
+      "title": "عدد المشاريع حسب مستوى المخاطر",
+      "type": "pie",
+      "table": "tasks",
+      "sql": "SELECT TOP 6 [مستوى المخاطر] AS label, COUNT(DISTINCT [المشروع]) AS value FROM {tasks} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY value DESC"
+    },
+    {
+      "title": "نسبة التسليم في الموعد",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة التسليم في الموعد ٪' AS label, 100.0 * SUM(CASE WHEN [حالة المهمة] = N'مكتملة' AND [تاريخ الانتهاء الفعلي] <= [تاريخ الانتهاء المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة كفاءة الوقت",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة كفاءة الوقت ٪' AS label, 100.0 * SUM([الساعات المخططة]) / NULLIF(SUM([الساعات الفعلية]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "درجة كفاءة المهام",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'درجة كفاءة المهام ٪' AS label, 100.0 * SUM(CASE WHEN [حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة انحراف التكلفة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "درجة كفاءة مديري المشاريع",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'درجة كفاءة مديري المشاريع' AS label, (ISNULL(100.0 * SUM(CASE WHEN [حالة المهمة] = N'مكتملة' AND [تاريخ الانتهاء الفعلي] <= [تاريخ الانتهاء المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END), 0), 0) + ISNULL(CASE WHEN 100.0 * SUM([الساعات المخططة]) / NULLIF(SUM([الساعات الفعلية]), 0) > 100 THEN 100 ELSE 100.0 * SUM([الساعات المخططة]) / NULLIF(SUM([الساعات الفعلية]), 0) END, 0) + ISNULL(100.0 * SUM(CASE WHEN [حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 0)) / 3.0 AS value FROM {tasks}"
+    },
+    {
+      "title": "الساعات المخططة مقابل الفعلية سنويًا",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 YEAR([تاريخ الانتهاء المخطط]) AS [السنة], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} WHERE [تاريخ الانتهاء المخطط] IS NOT NULL GROUP BY YEAR([تاريخ الانتهاء المخطط]) ORDER BY YEAR([تاريخ الانتهاء المخطط])",
+      "xKey": "السنة",
+      "series": [
+        {
+          "key": "الساعات المخططة",
+          "label": "الساعات المخططة"
+        },
+        {
+          "key": "الساعات الفعلية",
+          "label": "الساعات الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "الساعات المخططة مقابل الفعلية حسب المشروع",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 [المشروع] AS [المشروع], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} GROUP BY [المشروع] ORDER BY SUM([الساعات المخططة]) DESC",
+      "xKey": "المشروع",
+      "series": [
+        {
+          "key": "الساعات المخططة",
+          "label": "الساعات المخططة"
+        },
+        {
+          "key": "الساعات الفعلية",
+          "label": "الساعات الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "الساعات المخططة مقابل الفعلية حسب القسم",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 [القسم] AS [القسم], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} GROUP BY [القسم] ORDER BY SUM([الساعات المخططة]) DESC",
+      "xKey": "القسم",
+      "series": [
+        {
+          "key": "الساعات المخططة",
+          "label": "الساعات المخططة"
+        },
+        {
+          "key": "الساعات الفعلية",
+          "label": "الساعات الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "المهام حسب الحالة",
+      "type": "pie",
+      "table": "tasks",
+      "sql": "SELECT TOP 6 [حالة المهمة] AS label, COUNT(*) AS value FROM {tasks} WHERE [حالة المهمة] IS NOT NULL GROUP BY [حالة المهمة] ORDER BY value DESC"
+    },
+    {
+      "title": "المهام حسب الأولوية",
+      "type": "pie",
+      "table": "tasks",
+      "sql": "SELECT TOP 6 [الأولوية] AS label, COUNT(*) AS value FROM {tasks} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY value DESC"
+    },
+    {
+      "title": "الميزانية الفعلية",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الميزانية المخططة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة انحراف التكلفة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة انحراف التكلفة ٪' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "الساعات الفعلية",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الساعات الفعلية' AS label, SUM([الساعات الفعلية]) AS value FROM {tasks}"
+    },
+    {
+      "title": "الساعات المخططة",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'الساعات المخططة' AS label, SUM([الساعات المخططة]) AS value FROM {tasks}"
+    },
+    {
+      "title": "نسبة انحراف الوقت",
+      "type": "kpi",
+      "table": "tasks",
+      "sql": "SELECT N'نسبة انحراف الوقت ٪' AS label, 100.0 * (SUM([الساعات الفعلية]) - SUM([الساعات المخططة])) / NULLIF(SUM([الساعات المخططة]), 0) AS value FROM {tasks}"
+    },
+    {
+      "title": "المشاريع حسب مستوى المخاطر",
+      "type": "pie",
+      "table": "tasks",
+      "sql": "SELECT TOP 6 [مستوى المخاطر] AS label, COUNT(DISTINCT [المشروع]) AS value FROM {tasks} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY value DESC"
+    },
+    {
+      "title": "الميزانية المخططة مقابل الفعلية حسب حالة المشروع",
+      "type": "bar",
+      "table": "tasks",
+      "sql": "SELECT TOP 12 [حالة المشروع] AS [حالة المشروع], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {tasks} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY SUM([الميزانية المخططة]) DESC",
+      "xKey": "حالة المشروع",
+      "series": [
+        {
+          "key": "الميزانية المخططة",
+          "label": "الميزانية المخططة"
+        },
+        {
+          "key": "الميزانية الفعلية",
+          "label": "الميزانية الفعلية"
+        }
+      ]
+    },
+    {
+      "title": "تفاصيل مهام المشاريع",
+      "type": "table",
+      "table": "tasks",
+      "sql": "SELECT TOP 15 [القسم], [المشروع], [المهمة], [حالة المهمة], [الأولوية], CONVERT(NVARCHAR(10), [تاريخ البدء الفعلي], 23) AS [تاريخ البدء الفعلي], CONVERT(NVARCHAR(10), [تاريخ الانتهاء الفعلي], 23) AS [تاريخ الانتهاء الفعلي], DATEDIFF(DAY, [تاريخ البدء الفعلي], [تاريخ الانتهاء الفعلي]) AS [المدة بالأيام], [حالة المشروع], [مستوى المخاطر], [الميزانية الفعلية], [الميزانية المخططة], [الميزانية الفعلية] - [الميزانية المخططة] AS [انحراف التكلفة], 100.0 * ([الميزانية الفعلية] - [الميزانية المخططة]) / NULLIF([الميزانية المخططة], 0) AS [نسبة انحراف التكلفة] FROM {tasks} ORDER BY [الميزانية الفعلية] DESC"
+    }
+  ]
+}

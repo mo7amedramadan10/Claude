@@ -316,11 +316,15 @@ public class HistoryController : ControllerBase
     private static System.Text.Json.Nodes.JsonArray TemplateWidgets(Templates.BuiltinDashboardTemplate template, Templates.TemplateDataContract contract)
     {
         var widgets = new System.Text.Json.Nodes.JsonArray();
-        foreach (var cw in contract.Widgets)
+        for (var i = 0; i < contract.Widgets.Count; i++)
         {
+            var cw = contract.Widgets[i];
             var tables = Templates.TemplateDataContracts.TablesOf(cw.Sql)
                 .Select(k => contract.Tables.FirstOrDefault(t => t.Key == k)?.Name ?? k).Distinct().ToList();
-            var page = template.Widgets.FirstOrDefault(x => x.Title == cw.Title)?.Page;
+            // عناصر العقد بترتيب عناصر النموذج نفسه، فالصفحة بالموضع لا بالعنوان (العنوان قد يتكرر بين الصفحات).
+            var page = i < template.Widgets.Length && template.Widgets[i].Title == cw.Title
+                ? template.Widgets[i].Page
+                : template.Widgets.FirstOrDefault(x => x.Title == cw.Title)?.Page;
             var w = new System.Text.Json.Nodes.JsonObject
             {
                 ["id"] = "w" + Guid.NewGuid().ToString("N")[..8],
