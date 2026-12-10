@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMOST Analysis Horizontal Infographic</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «تحليل في موست الأفقي»: خمسة أعمدة بعرض 217px بألوان ثابتة (أحمر، أخضر، أزرق، رمادي مزرق، برتقالي)؛ الدائرة في جهة البداية والسهم يتجه نحو النهاية (يُعكس في العربية)، والشريحة الثانية نسخة داكنة. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #000000; --tx: #595959; --accent: #5AACC3; --bg: #FFFFFF; --box: #F2F2F2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .frame h1, .frame h2, .frame p { margin: 0; }
+  .ttl { position: absolute; top: 40px; inset-inline-start: 64px; font-size: 41.5px; line-height: 56px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-size: 42px; font-weight: 500; }
+  .col { position: absolute; top: 125px; width: 217px; height: 534px; color: var(--c); }
+  .col .tl { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 5px; background: var(--c); }
+  .col h2 { position: absolute; top: 19px; inset-inline-start: 0; width: 100%; text-align: center; font-size: 30px; line-height: 44px; font-weight: 700; color: var(--c); letter-spacing: .2px; }
+  html[lang="ar"] .col h2 { font-size: 30px; font-weight: 800; letter-spacing: 0; }
+  .col .ar { position: absolute; top: 87px; inset-inline-start: 0; width: 217px; height: 58px; color: var(--c); }
+  html[dir="rtl"] .col .ar { transform: scaleX(-1); }
+  .col .ci { position: absolute; top: 70px; inset-inline-start: 0; width: 88px; height: 88px; border-radius: 50%; background: var(--c); color: #fff;
+             display: grid; place-items: center; font-size: 46px; font-weight: 700; line-height: 1; box-shadow: 6px 3px 9px rgb(0 0 0 / .32); font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; }
+  html[dir="rtl"] .col .ci { box-shadow: -6px 3px 9px rgb(0 0 0 / .32); }
+  .col .bx { position: absolute; top: 174px; inset-inline-start: 0; width: 217px; height: 344px; background: var(--box); padding: 24px 18px 0 20px; }
+  .col .bx p { font-size: 18px; line-height: 22.5px; color: var(--tx); }
+  html[lang="ar"] .col .bx p { font-size: 19px; line-height: 27px; }
+  .col .bb { position: absolute; top: 518px; inset-inline-start: 0; width: 100%; height: 16px; background: var(--c); }
+  /* الشريحة الثانية: نسخة داكنة */
+  .frame.s2 { background: #313447; --ink: #FFFFFF; --tx: #FFFFFF; --box: #3F455D; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">VMOST Analysis Horizontal Infographic Slide Template</h1>
+    <div class="col cv" style="inset-inline-start:64px; --c:#CF5030"><i class="tl"></i><h2>VISION</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">V</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col cm" style="inset-inline-start:298px; --c:#5DBB96"><i class="tl"></i><h2>MISSION</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">M</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col co" style="inset-inline-start:532px; --c:#5AACC3"><i class="tl"></i><h2>OBJECTIVES</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">O</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col cs" style="inset-inline-start:766px; --c:#72868F"><i class="tl"></i><h2>STRATEGIES</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">S</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col ct" style="inset-inline-start:1000px; --c:#E8A739"><i class="tl"></i><h2>TACTICS</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">T</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">VMOST Analysis Horizontal Infographic Slide Template</h1>
+    <div class="col cv" style="inset-inline-start:64px; --c:#CF5030"><i class="tl"></i><h2>VISION</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">V</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col cm" style="inset-inline-start:298px; --c:#5DBB96"><i class="tl"></i><h2>MISSION</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">M</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col co" style="inset-inline-start:532px; --c:#5AACC3"><i class="tl"></i><h2>OBJECTIVES</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">O</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col cs" style="inset-inline-start:766px; --c:#72868F"><i class="tl"></i><h2>STRATEGIES</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">S</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+    <div class="col ct" style="inset-inline-start:1000px; --c:#E8A739"><i class="tl"></i><h2>TACTICS</h2><svg class="ar" viewBox="0 0 217 58" aria-hidden="true"><polygon points="44,12 179,12 179,0 213,29 179,58 179,46 44,46" fill="currentColor"/></svg><span class="ci">T</span><div class="bx"><p>This is a sample text. Insert your desired text here.</p></div><i class="bb"></i></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

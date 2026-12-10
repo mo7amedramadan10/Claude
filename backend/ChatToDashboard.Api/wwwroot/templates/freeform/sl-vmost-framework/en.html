@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMOST Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «إطار في موست»: أربعة صفوف بارتفاع 136px بزوايا مدوّرة وألوان ثابتة (كحلي مزرق، أزرق، برتقالي، أخضر)، وأسهم نازلة بلون الصف الأعلى بإطار أبيض؛ الشريحة الثانية نسخة داكنة الخلفية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #000000; --accent: #3598DB; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .frame h1, .frame h2, .frame h3, .frame p { margin: 0; }
+  .ttl { position: absolute; top: 40px; inset-inline-start: 64px; font-size: 41px; line-height: 56px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-size: 42px; font-weight: 500; }
+  .lb, .rb { position: absolute; height: 136px; border-radius: 14px; color: #fff; }
+  .lb { inset-inline-start: 64px; width: 319px; }
+  .lb h2 { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 42px; width: 150px; font-size: 20px; line-height: 25px; font-weight: 700; }
+  html[lang="ar"] .lb h2 { font-size: 22px; line-height: 30px; font-weight: 800; }
+  .lb .ic { position: absolute; top: 33px; inset-inline-start: 208px; width: 70px; height: 70px; color: #fff; }
+  .lb .ic svg { width: 70px; height: 70px; }
+  .rb { inset-inline-start: 391px; width: 825px; display: flex; align-items: center; padding-inline-start: 33px; }
+  .rb p { width: 560px; font-size: 17.6px; line-height: 23px; }
+  .rb.two { align-items: flex-start; padding-top: 37px; padding-inline-start: 39px; gap: 40px; }
+  .rb.two div { width: 350px; }
+  .rb.two h3 { font-size: 20px; line-height: 24px; font-weight: 700; }
+  .rb.two p { width: auto; }
+  html[lang="ar"] .rb p { font-size: 19px; line-height: 28px; }
+  html[lang="ar"] .rb.two { padding-top: 26px; }
+  html[lang="ar"] .rb.two h3 { font-size: 21px; line-height: 30px; }
+  .dn { position: absolute; inset-inline-start: 93px; width: 56px; height: 58px; overflow: visible; z-index: 2; }
+  /* الشريحة الثانية: نسخة داكنة */
+  .frame.s2 { background: #222A35; --ink: #FFFFFF; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">VMOST Framework PowerPoint Template</h1>
+    <div class="lb" style="top:112px; background:#44546B"><h2>VISION &amp;<br>MISSION</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 36c9-11 21-17 34-17s25 6 34 17c-9 11-21 17-34 17S11 47 2 36z"/><circle cx="36" cy="36" r="13"/><circle cx="36" cy="36" r="7.5"/><line x1="43.5" y1="36.0" x2="46.0" y2="36.0"/><line x1="41.3" y1="41.3" x2="43.1" y2="43.1"/><line x1="36.0" y1="43.5" x2="36.0" y2="46.0"/><line x1="30.7" y1="41.3" x2="28.9" y2="43.1"/><line x1="28.5" y1="36.0" x2="26.0" y2="36.0"/><line x1="30.7" y1="30.7" x2="28.9" y2="28.9"/><line x1="36.0" y1="28.5" x2="36.0" y2="26.0"/><line x1="41.3" y1="30.7" x2="43.1" y2="28.9"/><circle cx="36" cy="36" r="3"/></svg></span></div><div class="rb two" style="top:112px; background:#44546B"><div><h3>VISION</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div><h3>MISSION</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div></div><svg class="dn" style="top:222px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#44546B" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:253px; background:#3598DB"><h2>OBJECTIVES</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="34" cy="38" r="31"/><circle cx="34" cy="38" r="22"/><circle cx="34" cy="38" r="13"/><circle cx="34" cy="38" r="4.5"/><path d="M34 38L62 10"/><path d="M55 10l7-7 1 7 7 1-7 7-7-1z"/></svg></span></div><div class="rb" style="top:253px; background:#3598DB"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div><svg class="dn" style="top:363px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#3598DB" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:394px; background:#ED7D31"><h2>STRATEGIES</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4v64M48 4v64M2 25h68M2 48h68"/><circle cx="12" cy="14" r="5"/><path d="M55 9l9 9M64 9l-9 9"/><path d="M31 32l9 9M40 32l-9 9"/><circle cx="12" cy="58" r="5"/><circle cx="60" cy="58" r="5"/></svg></span></div><div class="rb" style="top:394px; background:#ED7D31"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div><svg class="dn" style="top:504px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#ED7D31" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:535px; background:#70AD46"><h2>TACTICS</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="4" width="54" height="64" rx="1.5"/><path d="M5 12h8M5 22h8M5 32h8M5 42h8M5 52h8M5 62h8"/><path d="M21 15l7 7M28 15l-7 7"/><path d="M44 51l7 7M51 51l-7 7"/><circle cx="25" cy="54" r="4.5"/><path d="M28 50c6-6 3-14 9-22 3-4 9-4 14-4"/><path d="M47 19l5 5-5 5"/></svg></span></div><div class="rb" style="top:535px; background:#70AD46"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">VMOST Framework PowerPoint Template</h1>
+    <div class="lb" style="top:112px; background:#44546B"><h2>VISION &amp;<br>MISSION</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 36c9-11 21-17 34-17s25 6 34 17c-9 11-21 17-34 17S11 47 2 36z"/><circle cx="36" cy="36" r="13"/><circle cx="36" cy="36" r="7.5"/><line x1="43.5" y1="36.0" x2="46.0" y2="36.0"/><line x1="41.3" y1="41.3" x2="43.1" y2="43.1"/><line x1="36.0" y1="43.5" x2="36.0" y2="46.0"/><line x1="30.7" y1="41.3" x2="28.9" y2="43.1"/><line x1="28.5" y1="36.0" x2="26.0" y2="36.0"/><line x1="30.7" y1="30.7" x2="28.9" y2="28.9"/><line x1="36.0" y1="28.5" x2="36.0" y2="26.0"/><line x1="41.3" y1="30.7" x2="43.1" y2="28.9"/><circle cx="36" cy="36" r="3"/></svg></span></div><div class="rb two" style="top:112px; background:#44546B"><div><h3>VISION</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div><h3>MISSION</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div></div><svg class="dn" style="top:222px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#44546B" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:253px; background:#3598DB"><h2>OBJECTIVES</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="34" cy="38" r="31"/><circle cx="34" cy="38" r="22"/><circle cx="34" cy="38" r="13"/><circle cx="34" cy="38" r="4.5"/><path d="M34 38L62 10"/><path d="M55 10l7-7 1 7 7 1-7 7-7-1z"/></svg></span></div><div class="rb" style="top:253px; background:#3598DB"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div><svg class="dn" style="top:363px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#3598DB" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:394px; background:#ED7D31"><h2>STRATEGIES</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4v64M48 4v64M2 25h68M2 48h68"/><circle cx="12" cy="14" r="5"/><path d="M55 9l9 9M64 9l-9 9"/><path d="M31 32l9 9M40 32l-9 9"/><circle cx="12" cy="58" r="5"/><circle cx="60" cy="58" r="5"/></svg></span></div><div class="rb" style="top:394px; background:#ED7D31"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div><svg class="dn" style="top:504px" viewBox="0 0 56 58" aria-hidden="true"><polygon points="15,2 41,2 41,30 54,30 28,56 2,30 15,30" fill="#ED7D31" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div class="lb" style="top:535px; background:#70AD46"><h2>TACTICS</h2><span class="ic"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="4" width="54" height="64" rx="1.5"/><path d="M5 12h8M5 22h8M5 32h8M5 42h8M5 52h8M5 62h8"/><path d="M21 15l7 7M28 15l-7 7"/><path d="M44 51l7 7M51 51l-7 7"/><circle cx="25" cy="54" r="4.5"/><path d="M28 50c6-6 3-14 9-22 3-4 9-4 14-4"/><path d="M47 19l5 5-5 5"/></svg></span></div><div class="rb" style="top:535px; background:#70AD46"><p>This is a sample text. Insert your desired text here. This is a sample text. This is a sample text. Insert your desired text here.</p></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

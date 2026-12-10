@@ -1,0 +1,21 @@
+{
+  "key": "sl-vmost-analysis",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "تحليل في موست الأفقي",
+  "nameEn": "VMOST Analysis Horizontal",
+  "description": "شريحتان (فاتحة وداكنة) لتحليل في موست: الرؤية والرسالة والأهداف والاستراتيجيات والتكتيكات في خمسة أعمدة",
+  "descriptionEn": "Two slides (light and dark) of a VMOST analysis: vision, mission, objectives, strategies, tactics in five columns",
+  "sections": [
+    {
+      "title": "تحليل في موست (فاتح)",
+      "titleEn": "VMOST Analysis (Light)"
+    },
+    {
+      "title": "تحليل في موست (داكن)",
+      "titleEn": "VMOST Analysis (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان الخمسة، وغيّر النصوص فقط (العنوان وأسماء الأعمدة ونصوص الصناديق)؛ الحروف V/M/O/S/T في الدوائر ثابتة."
+}
