@@ -1,0 +1,21 @@
+{
+  "key": "sl-vision-slide",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🔭",
+  "name": "شريحة الرؤية",
+  "nameEn": "Vision Slide",
+  "description": "شريحتان لعرض الرؤية: رجل يرقب المدينة بمنظار وثلاث بطاقات مرقّمة، بخلفية بيضاء وأخرى داكنة",
+  "descriptionEn": "Two vision slides: a man with binoculars viewing a city and three numbered cards, light and dark",
+  "sections": [
+    {
+      "title": "الرؤية (خلفية فاتحة)",
+      "titleEn": "Vision (Light)"
+    },
+    {
+      "title": "الرؤية (خلفية داكنة)",
+      "titleEn": "Vision (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والرسمين التوضيحيين والخطوط المتقطعة، وغيّر النصوص فقط."
+}
