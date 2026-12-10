@@ -2594,4 +2594,9 @@ Object.assign(window.JEEM_I18N_EN, {
   'السجلات': 'Records',
   'بريد': 'Email',
   'نُسخ': 'Copied',
+  'الإصدارات': 'Versions',
+  'الإصدار المعروض': 'Version shown',
+  '↺ استعادة هذا الإصدار': '↺ Restore this version',
+  'الإصدارات: اعرض إصدارًا سابقًا أو استعده': 'Versions: view or restore an earlier version',
+  'اجعل الإصدار المعروض هو الحالي': 'Make the version shown the current one',
 });

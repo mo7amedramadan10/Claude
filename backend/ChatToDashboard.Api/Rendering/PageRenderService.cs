@@ -323,7 +323,7 @@ public sealed class PageRenderService
     /// <summary>أثناء التصوير: لا شريط مصغّرات ولا أزرار تحكم الحركة، ولا انتقالات جارية تُلتقط في منتصفها.</summary>
     private const string QuietCss =
         "#jeem-strip,#jm-controls,.jm-bar{display:none!important}" +
-        ":root{--jeem-strip-h:0px!important}" +
+        ":root{--jeem-strip-h:0px!important;--jeem-strip-w:0px!important}" +
         "*,*::before,*::after{animation-delay:0s!important;animation-duration:0s!important;transition-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}";
 
     /// <summary>الشرائح بقاعدة المنصة نفسها: عناصر بصنف slide أو data-slide، غير متداخلة، خارج شريط المصغّرات.</summary>

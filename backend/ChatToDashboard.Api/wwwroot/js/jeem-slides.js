@@ -1,5 +1,5 @@
-// شريط مصغّرات الشرائح لصفحات «شرائح» في تصميم حر: يكتشف `section.slide` (أو .slide / [data-slide]) ويعرض أسفل الصفحة
-// شريطًا ثابتًا بمصغّرات حيّة (نسخ مُصغَّرة بـ transform) للتنقّل بالنقر، مع زر إخفاء/إظهار يُحفظ محليًا، ويختفي في الطباعة.
+// شريط مصغّرات الشرائح لصفحات «شرائح» في تصميم حر: يكتشف `section.slide` (أو .slide / [data-slide]) ويعرض على جانب الصفحة
+// (أو أسفلها على الشاشات الضيقة) شريطًا ثابتًا بمصغّرات حيّة (نسخ مُصغَّرة بـ transform) للتنقّل بالنقر، مع زر إخفاء/إظهار يُحفظ محليًا، ويختفي في الطباعة.
 // التنقّل: window.goToSlide(i) إن عرّفتها الصفحة، وإلا نقل صنف التفعيل (on/active/current/…) إلى الشريحة، وإلا scrollIntoView.
 // تُحقن تلقائيًا في المعاينة وعند النشر إن لم تضمّنها الصفحة بنفسها.
 (function () {
@@ -34,22 +34,42 @@
     '#jeem-strip .js-th .js-c{position:absolute;top:0;left:0;transform-origin:top left;pointer-events:none}' + // مرساة فيزيائية (يسار) مع أصل التحويل نفسه فتصح المصغّرة في الصفحات RTL وLTR
     '#jeem-strip .js-tg{pointer-events:auto;position:absolute;bottom:100%;inset-inline-end:12px;background:rgba(15,23,32,.86);color:#fff;border:1px solid rgba(255,255,255,.2);border-bottom:0;border-radius:8px 8px 0 0;padding:4px 12px;font-size:12px;cursor:pointer}' +
     '#jeem-strip.hid .js-bar{display:none}#jeem-strip.hid .js-tg{border-radius:8px 8px 0 0;bottom:0;border-bottom:1px solid rgba(255,255,255,.2)}' +
-    '#jeem-strip .js-cnt{font-size:12px;opacity:.8;white-space:nowrap}@media print{#jeem-strip{display:none!important}}@media (max-width:600px){#jeem-strip .js-th{width:96px;height:54px}}';
+    '#jeem-strip .js-cnt{font-size:12px;opacity:.8;white-space:nowrap}@media print{#jeem-strip{display:none!important}html{--jeem-strip-w:0px!important}}@media (max-width:600px){#jeem-strip .js-th{width:96px;height:54px}}' +
+    // الوضع الجانبي (الشاشات العريضة): عمود رأسي على جانب بداية الصفحة، والصفحة تُزاح بعرضه عبر --jeem-strip-w
+    'body{padding-inline-start:var(--jeem-strip-w,0px)!important;box-sizing:border-box!important}' +
+    '#jeem-strip.side{inset-inline:auto;inset-inline-start:0;top:0;bottom:0;width:156px}' +
+    '#jeem-strip.side .js-bar{height:100%;box-sizing:border-box;flex-direction:column;align-items:stretch;padding:10px 8px;border-top:0;border-inline-end:1px solid rgba(255,255,255,.15)}' +
+    '#jeem-strip.side .js-row{flex-direction:column;overflow-y:auto;overflow-x:hidden;align-items:center;gap:10px}' +
+    '#jeem-strip.side .js-cnt{text-align:center}' +
+    // زر الإخفاء في الوضع الجانبي لسان صغير بسهم فقط على حافة العمود من جهة الصفحة (خصائص فيزيائية بحسب الاتجاه)
+    '#jeem-strip.side .js-tg{bottom:auto;top:10px;inset-inline:auto;min-width:24px;min-height:44px;padding:8px 6px;font-size:14px;line-height:1;border:1px solid rgba(255,255,255,.2)}' +
+    '#jeem-strip.side[dir=rtl] .js-tg{right:100%;border-right:0;border-radius:8px 0 0 8px}#jeem-strip.side[dir=ltr] .js-tg{left:100%;border-left:0;border-radius:0 8px 8px 0}' +
+    '#jeem-strip.side.hid{width:0}#jeem-strip.side.hid[dir=rtl] .js-tg{right:0}#jeem-strip.side.hid[dir=ltr] .js-tg{left:0}';
   function build() {
     var list = slides(); if (list.length < 2) return;
     var st = document.createElement('style'); st.id = 'jeem-strip-style'; st.textContent = css; document.head.appendChild(st);
-    var root = document.createElement('div'); root.id = 'jeem-strip'; root.setAttribute('aria-label', 'مصغّرات الشرائح');
+    var root = document.createElement('div'); root.id = 'jeem-strip'; root.dir = document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl'; root.setAttribute('aria-label', 'مصغّرات الشرائح');
     var hidden = false; try { hidden = localStorage.getItem('jeemStripHidden') === '1'; } catch (e) {}
     var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'js-tg';
     var bar = document.createElement('div'); bar.className = 'js-bar';
     var row = document.createElement('div'); row.className = 'js-row'; row.setAttribute('role', 'tablist');
     var cnt = document.createElement('span'); cnt.className = 'js-cnt';
     bar.appendChild(row); bar.appendChild(cnt); root.appendChild(tg); root.appendChild(bar); document.body.appendChild(root);
-    function setHidden(h) { hidden = h; root.classList.toggle('hid', h); tg.textContent = document.documentElement.dir === 'ltr' ? (h ? '▴ Show thumbnails' : '▾ Hide thumbnails') : (h ? '▴ إظهار المصغّرات' : '▾ إخفاء المصغّرات'); tg.setAttribute('aria-expanded', h ? 'false' : 'true'); try { localStorage.setItem('jeemStripHidden', h ? '1' : '0'); } catch (e) {} }
+    function setLabel() { var en = document.documentElement.dir === 'ltr', t = en ? (hidden ? 'Show thumbnails' : 'Hide thumbnails') : (hidden ? 'إظهار المصغّرات' : 'إخفاء المصغّرات'); if (side) { tg.textContent = hidden ? (en ? '▸' : '◂') : (en ? '◂' : '▸'); tg.setAttribute('aria-label', t); tg.title = t; } else { tg.textContent = (hidden ? '▴ ' : '▾ ') + t; tg.removeAttribute('aria-label'); tg.title = ''; } }
+    function setHidden(h) { hidden = h; root.classList.toggle('hid', h); setLabel(); tg.setAttribute('aria-expanded', h ? 'false' : 'true'); try { localStorage.setItem('jeemStripHidden', h ? '1' : '0'); } catch (e) {} }
     tg.addEventListener('click', function () { setHidden(!hidden); });
     // ارتفاع الشريط المرئي يُعلن للصفحة في المتغيّر --jeem-strip-h على <html> حتى تحجز له مساحة (الشريط ثابت أسفل الصفحة ويغطي ما تحته).
-    var lastH = -1;
-    function announceHeight() { var h = Math.round(hidden ? tg.getBoundingClientRect().height : root.getBoundingClientRect().height); if (Math.abs(h - lastH) <= 1) return; lastH = h; try { document.documentElement.style.setProperty('--jeem-strip-h', h + 'px'); } catch (e) {} }
+    // على الشاشات العريضة (≥ 700px) الشريط عمود جانبي ويُعلن عرضه في --jeem-strip-w (والارتفاع 0)، وعلى الضيقة شريط سفلي كما كان.
+    var lastH = -1, lastW = -1, side = false;
+    function setVar(n, v) { try { document.documentElement.style.setProperty(n, v + 'px'); } catch (e) {} }
+    function announceHeight() {
+      var sd = innerWidth >= 700; if (sd !== side) { side = sd; root.classList.toggle('side', sd); setLabel(); }
+      var h = side ? 0 : Math.round(hidden ? tg.getBoundingClientRect().height : root.getBoundingClientRect().height);
+      var w = side && !hidden ? Math.round(root.getBoundingClientRect().width) : 0;
+      if (Math.abs(h - lastH) <= 1 && Math.abs(w - lastW) <= 1) return;
+      var changed = lastW >= 0 && Math.abs(w - lastW) > 1; lastH = h; lastW = w; setVar('--jeem-strip-h', h); setVar('--jeem-strip-w', w);
+      if (changed) setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 30); // قوالب تحسب مقياس الشريحة عند resize
+    }
     if ('ResizeObserver' in window) new ResizeObserver(announceHeight).observe(root); else setTimeout(announceHeight, 50);
     var _setHidden = setHidden; setHidden = function (h) { _setHidden(h); setTimeout(announceHeight, 0); };
     var thumbs = [];
@@ -73,10 +93,10 @@
       th.addEventListener('click', function () { goTo(list, k); setTimeout(mark, 60); });
       row.appendChild(th); thumbs.push(th); renderThumb(k);
     });
-    function mark() { var i = currentIndex(list); thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); cnt.textContent = (i + 1) + ' / ' + list.length; var on = thumbs[i], sc = on && on.parentElement; if (sc) try { var a = on.getBoundingClientRect(), c = sc.getBoundingClientRect(); var dx = (a.left + a.width / 2) - (c.left + c.width / 2); if (Math.abs(dx) > 2) sc.scrollBy({ left: dx, behavior: reduced ? 'auto' : 'smooth' }); } catch (e) {} } // تمرير الشريط أفقيًا فقط بلا scrollIntoView
+    function mark() { var i = currentIndex(list); thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); cnt.textContent = (i + 1) + ' / ' + list.length; var on = thumbs[i], sc = on && on.parentElement; if (sc) try { var a = on.getBoundingClientRect(), c = sc.getBoundingClientRect(); var dx = (a.left + a.width / 2) - (c.left + c.width / 2), dy = (a.top + a.height / 2) - (c.top + c.height / 2); if (side) { if (Math.abs(dy) > 2) sc.scrollBy({ top: dy, behavior: reduced ? 'auto' : 'smooth' }); } else if (Math.abs(dx) > 2) sc.scrollBy({ left: dx, behavior: reduced ? 'auto' : 'smooth' }); } catch (e) {} } // تمرير الشريط أفقيًا فقط بلا scrollIntoView
     var pending = null; function rerender() { clearTimeout(pending); pending = setTimeout(function () { list.forEach(function (_, k) { renderThumb(k); }); mark(); }, 250); }
     try { new MutationObserver(function (ms) { var touched = false; ms.forEach(function (m) { if (m.type === 'attributes') { if (m.attributeName === 'class') mark(); } else touched = true; }); if (touched) rerender(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true, characterData: true }); } catch (e) {}
-    window.addEventListener('scroll', mark, { passive: true }); window.addEventListener('resize', rerender);
+    window.addEventListener('scroll', mark, { passive: true }); window.addEventListener('resize', function () { announceHeight(); rerender(); });
     window.addEventListener('jeem:slide', mark);
     setHidden(hidden); mark(); setTimeout(rerender, 800);
   }

@@ -4944,3 +4944,20 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 #screen-freeform #ff-q { min-height: 0; max-height: 140px; overflow-y: auto; white-space: pre-wrap; text-overflow: ellipsis; }
 #screen-freeform #ff-q:placeholder-shown { white-space: nowrap; overflow: hidden; }
 #screen-freeform .cc-composer .input-box { padding: 8px 12px 8px; }
+
+/* رأس مساحة عمل «التصاميم» لم يعد يُعرض (بطلب المستخدم)؛ الإصدارات في عمود الأدوات. يبقى في DOM لأن العنوان والوصف يُكتبان فيه. */
+#screen-freeform #ff-pane > .cc-pane-head { display: none !important; }
+#screen-freeform #ff-pane { grid-template-rows: minmax(0, 1fr); }
+#screen-freeform #ff-pane > .ff-body, #screen-freeform #ff-pane > .ff-toolrail { grid-row: 1; }
+#ff-version-panel.ff-version-panel { width: min(340px, calc(100vw - 32px)); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+#ff-version-panel.hidden { display: none; }
+#ff-version-panel .ff-vp-label { font-size: 12px; color: var(--ink-3); }
+#ff-version-panel select { width: 100%; }
+#ff-version-panel #ff-restore.hidden { display: none; }
+@media (max-width: 760px) {
+  #screen-freeform #ff-pane { grid-template-rows: auto minmax(0, 1fr); }
+  #screen-freeform #ff-pane > .ff-toolrail { grid-row: 1; }
+  #screen-freeform #ff-pane > .ff-body { grid-row: 2; }
+}
+/* أزرار داخل لوحات عمود الأدوات المنسدلة (كاستعادة الإصدار) بحجمها الطبيعي لا بحجم أيقونة العمود */
+.jeem-scope .ff-toolrail .dropdown-panel .btn { width: 100%; min-width: 0; height: auto; min-height: 36px; padding: 8px 14px; border-radius: 10px; }

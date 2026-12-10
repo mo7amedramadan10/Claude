@@ -9890,7 +9890,7 @@ const FF_EDIT_KIT = "<script id=\"ff-edit-kit\">(function(){var on=false,dirty=0
 function ffInsertBeforeBodyEnd(html, add) { const i = html.toLowerCase().lastIndexOf('</body>'); return i < 0 ? html + add : html.slice(0, i) + add + html.slice(i); }
 // مصغّرات المعرض ومعاينة النموذج: صفحة تنادي focus()/scrollIntoView()/location.hash داخل إطار (ولو بلا تفاعل) تجعل المتصفح يمرّر
 // الحاوية الأم لإظهار العنصر — فكان معرض تصميم حر «يرجع لأسفل وحده» كلما مرّر المستخدم لأعلى. تُعطَّل هذه الدوال داخل المصغّرة فقط.
-const FF_THUMB_QUIET = "<style id=\"ff-thumb-quiet-css\">#jeem-strip{display:none!important}html{--jeem-strip-h:0px!important}</style><script id=\"ff-thumb-quiet\">(function(){var n=function(){};try{HTMLElement.prototype.focus=n;Element.prototype.scrollIntoView=n;Element.prototype.scrollIntoViewIfNeeded=n;window.scrollTo=n;window.scrollBy=n;window.focus=n;}catch(e){}document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[autofocus]').forEach(function(a){a.removeAttribute('autofocus');});});})();</script>";
+const FF_THUMB_QUIET = "<style id=\"ff-thumb-quiet-css\">#jeem-strip{display:none!important}html{--jeem-strip-h:0px!important;--jeem-strip-w:0px!important}</style><script id=\"ff-thumb-quiet\">(function(){var n=function(){};try{HTMLElement.prototype.focus=n;Element.prototype.scrollIntoView=n;Element.prototype.scrollIntoViewIfNeeded=n;window.scrollTo=n;window.scrollBy=n;window.focus=n;}catch(e){}document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[autofocus]').forEach(function(a){a.removeAttribute('autofocus');});});})();</script>";
 // طبقة الصور في وضع التعديل (تُحقن مع FF_EDIT_KIT في المعاينة فقط): النقر على صورة <img> أو عنصر بخلفية صورة أو مكان صورة فارغ
 // (.photo-ph / [data-jeem-photo]) يرسل للأم {type:'img-pick'} بخصائصها الحالية، والأم تعيد {type:'img-set'} بالرابط والملء والتركيز والوصف.
 // معالج النقر على window في طور الالتقاط فيسبق معالج النصوص (على document) ويمنعه، فلا يتحول ما حول الصورة إلى نص قابل للتحرير.
@@ -11198,6 +11198,14 @@ el('ff-refresh').addEventListener('click', e => {
   el('ff-auto-refresh').checked = !!FF.design.autoRefresh; el('ff-auto-refresh').disabled = false;
 });
 el('ff-refresh-panel').addEventListener('click', e => e.stopPropagation());
+// قائمة الإصدارات في عمود الأدوات: تُفتح وتُغلق كباقي القوائم، وتبقى مفتوحة أثناء الاختيار من القائمة.
+el('ff-versions-btn').addEventListener('click', e => {
+  e.stopPropagation(); const panel = el('ff-version-panel'); const open = panel.classList.contains('hidden'); closeAllDropdowns();
+  panel.classList.toggle('hidden', !open); el('ff-versions-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) setTimeout(() => el('ff-version').focus(), 0);
+});
+el('ff-version-panel').addEventListener('click', e => e.stopPropagation());
+el('ff-version-panel').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); el('ff-version-panel').classList.add('hidden'); el('ff-versions-btn').setAttribute('aria-expanded', 'false'); el('ff-versions-btn').focus(); } });
 el('ff-refresh-fast').addEventListener('click', () => { el('ff-refresh-panel').classList.add('hidden'); ffRefreshFast(); });
 el('ff-stale').addEventListener('click', ffRefreshFast);
 const FF_REBUILD_MSG = 'أعد بناء الصفحة بالبيانات الحالية: نفّذ الاستعلامات من جديد عبر query_data وحدّث كل الأرقام والجداول والرسوم، ولا تغيّر التصميم أو النصوص الأخرى.';

@@ -1536,18 +1536,22 @@
   <section id="ff-pane" class="cc-pane">
     <div class="cc-pane-head dk-toolbar">
       <div class="grow"><b id="ff-title" contenteditable="true" spellcheck="false" title="اضغط لتعديل العنوان">تصميم حر</b><small class="muted" id="ff-meta"></small></div>
-      <!-- الإصدار والاستعادة وتنبيه تغيّر البيانات تبقى بجوار العنوان؛ باقي الأزرار في قائمة الأدوات الجانبية -->
-      <div class="dk-actions ff-headtools">
-        <select id="ff-version" class="pres-policy" title="الإصدارات" aria-label="الإصدار"></select>
-        <button type="button" id="ff-restore" class="btn btn-sm btn-ghost" title="اجعل الإصدار المعروض هو الحالي">↺ استعادة</button>
-        <button type="button" id="ff-stale" class="btn btn-sm ff-stale hidden" title="تغيّرت بيانات المصدر منذ آخر تحديث لهذا التصميم — اضغط للتحديث بلا موديل">⚠️ تغيّرت البيانات — حدّث</button>
-      </div>
     </div>
     <!-- قائمة الأدوات: عمود أيقونات في أقصى طرف مساحة العمل (يسار في العربية) يُطوى ويُفتح ويُحفظ اختياره لكل متصفح؛
          لا تظهر إلا لتصميم أو لوحة مفتوحة. اسم كل زر تلميح يظهر عند التمرير أو التركيز. -->
     <nav id="ff-toolrail" class="ff-toolrail" aria-label="أدوات التصميم">
       <button type="button" id="ff-tools-toggle" class="btn btn-sm btn-ghost ff-tools-toggle" aria-expanded="true" title="إخفاء أزرار الأدوات لمساحة أوسع"><span class="ff-tt-ic" aria-hidden="true">⇥</span><span class="btn-label">إخفاء الأدوات</span></button>
       <div class="dk-actions">
+        <!-- الإصدارات (كانت في رأس مساحة العمل المحذوف من العرض): قائمة الإصدارات وزر الاستعادة داخل لوحة منسدلة -->
+        <div class="dropdown" id="ff-version-dropdown">
+          <button type="button" id="ff-versions-btn" class="btn btn-sm btn-ghost" title="الإصدارات: اعرض إصدارًا سابقًا أو استعده" aria-haspopup="true" aria-expanded="false">🕘 الإصدارات</button>
+          <div id="ff-version-panel" class="dropdown-panel hidden ff-version-panel">
+            <label class="ff-vp-label" for="ff-version">الإصدار المعروض</label>
+            <select id="ff-version" class="pres-policy" aria-label="الإصدار"></select>
+            <button type="button" id="ff-restore" class="btn btn-sm btn-primary" title="اجعل الإصدار المعروض هو الحالي">↺ استعادة هذا الإصدار</button>
+          </div>
+        </div>
+        <button type="button" id="ff-stale" class="btn btn-sm ff-stale hidden" title="تغيّرت بيانات المصدر منذ آخر تحديث لهذا التصميم — اضغط للتحديث بلا موديل">⚠️ تغيّرت البيانات — حدّث</button>
         <button type="button" id="ff-present" class="btn btn-sm btn-ghost hidden" title="عرض ملء الشاشة">⛶ ملء الشاشة</button>
         <button type="button" id="ff-replay" class="btn btn-sm btn-ghost hidden" title="إعادة تشغيل الحركة">↻ إعادة</button>
         <button type="button" id="ff-print" class="btn btn-sm btn-ghost hidden" title="طباعة أو حفظ PDF">⎙ PDF</button>

@@ -523,7 +523,7 @@
   }
 
   // ---- معاينات التصاميم: الصفحة المنشورة نفسها في إطار معزول صامت، تُجلب عند الظهور فقط وبحد اثنين معًا ----
-  const QUIET = '<style id="m-thumb-quiet">#jeem-strip,#jm-controls,.jm-bar{display:none!important}html{--jeem-strip-h:0px!important}'
+  const QUIET = '<style id="m-thumb-quiet">#jeem-strip,#jm-controls,.jm-bar{display:none!important}html{--jeem-strip-h:0px!important;--jeem-strip-w:0px!important}'
     + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>'
     + '<script>(function(){var n=function(){};try{HTMLElement.prototype.focus=n;Element.prototype.scrollIntoView=n;window.scrollTo=n;window.scrollBy=n;window.focus=n;}catch(e){}})();<\/script>';
   function thumbDoc(html) {
