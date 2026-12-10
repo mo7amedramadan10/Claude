@@ -1,0 +1,55 @@
+{
+  "key": "sl-tombstone-presentation",
+  "kind": "slides",
+  "category": "finance",
+  "icon": "🤝",
+  "name": "عرض الصفقات المنجزة",
+  "nameEn": "Tombstone Presentation",
+  "description": "عشر شرائح لإعلان صفقة منجزة: القيمة والأطراف والهيكل والمؤشرات المالية والجدول الزمني والتحديات والفريق",
+  "descriptionEn": "Ten slides announcing a closed deal: value, parties, structure, financials, timeline, challenges and team",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Our Agenda"
+    },
+    {
+      "title": "شريحة الصفقة المنجزة",
+      "titleEn": "Tombstone Slide",
+      "needsData": true
+    },
+    {
+      "title": "ملخص الصفقة",
+      "titleEn": "Deal Overview"
+    },
+    {
+      "title": "الأطراف المعنية",
+      "titleEn": "Parties Involved"
+    },
+    {
+      "title": "أبرز المؤشرات المالية والاستراتيجية",
+      "titleEn": "Financial & Strategic Highlights",
+      "needsData": true
+    },
+    {
+      "title": "مسار الصفقة وجدولها الزمني",
+      "titleEn": "Deal & Timeline Process"
+    },
+    {
+      "title": "التحديات والحلول",
+      "titleEn": "Challenges & Solutions"
+    },
+    {
+      "title": "فريق خبرائنا",
+      "titleEn": "Our Expert Team"
+    },
+    {
+      "title": "شكرًا لكم وتواصل معنا",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص والأرقام فقط؛ قيم الرسم الخطي في كتلة chart-data (الفئات والسلاسل الثلاث)، والأشرطة المتدرّجة والصور الشخصية جزء من التصميم."
+}
