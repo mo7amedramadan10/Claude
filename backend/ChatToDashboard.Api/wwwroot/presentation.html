@@ -393,8 +393,40 @@ function installBridge(apiBase) {
     if (!r.ok) throw await err(r);
     return r.status === 204 ? { ok: true } : r.json();
   }
+  // ملفات يرفعها الزوار (jeem.files): الرفع multipart بالملف الذي أرسلته الصفحة، والتنزيل يتم هنا (الإطار المعزول لا يُنزّل).
+  async function files(type, p) {
+    const col = p && p.collection;
+    if (typeof col !== 'string' || !col) throw Object.assign(new Error('اسم المجموعة مطلوب'), { code: 'bad_collection', status: 400 });
+    const base = `${apiBase}/files/${encodeURIComponent(col)}`;
+    const headers = anon ? { 'X-Jeem-Anon': anon } : {};
+    let r;
+    if (type === 'file-list') r = await fetch(base + (p.mine ? '?mine=true' : ''), { headers, cache: 'no-store' });
+    else if (type === 'file-upload') {
+      if (!(p.file instanceof Blob)) throw Object.assign(new Error('لم يصل ملف'), { code: 'bad_file', status: 400 });
+      const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
+      r = await fetch(base, { method: 'POST', headers, body: fd });
+    }
+    else if (type === 'file-remove') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { method: 'DELETE', headers });
+    else if (type === 'file-get' || type === 'file-download') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { headers, cache: 'no-store' });
+    else throw Object.assign(new Error('نوع غير معروف'), { code: 'bad_type', status: 400 });
+    if (!r.ok) throw await err(r);
+    if (type === 'file-remove') return { ok: true };
+    if (type === 'file-get') return r.blob();
+    if (type === 'file-download') {
+      const blob = await r.blob();
+      const cd = r.headers.get('Content-Disposition') || '';
+      const m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
+      let name = p.name || (m ? m[1] : 'file'); try { if (!p.name && m) name = decodeURIComponent(m[1]); } catch { }
+      const u = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = u; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 30000);
+      return { ok: true };
+    }
+    return r.json();
+  }
   async function handle(type, payload) {
     if (typeof type === 'string' && type.startsWith('rec-')) return records(type, payload);
+    if (typeof type === 'string' && type.startsWith('file-')) return files(type, payload);
     const key = payload && payload.key;
     const okKey = typeof key === 'string' && /^[\w.-]{1,100}$/.test(key);
     if (type === 'viewer') return (await fetch(`${apiBase}/access`)).json();
@@ -413,7 +445,7 @@ function installBridge(apiBase) {
   }
   async function err(r) {
     const body = await r.json().catch(() => ({}));
-    const code = r.status === 409 ? 'conflict' : r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : 'error';
+    const code = body.code || (r.status === 429 ? 'rate_limited' : r.status === 409 ? 'conflict' : r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : 'error');
     return Object.assign(new Error(body.error || `خطأ (${r.status})`), { code, status: r.status, version: body.version });
   }
   window.addEventListener('message', async ev => {

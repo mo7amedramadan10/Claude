@@ -13,7 +13,11 @@
    {id, data, createdAt, createdBy, mine, canChange}؛ r.list({limit, order:'desc', after, mine}) → {items, total, hasMore, next}؛
    r.update(id, {حقل: قيمة}) يدمج الحقول (null يحذف حقلًا)؛ r.remove(id)؛ r.watch(fn, ms) يستدعي fn(items) عند التغيّر.
    كل إضافة صف مستقل فلا تعارض بين المُدخلين، والسجلات تُحفظ في المنصة (المحرر والرابط المنشور يتشاركانها)؛
-   من يُدخل في الرابط المنشور يحدده صاحب التصميم (أعضاء المنظمة افتراضيًا، أو أي شخص). */
+   من يُدخل في الرابط المنشور يحدده صاحب التصميم (أعضاء المنظمة افتراضيًا، أو أي شخص).
+   ملفات يرفعها الزوار (تُحفظ في المنصة، ≤25MB للملف، بالصلاحيات نفسها للسجلات): const f = jeem.files('ملفات الفريق');
+   await f.upload(fileFromInput, {الرافع:'…', التصنيف:'…'}) → {id, name, size, type, fields, createdAt, createdBy, mine, canChange}؛
+   f.list() → {items, total, onlyOwn, canAdd}؛ f.download(id) ينزّل الملف عند المستخدم؛ f.get(id) → Blob (لمعاينة صورة مثلًا)؛
+   f.remove(id)؛ f.watch(fn, ms). كل الدوال غير متزامنة (await). */
 (function () {
   'use strict';
   if (window.jeem && window.jeem.__page) return;
@@ -26,7 +30,7 @@
     if (!inViewer) return local(type, payload);
     return new Promise((resolve, reject) => {
       const id = 'jeem-' + (++seq) + '-' + Math.random().toString(36).slice(2);
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error('لا استجابة من صفحة المشاهدة (هل الصفحة مفتوحة داخل جيم؟)')); }, 15000);
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error('لا استجابة من صفحة المشاهدة (هل الصفحة مفتوحة داخل جيم؟)')); }, /^file-(upload|get|download)$/.test(type) ? 300000 : 15000);
       pending.set(id, { resolve, reject, timer });
       window.parent.postMessage({ jeem: 1, id, type, payload }, '*');
     });
@@ -50,7 +54,7 @@
     const okKey = typeof key === 'string' && /^[\w.-]{1,100}$/.test(key);
     const fail = async r => {
       const body = await r.json().catch(() => ({}));
-      const code = r.status === 409 ? 'conflict' : r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : 'error';
+      const code = body.code || (r.status === 429 ? 'rate_limited' : r.status === 409 ? 'conflict' : r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : 'error');
       throw Object.assign(new Error(body.error || ('خطأ (' + r.status + ')')), { code, status: r.status, version: body.version });
     };
     const call = async (path, init) => { const r = await fetch(base + path, init); if (!r.ok) await fail(r); return r.json(); };
@@ -58,6 +62,7 @@
     if (type === 'data') return call('/live-data', { cache: 'no-store' });
     if (type === 'list') return call('/data');
     if (type.startsWith('rec-')) return recordsVia((path, init) => call(path, init), type, payload);
+    if (type.startsWith('file-')) return filesVia(base, type, payload, fail);
     if (!okKey) throw Object.assign(new Error('مفتاح غير صالح'), { code: 'bad_key', status: 400 });
     if (type === 'get') return call('/data/' + encodeURIComponent(key), { cache: 'no-store' });
     if (type === 'set') return call('/data/' + encodeURIComponent(key), { method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -78,6 +83,47 @@
     if (type === 'rec-add') return call(base, json('POST', { data: p.data }));
     if (type === 'rec-update') return call(base + '/' + encodeURIComponent(p.id), json('PUT', { data: p.data, replace: !!p.replace }));
     if (type === 'rec-remove') return call(base + '/' + encodeURIComponent(p.id), { method: 'DELETE' }).catch(e => { if (e instanceof SyntaxError) return { ok: true }; throw e; });
+    throw Object.assign(new Error('نوع غير معروف: ' + type), { code: 'bad_type', status: 400 });
+  }
+  // ملفات الصفحة على واجهة المنصة مباشرة (النافذة المستقلة بأصل المنصة): نفس المسارات تحت /api/freeform/{id} و/api/presentations/{id}.
+  async function filesVia(base, type, p, fail) {
+    const col = p && p.collection;
+    if (typeof col !== 'string' || !col) throw Object.assign(new Error('اسم المجموعة مطلوب'), { code: 'bad_collection', status: 400 });
+    const url = base + '/files/' + encodeURIComponent(col);
+    const go = async (u, init) => { const r = await fetch(u, Object.assign({ cache: 'no-store', credentials: 'include' }, init || {})); if (!r.ok) await fail(r); return r; };
+    if (type === 'file-list') return (await go(url + (p.mine ? '?mine=true' : ''))).json();
+    if (type === 'file-upload') { const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields)); return (await go(url, { method: 'POST', body: fd })).json(); }
+    if (type === 'file-remove') { await go(url + '/' + encodeURIComponent(p.id), { method: 'DELETE' }); return { ok: true }; }
+    if (type === 'file-get' || type === 'file-download') {
+      const r = await go(url + '/' + encodeURIComponent(p.id));
+      const blob = await r.blob();
+      if (type === 'file-get') return blob;
+      saveBlob(blob, p.name || fileNameOf(r) || 'file');
+      return { ok: true };
+    }
+    throw Object.assign(new Error('نوع غير معروف: ' + type), { code: 'bad_type', status: 400 });
+  }
+  function fileNameOf(r) {
+    const h = r.headers.get('Content-Disposition') || '';
+    const m = /filename\*=UTF-8''([^;]+)/i.exec(h) || /filename="?([^";]+)"?/i.exec(h);
+    try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return m ? m[1] : null; }
+  }
+  function saveBlob(blob, name) {
+    const u = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = u; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 30000);
+  }
+  // ملفات خارج المنصة تمامًا (ملف محلي أثناء التأليف): في الذاكرة فقط حتى تُجرَّب الصفحة؛ لا تُحفظ بعد إغلاقها.
+  const localFiles = new Map();
+  function localFilesCall(type, p) {
+    const all = localFiles.get(p.collection) || []; localFiles.set(p.collection, all);
+    if (type === 'file-list') return { items: all.map(x => x.meta).reverse(), total: all.length, onlyOwn: false, canAdd: true, local: true };
+    if (type === 'file-upload') { const meta = { id: all.length ? all[all.length - 1].meta.id + 1 : 1, name: p.name || 'file', size: p.file.size, type: p.file.type || 'application/octet-stream', fields: p.fields || null, createdAt: new Date().toISOString(), createdBy: null, mine: true, canChange: true }; all.push({ meta, blob: p.file }); return meta; }
+    const x = all.find(f => String(f.meta.id) === String(p.id));
+    if (!x) throw Object.assign(new Error('الملف غير موجود.'), { code: 'not_found', status: 404 });
+    if (type === 'file-get') return x.blob;
+    if (type === 'file-download') { saveBlob(x.blob, x.meta.name); return { ok: true }; }
+    if (type === 'file-remove') { all.splice(all.indexOf(x), 1); return { ok: true }; }
     throw Object.assign(new Error('نوع غير معروف: ' + type), { code: 'bad_type', status: 400 });
   }
   // سجلات خارج المنصة تمامًا (ملف محلي أثناء التأليف): مصفوفة في localStorage بالعقد نفسه.
@@ -105,6 +151,7 @@
     const presentationId = designMeta && designMeta.getAttribute('data-presentation');
     // أصل المنصة من مصدر هذا السكربت (داخل blob: لا تُحل الروابط النسبية حتى في fetch).
     // السجلات مخزَّنة بمعرّف التصميم: النافذة تنادي واجهة التصميم مباشرة (منشورًا أو لا) فترى ما يراه المحرر.
+    if (designId && type.startsWith('file-')) return viaApi(platformOrigin() + '/api/freeform/' + encodeURIComponent(designId), type, payload);
     if (designId && type.startsWith('rec-')) return viaApi(platformOrigin() + '/api/freeform/' + encodeURIComponent(designId), type, payload);
     if (presentationId) return viaApi(platformOrigin() + '/api/presentations/' + encodeURIComponent(presentationId), type, payload);
     const ns = designId ? 'jeem.ff.' + designId + ':' : 'jeem.store.' + (location.pathname || 'page') + ':';
@@ -115,6 +162,7 @@
       if (type === 'viewer') return Promise.resolve({ signedIn: false, canEdit: true, name: null, editPolicy: 'anyone', local: true });
       if (type === 'data') return Promise.resolve({ live: false, local: true });
       if (type.startsWith('rec-')) return Promise.resolve(localRecords(ns, type, payload));
+      if (type.startsWith('file-')) return Promise.resolve(localFilesCall(type, payload));
     } catch (e) { return Promise.reject(e); }
     return Promise.reject(new Error('نوع غير معروف: ' + type));
   }
@@ -184,7 +232,34 @@
     };
     return api;
   }
-  window.jeem = Object.assign(window.jeem || {}, { __page: true, inViewer, store, viewer: () => call('viewer', {}), onChange, data, records });
+  // ---- ملفات يرفعها الزوار ----
+  const MAX_FILE = 25 * 1024 * 1024;
+  function files(name) {
+    if (typeof name !== 'string' || !/^[\p{L}\p{N}_.-]{1,60}$/u.test(name)) throw Object.assign(new Error('اسم مجموعة غير صالح: حروف وأرقام وشرطات حتى 60 حرفًا.'), { code: 'bad_collection' });
+    const req = (type, extra) => call(type, Object.assign({ collection: name }, extra));
+    return {
+      name,
+      maxBytes: MAX_FILE,
+      upload(file, fields) {
+        if (!(file instanceof Blob)) return Promise.reject(Object.assign(new Error('اختر ملفًا أولًا.'), { code: 'bad_file' }));
+        if (!file.size) return Promise.reject(Object.assign(new Error('الملف فارغ.'), { code: 'bad_file' }));
+        if (file.size > MAX_FILE) return Promise.reject(Object.assign(new Error('حجم الملف يتجاوز 25 ميجابايت.'), { code: 'too_large' }));
+        if (fields != null && (typeof fields !== 'object' || Array.isArray(fields))) return Promise.reject(Object.assign(new Error('الحقول المرافقة يجب أن تكون كائنًا.'), { code: 'bad_record' }));
+        return req('file-upload', { file, name: file.name || 'file', fields: fields || null });
+      },
+      list(opts) { return req('file-list', { mine: !!(opts && opts.mine) }); },
+      download(id, fileName) { return req('file-download', { id, name: fileName || null }); },
+      get(id) { return req('file-get', { id }); },
+      remove(id) { return req('file-remove', { id }); },
+      watch(fn, intervalMs) {
+        let last = null;
+        const tick = async () => { try { const r = await req('file-list', {}); const sig = JSON.stringify((r.items || []).map(x => x.id)); if (sig !== last) { const first = last === null; last = sig; if (!first && fn) fn(r.items || [], r); } } catch (e) { /* تجاهل مؤقت */ } };
+        tick(); const timer = setInterval(tick, Math.max(10000, intervalMs || 20000));
+        return () => clearInterval(timer);
+      },
+    };
+  }
+  window.jeem = Object.assign(window.jeem || {}, { __page: true, inViewer, store, viewer: () => call('viewer', {}), onChange, data, records, files });
   // داخل المنصة: صفحة فيها بيانات (JEEM_DATA أو deck-spec) تستطلع التغيّر تلقائيًا ما لم تعطّله بـ jeem.data.autoInterval = 0.
   if (inViewer) setTimeout(() => { if (data.autoInterval > 0 && (window.JEEM_DATA || document.getElementById('deck-spec'))) data.watch(null, data.autoInterval); }, 0);
   document.dispatchEvent(new CustomEvent('jeem:ready', { detail: { inViewer } }));

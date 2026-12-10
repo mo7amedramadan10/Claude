@@ -103,6 +103,8 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Decks.DeckImporter>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordsService>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformFileStore>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformFilesService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformRecordTableService>();
 // الأنظمة الخارجية على مستوى المنظمة (كتالوج + ربط + مزامنة إلى «البيانات»)
 builder.Services.AddSingleton(sp => new ChatToDashboard.Api.ExternalSystems.SystemFetcher(sp.GetRequiredService<IConfiguration>()));

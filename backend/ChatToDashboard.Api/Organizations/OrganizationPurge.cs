@@ -63,6 +63,7 @@ public class OrganizationPurge
         new("FreeformQueries", new[] { In("DesignId", "d") }),
         new("FreeformShares", new[] { In("DesignId", "d"), In("UserId", "u") }),
         new("FreeformRecords", new[] { In("DesignId", "d") }),
+        new("FreeformFiles", new[] { In("DesignId", "d") }),
         new("FreeformAssets", new[] { In("EntityId", "e"), In("CreatedByUserId", "u") }),
         new("FreeformTemplates", new[] { In("EntityId", "e"), In("CreatedByUserId", "u") }),
         new("FreeformDesigns", new[] { In("Id", "d") }),

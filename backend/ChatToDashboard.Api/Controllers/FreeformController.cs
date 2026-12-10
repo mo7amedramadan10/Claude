@@ -787,6 +787,7 @@ public partial class FreeformController : ControllerBase
         await _store.DeleteAsync(id, ct);
         await HttpContext.RequestServices.GetRequiredService<FreeformRecordTableService>().UnlinkDesignAsync(id, ct);
         await HttpContext.RequestServices.GetRequiredService<FreeformRecordStore>().DeleteDesignAsync(id, ct);
+        await HttpContext.RequestServices.GetRequiredService<FreeformFileStore>().DeleteDesignAsync(id, ct);
         return NoContent();
     }
 

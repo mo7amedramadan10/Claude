@@ -105,4 +105,44 @@ public partial class FreeformController
         if (!v!.Manager) return StatusCode(403, new { error = "التصدير لمن يملك تعديل التصميم." });
         return await Records.ExportCsvAsync(d!, collection, ct);
     }
+    // ---------- ملفات الصفحة (jeem.files) داخل المنصة: الصلاحيات نفسها لسجلات الإدخال ----------
+    private FreeformFilesService Files => HttpContext.RequestServices.GetRequiredService<FreeformFilesService>();
+    private const long FileRequestLimit = FreeformFileStore.MaxFileBytes + 1024 * 1024;
+
+    [HttpGet("{id}/files")]
+    public async Task<IActionResult> FileCollections(string id, CancellationToken ct)
+    {
+        var (d, v, _, err) = await RecordsContextAsync(id, ct); if (err is not null) return err;
+        return await Files.CollectionsAsync(d!, v!, ct);
+    }
+
+    [HttpGet("{id}/files/{collection}")]
+    public async Task<IActionResult> FileList(string id, string collection, [FromQuery] bool mine, CancellationToken ct)
+    {
+        var (d, v, _, err) = await RecordsContextAsync(id, ct); if (err is not null) return err;
+        return await Files.ListAsync(d!, v!, collection, mine, ct);
+    }
+
+    [HttpPost("{id}/files/{collection}")]
+    [RequestSizeLimit(FileRequestLimit)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FileRequestLimit)]
+    public async Task<IActionResult> FileUpload(string id, string collection, IFormFile? file, [FromForm] string? fields, CancellationToken ct)
+    {
+        var (d, v, name, err) = await RecordsContextAsync(id, ct); if (err is not null) return err;
+        return await Files.UploadAsync(d!, v!, collection, file, fields, name, HttpContext.Connection.RemoteIpAddress?.ToString(), ct);
+    }
+
+    [HttpGet("{id}/files/{collection}/{fileId:long}")]
+    public async Task<IActionResult> FileDownload(string id, string collection, long fileId, CancellationToken ct)
+    {
+        var (d, v, _, err) = await RecordsContextAsync(id, ct); if (err is not null) return err;
+        return await Files.DownloadAsync(d!, v!, collection, fileId, ct);
+    }
+
+    [HttpDelete("{id}/files/{collection}/{fileId:long}")]
+    public async Task<IActionResult> FileDelete(string id, string collection, long fileId, CancellationToken ct)
+    {
+        var (d, v, _, err) = await RecordsContextAsync(id, ct); if (err is not null) return err;
+        return await Files.DeleteAsync(d!, v!, collection, fileId, ct);
+    }
 }
