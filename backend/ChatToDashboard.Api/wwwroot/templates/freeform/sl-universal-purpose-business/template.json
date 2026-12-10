@@ -1,0 +1,60 @@
+{
+  "key": "sl-universal-purpose-business",
+  "kind": "slides",
+  "category": "general",
+  "icon": "💼",
+  "name": "أعمال متعددة الأغراض",
+  "nameEn": "Universal-Purpose Business",
+  "description": "غلاف وفصلان وشرائح محتوى وصورة بمؤشرين وتحليل سوات ورسما أعمدة ومساحات وخط زمني وشكر بالأزرق والأخضر",
+  "descriptionEn": "Cover, chapters, content, photo with KPIs, SWOT, bar and area charts, 4-year timeline and thank-you in blue and green",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "عنوان مع قائمة تحقق",
+      "titleEn": "Title with Checklist"
+    },
+    {
+      "title": "مربعات ونص",
+      "titleEn": "Tiles and Text"
+    },
+    {
+      "title": "الفصل الأول",
+      "titleEn": "Chapter 01"
+    },
+    {
+      "title": "صورة بمؤشرين",
+      "titleEn": "Photo with Two KPIs",
+      "needsData": true
+    },
+    {
+      "title": "تحليل سوات",
+      "titleEn": "SWOT Analysis"
+    },
+    {
+      "title": "الفصل الثاني",
+      "titleEn": "Chapter 02"
+    },
+    {
+      "title": "تحليل بالأعمدة",
+      "titleEn": "Bar Chart Analysis",
+      "needsData": true
+    },
+    {
+      "title": "تحليل بالمساحات",
+      "titleEn": "Area Chart Analysis",
+      "needsData": true
+    },
+    {
+      "title": "خط زمني لأربع سنوات",
+      "titleEn": "4-Year Timeline"
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والزخارف، وغيّر النصوص والأرقام فقط؛ قيم رسم الأعمدة في كتلة chart-data وقيم المساحات المكدّسة في chart-data-2."
+}
