@@ -11626,7 +11626,10 @@ async function ffAsk(text, opts) {
   } catch (e) { FF.busy = false; ffPushMsg('err', 'تعذّر التصميم: ' + e.message); }
   finally { FF.busy = false; el('ff-send').disabled = false; el('ff-status').textContent = ''; ffRenderMessages();  ccSetLoading('ff-pane', null); }
 }
-el('ff-form').addEventListener('submit', e => { e.preventDefault(); const t = el('ff-q').value.trim(); if (!t) return; el('ff-q').value = ''; ffAsk(t); });
+// صندوق الكتابة بسطر واحد ويكبر مع النص حتى حد أقصى ثم يتمرّر.
+function ffGrowQ() { const q = el('ff-q'); if (!q) return; q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 140) + 'px'; }
+el('ff-q').addEventListener('input', ffGrowQ);
+el('ff-form').addEventListener('submit', e => { e.preventDefault(); const t = el('ff-q').value.trim(); if (!t) return; el('ff-q').value = ''; ffGrowQ(); ffAsk(t); });
 el('ff-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el('ff-form').requestSubmit(); } });
 
 // ===== مرفقات محادثة تصميم حر والإملاء الصوتي =====
@@ -11713,7 +11716,7 @@ if (SpeechRecognitionCtor) {
     on = true; mic.classList.add('listening'); mic.setAttribute('aria-pressed', 'true'); mic.title = 'إيقاف الاستماع';
     const q = el('ff-q'); base = q.value ? q.value.replace(/\s*$/, ' ') : '';
     let session = base;
-    rec.addEventListener('result', ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; q.value = session + t; });
+    rec.addEventListener('result', ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; q.value = session + t; ffGrowQ(); });
     rec.addEventListener('error', ev => {
       if (ev.error === 'no-speech') return;
       stop(); if (ev.error === 'aborted') return;
