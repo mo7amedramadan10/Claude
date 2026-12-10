@@ -1,0 +1,68 @@
+{
+  "key": "sl-stratum-business",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "ستراتوم للأعمال",
+  "nameEn": "Stratum Business",
+  "description": "ثلاث عشرة شريحة أعمال كحلية وفيروزية: ملخص تنفيذي، سوق مستهدفة، تموضع تنافسي، نمو، توقعات مالية وأيقونات",
+  "descriptionEn": "Thirteen navy-and-teal business slides: summary, target market, positioning, growth, financial outlook, icons",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Summary",
+      "needsData": true
+    },
+    {
+      "title": "بيئة الأعمال",
+      "titleEn": "Business Landscape"
+    },
+    {
+      "title": "عرض القيمة",
+      "titleEn": "Value Proposition"
+    },
+    {
+      "title": "نموذج العمل",
+      "titleEn": "Business Model",
+      "needsData": true
+    },
+    {
+      "title": "السوق المستهدفة",
+      "titleEn": "Target Market"
+    },
+    {
+      "title": "التموضع التنافسي",
+      "titleEn": "Competitive Positioning"
+    },
+    {
+      "title": "استراتيجية النمو",
+      "titleEn": "Growth Strategy"
+    },
+    {
+      "title": "استراتيجية الدخول إلى السوق",
+      "titleEn": "Go-To-Market Strategy"
+    },
+    {
+      "title": "نموذج التشغيل",
+      "titleEn": "Operating Model"
+    },
+    {
+      "title": "التوقعات المالية",
+      "titleEn": "Financial Outlook",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    },
+    {
+      "title": "أيقونات الأعمال",
+      "titleEn": "Business Icons"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشكال الزخرفية، وغيّر النصوص والأرقام فقط؛ قيم الرسم المساحي في شريحة التوقعات المالية تُعدَّل في كتلة chart-data (labels وvalues وmax)."
+}
