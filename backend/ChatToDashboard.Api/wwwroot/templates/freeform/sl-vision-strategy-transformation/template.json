@@ -1,0 +1,71 @@
+{
+  "key": "sl-vision-strategy-transformation",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "الرؤية والاستراتيجية والتحول",
+  "nameEn": "Vision Strategy Transformation",
+  "description": "أربع عشرة شريحة للرؤية والاستراتيجية: ملخص، واقع حالي، تحديات، أولويات، منهجية، مبادرات، خارطة طريق ومؤشرات",
+  "descriptionEn": "14 strategy slides: overview, current landscape, challenges, priorities, approach, initiatives, roadmap and KPIs",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الملخص التنفيذي",
+      "titleEn": "Executive Overview"
+    },
+    {
+      "title": "واقعنا الحالي",
+      "titleEn": "Our Current Landscape"
+    },
+    {
+      "title": "التحدي المقبل",
+      "titleEn": "The Challenge Ahead"
+    },
+    {
+      "title": "الرؤية، الاستراتيجية، التحوّل",
+      "titleEn": "Vision, Strategy, Transformation"
+    },
+    {
+      "title": "رؤية مؤسستنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "الأولويات الاستراتيجية",
+      "titleEn": "Strategic Priorities"
+    },
+    {
+      "title": "منهجية عملنا",
+      "titleEn": "Our Approach"
+    },
+    {
+      "title": "محفظة المبادرات",
+      "titleEn": "Initiative Portfolio"
+    },
+    {
+      "title": "خارطة الطريق نحو النجاح",
+      "titleEn": "Roadmap to Success",
+      "needsData": true
+    },
+    {
+      "title": "مؤشرات التقدّم",
+      "titleEn": "Measures of Progress",
+      "needsData": true
+    },
+    {
+      "title": "الخطوات العاجلة التالية",
+      "titleEn": "Immediate Next Steps"
+    },
+    {
+      "title": "نمضي قدمًا معًا",
+      "titleEn": "Moving Forward Together"
+    },
+    {
+      "title": "شكرًا لكم",
+      "titleEn": "Thank You"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والأشكال الزخرفية والصور، وغيّر النصوص والأرقام فقط (سنوات خارطة الطريق وقيم مؤشرات التقدّم)."
+}
