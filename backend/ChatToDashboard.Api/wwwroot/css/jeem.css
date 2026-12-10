@@ -4870,3 +4870,30 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 /* التنبيه العائم: رسائل طويلة (تقرير تحديث الملف) تلتف داخل الشاشة بدل سطر واحد يخرج عنها */
 .toast { max-width: min(760px, calc(100vw - 32px)); border-radius: 16px; line-height: 1.6; }
 .toast > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* شريط أدوات التصاميم المضغوط: يظهر فقط لتصميم/لوحة مفتوحة، سطر واحد بأيقونات (الاسم تلميح) وزر إخفاء/إظهار */
+#ff-pane.ff-start-mode .cc-pane-head .grow,
+#ff-pane.ff-start-mode .cc-pane-head .dk-actions,
+#ff-pane.ff-start-mode .cc-pane-head .ff-tools-toggle { display: none; }
+#ff-pane.ff-start-mode .cc-pane-head:not(:has(#ff-chat-toggle:not(.hidden))) { display: none; }
+#ff-pane .cc-pane-head.dk-toolbar { padding: 8px 16px; gap: 6px 10px; flex-wrap: nowrap; align-items: center; min-height: 0; flex: none; }
+#ff-pane .cc-pane-head .grow { min-width: 0; flex: 1 1 160px; display: flex; flex-direction: column; }
+#ff-pane .cc-pane-head #ff-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ff-pane .cc-pane-head #ff-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+#ff-pane .cc-pane-head .dk-actions { flex-wrap: wrap; justify-content: flex-end; gap: 2px; flex: 0 1 auto; }
+#ff-pane .cc-pane-head .dk-actions > .btn, #ff-pane .cc-pane-head .dk-actions > .dropdown > .btn { padding-inline: 8px; min-width: 32px; }
+#ff-pane .cc-pane-head .dk-actions .btn:not(.ff-tool-keep) .ff-tl { display: none; }
+#ff-pane .cc-pane-head .dk-actions .ff-ti + .ff-tl { margin-inline-start: 4px; }
+#ff-pane .cc-pane-head .dk-sep { display: none; }
+#ff-pane .ff-tools-toggle { flex: none; gap: 4px; color: var(--ink-3); }
+#ff-pane.ff-tools-hidden .cc-pane-head .dk-actions { display: none !important; }
+@media (max-width: 760px) {
+  #ff-pane .cc-pane-head.dk-toolbar { flex-wrap: wrap; }
+  #ff-pane .ff-tools-toggle .btn-label { display: none; }
+  /* على الجوال: الأزرار صف واحد يُمرَّر أفقيًا داخله بدل عدة أسطر */
+  #ff-pane .cc-pane-head .dk-actions { flex: 1 0 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  #ff-pane .cc-pane-head .dk-actions::-webkit-scrollbar { display: none; }
+  #ff-pane .cc-pane-head .dk-actions > * { flex: none; }
+  /* الصف القابل للتمرير يقص ما يخرج منه، فالقوائم المنسدلة تُثبَّت بعرض الشاشة تحت زرها */
+  #ff-pane .cc-pane-head .dk-actions .dropdown-panel { position: fixed; top: auto; inset-inline: auto; left: 16px; right: 16px; max-width: none; min-width: 0; margin-top: 6px; }
+}

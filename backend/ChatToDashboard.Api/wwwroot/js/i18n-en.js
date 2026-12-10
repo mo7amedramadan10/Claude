@@ -2566,3 +2566,10 @@ window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {},
 Object.assign(window.JEEM_I18N_EN, {
   'الملف لم يعد ضمن مصادر صاحب اللوحة — بقيت البيانات السابقة.': "The file is no longer among the dashboard owner's sources — the previous data was kept.",
 });
+
+Object.assign(window.JEEM_I18N_EN, {
+  'إخفاء الأدوات': 'Hide tools',
+  'الأدوات': 'Tools',
+  'إظهار أزرار الأدوات': 'Show the tool buttons',
+  'إخفاء أزرار الأدوات لمساحة أوسع': 'Hide the tool buttons for more space',
+});
