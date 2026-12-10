@@ -1,0 +1,70 @@
+{
+  "key": "sl-strategic-overview",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "نظرة استراتيجية عامة",
+  "nameEn": "Strategic Overview",
+  "description": "ثلاث عشرة شريحة لعرض استراتيجي: الملخص، الأداء، المنافسة، التحديات، الركائز، خارطة الطريق، الموارد والمخاطر",
+  "descriptionEn": "13 strategy slides: summary, performance, competition, challenges, pillars, roadmap, resources and risks",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول الأعمال",
+      "titleEn": "Agenda"
+    },
+    {
+      "title": "الملخص التنفيذي والرؤية",
+      "titleEn": "Executive Summary & Vision",
+      "needsData": true
+    },
+    {
+      "title": "لقطات الأداء الحالي",
+      "titleEn": "Current Performance Snapshots",
+      "needsData": true
+    },
+    {
+      "title": "السوق والمشهد التنافسي",
+      "titleEn": "Market & Competitive Landscape"
+    },
+    {
+      "title": "التحديات الأساسية",
+      "titleEn": "Core Challenges"
+    },
+    {
+      "title": "الركائز الاستراتيجية",
+      "titleEn": "Strategic Pillars"
+    },
+    {
+      "title": "الأهداف الرئيسية والمقاييس",
+      "titleEn": "Key Objectives & Metrics",
+      "needsData": true
+    },
+    {
+      "title": "خارطة الطريق الاستراتيجية",
+      "titleEn": "Strategic Roadmap"
+    },
+    {
+      "title": "توزيع الموارد والاستثمار",
+      "titleEn": "Resource & Investment Allocation",
+      "needsData": true
+    },
+    {
+      "title": "المخاطر الرئيسية وخطة التخفيف",
+      "titleEn": "Key Risks & Mitigation Plan"
+    },
+    {
+      "title": "الخلاصة والدعوة إلى العمل",
+      "titleEn": "Summary & Call to Action",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا لكم وتواصل معنا",
+      "titleEn": "Thank You & Connect With Us"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والزخارف وغيّر النصوص والأرقام فقط؛ رسوم الأعمدة المكدّسة والخطوط والحلقة تُرسم من كتل chart-data وchart-data-2 وchart-data-3 وchart-data-4 فعدّل قيمها هناك، وألوان خانات الحالة في جدول الأداء ومؤشرات الأثر في شريحة المخاطر أصناف ثابتة (r/y/gr أو g/y/r/n)."
+}
