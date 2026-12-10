@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج في موست</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «في موست»: الشريحة الأولى خمسة أعمدة ملوّنة (حرف كبير، شريط اسم أغمق، أيقونة خطية، ست نقاط بعلامة صح)؛ الثانية خمسة صفوف أفقية بدائرة أيقونة ثم الاسم ثم مربع الحرف ثم نقاط في عمودين. */
+  :root { --font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; --ink: #333F50; --accent: #3399DA; --bg: #FFFFFF; --v: #44546A; --v2: #333F50; --m: #3399DA; --m2: #2272B1; --o: #ED7D31; --o2: #C55A11; --s: #70AD47; --s2: #538135; --t: #A5A5A5; --t2: #7C7C7C; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* ألوان كل عنصر: --c اللون الأساسي و--c2 الدرجة الأغمق */
+  .kv { --c: var(--v); --c2: var(--v2); } .km { --c: var(--m); --c2: var(--m2); } .ko { --c: var(--o); --c2: var(--o2); }
+  .ks { --c: var(--s); --c2: var(--s2); } .kt { --c: var(--t); --c2: var(--t2); }
+  .big { font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; font-weight: 700; color: #fff; line-height: 1; }
+  .ico { color: #fff; }
+  .ico svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .chk { list-style: none; margin: 0; padding: 0; color: #fff; }
+  .chk li { display: flex; align-items: center; white-space: nowrap; }
+  .chk li { position: relative; }
+  .chk li::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: rgb(255 255 255 / .42); }
+  /* علامة الصح: زاوية بحدّين مدوّرة 45° فوق الدائرة */
+  .chk li::after { content: ""; position: absolute; top: 50%; inset-inline-start: calc(var(--ck, 0px) + 6px); width: 6px; height: 3px; margin-top: -2.5px; border-bottom: 1.6px solid #fff; border-inline-start: 1.6px solid #fff; transform: rotate(-45deg); }
+  html[dir="rtl"] .chk li::after { transform: rotate(-45deg) scaleX(-1); }
+
+  /* الشريحة الأولى: أعمدة */
+  .s1 .col { position: absolute; top: 55px; height: 610px; background: var(--c); }
+  .s1 .c1 { inset-inline-start: 63px; width: 228px; } .s1 .c2 { inset-inline-start: 294px; width: 229px; }
+  .s1 .c3 { inset-inline-start: 526px; width: 229px; } .s1 .c4 { inset-inline-start: 757px; width: 230px; }
+  .s1 .c5 { inset-inline-start: 989px; width: 228px; }
+  .s1 .big { position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 161px; display: flex; align-items: center; justify-content: center; font-size: 120px; padding-top: 10px; }
+  .s1 .hd { position: absolute; top: 161px; inset-inline-start: 0; width: 100%; height: 55px; margin: 0; background: var(--c2); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; }
+  html[lang="ar"] .s1 .hd { font-size: 31px; padding-top: 4px; }
+  .s1 .ico { position: absolute; top: 242px; inset-inline-start: 50%; width: 62px; height: 62px; margin-inline-start: -31px; }
+  .s1 .chk { position: absolute; top: 328px; inset-inline-start: 15px; inset-inline-end: 12px; }
+  .s1 .chk li { height: 43.6px; border-top: 1px solid rgb(255 255 255 / .14); padding-inline-start: 6px; --ck: 6px; gap: 13px; font-size: 18px; }
+  html[lang="ar"] .s1 .chk li { font-size: 18px; padding-top: 3px; }
+
+  /* الشريحة الثانية: صفوف */
+  .s2 .row { position: absolute; inset-inline-start: 115px; width: 1101px; height: 121px; background: var(--c); }
+  .s2 .r1 { top: 54px; } .s2 .r2 { top: 176.5px; } .s2 .r3 { top: 299px; } .s2 .r4 { top: 421.5px; } .s2 .r5 { top: 544px; }
+  .s2 .lb { position: absolute; top: 0; inset-inline-start: 101px; height: 100%; margin: 0; display: flex; align-items: center; color: #fff; font-size: 30px; font-weight: 700; }
+  html[lang="ar"] .s2 .lb { font-size: 31px; padding-top: 4px; }
+  .s2 .big { position: absolute; top: 0; inset-inline-start: 317px; width: 131px; height: 100%; border-inline-start: 2px solid #fff; background: var(--c2); display: flex; align-items: center; justify-content: center; font-size: 96px; padding-top: 8px; }
+  .s2 .chk { position: absolute; top: 25px; inset-inline-start: 495px; display: grid; grid-template-columns: 224px 224px; grid-auto-rows: 35px; }
+  .s2 .chk li { gap: 14px; font-size: 18px; }
+  html[lang="ar"] .s2 .chk li { padding-top: 3px; }
+  .s2 .circ { position: absolute; inset-inline-start: 53px; width: 125px; height: 125px; border-radius: 50%; background: var(--c2); display: grid; place-items: center; }
+  .s2 .circ .ico { width: 62px; height: 62px; }
+  .s2 .q1 { top: 52px; } .s2 .q2 { top: 174.5px; } .s2 .q3 { top: 297px; } .s2 .q4 { top: 419.5px; } .s2 .q5 { top: 542px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <div class="col c1 kv"><div class="big">V</div><h2 class="hd">الرؤية</h2><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 32C14 18 50 18 61 32 50 46 14 46 3 32Z"/><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="6"/></svg></div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="col c2 km"><div class="big">M</div><h2 class="hd">الرسالة</h2><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55.2 21.5A27 27 0 1 1 42.5 7.1"/><path d="M45.3 28.5A14 14 0 1 1 35.5 18.4"/><circle cx="32" cy="32" r="5"/><path d="M32 32L53 11"/><path d="M48.5 8.5v7h7M53 11V4M53 11h7M49 8l5.5-5.5M56 9.5l5.5-5.5"/></svg></div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="col c3 ko"><div class="big">O</div><h2 class="hd">الأهداف</h2><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v5M8 9h48M11 9v31h42V9M8 40h48M32 40v20M32 44L19 58M32 44l13 14"/><path d="M19 19h12M19 27h12M37 19l3 3 6-6M37 28l3 3 6-6"/></svg></div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="col c4 ks"><div class="big">S</div><h2 class="hd">الاستراتيجيات</h2><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-40 32 32) translate(32 33) scale(1.32) translate(-32 -32)" stroke-width="1.2"><path d="M13 15h14.5a6.5 6.5 0 1 1 9 0H51v14.5a6.5 6.5 0 1 1 0 9V53H36.5a6.5 6.5 0 1 0-9 0H13V38.5a6.5 6.5 0 1 0 0-9z"/></g></svg></div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="col c5 kt"><div class="big">T</div><h2 class="hd">التكتيكات</h2><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="40" height="52" rx="1.5"/><path d="M11 12h7M11 18h7M11 24h7M11 30h7M11 36h7M11 42h7M11 48h7M11 54h7"/><path d="M23 16l8 8M31 16l-8 8M41 46l8 8M49 46l-8 8M46 26v-12M41 19l5-5 5 5"/><circle cx="27" cy="50" r="4.5"/><path d="M31 48c6-2 6-9 11-13 2-2 4-4 4-9"/></svg></div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <div class="row r1 kv"><h2 class="lb">الرؤية</h2><div class="big">V</div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="row r2 km"><h2 class="lb">الرسالة</h2><div class="big">M</div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="row r3 ko"><h2 class="lb">الأهداف</h2><div class="big">O</div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="row r4 ks"><h2 class="lb">الاستراتيجيات</h2><div class="big">S</div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="row r5 kt"><h2 class="lb">التكتيكات</h2><div class="big">T</div><ul class="chk"><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li><li>عنوان نائب</li></ul></div>
+    <div class="circ q1 kv"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 32C14 18 50 18 61 32 50 46 14 46 3 32Z"/><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="6"/></svg></div></div>
+    <div class="circ q2 km"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55.2 21.5A27 27 0 1 1 42.5 7.1"/><path d="M45.3 28.5A14 14 0 1 1 35.5 18.4"/><circle cx="32" cy="32" r="5"/><path d="M32 32L53 11"/><path d="M48.5 8.5v7h7M53 11V4M53 11h7M49 8l5.5-5.5M56 9.5l5.5-5.5"/></svg></div></div>
+    <div class="circ q3 ko"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v5M8 9h48M11 9v31h42V9M8 40h48M32 40v20M32 44L19 58M32 44l13 14"/><path d="M19 19h12M19 27h12M37 19l3 3 6-6M37 28l3 3 6-6"/></svg></div></div>
+    <div class="circ q4 ks"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-40 32 32) translate(32 33) scale(1.32) translate(-32 -32)" stroke-width="1.2"><path d="M13 15h14.5a6.5 6.5 0 1 1 9 0H51v14.5a6.5 6.5 0 1 1 0 9V53H36.5a6.5 6.5 0 1 0-9 0H13V38.5a6.5 6.5 0 1 0 0-9z"/></g></svg></div></div>
+    <div class="circ q5 kt"><div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="40" height="52" rx="1.5"/><path d="M11 12h7M11 18h7M11 24h7M11 30h7M11 36h7M11 42h7M11 48h7M11 54h7"/><path d="M23 16l8 8M31 16l-8 8M41 46l8 8M49 46l-8 8M46 26v-12M41 19l5-5 5 5"/><circle cx="27" cy="50" r="4.5"/><path d="M31 48c6-2 6-9 11-13 2-2 4-4 4-9"/></svg></div></div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 2</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

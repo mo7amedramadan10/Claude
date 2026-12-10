@@ -1,0 +1,21 @@
+{
+  "key": "sl-vmost-model",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "نموذج في موست",
+  "nameEn": "VMOST Model",
+  "description": "شريحتان لنموذج في موست: الرؤية والرسالة والأهداف والاستراتيجيات والتكتيكات بأعمدة ثم بصفوف",
+  "descriptionEn": "Two VMOST slides: vision, mission, objectives, strategies and tactics as columns, then as rows",
+  "sections": [
+    {
+      "title": "أعمدة في موست",
+      "titleEn": "VMOST Columns"
+    },
+    {
+      "title": "صفوف في موست",
+      "titleEn": "VMOST Rows"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان والأيقونات، وغيّر نصوص النقاط وأسماء العناصر فقط؛ الحروف V/M/O/S/T ثابتة."
+}

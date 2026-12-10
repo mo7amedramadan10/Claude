@@ -1,0 +1,37 @@
+{
+  "key": "sl-vmost-pyramid",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🔺",
+  "name": "تحليل هرم في موست",
+  "nameEn": "VMOST Pyramid Analysis",
+  "description": "ست شرائح لهرم في موست ثلاثي الأبعاد: بطاقات وصف وأسهم وأيقونات، بخلفية فاتحة وداكنة",
+  "descriptionEn": "Six 3D VMOST pyramid slides: description cards, arrows and icons, in light and dark versions",
+  "sections": [
+    {
+      "title": "الهرم مع بطاقات الوصف",
+      "titleEn": "Pyramid with Description Cards"
+    },
+    {
+      "title": "الهرم مع الأسهم",
+      "titleEn": "Pyramid with Arrows"
+    },
+    {
+      "title": "الهرم مع الحروف والأيقونات",
+      "titleEn": "Pyramid with Letters and Icons"
+    },
+    {
+      "title": "بطاقات الوصف (داكن)",
+      "titleEn": "Description Cards (Dark)"
+    },
+    {
+      "title": "الأسهم (داكن)",
+      "titleEn": "Arrows (Dark)"
+    },
+    {
+      "title": "الحروف والأيقونات (داكن)",
+      "titleEn": "Letters and Icons (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان؛ الهرم والأسهم رسم SVG ثابت، وغيّر نصوص الوصف وتسميات الطبقات والعنوان فقط؛ الحروف V/M/O/S/T ثابتة."
+}
