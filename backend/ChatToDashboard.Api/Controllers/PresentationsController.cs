@@ -630,6 +630,55 @@ public partial class PresentationsController : ControllerBase
     public Task<IActionResult> RecordDeleteBySlug(string org, string slug, string collection, long rowId, CancellationToken ct) =>
         RecordsCoreAsync(() => FindBySlugAsync(org, slug, ct), (s, d, v, _) => s.DeleteAsync(d, v, collection, rowId, ct), ct);
 
+    // ---------- ملفات الصفحة (jeem.files) في الرابط المنشور: الصلاحيات نفسها لسجلات الإدخال ----------
+    private const long FileRequestLimit = FreeformFileStore.MaxFileBytes + 1024 * 1024;
+    private Task<IActionResult> FilesCoreAsync(Func<Task<Presentation?>> find, Func<FreeformFilesService, FreeformDesign, FreeformRecordAccess.Viewer, string?, Task<IActionResult>> run, CancellationToken ct) =>
+        RecordsCoreAsync(find, (_, d, v, name) => run(HttpContext.RequestServices.GetRequiredService<FreeformFilesService>(), d, v, name), ct);
+
+    [HttpGet("{id}/files/{collection}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileList(string id, string collection, [FromQuery] bool mine, CancellationToken ct) =>
+        FilesCoreAsync(() => _store.GetAsync(id, ct), (s, d, v, _) => s.ListAsync(d, v, collection, mine, ct), ct);
+
+    [HttpGet("by/{org}/{slug}/files/{collection}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileListBySlug(string org, string slug, string collection, [FromQuery] bool mine, CancellationToken ct) =>
+        FilesCoreAsync(() => FindBySlugAsync(org, slug, ct), (s, d, v, _) => s.ListAsync(d, v, collection, mine, ct), ct);
+
+    [HttpPost("{id}/files/{collection}")]
+    [AllowAnonymous]
+    [RequestSizeLimit(FileRequestLimit)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FileRequestLimit)]
+    public Task<IActionResult> FileUpload(string id, string collection, IFormFile? file, [FromForm] string? fields, CancellationToken ct) =>
+        FilesCoreAsync(() => _store.GetAsync(id, ct), (s, d, v, name) => s.UploadAsync(d, v, collection, file, fields, name, HttpContext.Connection.RemoteIpAddress?.ToString(), ct), ct);
+
+    [HttpPost("by/{org}/{slug}/files/{collection}")]
+    [AllowAnonymous]
+    [RequestSizeLimit(FileRequestLimit)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FileRequestLimit)]
+    public Task<IActionResult> FileUploadBySlug(string org, string slug, string collection, IFormFile? file, [FromForm] string? fields, CancellationToken ct) =>
+        FilesCoreAsync(() => FindBySlugAsync(org, slug, ct), (s, d, v, name) => s.UploadAsync(d, v, collection, file, fields, name, HttpContext.Connection.RemoteIpAddress?.ToString(), ct), ct);
+
+    [HttpGet("{id}/files/{collection}/{fileId:long}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileDownload(string id, string collection, long fileId, CancellationToken ct) =>
+        FilesCoreAsync(() => _store.GetAsync(id, ct), (s, d, v, _) => s.DownloadAsync(d, v, collection, fileId, ct), ct);
+
+    [HttpGet("by/{org}/{slug}/files/{collection}/{fileId:long}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileDownloadBySlug(string org, string slug, string collection, long fileId, CancellationToken ct) =>
+        FilesCoreAsync(() => FindBySlugAsync(org, slug, ct), (s, d, v, _) => s.DownloadAsync(d, v, collection, fileId, ct), ct);
+
+    [HttpDelete("{id}/files/{collection}/{fileId:long}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileDelete(string id, string collection, long fileId, CancellationToken ct) =>
+        FilesCoreAsync(() => _store.GetAsync(id, ct), (s, d, v, _) => s.DeleteAsync(d, v, collection, fileId, ct), ct);
+
+    [HttpDelete("by/{org}/{slug}/files/{collection}/{fileId:long}")]
+    [AllowAnonymous]
+    public Task<IActionResult> FileDeleteBySlug(string org, string slug, string collection, long fileId, CancellationToken ct) =>
+        FilesCoreAsync(() => FindBySlugAsync(org, slug, ct), (s, d, v, _) => s.DeleteAsync(d, v, collection, fileId, ct), ct);
+
     /// <summary>سياسة الكتابة: anyone = أي من يفتح الرابط (حتى بلا دخول)؛ members = مسجَّل من نفس المنظمة؛ owner = صاحبه/المسؤول.</summary>
     internal static bool CanWriteData(AppUser? user, Presentation p) => p.EditPolicy switch
     {

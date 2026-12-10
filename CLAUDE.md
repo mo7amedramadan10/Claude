@@ -3406,3 +3406,22 @@ naming policy تلقائية في السيريلايزر.
 - **صفحة «البيانات» أُصلحت بعده**: `GET /api/repository/files` كان يعدّ استخدام كل ملف بـ`LIKE` داخل SQL على نص كل اللوحات لكل ملف (51 ملفًا × 60 لوحة، 5MB،
   بمقارنة الترتيب العربي = 7.3 ث). الآن `RepositoryStore.ListAsync(includeUsage)` يقرأ نص لوحات الكيان (ومعها القديمة بلا كيان) مرة واحدة بلا تخزين كامل
   (`CommandFlags.None`) ويبحث عن اسم الجدول المجرد في الذاكرة (`OrdinalIgnoreCase`): 0.05–0.1 ث، والعدّ وآخر استخدام مطابقان للقديم في الملفات الـ51.
+
+## ملفات يرفعها الزوار في صفحات تصميم حر: `jeem.files` (2026-12-10) ✅
+
+- **البلاغ**: صفحة «اجمع فيها الملفات من الفريق» كانت تحفظ اسم الملف فقط (محتواه يضيع)، وتقرأ `jeem.store.get` كأنها متزامنة فتظهر القائمة فارغة
+  بعد إعادة التحميل ويمسح أول حفظ تالٍ ما سبق. نظام الموديل صار يذكر أن كل دوال `jeem` غير متزامنة (`await`) وألا يحفظ قبل التحميل الأول.
+- **التخزين** `Freeform/FreeformFileStore.cs`: `dbo.FreeformFiles` (البايتات VARBINARY + الاسم والنوع والحجم و`FieldsJson` اختياري + الرافع/المعرّف المجهول)،
+  بمعرّف التصميم كسجلات `jeem.records`. الحدود: 25MB للملف، 2000 ملف و2GB للتصميم، 20 مجموعة؛ الامتدادات التنفيذية مرفوضة (`ValidateName`)
+  والاسم بلا مسار (`CleanName`). يُحذف مع التصميم وفي `OrganizationPurge`.
+- **الصلاحيات** نفسها للسجلات (`FreeformRecordAccess`، و`Owns(v, userId, anonId)` الجديدة): الرفع بسياسة التصميم (أعضاء المنظمة افتراضيًا أو عام)، العضو
+  يرى كل الملفات والزائر ما رفعه، الحذف للرافع أو مدير التصميم. حدود: 20/10 دقائق للزائر، 100 للمسجَّل، 1000/ساعة للتصميم.
+- **API** (`FreeformFilesService`): داخل المنصة `/api/freeform/{id}/files[/{collection}[/{fileId}]]`، وفي الرابط المنشور `/api/presentations/{id}/files/…`
+  و`by/{org}/{slug}/files/…` (`[AllowAnonymous]`): GET قائمة، POST multipart (`file` + `fields` JSON)، GET `{fileId}` تنزيل (مرفق دائمًا، وHTML/SVG/JS/XML
+  بنوع ثنائي)، DELETE. الأخطاء تحمل `code`: sign_in_required/forbidden/too_large/bad_type/bad_file/rate_limited/limit/not_found.
+- **الجسر**: `jeem.files(name)` في `jeem-page.js` → `upload(file, fields)`، `list({mine})`، `download(id)`، `get(id)` → Blob، `remove(id)`، `watch(fn)`.
+  الملف يُرسل Blob بـ postMessage؛ الرفع والتنزيل ينفّذهما الأب (`presentation.html` `files()`، المحرر `ffFilesCall` في app.js) لأن الإطار المعزول لا ينزّل؛
+  النافذة المستقلة تنادي واجهة التصميم مباشرة (`filesVia`)؛ وخارج المنصة في الذاكرة فقط. مهلة رسائل الملفات 5 دقائق.
+- تحقق حي (SQL Server + Chrome): الرفع بأسماء عربية وحقول، التنزيل مطابق بايتًا بايتًا، exe والحجم الزائد مرفوضان، الزائر في سياسة الأعضاء 401 ولا يرى
+  ملفات الأعضاء، ومن داخل الصفحة المنشورة الحقيقية رفع/قائمة/قراءة/تنزيل/حذف بلا أخطاء. `FreeformFilesTests` 500/500. **بناء صفحة بموديل حقيقي يستخدم
+  `jeem.files` لم يُجرَّب.**

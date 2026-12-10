@@ -11252,6 +11252,7 @@ async function ffBridgeHandle(type, payload, readOnly) {
   const bad = (message, code, status, version) => Object.assign(new Error(message), { code, status, version });
   // سجلات الإدخال (jeem.records) مخزَّنة بمعرّف التصميم في المنصة دائمًا (منشورًا أو لا) — المعاينة والرابط المنشور يتشاركانها.
   if (typeof type === 'string' && type.startsWith('rec-')) return ffRecordsCall(type, payload || {}, readOnly, bad);
+  if (typeof type === 'string' && type.startsWith('file-')) return ffFilesCall(type, payload || {}, readOnly, bad);
   const pid = !readOnly && FF.design && FF.design.presentationId;
   if (pid) {
     const base = `/api/presentations/${encodeURIComponent(pid)}`;
@@ -11296,6 +11297,37 @@ async function ffRecordsCall(type, p, readOnly, bad) {
   if (!r.ok) { const b = await r.json().catch(() => ({})); throw bad(b.error || `خطأ (${r.status})`, r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : r.status === 429 ? 'rate_limited' : 'error', r.status); }
   if (type === 'rec-add' || type === 'rec-update' || type === 'rec-remove') ffRecordsChanged();
   return r.status === 204 ? { ok: true } : r.json();
+}
+// ملفات الصفحة (jeem.files) في المعاينة: واجهة التصميم دائمًا (منشورًا أو لا)، والتنزيل يتم في المنصة (الإطار المعزول لا يُنزّل).
+async function ffFilesCall(type, p, readOnly, bad) {
+  if (!FF.design) throw bad('احفظ التصميم أولًا لتُحفظ ملفاته.', 'not_found', 404);
+  if (readOnly && (type === 'file-upload' || type === 'file-remove')) throw bad('عرض فقط', 'forbidden', 403);
+  const col = p.collection; if (typeof col !== 'string' || !col) throw bad('اسم المجموعة مطلوب', 'bad_collection', 400);
+  const base = `/api/freeform/${encodeURIComponent(FF.design.id)}/files/${encodeURIComponent(col)}`;
+  let r;
+  if (type === 'file-list') r = await fetch(base + (p.mine ? '?mine=true' : ''), { cache: 'no-store' });
+  else if (type === 'file-upload') {
+    if (!(p.file instanceof Blob)) throw bad('لم يصل ملف', 'bad_file', 400);
+    const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
+    r = await fetch(base, { method: 'POST', body: fd });
+  }
+  else if (type === 'file-remove') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+  else if (type === 'file-get' || type === 'file-download') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { cache: 'no-store' });
+  else throw bad('نوع غير معروف', 'bad_type', 400);
+  if (!r.ok) { const b = await r.json().catch(() => ({})); throw bad(b.error || `خطأ (${r.status})`, b.code || (r.status === 401 ? 'sign_in_required' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : r.status === 429 ? 'rate_limited' : 'error'), r.status); }
+  if (type === 'file-remove') return { ok: true };
+  if (type === 'file-get') return r.blob();
+  if (type === 'file-download') {
+    const blob = await r.blob();
+    const cd = r.headers.get('Content-Disposition') || '';
+    const m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
+    let name = p.name || (m ? m[1] : 'file'); try { if (!p.name && m) name = decodeURIComponent(m[1]); } catch { /* اسم كما هو */ }
+    const u = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = u; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 30000);
+    return { ok: true };
+  }
+  return r.json();
 }
 window.addEventListener('message', async e => {
   const m = e.data; if (!m || m.jeem !== 1 || !m.id || !e.source) return;

@@ -61,9 +61,12 @@ public static class FreeformRecordAccess
     /// <summary>هل يرى كل السجلات؟ (وإلا ما أدخله هو فقط.)</summary>
     public static bool SeesAll(Viewer v, FreeformDesign d) => v.Manager || IsMember(v, d);
 
-    public static bool Owns(Viewer v, FreeformRecord r) =>
-        (v.UserId is not null && string.Equals(r.CreatedByUserId, v.UserId, StringComparison.OrdinalIgnoreCase))
-        || (v.UserId is null && r.CreatedByUserId is null && v.AnonId is not null && string.Equals(r.AnonId, v.AnonId, StringComparison.Ordinal));
+    public static bool Owns(Viewer v, FreeformRecord r) => Owns(v, r.CreatedByUserId, r.AnonId);
+
+    /// <summary>هل أنشأ المشاهد هذا العنصر (سجلًا أو ملفًا)؟ المسجَّل بحسابه، والزائر المجهول بمعرّفه.</summary>
+    public static bool Owns(Viewer v, string? createdByUserId, string? anonId) =>
+        (v.UserId is not null && string.Equals(createdByUserId, v.UserId, StringComparison.OrdinalIgnoreCase))
+        || (v.UserId is null && createdByUserId is null && v.AnonId is not null && string.Equals(anonId, v.AnonId, StringComparison.Ordinal));
 
     public static bool CanChange(Viewer v, FreeformRecord r) => v.Manager || Owns(v, r);
 
