@@ -9676,7 +9676,7 @@ function ffTrackMount() {
   pane.classList.add('in-ff');
   FF.track = true;
   el('ff-start').classList.add('hidden'); el('ff-preview-wrap').classList.add('hidden'); el('ff-code-wrap').classList.add('hidden');
-  el('ff-pane').classList.add('ff-track'); el('ff-title').setAttribute('contenteditable', 'true'); el('ff-title').title = 'اضغط لتعديل اسم اللوحة';
+  el('ff-pane').classList.add('ff-track'); el('ff-pane').classList.remove('ff-start-mode'); el('ff-title').setAttribute('contenteditable', 'true'); el('ff-title').title = 'اضغط لتعديل اسم اللوحة';
   if (state.chatMode !== 'dashboard') setChatMode('dashboard');
   ffTrackHead(); ffTrackRenderMessages();
   if (!Object.keys(FF.trackLinks).length) ffTrackLoadLinks();
@@ -10686,6 +10686,7 @@ async function ffShowStart() {
   el('ff-start').classList.remove('hidden'); el('ff-preview-wrap').classList.add('hidden'); el('ff-code-wrap').classList.add('hidden');
   el('ff-title').textContent = 'تصميم حر'; el('ff-meta').textContent = 'اكتب طلبك في المحادثة';
   el('ff-pane').querySelectorAll('.dk-actions button, .dk-actions select').forEach(b => { b.disabled = true; });
+  el('ff-pane').classList.add('ff-start-mode'); // لا تصميم مفتوح: شريط الأدوات لا يظهر أصلًا
   try { const r = await fetch('/api/freeform'); const j = r.ok ? await r.json() : []; FF.list = Array.isArray(j) ? j : []; } catch { FF.list = []; } // رد غير مصفوفة (رفض صلاحية مثلًا) لا يكسر المعرض
   // «لوحات المتابعة» المحفوظة (سجل لوحات المحادثة) تظهر هنا كبطاقات مثل باقي الأنواع، وتُفتح داخل المضيف
   if (!state.historyLoaded) { try { await loadHistory(); } catch {} }
@@ -11523,6 +11524,7 @@ function ffRender() {
   if (FFID.open) { FFID.open = false; FFID.html = ''; el('ff-id-bar').classList.add('hidden'); el('ff-identity').setAttribute('aria-pressed', 'false'); }
   el('ff-start').classList.add('hidden'); el('ff-code-wrap').classList.add('hidden'); el('ff-preview-wrap').classList.remove('hidden');
   el('ff-pane').querySelectorAll('.dk-actions button, .dk-actions select').forEach(b => { b.disabled = false; });
+  el('ff-pane').classList.remove('ff-start-mode');
   el('ff-code').setAttribute('aria-pressed', 'false');
   const d = FF.design;
   ffApplyAccess(); el('ff-title').textContent = d ? d.title : 'تصميم حر'; const kind = d ? d.kind : FF.kind;
@@ -13258,6 +13260,41 @@ function ffSetChatHidden(hidden, persist = true) {
 el('ff-chat-hide').addEventListener('click', () => ffSetChatHidden(true));
 el('ff-chat-toggle').addEventListener('click', () => ffSetChatHidden(false));
 try { if (localStorage.getItem('ffChatHidden') === '1') ffSetChatHidden(true, false); } catch {}
+// ---------- شريط أدوات التصاميم المضغوط ----------
+// سطر واحد: كل زر أيقونته فقط والاسم تلميح (title/aria-label)، عدا الأزرار الأساسية (تعديل، نشر، تنبيه تغيّر البيانات، استعادة)،
+// مع زر «إخفاء الأدوات» يطوي الشريط كله ويُحفظ لكل متصفح. يُعاد التقسيم كلما غيّر الكود نص زر (نُسخ، تحديث النشر…).
+const FF_TOOL_KEEP = new Set(['ff-edit-text', 'ff-tk-edit', 'ff-publish', 'ff-tk-publish', 'ff-stale', 'ff-restore']);
+function ffCompactBtn(b) {
+  if (b.querySelector(':scope > .ff-tl')) return;
+  const count = b.querySelector('.ff-rec-count');
+  const txt = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+  if (!txt) return;
+  const m = txt.match(/^([^\p{L}\p{N}\s]+)\s*(.*)$/u);
+  const icon = m && m[2] ? m[1] : '', label = m && m[2] ? m[2] : txt;
+  [...b.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
+  b.insertAdjacentHTML('afterbegin', `${icon ? `<span class="ff-ti" aria-hidden="true">${esc(icon)}</span>` : ''}<span class="ff-tl">${esc(label)}</span>`);
+  if (count) b.appendChild(count);
+  b.setAttribute('aria-label', label);
+  if (!b.title) b.title = label;
+  b.classList.toggle('ff-tool-keep', FF_TOOL_KEEP.has(b.id) || !icon);
+}
+function ffCompactToolbar() {
+  el('ff-pane').querySelectorAll('.cc-pane-head .dk-actions > button, .cc-pane-head .dk-actions > .dropdown > button').forEach(b => {
+    ffCompactBtn(b);
+    if (!b.dataset.ffObs) { b.dataset.ffObs = '1'; new MutationObserver(() => ffCompactBtn(b)).observe(b, { childList: true }); }
+  });
+}
+function ffSetToolsHidden(hidden, persist = true) {
+  el('ff-pane').classList.toggle('ff-tools-hidden', hidden);
+  const t = el('ff-tools-toggle'); t.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  t.querySelector('.btn-label').textContent = hidden ? 'الأدوات' : 'إخفاء الأدوات';
+  t.querySelector('.ff-tt-ic').textContent = hidden ? '⌄' : '⌃';
+  t.title = hidden ? 'إظهار أزرار الأدوات' : 'إخفاء أزرار الأدوات لمساحة أوسع';
+  if (persist) { try { localStorage.setItem('ffToolsHidden', hidden ? '1' : '0'); } catch {} }
+}
+el('ff-tools-toggle').addEventListener('click', () => ffSetToolsHidden(!el('ff-pane').classList.contains('ff-tools-hidden')));
+ffCompactToolbar();
+try { if (localStorage.getItem('ffToolsHidden') === '1') ffSetToolsHidden(true, false); } catch {}
 // علّة أبلغ عنها المستخدم: بعض التصاميم تظهر بيضاء عند الفتح وتظهر سليمة بعد إخفاء المعاينة وإظهارها (زر «الكود» ثم العودة).
 // التبديل لا يعيد تحميل الصفحة ولا يُحدث حدثًا داخلها، فالمحتوى موجود لكن المتصفح لم يرسمه — إطار معزول (sandbox) يُرسم في
 // عملية مستقلة ويفوته أحيانًا إشعار «صار ظاهرًا» حين تُحمَّل صفحته لحظة إظهار حاويته. بعد كل تحميل نعيد إعلان ظهوره إطارًا واحدًا
