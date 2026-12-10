@@ -2573,3 +2573,25 @@ Object.assign(window.JEEM_I18N_EN, {
   'إظهار أزرار الأدوات': 'Show the tool buttons',
   'إخفاء أزرار الأدوات لمساحة أوسع': 'Hide the tool buttons for more space',
 });
+
+Object.assign(window.JEEM_I18N_EN, {
+  'اطلب من جيم': 'Ask Jeem',
+  'إغلاق المحادثة': 'Close chat',
+  'إغلاق المحادثة (Esc)': 'Close chat (Esc)',
+  'المحادثة مع جيم: اطلب تصميمًا أو تعديلًا': 'Chat with Jeem: ask for a design or a change',
+  'المحادثة مع جيم': 'Chat with Jeem',
+  'إظهار الأدوات': 'Show tools',
+  'إظهار قائمة الأدوات': 'Show the tools menu',
+  'إخفاء قائمة الأدوات لمساحة أوسع': 'Hide the tools menu for more space',
+  'أدوات التصميم': 'Design tools',
+  'ملء الشاشة': 'Full screen',
+  'الهوية': 'Identity',
+  'جوال': 'Mobile',
+  'الكود': 'Code',
+  'استيراد إلى هذا التصميم': 'Import into this design',
+  'تحويل إلى': 'Convert to',
+  'تحويل إلى ▾': 'Convert to ▾',
+  'السجلات': 'Records',
+  'بريد': 'Email',
+  'نُسخ': 'Copied',
+});

@@ -11057,7 +11057,7 @@ el('ff-gallery-modal').addEventListener('click', e => { if (e.target === el('ff-
 el('ffgal-search-input').addEventListener('input', () => { ffGalQuery = el('ffgal-search-input').value.trim(); renderFfGalGrid(); });
 el('ffgal-start-free').addEventListener('click', () => { if (ffConvertPick(null)) return; closeFfGallery(); ffSetTemplate(null); });
 // الاختيار: كائن نموذج، أو null = «تصميم حر بلا نموذج». يظهر كشريحة مرفق فوق صندوق الكتابة، وفي أول رسالة بالمحادثة.
-function ffSetTemplate(t) { FF.template = t; ffRenderAttach(); ffEnsureSources().then(() => ffRenderAttach()); el('ff-q').focus(); el('ff-head-desc').textContent = t ? `${FF_KINDS[FF.kind]?.label || 'تصميم'} على نموذج «${t.name}» — اكتب طلبك` : FF.kind === 'track' ? 'لوحة متابعة بلا نموذج — اكتب سؤالك عن بياناتك' : `${FF_KINDS[FF.kind]?.label || 'تصميم'} حر بلا نموذج — اكتب طلبك`; }
+function ffSetTemplate(t) { FF.template = t; ffSetChatHidden(false, false); ffRenderAttach(); ffEnsureSources().then(() => ffRenderAttach()); el('ff-q').focus(); el('ff-head-desc').textContent = t ? `${FF_KINDS[FF.kind]?.label || 'تصميم'} على نموذج «${t.name}» — اكتب طلبك` : FF.kind === 'track' ? 'لوحة متابعة بلا نموذج — اكتب سؤالك عن بياناتك' : `${FF_KINDS[FF.kind]?.label || 'تصميم'} حر بلا نموذج — اكتب طلبك`; }
 function ffRenderAttach() {
   const box = el('ff-attach'); const locked = !!FF.design || (FF.kind === 'track' && !!FF.track && !!state.dashboard?.widgets?.length);
   if (FF.template === undefined && !locked) { box.classList.add('hidden'); box.innerHTML = ''; return; }
@@ -11544,7 +11544,7 @@ function ffRender() {
   FF.navRestore = FF.navTarget != null ? FF.navTarget : FF.nav && FF.nav.n >= 2 && FF.navDesign === (FF.design && FF.design.id) ? FF.nav.i : null; FF.navTarget = null; FF.navDesign = FF.design && FF.design.id; FF.nav = { i: 0, n: 0 }; ffRenderScope();
   el('ff-preview').srcdoc = ffSandboxHtml(FF.html, true, kind) || '<!doctype html><html dir="rtl"><body style="font-family:sans-serif;padding:40px;color:#5A6B77">لا توجد صفحة بعد.</body></html>';
 }
-function ffPushMsg(role, text, extraHtml) { FF.messages.push({ role, text, extraHtml: extraHtml || '' }); ffRenderMessages(); }
+function ffPushMsg(role, text, extraHtml) { FF.messages.push({ role, text, extraHtml: extraHtml || '' }); ffRenderMessages(); if (role !== 'user') ffChatNotify(); }
 // طبقة انتظار فوق مساحة العمل (تصميم حر / منشئ العروض) أثناء نداء الموديل أو تحديث البيانات. null يزيلها.
 // طبقة «جارٍ التحديث…» فوق اللوحة عند تطبيق الفلاتر: الشعار المتحرك نفسه بدل الدوّار.
 if (window.JEEM_LOADER) document.querySelectorAll('#dash-loading .jl-slot').forEach(sl => { sl.innerHTML = JEEM_LOADER.html({ size: 44 }); });
@@ -13248,38 +13248,59 @@ el('ffs-save').addEventListener('click', async () => {
   } catch (e) { el('ffs-error').textContent = 'تعذّر الحفظ: ' + e.message; el('ffs-error').classList.remove('hidden'); }
   finally { btn.disabled = false; }
 });
-// إخفاء شريط المحادثة في تصميم حر لمساحة عمل أوسع؛ الاختيار يُحفظ لكل متصفح، وأي طلب للموديل من شريط الأدوات يُظهره ليُرى الرد
+// المحادثة في «التصاميم» لوحة عائمة تُفتح من زر جانبي (كمساعد جيم في صفحة النشر) بدل عمود ثابت، فتأخذ مساحة العمل
+// العرض كله. ffSetChatHidden(true) يغلقها؛ أي طلب للموديل أو اختيار نموذج يفتحها ليُرى الرد. الاختيار يُحفظ لكل متصفح
+// (مغلقة افتراضيًا)، ونقطة على الزر حين تصل رسالة واللوحة مغلقة.
 function ffSetChatHidden(hidden, persist = true) {
-  el('screen-freeform').classList.toggle('ff-chat-hidden', hidden);
-  el('ff-chat-toggle').classList.toggle('hidden', !hidden); // زر الإظهار في شريط مساحة العمل لا يظهر إلا والمحادثة مخفية
-  if (persist) { try { localStorage.setItem('ffChatHidden', hidden ? '1' : '0'); } catch {} }
-  if (hidden) setTimeout(() => el('ff-chat-toggle').focus({ preventScroll: true }), 0);
-  else setTimeout(() => el('ff-q')?.focus({ preventScroll: true }), 0);
-  if (typeof ffScaleThumbs === 'function') requestAnimationFrame(() => ffScaleThumbs());
+  const scr = el('screen-freeform'), fab = el('ff-chat-toggle');
+  const was = scr.classList.contains('ff-chat-hidden');
+  scr.classList.toggle('ff-chat-hidden', hidden);
+  fab.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  fab.title = hidden ? 'المحادثة مع جيم: اطلب تصميمًا أو تعديلًا' : 'إغلاق المحادثة';
+  if (!hidden) fab.querySelector('.ff-fab-dot')?.classList.add('hidden');
+  if (persist) { try { localStorage.setItem('ffChatOpen', hidden ? '0' : '1'); } catch {} }
+  if (was !== hidden && scr.classList.contains('active')) {
+    if (hidden) { if (el('ff-rail').contains(document.activeElement)) setTimeout(() => fab.focus({ preventScroll: true }), 0); }
+    else setTimeout(() => el('ff-q')?.focus({ preventScroll: true }), 0);
+  }
+}
+function ffChatNotify() {
+  if (el('screen-freeform').classList.contains('ff-chat-hidden')) el('ff-chat-toggle').querySelector('.ff-fab-dot')?.classList.remove('hidden');
 }
 el('ff-chat-hide').addEventListener('click', () => ffSetChatHidden(true));
-el('ff-chat-toggle').addEventListener('click', () => ffSetChatHidden(false));
-try { if (localStorage.getItem('ffChatHidden') === '1') ffSetChatHidden(true, false); } catch {}
-// ---------- شريط أدوات التصاميم المضغوط ----------
-// سطر واحد: كل زر أيقونته فقط والاسم تلميح (title/aria-label)، عدا الأزرار الأساسية (تعديل، نشر، تنبيه تغيّر البيانات، استعادة)،
-// مع زر «إخفاء الأدوات» يطوي الشريط كله ويُحفظ لكل متصفح. يُعاد التقسيم كلما غيّر الكود نص زر (نُسخ، تحديث النشر…).
-const FF_TOOL_KEEP = new Set(['ff-edit-text', 'ff-tk-edit', 'ff-publish', 'ff-tk-publish', 'ff-stale', 'ff-restore']);
+el('ff-chat-toggle').addEventListener('click', () => ffSetChatHidden(!el('screen-freeform').classList.contains('ff-chat-hidden')));
+el('ff-rail').addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  // لوحات داخل صندوق الكتابة (المصادر، الهوية) تُغلق أولًا بمستمعاتها
+  if (!el('ff-src-panel').classList.contains('hidden') || !el('ff-id-pick').classList.contains('hidden')) return;
+  e.preventDefault(); ffSetChatHidden(true);
+});
+try { ffSetChatHidden(localStorage.getItem('ffChatOpen') !== '1', false); } catch { ffSetChatHidden(true, false); }
+// ---------- قائمة الأدوات الجانبية في «التصاميم» ----------
+// عمود أيقونات في أقصى طرف مساحة العمل (يسار في العربية): كل زر أيقونته والاسم تلميح يظهر عند التمرير/التركيز (.ff-tl)،
+// وزر في رأسه يطوي العمود ويفتحه ويُحفظ لكل متصفح. يُعاد التقسيم كلما غيّر الكود نص زر (نُسخ، تحديث النشر…).
+const FF_TOOL_KEEP = new Set(['ff-edit-text', 'ff-tk-edit', 'ff-publish', 'ff-tk-publish']);
+// أيقونة افتراضية لأزرار يكتب الكود نصها بلا رمز
+const FF_TOOL_ICON = { 'ff-publish': '🚀', 'ff-tk-publish': '🚀' };
 function ffCompactBtn(b) {
   if (b.querySelector(':scope > .ff-tl')) return;
   const count = b.querySelector('.ff-rec-count');
   const txt = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
   if (!txt) return;
   const m = txt.match(/^([^\p{L}\p{N}\s]+)\s*(.*)$/u);
-  const icon = m && m[2] ? m[1] : '', label = m && m[2] ? m[2] : txt;
+  const icon = m && m[2] ? m[1] : (FF_TOOL_ICON[b.id] || ''), label = m && m[2] ? m[2] : txt;
   [...b.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
   b.insertAdjacentHTML('afterbegin', `${icon ? `<span class="ff-ti" aria-hidden="true">${esc(icon)}</span>` : ''}<span class="ff-tl">${esc(label)}</span>`);
   if (count) b.appendChild(count);
   b.setAttribute('aria-label', label);
-  if (!b.title) b.title = label;
-  b.classList.toggle('ff-tool-keep', FF_TOOL_KEEP.has(b.id) || !icon);
+  b.removeAttribute('title'); // التلميح المرئي (.ff-tl) يغني عن تلميح المتصفح المكرر
+  b.classList.toggle('ff-tool-keep', FF_TOOL_KEEP.has(b.id));
+  b.classList.toggle('ff-tool-noicon', !icon);
 }
 function ffCompactToolbar() {
-  el('ff-pane').querySelectorAll('.cc-pane-head .dk-actions > button, .cc-pane-head .dk-actions > .dropdown > button').forEach(b => {
+  el('ff-toolrail').querySelectorAll('.dk-actions > button, .dk-actions > .dropdown > button').forEach(b => {
+    if (b.title && !b.dataset.ffHint) b.dataset.ffHint = b.title; // الوصف الطويل يبقى في aria-description
+    if (b.dataset.ffHint) b.setAttribute('aria-description', b.dataset.ffHint);
     ffCompactBtn(b);
     if (!b.dataset.ffObs) { b.dataset.ffObs = '1'; new MutationObserver(() => ffCompactBtn(b)).observe(b, { childList: true }); }
   });
@@ -13287,14 +13308,51 @@ function ffCompactToolbar() {
 function ffSetToolsHidden(hidden, persist = true) {
   el('ff-pane').classList.toggle('ff-tools-hidden', hidden);
   const t = el('ff-tools-toggle'); t.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-  t.querySelector('.btn-label').textContent = hidden ? 'الأدوات' : 'إخفاء الأدوات';
-  t.querySelector('.ff-tt-ic').textContent = hidden ? '⌄' : '⌃';
-  t.title = hidden ? 'إظهار أزرار الأدوات' : 'إخفاء أزرار الأدوات لمساحة أوسع';
+  const lbl = hidden ? 'إظهار الأدوات' : 'إخفاء الأدوات';
+  t.querySelector('.btn-label').textContent = lbl; t.setAttribute('aria-label', lbl);
+  t.querySelector('.ff-tt-ic').textContent = hidden ? '☰' : '⇥';
+  t.title = hidden ? 'إظهار قائمة الأدوات' : 'إخفاء قائمة الأدوات لمساحة أوسع';
   if (persist) { try { localStorage.setItem('ffToolsHidden', hidden ? '1' : '0'); } catch {} }
 }
 el('ff-tools-toggle').addEventListener('click', () => ffSetToolsHidden(!el('ff-pane').classList.contains('ff-tools-hidden')));
 ffCompactToolbar();
 try { if (localStorage.getItem('ffToolsHidden') === '1') ffSetToolsHidden(true, false); } catch {}
+// تلميح عائم لاسم زر الأدوات ووصفه (العمود يقص ما يخرج منه فلا يصلح تلميح داخله)
+(function ffToolTips() {
+  const rail = el('ff-toolrail'); const tip = document.createElement('div');
+  tip.id = 'ff-tip'; tip.className = 'jeem-scope hidden'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  const hide = () => tip.classList.add('hidden');
+  const show = b => {
+    const tr = x => (state.lang === 'en' && typeof translateText === 'function') ? translateText(x) : x;
+    const name = (b.querySelector('.ff-tl, .btn-label')?.textContent || b.getAttribute('aria-label') || '').trim(); if (!name) return hide();
+    const hint = b.dataset.ffHint && tr(b.dataset.ffHint) !== name ? tr(b.dataset.ffHint) : '';
+    tip.innerHTML = `<b>${esc(name)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}`; tip.classList.remove('hidden');
+    const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), rtl = document.documentElement.dir !== 'ltr';
+    const vertical = getComputedStyle(rail).flexDirection === 'column';
+    let x, y;
+    if (vertical) { x = rtl ? r.right + 8 : r.left - t.width - 8; y = r.top + r.height / 2 - t.height / 2; }
+    else { x = r.left + r.width / 2 - t.width / 2; y = r.bottom + 6; }
+    tip.style.left = Math.max(8, Math.min(innerWidth - t.width - 8, x)) + 'px';
+    tip.style.top = Math.max(8, Math.min(innerHeight - t.height - 8, y)) + 'px';
+  };
+  const btnOf = e => e.target.closest?.('#ff-toolrail .btn');
+  rail.addEventListener('pointerover', e => { const b = btnOf(e); if (b) show(b); });
+  rail.addEventListener('pointerleave', hide);
+  rail.addEventListener('focusin', e => { const b = btnOf(e); if (b && b.matches(':focus-visible')) show(b); });
+  rail.addEventListener('focusout', hide); rail.addEventListener('click', hide); rail.addEventListener('scroll', hide);
+  // القوائم المنسدلة داخل العمود (تحديث البيانات، تحويل إلى) تُثبَّت بجوار زرها لأن العمود يقص ما يخرج منه
+  rail.querySelectorAll('.dropdown-panel').forEach(panel => new MutationObserver(() => {
+    if (panel.classList.contains('hidden')) { panel.style.cssText = ''; return; }
+    const btn = panel.parentElement.querySelector(':scope > .btn'); if (!btn) return;
+    const r = btn.getBoundingClientRect(), rr = rail.getBoundingClientRect(), rtl = document.documentElement.dir !== 'ltr';
+    const vertical = getComputedStyle(rail).flexDirection === 'column';
+    Object.assign(panel.style, { position: 'fixed', zIndex: 85, margin: 0, insetInlineStart: 'auto', insetInlineEnd: 'auto', right: 'auto', left: 'auto' });
+    if (vertical) {
+      if (rtl) panel.style.left = (rr.right + 6) + 'px'; else panel.style.right = (innerWidth - rr.left + 6) + 'px';
+      const h = panel.offsetHeight; panel.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top)) + 'px';
+    } else { panel.style.left = '16px'; panel.style.right = '16px'; panel.style.top = (r.bottom + 6) + 'px'; panel.style.maxWidth = 'none'; }
+  }).observe(panel, { attributes: true, attributeFilter: ['class'] }));
+})();
 // علّة أبلغ عنها المستخدم: بعض التصاميم تظهر بيضاء عند الفتح وتظهر سليمة بعد إخفاء المعاينة وإظهارها (زر «الكود» ثم العودة).
 // التبديل لا يعيد تحميل الصفحة ولا يُحدث حدثًا داخلها، فالمحتوى موجود لكن المتصفح لم يرسمه — إطار معزول (sandbox) يُرسم في
 // عملية مستقلة ويفوته أحيانًا إشعار «صار ظاهرًا» حين تُحمَّل صفحته لحظة إظهار حاويته. بعد كل تحميل نعيد إعلان ظهوره إطارًا واحدًا
