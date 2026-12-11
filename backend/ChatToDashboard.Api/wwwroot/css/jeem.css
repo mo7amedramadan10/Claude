@@ -5005,3 +5005,6 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 .jeem-scope .ff-toolrail .ff-cat-panel .btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) { .jeem-scope .ff-toolrail .ff-cat-panel:not(.hidden) { animation: ffCatIn .12s ease-out; } }
 @keyframes ffCatIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* صفحات الكيان المخفية من القائمة (NAV_HIDDEN_SCREENS في app.js) */
+.jeem-scope .proj-sub li.nav-hidden { display: none !important; }

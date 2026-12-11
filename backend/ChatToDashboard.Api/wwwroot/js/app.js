@@ -8596,6 +8596,10 @@ function screenAllowed(name) {
   const u = state.currentUser; if (!u || u.role === 'Admin' || !Array.isArray(u.allowedScreens)) return true;
   return !RESTRICTABLE_SCREENS.includes(name) || u.allowedScreens.includes(name);
 }
+// صفحات الكيان المخفية من القائمة الجانبية بطلب المستخدم (تبقى «التصاميم» و«التصاميم المنشورة» و«المصادر» و«البيانات»).
+// الشاشات نفسها باقية (لوحات المتابعة داخل «التصاميم» تستخدم شاشة المحادثة، وروابطها الداخلية تعمل) — الإخفاء من القائمة فقط.
+const NAV_HIDDEN_SCREENS = new Set(['chat', 'published', 'analyst', 'decks']);
+document.querySelectorAll('.proj-sub [data-screen]').forEach(b => { if (NAV_HIDDEN_SCREENS.has(b.dataset.screen)) b.closest('li').classList.add('nav-hidden'); });
 function firstAllowedScreen() {
   if (typeof isPlatformMode === 'function' && isPlatformMode()) return 'organizations';
   return RESTRICTABLE_SCREENS.find(screenAllowed) || 'chat';
@@ -16962,6 +16966,8 @@ async function startApp() {
   if (restricted) showScreen(firstAllowedScreen());
   for (const load of [loadSources, loadFiles, loadTemplateCatalog]) { try { await load(); } catch { /* تبقى الحالة كما هي */ } }
   if (restricted) return;
+  // الشاشة الافتراضية (المحادثة) مخفية من القائمة: البداية من «التصاميم»، ولا جولة تعريفية لأن خطواتها على الشاشات المخفية
+  if (NAV_HIDDEN_SCREENS.has(state.currentScreen || 'chat')) { showScreen(screenAllowed('freeform') ? 'freeform' : firstAllowedScreen()); return; }
   maybeAutoStartTour();
 }
 
