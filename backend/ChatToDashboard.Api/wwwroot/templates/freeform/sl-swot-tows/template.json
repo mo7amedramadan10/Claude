@@ -1,0 +1,33 @@
+{
+  "key": "sl-swot-tows",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🧭",
+  "name": "تحليل سوات وتاوز",
+  "nameEn": "SWOT TOWS Analysis",
+  "description": "خمس شرائح تربط عناصر سوات باستراتيجيات تاوز الأربع: نظرة كاملة ثم إبراز كل عنصر على حدة",
+  "descriptionEn": "Five slides linking SWOT factors to the four TOWS strategies: full view, then each factor highlighted",
+  "sections": [
+    {
+      "title": "مصفوفة سوات وتاوز كاملة",
+      "titleEn": "Full SWOT TOWS Map"
+    },
+    {
+      "title": "إبراز نقاط القوة",
+      "titleEn": "Strengths Highlighted"
+    },
+    {
+      "title": "إبراز نقاط الضعف",
+      "titleEn": "Weaknesses Highlighted"
+    },
+    {
+      "title": "إبراز الفرص",
+      "titleEn": "Opportunities Highlighted"
+    },
+    {
+      "title": "إبراز التهديدات",
+      "titleEn": "Threats Highlighted"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط وغيّر النصوص فقط؛ الخطوط المنحنية رسم SVG، والصنف on على البطاقة مع ألوان الحلقات يحدد العنصر المُبرز في كل شريحة."
+}

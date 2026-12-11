@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VMOST Pyramid Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «تحليل هرم في موست»: هرم ثلاثي الأبعاد بخمس طبقات ملوّنة (واجهة ووجهان جانبيان أغمق وأفتح) مع حروف V/M/O/S/T وبطاقات وصف أو أسهم أو أيقونات؛ الشرائح 4–6 نسخ داكنة من 1–3. الرسم كله SVG واحد بحجم الإطار يُعكس في العربية، والنصوص HTML بخصائص منطقية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #000000; --accent: #3EA8C4; --bg: #FFFFFF; --txt: #404040; --card: #F2F2F2; --dark: #313540; --v: #F2A73F; --m: #EE7843; --o: #72B793; --s: #3EA8C4; --t: #537DB8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  .dk { background: var(--dark); }
+  .dg { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; }
+  html[dir="rtl"] .dg { transform: scaleX(-1); }
+  .ttl { position: absolute; top: 41px; inset-inline-start: 64px; margin: 0; font-size: 40px; font-weight: 400; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+  html[lang="ar"] .ttl { font-size: 40px; font-weight: 500; top: 38px; }
+  .dk .ttl { color: #fff; }
+  /* تسميات طبقات الهرم */
+  .pl { position: absolute; width: 300px; margin: 0; text-align: center; color: #fff; font-size: 20px; font-weight: 700; line-height: 1; transform: translateY(-50%); }
+  html[lang="ar"] .pl { font-size: 22px; padding-top: 3px; }
+  .y1 { top: 287px; } .y2 { top: 371px; } .y3 { top: 454px; } .y4 { top: 536px; } .y5 { top: 619px; }
+  .cl .pl { inset-inline-start: 275px; } .cc .pl { inset-inline-start: 490px; }
+  .cv { color: var(--v); } .cm { color: var(--m); } .co { color: var(--o); } .cs { color: var(--s); } .ct { color: var(--t); }
+  .bv { background: var(--v); } .bm { background: var(--m); } .bo { background: var(--o); } .bs { background: var(--s); } .bt { background: var(--t); }
+  .big { font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; font-weight: 700; line-height: 1; }
+  .r1 { top: 241px; } .r2 { top: 324px; } .r3 { top: 407px; } .r4 { top: 490px; } .r5 { top: 573px; }
+
+  /* الشريحتان 1 و4: حروف وبطاقات */
+  .lt { position: absolute; inset-inline-start: 55px; width: 80px; height: 68px; display: flex; align-items: center; justify-content: center; font-size: 66px; padding-top: 4px; }
+  .crd { position: absolute; inset-inline-start: 730px; width: 486px; height: 68px; }
+  .crd .tb { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 60px; border-radius: 10px; }
+  .crd .bx { position: absolute; top: 0; bottom: 0; inset-inline-start: 27px; inset-inline-end: 0; background: var(--card); border-radius: 10px; display: flex; align-items: center; padding-inline-start: 26px; }
+  .crd p { margin: 0; font-size: 18px; line-height: 23px; color: var(--txt); }
+  html[lang="ar"] .crd p { font-size: 18px; line-height: 25px; }
+  .w1 p, .w3 p { max-width: 340px; } .w2 p, .w4 p, .w5 p { max-width: 410px; }
+  html[lang="ar"] .w1 p { max-width: 410px; }
+
+  /* الشريحتان 2 و5: أسهم ونصوص */
+  .tx { position: absolute; margin: 0; font-size: 18px; line-height: 22.5px; color: var(--txt); transform: translateY(-50%); }
+  html[lang="ar"] .tx { line-height: 25px; }
+  .dk .tx { color: #fff; }
+  .tr { inset-inline-start: 970px; width: 255px; }
+  .tl { inset-inline-start: 62px; width: 248px; text-align: end; }
+  .tr.n1 { width: 255px; } .tr.n3 { width: 240px; } .tr.n5 { width: 222px; } .tl.a4 { width: 224px; inset-inline-start: 86px; }
+  .tx.a1 { top: 277px; } .tx.a2 { top: 358px; } .tx.a3 { top: 443px; } .tx.a4 { top: 526px; } .tx.a5 { top: 609px; }
+
+  /* الشريحتان 3 و6: مربعات الحروف والأيقونات */
+  .sq { position: absolute; width: 86px; height: 68px; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .sq.l { inset-inline-start: 259px; font-size: 46px; padding-top: 2px; } .sq.i { inset-inline-start: 935px; }
+  .sq svg { flex: none; width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="tgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2A73F"/><stop offset="1" stop-color="#F8BD72"/></linearGradient><linearGradient id="tgm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE7843"/><stop offset="1" stop-color="#F6A07A"/></linearGradient><linearGradient id="tgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#72B793"/><stop offset="1" stop-color="#9FD0B6"/></linearGradient><linearGradient id="tgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3EA8C4"/><stop offset="1" stop-color="#86CCDD"/></linearGradient><linearGradient id="tgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#537DB8"/><stop offset="1" stop-color="#93ACD6"/></linearGradient><linearGradient id="tuv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2A73F"/><stop offset="1" stop-color="#F8BD72"/></linearGradient><linearGradient id="tum" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#EE7843"/><stop offset="1" stop-color="#F6A07A"/></linearGradient><linearGradient id="tuo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#72B793"/><stop offset="1" stop-color="#9FD0B6"/></linearGradient><linearGradient id="tus" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3EA8C4"/><stop offset="1" stop-color="#86CCDD"/></linearGradient><linearGradient id="tut" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#537DB8"/><stop offset="1" stop-color="#93ACD6"/></linearGradient><filter id="tsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-opacity=".25"/></filter></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><line x1="128" y1="277" x2="358.7" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="491.3" y1="277" x2="720" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="128" y1="358" x2="314.7" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="535.3" y1="358" x2="720" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="128" y1="441" x2="269.6" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="580.4" y1="441" x2="720" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="128" y1="523" x2="225.0" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="625.0" y1="523" x2="720" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="128" y1="607" x2="179.4" y2="607" stroke="#BFC8D5" stroke-width="1"/><line x1="670.6" y1="607" x2="720" y2="607" stroke="#BFC8D5" stroke-width="1"/><polygon fill="#DB8414" points="425.0,155.0 337.0,317.0 347.3,277.0 425.0,155.0"/><polygon fill="#FCC98C" points="425.0,155.0 513.0,317.0 502.7,277.0 425.0,155.0"/><polygon fill="#D24F13" points="337.0,317.0 291.3,401.0 293.8,361.0 347.3,277.0"/><polygon fill="#F4AF8F" points="513.0,317.0 558.7,401.0 556.2,361.0 502.7,277.0"/><polygon fill="#4A9470" points="291.3,401.0 246.2,484.0 240.9,444.0 293.8,361.0"/><polygon fill="#AFD5C1" points="558.7,401.0 603.8,484.0 609.1,444.0 556.2,361.0"/><polygon fill="#2E7F90" points="246.2,484.0 201.1,567.0 191.8,527.0 195.0,516.0 240.9,444.0"/><polygon fill="#8FCBD9" points="603.8,484.0 648.9,567.0 658.2,527.0 655.0,516.0 609.1,444.0"/><polygon fill="#3B5C8F" points="201.1,567.0 156.0,650.0 156.0,650.0 191.8,527.0"/><polygon fill="#9AAFD0" points="648.9,567.0 694.0,650.0 694.0,650.0 658.2,527.0"/><polygon fill="#F2A73F" points="425.0,155.0 513.0,317.0 337.0,317.0"/><polygon fill="#EE7843" points="337.0,317.0 513.0,317.0 558.7,401.0 291.3,401.0"/><polygon fill="#72B793" points="291.3,401.0 558.7,401.0 603.8,484.0 246.2,484.0"/><polygon fill="#3EA8C4" points="246.2,484.0 603.8,484.0 648.9,567.0 201.1,567.0"/><polygon fill="#537DB8" points="201.1,567.0 648.9,567.0 694.0,650.0 156.0,650.0"/><circle cx="358.7" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="491.3" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="314.7" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="535.3" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="269.6" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="580.4" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="225.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="625.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="179.4" cy="607" r="4" fill="#fff" fill-opacity=".55"/><circle cx="670.6" cy="607" r="4" fill="#fff" fill-opacity=".55"/></svg>
+    <div class="cl"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <div class="lt big cv r1">V</div>
+    <div class="crd w1 r1"><div class="tb bv"></div><div class="bx"><p>What the organization wishes to be like in some years' time</p></div></div>
+    <div class="lt big cm r2">M</div>
+    <div class="crd w2 r2"><div class="tb bm"></div><div class="bx"><p>What business the organization is in, and what it isn't both now and projecting into the future</p></div></div>
+    <div class="lt big co r3">O</div>
+    <div class="crd w3 r3"><div class="tb bo"></div><div class="bx"><p>The goals that the organization aims to achieve</p></div></div>
+    <div class="lt big cs r4">S</div>
+    <div class="crd w4 r4"><div class="tb bs"></div><div class="bx"><p>The medium to  long term plans that will enable the organization to achieve its objectives</p></div></div>
+    <div class="lt big ct r5">T</div>
+    <div class="crd w5 r5"><div class="tb bt"></div><div class="bx"><p>The detailed, short-term plans and actions that will deliver the strategy</p></div></div>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><polygon fill="#F2A73F" points="650.0,258.0 839.0,258.0 839.0,250.0 865.0,270.0 839.0,290.0 839.0,282.0 650.0,282.0"/><polygon fill="#EE7843" points="630.0,344.0 409.0,344.0 409.0,336.0 383.0,356.0 409.0,376.0 409.0,368.0 630.0,368.0"/><polygon fill="#F2A73F" points="650.0,431.0 885.0,431.0 885.0,423.0 911.0,443.0 885.0,463.0 885.0,455.0 650.0,455.0"/><polygon fill="#3EA8C4" points="630.0,513.0 371.0,513.0 371.0,505.0 345.0,525.0 371.0,545.0 371.0,537.0 630.0,537.0"/><polygon fill="#537DB8" points="650.0,596.0 926.0,596.0 926.0,588.0 952.0,608.0 926.0,628.0 926.0,620.0 650.0,620.0"/><polygon fill="#DB8414" points="640.0,155.0 552.0,317.0 562.3,277.0 640.0,155.0"/><polygon fill="#FCC98C" points="640.0,155.0 728.0,317.0 717.7,277.0 640.0,155.0"/><polygon fill="#D24F13" points="552.0,317.0 506.3,401.0 508.8,361.0 562.3,277.0"/><polygon fill="#F4AF8F" points="728.0,317.0 773.7,401.0 771.2,361.0 717.7,277.0"/><polygon fill="#4A9470" points="506.3,401.0 461.2,484.0 455.9,444.0 508.8,361.0"/><polygon fill="#AFD5C1" points="773.7,401.0 818.8,484.0 824.1,444.0 771.2,361.0"/><polygon fill="#2E7F90" points="461.2,484.0 416.1,567.0 406.8,527.0 410.0,516.0 455.9,444.0"/><polygon fill="#8FCBD9" points="818.8,484.0 863.9,567.0 873.2,527.0 870.0,516.0 824.1,444.0"/><polygon fill="#3B5C8F" points="416.1,567.0 371.0,650.0 371.0,650.0 406.8,527.0"/><polygon fill="#9AAFD0" points="863.9,567.0 909.0,650.0 909.0,650.0 873.2,527.0"/><polygon fill="#F2A73F" points="640.0,155.0 728.0,317.0 552.0,317.0"/><polygon fill="#EE7843" points="552.0,317.0 728.0,317.0 773.7,401.0 506.3,401.0"/><polygon fill="#72B793" points="506.3,401.0 773.7,401.0 818.8,484.0 461.2,484.0"/><polygon fill="#3EA8C4" points="461.2,484.0 818.8,484.0 863.9,567.0 416.1,567.0"/><polygon fill="#537DB8" points="416.1,567.0 863.9,567.0 909.0,650.0 371.0,650.0"/><polygon fill="url(#tum)" points="578.0,294.0 586.0,302.0 586.0,325.0 570.0,325.0 570.0,302.0" filter="url(#tsh)"/><polygon fill="url(#tuo)" points="537.0,378.0 545.0,386.0 545.0,409.0 529.0,409.0 529.0,386.0" filter="url(#tsh)"/><polygon fill="url(#tus)" points="490.0,461.0 498.0,469.0 498.0,492.0 482.0,492.0 482.0,469.0" filter="url(#tsh)"/><polygon fill="url(#tut)" points="448.0,544.0 456.0,552.0 456.0,575.0 440.0,575.0 440.0,552.0" filter="url(#tsh)"/><polygon fill="url(#tgv)" points="687.0,311.0 703.0,311.0 703.0,327.0 695.0,335.0 687.0,327.0" filter="url(#tsh)"/><polygon fill="url(#tgm)" points="734.0,395.0 750.0,395.0 750.0,411.0 742.0,419.0 734.0,411.0" filter="url(#tsh)"/><polygon fill="url(#tgo)" points="778.0,478.0 794.0,478.0 794.0,494.0 786.0,502.0 778.0,494.0" filter="url(#tsh)"/><polygon fill="url(#tgs)" points="822.0,561.0 838.0,561.0 838.0,577.0 830.0,585.0 822.0,577.0" filter="url(#tsh)"/></svg>
+    <div class="cc"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <p class="tx tr n1 a1">What the organization wishes to be like in some years' time</p>
+    <p class="tx tl a2">What business the organization is in, and what it isn't both now and projecting into the future</p>
+    <p class="tx tr n3 a3">The goals that the organization aims to achieve</p>
+    <p class="tx tl a4">The medium to  long term plans that will enable the organization to achieve its objectives</p>
+    <p class="tx tr n5 a5">The detailed, short-term plans and actions that will deliver the strategy</p>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><line x1="345" y1="277" x2="573.7" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="706.3" y1="277" x2="935" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="345" y1="358" x2="529.7" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="750.3" y1="358" x2="935" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="345" y1="441" x2="484.6" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="795.4" y1="441" x2="935" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="345" y1="523" x2="440.0" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="840.0" y1="523" x2="935" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="345" y1="607" x2="394.4" y2="607" stroke="#BFC8D5" stroke-width="1"/><line x1="885.6" y1="607" x2="935" y2="607" stroke="#BFC8D5" stroke-width="1"/><polygon fill="#DB8414" points="640.0,155.0 552.0,317.0 562.3,277.0 640.0,155.0"/><polygon fill="#FCC98C" points="640.0,155.0 728.0,317.0 717.7,277.0 640.0,155.0"/><polygon fill="#D24F13" points="552.0,317.0 506.3,401.0 508.8,361.0 562.3,277.0"/><polygon fill="#F4AF8F" points="728.0,317.0 773.7,401.0 771.2,361.0 717.7,277.0"/><polygon fill="#4A9470" points="506.3,401.0 461.2,484.0 455.9,444.0 508.8,361.0"/><polygon fill="#AFD5C1" points="773.7,401.0 818.8,484.0 824.1,444.0 771.2,361.0"/><polygon fill="#2E7F90" points="461.2,484.0 416.1,567.0 406.8,527.0 410.0,516.0 455.9,444.0"/><polygon fill="#8FCBD9" points="818.8,484.0 863.9,567.0 873.2,527.0 870.0,516.0 824.1,444.0"/><polygon fill="#3B5C8F" points="416.1,567.0 371.0,650.0 371.0,650.0 406.8,527.0"/><polygon fill="#9AAFD0" points="863.9,567.0 909.0,650.0 909.0,650.0 873.2,527.0"/><polygon fill="#F2A73F" points="640.0,155.0 728.0,317.0 552.0,317.0"/><polygon fill="#EE7843" points="552.0,317.0 728.0,317.0 773.7,401.0 506.3,401.0"/><polygon fill="#72B793" points="506.3,401.0 773.7,401.0 818.8,484.0 461.2,484.0"/><polygon fill="#3EA8C4" points="461.2,484.0 818.8,484.0 863.9,567.0 416.1,567.0"/><polygon fill="#537DB8" points="416.1,567.0 863.9,567.0 909.0,650.0 371.0,650.0"/><polygon fill="url(#tgv)" points="632.0,311.0 648.0,311.0 648.0,327.0 640.0,335.0 632.0,327.0" filter="url(#tsh)"/><polygon fill="url(#tgm)" points="632.0,395.0 648.0,395.0 648.0,411.0 640.0,419.0 632.0,411.0" filter="url(#tsh)"/><polygon fill="url(#tgo)" points="632.0,478.0 648.0,478.0 648.0,494.0 640.0,502.0 632.0,494.0" filter="url(#tsh)"/><polygon fill="url(#tgs)" points="632.0,561.0 648.0,561.0 648.0,577.0 640.0,585.0 632.0,577.0" filter="url(#tsh)"/><circle cx="573.7" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="706.3" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="529.7" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="750.3" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="484.6" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="795.4" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="440.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="840.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="394.4" cy="607" r="4" fill="#fff" fill-opacity=".55"/><circle cx="885.6" cy="607" r="4" fill="#fff" fill-opacity=".55"/></svg>
+    <div class="cc"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <div class="sq l big bv r1">V</div>
+    <div class="sq i bv r1"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 32C14 18 50 18 61 32 50 46 14 46 3 32Z"/><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="6"/></svg></div>
+    <div class="sq l big bm r2">M</div>
+    <div class="sq i bm r2"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 58L23 27l17 26M33 47l11-14 16 25"/><path d="M16.5 37.5l4 3.5 3-4 3 4 3.5-3"/><path d="M38 13a8 8.5 0 0 1 16 0c0 5-4.5 8-5.5 11h-5c-1-3-5.5-6-5.5-11z"/><path d="M43.5 24l.5 3h4l.5-3M44 27h4v3h-4z"/><path d="M6 23a3.5 3.5 0 0 1 2.5-6 5 5 0 0 1 9.5-1 3.5 3.5 0 0 1 1.5 7z"/><path d="M52 44a3 3 0 0 1 4.5-3.5 3 3 0 0 1 5 3.5z"/></svg></div>
+    <div class="sq l big bo r3">O</div>
+    <div class="sq i bo r3"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55.2 21.5A27 27 0 1 1 42.5 7.1"/><path d="M50 26.5A19 19 0 1 1 39.5 14.5"/><path d="M42.5 30A11 11 0 1 1 35 21.5"/><circle cx="32" cy="32" r="4"/><path d="M32 32L53 11"/><path d="M48.5 8.5v7h7M53 11V4M53 11h7M49 8l5.5-5.5M56 9.5l5.5-5.5"/></svg></div>
+    <div class="sq l big bs r4">S</div>
+    <div class="sq i bs r4"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 6v52M40 6v52M6 24h52M6 40h52"/><circle cx="15" cy="15" r="4.5"/><path d="M45 10l9 9M54 10l-9 9M28 28l8 8M36 28l-8 8"/><circle cx="15" cy="49" r="4.5"/><circle cx="49" cy="49" r="4.5"/></svg></div>
+    <div class="sq l big bt r5">T</div>
+    <div class="sq i bt r5"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="40" height="52" rx="1.5"/><path d="M11 12h7M11 18h7M11 24h7M11 30h7M11 36h7M11 42h7M11 48h7M11 54h7"/><path d="M23 16l8 8M31 16l-8 8M41 46l8 8M49 46l-8 8M46 26v-12M41 19l5-5 5 5"/><circle cx="27" cy="50" r="4.5"/><path d="M31 48c6-2 6-9 11-13 2-2 4-4 4-9"/></svg></div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <div class="dk" style="position:absolute;inset:0">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><line x1="128" y1="277" x2="358.7" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="491.3" y1="277" x2="720" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="128" y1="358" x2="314.7" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="535.3" y1="358" x2="720" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="128" y1="441" x2="269.6" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="580.4" y1="441" x2="720" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="128" y1="523" x2="225.0" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="625.0" y1="523" x2="720" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="128" y1="607" x2="179.4" y2="607" stroke="#BFC8D5" stroke-width="1"/><line x1="670.6" y1="607" x2="720" y2="607" stroke="#BFC8D5" stroke-width="1"/><polygon fill="#DB8414" points="425.0,155.0 337.0,317.0 347.3,277.0 425.0,155.0"/><polygon fill="#FCC98C" points="425.0,155.0 513.0,317.0 502.7,277.0 425.0,155.0"/><polygon fill="#D24F13" points="337.0,317.0 291.3,401.0 293.8,361.0 347.3,277.0"/><polygon fill="#F4AF8F" points="513.0,317.0 558.7,401.0 556.2,361.0 502.7,277.0"/><polygon fill="#4A9470" points="291.3,401.0 246.2,484.0 240.9,444.0 293.8,361.0"/><polygon fill="#AFD5C1" points="558.7,401.0 603.8,484.0 609.1,444.0 556.2,361.0"/><polygon fill="#2E7F90" points="246.2,484.0 201.1,567.0 191.8,527.0 195.0,516.0 240.9,444.0"/><polygon fill="#8FCBD9" points="603.8,484.0 648.9,567.0 658.2,527.0 655.0,516.0 609.1,444.0"/><polygon fill="#3B5C8F" points="201.1,567.0 156.0,650.0 156.0,650.0 191.8,527.0"/><polygon fill="#9AAFD0" points="648.9,567.0 694.0,650.0 694.0,650.0 658.2,527.0"/><polygon fill="#F2A73F" points="425.0,155.0 513.0,317.0 337.0,317.0"/><polygon fill="#EE7843" points="337.0,317.0 513.0,317.0 558.7,401.0 291.3,401.0"/><polygon fill="#72B793" points="291.3,401.0 558.7,401.0 603.8,484.0 246.2,484.0"/><polygon fill="#3EA8C4" points="246.2,484.0 603.8,484.0 648.9,567.0 201.1,567.0"/><polygon fill="#537DB8" points="201.1,567.0 648.9,567.0 694.0,650.0 156.0,650.0"/><circle cx="358.7" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="491.3" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="314.7" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="535.3" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="269.6" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="580.4" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="225.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="625.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="179.4" cy="607" r="4" fill="#fff" fill-opacity=".55"/><circle cx="670.6" cy="607" r="4" fill="#fff" fill-opacity=".55"/></svg>
+    <div class="cl"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <div class="lt big cv r1">V</div>
+    <div class="crd w1 r1"><div class="tb bv"></div><div class="bx"><p>What the organization wishes to be like in some years' time</p></div></div>
+    <div class="lt big cm r2">M</div>
+    <div class="crd w2 r2"><div class="tb bm"></div><div class="bx"><p>What business the organization is in, and what it isn't both now and projecting into the future</p></div></div>
+    <div class="lt big co r3">O</div>
+    <div class="crd w3 r3"><div class="tb bo"></div><div class="bx"><p>The goals that the organization aims to achieve</p></div></div>
+    <div class="lt big cs r4">S</div>
+    <div class="crd w4 r4"><div class="tb bs"></div><div class="bx"><p>The medium to  long term plans that will enable the organization to achieve its objectives</p></div></div>
+    <div class="lt big ct r5">T</div>
+    <div class="crd w5 r5"><div class="tb bt"></div><div class="bx"><p>The detailed, short-term plans and actions that will deliver the strategy</p></div></div>
+  </div>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <div class="dk" style="position:absolute;inset:0">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><polygon fill="#F2A73F" points="650.0,258.0 839.0,258.0 839.0,250.0 865.0,270.0 839.0,290.0 839.0,282.0 650.0,282.0"/><polygon fill="#EE7843" points="630.0,344.0 409.0,344.0 409.0,336.0 383.0,356.0 409.0,376.0 409.0,368.0 630.0,368.0"/><polygon fill="#F2A73F" points="650.0,431.0 885.0,431.0 885.0,423.0 911.0,443.0 885.0,463.0 885.0,455.0 650.0,455.0"/><polygon fill="#3EA8C4" points="630.0,513.0 371.0,513.0 371.0,505.0 345.0,525.0 371.0,545.0 371.0,537.0 630.0,537.0"/><polygon fill="#537DB8" points="650.0,596.0 926.0,596.0 926.0,588.0 952.0,608.0 926.0,628.0 926.0,620.0 650.0,620.0"/><polygon fill="#DB8414" points="640.0,155.0 552.0,317.0 562.3,277.0 640.0,155.0"/><polygon fill="#FCC98C" points="640.0,155.0 728.0,317.0 717.7,277.0 640.0,155.0"/><polygon fill="#D24F13" points="552.0,317.0 506.3,401.0 508.8,361.0 562.3,277.0"/><polygon fill="#F4AF8F" points="728.0,317.0 773.7,401.0 771.2,361.0 717.7,277.0"/><polygon fill="#4A9470" points="506.3,401.0 461.2,484.0 455.9,444.0 508.8,361.0"/><polygon fill="#AFD5C1" points="773.7,401.0 818.8,484.0 824.1,444.0 771.2,361.0"/><polygon fill="#2E7F90" points="461.2,484.0 416.1,567.0 406.8,527.0 410.0,516.0 455.9,444.0"/><polygon fill="#8FCBD9" points="818.8,484.0 863.9,567.0 873.2,527.0 870.0,516.0 824.1,444.0"/><polygon fill="#3B5C8F" points="416.1,567.0 371.0,650.0 371.0,650.0 406.8,527.0"/><polygon fill="#9AAFD0" points="863.9,567.0 909.0,650.0 909.0,650.0 873.2,527.0"/><polygon fill="#F2A73F" points="640.0,155.0 728.0,317.0 552.0,317.0"/><polygon fill="#EE7843" points="552.0,317.0 728.0,317.0 773.7,401.0 506.3,401.0"/><polygon fill="#72B793" points="506.3,401.0 773.7,401.0 818.8,484.0 461.2,484.0"/><polygon fill="#3EA8C4" points="461.2,484.0 818.8,484.0 863.9,567.0 416.1,567.0"/><polygon fill="#537DB8" points="416.1,567.0 863.9,567.0 909.0,650.0 371.0,650.0"/><polygon fill="url(#tum)" points="578.0,294.0 586.0,302.0 586.0,325.0 570.0,325.0 570.0,302.0" filter="url(#tsh)"/><polygon fill="url(#tuo)" points="537.0,378.0 545.0,386.0 545.0,409.0 529.0,409.0 529.0,386.0" filter="url(#tsh)"/><polygon fill="url(#tus)" points="490.0,461.0 498.0,469.0 498.0,492.0 482.0,492.0 482.0,469.0" filter="url(#tsh)"/><polygon fill="url(#tut)" points="448.0,544.0 456.0,552.0 456.0,575.0 440.0,575.0 440.0,552.0" filter="url(#tsh)"/><polygon fill="url(#tgv)" points="687.0,311.0 703.0,311.0 703.0,327.0 695.0,335.0 687.0,327.0" filter="url(#tsh)"/><polygon fill="url(#tgm)" points="734.0,395.0 750.0,395.0 750.0,411.0 742.0,419.0 734.0,411.0" filter="url(#tsh)"/><polygon fill="url(#tgo)" points="778.0,478.0 794.0,478.0 794.0,494.0 786.0,502.0 778.0,494.0" filter="url(#tsh)"/><polygon fill="url(#tgs)" points="822.0,561.0 838.0,561.0 838.0,577.0 830.0,585.0 822.0,577.0" filter="url(#tsh)"/></svg>
+    <div class="cc"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <p class="tx tr n1 a1">What the organization wishes to be like in some years' time</p>
+    <p class="tx tl a2">What business the organization is in, and what it isn't both now and projecting into the future</p>
+    <p class="tx tr n3 a3">The goals that the organization aims to achieve</p>
+    <p class="tx tl a4">The medium to  long term plans that will enable the organization to achieve its objectives</p>
+    <p class="tx tr n5 a5">The detailed, short-term plans and actions that will deliver the strategy</p>
+  </div>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <div class="dk" style="position:absolute;inset:0">
+    <h1 class="ttl">VMOST Pyramid Analysis PowerPoint Template</h1>
+    <svg class="dg" viewBox="0 0 1280 720" aria-hidden="true"><line x1="345" y1="277" x2="573.7" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="706.3" y1="277" x2="935" y2="277" stroke="#E2D1BB" stroke-width="1"/><line x1="345" y1="358" x2="529.7" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="750.3" y1="358" x2="935" y2="358" stroke="#E1C7BB" stroke-width="1"/><line x1="345" y1="441" x2="484.6" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="795.4" y1="441" x2="935" y2="441" stroke="#C6D5CD" stroke-width="1"/><line x1="345" y1="523" x2="440.0" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="840.0" y1="523" x2="935" y2="523" stroke="#BAD2D8" stroke-width="1"/><line x1="345" y1="607" x2="394.4" y2="607" stroke="#BFC8D5" stroke-width="1"/><line x1="885.6" y1="607" x2="935" y2="607" stroke="#BFC8D5" stroke-width="1"/><polygon fill="#DB8414" points="640.0,155.0 552.0,317.0 562.3,277.0 640.0,155.0"/><polygon fill="#FCC98C" points="640.0,155.0 728.0,317.0 717.7,277.0 640.0,155.0"/><polygon fill="#D24F13" points="552.0,317.0 506.3,401.0 508.8,361.0 562.3,277.0"/><polygon fill="#F4AF8F" points="728.0,317.0 773.7,401.0 771.2,361.0 717.7,277.0"/><polygon fill="#4A9470" points="506.3,401.0 461.2,484.0 455.9,444.0 508.8,361.0"/><polygon fill="#AFD5C1" points="773.7,401.0 818.8,484.0 824.1,444.0 771.2,361.0"/><polygon fill="#2E7F90" points="461.2,484.0 416.1,567.0 406.8,527.0 410.0,516.0 455.9,444.0"/><polygon fill="#8FCBD9" points="818.8,484.0 863.9,567.0 873.2,527.0 870.0,516.0 824.1,444.0"/><polygon fill="#3B5C8F" points="416.1,567.0 371.0,650.0 371.0,650.0 406.8,527.0"/><polygon fill="#9AAFD0" points="863.9,567.0 909.0,650.0 909.0,650.0 873.2,527.0"/><polygon fill="#F2A73F" points="640.0,155.0 728.0,317.0 552.0,317.0"/><polygon fill="#EE7843" points="552.0,317.0 728.0,317.0 773.7,401.0 506.3,401.0"/><polygon fill="#72B793" points="506.3,401.0 773.7,401.0 818.8,484.0 461.2,484.0"/><polygon fill="#3EA8C4" points="461.2,484.0 818.8,484.0 863.9,567.0 416.1,567.0"/><polygon fill="#537DB8" points="416.1,567.0 863.9,567.0 909.0,650.0 371.0,650.0"/><polygon fill="url(#tgv)" points="632.0,311.0 648.0,311.0 648.0,327.0 640.0,335.0 632.0,327.0" filter="url(#tsh)"/><polygon fill="url(#tgm)" points="632.0,395.0 648.0,395.0 648.0,411.0 640.0,419.0 632.0,411.0" filter="url(#tsh)"/><polygon fill="url(#tgo)" points="632.0,478.0 648.0,478.0 648.0,494.0 640.0,502.0 632.0,494.0" filter="url(#tsh)"/><polygon fill="url(#tgs)" points="632.0,561.0 648.0,561.0 648.0,577.0 640.0,585.0 632.0,577.0" filter="url(#tsh)"/><circle cx="573.7" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="706.3" cy="277" r="4" fill="#fff" fill-opacity=".55"/><circle cx="529.7" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="750.3" cy="358" r="4" fill="#fff" fill-opacity=".55"/><circle cx="484.6" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="795.4" cy="441" r="4" fill="#fff" fill-opacity=".55"/><circle cx="440.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="840.0" cy="523" r="4" fill="#fff" fill-opacity=".55"/><circle cx="394.4" cy="607" r="4" fill="#fff" fill-opacity=".55"/><circle cx="885.6" cy="607" r="4" fill="#fff" fill-opacity=".55"/></svg>
+    <div class="cc"><h2 class="pl y1">VISION</h2><h2 class="pl y2">MISSION</h2><h2 class="pl y3">OBJECTIVES</h2><h2 class="pl y4">STRATEGIES</h2><h2 class="pl y5">TACTICS</h2></div>
+    <div class="sq l big bv r1">V</div>
+    <div class="sq i bv r1"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 32C14 18 50 18 61 32 50 46 14 46 3 32Z"/><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="6"/></svg></div>
+    <div class="sq l big bm r2">M</div>
+    <div class="sq i bm r2"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 58L23 27l17 26M33 47l11-14 16 25"/><path d="M16.5 37.5l4 3.5 3-4 3 4 3.5-3"/><path d="M38 13a8 8.5 0 0 1 16 0c0 5-4.5 8-5.5 11h-5c-1-3-5.5-6-5.5-11z"/><path d="M43.5 24l.5 3h4l.5-3M44 27h4v3h-4z"/><path d="M6 23a3.5 3.5 0 0 1 2.5-6 5 5 0 0 1 9.5-1 3.5 3.5 0 0 1 1.5 7z"/><path d="M52 44a3 3 0 0 1 4.5-3.5 3 3 0 0 1 5 3.5z"/></svg></div>
+    <div class="sq l big bo r3">O</div>
+    <div class="sq i bo r3"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55.2 21.5A27 27 0 1 1 42.5 7.1"/><path d="M50 26.5A19 19 0 1 1 39.5 14.5"/><path d="M42.5 30A11 11 0 1 1 35 21.5"/><circle cx="32" cy="32" r="4"/><path d="M32 32L53 11"/><path d="M48.5 8.5v7h7M53 11V4M53 11h7M49 8l5.5-5.5M56 9.5l5.5-5.5"/></svg></div>
+    <div class="sq l big bs r4">S</div>
+    <div class="sq i bs r4"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 6v52M40 6v52M6 24h52M6 40h52"/><circle cx="15" cy="15" r="4.5"/><path d="M45 10l9 9M54 10l-9 9M28 28l8 8M36 28l-8 8"/><circle cx="15" cy="49" r="4.5"/><circle cx="49" cy="49" r="4.5"/></svg></div>
+    <div class="sq l big bt r5">T</div>
+    <div class="sq i bt r5"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="40" height="52" rx="1.5"/><path d="M11 12h7M11 18h7M11 24h7M11 30h7M11 36h7M11 42h7M11 48h7M11 54h7"/><path d="M23 16l8 8M31 16l-8 8M41 46l8 8M49 46l-8 8M46 26v-12M41 19l5-5 5 5"/><circle cx="27" cy="50" r="4.5"/><path d="M31 48c6-2 6-9 11-13 2-2 4-4 4-9"/></svg></div>
+  </div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 6</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "key": "sl-visual-corporate-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "الملف التعريفي المرئي للشركة",
+  "nameEn": "Visual Corporate Profile",
+  "description": "ثلاث عشرة شريحة لملف تعريفي: غلاف، محتويات، نبذة ورؤية، عروض، مبيعات، جدول زمني، رسم، فريق، آراء، أسعار وتواصل",
+  "descriptionEn": "Thirteen corporate profile slides: cover, contents, overview, vision, offerings, timeline, chart, team, pricing, contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "جدول المحتويات",
+      "titleEn": "Table of Contents"
+    },
+    {
+      "title": "نظرة عامة على الشركة",
+      "titleEn": "Company Overview",
+      "needsData": true
+    },
+    {
+      "title": "رؤية الشركة",
+      "titleEn": "Company Vision",
+      "needsData": true
+    },
+    {
+      "title": "عروض الأعمال",
+      "titleEn": "Business Offerings"
+    },
+    {
+      "title": "بيان المشكلة",
+      "titleEn": "Problem Statement"
+    },
+    {
+      "title": "استراتيجية المبيعات",
+      "titleEn": "Sales Strategy"
+    },
+    {
+      "title": "الجدول الزمني للتنفيذ",
+      "titleEn": "Implementation Timeline",
+      "needsData": true
+    },
+    {
+      "title": "نظرة على البيانات الشهرية",
+      "titleEn": "Monthly Data Chart Overview",
+      "needsData": true
+    },
+    {
+      "title": "فريقنا المحترف",
+      "titleEn": "Professional Team"
+    },
+    {
+      "title": "آراء العملاء",
+      "titleEn": "Testimonials",
+      "needsData": true
+    },
+    {
+      "title": "دليل الأسعار",
+      "titleEn": "Pricing Guide",
+      "needsData": true
+    },
+    {
+      "title": "شكرًا وتواصل معنا",
+      "titleEn": "Thank You & Contact"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والطبقات الزخرفية المائلة، وغيّر النصوص والأرقام فقط؛ أعمدة الرسم المكدّس في الشريحة التاسعة تُعدَّل من كتلة chart-data (الفئات والسلاسل وقيمها)."
+}

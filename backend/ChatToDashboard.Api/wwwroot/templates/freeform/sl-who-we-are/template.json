@@ -1,0 +1,75 @@
+{
+  "key": "sl-who-we-are",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "من نحن",
+  "nameEn": "Who We Are",
+  "description": "عرض تعريفي بالشركة: من نحن، المهمة والرؤية، القيم، التاريخ، الفريق، المراحل، العملاء، الإنجازات والتواصل",
+  "descriptionEn": "Company profile deck: about us, mission, vision, values, history, team, process, clients, achievements, contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us"
+    },
+    {
+      "title": "مهمتنا",
+      "titleEn": "Our Mission"
+    },
+    {
+      "title": "رؤيتنا",
+      "titleEn": "Our Vision"
+    },
+    {
+      "title": "قيمنا الجوهرية",
+      "titleEn": "Our Core Values"
+    },
+    {
+      "title": "تاريخنا (2027–2029)",
+      "titleEn": "Our History (2027–2029)"
+    },
+    {
+      "title": "تاريخنا (2029–2031)",
+      "titleEn": "Our History (2029–2031)"
+    },
+    {
+      "title": "فريقنا",
+      "titleEn": "Our Team"
+    },
+    {
+      "title": "ماذا نقدّم",
+      "titleEn": "What We Do"
+    },
+    {
+      "title": "آلية عملنا: خمس مراحل",
+      "titleEn": "Our Process: Five Phases"
+    },
+    {
+      "title": "عملاؤنا",
+      "titleEn": "Our Clients"
+    },
+    {
+      "title": "إنجازاتنا",
+      "titleEn": "Our Achievements",
+      "needsData": true
+    },
+    {
+      "title": "دراسات الحالة وصوت العملاء",
+      "titleEn": "Case Studies & Customer Voice"
+    },
+    {
+      "title": "الانتشار عبر الحدود",
+      "titleEn": "Connecting Across Borders",
+      "needsData": true
+    },
+    {
+      "title": "تواصل معنا",
+      "titleEn": "Contact Us"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط؛ الخطوط الزمنية والأسهم رسوم SVG، ونسب الخريطة في فقاعات HTML على مواقعها الجغرافية، والأرقام في شريحتي الإنجازات والانتشار تُعدَّل نصًا."
+}

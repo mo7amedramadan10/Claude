@@ -1,0 +1,65 @@
+{
+  "key": "sl-vibrant-company-profile",
+  "kind": "slides",
+  "category": "general",
+  "icon": "🏢",
+  "name": "ملف تعريفي نابض بالحيوية للشركة",
+  "nameEn": "Vibrant Company Profile",
+  "description": "اثنتا عشرة شريحة لملف تعريفي بالبنفسجي والأصفر: من نحن، الأرقام، القدرات، المسيرة، الأداء، والتواصل",
+  "descriptionEn": "12 purple-and-yellow company profile slides: about us, figures, capabilities, journey, performance, contact",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "من نحن",
+      "titleEn": "About Us",
+      "needsData": true
+    },
+    {
+      "title": "نظرة عامة على الشركة",
+      "titleEn": "Company Overview",
+      "needsData": true
+    },
+    {
+      "title": "ماذا نفعل؟",
+      "titleEn": "What We Do?"
+    },
+    {
+      "title": "نقاط قوتنا الأساسية",
+      "titleEn": "Our Core Strengths"
+    },
+    {
+      "title": "الرسالة والرؤية",
+      "titleEn": "Mission & Vision"
+    },
+    {
+      "title": "تحدي الأعمال",
+      "titleEn": "Business Challenge"
+    },
+    {
+      "title": "نموذج أعمالنا",
+      "titleEn": "Our Business Model"
+    },
+    {
+      "title": "مسيرة الشركة",
+      "titleEn": "Company Journey",
+      "needsData": true
+    },
+    {
+      "title": "أداء الأعمال",
+      "titleEn": "Business Performance",
+      "needsData": true
+    },
+    {
+      "title": "توجهنا المستقبلي",
+      "titleEn": "Our Future Direction"
+    },
+    {
+      "title": "تواصل معنا",
+      "titleEn": "Get In Touch"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والشرائط الصفراء الزخرفية، وغيّر النصوص والأرقام فقط (أرقام البطاقات والسنوات والنسب داخل وسوم bdi)."
+}

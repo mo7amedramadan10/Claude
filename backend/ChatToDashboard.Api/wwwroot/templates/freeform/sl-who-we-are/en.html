@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who We Are</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «من نحن»: خلفية بيضاء، عناوين بالأزرق الملكي والرمادي الداكن، كتل بتدرّج من الأزرق إلى الرمادي، صور فوتوغرافية بالأبيض والأسود، شارة رقم الشريحة أسفل جهة النهاية، ونص رأسي باسم القالب. الخطوط الزمنية والأسهم رسوم SVG تنعكس في العربية، والخريطة لا تنعكس بل تنتقل إلى الجهة المقابلة وتبقى فقاعاتها على مواقعها الجغرافية. */
+  :root { --font: 'Open Sans', 'Segoe UI', Arial, sans-serif; --ink: #404040; --accent: #143CCA; --gray: #5C5D60; --dark: #414244; --panel: #F2F2F2; --line: #BFBFBF; --bg: #FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .ab { position: absolute; margin: 0; }
+  .gv { background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 56%, var(--gray) 100%); }
+  .gh { background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 56%, var(--gray) 100%); }
+  html[dir="rtl"] .gh { background: linear-gradient(270deg, var(--accent) 0%, var(--accent) 56%, var(--gray) 100%); }
+  .ph { position: absolute; display: block; object-fit: cover; }
+  .ttl { position: absolute; margin: 0; font-size: 48px; line-height: 1.15; font-weight: 400; color: var(--ink); white-space: nowrap; letter-spacing: -0.2px; }
+  .ttl b { font-weight: 700; color: var(--accent); }
+  .ttl.bd { font-weight: 700; }
+  html[lang="ar"] .ttl { font-size: 46px; }
+  .p { position: absolute; margin: 0; font-size: 20px; line-height: 28px; color: var(--ink); }
+  .it { position: absolute; color: var(--ink); }
+  .it h3 { margin: 0 0 12px; font-size: 26px; font-weight: 700; line-height: 1.2; color: #3B3B3B; }
+  .it p { margin: 0; font-size: 18px; line-height: 22.5px; }
+  .it.w h3, .it.w p { color: #fff; }
+  .pg { position: absolute; top: 670px; inset-inline-end: 46px; width: 41px; height: 50px; background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 52%, var(--gray) 100%); color: #fff; font-size: 16px; line-height: 1; text-align: center; padding-top: 11px; }
+  /* النص الرأسي داخل غلاف: الخصائص المنطقية على العنصر الرأسي نفسه تُحسب باتجاه كتابته هو */
+  .vt { position: absolute; top: 210px; inset-inline-end: 40px; width: 24px; height: 300px; }
+  .vt p { margin: 0; width: 24px; height: 300px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; white-space: nowrap; font-size: 17px; line-height: 24px; color: #8C8C8C; }
+  .box { position: absolute; }
+  .box.dk { background: var(--dark); }
+  .box.lt { background: var(--panel); }
+  .ovl { position: absolute; top: 0; inset-inline-start: 0; width: 1280px; height: 720px; pointer-events: none; }
+  html[dir="rtl"] .ovl { transform: scaleX(-1); }
+  .quote { position: absolute; width: 50px; height: 40px; color: var(--accent); }
+  html[dir="rtl"] .quote { transform: scaleX(-1); }
+  .num { font-weight: 700; color: var(--accent); }
+
+  /* 1 الغلاف */
+  .s1 .logo { position: absolute; top: 57px; inset-inline-start: 62px; width: 42px; height: 46px; color: var(--accent); }
+  .s1 .lgt { top: 56px; inset-inline-start: 126px; font-size: 17px; line-height: 23px; color: var(--ink); text-transform: uppercase; }
+  .s1 .big { top: 334px; inset-inline-start: 60px; font-size: 88px; line-height: 1.1; font-weight: 700; color: var(--accent); white-space: nowrap; letter-spacing: -0.5px; }
+  .s1 .sub { top: 444px; inset-inline-start: 64px; font-size: 29px; line-height: 1.2; font-weight: 400; color: var(--ink); letter-spacing: 4.6px; white-space: nowrap; }
+  html[lang="ar"] .s1 .sub { letter-spacing: 1px; }
+  .s1 .p { top: 571px; inset-inline-start: 64px; width: 625px; }
+
+  /* 2 من نحن */
+  .s2 .c1 { top: 277px; inset-inline-start: 64px; width: 290px; height: 373px; border: 3px solid #EFEFEF; }
+  .s2 .it { top: 349px; width: 210px; }
+
+  /* 3 و4 مهمة ورؤية: كتلتان أزرق ورمادي داكن */
+  :is(.s3, .s4) .it { top: 437px; width: 300px; }
+  /* صورة الرؤية بلا نصوص: تنعكس في العربية حتى يبقى الجزء الذي تغطيه الكتلة الداكنة تحتها */
+  html[dir="rtl"] .mir { transform: scaleX(-1); }
+  /* صورة المهمة فيها نصوص فلا تنعكس؛ في العربية يُقصّ ركنها السفلي الذي كانت تغطيه الكتلة الزرقاء في الأصل */
+  html[dir="rtl"] .s3 .ph { clip-path: polygon(0 0, 100% 0, 100% 375px, 276px 375px, 276px 100%, 0 100%); }
+  :is(.s3, .s4) .it h3 { font-size: 29px; margin-bottom: 14px; }
+
+  /* 5 القيم */
+  .s5 .val { position: absolute; display: flex; gap: 20px; color: #fff; }
+  .s5 .val .n { font-size: 52px; font-weight: 700; line-height: 1; margin-top: 3px; min-width: 58px; }
+  .s5 .val h3 { margin: 0 0 13px; font-size: 26px; font-weight: 700; line-height: 1.2; }
+  .s5 .val p { margin: 0; font-size: 18px; line-height: 22.5px; width: 200px; }
+
+  /* 6 و7 التاريخ */
+  .yr { position: absolute; margin: 0; font-size: 36px; line-height: 1; font-weight: 400; color: var(--ink); }
+  .hist .it { width: 190px; }
+
+  /* 8 الفريق */
+  .s8 .mem { position: absolute; top: 156px; width: 227px; }
+  .s8 .mem img { display: block; width: 227px; height: 336px; object-fit: cover; }
+  .s8 .mem .nm { height: 102px; background: var(--accent); color: #fff; padding: 20px 21px 0; }
+  .s8 .mem h3 { margin: 0 0 4px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .s8 .mem p { margin: 0; font-size: 18px; line-height: 1.3; }
+
+  /* 10 المراحل */
+  .s10 .ph5 { position: absolute; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #3B3B3B; }
+  .s10 .ph5.gh { color: #fff; }
+  .s10 .pt { position: absolute; margin: 0; font-size: 20px; line-height: 25px; color: var(--ink); text-align: center; }
+  .s10 .ic { position: absolute; width: 44px; height: 44px; color: #A6A6A6; }
+
+  /* 11 العملاء */
+  .s11 .grid { position: absolute; top: 440px; inset-inline-start: 64px; width: 1126px; height: 196px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); }
+  .s11 .cell { display: flex; align-items: center; gap: 14px; padding-inline-start: 48px; border-inline-start: 1px solid #D9D9D9; }
+  .s11 .cell:nth-child(4n+1) { border-inline-start: 0; }
+  .s11 .cell:nth-child(-n+4) { border-bottom: 1px solid #D9D9D9; }
+  .s11 .cell svg { width: 50px; height: 55px; color: #C8C8C8; flex: none; }
+  .s11 .cell span { font-size: 20px; font-weight: 700; line-height: 25px; color: #BFBFBF; text-transform: uppercase; }
+
+  /* 12 الإنجازات */
+  .s12 .big { top: 296px; inset-inline-start: 60px; font-size: 88px; line-height: 1; font-weight: 700; color: var(--accent); }
+  .s12 h3.cg { top: 394px; inset-inline-start: 64px; font-size: 24px; font-weight: 700; line-height: 1.3; color: #3B3B3B; letter-spacing: -0.4px; }
+  .s12 .col { font-size: 30px; font-weight: 700; line-height: 39px; color: #3B3B3B; }
+  .s12 .kp { position: absolute; width: 333px; height: 116px; background: var(--panel); display: flex; align-items: center; }
+  .s12 .kp .v { width: 174px; padding-inline-start: 24px; font-size: 48px; font-weight: 700; color: var(--accent); white-space: nowrap; letter-spacing: -0.5px; }
+  .s12 .kp .v small { font-size: 34px; }
+  .s12 .kp p { margin: 0; font-size: 18px; line-height: 22.5px; color: var(--ink); width: 135px; }
+  .s12 .kp svg { width: 40px; height: 40px; color: #1F3DB5; margin-inline: 37px 28px; flex: none; }
+  .s12 .kp.ic p { width: 180px; }
+
+  /* 13 دراسات الحالة */
+  .s13 .ttl { font-size: 46px; }
+  .s13 .cs { position: absolute; top: 440px; width: 210px; }
+  .s13 .cs .n { margin: 0 0 22px; font-size: 52px; font-weight: 700; line-height: 1; color: var(--accent); }
+  .s13 .cs h3 { margin: 0 0 12px; font-size: 26px; font-weight: 700; line-height: 1.2; color: #3B3B3B; }
+  .s13 .cs p { margin: 0; font-size: 18px; line-height: 22.5px; color: var(--ink); }
+  .s13 .face { position: absolute; top: 164px; inset-inline-start: 576px; width: 206px; height: 206px; border-radius: 50%; border: 6px solid var(--accent); object-fit: cover; background: #fff; }
+
+  /* 14 الخريطة: لا تنعكس، تنتقل إلى الجهة المقابلة فقط */
+  .s14 .mapw { position: absolute; top: 240px; inset-inline-start: 110px; width: 616px; height: 306px; }
+  .s14 .mapw .in { position: absolute; inset: 0; direction: ltr; }
+  .s14 .mapw img { position: absolute; top: 0; left: 0; width: 616px; height: 306px; }
+  .s14 .bub { position: absolute; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(180deg, #1434C6 0%, #3653D2 38%, #DCE2FB 100%); }
+  .s14 .bub span { font-size: 18px; line-height: 1; }
+  .s14 .bub small { font-size: 11px; }
+  .s14 .bub.lg span { font-size: 28px; } .s14 .bub.lg small { font-size: 17px; }
+  .s14 .bub.md span { font-size: 23px; } .s14 .bub.md small { font-size: 14px; }
+  .s14 .st { position: absolute; top: 490px; width: 114px; height: 158px; text-align: center; color: #fff; padding-top: 47px; }
+  .s14 .st b { display: block; font-size: 40px; line-height: 1; font-weight: 700; margin-bottom: 9px; }
+  .s14 .st span { display: block; font-size: 18px; line-height: 23px; max-width: 86px; margin: 0 auto; }
+  .s14 .st.lt { color: var(--ink); }
+
+  /* 15 التواصل */
+  .s15 .ci { position: absolute; inset-inline-start: 810px; width: 352px; }
+  .s15 .ci .dot { position: absolute; top: 0; inset-inline-start: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .s15 .ci .dot svg { width: 20px; height: 20px; }
+  .s15 .ci .tx { margin-inline-start: 60px; }
+  .s15 .ci h3 { margin: 0 0 8px; font-size: 24px; font-weight: 700; line-height: 1.1; color: #3B3B3B; }
+  .s15 .ci p { margin: 0; font-size: 18px; line-height: 23px; color: var(--ink); }
+  .s15 .hr { position: absolute; inset-inline-start: 870px; width: 292px; height: 1px; background: #D9D9D9; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wwa-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A7BF0"/><stop offset="1" stop-color="#1434C6"/></linearGradient></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <div class="logo"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg></div><p class="ab lgt">Your Company<br>Logo Here</p><img class="ph mir" src="/templates/freeform/sl-who-we-are/assets/cover-tower.jpg" alt="Skyscraper rising above the clouds" style="top:171px;inset-inline-start:738px;width:446px;height:491px"><div class="box gv" style="top:0px;inset-inline-start:713px;width:180px;height:390px"></div><h1 class="ab big">WHO WE ARE</h1><p class="ab sub">PRESENTATION TEMPLATE</p><p class="p">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <h1 class="ttl" style="top:60px;inset-inline-start:64px"><b>ABOUT US</b> SLIDE</h1><p class="p" style="top:130px;inset-inline-start:64px;width:625px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><img class="ph mir" src="/templates/freeform/sl-who-we-are/assets/about-building.jpg" alt="Glass office building seen from below" style="top:118px;inset-inline-start:813px;width:467px;height:602px"><div class="box c1"></div><div class="box gv" style="top:277px;inset-inline-start:369px;width:289px;height:373px"></div><div class="box dk" style="top:277px;inset-inline-start:673px;width:289px;height:373px"></div><div class="it" style="top:349px;inset-inline-start:110px;width:210px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="it w" style="top:349px;inset-inline-start:415px;width:210px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="it w" style="top:349px;inset-inline-start:718px;width:210px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="pg">1</div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <img class="ph" src="/templates/freeform/sl-who-we-are/assets/mission-compass.jpg" alt="Team on a rooftop with a compass inlay" style="top:0px;inset-inline-start:0px;width:587px;height:720px"><div class="box gv" style="top:375px;inset-inline-start:311px;width:423px;height:345px"></div><div class="box dk" style="top:375px;inset-inline-start:734px;width:423px;height:345px"></div><h1 class="ttl bd" style="top:60px;inset-inline-start:663px"><b>OUR MISSION</b> SLIDE</h1><p class="p" style="top:130px;inset-inline-start:663px;width:432px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><div class="it w" style="top:437px;inset-inline-start:382px;width:300px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="it w" style="top:437px;inset-inline-start:805px;width:300px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">3</div>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <img class="ph mir" src="/templates/freeform/sl-who-we-are/assets/vision-man.jpg" alt="Businessman looking out of an office window" style="top:0px;inset-inline-start:693px;width:587px;height:720px"><div class="box gv" style="top:375px;inset-inline-start:73px;width:423px;height:345px"></div><div class="box dk" style="top:375px;inset-inline-start:496px;width:424px;height:345px"></div><h1 class="ttl bd" style="top:60px;inset-inline-start:73px"><b>OUR VISION</b> SLIDE</h1><p class="p" style="top:130px;inset-inline-start:73px;width:560px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><p class="p" style="top:244px;inset-inline-start:73px;width:560px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here</p><div class="it w" style="top:437px;inset-inline-start:144px;width:300px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="it w" style="top:437px;inset-inline-start:567px;width:300px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here. This is a sample text.</p></div><div class="pg">4</div>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <h1 class="ttl" style="top:60px;inset-inline-start:73px"><b>OUR CORE VALUES</b> SLIDE</h1><p class="p" style="top:152px;inset-inline-start:73px;width:325px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here. This is a sample text.</p><p class="p" style="top:349px;inset-inline-start:73px;width:325px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here</p><img class="ph" src="/templates/freeform/sl-who-we-are/assets/values-team.jpg" alt="Business team standing in a corridor" style="top:0px;inset-inline-start:738px;width:542px;height:239px"><div class="box gv" style="top:239px;inset-inline-start:474px;background:linear-gradient(180deg,var(--accent) 0%,var(--accent) 58%,var(--gray) 100%);width:806px;height:481px"></div><div class="val" style="top:310px;inset-inline-start:543px"><div class="n">01</div><div><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="val" style="top:310px;inset-inline-start:903px"><div class="n">02</div><div><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="val" style="top:484px;inset-inline-start:543px"><div class="n">03</div><div><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="val" style="top:484px;inset-inline-start:903px"><div class="n">04</div><div><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div></div><div class="pg">5</div>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <h1 class="ttl" style="top:41px;inset-inline-start:64px"><span style="font-weight:700">OUR HISTORY</span> SLIDE</h1><img class="ph mir" src="/templates/freeform/sl-who-we-are/assets/history-tower.jpg" alt="Office tower facade" style="top:238px;inset-inline-start:0px;width:338px;height:482px"><div class="box gv" style="top:172px;inset-inline-start:64px;width:131px;height:179px"></div><div class="box lt" style="top:393px;inset-inline-start:338px;width:323px;height:137px"></div><div class="box lt" style="top:161px;inset-inline-start:849px;width:132px;height:99px"></div><div class="box lt" style="top:410px;inset-inline-start:980px;width:180px;height:100px"></div><svg class="ovl" viewBox="0 0 1280 720" aria-hidden="true"><path d="M380,170 H580 A40,40 0 0 1 620,210 V515 A40,40 0 0 0 660,555 H965 A40,40 0 0 0 1005,515 V312 A40,40 0 0 1 1045,272 H1280" fill="none" stroke="#BFBFBF" stroke-width="4"/><circle cx="380" cy="170" r="17" fill="url(#wwa-ring)"/><circle cx="380" cy="170" r="7.5" fill="#fff"/><circle cx="620" cy="430" r="17" fill="url(#wwa-ring)"/><circle cx="620" cy="430" r="7.5" fill="#fff"/><circle cx="1061" cy="272" r="17" fill="url(#wwa-ring)"/><circle cx="1061" cy="272" r="7.5" fill="#fff"/></svg><p class="yr" style="top:126px;inset-inline-start:407px">2027</p><p class="yr" style="top:412px;inset-inline-end:700px">2028</p><p class="yr" style="top:305px;inset-inline-start:1044px">2029</p><div class="it" style="top:230px;inset-inline-start:378px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:353px;inset-inline-start:677px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:99px;inset-inline-start:937px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="pg">6</div>
+  </div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7">
+    <img class="ph mir" src="/templates/freeform/sl-who-we-are/assets/history-round.jpg" alt="Curved modern building" style="top:0px;inset-inline-start:942px;width:338px;height:481px"><div class="box gv" style="top:374px;inset-inline-start:994px;width:131px;height:177px"></div><div class="box lt" style="top:48px;inset-inline-start:48px;width:180px;height:157px"></div><div class="box lt" style="top:385px;inset-inline-start:499px;width:131px;height:210px"></div><div class="box lt" style="top:285px;inset-inline-start:635px;width:131px;height:100px"></div><svg class="ovl" viewBox="0 0 1280 720" aria-hidden="true"><path d="M0,272 H235 A40,40 0 0 1 275,312 V515 A40,40 0 0 0 315,555 H620 A40,40 0 0 0 660,515 V210 A40,40 0 0 1 700,170 H901" fill="none" stroke="#BFBFBF" stroke-width="4"/><circle cx="176" cy="272" r="17" fill="url(#wwa-ring)"/><circle cx="176" cy="272" r="7.5" fill="#fff"/><circle cx="357" cy="555" r="17" fill="url(#wwa-ring)"/><circle cx="357" cy="555" r="7.5" fill="#fff"/><circle cx="901" cy="170" r="17" fill="url(#wwa-ring)"/><circle cx="901" cy="170" r="7.5" fill="#fff"/></svg><p class="yr" style="top:284px;inset-inline-start:69px">2029</p><p class="yr" style="top:568px;inset-inline-start:382px">2030</p><p class="yr" style="top:126px;inset-inline-end:407px">2031</p><div class="it" style="top:111px;inset-inline-start:174px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:407px;inset-inline-start:357px;width:240px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:210px;inset-inline-start:716px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="pg">7</div>
+  </div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8">
+    <h1 class="ttl" style="top:66px;inset-inline-start:64px"><b>OUR TEAM</b><br>SLIDE</h1><p class="p" style="top:194px;inset-inline-start:64px;line-height:25px;width:270px">This is a sample text. Insert your desired text here.</p><div class="box gv" style="top:0px;inset-inline-start:378px;width:507px;height:390px"></div><div class="mem" style="top:156px;inset-inline-start:481px"><img src="/templates/freeform/sl-who-we-are/assets/team-1.jpg" alt="Portrait of David"><div class="nm"><h3>David</h3><p>Director</p></div></div><div class="mem" style="top:156px;inset-inline-start:720px"><img src="/templates/freeform/sl-who-we-are/assets/team-2.jpg" alt="Portrait of Michael"><div class="nm"><h3>Michael</h3><p>CEO</p></div></div><div class="mem" style="top:156px;inset-inline-start:959px"><img src="/templates/freeform/sl-who-we-are/assets/team-3.jpg" alt="Portrait of Emily Carter"><div class="nm"><h3>Emily Carter</h3><p>CTO</p></div></div><div class="quote" style="top:417px;inset-inline-start:95px"><svg viewBox="0 0 50 40" fill="currentColor" aria-hidden="true"><path d="M2 40V24C2 11 8 3 19 0l2 5c-6 2-9 7-9 13h9v22zM29 40V24C29 11 35 3 46 0l2 5c-6 2-9 7-9 13h9v22z"/></svg></div><p class="p" style="top:464px;inset-inline-start:156px;font-size:18px;line-height:22.5px;width:250px">This is a sample text. Insert your desired text here. This is a sample text.</p><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">8</div>
+  </div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9">
+    <h1 class="ttl bd" style="top:66px;inset-inline-start:64px"><b>WHAT WE DO</b><br>SLIDE</h1><p class="p" style="top:194px;inset-inline-start:64px;line-height:25px;width:270px">This is a sample text. Insert your desired text here.</p><img class="ph" src="/templates/freeform/sl-who-we-are/assets/do-laptop.jpg" alt="Laptop on a desk" style="top:118px;inset-inline-start:426px;width:214px;height:232px"><img class="ph" src="/templates/freeform/sl-who-we-are/assets/do-meeting.jpg" alt="Team meeting in a conference room" style="top:350px;inset-inline-start:64px;width:362px;height:191px"><img class="ph" src="/templates/freeform/sl-who-we-are/assets/do-pen.jpg" alt="Hand signing a document" style="top:350px;inset-inline-start:640px;width:260px;height:280px"><img class="ph" src="/templates/freeform/sl-who-we-are/assets/do-building.jpg" alt="Building facade" style="top:345px;inset-inline-start:900px;width:380px;height:375px"><div class="box gh" style="top:213px;inset-inline-start:900px;width:380px;height:132px"></div><div class="it" style="top:66px;inset-inline-start:681px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:386px;inset-inline-start:446px;width:190px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="it" style="top:566px;inset-inline-start:64px;width:280px"><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="pg">9</div>
+  </div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10">
+    <h1 class="ttl" style="top:41px;inset-inline-start:64px"><b>OUR PROCESS</b> SLIDE</h1><svg class="ovl" viewBox="0 0 1280 720" aria-hidden="true"><g fill="none" stroke="#A6A6A6" stroke-width="3"><path d="M270,345 H385 A25,25 0 0 1 410,370 V426"/><path d="M528,568 A30,30 0 0 0 558,538 V486"/><path d="M558,240 V160 A37,37 0 0 1 595,123 H840 A32,32 0 0 1 872,155 V148"/><path d="M970,270 H1055 A30,30 0 0 1 1085,300 V372"/></g><g fill="#A6A6A6"><polygon points="403,424 417,424 410,435"/><polygon points="551,487 565,487 558,475"/><polygon points="865,147 879,147 872,158"/><polygon points="1078,372 1092,372 1085,383"/></g></svg><div class="ph5 gh" style="top:305px;inset-inline-start:64px;width:186px;height:80px">Phase 01</div><p class="pt" style="top:400px;inset-inline-start:62px;width:190px">Insert your desired text here.</p><div class="ph5 box lt" style="top:508px;inset-inline-start:320px;width:185px;height:80px">Phase 02</div><p class="pt" style="top:603px;inset-inline-start:317px;width:190px">Insert your desired text here.</p><div class="ph5 box lt" style="top:305px;inset-inline-start:454px;width:209px;height:80px">Phase 03</div><p class="pt" style="top:400px;inset-inline-start:463px;width:190px">Insert your desired text here.</p><div class="ph5 box lt" style="top:228px;inset-inline-start:771px;width:189px;height:80px">Phase 04</div><p class="pt" style="top:323px;inset-inline-start:770px;width:190px">Insert your desired text here.</p><div class="ph5 gh" style="top:459px;inset-inline-start:991px;width:190px;height:80px">Phase 05</div><p class="pt" style="top:554px;inset-inline-start:991px;width:190px">Insert your desired text here.</p><div class="ic" style="top:248px;inset-inline-start:134px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 11.2l11.8-5.1 1.5 3.5-11.8 5.1z"/><path d="M15.2 5.4l4.6-2 1.7 4-4.6 2z"/><path d="M1.6 11.8l1.4-.6.9 2.2-1.4.6z"/><path d="M10.3 12.4h1.4L15 21.5h-1.5L11 14.6 8.5 21.5H7z"/><path d="M10.4 12.3h1.2v9.2h-1.2z"/></svg></div><div class="ic" style="top:454px;inset-inline-start:388px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l10 5-10 5L2 8z"/><path d="M2 13l3-1.5 7 3.5 7-3.5 3 1.5-10 5z"/></svg></div><div class="ic" style="top:248px;inset-inline-start:536px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 3h20v18H2zM3.5 7.5v12h17v-12z"/><path d="M15.5 5h1v1h-1zM17.3 5h1v1h-1zM19.1 5h1v1h-1zM8.8 10.3l1 1-2.3 2.2 2.3 2.2-1 1-3.2-3.2zM15.2 10.3l3.2 3.2-3.2 3.2-1-1 2.3-2.2-2.3-2.2zM12.9 9.5h1.3l-3.1 8H9.8z"/></svg></div><div class="ic" style="top:171px;inset-inline-start:853px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3c-4.6 0-8.2 2.2-10.6 6.1L7.2 9.6 4.5 12.3l3.4.7 3.1 3.1.7 3.4 2.7-2.7.5-3.2C18.8 11.2 21 7.6 21 3zm-5.5 3.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z"/><path d="M6.4 15.2C4.6 15.8 3.5 17.5 3.5 20.5c3 0 4.7-1.1 5.3-2.9z"/></svg></div><div class="ic" style="top:396px;inset-inline-start:1063px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 5h19v10.5h-19zM4 6.5V14h16V6.5z"/><path d="M6 2.5h1.3V5H6zM16.7 2.5H18V5h-1.3zM2.5 16h19v1.4h-19zM6.2 17.4h1.4v4.1H6.2zM16.4 17.4h1.4v4.1h-1.4z"/></svg></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">10</div>
+  </div></section>
+  <!-- 11 -->
+  <section class="slide"><div class="frame s11">
+    <img class="ph" src="/templates/freeform/sl-who-we-are/assets/clients-handshake.jpg" alt="Business handshake" style="top:0px;inset-inline-start:0px;width:693px;height:383px"><div class="box gh" style="top:289px;inset-inline-start:534px;width:272px;height:94px"></div><h1 class="ttl" style="top:66px;inset-inline-start:807px"><b>OUR CLIENTS</b><br>SLIDE</h1><p class="p" style="top:188px;inset-inline-start:807px;width:330px">This is a sample text. Insert your desired text here.</p><div class="grid"><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div><div class="cell"><svg viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 3.5C17 .5 31 1 39.5 5.5c2.5 9.5 2.4 23-1 34.5C28.5 45 14.5 46 4 42 .3 32 0 16 7 3.5zM12 10.5c-3 7-3.5 16-1.5 25 7.5 2.2 15.5 1.7 22-1 2.2-8 2.3-16.5.7-23-7-2.6-14.5-3-21.2-1z"/></svg><span>Your<br>Company</span></div></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">11</div>
+  </div></section>
+  <!-- 12 -->
+  <section class="slide"><div class="frame s12">
+    <h1 class="ttl" style="top:70px;inset-inline-start:64px;line-height:50px"><b>OUR<br>ACHIEVEMENTS</b></h1><p class="p" style="top:192px;inset-inline-start:64px;width:385px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><p class="ab big">75%</p><h3 class="ab cg">Company Growth</h3><p class="p" style="top:436px;inset-inline-start:64px;font-size:18px;line-height:23px;width:300px">This is a sample text.<br>Insert your desired text here.</p><div class="box gh" style="top:522px;inset-inline-start:0px;width:443px;height:118px"></div><h2 class="ab col" style="top:81px;inset-inline-start:496px;width:330px">Remarkable Growth Milestones</h2><h2 class="ab col" style="top:81px;inset-inline-start:855px;width:330px">Industry Leadership &amp; Awards</h2><p class="p" style="top:188px;inset-inline-start:496px;width:325px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><p class="p" style="top:301px;inset-inline-start:496px;width:325px">This is a sample text. Insert your desired text here.</p><p class="p" style="top:188px;inset-inline-start:855px;width:325px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><p class="p" style="top:301px;inset-inline-start:855px;width:325px">This is a sample text. Insert your desired text here.</p><div class="kp" style="top:389px;inset-inline-start:496px"><span class="v">$42<small>M</small></span><p>Insert your desired text here.</p></div><div class="kp" style="top:524px;inset-inline-start:496px"><span class="v">10M+</span><p>Insert your desired text here.</p></div><div class="kp ic" style="top:389px;inset-inline-start:855px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5l1.9 1.2 2.2-.2 1 2 2 1-.2 2.2 1.2 1.9-1.2 1.9.2 2.2-2 1-1 2-2.2-.2L12 17.7l-1.9-1.2-2.2.2-1-2-2-1 .2-2.2L4 9.6l1.2-1.9L5 5.5l2-1 1-2 2.2.2zm0 3.6a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/><path d="M7.4 16.8l-2 5.4 2.6-1 1.6 2.3 1.6-4.9zM16.6 16.8l2 5.4-2.6-1-1.6 2.3-1.6-4.9z"/></svg><p>This is a sample text. Insert your desired text here.</p></div><div class="kp ic" style="top:524px;inset-inline-start:855px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2.5h11v2h3.5v2.6a4.6 4.6 0 0 1-4.2 4.6 5.3 5.3 0 0 1-3.6 3V18h3.3v3.5H7.5V18h3.3v-3.3a5.3 5.3 0 0 1-3.6-3A4.6 4.6 0 0 1 3 7.1V4.5h3.5zm0 3.6H4.7v1a3 3 0 0 0 1.8 2.8zm11 0v3.8a3 3 0 0 0 1.8-2.8v-1z"/></svg><p>This is a sample text. Insert your desired text here.</p></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">12</div>
+  </div></section>
+  <!-- 13 -->
+  <section class="slide"><div class="frame s13">
+    <div class="box lt" style="top:0px;inset-inline-start:675px;width:502px;height:720px"></div><img class="ph" src="/templates/freeform/sl-who-we-are/assets/case-meeting.jpg" alt="Colleagues reviewing documents" style="top:171px;inset-inline-start:0px;width:534px;height:227px"><div class="box gv" style="top:0px;inset-inline-start:444px;width:52px;height:233px"></div><h1 class="ttl bd" style="top:94px;inset-inline-start:64px"><b>CASE STUDIES</b></h1><div class="cs" style="top:440px;inset-inline-start:58px"><p class="n">01</p><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><div class="cs" style="top:440px;inset-inline-start:299px"><p class="n">02</p><h3>Placeholder</h3><p>This is a sample text. Insert your desired text here.</p></div><img class="face" src="/templates/freeform/sl-who-we-are/assets/customer.jpg" alt="Customer portrait"><h2 class="ab col" style="top:78px;inset-inline-start:784px;font-size:30px;font-weight:700;line-height:35px;color:#3B3B3B;width:340px">The Voice of Our Customers</h2><div class="quote" style="top:385px;inset-inline-start:733px"><svg viewBox="0 0 50 40" fill="currentColor" aria-hidden="true"><path d="M2 40V24C2 11 8 3 19 0l2 5c-6 2-9 7-9 13h9v22zM29 40V24C29 11 35 3 46 0l2 5c-6 2-9 7-9 13h9v22z"/></svg></div><p class="p" style="top:444px;inset-inline-start:784px;width:330px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><p class="ab" style="top:568px;inset-inline-start:784px;font-size:18px;font-weight:700;color:#3B3B3B">- Name</p><p class="ab" style="top:597px;inset-inline-start:784px;font-size:18px;color:var(--ink)">Placeholder</p><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">13</div>
+  </div></section>
+  <!-- 14 -->
+  <section class="slide"><div class="frame s14">
+    <h1 class="ttl" style="top:41px;inset-inline-start:64px"><b>OUR PROCESS</b> SLIDE</h1><div class="box lt" style="top:133px;inset-inline-start:65px;width:695px;height:515px"></div><div class="mapw"><div class="in"><img src="/templates/freeform/sl-who-we-are/assets/world-map.png" alt="World map"><div class="bub lg" style="left:120px;top:52px;width:90px;height:90px"><span>35<small>%</small></span></div><div class="bub md" style="left:260px;top:61px;width:70px;height:70px"><span>25<small>%</small></span></div><div class="bub" style="left:376px;top:119px;width:50px;height:50px"><span>20<small>%</small></span></div><div class="bub" style="left:139px;top:166px;width:50px;height:50px"><span>10<small>%</small></span></div><div class="bub" style="left:503px;top:172px;width:50px;height:50px"><span>10<small>%</small></span></div></div></div><h2 class="ab" style="top:124px;inset-inline-start:806px;font-size:30px;font-weight:700;line-height:39px;color:#3B3B3B;width:340px">Connecting Across Borders</h2><p class="p" style="top:230px;inset-inline-start:806px;width:325px">This is a sample text. Insert your desired text here. This is a sample text. Insert your desired text here.</p><p class="p" style="top:343px;inset-inline-start:806px;width:325px">This is a sample text. Insert your desired text here.</p><div class="st gv" style="top:490px;inset-inline-start:806px"><b>40+</b><span>Markets<br>Served</span></div><div class="st box lt" style="top:490px;inset-inline-start:929px"><b>5</b><span>Regional<br>Hubs</span></div><div class="st box dk" style="top:490px;inset-inline-start:1052px"><b>24/7</b><span>Live<br>Ops</span></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">14</div>
+  </div></section>
+  <!-- 15 -->
+  <section class="slide"><div class="frame s15">
+    <div class="box gv" style="top:0px;inset-inline-start:0px;background:linear-gradient(180deg,var(--accent) 0%,var(--accent) 60%,var(--gray) 100%);width:360px;height:720px"></div><img class="ph" src="/templates/freeform/sl-who-we-are/assets/contact-desk.jpg" alt="Plant beside a laptop" style="top:248px;inset-inline-start:210px;width:536px;height:472px"><h1 class="ttl" style="top:67px;inset-inline-start:413px"><b>CONTACT US</b> SLIDE</h1><p class="p" style="top:135px;inset-inline-start:413px;width:330px">This is a sample text. Insert your desired text here.</p><div class="ci" style="top:255px;inset-inline-start:810px"><div class="dot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5A6.5 6.5 0 0 0 5.5 9c0 4.8 6.5 12.5 6.5 12.5S18.5 13.8 18.5 9A6.5 6.5 0 0 0 12 2.5zm0 1.4A5.1 5.1 0 0 1 17.1 9c0 3.3-3.6 8.3-5.1 10.3C10.5 17.3 6.9 12.3 6.9 9A5.1 5.1 0 0 1 12 3.9zm0 3a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2zm0 1.2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/></svg></div><div class="tx"><h3>Address</h3><p>Insert your desired text here. This is a sample text.</p></div></div><div class="hr" style="top:345px"></div><div class="ci" style="top:362px;inset-inline-start:810px"><div class="dot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 5.5h19v13h-19zM4.4 6.9L12 12.8l7.6-5.9zM3.9 8v9.1h16.2V8L12 14.5z"/></svg></div><div class="tx"><h3>Email</h3><p>Enter email address here</p></div></div><div class="hr" style="top:435px"></div><div class="ci" style="top:463px;inset-inline-start:810px"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5l3 3.7-1.9 2.1a12.5 12.5 0 0 0 6.8 6.8l2.1-1.9 3.7 3-2.1 2.6C10.5 19.4 4.6 13.5 4.2 5.6z"/></svg></div><div class="tx"><h3>Phone</h3><p><span dir="ltr">+1 (212) 123 4567</span><br><span dir="ltr">+1 (212) 234 5678</span></p></div></div><div class="vt"><p>Who We Are PowerPoint Template</p></div><div class="pg">15</div>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><span id="counter">1 / 15</span><button type="button" id="next" aria-label="Next">›</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>

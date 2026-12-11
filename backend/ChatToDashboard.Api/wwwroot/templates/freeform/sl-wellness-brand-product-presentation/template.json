@@ -1,0 +1,70 @@
+{
+  "key": "sl-wellness-brand-product-presentation",
+  "kind": "slides",
+  "category": "marketing",
+  "icon": "🪨",
+  "name": "عرض منتج لعلامة عافية",
+  "nameEn": "Wellness Brand Product Presentation",
+  "description": "13 شريحة لإطلاق منتج عافية: الفكرة والمشكلة والمزايا والرحلة والتموضع ودخول السوق ونموذج العمل والأهداف",
+  "descriptionEn": "13 slides to launch a wellness product: idea, problem, features, journey, positioning, go-to-market, model, goals",
+  "sections": [
+    {
+      "title": "الغلاف",
+      "titleEn": "Cover"
+    },
+    {
+      "title": "الفكرة الكبرى",
+      "titleEn": "The Big Idea",
+      "needsData": true
+    },
+    {
+      "title": "المشكلة وفرصة السوق",
+      "titleEn": "Problem & Market Opportunity",
+      "needsData": true
+    },
+    {
+      "title": "المنتج ومزاياه",
+      "titleEn": "Product Overview"
+    },
+    {
+      "title": "لماذا المنتج؟",
+      "titleEn": "Why AuraStone?",
+      "needsData": true
+    },
+    {
+      "title": "الفوائد الرئيسية للعلامة",
+      "titleEn": "Key Brand Benefits"
+    },
+    {
+      "title": "المزايا والتقنية",
+      "titleEn": "Features & Technology"
+    },
+    {
+      "title": "رحلة المستخدم",
+      "titleEn": "User Journey"
+    },
+    {
+      "title": "التصميم والهندسة",
+      "titleEn": "Design & Engineering"
+    },
+    {
+      "title": "الجمهور والتموضع في السوق",
+      "titleEn": "Audience & Market Positioning"
+    },
+    {
+      "title": "استراتيجية دخول السوق",
+      "titleEn": "Go-To-Market Strategy"
+    },
+    {
+      "title": "المنظومة ونموذج العمل",
+      "titleEn": "Ecosystem & Business Model",
+      "needsData": true
+    },
+    {
+      "title": "هدف الإطلاق",
+      "titleEn": "Launch Goal",
+      "needsData": true
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت لعرض منتج عافية: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور والزخارف، وغيّر النصوص والأرقام (النسب والأسعار والمستهدفات والسنوات) واسم المنتج فقط."
+}

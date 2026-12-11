@@ -1,0 +1,21 @@
+{
+  "key": "sl-vmost-framework",
+  "kind": "slides",
+  "category": "mgmt",
+  "icon": "🪜",
+  "name": "إطار في موست",
+  "nameEn": "VMOST Framework",
+  "description": "شريحتان (فاتحة وداكنة) لإطار في موست: الرؤية والرسالة ثم الأهداف والاستراتيجيات والتكتيكات في صفوف متتابعة",
+  "descriptionEn": "Two slides (light and dark) of a VMOST framework: vision & mission, objectives, strategies, tactics as linked rows",
+  "sections": [
+    {
+      "title": "إطار في موست (فاتح)",
+      "titleEn": "VMOST Framework (Light)"
+    },
+    {
+      "title": "إطار في موست (داكن)",
+      "titleEn": "VMOST Framework (Dark)"
+    }
+  ],
+  "brief": "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والألوان الأربعة والأسهم النازلة، وغيّر النصوص فقط (العنوان وأسماء الصفوف ونصوص البطاقات)."
+}

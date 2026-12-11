@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عرض منتج لعلامة عافية</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* نموذج «عرض منتج لعلامة عافية»: خلفية رملية فاتحة، كتل بنية وذهبية وسوداء، عناوين بجزء غامق وجزء خفيف، صور فوتوغرافية للمنتج مقصوصة من الأصل، وزخارف منحنية مستوحاة من الشعار تُعكس في العربية. */
+  :root { --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; --ink: #111110; --accent: #6C5A4C; --bg: #F2F1ED; --brown: #6C5A4C; --gold: #F0CE8E; --dark: #16140F; --sub: #66594F; --gray: #5E5C58; --muted: #A18C7B; --sand: #EAE9E4; --deco: #E9E6E1; --line: #C9C6BF; --chip: #CBC3B8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1F2430; font-family: var(--font); color: var(--ink); }
+  body { padding-bottom: var(--jeem-strip-h, 0px); overflow: hidden; }
+  .deck { position: relative; height: calc(100vh - var(--jeem-strip-h, 0px)); }
+  .slide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  .slide.active { display: flex; }
+  /* الإطار بحجم ثابت 1280×720 يُصغَّر ليلائم الشاشة؛ flex:none ضروري وإلا يُقص في المعاينة الضيقة */
+  .frame { position: relative; flex: none; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform-origin: center center; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  .frame svg { display: block; }
+  /* عناصر مشتركة */
+  .abs { position: absolute; margin: 0; }
+  .photo { position: absolute; display: block; object-fit: cover; }
+  .ttl { position: absolute; top: 55px; inset-inline-start: 97px; margin: 0; font-size: 57px; font-weight: 400; line-height: 70px; color: var(--ink); letter-spacing: -1.2px; white-space: nowrap; }
+  .ttl b { font-weight: 800; letter-spacing: -1.6px; }
+  html[lang="ar"] .ttl { font-size: 50px; line-height: 70px; letter-spacing: 0; }
+  html[lang="ar"] .ttl b { font-weight: 700; letter-spacing: 0; }
+  .sub { position: absolute; top: 141px; inset-inline-start: 98px; margin: 0; font-size: 24px; line-height: 32px; color: var(--sub); }
+  html[lang="ar"] .sub { font-size: 22px; }
+  .deco { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
+  html[dir="rtl"] .deco { transform: scaleX(-1); }
+  html[dir="rtl"] .flip { transform: scaleX(-1); }
+  .logo { position: absolute; display: block; }
+  p, h1, h2, h3 { margin: 0; }
+  html[lang="ar"] p, html[lang="ar"] h2, html[lang="ar"] h3 { letter-spacing: 0 !important; }
+
+  /* 1) الغلاف */
+  .s1 { background: #3A342D; }
+  .s1 .bgimg { position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; }
+  .s1 .logo { top: 95px; inset-inline-start: 100px; width: 66px; height: 72px; color: #fff; }
+  .s1 h1 { position: absolute; top: 322px; inset-inline-start: 95px; margin: 0; font-size: 102px; font-weight: 400; line-height: 120px; color: #fff; letter-spacing: -2.4px; }
+  html[lang="ar"] .s1 h1 { font-size: 92px; letter-spacing: 0; top: 314px; font-weight: 500; }
+  .s1 .tag { position: absolute; top: 450px; inset-inline-start: 92px; width: 456px; height: 55px; background: #C4B8AC; display: flex; align-items: center; padding-inline-start: 26px; font-size: 21px; font-weight: 700; color: #0E0D0B; letter-spacing: -0.3px; }
+  html[lang="ar"] .s1 .tag { font-size: 21px; }
+  .s1 .line { position: absolute; top: 592px; inset-inline-start: 102px; font-size: 19px; color: #fff; }
+
+  /* 2) الفكرة الكبرى */
+  .s2 .ph { top: 23px; inset-inline-start: 640px; width: 617px; height: 674px; }
+  .s2 .lead { position: absolute; top: 151px; inset-inline-start: 98px; font-size: 24px; line-height: 32px; color: var(--sub); width: 420px; }
+  .s2 .para { position: absolute; top: 252px; inset-inline-start: 98px; width: 426px; font-size: 18.5px; line-height: 25.5px; color: var(--gray); }
+  .s2 .box { position: absolute; top: 402px; inset-inline-start: 42px; width: 744px; height: 280px; background: var(--dark); }
+  .s2 .st { position: absolute; top: 432px; width: 330px; }
+  .s2 .st .n { white-space: nowrap; }
+  html[lang="ar"] .s2 .st .n { font-size: 62px; }
+  .s2 .st1 { inset-inline-start: 90px; } .s2 .st2 { inset-inline-start: 443px; }
+  .s2 .st .n { font-size: 70px; font-weight: 300; line-height: 82px; color: var(--gold); letter-spacing: -1px; }
+  .s2 .st h3 { margin-top: 2px; font-size: 22px; font-weight: 400; line-height: 28px; color: var(--gold); }
+  .s2 .st p { margin-top: 14px; font-size: 18.5px; line-height: 25.5px; color: #E8E4E1; width: 250px; }
+
+  /* 3) المشكلة والفرصة */
+  .s3 .pan { position: absolute; top: 240px; inset-inline-start: 23px; width: 1234px; height: 455px; background: var(--brown); }
+  .s3 .gold { position: absolute; top: 178px; inset-inline-start: 703px; width: 521px; height: 455px; background: var(--gold); }
+  .s3 .icb { position: absolute; top: 178px; inset-inline-start: 768px; width: 121px; height: 116px; background: var(--dark); display: grid; place-items: center; color: #fff; }
+  .s3 .icb svg { width: 60px; height: 60px; }
+  .s3 .it { position: absolute; inset-inline-start: 93px; display: flex; gap: 32px; }
+  .s3 .it .n { width: 78px; font-size: 72px; font-weight: 300; line-height: 76px; color: var(--muted); letter-spacing: -2px; }
+  .s3 .it h3 { margin-top: 5px; font-size: 23px; font-weight: 400; line-height: 28px; color: #fff; letter-spacing: -0.2px; }
+  .s3 .it p { margin-top: 8px; font-size: 18.5px; line-height: 24px; color: #E1D6CB; }
+  .s3 .it1 { top: 308px; } .s3 .it2 { top: 421px; } .s3 .it3 { top: 533px; }
+  .s3 .big { position: absolute; top: 337px; inset-inline-start: 765px; font-size: 54px; font-weight: 400; line-height: 70px; color: #0E0D0B; letter-spacing: -1px; }
+  .s3 .bigl { position: absolute; top: 410px; inset-inline-start: 766px; font-size: 22px; line-height: 30px; color: #111; }
+  .s3 .para { position: absolute; top: 505px; inset-inline-start: 766px; width: 395px; font-size: 18.5px; line-height: 23.2px; color: #1E1B16; }
+
+  /* 4) المنتج */
+  .s4 { background: radial-gradient(ellipse 620px 470px at 50% 52%, #FFFFFF 68%, #F4F3F0 84%, #E9E8E3 100%); }
+  .s4 h1 { position: absolute; top: 58px; inset-inline-start: 0; width: 1280px; text-align: center; font-size: 50px; font-weight: 400; line-height: 70px; color: #0E0D0B; letter-spacing: -1px; }
+  html[lang="ar"] .s4 h1 { font-size: 46px; letter-spacing: 0; }
+  .s4 .stone { top: 238px; inset-inline-start: 360px; width: 562px; height: 370px; }
+  .s4 .lb { position: absolute; font-size: 21px; line-height: 26px; color: #8E857D; width: 220px; }
+  .s4 .lb.e { text-align: end; }
+  .s4 .lb1 { top: 237px; inset-inline-start: 6px; } .s4 .lb2 { top: 484px; inset-inline-start: 6px; }
+  .s4 .lb3 { top: 237px; inset-inline-start: 1058px; } .s4 .lb4 { top: 484px; inset-inline-start: 1064px; }
+  .s4 .ic { position: absolute; width: 58px; height: 58px; color: #B9B5AF; }
+  .s4 .ic1 { top: 168px; inset-inline-start: 174px; } .s4 .ic2 { top: 407px; inset-inline-start: 170px; }
+  .s4 .ic3 { top: 168px; inset-inline-start: 1055px; } .s4 .ic4 { top: 404px; inset-inline-start: 1056px; }
+  .s4 .bot { position: absolute; top: 640px; inset-inline-start: 0; width: 1280px; text-align: center; font-size: 19px; line-height: 26px; color: #111; }
+
+  /* 5) لماذا المنتج */
+  .s5 .side { position: absolute; top: 0; inset-inline-start: 616px; width: 664px; height: 720px; background: var(--sand); }
+  .s5 .ph { top: 227px; inset-inline-start: 17px; width: 666px; height: 476px; }
+  .s5 .it { position: absolute; inset-inline-start: 736px; display: flex; gap: 33px; }
+  .s5 .it .ic { flex: none; width: 60px; height: 62px; color: #615C55; }
+  .s5 .it h3 { font-size: 25px; font-weight: 400; line-height: 30px; color: var(--sub); letter-spacing: -0.2px; }
+  .s5 .it p { margin-top: 6px; width: 380px; font-size: 18.5px; line-height: 25.3px; color: var(--gray); }
+  .s5 .it1 { top: 82px; } .s5 .it2 { top: 276px; } .s5 .it3 { top: 465px; }
+  .s5 .it .n { font-size: 66px; font-weight: 400; line-height: 72px; color: #64564A; letter-spacing: -1px; margin-bottom: 8px; }
+  .s5 .sep { position: absolute; inset-inline-start: 832px; width: 378px; height: 2px; background: var(--line); }
+  .s5 .sep1 { top: 215px; } .s5 .sep2 { top: 412px; }
+
+  /* 6) الفوائد */
+  .s6 .ph { top: 19px; inset-inline-start: 17px; width: 600px; height: 683px; }
+  .s6 .ttl { top: 55px; inset-inline-start: 745px; }
+  .s6 .it { position: absolute; inset-inline-start: 744px; display: flex; gap: 32px; }
+  .s6 .it .n { width: 78px; font-size: 72px; font-weight: 300; line-height: 76px; color: #978572; letter-spacing: -2px; }
+  .s6 .it h3 { font-size: 25px; font-weight: 400; line-height: 30px; color: var(--sub); letter-spacing: -0.3px; }
+  .s6 .it p { margin-top: 5px; width: 300px; font-size: 18.5px; line-height: 25.3px; color: var(--gray); }
+  .s6 .it1 { top: 290px; } .s6 .it2 { top: 419px; } .s6 .it3 { top: 545px; }
+
+  /* 7) المزايا والتقنية */
+  .s7 { background: var(--brown); }
+  .s7 h1 { position: absolute; top: 56px; inset-inline-start: 0; width: 1280px; text-align: center; font-size: 58px; font-weight: 400; line-height: 72px; color: #fff; letter-spacing: -0.8px; }
+  html[lang="ar"] .s7 h1 { font-size: 50px; letter-spacing: 0; }
+  .s7 .sub2 { position: absolute; top: 141px; inset-inline-start: 0; width: 1280px; text-align: center; font-size: 24px; line-height: 32px; color: #F2E9DF; }
+  html[lang="ar"] .s7 .sub2 { font-size: 22px; }
+  .s7 .pan { position: absolute; top: 230px; inset-inline-start: 20px; width: 1240px; height: 490px; background: var(--bg); }
+  .s7 .vl { position: absolute; top: 262px; width: 2px; height: 430px; background: linear-gradient(to bottom, rgb(202 195 186 / 0), #CAC3BA 18%, #CAC3BA 82%, rgb(202 195 186 / 0)); }
+  .s7 .vl1 { inset-inline-start: 432px; } .s7 .vl2 { inset-inline-start: 846px; }
+  .s7 .hl { position: absolute; top: 469px; inset-inline-start: 20px; width: 1240px; height: 2px; background: linear-gradient(to right, rgb(202 195 186 / 0), #CAC3BA 15%, #CAC3BA 85%, rgb(202 195 186 / 0)); }
+  .s7 .cell { position: absolute; width: 414px; text-align: center; }
+  .s7 .cell .n { font-size: 32px; font-weight: 400; line-height: 40px; color: #ECD39A; }
+  .s7 .cell h3 { margin-top: 15px; font-size: 25px; font-weight: 400; line-height: 30px; color: #2B2822; letter-spacing: -0.2px; }
+  .s7 .cell p { margin: 5px auto 0; width: 260px; font-size: 18.5px; line-height: 23.3px; color: #615A54; }
+  .s7 .c1, .s7 .c4 { inset-inline-start: 20px; } .s7 .c2, .s7 .c5 { inset-inline-start: 434px; } .s7 .c3, .s7 .c6 { inset-inline-start: 847px; }
+  .s7 .c1, .s7 .c2, .s7 .c3 { top: 283px; } .s7 .c4, .s7 .c5, .s7 .c6 { top: 518px; }
+
+  /* 8) رحلة المستخدم */
+  .s8 .top { position: absolute; top: 0; inset-inline-start: 0; width: 671px; height: 333px; background: var(--brown); }
+  .s8 .ph { top: 0; inset-inline-start: 671px; width: 609px; height: 333px; }
+  .s8 .ttl { color: #fff; }
+  .s8 .sub { color: #fff; top: 140px; }
+  .s8 .c { position: absolute; top: 414px; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #C1B8AF; display: grid; place-items: center; font-size: 21px; color: #8E857D; }
+  .s8 .c1 { inset-inline-start: 86px; } .s8 .c2 { inset-inline-start: 307px; } .s8 .c3 { inset-inline-start: 543px; } .s8 .c4 { inset-inline-start: 769px; } .s8 .c5 { inset-inline-start: 1005px; }
+  .s8 .ar { position: absolute; top: 441px; height: 12px; display: flex; align-items: center; color: #C1B8AF; }
+  .s8 .ar i { flex: 1; height: 2px; background: currentColor; }
+  .s8 .ar svg { flex: none; width: 9px; height: 12px; margin-inline-start: -8px; }
+  html[dir="rtl"] .s8 .ar svg { transform: scaleX(-1); }
+  .s8 .a1 { inset-inline-start: 152px; width: 155px; } .s8 .a2 { inset-inline-start: 373px; width: 170px; } .s8 .a3 { inset-inline-start: 609px; width: 160px; } .s8 .a4 { inset-inline-start: 835px; width: 170px; }
+  .s8 .st { position: absolute; top: 507px; width: 200px; }
+  .s8 .st h3 { font-size: 29px; font-weight: 400; line-height: 36px; color: #010000; letter-spacing: -0.3px; }
+  .s8 .st p { margin-top: 14px; width: 180px; font-size: 19px; line-height: 25.5px; color: #615B54; }
+  .s8 .st1 { inset-inline-start: 89px; } .s8 .st2 { inset-inline-start: 318px; } .s8 .st3 { inset-inline-start: 548px; } .s8 .st4 { inset-inline-start: 778px; } .s8 .st5 { inset-inline-start: 1008px; }
+
+  /* 9) التصميم والهندسة */
+  .s9 .ph { top: 35px; inset-inline-start: 0; width: 651px; height: 650px; }
+  html[dir="rtl"] .s9 .ph { transform: scaleX(-1); }
+  .s9 .ttl { top: 55px; inset-inline-start: 753px; }
+  .s9 .lead { position: absolute; top: 211px; inset-inline-start: 754px; width: 440px; font-size: 25px; line-height: 32px; color: var(--sub); letter-spacing: -0.2px; }
+  .s9 .bd { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: #120F0A; color: #E7D4B3; display: grid; place-items: center; font-size: 18px; }
+  .s9 .p1 { top: 207px; inset-inline-start: 505px; } .s9 .p2 { top: 351px; inset-inline-start: 142px; } .s9 .p3 { top: 449px; inset-inline-start: 482px; }
+  .s9 .it { position: absolute; inset-inline-start: 752px; display: flex; gap: 27px; }
+  .s9 .it .bd { position: static; flex: none; }
+  .s9 .it h3 { font-size: 25px; font-weight: 400; line-height: 30px; color: #111; letter-spacing: -0.2px; margin-top: 10px; }
+  .s9 .it p { margin-top: 6px; font-size: 18.5px; line-height: 24px; color: #5E5C58; }
+  .s9 .i1 { top: 343px; } .s9 .i2 { top: 441px; } .s9 .i3 { top: 542px; }
+
+  /* 10) الجمهور والتموضع */
+  .s10 .left { position: absolute; top: 0; inset-inline-start: 0; width: 515px; height: 720px; background: #E7E2DE; overflow: hidden; }
+  .s10 .left .deco { inset-inline-start: 0; }
+  .s10 .ttl { line-height: 70px; white-space: normal; width: 380px; font-size: 58px; letter-spacing: -0.6px; }
+  html[lang="ar"] .s10 .ttl { font-size: 52px; }
+  .s10 .au { position: absolute; inset-inline-start: 91px; width: 400px; }
+  .s10 .au h3 { font-size: 25px; font-weight: 400; line-height: 30px; color: #1A1917; letter-spacing: -0.4px; }
+  .s10 .au p { margin-top: 7px; font-size: 18.5px; line-height: 24px; color: #5E584F; }
+  .s10 .au1 { top: 364px; } .s10 .au2 { top: 459px; } .s10 .au3 { top: 555px; }
+  .s10 .ax { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  .s10 .al { position: absolute; font-size: 19px; font-weight: 700; line-height: 25px; text-align: center; letter-spacing: -0.2px; }
+  .s10 .al1 { top: 75px; inset-inline-start: 753px; width: 300px; color: #6C5A4C; }
+  .s10 .al2 { top: 619px; inset-inline-start: 753px; width: 300px; color: #1A1917; }
+  .s10 .al3 { top: 381px; inset-inline-start: 560px; width: 180px; color: #111; }
+  .s10 .al4 { top: 381px; inset-inline-start: 1063px; width: 180px; color: #6C5A4C; }
+  .s10 .bx { position: absolute; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; font-size: 21px; line-height: 29px; color: #1A1917; background: var(--chip); }
+  .s10 .bx1 { top: 218px; inset-inline-start: 668px; width: 175px; height: 87px; }
+  .s10 .bx2 { top: 160px; inset-inline-start: 987px; width: 196px; height: 60px; background: var(--gold); }
+  .s10 .bx2 svg { width: 25px; height: 27px; color: #111; }
+  .s10 .bx3 { top: 461px; inset-inline-start: 947px; width: 153px; height: 88px; }
+
+  /* 11) دخول السوق */
+  .s11 .pan { position: absolute; top: 304px; inset-inline-start: 0; width: 1280px; height: 416px; background: var(--brown); }
+  .s11 .ph { position: absolute; top: 270px; width: 114px; height: 136px; background: var(--gold); text-align: center; color: #0B0A08; }
+  .s11 .ph span { display: block; margin-top: 24px; font-size: 19px; line-height: 22px; }
+  .s11 .ph b { display: block; margin-top: 7px; font-size: 41px; font-weight: 400; line-height: 48px; }
+  .s11 .x1 { inset-inline-start: 81px; } .s11 .x2 { inset-inline-start: 478px; } .s11 .x3 { inset-inline-start: 875px; }
+  .s11 .col { position: absolute; top: 458px; width: 340px; }
+  .s11 .col h3 { font-size: 29px; font-weight: 400; line-height: 36px; color: #fff; letter-spacing: 0.2px; }
+  .s11 .col p { margin-top: 18px; width: 300px; font-size: 18.5px; line-height: 25.5px; color: #F2E8DE; }
+  .s11 .k1 { inset-inline-start: 90px; } .s11 .k2 { inset-inline-start: 488px; } .s11 .k3 { inset-inline-start: 885px; }
+
+  /* 12) المنظومة ونموذج العمل */
+  .s12 { background: #fff; }
+  .s12 .pan { position: absolute; top: 32px; inset-inline-start: 645px; width: 602px; height: 688px; background: var(--bg); }
+  .s12 .logo { top: 61px; inset-inline-start: 1146px; width: 68px; height: 72px; color: #BFB5A9; }
+  .s12 .ttl { white-space: normal; width: 470px; font-size: 58px; letter-spacing: -0.6px; }
+  html[lang="ar"] .s12 .ttl { font-size: 52px; }
+  .s12 .sub { top: 214px; }
+  .s12 .pr { position: absolute; inset-inline-start: 101px; display: flex; align-items: center; gap: 36px; }
+  .s12 .pr b { width: 172px; font-size: 76px; font-weight: 400; line-height: 90px; color: #645448; letter-spacing: -2px; }
+  .s12 .pr h3 { font-size: 24px; font-weight: 400; line-height: 30px; color: #1A1917; letter-spacing: -0.4px; }
+  .s12 .pr p { margin-top: 5px; font-size: 18.5px; line-height: 24px; color: #7A7068; }
+  .s12 .pr1 { top: 362px; } .s12 .pr2 { top: 493px; }
+  .s12 .sep { position: absolute; top: 469px; inset-inline-start: 93px; width: 470px; height: 1px; background: #BBBAB8; }
+  .s12 .yr { position: absolute; inset-inline-start: 625px; width: 152px; height: 52px; background: var(--gold); display: grid; place-items: center; font-size: 21px; color: #111; }
+  .s12 .phz { position: absolute; inset-inline-start: 625px; width: 152px; text-align: center; font-size: 18.5px; font-weight: 700; line-height: 24px; color: #A69A8B; letter-spacing: 0.2px; }
+  .s12 .ev { position: absolute; inset-inline-start: 824px; width: 360px; }
+  .s12 .ev h3 { font-size: 29px; font-weight: 400; line-height: 34px; color: #0E0D0B; letter-spacing: -0.2px; }
+  .s12 .ev p { margin-top: 6px; width: 340px; font-size: 18.5px; line-height: 25.3px; color: #6F665E; }
+  .s12 .y1 { top: 207px; } .s12 .z1 { top: 272px; } .s12 .e1 { top: 216px; }
+  .s12 .y2 { top: 359px; } .s12 .z2 { top: 424px; } .s12 .e2 { top: 367px; }
+  .s12 .y3 { top: 510px; } .s12 .z3 { top: 575px; } .s12 .e3 { top: 518px; }
+
+  /* 13) هدف الإطلاق */
+  .s13 .gold { position: absolute; top: 268px; inset-inline-start: 0; width: 623px; height: 332px; background: var(--gold); }
+  .s13 .ph { top: 34px; inset-inline-start: 623px; width: 657px; height: 566px; }
+  .s13 .logo { top: 66px; inset-inline-start: 908px; width: 87px; height: 96px; color: #9B8D75; }
+  .s13 .tg { position: absolute; top: 207px; inset-inline-start: 623px; width: 657px; text-align: center; font-size: 23px; line-height: 30px; color: #988C7E; letter-spacing: -0.3px; }
+  .s13 .sub { inset-inline-start: 95px; }
+  .s13 .lt { position: absolute; top: 256px; inset-inline-start: 72px; width: 155px; height: 167px; background: var(--brown); display: grid; place-items: center; text-align: center; font-size: 21px; line-height: 29px; color: #fff; }
+  .s13 .kp { position: absolute; width: 240px; }
+  .s13 .kp b { display: block; font-size: 54px; font-weight: 400; line-height: 64px; color: #0E0D0B; letter-spacing: -1.4px; }
+  .s13 .kp span { display: block; margin-top: 4px; font-size: 18.5px; line-height: 24px; color: #1A1917; }
+  .s13 .k1 { top: 317px; inset-inline-start: 339px; } .s13 .k2 { top: 458px; inset-inline-start: 82px; } .s13 .k3 { top: 458px; inset-inline-start: 339px; }
+  .s13 .bar { position: absolute; top: 600px; inset-inline-start: 0; width: 1280px; height: 120px; background: #151410; }
+  .s13 .ct { position: absolute; top: 645px; display: flex; align-items: center; gap: 23px; font-size: 22px; line-height: 30px; color: #F1EEEA; }
+  .s13 .ct svg { width: 62px; height: 12px; color: #C8C7C3; }
+  html[dir="rtl"] .s13 .ct svg { transform: scaleX(-1); }
+  .s13 .t1 { inset-inline-start: 86px; } .s13 .t2 { inset-inline-start: 474px; } .s13 .t3 { inset-inline-start: 862px; }
+  /* التنقّل */
+  .nav { position: fixed; bottom: calc(14px + var(--jeem-strip-h, 0px)); inset-inline-start: 50%; transform: translateX(50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgb(0 0 0 / .45); color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 14px; }
+  .nav button { background: #fff; color: var(--ink); border: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .nav button:focus-visible { outline: 3px solid #4FB3FF; outline-offset: 2px; }
+  .progress { position: fixed; top: 0; inset-inline-start: 0; height: 4px; background: var(--accent); width: 0; z-index: 6; transition: width .25s; }
+  @media (prefers-reduced-motion: reduce) { .progress { transition: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    html, body { background: #fff; height: auto; overflow: visible; }
+    .deck { height: auto; } .slide { position: static; display: flex !important; page-break-after: always; height: 100vh; }
+    .frame { transform: none !important; box-shadow: none; } .nav, .progress { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<!-- تعريفات SVG مشتركة (تدرّجات) خارج الشرائح حتى تعمل في كل شريحة -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wgx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CFC9C0"/><stop offset="1" stop-color="#6C5A4C"/></linearGradient><linearGradient id="wgy" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#CFC9C0"/><stop offset="1" stop-color="#6C5A4C"/></linearGradient></defs></svg>
+<div class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide active"><div class="frame s1">
+    <img class="bgimg" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/cover-ar.jpg" alt="جهاز أورا ستون مضيء على مكتب خشبي">
+    <svg class="logo" viewBox="70 40 270 300" fill="currentColor" aria-hidden="true"><path d="M118,88 C125,55 150,45 175,45 C230,48 290,70 315,92 C335,110 332,200 298,252 C300,200 302,140 292,112 C280,90 200,85 118,88 Z"/><path d="M112,95 C85,115 72,200 85,270 C95,320 130,335 175,322 C220,310 270,290 297,258 C250,272 180,282 135,262 C108,240 105,150 112,95 Z"/></svg>
+    <h1>أورا ستون</h1>
+    <p class="tag">نموذج عرض تقديمي للمنتج</p>
+    <p class="line">أضف شعار المنتج هنا</p>
+  </div></section>
+  <!-- 2 -->
+  <section class="slide"><div class="frame s2">
+    <img class="photo ph flip" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/big-idea.jpg" alt="جهاز أورا ستون على مكتب رخامي بجوار كوب">
+    <h1 class="ttl">شريحة <b>الفكرة الكبرى</b></h1>
+    <p class="lead">نصنع ملاذًا للتركيز العميق<br>والسكينة الهادئة</p>
+    <p class="para">هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص هنا. هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص هنا.</p>
+    <div class="box"></div>
+    <div class="st st1"><p class="n"><bdi dir="ltr">77%</bdi></p><h3>معدل الاحتراق الوظيفي</h3><p>أضف نص الوصف هنا.<br>هذا نص توضيحي</p></div>
+    <div class="st st2"><p class="n"><bdi dir="ltr">2.1</bdi> ساعة</p><h3>التركيز اليومي المفقود</h3><p>أضف نص الوصف هنا.<br>هذا نص توضيحي</p></div>
+  </div></section>
+  <!-- 3 -->
+  <section class="slide"><div class="frame s3">
+    <h1 class="ttl">شريحة <b>المشكلة وفرصة السوق</b></h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <div class="pan"></div>
+    <div class="it it1"><p class="n">01</p><div><h3>ضغوط العمل</h3><p>هذا نص توضيحي.</p></div></div>
+    <div class="it it2"><p class="n">02</p><div><h3>تحديات الإنتاجية</h3><p>هذا نص توضيحي.</p></div></div>
+    <div class="it it3"><p class="n">03</p><div><h3>توقعات العافية</h3><p>هذا نص توضيحي.</p></div></div>
+    <div class="gold"></div>
+    <div class="icb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.4" cy="3.9" r="1.5"/><path d="M5.9 4.6l6.4 6.2h-2.2L4.8 5.6z"/><path d="M2.6 11.3h14.6c0 3.4-2.6 6.2-6 6.6v1.4h2v1.4H6.6v-1.4h2v-1.4c-3.4-.4-6-3.2-6-6.6z"/><path d="M13.6 20.6c-.2-4.3 2.6-7 7.6-7 .2 4.4-2.6 7-7.6 7z"/><path d="M14.6 19.7c1.5-1.8 3-3.2 5-4.3" stroke="#16140F" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M14.2 16.6c.6.5 1.6.6 2.4.4" stroke="#16140F" stroke-width=".9" fill="none" stroke-linecap="round"/></svg></div>
+    <p class="big"><bdi dir="ltr">$8.5%</bdi></p>
+    <p class="bigl">اقتصاد العافية العالمي</p>
+    <p class="para">هذا نص توضيحي. أدرج النص المطلوب هنا. هذا نص توضيحي. أدرج النص المطلوب هنا. أضف النص هنا.</p>
+  </div></section>
+  <!-- 4 -->
+  <section class="slide"><div class="frame s4">
+    <h1>أورا ستون</h1>
+    <img class="photo stone" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/stone-center.jpg" alt="حجر أورا ستون الذكي بحلقة ضوئية متوهجة">
+<svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M255,252 H300 L350,302" fill="none" stroke="#C9C2BA" stroke-width="1.6"/><path d="M255,498 H290 L340,440" fill="none" stroke="#C9C2BA" stroke-width="1.6"/><path d="M1027,252 H975 L930,298" fill="none" stroke="#C9C2BA" stroke-width="1.6"/><path d="M1027,498 H990 L945,440" fill="none" stroke="#C9C2BA" stroke-width="1.6"/></svg>
+    <svg class="ic ic1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.6c-1-1.5-3.4-1.6-4.5-.2-1.6-.2-2.9 1.2-2.5 2.8-1.3.7-1.6 2.5-.6 3.5-.8 1.2-.3 2.9 1.1 3.3.2 1.6 1.9 2.5 3.3 1.9.9.9 2.3.8 3.2 0z"/><path d="M12.4 4.6c1-1.5 3.4-1.6 4.5-.2 1.6-.2 2.9 1.2 2.5 2.8 1.3.7 1.6 2.5.6 3.5.8 1.2.3 2.9-1.1 3.3-.2 1.6-1.9 2.5-3.3 1.9-.9.9-2.3.8-3.2 0z"/><path d="M7 8.5c1 .2 1.7 1 1.8 2M6.2 12.5c1-.6 2.3-.4 3 .5M9.5 6.2c.2.8 0 1.5-.6 2"/><path d="M15.8 9.3c.4-.6 1.4-.5 1.4.3 0 .8-1.4 1.6-1.4 1.6s-1.4-.8-1.4-1.6c0-.8 1-.9 1.4-.3z"/><path d="M21.4 5.3l1.2-.8M21.8 8.4h1.4M21.4 11.5l1.2.8M20.3 3l.5-1.1"/></svg><svg class="ic ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M8.1 9.9c.5-.5 1.3-.5 1.8 0M14.1 9.9c.5-.5 1.3-.5 1.8 0"/><circle cx="9" cy="11.6" r=".45" fill="currentColor"/><circle cx="15" cy="11.6" r=".45" fill="currentColor"/><path d="M8.6 16.6c1.9-1.7 4.9-1.7 6.8 0M7.5 7.6l2.2-.9M16.5 7.6l-2.2-.9"/></svg><svg class="ic ic3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-1.8 2-2.6 4.3-2.6 6.5 0 2.4 1.2 4.3 2.6 5.2 1.4-.9 2.6-2.8 2.6-5.2 0-2.2-.8-4.5-2.6-6.5z"/><path d="M11.8 17.2c-2.3.3-4.9-.5-6.4-2.4-.9-1.2-1.3-2.6-1.4-4 1.8.1 3.6.7 5 1.9"/><path d="M12.2 17.2c2.3.3 4.9-.5 6.4-2.4.9-1.2 1.3-2.6 1.4-4-1.8.1-3.6.7-5 1.9"/><path d="M11.6 17.4c-3.2.9-7.5.1-9.6-2.7 1-.6 2.1-.9 3.3-1M12.4 17.4c3.2.9 7.5.1 9.6-2.7-1-.6-2.1-.9-3.3-1"/></svg><svg class="ic ic4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.6" cy="3.6" r="1.7"/><path d="M13.2 6.6c-.6 1.6-1.1 3.4-1.4 5.3l-.3 2.3"/><path d="M13.4 7.4l3.4-5.2M13 7.6 9.3 10.4"/><path d="M11.5 14.2 6 20.6M11.5 14.2l4.6 3.1.6 3.9"/><path d="M4.5 21h3M15.6 21.2h2.4"/></svg>
+    <p class="lb lb1 e">رفيق عافية<br>ذكي</p>
+    <p class="lb lb2 e">الوعي<br>بالتوتر</p>
+    <p class="lb lb3">دعم التركيز<br>اليومي</p>
+    <p class="lb lb4">إرشاد<br>محيطي</p>
+    <p class="bot">هذا نص توضيحي. أدرج النص المطلوب هنا. هذا نص توضيحي.</p>
+  </div></section>
+  <!-- 5 -->
+  <section class="slide"><div class="frame s5">
+    <div class="side"></div>
+    <h1 class="ttl"><b>لماذا أورا ستون؟</b></h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <img class="photo ph" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/why.jpg" alt="أورا ستون يعرض كلمة التركيز على مكتب بجوار حاسوب محمول">
+    <div class="it it1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.6" cy="3.6" r="1.7"/><path d="M13.2 6.6c-.6 1.6-1.1 3.4-1.4 5.3l-.3 2.3"/><path d="M13.4 7.4l3.4-5.2M13 7.6 9.3 10.4"/><path d="M11.5 14.2 6 20.6M11.5 14.2l4.6 3.1.6 3.9"/><path d="M4.5 21h3M15.6 21.2h2.4"/></svg><div><h3>عيش بوعي</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص هنا. هذا نص توضيحي.</p></div></div>
+    <div class="sep sep1"></div>
+    <div class="it it2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-1.8 2-2.6 4.3-2.6 6.5 0 2.4 1.2 4.3 2.6 5.2 1.4-.9 2.6-2.8 2.6-5.2 0-2.2-.8-4.5-2.6-6.5z"/><path d="M11.8 17.2c-2.3.3-4.9-.5-6.4-2.4-.9-1.2-1.3-2.6-1.4-4 1.8.1 3.6.7 5 1.9"/><path d="M12.2 17.2c2.3.3 4.9-.5 6.4-2.4.9-1.2 1.3-2.6 1.4-4-1.8.1-3.6.7-5 1.9"/><path d="M11.6 17.4c-3.2.9-7.5.1-9.6-2.7 1-.6 2.1-.9 3.3-1M12.4 17.4c3.2.9 7.5.1 9.6-2.7-1-.6-2.1-.9-3.3-1"/></svg><div><h3>استعادة القدرات الذهنية</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص هنا. هذا نص توضيحي.</p></div></div>
+    <div class="sep sep2"></div>
+    <div class="it it3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-3.8.1-7 1.8-9.6 4.6L8.6 10.6l4.8 4.8 2.8-2.6c2.8-2.6 4.5-5.8 4.6-9.6z"/><circle cx="15.6" cy="8.4" r="1.6"/><path d="M8.6 10.6 5 10.3 2.8 12.6l4.3 1.2M13.4 15.4l.3 3.6-2.3 2.2-1.2-4.3"/><path d="M7.4 16.6c-1.3.3-2.6 1.6-3.2 3.2 1.6-.6 2.9-1.9 3.2-3.2zM5.6 14.9l-2 2M9.1 18.4l-2 2"/></svg><div><p class="n"><bdi dir="ltr">+21%</bdi></p><h3>زيادة الإنتاجية</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص هنا. هذا نص توضيحي.</p></div></div>
+  </div></section>
+  <!-- 6 -->
+  <section class="slide"><div class="frame s6">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M1020,0 L1095,0 C1094,90 1100,150 1135,178 C1170,204 1228,198 1280,195 L1280,252 C1200,256 1112,246 1070,214 C1030,180 1021,110 1020,0 Z" fill="var(--deco)"/><path d="M600,505 C652,500 700,516 726,552 C752,592 762,652 772,720 L702,720 C696,662 686,614 670,594 C652,568 630,546 600,505 Z" fill="var(--deco)"/><path d="M325,720 C337,704 362,694 396,690 L392,720 Z" fill="var(--deco)"/></svg>
+    <img class="photo ph" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/app.jpg" alt="هاتف ذكي يعرض تطبيق أورا ستون المرافق">
+    <h1 class="ttl">شريحة <b>الفوائد</b><br><b>الرئيسية للعلامة</b></h1>
+    <div class="it it1"><p class="n">01</p><div><h3>صفاء ذهني</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص</p></div></div>
+    <div class="it it2"><p class="n">02</p><div><h3>تنظيم الجهاز العصبي</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص</p></div></div>
+    <div class="it it3"><p class="n">03</p><div><h3>تصميم سلوكي</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. أضف النص</p></div></div>
+  </div></section>
+  <!-- 7 -->
+  <section class="slide"><div class="frame s7">
+    <h1>المزايا والتقنية</h1>
+    <p class="sub2">أضف عنوانًا فرعيًا هنا</p>
+    <div class="pan"></div>
+    <div class="vl vl1"></div><div class="vl vl2"></div><div class="hl"></div>
+    <div class="cell c1"><p class="n">01</p><h3>استشعار التوتر</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="cell c2"><p class="n">02</p><h3>استشعار التركيز</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="cell c3"><p class="n">03</p><h3>الوعي بالأصوات المحيطة</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="cell c4"><p class="n">04</p><h3>التكامل مع التقويم</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="cell c5"><p class="n">05</p><h3>مراقبة البيئة المحيطة</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+    <div class="cell c6"><p class="n">06</p><h3>إضاءة ذكية</h3><p>هذا نص توضيحي. أدرج النص المطلوب هنا.</p></div>
+  </div></section>
+  <!-- 8 -->
+  <section class="slide"><div class="frame s8">
+    <div class="top"></div>
+    <img class="photo ph" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/journey.jpg" alt="أورا ستون على مكتب مع دفتر وكوب">
+    <h1 class="ttl">شريحة <b>رحلة المستخدم</b></h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <div class="c c1">01</div>
+    <div class="c c2">02</div>
+    <div class="c c3">03</div>
+    <div class="c c4">04</div>
+    <div class="c c5">05</div>
+    <div class="ar a1"><i></i><svg viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l6.5 5L1 11"/></svg></div>
+    <div class="ar a2"><i></i><svg viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l6.5 5L1 11"/></svg></div>
+    <div class="ar a3"><i></i><svg viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l6.5 5L1 11"/></svg></div>
+    <div class="ar a4"><i></i><svg viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l6.5 5L1 11"/></svg></div>
+    <div class="st st1"><h3>الصباح</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="st st2"><h3>العمل</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="st st3"><h3>الاستراحة</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="st st4"><h3>التأمل</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="st st5"><h3>النوم</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+  </div></section>
+  <!-- 9 -->
+  <section class="slide"><div class="frame s9">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M940,0 C955,70 1010,100 1080,100 C1150,100 1220,80 1262,0 L1232,0 C1215,40 1170,55 1110,55 C1040,55 1000,45 975,0 Z" fill="var(--deco)"/></svg>
+    <img class="photo ph" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/exploded.jpg" alt="منظر تفكيكي لطبقات أورا ستون">
+    <div class="bd p1">01</div><div class="bd p2">02</div><div class="bd p3">03</div>
+    <h1 class="ttl">شريحة <b>التصميم</b><br><b>والهندسة</b></h1>
+    <p class="lead">حيث يلتقي الإبداع الصناعي الفاخر بالتقنية الذكية الصامتة.</p>
+    <div class="it i1"><div class="bd">01</div><div><h3>مصفوفة الإضاءة المنتشرة</h3><p>أضف النص المطلوب هنا.</p></div></div>
+    <div class="it i2"><div class="bd">02</div><div><h3>نواة الاستشعار الحيوي</h3><p>أضف النص المطلوب هنا.</p></div></div>
+    <div class="it i3"><div class="bd">03</div><div><h3>الحجرة الصوتية</h3><p>أضف النص المطلوب هنا.</p></div></div>
+  </div></section>
+  <!-- 10 -->
+  <section class="slide"><div class="frame s10">
+    <div class="left"><svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M232,0 L312,0 C305,140 290,250 220,310 C160,355 80,368 0,372 L0,255 C90,250 150,235 190,200 C225,165 235,90 232,0 Z" fill="#E1D9D5"/><path d="M515,540 C450,538 405,575 390,640 L374,720 L515,720 Z" fill="#E1D9D5"/></svg></div>
+    <h1 class="ttl">الجمهور<br>والتموضع<br>في السوق</h1>
+    <div class="au au1"><h3>التنفيذي عالي الأداء</h3><p>أضف النص المطلوب هنا.</p></div>
+    <div class="au au2"><h3>محب العافية الفاخرة</h3><p>أضف النص المطلوب هنا.</p></div>
+    <div class="au au3"><h3>نخبة المبدعين عن بُعد</h3><p>أضف النص المطلوب هنا.</p></div>
+    <svg class="ax flip" viewBox="0 0 1280 720" aria-hidden="true"><rect x="652" y="359" width="500" height="2" fill="url(#wgx)"/><path d="M1156,360 l-8,-4 v8 z" fill="#6C5A4C"/><path d="M650,360 l7,-3 v6 z" fill="#CFC9C0"/><rect x="902" y="121" width="2" height="478" fill="url(#wgy)"/><path d="M903,116 l-4,8 h8 z" fill="#6C5A4C"/><path d="M903,603 l-3,-7 h6 z" fill="#CFC9C0"/></svg>
+    <p class="al al1">تصميم فاخر</p>
+    <p class="al al2">منفعة جماهيرية</p>
+    <p class="al al3">تقنية<br>تفاعلية</p>
+    <p class="al al4">عافية<br>واعية</p>
+    <div class="bx bx1">العافية<br>التقليدية</div>
+    <div class="bx bx2"><svg viewBox="70 40 270 300" fill="currentColor" aria-hidden="true"><path d="M118,88 C125,55 150,45 175,45 C230,48 290,70 315,92 C335,110 332,200 298,252 C300,200 302,140 292,112 C280,90 200,85 118,88 Z"/><path d="M112,95 C85,115 72,200 85,270 C95,320 130,335 175,322 C220,310 270,290 297,258 C250,272 180,282 135,262 C108,240 105,150 112,95 Z"/></svg><span>أورا ستون</span></div>
+    <div class="bx bx3">الأجهزة<br>الذكية</div>
+  </div></section>
+  <!-- 11 -->
+  <section class="slide"><div class="frame s11">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M822,100 C860,62 930,52 1010,56 C1110,62 1185,95 1218,130 C1246,165 1246,240 1242,304 L1172,304 C1172,245 1168,195 1150,175 C1120,150 1060,140 990,138 C930,136 870,138 822,145 Z" fill="var(--deco)"/><path d="M820,148 C780,165 752,215 742,304 L800,304 C805,250 818,200 850,168 C838,158 828,152 820,148 Z" fill="var(--deco)"/></svg>
+    <h1 class="ttl">شريحة <b>استراتيجية دخول السوق</b></h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <div class="pan"></div>
+    <div class="ph x1"><span>المرحلة</span><b>01</b></div>
+    <div class="ph x2"><span>المرحلة</span><b>02</b></div>
+    <div class="ph x3"><span>المرحلة</span><b>03</b></div>
+    <div class="col k1"><h3>إطلاق رقمي رئيسي</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="col k2"><h3>تضخيم موجّه</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+    <div class="col k3"><h3>بيع بالتجزئة انتقائي</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي. أضف النص المطلوب هنا.</p></div>
+  </div></section>
+  <!-- 12 -->
+  <section class="slide"><div class="frame s12">
+    <svg class="deco" viewBox="0 0 1280 720" aria-hidden="true"><path d="M210,0 L300,0 C295,120 270,200 210,240 C150,275 70,280 0,282 L0,215 C70,212 130,200 165,170 C200,135 212,80 210,0 Z" fill="#F3F2EF"/></svg>
+    <div class="pan"></div>
+    <svg class="logo" viewBox="70 40 270 300" fill="currentColor" aria-hidden="true"><path d="M118,88 C125,55 150,45 175,45 C230,48 290,70 315,92 C335,110 332,200 298,252 C300,200 302,140 292,112 C280,90 200,85 118,88 Z"/><path d="M112,95 C85,115 72,200 85,270 C95,320 130,335 175,322 C220,310 270,290 297,258 C250,272 180,282 135,262 C108,240 105,150 112,95 Z"/></svg>
+    <h1 class="ttl">المنظومة<br>ونموذج العمل</h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <div class="pr pr1"><b><bdi dir="ltr">$299</bdi></b><div><h3>أورا ستون الكلاسيكي</h3><p>أضف النص المطلوب هنا</p></div></div>
+    <div class="sep"></div>
+    <div class="pr pr2"><b><bdi dir="ltr">$399</bdi></b><div><h3>أورا ستون برو</h3><p>أضف النص المطلوب هنا</p></div></div>
+    <div class="yr y1">2035</div><p class="phz z1">المرحلة 1</p><div class="ev e1"><h3>تجربة فتح حسية</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي</p></div>
+    <div class="yr y2">2036</div><p class="phz z2">المرحلة 2</p><div class="ev e2"><h3>منظومة الهاتف المحمول</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي</p></div>
+    <div class="yr y3">2037</div><p class="phz z3">المرحلة 3</p><div class="ev e3"><h3>ترخيص المؤسسات</h3><p>هذا نص توضيحي. أضف النص المطلوب هنا. هذا نص توضيحي</p></div>
+  </div></section>
+  <!-- 13 -->
+  <section class="slide"><div class="frame s13">
+    <h1 class="ttl">هدف الإطلاق</h1>
+    <p class="sub">أضف عنوانًا فرعيًا هنا</p>
+    <div class="gold"></div>
+    <img class="photo ph" src="/templates/freeform/sl-wellness-brand-product-presentation/assets/launch.jpg" alt="حجر أورا ستون الذكي على خلفية ناعمة">
+    <svg class="logo" viewBox="70 40 270 300" fill="currentColor" aria-hidden="true"><path d="M118,88 C125,55 150,45 175,45 C230,48 290,70 315,92 C335,110 332,200 298,252 C300,200 302,140 292,112 C280,90 200,85 118,88 Z"/><path d="M112,95 C85,115 72,200 85,270 C95,320 130,335 175,322 C220,310 270,290 297,258 C250,272 180,282 135,262 C108,240 105,150 112,95 Z"/></svg>
+    <p class="tg">اجلب الوعي إلى المكتب العصري</p>
+    <div class="lt">مستهدفات<br>الإطلاق</div>
+    <div class="kp k1"><b><bdi dir="ltr">95%</bdi></b><span>تقييم العملاء للتركيز</span></div>
+    <div class="kp k2"><b><bdi dir="ltr">10K+</bdi></b><span>وحدات معتمدة (السنة 1)</span></div>
+    <div class="kp k3"><b><bdi dir="ltr">$3M</bdi></b><span>مستهدف الإيراد السنوي للسنة 1</span></div>
+    <div class="bar"></div>
+    <p class="ct t1"><svg viewBox="0 0 62 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h60M54 1.6 60.4 6 54 10.4"/></svg><span><bdi dir="ltr">+1 (234) 567890</bdi></span></p>
+    <p class="ct t2"><svg viewBox="0 0 62 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h60M54 1.6 60.4 6 54 10.4"/></svg><span>أضف بريدك الإلكتروني</span></p>
+    <p class="ct t3"><svg viewBox="0 0 62 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h60M54 1.6 60.4 6 54 10.4"/></svg><span>أضف موقعك الإلكتروني</span></p>
+  </div></section>
+</div>
+<div class="nav"><button type="button" id="prev" aria-label="السابق">›</button><span id="counter">1 / 13</span><button type="button" id="next" aria-label="التالي">‹</button></div>
+<script>
+(function () {
+  var RTL = document.documentElement.dir === 'rtl';
+
+  // ----- التنقّل -----
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide')), cur = 0;
+  function fit() { var deck = document.getElementById('deck'), s = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720); slides.forEach(function (sl) { sl.querySelector('.frame').style.transform = 'scale(' + s + ')'; }); }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); cur = i;
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === i); });
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.dispatchEvent(new CustomEvent('jeem:slide', { detail: { index: i } }));
+  }
+  window.goToSlide = go;
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+    var fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === back || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(slides.length - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go((RTL ? dx > 0 : dx < 0) ? cur + 1 : cur - 1); });
+  window.addEventListener('resize', fit); fit(); go(0);
+  var obs = new MutationObserver(fit); obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+})();
+</script>
+<script src="/js/jeem-slides.js"></script>
+</body>
+</html>
