@@ -13358,18 +13358,10 @@ function ffCompactToolbar() {
     if (!b.dataset.ffObs) { b.dataset.ffObs = '1'; new MutationObserver(() => ffCompactBtn(b)).observe(b, { childList: true }); }
   });
 }
-function ffSetToolsHidden(hidden, persist = true) {
-  el('ff-pane').classList.toggle('ff-tools-hidden', hidden);
-  const t = el('ff-tools-toggle'); t.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-  const lbl = hidden ? 'إظهار الأدوات' : 'إخفاء الأدوات';
-  t.querySelector('.btn-label').textContent = lbl; t.setAttribute('aria-label', lbl);
-  t.querySelector('.ff-tt-ic').innerHTML = `<svg class="icon"><use href="#i-${hidden ? 'menu' : 'collapse'}"/></svg>`;
-  t.title = hidden ? 'إظهار قائمة الأدوات' : 'إخفاء قائمة الأدوات لمساحة أوسع';
-  if (persist) { try { localStorage.setItem('ffToolsHidden', hidden ? '1' : '0'); } catch {} }
-}
-el('ff-tools-toggle').addEventListener('click', () => ffSetToolsHidden(!el('ff-pane').classList.contains('ff-tools-hidden')));
+// زر أعلى عمود الأدوات: العودة إلى معرض التصاميم (حلّ محل «جديد» في رأس المحادثة ومحل إخفاء الأدوات — بطلب المستخدم)
+el('ff-tools-toggle').setAttribute('aria-label', 'العودة إلى التصاميم');
+el('ff-tools-toggle').addEventListener('click', () => el('ff-new-btn').click());
 ffCompactToolbar();
-try { if (localStorage.getItem('ffToolsHidden') === '1') ffSetToolsHidden(true, false); } catch {}
 // تلميح عائم لاسم زر الأدوات ووصفه (العمود يقص ما يخرج منه فلا يصلح تلميح داخله)
 (function ffToolTips() {
   const rail = el('ff-toolrail'); const tip = document.createElement('div');

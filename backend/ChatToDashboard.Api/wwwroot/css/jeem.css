@@ -4982,3 +4982,7 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 .jeem-scope .ff-toolrail .btn:disabled { color: var(--ink-3); opacity: .45; }
 .jeem-scope .ff-toolrail #ff-stale { color: var(--warn, #B45309); }
 .jeem-scope .ff-toolrail #ff-publish:hover, .jeem-scope .ff-toolrail #ff-tk-publish:hover { background: var(--blue-700); color: #fff; }
+
+/* زر «العودة إلى التصاميم» أعلى عمود الأدوات (حلّ محل إخفاء الأدوات) */
+.jeem-scope .ff-toolrail .ff-tools-toggle { color: var(--ink-2); }
+.jeem-scope .ff-toolrail .ff-tools-toggle:hover { color: var(--brand-blue); background: var(--blue-50); }
