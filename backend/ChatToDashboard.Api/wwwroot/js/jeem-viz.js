@@ -185,7 +185,7 @@
           text(svg, rtl ? W - axisW + 6 : axisW - 6, y, fmt(v), { anchor: rtl ? 'start' : 'end', size: 10, fill: t.tickColor });
         });
         const every = Math.ceil(n / Math.max(1, Math.floor(plotW / 56)));
-        labels.forEach((lab, i) => { if (i % every === 0 || i === n - 1) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
+        labels.forEach((lab, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2)) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
         if (isLine) {
           const pts = values.map((v, i) => [+xOf(i).toFixed(1), +yOf(v).toFixed(1)]);
           const d = smoothPath(pts);
@@ -203,7 +203,9 @@
             const x = xOf(i) - bw / 2, y = yOf(Math.max(0, v)), h = Math.abs(yOf(v) - yOf(0));
             const g = svgEl('g', { class: 'viz-bar viz-bar-v', style: `transform-origin:${xOf(i)}px ${yOf(0)}px` }, svg);
             const r = svgEl('rect', { x, y, width: bw, height: Math.max(0, h), rx: Math.min(6, bw / 3), fill: spec.color || t.accent }, g);
-            if (n <= 16) text(svg, xOf(i), y - 8, fmt(v), { size: 10, weight: 700, fill: t.ink });
+            // القيمة فوق العمود فقط إن اتسع لها مكانها (وإلا تتراكب الأرقام)، والصفر لا يُكتب حين تكثر الأعمدة.
+            const lab = fmt(v);
+            if (n <= 16 && String(lab).length * 6.2 <= step - 2 && !(v === 0 && n > 6)) text(svg, xOf(i), y - 8, lab, { size: 10, weight: 700, fill: t.ink });
             bindHover(r, holder, `${esc(labels[i])}: <b>${esc(fmt(v))}</b>`, t);
             bindClick(r, () => spec.onPointClick && spec.onPointClick(i, labels[i]));
           });
@@ -235,7 +237,7 @@
         text(svg, rtl ? W - axisW + 6 : axisW - 6, y, fmt(v), { anchor: rtl ? 'start' : 'end', size: 10, fill: t.tickColor });
       });
       const every = Math.ceil(n / Math.max(1, Math.floor(plotW / 56)));
-      cats.forEach((lab, i) => { if (i % every === 0 || i === n - 1) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
+      cats.forEach((lab, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2)) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
       const showLabels = cats.length * series.length <= 30;
       if (isLine) {
         series.forEach(s => {
@@ -308,7 +310,7 @@
         text(svg, rtl ? W - axisW + 6 : axisW - 6, y, fmt(v), { anchor: rtl ? 'start' : 'end', size: 10, fill: t.tickColor });
       });
       const every = Math.ceil(n / Math.max(1, Math.floor(plotW / 56)));
-      cats.forEach((lab, i) => { if (i % every === 0 || i === n - 1) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
+      cats.forEach((lab, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2)) text(svg, xOf(i), H - padB + 14, clip(lab, plotW / n * every - 4, 10), { size: 10, fill: t.tickColor }); });
       // نطاق الثقة كمساحة باهتة بين الحدّين
       const band = cats.map((_, i) => (up[i] != null && lo[i] != null) ? i : null).filter(i => i != null);
       if (band.length > 1) {

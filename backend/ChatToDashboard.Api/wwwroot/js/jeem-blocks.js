@@ -60,12 +60,22 @@
     }
     return list;
   }
+  function rgb(c) { var m = String(c || '').match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+  function lum(c) { var a = c.slice(0, 3).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+  function contrast(a, b) { var x = lum(a) + 0.05, y = lum(b) + 0.05; return x > y ? x / y : y / x; }
+  function backOf(el) { // أول خلفية غير شفافة من البلوك صعودًا، وإلا أبيض
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) { var c = rgb(getComputedStyle(n).backgroundColor); if (c[3] > 0.5) return c.slice(0, 3); }
+    return [255, 255, 255];
+  }
   function applyTheme(holder, el, cfg) {
     var pal = palette(el, cfg), cs = getComputedStyle(el);
     pal.forEach(function (c, i) { if (i < 4) holder.style.setProperty('--chart-' + (i + 1), c); });
     if (pal[0]) holder.style.setProperty('--brand-blue', pal[0]);
-    holder.style.setProperty('--ink', cs.color); holder.style.setProperty('--ink-3', cs.color); holder.style.setProperty('--font', cs.fontFamily);
-    holder.style.setProperty('--line', 'rgba(127,127,127,.22)'); holder.style.setProperty('--surface', '#ffffff');
+    // لون النص الموروث قد يكون لخلفية أخرى (قالب ثقة: نص فاتح لمسرح داكن والشريحة بيضاء) فلا يُعتمد إلا إن كان مقروءًا على خلفية البلوك.
+    var bg = backOf(el), ink = cs.color;
+    if (contrast(rgb(ink), bg) < 3) ink = lum(bg) > 0.4 ? '#1B2430' : '#F2F4F7';
+    holder.style.setProperty('--ink', ink); holder.style.setProperty('--ink-3', ink); holder.style.setProperty('--font', cs.fontFamily);
+    holder.style.setProperty('--line', 'rgba(127,127,127,.22)'); holder.style.setProperty('--surface', 'rgb(' + bg.join(',') + ')');
   }
 
   function specOf(cfg, rows) {
@@ -155,15 +165,79 @@
     });
   }
 
+
+  // ملاءمة الشريحة: المحتوى الذي تضيفه جيم (كروت برسوم) في قالب بإطار ثابت قد يكون أطول من الشريحة فيُقص أسفلها.
+  // لكل شريحة ظاهرة فيها بلوك بيانات: يُقاس أسفل محتوى الحاوية التي تضم البلوكات، وإن تجاوز حدّ الشريحة (أو إطارها
+  // المقصوص) تُصغَّر الحاوية من أعلاها بالنسبة اللازمة. التحويل في وسم مستقل بسمة مؤقتة لا تُحفظ مع الصفحة.
+  var fitCss = null, fitSeq = 0, fitTimer = 0;
+  function fitSoon() { if (fitTimer) clearTimeout(fitTimer); fitTimer = setTimeout(function () { fitTimer = 0; fitSlides(); }, 60); }
+  function clipOf(el, stop) {
+    for (var n = el.parentElement; n && n !== stop; n = n.parentElement) {
+      if (n.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;
+      var o = getComputedStyle(n); if (o.overflow !== 'visible' || o.overflowY !== 'visible') return n;
+    }
+    return stop;
+  }
+  function hostOf(block, clip) {
+    var n = block;
+    while (n.parentElement && n.parentElement !== clip) n = n.parentElement;
+    if (n.namespaceURI !== 'http://www.w3.org/1999/xhtml') { // داخل SVG القالب: الحاوية هي أول عنصر HTML داخل foreignObject
+      var fo = block.closest('foreignObject'); if (!fo) return null;
+      n = block; while (n.parentElement && n.parentElement !== fo) n = n.parentElement;
+    }
+    return n;
+  }
+  function contentBottom(host) {
+    var max = host.getBoundingClientRect().top, list = host.querySelectorAll('*'), i, e, r, cs;
+    for (i = 0; i < list.length && i < 2500; i++) {
+      e = list[i];
+      if (e.namespaceURI !== 'http://www.w3.org/1999/xhtml' && !(e.closest('[data-jeem-chart]') === null && e.tagName.toLowerCase() === 'svg')) continue;
+      var blk = e.closest('[data-jeem-chart]'); if (blk && blk !== e) continue;
+      r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+      cs = getComputedStyle(e);
+      if (cs.visibility === 'hidden' || ((cs.position === 'absolute' || cs.position === 'fixed') && !(e.textContent || '').trim() && !e.matches('[data-jeem-chart],[data-jeem-value]'))) continue;
+      if (r.bottom > max) max = r.bottom;
+    }
+    return max;
+  }
+  function fitSlides() {
+    if (!fitCss) { fitCss = document.getElementById('jeem-fit-css'); if (!fitCss) { fitCss = document.createElement('style'); fitCss.id = 'jeem-fit-css'; document.head.appendChild(fitCss); } }
+    var rules = [], hosts = [];
+    [].forEach.call(document.querySelectorAll('.slide,[data-slide]'), function (slide) {
+      if (slide.parentElement && slide.parentElement.closest('.slide,[data-slide],#jeem-strip')) return;
+      var sr = slide.getBoundingClientRect(); if (sr.width < 1 || sr.height < 1) return; // مخفية: تُعالج عند ظهورها
+      [].forEach.call(slide.querySelectorAll('[data-jeem-chart],[data-jeem-value]'), function (b) {
+        var clip = clipOf(b, slide), host = hostOf(b, clip);
+        if (!host || host === b && b.matches('[data-jeem-value]') || hosts.some(function (h) { return h.el === host; })) return;
+        hosts.push({ el: host, clip: clip });
+      });
+    });
+    [].forEach.call(document.querySelectorAll('[data-jeem-fit]'), function (x) { x.removeAttribute('data-jeem-fit'); });
+    fitCss.textContent = '';
+    hosts.forEach(function (h) {
+      var cr = h.clip.getBoundingClientRect(), top = h.el.getBoundingClientRect().top, bottom = contentBottom(h.el);
+      var room = cr.bottom - cr.height * 0.025 - top, need = bottom - top;
+      if (!(room > 0) || need <= room + 1) return;
+      var s = Math.max(0.2, room / need), k = 'f' + (++fitSeq), t = getComputedStyle(h.el).transform;
+      h.el.setAttribute('data-jeem-fit', k);
+      rules.push('[data-jeem-fit="' + k + '"]{transform:' + (t && t !== 'none' ? t + ' ' : '') + 'scale(' + s.toFixed(4) + ')!important;transform-origin:50% 0!important}');
+    });
+    fitCss.textContent = rules.join('\n');
+  }
+
   function renderAll() {
     ensureCss(); hideRegions();
     [].forEach.call(document.querySelectorAll('[data-jeem-chart]'), function (el) { if (!el.closest('#jeem-strip')) renderChart(el); });
     [].forEach.call(document.querySelectorAll('[data-jeem-value]'), renderValue);
+    fitSoon();
   }
-  window.JEEM_BLOCKS = { render: renderAll, renderChart: renderChart, renderValue: renderValue, spec: specOf, table: tableOf, format: fmtNum, palette: function (el, cfg) { return palette(el || document.body, cfg || {}); } };
+  window.JEEM_BLOCKS = { render: renderAll, renderChart: renderChart, renderValue: renderValue, spec: specOf, table: tableOf, format: fmtNum, fit: fitSlides, palette: function (el, cfg) { return palette(el || document.body, cfg || {}); } };
   if (document.getElementById('app-shell')) return; // داخل المنصة نفسها: الواجهة البرمجية فقط (معاينة نافذة «رسمة من بياناتي»)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAll); else renderAll();
   document.addEventListener('jeem:data', renderAll);
   window.addEventListener('jeem:slide', hideSoon);
+  window.addEventListener('jeem:slide', fitSoon); document.addEventListener('jeem:slide', fitSoon);
+  window.addEventListener('resize', fitSoon);
+  try { new MutationObserver(fitSoon).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); } catch (e) { /* بلا مراقبة */ }
   window.addEventListener('load', function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderAll); });
 })();
