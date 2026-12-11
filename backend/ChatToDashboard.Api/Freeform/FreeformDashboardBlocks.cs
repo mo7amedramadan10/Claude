@@ -17,8 +17,12 @@ public static class FreeformDashboardBlocks
 
     static string? Str(JsonElement w, string p) => w.ValueKind == JsonValueKind.Object && w.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
+    /// <summary>وصف البلوك بلا وسم: مؤشر (<see cref="Spec.Ref"/> = «qN.عمود») أو رسمة/جدول (<see cref="Spec.Cfg"/> = مواصفة data-jeem-chart).
+    /// يستخدمه <see cref="Markup"/> والمُركِّب الحتمي للشرائح (يضع البلوكات مكان رسوم القالب ومؤشراته).</summary>
+    public sealed record Spec(string Kind, string Type, string Title, string? Ref, JsonObject? Cfg);
+
     /// <summary>مواصفة البلوك من شكل العنصر في اللوحة وأعمدة نتيجته (منقولة من <c>ffdmAsIs</c> في الواجهة).</summary>
-    public static string Markup(JsonElement widget, string key, JsonArray rows)
+    public static Spec Describe(JsonElement widget, string key, JsonArray rows)
     {
         var t = (Str(widget, "type") ?? "").ToLowerInvariant();
         var title = Str(widget, "title") ?? "";
@@ -29,28 +33,36 @@ public static class FreeformDashboardBlocks
         var x = Has(xKey) ? xKey! : cols.FirstOrDefault(c => !IsNum(c)) ?? cols.FirstOrDefault() ?? "";
         var series = widget.ValueKind == JsonValueKind.Object && widget.TryGetProperty("series", out var s) && s.ValueKind == JsonValueKind.Array
             ? s.EnumerateArray().Where(e => Has(Str(e, "key"))).ToList() : new List<JsonElement>();
-        var cfg = new JsonObject();
         JsonNode y = series.Count > 1 ? new JsonArray(series.Select(e => (JsonNode?)JsonValue.Create(Str(e, "key"))).ToArray())
             : JsonValue.Create(series.Count == 1 ? Str(series[0], "key") : Has(yKey) ? yKey : cols.FirstOrDefault(c => IsNum(c) && c != x) ?? cols.LastOrDefault() ?? "")!;
         var yName = y is JsonValue yv ? yv.GetValue<string>() : null;
         if (t.Contains("kpi") || t.Contains("stat") || t.Contains("metric") || t == "number")
         {
             var col = Has(yKey) ? yKey! : cols.FirstOrDefault(IsNum) ?? yName ?? "";
-            return $"<div class=\"jeem-kpi-block\"><div class=\"jeem-kpi-value\" style=\"font-size:40px;font-weight:800;line-height:1.1\"><span data-jeem-value=\"{WebUtility.HtmlEncode(key + "." + col)}\" data-fmt=\"number\"></span></div><div class=\"jeem-kpi-label\">{WebUtility.HtmlEncode(title)}</div></div>";
+            return new Spec("kpi", "kpi", title, key + "." + col, null);
         }
         string type = t.Contains("table") ? "table"
             : new[] { ("bar", "bar"), ("column", "bar"), ("hbar", "bar"), ("line", "line"), ("area", "line"), ("forecast", "line"), ("pie", "pie"), ("donut", "donut"),
                       ("funnel", "funnel"), ("treemap", "treemap"), ("scatter", "scatter"), ("bubble", "scatter") }.FirstOrDefault(m => t == m.Item1 || t.StartsWith(m.Item1)).Item2
               ?? (t.Contains("radial") || t.Contains("gauge") ? "donut" : t.Contains("stage") ? "funnel" : "bar");
-        // بلا عنوان داخل البلوك: عنوان العنصر يكتبه الموديل عنوانًا للبطاقة/الشريحة (وإلا تكرّر مرتين)
-        cfg["q"] = key; cfg["type"] = type; cfg["x"] = x; cfg["y"] = y; cfg["fmt"] = "compact";
+        var cfg = new JsonObject { ["q"] = key, ["type"] = type, ["x"] = x, ["y"] = y, ["fmt"] = "compact" };
         var labels = new JsonObject();
         foreach (var e in series) if (Str(e, "label") is { Length: > 0 } l) labels[Str(e, "key")!] = l;
         if (labels.Count > 0) cfg["labels"] = labels;
         if (widget.ValueKind == JsonValueKind.Object && widget.TryGetProperty("stacked", out var st) && st.ValueKind == JsonValueKind.True) cfg["stacked"] = true;
         if (Str(widget, "centerLabel") is { Length: > 0 } cl) cfg["centerLabel"] = cl;
-        var json = cfg.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-        var h = type == "table" ? 360 : 320;
+        return new Spec(type == "table" ? "table" : "chart", type, title, null, cfg);
+    }
+
+    /// <summary>وسم البلوك الجاهز للموديل (بلا عنوان داخل البلوك: عنوان العنصر يكتبه الموديل عنوانًا للبطاقة/الشريحة، وإلا تكرّر مرتين).</summary>
+    public static string Markup(JsonElement widget, string key, JsonArray rows) => Markup(Describe(widget, key, rows));
+
+    public static string Markup(Spec sp)
+    {
+        if (sp.Kind == "kpi")
+            return $"<div class=\"jeem-kpi-block\"><div class=\"jeem-kpi-value\" style=\"font-size:40px;font-weight:800;line-height:1.1\"><span data-jeem-value=\"{WebUtility.HtmlEncode(sp.Ref)}\" data-fmt=\"number\"></span></div><div class=\"jeem-kpi-label\">{WebUtility.HtmlEncode(sp.Title)}</div></div>";
+        var json = sp.Cfg!.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        var h = sp.Type == "table" ? 360 : 320;
         return $"<div data-jeem-chart='{json.Replace("&", "&amp;").Replace("'", "&#39;")}' style=\"height:{h}px\"></div>";
     }
 

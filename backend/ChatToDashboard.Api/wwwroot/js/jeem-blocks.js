@@ -63,16 +63,31 @@
   function rgb(c) { var m = String(c || '').match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
   function lum(c) { var a = c.slice(0, 3).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
   function contrast(a, b) { var x = lum(a) + 0.05, y = lum(b) + 0.05; return x > y ? x / y : y / x; }
-  function backOf(el) { // أول خلفية غير شفافة من البلوك صعودًا، وإلا أبيض
+  function backOf(el) {
+    // الخلفية تحت منتصف البلوك فعلًا (قد تكون لوحة ملوّنة شقيقة للبلوك لا سلفًا له، كبطاقات القوالب المطلقة)، وإلا أول خلفية من البلوك صعودًا، وإلا أبيض
+    try {
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && document.elementsFromPoint) {
+        var list = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        for (var i = 0; i < list.length; i++) { if (el.contains(list[i])) continue; var c0 = rgb(getComputedStyle(list[i]).backgroundColor); if (c0[3] > 0.5) return c0.slice(0, 3); }
+      }
+    } catch (e) { /* بلا هندسة */ }
     for (var n = el; n && n.nodeType === 1; n = n.parentElement) { var c = rgb(getComputedStyle(n).backgroundColor); if (c[3] > 0.5) return c.slice(0, 3); }
     return [255, 255, 255];
   }
   function applyTheme(holder, el, cfg) {
-    var pal = palette(el, cfg), cs = getComputedStyle(el);
+    var pal = palette(el, cfg), cs = getComputedStyle(el), back = backOf(el);
+    // لون سلسلة لا يكاد يُرى على خلفية البلوك (ألوان القالب الزرقاء على لوحة زرقاء مثلًا): يُفتَّح على الداكنة ويُغمَّق على الفاتحة حتى يُقرأ
+    pal = pal.map(function (c) {
+      var v = rgbOf(c); if (!v || contrast(v, back) >= 1.8) return c;
+      var to = lum(back) > 0.4 ? 0 : 255, out = v;
+      for (var k = 0.3; k <= 0.9 && contrast(out, back) < 1.8; k += 0.15) out = v.map(function (x) { return Math.round(x + (to - x) * k); });
+      return 'rgb(' + out.join(',') + ')';
+    });
     pal.forEach(function (c, i) { if (i < 4) holder.style.setProperty('--chart-' + (i + 1), c); });
     if (pal[0]) holder.style.setProperty('--brand-blue', pal[0]);
     // لون النص الموروث قد يكون لخلفية أخرى (قالب ثقة: نص فاتح لمسرح داكن والشريحة بيضاء) فلا يُعتمد إلا إن كان مقروءًا على خلفية البلوك.
-    var bg = backOf(el), ink = cs.color;
+    var bg = back, ink = cs.color;
     if (contrast(rgb(ink), bg) < 3) ink = lum(bg) > 0.4 ? '#1B2430' : '#F2F4F7';
     holder.style.setProperty('--ink', ink); holder.style.setProperty('--ink-3', ink); holder.style.setProperty('--font', cs.fontFamily);
     holder.style.setProperty('--line', 'rgba(127,127,127,.22)'); holder.style.setProperty('--surface', 'rgb(' + bg.join(',') + ')');
@@ -111,6 +126,10 @@
     var cfg; try { cfg = JSON.parse(el.getAttribute('data-jeem-chart') || '{}'); } catch (e) { cfg = {}; }
     if (el.getAttribute('data-colors')) cfg.colors = el.getAttribute('data-colors').split(/[,\s]+/).filter(Boolean);
     if (el.__jb) { try { el.__jb.destroy(); } catch (e) {} el.__jb = null; }
+    // في شريحة مخفية لحظة الرسم لا تُعرف الخلفية تحته (فيُفترض أبيض): يُعاد رسمه مرة حين يظهر فيُضبط التباين على خلفيته الحقيقية
+    if (!(el.getBoundingClientRect().width > 0) && window.ResizeObserver && !el.__jbWait) {
+      try { el.__jbWait = new ResizeObserver(function () { if (el.getBoundingClientRect().width > 0) { el.__jbWait.disconnect(); renderChart(el); el.__jbWait = null; } }); el.__jbWait.observe(el); } catch (e2) { el.__jbWait = null; }
+    }
     el.innerHTML = '';
     if (cfg.title) { var t = document.createElement('div'); t.className = 'jb-title'; t.textContent = cfg.title; el.appendChild(t); }
     var rows = cfg.q ? rowsOf(cfg.q) : null;

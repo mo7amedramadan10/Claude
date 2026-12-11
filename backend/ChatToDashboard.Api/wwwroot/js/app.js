@@ -9772,6 +9772,8 @@ async function ffTrackPublish() {
 // تحويل اللوحة إلى تصميم حر (صفحة HTML بالموديل من مواصفة اللوحة وبياناتها) — تصميم جديد يُفتح، واللوحة تبقى في السجل
 async function ffTrackConvert(kind, tpl) {
   const d = state.dashboard; if (!d?.widgets?.length || FF.busy) return;
+  // نموذج شرائح جاهز مناسب (أو جزئيًا) → تركيب حتمي بلا موديل على شرائح النموذج نفسه
+  if (kind === 'slides' && tpl && tpl.page && ['good', 'partial'].includes(ffFitLevel(tpl)) && window.JEEM_COMPOSE) return ffTrackCompose(tpl);
   const to = FF_KINDS[kind].label + (tpl ? ` على نموذج «${tpl.name}»` : ''); const title = d.name || firstSentence(d.summary || '', 60) || 'لوحة متابعة';
   FF.busy = true; state.messages.push({ role: 'user', text: `حوّل هذه اللوحة إلى ${to} (صفحة HTML)` }); state.loading = true; renderMessages();
   ccSetLoading('ff-pane', `جارٍ التحويل إلى ${to}`, 'الموديل يبني صفحة HTML من عناصر اللوحة وبياناتها — قد يستغرق حتى دقيقة.');
@@ -9781,6 +9783,27 @@ async function ffTrackConvert(kind, tpl) {
     state.loading = false; state.messages.pop(); renderMessages(); FF.busy = false;
     FF.kind = kind; await ffOpen(res.design.id);
     ffPushMsg('bot', `هذه نسخة ${to} من لوحة «${title}» — اللوحة الأصلية باقية كما هي في السجل و«لوحات المتابعة». ${res.reply || ''}`);
+  } catch (e) { state.loading = false; state.messages.push({ role: 'bot', text: 'تعذّر التحويل: ' + e.message, error: true }); renderMessages(); }
+  finally { FF.busy = false; state.loading = false; ccSetLoading('ff-pane', null); }
+}
+// تحويل لوحة متابعة إلى شرائح نموذج جاهز بلا موديل: الخادم ينفّذ استعلامات العناصر (prepare)، والمُركِّب (jeem-compose.js) يبني الشرائح من
+// شرائح النموذج نفسه في إطار مخفي، ثم يُنشأ التصميم بالنتائج المحفوظة على الخادم (compose)
+async function ffTrackCompose(tpl) {
+  const d = state.dashboard; const lang = ffGalLangNow();
+  const title = d.name || firstSentence(d.summary || '', 60) || 'لوحة متابعة';
+  FF.busy = true; state.messages.push({ role: 'user', text: `حوّل هذه اللوحة إلى شرائح على نموذج «${tpl.name}»` }); state.loading = true; renderMessages();
+  ccSetLoading('ff-pane', 'جارٍ تركيب الشرائح', 'تُنفَّذ استعلامات العناصر ثم تُوضع رسومها ومؤشراتها مكان رسوم النموذج وأرقامه — بلا موديل.');
+  const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `(${r.status})`); return j; };
+  try {
+    const sources = ffCurrentSources();
+    const prep = await post('/api/freeform/from-dashboard/prepare', { dashboard: { name: d.name || null, summary: d.summary, widgets: d.widgets }, sources });
+    const page = await ffTemplatePageHtml(tpl, lang); if (!page) throw new Error('تعذّر تحميل صفحة النموذج.');
+    const subtitle = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'long', day: 'numeric', numberingSystem: 'latn' });
+    const c = await JEEM_COMPOSE.compose({ html: page, items: prep.items, title, subtitle, lang });
+    const res = await post('/api/freeform/from-dashboard/compose', { prepId: prep.prepId, html: c.html, title, templateKey: tpl.key, sources, placed: c.placed, skipped: (prep.skipped || []).length, notes: c.notes });
+    state.loading = false; state.messages.pop(); renderMessages(); FF.busy = false;
+    FF.kind = 'slides'; await ffOpen(res.design.id);
+    ffPushMsg('bot', `هذه نسخة شرائح من لوحة «${title}» على نموذج «${tpl.name}» — اللوحة الأصلية باقية كما هي. ${res.reply || ''}`);
   } catch (e) { state.loading = false; state.messages.push({ role: 'bot', text: 'تعذّر التحويل: ' + e.message, error: true }); renderMessages(); }
   finally { FF.busy = false; state.loading = false; ccSetLoading('ff-pane', null); }
 }

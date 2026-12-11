@@ -2634,3 +2634,29 @@ Object.assign(window.JEEM_I18N_EN_PATTERNS, {
   'فيه {} شريحة رسوم و{} شريحة مؤشرات و{} جدول تتسع لعناصر اللوحة': 'Has {1} chart slides, {2} KPI slides and {3} tables with room for the widgets',
   'فيه {} شريحة رسوم و{} جدول تتسع لعناصر اللوحة': 'Has {1} chart slides and {2} tables with room for the widgets',
 });
+// تحويل اللوحة إلى شرائح — المرحلة 2: التركيب الحتمي على شرائح النموذج
+Object.assign(window.JEEM_I18N_EN, {
+  'جارٍ تركيب الشرائح': 'Composing the slides',
+  'تُنفَّذ استعلامات العناصر ثم تُوضع رسومها ومؤشراتها مكان رسوم النموذج وأرقامه — بلا موديل.': "The widgets' queries run, then their charts and KPIs are placed where the template's charts and numbers are — no model.",
+  'تعذّر تحميل صفحة النموذج.': 'Could not load the template page.',
+  'النصوص الوصفية في الشرائح ما زالت نصوص النموذج — عدّلها من «✏️ تعديل» أو اطلبها هنا.': "The descriptive text on the slides is still the template's — edit it from “✏️ Edit” or ask for it here.",
+  'النموذج بلا شريحة مؤشرات — وُضعت المؤشرات على شريحة من تصميمه بلا أرقامه.': 'The template has no KPI slide — KPIs were placed on one of its slides.',
+  'النموذج بلا شريحة رسوم — وُضعت الرسوم على شرائح من تصميمه.': 'The template has no chart slide — charts were placed on its slides.',
+  'انتهت صلاحية التجهيز — أعد التحويل.': 'The preparation expired — convert again.',
+  'لا عنصر في اللوحة له بيانات تُنقل إلى الشرائح — حدّث اللوحة أولًا.': 'No widget in the dashboard has data to move to slides — refresh the dashboard first.',
+  'الصفحة المركّبة فارغة أو أكبر من الحد.': 'The composed page is empty or too large.',
+  'الصفحة المركّبة ليست شرائح.': 'The composed page is not slides.',
+  'النموذج غير موجود أو ليس شرائح.': 'The template does not exist or is not slides.',
+  'انتهت مهلة تحميل النموذج': 'Template load timed out',
+  'صفحة النموذج ليست شرائح': 'The template page is not slides',
+  'المؤشرات الرئيسية': 'Key indicators',
+});
+Object.assign(window.JEEM_I18N_EN_PATTERNS, {
+  'حوّل هذه اللوحة إلى شرائح على نموذج «{}»': 'Convert this dashboard to slides on the “{1}” template',
+  'هذه نسخة شرائح من لوحة «{}» على نموذج «{}» — اللوحة الأصلية باقية كما هي. {}': 'This is a slides version of the “{1}” dashboard on the “{2}” template — the original dashboard is unchanged. {3}',
+  'رُكّبت {} شريحة من شرائح النموذج نفسه بلا موديل: {} عنصرًا من اللوحة في أماكن الرسوم والمؤشرات، مربوطة ببياناتك وتتحدّث من «🔄 تحديث البيانات» وفي الرابط المنشور.': "{1} slides were composed from the template's own slides without a model: {2} dashboard widgets in the charts' and KPIs' places, bound to your data and refreshed from “🔄 Refresh data” and in the published link.",
+  '{} عنصرًا بلا بيانات لم يُنقل.': '{1} widgets without data were not moved.',
+  'بلغ العرض 40 شريحة — لم يُنقل {} عنصرًا.': 'The deck reached 40 slides — {1} widgets were not moved.',
+  'بلوكات البيانات في الصفحة المركّبة غير صالحة: {}': 'Data blocks in the composed page are invalid: {1}',
+  'تحويل لوحة المتابعة «{}» إلى شرائح': 'Convert the “{1}” dashboard to slides',
+});
