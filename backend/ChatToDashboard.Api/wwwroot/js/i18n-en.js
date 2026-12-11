@@ -2571,6 +2571,7 @@ Object.assign(window.JEEM_I18N_EN, {
 Object.assign(window.JEEM_I18N_EN, {
   'إخفاء الأدوات': 'Hide tools',
   'العودة إلى التصاميم': 'Back to designs',
+  'العرض والمعاينة': 'View & preview', 'التصميم': 'Design', 'الملف والإصدارات': 'File & versions', 'المشاركة والإرسال': 'Share & send',
   'العودة إلى معرض التصاميم': 'Back to the designs gallery',
   'الأدوات': 'Tools',
   'إظهار أزرار الأدوات': 'Show the tool buttons',

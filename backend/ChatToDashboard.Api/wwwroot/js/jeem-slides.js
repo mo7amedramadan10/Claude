@@ -53,7 +53,7 @@
     var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'js-tg';
     var bar = document.createElement('div'); bar.className = 'js-bar';
     var row = document.createElement('div'); row.className = 'js-row'; row.setAttribute('role', 'tablist');
-    var cnt = document.createElement('span'); cnt.className = 'js-cnt';
+    var cnt = document.createElement('span'); cnt.className = 'js-cnt'; cnt.dir = 'ltr'; // «8 / 13» لا «13 / 8» داخل شريط RTL
     bar.appendChild(row); bar.appendChild(cnt); root.appendChild(tg); root.appendChild(bar); document.body.appendChild(root);
     function setLabel() { var en = document.documentElement.dir === 'ltr', t = en ? (hidden ? 'Show thumbnails' : 'Hide thumbnails') : (hidden ? 'إظهار المصغّرات' : 'إخفاء المصغّرات'); if (side) { tg.textContent = hidden ? (en ? '▸' : '◂') : (en ? '◂' : '▸'); tg.setAttribute('aria-label', t); tg.title = t; } else { tg.textContent = (hidden ? '▴ ' : '▾ ') + t; tg.removeAttribute('aria-label'); tg.title = ''; } }
     function setHidden(h) { hidden = h; root.classList.toggle('hid', h); setLabel(); tg.setAttribute('aria-expanded', h ? 'false' : 'true'); try { localStorage.setItem('jeemStripHidden', h ? '1' : '0'); } catch (e) {} }
@@ -93,12 +93,16 @@
       th.addEventListener('click', function () { goTo(list, k); setTimeout(mark, 60); });
       row.appendChild(th); thumbs.push(th); renderThumb(k);
     });
-    function mark() { var i = currentIndex(list); thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); cnt.textContent = (i + 1) + ' / ' + list.length; var on = thumbs[i], sc = on && on.parentElement; if (sc) try { var a = on.getBoundingClientRect(), c = sc.getBoundingClientRect(); var dx = (a.left + a.width / 2) - (c.left + c.width / 2), dy = (a.top + a.height / 2) - (c.top + c.height / 2); if (side) { if (Math.abs(dy) > 2) sc.scrollBy({ top: dy, behavior: reduced ? 'auto' : 'smooth' }); } else if (Math.abs(dx) > 2) sc.scrollBy({ left: dx, behavior: reduced ? 'auto' : 'smooth' }); } catch (e) {} } // تمرير الشريط أفقيًا فقط بلا scrollIntoView
+    // تمرير الشريط إلى المصغّرة النشطة فقط عند تغيّر الشريحة فعلًا (أو force)، ولا أثناء تمرير المستخدم للشريط بنفسه —
+    // كان يُستدعى مع كل تغيّر صنف في الصفحة (حركات القوالب) ومع كل تمرير، فيُرجع الشريط كلما مرّره المستخدم.
+    var lastIdx = -1, userAt = 0;
+    ['wheel', 'touchstart', 'touchmove', 'keydown'].forEach(function (ev) { row.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true }); });
+    function mark(force) { var i = currentIndex(list); thumbs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); cnt.textContent = (i + 1) + ' / ' + list.length; var moved = i !== lastIdx; lastIdx = i; if (force !== true && (!moved || Date.now() - userAt < 1500)) return; var on = thumbs[i], sc = on && on.parentElement; if (sc) try { var a = on.getBoundingClientRect(), c = sc.getBoundingClientRect(); var dx = (a.left + a.width / 2) - (c.left + c.width / 2), dy = (a.top + a.height / 2) - (c.top + c.height / 2); if (side) { if (Math.abs(dy) > 2) sc.scrollBy({ top: dy, behavior: reduced ? 'auto' : 'smooth' }); } else if (Math.abs(dx) > 2) sc.scrollBy({ left: dx, behavior: reduced ? 'auto' : 'smooth' }); } catch (e) {} } // تمرير الشريط أفقيًا فقط بلا scrollIntoView
     var pending = null; function rerender() { clearTimeout(pending); pending = setTimeout(function () { list.forEach(function (_, k) { renderThumb(k); }); mark(); }, 250); }
     try { new MutationObserver(function (ms) { var touched = false; ms.forEach(function (m) { if (m.type === 'attributes') { if (m.attributeName === 'class') mark(); } else touched = true; }); if (touched) rerender(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true, characterData: true }); } catch (e) {}
-    window.addEventListener('scroll', mark, { passive: true }); window.addEventListener('resize', function () { announceHeight(); rerender(); });
-    window.addEventListener('jeem:slide', mark);
-    setHidden(hidden); mark(); setTimeout(rerender, 800);
+    window.addEventListener('scroll', function () { mark(); }, { passive: true }); window.addEventListener('resize', function () { announceHeight(); rerender(); });
+    window.addEventListener('jeem:slide', function () { mark(); });
+    setHidden(hidden); mark(true); setTimeout(rerender, 800);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 50); }); else setTimeout(build, 50);
 })();

@@ -13362,6 +13362,93 @@ function ffCompactToolbar() {
 el('ff-tools-toggle').setAttribute('aria-label', 'العودة إلى التصاميم');
 el('ff-tools-toggle').addEventListener('click', () => el('ff-new-btn').click());
 ffCompactToolbar();
+// تجميع أدوات العمود في تصنيفات (بطلب المستخدم: الأدوات كثيرة): زر لكل تصنيف يفتح لوحة عائمة بأدواته بأسمائها.
+// «تعديل» و«نشر» وتنبيه «تغيّرت البيانات» تبقى ظاهرة مباشرة. الأزرار تُنقل كما هي (بمعرّفاتها ومستمعاتها)،
+// والتصنيف يختفي حين تُخفى كل أدواته، وعليه نقطة حين تكون إحدى أدواته مفعّلة (مثل معاينة الجوال).
+const FF_TOOL_CATS = [
+  { key: 'view', label: 'العرض والمعاينة', icon: 'eye', ids: ['ff-mobile', 'ff-present', 'ff-replay', 'ff-open', 'ff-print', 'ff-tk-mobile'] },
+  { key: 'design', label: 'التصميم', icon: 'palette', ids: ['ff-identity', 'ff-code'] },
+  { key: 'data', label: 'البيانات', icon: 'database', ids: ['ff-refresh', 'ff-records', 'ff-tk-data', 'ff-tk-refresh'] },
+  { key: 'file', label: 'الملف والإصدارات', icon: 'layers', ids: ['ff-versions-btn', 'ff-import-into', 'ff-download', 'ff-convert', 'ff-tk-convert'] },
+  { key: 'share', label: 'المشاركة والإرسال', icon: 'share', ids: ['ff-email', 'ff-share', 'ff-live', 'ff-link', 'ff-tk-email', 'ff-tk-link'] }
+];
+const FF_CAT = { open: null };
+function ffCatClose(focus) {
+  const c = FF_CAT.open; if (!c) return; FF_CAT.open = null;
+  c.panel.classList.add('hidden'); c.btn.setAttribute('aria-expanded', 'false');
+  c.panel.querySelectorAll('.dropdown-panel').forEach(p => p.classList.add('hidden')); c.panel.querySelectorAll('[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (focus) c.btn.focus({ preventScroll: true });
+}
+function ffCatPlace(c) {
+  const rail = el('ff-toolrail'), r = c.btn.getBoundingClientRect(), rr = rail.getBoundingClientRect(), p = c.panel;
+  const vertical = getComputedStyle(rail).flexDirection === 'column';
+  p.style.left = p.style.right = 'auto';
+  const w = p.offsetWidth, h = p.offsetHeight;
+  if (vertical) {
+    // العمود في طرف مساحة العمل: اللوحة تُفتح نحو الداخل
+    const x = rr.left > innerWidth / 2 ? rr.left - w - 6 : rr.right + 6;
+    p.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
+    p.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top)) + 'px';
+  } else {
+    p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    p.style.top = (r.bottom + 6) + 'px';
+  }
+}
+function ffCatSync(c) {
+  const kids = [...c.panel.querySelectorAll(':scope > .btn, :scope > .dropdown > .btn')];
+  const vis = kids.filter(b => !b.classList.contains('hidden') && !b.closest('.dropdown')?.classList.contains('hidden'));
+  c.wrap.classList.toggle('hidden', !vis.length);
+  c.btn.classList.toggle('ff-cat-active', vis.some(b => b.getAttribute('aria-pressed') === 'true'));
+  if (!vis.length && FF_CAT.open === c) ffCatClose();
+}
+(function ffBuildToolCats() {
+  el('ff-toolrail').querySelectorAll('.dk-actions').forEach(group => {
+    const pin = group.querySelector('#ff-edit-text, #ff-tk-edit');
+    let after = pin || null;
+    FF_TOOL_CATS.forEach(cat => {
+      const nodes = cat.ids.map(id => el(id)).filter(b => b && group.contains(b)).map(b => b.closest('.dk-actions > *'));
+      if (!nodes.length) return;
+      const wrap = document.createElement('div'); wrap.className = 'ff-cat';
+      const pid = `ff-cat-${cat.key}-${group.id || 'main'}`;
+      wrap.innerHTML = `<button type="button" class="btn btn-sm btn-ghost ff-cat-btn" aria-haspopup="true" aria-expanded="false" aria-controls="${pid}" aria-label="${esc(cat.label)}"><span class="ff-ti" aria-hidden="true"><svg class="icon"><use href="#i-${cat.icon}"/></svg></span><span class="ff-tl">${esc(cat.label)}</span><span class="ff-cat-dot" aria-hidden="true"></span></button><div class="ff-cat-panel hidden" id="${pid}" role="group" aria-label="${esc(cat.label)}"><div class="ff-cat-head">${esc(cat.label)}</div></div>`;
+      const btn = wrap.firstElementChild, panel = wrap.lastElementChild;
+      nodes.forEach(n => panel.appendChild(n));
+      if (after) after.after(wrap); else group.prepend(wrap); after = wrap;
+      const c = { btn, panel, wrap };
+      btn.addEventListener('click', e => {
+        e.stopPropagation(); closeAllDropdowns();
+        const was = FF_CAT.open === c; ffCatClose(); if (was) return;
+        FF_CAT.open = c; panel.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true'); ffCatPlace(c);
+        el('ff-tip')?.classList.add('hidden');
+        if (e.detail === 0) setTimeout(() => panel.querySelector('.btn:not(.hidden):not(:disabled)')?.focus(), 0);
+      });
+      // أداة عادية تُغلق اللوحة بعد تنفيذها؛ زر قائمة منسدلة يفتح قائمته فوقها، واختيار بند منها يغلق الاثنتين
+      panel.addEventListener('click', e => {
+        const b = e.target.closest('.btn, .dropdown-item'); if (!b) return;
+        if (b.matches('[aria-haspopup]')) return;
+        if (b.closest('.dropdown-panel') && !b.matches('button.dropdown-item, #ff-restore')) return;
+        setTimeout(() => ffCatClose(), 0);
+      }, true);
+      panel.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !e.target.closest('.dropdown-panel')) { e.preventDefault(); e.stopPropagation(); ffCatClose(true); return; }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) || e.target.closest('.dropdown-panel')) return;
+        const items = [...panel.querySelectorAll(':scope > .btn, :scope > .dropdown > .btn')].filter(b => b.offsetParent && !b.disabled);
+        const i = items.indexOf(document.activeElement); if (!items.length) return;
+        e.preventDefault();
+        const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[n].focus();
+      });
+      const mo = new MutationObserver(() => ffCatSync(c));
+      panel.querySelectorAll('.btn, .dropdown').forEach(x => mo.observe(x, { attributes: true, attributeFilter: ['class', 'aria-pressed'] }));
+      ffCatSync(c);
+    });
+  });
+  document.addEventListener('click', e => { if (FF_CAT.open && !FF_CAT.open.wrap.contains(e.target)) ffCatClose(); });
+  window.addEventListener('resize', () => ffCatClose());
+  // النقر داخل معاينة التصميم (إطار) لا يصل إلى المستند؛ انتقال التركيز إليه يغلق اللوحة
+  window.addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') ffCatClose(); }, 0));
+  el('ff-toolrail').addEventListener('scroll', () => ffCatClose());
+})();
 // تلميح عائم لاسم زر الأدوات ووصفه (العمود يقص ما يخرج منه فلا يصلح تلميح داخله)
 (function ffToolTips() {
   const rail = el('ff-toolrail'); const tip = document.createElement('div');
@@ -13380,7 +13467,7 @@ ffCompactToolbar();
     tip.style.left = Math.max(8, Math.min(innerWidth - t.width - 8, x)) + 'px';
     tip.style.top = Math.max(8, Math.min(innerHeight - t.height - 8, y)) + 'px';
   };
-  const btnOf = e => e.target.closest?.('#ff-toolrail .btn');
+  const btnOf = e => { const b = e.target.closest?.('#ff-toolrail .btn'); return b && !b.closest('.ff-cat-panel') && !FF_CAT.open ? b : null; };
   rail.addEventListener('pointerover', e => { const b = btnOf(e); if (b) show(b); });
   rail.addEventListener('pointerleave', hide);
   rail.addEventListener('focusin', e => { const b = btnOf(e); if (b && b.matches(':focus-visible')) show(b); });
@@ -13389,7 +13476,8 @@ ffCompactToolbar();
   rail.querySelectorAll('.dropdown-panel').forEach(panel => new MutationObserver(() => {
     if (panel.classList.contains('hidden')) { panel.style.cssText = ''; return; }
     const btn = panel.parentElement.querySelector(':scope > .btn'); if (!btn) return;
-    const r = btn.getBoundingClientRect(), rr = rail.getBoundingClientRect(), rtl = document.documentElement.dir !== 'ltr';
+    const host = btn.closest('.ff-cat-panel') || rail;
+    const r = btn.getBoundingClientRect(), rr = host.getBoundingClientRect(), rtl = rr.left < innerWidth / 2;
     const vertical = getComputedStyle(rail).flexDirection === 'column';
     Object.assign(panel.style, { position: 'fixed', zIndex: 85, margin: 0, insetInlineStart: 'auto', insetInlineEnd: 'auto', right: 'auto', left: 'auto' });
     if (vertical) {
