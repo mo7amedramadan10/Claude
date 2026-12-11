@@ -19199,7 +19199,8 @@ function awItems(o = AW) {
     if ((o.kpiMt || '') !== '' && String(r[4]) !== o.kpiMt) continue;
     if (q && !kpiNorm(r[2] + ' ' + r[3]).includes(kpiNorm(q))) continue;
     const c = KPI_LIB.cats[r[0]];
-    out.push({ key: awKey('kpi', i), kind: 'kpi', id: i, title: r[2], desc: `${r[3]} · ${c[0]}`, icon: '🔢', type: 'kpi', tag: KPI_LIB.mtypes[r[4]] });
+    const shp = KPI_SHAPES.has(r[6]) ? r[6] : 'kpi';
+    out.push({ key: awKey('kpi', i), kind: 'kpi', id: i, title: r[2], desc: `${r[3]} · ${c[0]}`, icon: KPI_SHAPE_ICON[shp], type: shp, peek: shp, tag: KPI_LIB.mtypes[r[4]] });
   }
   return out;
 }
@@ -19254,7 +19255,7 @@ function awPeekSvg(shape) {
   return '';
 }
 function awPeekHtml(it) {
-  let shape = it.kind === 'kpi' ? 'kpi' : it.kind === 'raw' ? ({ comparison: 'bar', trend: 'line', kpi: 'kpi', distribution: 'pie', table: 'table' })[it.id] || 'bar' : it.peek || it.type || 'bar';
+  let shape = it.kind === 'kpi' ? (it.peek || 'kpi') : it.kind === 'raw' ? ({ comparison: 'bar', trend: 'line', kpi: 'kpi', distribution: 'pie', table: 'table' })[it.id] || 'bar' : it.peek || it.type || 'bar';
   const note = it.kind === 'kpi' ? 'أرقام توضيحية — القيمة الفعلية تُحسب من بياناتك بعد الإضافة' : it.kind === 'raw' ? 'تختار المصدر والمقياس بنفسك، وهذا الشكل الناتج' : 'أرقام توضيحية — يُبنى من بياناتك بعد الإضافة';
   if (shape === 'kpi') {
     const sv = awSampleValue(it.tag || '');
@@ -19366,8 +19367,11 @@ function awNextRaw() {
   el('wizard-next').classList.add('hidden'); el('wizard-modal').classList.remove('hidden'); renderWizardStep(); loadWizardFields();
 }
 // جسم بناء عنصر من «عناصر جاهزة» أو «مكتبة المؤشرات» (مشترك بين «إضافة عناصر» في اللوحة و«من المكتبة» في تصميم حر)
+// الشكل المقترح لمؤشر المكتبة (العنصر السابع في صفه، اختياري): رقم افتراضيًا
+const KPI_SHAPES = new Set(['kpi', 'line', 'bar', 'pie']);
+const KPI_SHAPE_ICON = { kpi: '🔢', line: '📈', bar: '📊', pie: '🥧' };
 function awItemBody(it) {
-  if (it.kind === 'kpi') { const r = KPI_LIB.rows[it.id], c = KPI_LIB.cats[r[0]]; const [t, sql] = r[5] || ['', '']; return { ref: { kind: 'kpi', key: String(it.id), kpiName: r[2], kpiNameEn: r[3], kpiCategory: c[0], kpiCategoryIndex: r[0], kpiMeasureType: r[4], kpiMeasureTypeLabel: KPI_LIB.mtypes[r[4]], kpiTable: t, kpiSql: sql }, title: r[2], type: 'kpi' }; }
+  if (it.kind === 'kpi') { const r = KPI_LIB.rows[it.id], c = KPI_LIB.cats[r[0]]; const [t, sql] = r[5] || ['', '']; return { ref: { kind: 'kpi', key: String(it.id), kpiName: r[2], kpiNameEn: r[3], kpiCategory: c[0], kpiCategoryIndex: r[0], kpiMeasureType: r[4], kpiMeasureTypeLabel: KPI_LIB.mtypes[r[4]], kpiTable: t, kpiSql: sql }, title: r[2], type: KPI_SHAPES.has(r[6]) ? r[6] : 'kpi' }; }
   return { ref: { kind: 'widget', key: it.id }, title: it.title, type: it.type, prompt: it.desc };
 }
 async function awAddSelected(items) {

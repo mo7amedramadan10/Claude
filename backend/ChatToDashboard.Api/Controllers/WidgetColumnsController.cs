@@ -230,7 +230,14 @@ public class WidgetColumnsController : ControllerBase
                     if (err is not null) { errors[i] = err; continue; }
                     prompt = p;
                     if (r.Kind == TemplateKinds.Widget && BuiltinTemplates.FindWidget(r.Key) is { } bw) { if (string.IsNullOrWhiteSpace(title)) title = bw.Title; if (string.IsNullOrWhiteSpace(it.Type)) type = bw.Category == "table" ? "table" : bw.Category == "chart" ? "bar" : "kpi"; }
-                    if (r.Kind == TemplateKinds.Kpi) { type = "kpi"; if (string.IsNullOrWhiteSpace(title)) title = r.KpiName ?? ""; if (required is { Count: > 0 }) { table = required[0].Table; sql = required[0].Sql; } }
+                    if (r.Kind == TemplateKinds.Kpi)
+                    {
+                        // مؤشر المكتبة يحمل شكله المقترح (رقم/خط/أعمدة/دائري)؛ مسودة الاستعلام رقم واحد فلا تُمرَّر إلا لشكل «رقم»
+                        type = type is "line" or "bar" or "pie" ? type : "kpi";
+                        if (string.IsNullOrWhiteSpace(title)) title = r.KpiName ?? "";
+                        if (required is { Count: > 0 }) { table = required[0].Table; if (type == "kpi") sql = required[0].Sql; }
+                        if (type != "kpi") prompt = (prompt ?? "") + (type == "line" ? "\nاعرضه اتجاهًا عبر الزمن (قيمته لكل فترة)." : "\nاعرضه مقسّمًا حسب البعد الأنسب في البيانات (" + (type == "pie" ? "حصص من الإجمالي" : "مقارنة بين الفئات") + ").");
+                    }
                 }
             }
             catch (Exception ex) { errors[i] = ex.Message; continue; }
