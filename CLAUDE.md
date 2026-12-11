@@ -3470,3 +3470,13 @@ naming policy تلقائية في السيريلايزر.
   وتطبيق الجوال تصفّر المتغيّرين (`--jeem-strip-w:0px!important` في `PageRenderService.QuietCss` و`FF_THUMB_QUIET` و`m/app.js`، عامل الخدمة `jeem-m-v6`).
 - تحقق Playwright: المعاينة (1400 عربي/إنجليزي، 390) بلا رأس والإصدارات والاستعادة وEscape؛ والشريط على كل نماذج الشرائح (عربي/إنجليزي × 1200/390): جانبي/سفلي
   بحسب العرض، بلا تداخل مع الشريحة، بلا أخطاء JS.
+
+## الدفعة الرابعة من نماذج الشرائح الجاهزة (2026-12-11) ✅
+
+- دُمج فرع `templates/batch-1` مرة رابعة: 16 نموذج شرائح جديدًا (Q077–Q086: sl-strategic-overview، sl-stratum-business، sl-swot-tows،
+  sl-togaf-adm، sl-tombstone-presentation، sl-universal-purpose-business، sl-vibrant-company-profile، sl-vision-slide،
+  sl-vision-strategy-transformation، sl-visual-corporate-profile، sl-vmost-analysis/framework/model/pyramid،
+  sl-wellness-brand-product-presentation، sl-who-we-are). المحمِّل في السجل «241 loaded, 0 rejected»؛ الشرائح 242 مع «الأزرق المؤسسي».
+  أعداد `home.html`: الشرائح 242، والمجموع «+490». أُصلحت هنا أوصاف صور (`alt`) عربية في `sl-visual-corporate-profile/en.html`.
+- تحقق: 500/500، و64 تحميل صفحة في Playwright (16 × عربي/إنجليزي × 1280/390): صفر أخطاء JS وصور مكسورة وتمرير أفقي، عدد الشرائح = الأقسام،
+  `goToSlide` معرَّفة، الاتجاه صحيح، والشريط الجانبي للمصغّرات بلا تداخل.
