@@ -4478,7 +4478,7 @@ body.ff-full-on { overflow: hidden; }
 .os-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .os-card.off { opacity: .72; }
 .os-card-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.os-ico { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--brand, #127DBD) 12%, var(--surface)); color: var(--brand, #127DBD); }
+.os-ico { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--brand-blue) 12%, var(--surface)); color: var(--brand-blue); }
 .os-ico .icon { width: 20px; height: 20px; }
 .os-card-t { min-width: 0; flex: 1; }
 .os-card-t strong { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4500,10 +4500,10 @@ body.ff-full-on { overflow: hidden; }
 .os-tools input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
 .os-cats { display: flex; gap: 6px; flex-wrap: wrap; }
 .os-cat { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
-.os-cat[aria-pressed="true"] { background: var(--brand, #127DBD); border-color: var(--brand, #127DBD); color: #fff; }
+.os-cat[aria-pressed="true"] { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; }
 .os-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
 .os-pick { text-align: start; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; font: inherit; min-width: 0; }
-.os-pick:hover, .os-pick:focus-visible { border-color: var(--brand, #127DBD); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, #127DBD) 16%, transparent); outline: none; }
+.os-pick:hover, .os-pick:focus-visible { border-color: var(--brand-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 16%, transparent); outline: none; }
 .os-pick strong { display: block; font-size: 13.5px; }
 .os-pick small { color: var(--ink-3); font-size: 12px; line-height: 1.5; display: block; margin-top: 2px; }
 #os-form .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
@@ -4729,9 +4729,9 @@ body.ff-full-on { overflow: hidden; }
 .jeem-scope .dd-tpl-cell { width: 100%; min-width: 96px; min-height: 30px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px;
   background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm, 13px); }
 .jeem-scope .dd-tpl-cell:hover { border-color: var(--line); }
-.jeem-scope .dd-tpl-cell:focus { outline: none; border-color: var(--brand, #127DBD); background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand, #127DBD) 25%, transparent); }
+.jeem-scope .dd-tpl-cell:focus { outline: none; border-color: var(--brand-blue); background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-blue) 25%, transparent); }
 .jeem-scope .dd-tpl-cell.bad { border-color: var(--danger, #C0392B); background: color-mix(in srgb, var(--danger, #C0392B) 8%, var(--surface)); }
-.jeem-scope .dd-tpl-newrow td { background: color-mix(in srgb, var(--brand, #127DBD) 6%, var(--surface)); }
+.jeem-scope .dd-tpl-newrow td { background: color-mix(in srgb, var(--brand-blue) 6%, var(--surface)); }
 .jeem-scope .dd-tpl-newrow .dd-tpl-cell { border-color: var(--line); background: var(--surface); }
 .jeem-scope .dd-tpl-table .dd-tpl-act { width: 1%; white-space: nowrap; text-align: center; }
 
@@ -4961,3 +4961,24 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 }
 /* أزرار داخل لوحات عمود الأدوات المنسدلة (كاستعادة الإصدار) بحجمها الطبيعي لا بحجم أيقونة العمود */
 .jeem-scope .ff-toolrail .dropdown-panel .btn { width: 100%; min-width: 0; height: auto; min-height: 36px; padding: 8px 14px; border-radius: 10px; }
+
+/* زر «إضافة مؤشر أو عنصر» في وضع التحرير: أوضح من الأزرار الشفافة المجاورة (إطار وخلفية بلون الهوية) */
+.jeem-scope .btn.add-widget-strong {
+  background: color-mix(in srgb, var(--brand-blue) 10%, var(--surface));
+  color: var(--brand-blue); border: 1.5px solid var(--brand-blue);
+  font-weight: 700; gap: 6px;
+}
+.jeem-scope .btn.add-widget-strong:hover { background: var(--brand-blue); color: #fff; }
+.jeem-scope .btn.add-widget-strong:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.jeem-scope .btn.add-widget-strong.hidden { display: none; }
+
+/* عمود أدوات «التصاميم» بأيقونات خطية موحّدة بدل الرموز الملوّنة: لون واحد هادئ، تمييز عند التمرير، وحالة مفعّلة واضحة */
+.jeem-scope .ff-toolrail .btn { color: var(--ink-2); background: transparent; border-color: transparent; transition: background .15s, color .15s; }
+.jeem-scope .ff-toolrail .btn .ff-ti, .jeem-scope .ff-toolrail .ff-tt-ic { display: inline-flex; align-items: center; justify-content: center; }
+.jeem-scope .ff-toolrail .btn .ff-ti .icon, .jeem-scope .ff-toolrail .ff-tt-ic .icon { width: 20px; height: 20px; stroke-width: 1.75; }
+.jeem-scope .ff-toolrail .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.jeem-scope .ff-toolrail .btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+.jeem-scope .ff-toolrail .btn[aria-pressed="true"], .jeem-scope .ff-toolrail .btn[aria-expanded="true"]:not(.ff-tools-toggle) { background: var(--blue-50); color: var(--brand-blue); }
+.jeem-scope .ff-toolrail .btn:disabled { color: var(--ink-3); opacity: .45; }
+.jeem-scope .ff-toolrail #ff-stale { color: var(--warn, #B45309); }
+.jeem-scope .ff-toolrail #ff-publish:hover, .jeem-scope .ff-toolrail #ff-tk-publish:hover { background: var(--blue-700); color: #fff; }

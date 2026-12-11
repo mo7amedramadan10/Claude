@@ -2,7 +2,8 @@
 // يُحمَّل قبل app.js. المفتاح = النص العربي كما يظهر في الصفحة (عقدة نص أو placeholder/title/aria-label)، ويُطابَق جزئيًا مع
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
-window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
+  'إضافة مؤشر أو عنصر': 'Add KPI or widget',}, {
   // صفحة البيانات الكاملة ومُدخلو البيانات
   "افتح في تبويب جديد": "Open in a new tab",
   "صفحة البيانات كاملة في تبويب مستقل — رابطها يُشارَك مع من يُدخل البيانات": "The full data page in its own tab — share its link with whoever enters the data",

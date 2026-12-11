@@ -365,8 +365,8 @@
       <button type="button" id="btn-manage-roles" class="btn btn-ghost hidden" title="إدارة من يملك صلاحية الوصول لهذه اللوحة">
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"/></svg><span class="btn-label">إدارة الصلاحيات</span>
       </button>
-      <button type="button" id="btn-add-widget" class="btn btn-ghost hidden">
-        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">إضافة عنصر</span>
+      <button type="button" id="btn-add-widget" class="btn add-widget-strong hidden">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">إضافة مؤشر أو عنصر</span>
       </button>
     </div>
     <div id="dash"></div>
@@ -1540,7 +1540,7 @@
     <!-- قائمة الأدوات: عمود أيقونات في أقصى طرف مساحة العمل (يسار في العربية) يُطوى ويُفتح ويُحفظ اختياره لكل متصفح؛
          لا تظهر إلا لتصميم أو لوحة مفتوحة. اسم كل زر تلميح يظهر عند التمرير أو التركيز. -->
     <nav id="ff-toolrail" class="ff-toolrail" aria-label="أدوات التصميم">
-      <button type="button" id="ff-tools-toggle" class="btn btn-sm btn-ghost ff-tools-toggle" aria-expanded="true" title="إخفاء أزرار الأدوات لمساحة أوسع"><span class="ff-tt-ic" aria-hidden="true">⇥</span><span class="btn-label">إخفاء الأدوات</span></button>
+      <button type="button" id="ff-tools-toggle" class="btn btn-sm btn-ghost ff-tools-toggle" aria-expanded="true" title="إخفاء أزرار الأدوات لمساحة أوسع"><span class="ff-tt-ic" aria-hidden="true"><svg class="icon"><use href="#i-collapse"/></svg></span><span class="btn-label">إخفاء الأدوات</span></button>
       <div class="dk-actions">
         <!-- الإصدارات (كانت في رأس مساحة العمل المحذوف من العرض): قائمة الإصدارات وزر الاستعادة داخل لوحة منسدلة -->
         <div class="dropdown" id="ff-version-dropdown">
@@ -1699,7 +1699,7 @@
       <div id="ff-tk-edit-bar" class="ff-edit-bar hidden" role="status">
         <span>✏️ وضع التحرير: غيّر الحجم والنوع من قائمة ⋮ على كل عنصر، اسحب لإعادة الترتيب، وانقر على عنوان اللوحة أو أي عنصر لتعديله. <small class="muted" id="ff-tk-save-status"></small></span>
         <span class="grow"></span>
-        <button type="button" id="ff-tk-add" class="btn btn-sm btn-ghost">＋ إضافة عنصر</button>
+        <button type="button" id="ff-tk-add" class="btn btn-sm add-widget-strong"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>إضافة مؤشر أو عنصر</button>
         <button type="button" id="ff-tk-undo" class="btn btn-sm btn-ghost" title="تراجع">↶ تراجع</button>
         <button type="button" id="ff-tk-redo" class="btn btn-sm btn-ghost" title="إعادة">↷ إعادة</button>
         <button type="button" id="ff-tk-edit-done" class="btn btn-sm btn-primary">إنهاء التحرير</button>

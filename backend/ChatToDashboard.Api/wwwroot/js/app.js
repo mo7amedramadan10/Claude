@@ -13325,6 +13325,15 @@ try { ffSetChatHidden(localStorage.getItem('ffChatOpen') !== '1', false); } catc
 const FF_TOOL_KEEP = new Set(['ff-edit-text', 'ff-tk-edit', 'ff-publish', 'ff-tk-publish']);
 // أيقونة افتراضية لأزرار يكتب الكود نصها بلا رمز
 const FF_TOOL_ICON = { 'ff-publish': '🚀', 'ff-tk-publish': '🚀' };
+// أيقونات خطية موحّدة من مكتبة المنصة (icons.js) بدل الرموز التعبيرية الملوّنة — بطلب المستخدم: شكل أكثر احترافية
+const FF_TOOL_SVG = {
+  'ff-versions-btn': 'history', 'ff-restore': 'undo', 'ff-stale': 'alert', 'ff-present': 'expand', 'ff-replay': 'refresh',
+  'ff-print': 'printer', 'ff-edit-text': 'edit', 'ff-tk-edit': 'edit', 'ff-identity': 'palette', 'ff-mobile': 'phone',
+  'ff-tk-mobile': 'phone', 'ff-code': 'code', 'ff-open': 'external', 'ff-download': 'download', 'ff-import-into': 'upload',
+  'ff-refresh': 'refresh', 'ff-tk-refresh': 'refresh', 'ff-convert': 'swap', 'ff-tk-convert': 'swap', 'ff-records': 'notes',
+  'ff-email': 'mail', 'ff-tk-email': 'mail', 'ff-share': 'users', 'ff-live': 'video', 'ff-link': 'link', 'ff-tk-link': 'link',
+  'ff-tk-data': 'database', 'ff-publish': 'publish', 'ff-tk-publish': 'publish'
+};
 function ffCompactBtn(b) {
   if (b.querySelector(':scope > .ff-tl')) return;
   const count = b.querySelector('.ff-rec-count');
@@ -13333,12 +13342,13 @@ function ffCompactBtn(b) {
   const m = txt.match(/^([^\p{L}\p{N}\s]+)\s*(.*)$/u);
   const icon = m && m[2] ? m[1] : (FF_TOOL_ICON[b.id] || ''), label = m && m[2] ? m[2] : txt;
   [...b.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
-  b.insertAdjacentHTML('afterbegin', `${icon ? `<span class="ff-ti" aria-hidden="true">${esc(icon)}</span>` : ''}<span class="ff-tl">${esc(label)}</span>`);
+  const svg = FF_TOOL_SVG[b.id];
+  b.insertAdjacentHTML('afterbegin', `${svg ? `<span class="ff-ti" aria-hidden="true"><svg class="icon"><use href="#i-${svg}"/></svg></span>` : icon ? `<span class="ff-ti" aria-hidden="true">${esc(icon)}</span>` : ''}<span class="ff-tl">${esc(label)}</span>`);
   if (count) b.appendChild(count);
   b.setAttribute('aria-label', label);
   b.removeAttribute('title'); // التلميح المرئي (.ff-tl) يغني عن تلميح المتصفح المكرر
   b.classList.toggle('ff-tool-keep', FF_TOOL_KEEP.has(b.id));
-  b.classList.toggle('ff-tool-noicon', !icon);
+  b.classList.toggle('ff-tool-noicon', !icon && !svg);
 }
 function ffCompactToolbar() {
   el('ff-toolrail').querySelectorAll('.dk-actions > button, .dk-actions > .dropdown > button').forEach(b => {
@@ -13353,7 +13363,7 @@ function ffSetToolsHidden(hidden, persist = true) {
   const t = el('ff-tools-toggle'); t.setAttribute('aria-expanded', hidden ? 'false' : 'true');
   const lbl = hidden ? 'إظهار الأدوات' : 'إخفاء الأدوات';
   t.querySelector('.btn-label').textContent = lbl; t.setAttribute('aria-label', lbl);
-  t.querySelector('.ff-tt-ic').textContent = hidden ? '☰' : '⇥';
+  t.querySelector('.ff-tt-ic').innerHTML = `<svg class="icon"><use href="#i-${hidden ? 'menu' : 'collapse'}"/></svg>`;
   t.title = hidden ? 'إظهار قائمة الأدوات' : 'إخفاء قائمة الأدوات لمساحة أوسع';
   if (persist) { try { localStorage.setItem('ffToolsHidden', hidden ? '1' : '0'); } catch {} }
 }
@@ -19256,7 +19266,8 @@ function awRenderPicked() {
   const btn = el('aw-add'); btn.disabled = !n; btn.textContent = n ? `إضافة (${n})` : 'إضافة';
 }
 async function openAddWidgetModal() {
-  AW.sel = new Map(); AW.q = ''; AW.cat = 'raw'; AW.shown = 60; el('aw-search').value = ''; el('aw-kpi-filters').innerHTML = ''; awPeekHide();
+  // يفتح على مكتبة المؤشرات مباشرة (طلب المستخدم)، والعناصر الخام إن لم تُحمَّل المكتبة
+  AW.sel = new Map(); AW.q = ''; AW.cat = KPI_LIB ? 'kpi' : 'raw'; AW.kpiCat = ''; AW.kpiMt = ''; AW.shown = 60; el('aw-search').value = ''; el('aw-kpi-filters').innerHTML = ''; awPeekHide();
   if (!TEMPLATES.length) { try { await loadTemplateCatalog(); } catch { /* بلا نماذج */ } }
   awRenderCats(); awRenderGrid(); awRenderPicked();
   el('add-widget-modal').classList.remove('hidden');
