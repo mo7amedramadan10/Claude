@@ -10860,6 +10860,28 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ---------- نماذج تصميم حر: معرض كمعرض «عرض جديد» يُفتح عند اختيار نوع، والنموذج المختار يُرفق في المحادثة ----------
 // التصنيفات نفسها (DK_CATS، تُعرَّف لاحقًا في الملف وتُقرأ عند التشغيل لا عند التحميل)
 let ffGalKind = 'design', ffGalCat = 'all', ffGalQuery = '';
+// صلاحية نماذج الشرائح لتحويل لوحة متابعة (المرحلة 1 من «تحويل اللوحة إلى شرائح»): في وضع التحويل من لوحة تُرتَّب النماذج بصلاحيتها
+// (dashFit من التصنيف الآلي لشرائحها)، وتُخفى غير المناسبة حتى يطلبها المستخدم، و«استخدم» معطَّل لها بسببه.
+let ffGalShowUnfit = false;
+const FF_FIT_RANK = { good: 0, partial: 1, none: 3 };
+function ffGalFitMode() { return !!(FF.convert && FF.convert.from === 'track' && ffGalKind === 'slides'); }
+function ffFitLevel(t) { return t && t.dashFit ? t.dashFit.level : null; }
+function ffFitBadge(t) {
+  const f = t && t.dashFit; if (!f) return '';
+  const n = (x) => x.toLocaleString('en-US');
+  if (f.level === 'good') return `<span class="badge badge-ok gal-feas" title="${esc(f.reason)}">✓ مناسب للوحات · ${n(f.chartSlides)} شريحة رسوم</span>`;
+  if (f.level === 'partial') return `<span class="badge badge-warn gal-feas" title="${esc(f.reason)}">◐ مناسب جزئيًا · ${n(f.chartSlides + f.kpiSlides + f.tableSlides)} شريحة بيانات</span>`;
+  return `<span class="badge badge-danger gal-feas" title="${esc(f.reason)}">! غير مناسب للوحات</span>`;
+}
+function ffFitBreakdownHtml(t) {
+  const f = t.dashFit;
+  if (!f) return `<div class="ffgal-fitbox unknown"><b>صلاحيته للوحات لم تُفحص بعد</b><span>النموذج أُضيف بعد آخر تصنيف لشرائح النماذج؛ التحويل ممكن لكن بلا ضمان أن تتسع شرائحه لعناصر اللوحة.</span></div>`;
+  const glyph = f.level === 'good' ? '✓' : f.level === 'partial' ? '◐' : '!';
+  const label = f.level === 'good' ? 'مناسب لتحويل اللوحات' : f.level === 'partial' ? 'مناسب جزئيًا' : 'غير مناسب لتحويل اللوحات';
+  const n = (x) => x.toLocaleString('en-US');
+  return `<div class="ffgal-fitbox ${f.level}"><b>${glyph} ${label}</b><span>${esc(f.reason)}.</span>
+    <span class="ffgal-fitnums">شرائح رسوم: ${n(f.chartSlides)} (${n(f.chartSlots)} رسمًا) · مؤشرات: ${n(f.kpiSlides)} · جداول: ${n(f.tableSlides)} · من ${n(f.slides)} شريحة</span></div>`;
+}
 // لغة النموذج في المعرض (ar/en): تبدأ بلغة المنصة وتُغيَّر من أزرار العربية/English في المعاينة؛ تصل مع «استخدم» وأول بناء
 let ffGalLang = null;
 function ffLangDefault() { return state.lang === 'en' ? 'en' : 'ar'; }
@@ -10889,7 +10911,7 @@ async function openFfGallery(kind) {
   // نوع «لوحة»: نماذج كتالوج اللوحات تُعرض هنا ببطاقاتها ومعايناتها وعروضها التوضيحية الأصلية، فيلزم الكتالوج وجدواه
   if (kind === 'dashboard' || kind === 'track') { if (!DASH_GALLERY.length) await loadTemplateCatalog(); if (!dashGalFeasibility) loadDashGalFeasibility().then(f => { if (f && (ffGalKind === 'dashboard' || ffGalKind === 'track') && !el('ff-gallery-modal').classList.contains('hidden')) renderFfGalGrid(); }); }
   galSetHost('ff');
-  ffGalKind = kind; ffGalCat = 'all'; ffGalQuery = ''; el('ffgal-search-input').value = '';
+  ffGalKind = kind; ffGalCat = 'all'; ffGalQuery = ''; ffGalShowUnfit = false; el('ffgal-search-input').value = '';
   const info = FF_KINDS[kind] || FF_KINDS.design;
   el('ffgal-title').textContent = `${info.label} جديد`; el('ffgal-desc').textContent = `اختر نموذج ${info.label} جاهزًا يُبنى عليه طلبك، أو ابدأ تصميمًا حرًّا بلا نموذج — يظهر اختيارك مرفقًا في المحادثة.`;
   // نوع «لوحات المتابعة»: بطاقة «بلا نموذج» تصير لوحة فارغة، وبطاقتا الرفع لا تنطبقان (نتاجهما صفحات تصميم حر)
@@ -10914,6 +10936,7 @@ async function ffStartConvert(from, kind) {
   el('ffgal-desc').textContent = kind === 'track' ? 'اختر نموذج لوحة تُبنى من بيانات هذا التصميم، أو لوحة بلا نموذج. الأصل يبقى كما هو.' : `اختر نموذج ${label} يُنقل إليه المحتوى بتصميمه، أو حوّل بلا نموذج. الأصل يبقى كما هو.`;
   if (kind !== 'track') { el('ffgal-start-free').querySelector('b').textContent = 'تحويل بلا نموذج'; el('ffgal-start-free').querySelector('small').textContent = `جيم يعيد بناء المحتوى بنية «${label}» بهوية مشروعك`; }
   ['ffgal-start-import', 'ffgal-start-page'].forEach(id => { el(id).classList.add('hidden'); el(id).style.display = 'none'; });
+  if (ffGalFitMode()) { el('ffgal-desc').textContent = 'اختر نموذج شرائح تُنقل إليه عناصر اللوحة. النماذج مرتّبة بصلاحيتها: الأنسب فيها شرائح رسوم ومؤشرات تتسع للعناصر. الأصل يبقى كما هو.'; renderFfGalCats(); renderFfGalGrid(); }
 }
 // ينفّذ التحويل بالنموذج المختار (null = بلا نموذج)
 async function ffDoConvert(conv, t) {
@@ -10926,8 +10949,31 @@ async function ffDoConvert(conv, t) {
   }
   return conv.from === 'design' ? ffConvert(conv.kind, t) : ffTrackConvert(conv.kind, t);
 }
-function ffConvertPick(t) { const conv = FF.convert; if (!conv) return false; closeFfGallery(); ffDoConvert(conv, t); return true; }
-function ffGalItems() { return ffGalKind === 'track' ? ffTrackItems() : (FF.templates || []).filter(t => t.kind === ffGalKind); }
+function ffConvertPick(t) {
+  const conv = FF.convert; if (!conv) return false;
+  if (t && ffGalFitMode() && ffFitLevel(t) === 'none') { alert('هذا النموذج غير مناسب لتحويل لوحة: ' + t.dashFit.reason + '.'); return true; }
+  closeFfGallery(); ffDoConvert(conv, t); return true;
+}
+function ffGalItems(all) {
+  if (ffGalKind === 'track') return ffTrackItems();
+  const list = (FF.templates || []).filter(t => t.kind === ffGalKind);
+  if (!ffGalFitMode()) return list;
+  const shown = all || ffGalShowUnfit ? list : list.filter(t => ffFitLevel(t) !== 'none');
+  const rank = t => { const l = ffFitLevel(t); return l in FF_FIT_RANK ? FF_FIT_RANK[l] : 2; };
+  return shown.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function ffRenderFitBar() {
+  const bar = el('ffgal-fitbar'); if (!bar) return;
+  if (!ffGalFitMode()) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  const all = ffGalItems(true), c = l => all.filter(t => ffFitLevel(t) === l).length, n = x => x.toLocaleString('en-US');
+  const none = c('none'), unk = all.filter(t => !t.dashFit).length;
+  bar.classList.remove('hidden');
+  bar.innerHTML = `<span>رُتّبت نماذج الشرائح بصلاحيتها لعناصر اللوحة:</span>
+    <span class="badge badge-ok">✓ ${n(c('good'))} مناسبة</span><span class="badge badge-warn">◐ ${n(c('partial'))} جزئيًا</span>
+    ${unk ? `<span class="badge">${n(unk)} لم تُفحص</span>` : ''}
+    ${none ? `<button type="button" class="btn btn-ghost btn-sm" id="ffgal-fit-toggle" aria-pressed="${ffGalShowUnfit}">${ffGalShowUnfit ? `إخفاء غير المناسبة (${n(none)})` : `إظهار غير المناسبة (${n(none)})`}</button>` : ''}`;
+  el('ffgal-fit-toggle')?.addEventListener('click', () => { ffGalShowUnfit = !ffGalShowUnfit; renderFfGalCats(); renderFfGalGrid(); el('ffgal-fit-toggle')?.focus(); });
+}
 function renderFfGalCats() {
   const all = ffGalItems();
   // لنوع «لوحة» تُضاف تصنيفات كتالوج اللوحات (المشتريات، التجزئة، البنوك…) التي لا توجد في تصنيفات النماذج الثابتة
@@ -10944,6 +10990,7 @@ function renderFfGalGrid() {
   const q = ffGalQuery.toLowerCase();
   const items = ffGalItems().filter(t => (ffGalCat === 'all' || t.category === ffGalCat) && (!q || (t.name + ' ' + t.description + ' ' + (t.sections || []).map(x => x.title).join(' ')).toLowerCase().includes(q)));
   const catalogOf = t => t.dashId ? DASH_GALLERY.find(d => d.id === t.dashId) : t.dashboard ? DASH_GALLERY.find(d => 'd:' + d.id === t.key) : null;
+  ffRenderFitBar(); const fitMode = ffGalFitMode();
   el('ffgal-grid').innerHTML = items.map(t => { const d = catalogOf(t); return d ? `
     <button type="button" class="dash-card" data-dash="${esc(d.id)}">
       ${dashGalThumb(d)}
@@ -10957,7 +11004,7 @@ function renderFfGalGrid() {
         </span>
       </span>
     </button>` : `
-    <button type="button" class="dash-card" data-tpl="${esc(t.key)}">
+    <button type="button" class="dash-card${fitMode && ffFitLevel(t) === 'none' ? ' ffgal-unfit' : ''}" data-tpl="${esc(t.key)}">
       ${t.page ? `<span class="ff-live ff-live-card" data-live="${esc(t.key)}"></span>` : ffSketchHtml(t)}
       <span class="dc-body">
         <b>${esc(t.icon)} ${esc(t.name)}${t.page ? ' <span class="badge badge-blue">جاهز</span>' : ''}</b>
@@ -10965,6 +11012,7 @@ function renderFfGalGrid() {
         <span class="dc-meta">
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>${t.total.toLocaleString('en-US')} أقسام</span>
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>${t.dataSections ? `${t.dataSections.toLocaleString('en-US')} من بياناتك` : 'بلا بيانات'}</span>
+          ${fitMode ? ffFitBadge(t) : ''}
         </span>
       </span>
     </button>`; }).join('');
@@ -10988,6 +11036,7 @@ function openFfGalPreview(t) {
         <h3>${esc(t.icon)} ${esc(ffTplName(t))}</h3><p>${esc(ffTplDesc(t))}${t.custom ? ' <span class="ff-kind-chip">مرفوع من ملف</span>' : ''}${t.dashboard ? ' <span class="ff-kind-chip">من كتالوج اللوحات</span>' : ''}</p>
         <h4>الأقسام (${t.total.toLocaleString('en-US')})</h4>
         <ol class="pv-list">${t.sections.map(x => `<li><span class="pv-ic">${x.needsData ? '📊' : '•'}</span>${esc(ffTplSection(x))}${x.needsData ? ' <span class="muted">· من بياناتك</span>' : ''}</li>`).join('')}</ol>
+        ${ffGalFitMode() ? ffFitBreakdownHtml(t) : ''}
         <p class="muted" style="font-size:var(--fs-xs)">${esc(t.brief)}</p>
         <div class="pv-actions">
           ${ffLangToggleHtml(t)}
@@ -11001,6 +11050,7 @@ function openFfGalPreview(t) {
   el('ffgal-back-btn').addEventListener('click', () => { el('ffgal-view-preview').classList.add('hidden'); el('ffgal-view-list').classList.remove('hidden'); });
   el('ffgal-view-preview').querySelectorAll('.ff-lang [data-lang]').forEach(b => b.addEventListener('click', () => { ffGalLang = b.dataset.lang; openFfGalPreview(t); }));
   el('ffgal-use-btn').addEventListener('click', () => ffUseTemplate(t));
+  if (ffGalFitMode() && ffFitLevel(t) === 'none') { const b = el('ffgal-use-btn'); b.disabled = true; b.title = t.dashFit.reason; b.lastChild.textContent = 'غير مناسب لتحويل لوحة'; }
   el('ffgal-demo-btn')?.addEventListener('click', () => openFfGalDemo(t));
   el('ffgal-del-btn')?.addEventListener('click', async () => {
     if (!confirm(`حذف النموذج «${t.name}»؟ التصاميم المبنية عليه لا تتأثر.`)) return;

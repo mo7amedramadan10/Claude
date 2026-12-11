@@ -47,6 +47,8 @@ public sealed class FreeformTemplate
     [JsonPropertyName("createdAt")] public DateTime? CreatedAt { get; init; }
     /// <summary>محتوى نصي مرجعي من الملف المرفوع يُرفق بنظام الموديل؛ لا يُرسل للواجهة.</summary>
     [JsonIgnore] public string? Content { get; init; }
+    /// <summary>صلاحية نموذج الشرائح الجاهز لتحويل لوحة متابعة إليه (من <see cref="FreeformSlideRoles"/>)؛ null لغير الشرائح أو لنموذج لم يُصنَّف.</summary>
+    [JsonPropertyName("dashFit")] public SlideTemplateFit? DashFit => Kind == "slides" && Page is not null ? FreeformSlideRoles.Fit(Key) : null;
     [JsonPropertyName("dataSections")] public int DataSections => Sections.Count(s => s.NeedsData);
     [JsonPropertyName("total")] public int Total => Sections.Count;
 }

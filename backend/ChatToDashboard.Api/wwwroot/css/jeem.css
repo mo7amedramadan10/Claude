@@ -5008,3 +5008,16 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 
 /* صفحات الكيان المخفية من القائمة (NAV_HIDDEN_SCREENS في app.js) */
 .jeem-scope .proj-sub li.nav-hidden { display: none !important; }
+
+/* صلاحية نماذج الشرائح لتحويل لوحة متابعة (وضع «⇄ تحويل إلى ← شرائح» من لوحة) */
+#ff-gallery-modal .ffgal-fitbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, var(--surface)); font-size: var(--fs-sm); color: var(--ink-2); }
+#ff-gallery-modal .ffgal-fitbar.hidden { display: none; }
+#ff-gallery-modal .ffgal-fitbar .btn { margin-inline-start: auto; }
+#ff-gallery-modal .dash-card.ffgal-unfit { opacity: .62; }
+#ff-gallery-modal .dash-card.ffgal-unfit:hover, #ff-gallery-modal .dash-card.ffgal-unfit:focus-visible { opacity: .9; }
+.jeem-scope .ffgal-fitbox { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink-2); }
+.jeem-scope .ffgal-fitbox b { color: var(--ink); }
+.jeem-scope .ffgal-fitbox.good { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.jeem-scope .ffgal-fitbox.partial { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, var(--surface)); }
+.jeem-scope .ffgal-fitbox.none { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
+.jeem-scope .ffgal-fitnums { font-size: var(--fs-xs); color: var(--ink-3); }

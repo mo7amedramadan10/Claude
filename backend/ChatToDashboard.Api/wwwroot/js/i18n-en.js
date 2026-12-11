@@ -2604,3 +2604,33 @@ Object.assign(window.JEEM_I18N_EN, {
   'الإصدارات: اعرض إصدارًا سابقًا أو استعده': 'Versions: view or restore an earlier version',
   'اجعل الإصدار المعروض هو الحالي': 'Make the version shown the current one',
 });
+
+// صلاحية نماذج الشرائح لتحويل لوحة متابعة
+Object.assign(window.JEEM_I18N_EN, {
+  'رُتّبت نماذج الشرائح بصلاحيتها لعناصر اللوحة:': 'Slide templates are sorted by how well they fit the dashboard widgets:',
+  '! غير مناسب للوحات': '! Not suitable for dashboards',
+  'غير مناسب لتحويل لوحة': 'Not suitable for a dashboard',
+  'مناسب لتحويل اللوحات': 'Suitable for dashboards',
+  'مناسب جزئيًا': 'Partly suitable',
+  'غير مناسب لتحويل اللوحات': 'Not suitable for dashboards',
+  'صلاحيته للوحات لم تُفحص بعد': 'Dashboard fit not checked yet',
+  'النموذج أُضيف بعد آخر تصنيف لشرائح النماذج؛ التحويل ممكن لكن بلا ضمان أن تتسع شرائحه لعناصر اللوحة.': 'This template was added after the last slide classification; conversion works but its slides may not fit the dashboard widgets.',
+  'اختر نموذج شرائح تُنقل إليه عناصر اللوحة. النماذج مرتّبة بصلاحيتها: الأنسب فيها شرائح رسوم ومؤشرات تتسع للعناصر. الأصل يبقى كما هو.': 'Pick a slide template to move the dashboard widgets into. Templates are sorted by fit: the best have chart and KPI slides with room for the widgets. The original stays as is.',
+  'لا شريحة رسوم أو مؤشرات أو جداول فيه: مخطط أو نصوص ثابتة لا تتسع لعناصر لوحة': 'It has no chart, KPI or table slides: a fixed diagram or text that cannot hold dashboard widgets',
+});
+Object.assign(window.JEEM_I18N_EN_PATTERNS, {
+  '✓ مناسب للوحات · {} شريحة رسوم': '✓ Fits dashboards · {1} chart slides',
+  '◐ مناسب جزئيًا · {} شريحة بيانات': '◐ Partly fits · {1} data slides',
+  '✓ {} مناسبة': '✓ {1} suitable',
+  '◐ {} جزئيًا': '◐ {1} partly',
+  '{} لم تُفحص': '{1} unchecked',
+  'إظهار غير المناسبة ({})': 'Show unsuitable ({1})',
+  'إخفاء غير المناسبة ({})': 'Hide unsuitable ({1})',
+  'هذا النموذج غير مناسب لتحويل لوحة: {}': 'This template is not suitable for a dashboard: {1}',
+  'شرائح رسوم: {} ({} رسمًا) · مؤشرات: {} · جداول: {} · من {} شريحة': 'Chart slides: {1} ({2} charts) · KPIs: {3} · Tables: {4} · of {5} slides',
+  'فيه {} شريحة بيانات فقط؛ باقي عناصر اللوحة ستوضع على شرائح نصية منه': 'Only {1} data slides; the remaining widgets go on its text slides',
+  'فيه {} شريحة رسوم تتسع لعناصر اللوحة': 'Has {1} chart slides with room for the widgets',
+  'فيه {} شريحة رسوم و{} شريحة مؤشرات تتسع لعناصر اللوحة': 'Has {1} chart slides and {2} KPI slides with room for the widgets',
+  'فيه {} شريحة رسوم و{} شريحة مؤشرات و{} جدول تتسع لعناصر اللوحة': 'Has {1} chart slides, {2} KPI slides and {3} tables with room for the widgets',
+  'فيه {} شريحة رسوم و{} جدول تتسع لعناصر اللوحة': 'Has {1} chart slides and {2} tables with room for the widgets',
+});

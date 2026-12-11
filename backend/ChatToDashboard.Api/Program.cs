@@ -284,6 +284,9 @@ var app = builder.Build();
     app.Logger.LogInformation("Freeform folder templates: {Count} loaded, {Rejected} rejected", folderTemplates.Templates.Count, folderTemplates.Rejected.Count);
     foreach (var (folder, reason) in folderTemplates.Rejected)
         app.Logger.LogWarning("Freeform folder template '{Folder}' skipped: {Reason}", folder, reason);
+    // تصنيف شرائح النماذج لصلاحيتها لتحويل لوحة متابعة (slide-roles.json من tools/slide-roles/classify.js)
+    var classified = ChatToDashboard.Api.Freeform.FreeformSlideRoles.Load(app.Environment.WebRootPath);
+    app.Logger.LogInformation("Freeform slide roles: {Count} template(s) classified", classified);
 }
 
 // This is a JSON API consumed by the SPA's own fetch calls (see the 401/403 auth events
