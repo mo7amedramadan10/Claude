@@ -1,0 +1,1630 @@
+{
+  "id": "db-crm-sales-pipeline",
+  "category": "sales",
+  "name": "خط مبيعات إدارة علاقات العملاء",
+  "nameEn": "CRM Sales Pipeline",
+  "description": "متابعة دورة حياة العملاء المحتملين والفرص والصفقات المكسوبة والخاسرة ومعدلات التحويل والفوز وقيمة الصفقات حسب الوكيل والدولة والصناعة وحجم المنظمة والمنتج، مع شرائح العملاء",
+  "descriptionEn": "Track the lead lifecycle, opportunities, won and lost deals, conversion and win rates and deal value by agent, country, industry, organization size and product, with customer segments",
+  "similar": [],
+  "tables": [
+    {
+      "key": "leads",
+      "name": "العملاء المحتملون والصفقات",
+      "grain": "صف لكل عميل محتمل/صفقة من نظام إدارة علاقات العملاء",
+      "columns": [
+        {
+          "name": "رقم العميل المحتمل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف السجل في نظام إدارة علاقات العملاء."
+        },
+        {
+          "name": "المنظمة",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم المنظمة (العميل المحتمل)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة المنظمة."
+        },
+        {
+          "name": "الصناعة",
+          "type": "text",
+          "concept": "sector",
+          "note": "قطاع المنظمة (النقل والخدمات اللوجستية، البنوك والمالية…)."
+        },
+        {
+          "name": "حجم المنظمة",
+          "type": "text",
+          "values": [
+            "متناهية الصغر (1-10)",
+            "صغيرة (11-200)",
+            "متوسطة (201-500)",
+            "كبيرة (501-1000)",
+            "مؤسسة (1001+)"
+          ],
+          "note": "فئة حجم المنظمة بعدد الموظفين."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "values": [
+            "حل مخصص",
+            "برمجيات كخدمة",
+            "خدمات"
+          ],
+          "note": "المنتج المعروض في الصفقة."
+        },
+        {
+          "name": "وكيل المبيعات",
+          "type": "text",
+          "concept": "owner",
+          "note": "الموظف المسؤول عن العميل المحتمل."
+        },
+        {
+          "name": "حالة العميل",
+          "type": "text",
+          "concept": "deal_status",
+          "values": [
+            "جديد",
+            "مؤهل",
+            "مستبعد",
+            "مقبول للمبيعات",
+            "فرصة",
+            "عميل",
+            "عميل متسرب"
+          ],
+          "note": "مرحلة دورة حياة العميل المحتمل؛ «عميل» و«عميل متسرب» عملاء محتملون أُغلقوا."
+        },
+        {
+          "name": "مرحلة الفرصة",
+          "type": "text",
+          "concept": "deal_stage",
+          "values": [
+            "تواصل أولي",
+            "رعاية",
+            "عرض مرسل",
+            "مفتوحة",
+            "مكسوبة",
+            "خاسرة"
+          ],
+          "note": "مرحلة الفرصة في خط المبيعات (لسجلات حالتها «فرصة» فقط، وإلا فارغة)."
+        },
+        {
+          "name": "قيمة الصفقة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الصفقة بعملة البيانات."
+        },
+        {
+          "name": "الاحتمالية",
+          "type": "number",
+          "concept": "probability",
+          "note": "احتمالية إغلاق الصفقة بالنسبة المئوية (0–100)."
+        },
+        {
+          "name": "ساعات العمل على الصفقة",
+          "type": "number",
+          "concept": "hours",
+          "note": "مجموع الساعات التي قضاها الفريق على الصفقة."
+        },
+        {
+          "name": "تاريخ اكتساب العميل المحتمل",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ دخول العميل المحتمل إلى النظام."
+        },
+        {
+          "name": "تاريخ الإغلاق المتوقع",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ الإغلاق المتوقع للصفقة."
+        },
+        {
+          "name": "تاريخ الإغلاق الفعلي",
+          "type": "date",
+          "note": "تاريخ الإغلاق الفعلي (فارغ إن لم تُغلق)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الدولة",
+      "table": "leads",
+      "column": "الدولة"
+    },
+    {
+      "label": "الصناعة",
+      "table": "leads",
+      "column": "الصناعة"
+    },
+    {
+      "label": "المنتج",
+      "table": "leads",
+      "column": "المنتج"
+    },
+    {
+      "label": "حجم المنظمة",
+      "table": "leads",
+      "column": "حجم المنظمة"
+    },
+    {
+      "label": "وكيل المبيعات",
+      "table": "leads",
+      "column": "وكيل المبيعات"
+    },
+    {
+      "label": "حالة العميل",
+      "table": "leads",
+      "column": "حالة العميل"
+    },
+    {
+      "label": "تاريخ اكتساب العميل المحتمل",
+      "table": "leads",
+      "column": "تاريخ اكتساب العميل المحتمل"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي العملاء المحتملين",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'إجمالي العملاء المحتملين' AS label, COUNT(*) AS value FROM {leads}",
+          "sample": {
+            "value": "2,640"
+          }
+        },
+        {
+          "title": "العملاء المحتملون الجدد",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'العملاء المحتملون الجدد' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'جديد'",
+          "sample": {
+            "value": "452"
+          }
+        },
+        {
+          "title": "المؤهلون",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'المؤهلون' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'مؤهل'",
+          "sample": {
+            "value": "498"
+          }
+        },
+        {
+          "title": "المستبعدون",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'المستبعدون' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'مستبعد'",
+          "sample": {
+            "value": "161"
+          }
+        },
+        {
+          "title": "إجمالي الفرص",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'إجمالي الفرص' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'فرصة'",
+          "sample": {
+            "value": "742"
+          }
+        },
+        {
+          "title": "العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'العملاء' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'عميل'",
+          "sample": {
+            "value": "156"
+          }
+        },
+        {
+          "title": "العملاء المتسربون",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'العملاء المتسربون' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'عميل متسرب'",
+          "sample": {
+            "value": "148"
+          }
+        },
+        {
+          "title": "معدل التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'معدل التحويل' AS label, 100.0 * SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {leads}",
+          "sample": {
+            "value": "11.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "إجمالي قيمة الصفقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'إجمالي قيمة الصفقات' AS label, SUM([قيمة الصفقة]) AS value FROM {leads}",
+          "sample": {
+            "value": "7.42",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط قيمة الصفقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'متوسط قيمة الصفقة' AS label, AVG([قيمة الصفقة]) AS value FROM {leads}",
+          "sample": {
+            "value": "2.81",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء المحتملون حسب مرحلة دورة الحياة",
+          "type": "funnel",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT label, value FROM (SELECT [حالة العميل] AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] IS NOT NULL GROUP BY [حالة العميل]) s ORDER BY CASE label WHEN N'جديد' THEN 1 WHEN N'مؤهل' THEN 2 WHEN N'مستبعد' THEN 3 WHEN N'مقبول للمبيعات' THEN 4 WHEN N'فرصة' THEN 5 WHEN N'عميل' THEN 6 ELSE 7 END",
+          "sample": {
+            "x": [
+              "جديد",
+              "مؤهل",
+              "مستبعد",
+              "مقبول للمبيعات",
+              "فرصة",
+              "عميل",
+              "عميل متسرب"
+            ],
+            "values": [
+              452,
+              498,
+              161,
+              465,
+              742,
+              156,
+              148
+            ]
+          }
+        },
+        {
+          "title": "توزيع حالة العملاء المحتملين",
+          "type": "pie",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 7 [حالة العميل] AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] IS NOT NULL GROUP BY [حالة العميل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "فرصة",
+              "مؤهل",
+              "مقبول للمبيعات",
+              "جديد",
+              "مستبعد",
+              "عميل",
+              "عميل متسرب"
+            ],
+            "values": [
+              742,
+              498,
+              465,
+              452,
+              161,
+              156,
+              148
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قيمة الصفقات الشهرية",
+          "type": "line",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) AS [الشهر], SUM([قيمة الصفقة]) AS [قيمة الصفقات] FROM {leads} WHERE [تاريخ اكتساب العميل المحتمل] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) ORDER BY [الشهر]",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05"
+            ],
+            "series": [
+              [
+                1.38,
+                1.29,
+                1.71,
+                1.52,
+                1.52
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الشهر",
+          "yKey": "قيمة الصفقات",
+          "look": {
+            "area": true
+          }
+        },
+        {
+          "title": "قيمة الصفقات الشهرية حسب حالة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) AS [الشهر], SUM(CASE WHEN [حالة العميل] = N'جديد' THEN [قيمة الصفقة] ELSE 0 END) AS [جديد], SUM(CASE WHEN [حالة العميل] = N'مؤهل' THEN [قيمة الصفقة] ELSE 0 END) AS [مؤهل], SUM(CASE WHEN [حالة العميل] = N'مستبعد' THEN [قيمة الصفقة] ELSE 0 END) AS [مستبعد], SUM(CASE WHEN [حالة العميل] = N'مقبول للمبيعات' THEN [قيمة الصفقة] ELSE 0 END) AS [مقبول للمبيعات], SUM(CASE WHEN [حالة العميل] = N'فرصة' THEN [قيمة الصفقة] ELSE 0 END) AS [فرصة], SUM(CASE WHEN [حالة العميل] = N'عميل' THEN [قيمة الصفقة] ELSE 0 END) AS [عميل], SUM(CASE WHEN [حالة العميل] = N'عميل متسرب' THEN [قيمة الصفقة] ELSE 0 END) AS [عميل متسرب] FROM {leads} WHERE [تاريخ اكتساب العميل المحتمل] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) ORDER BY [الشهر]",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05"
+            ],
+            "series": [
+              [
+                0.21,
+                0.19,
+                0.25,
+                0.22,
+                0.23
+              ],
+              [
+                0.22,
+                0.2,
+                0.26,
+                0.24,
+                0.23
+              ],
+              [
+                0.07,
+                0.06,
+                0.08,
+                0.07,
+                0.07
+              ],
+              [
+                0.2,
+                0.19,
+                0.24,
+                0.22,
+                0.21
+              ],
+              [
+                0.47,
+                0.45,
+                0.6,
+                0.52,
+                0.53
+              ],
+              [
+                0.11,
+                0.1,
+                0.14,
+                0.13,
+                0.12
+              ],
+              [
+                0.1,
+                0.1,
+                0.14,
+                0.12,
+                0.13
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "جديد",
+              "label": "جديد"
+            },
+            {
+              "key": "مؤهل",
+              "label": "مؤهل"
+            },
+            {
+              "key": "مستبعد",
+              "label": "مستبعد"
+            },
+            {
+              "key": "مقبول للمبيعات",
+              "label": "مقبول للمبيعات"
+            },
+            {
+              "key": "فرصة",
+              "label": "فرصة"
+            },
+            {
+              "key": "عميل",
+              "label": "عميل"
+            },
+            {
+              "key": "عميل متسرب",
+              "label": "عميل متسرب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          }
+        },
+        {
+          "title": "قيمة الصفقات حسب المنتج",
+          "type": "pie",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 5 [المنتج] AS label, SUM([قيمة الصفقة]) AS value FROM {leads} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "خدمات",
+              "برمجيات كخدمة",
+              "حل مخصص"
+            ],
+            "values": [
+              2.96,
+              2.81,
+              1.65
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العملاء المحتملون الشهريون والمغلقون",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) AS [الشهر], COUNT(*) AS [العملاء المحتملون], SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [المغلقون] FROM {leads} WHERE [تاريخ اكتساب العميل المحتمل] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ اكتساب العميل المحتمل], 126) ORDER BY [الشهر]",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05"
+            ],
+            "series": [
+              [
+                512,
+                488,
+                576,
+                534,
+                530
+              ],
+              [
+                62,
+                74,
+                58,
+                57,
+                53
+              ]
+            ]
+          },
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "العملاء المحتملون",
+              "label": "العملاء المحتملون"
+            },
+            {
+              "key": "المغلقون",
+              "label": "المغلقون"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الفرص والصفقات",
+      "widgets": [
+        {
+          "title": "إجمالي الفرص",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'إجمالي الفرص' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'فرصة'",
+          "sample": {
+            "value": "742"
+          }
+        },
+        {
+          "title": "الصفقات المكسوبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'الصفقات المكسوبة' AS label, COUNT(*) AS value FROM {leads} WHERE [مرحلة الفرصة] = N'مكسوبة'",
+          "sample": {
+            "value": "74"
+          }
+        },
+        {
+          "title": "الصفقات الخاسرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'الصفقات الخاسرة' AS label, COUNT(*) AS value FROM {leads} WHERE [مرحلة الفرصة] = N'خاسرة'",
+          "sample": {
+            "value": "52"
+          }
+        },
+        {
+          "title": "الصفقات المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'الصفقات المفتوحة' AS label, COUNT(*) AS value FROM {leads} WHERE [مرحلة الفرصة] = N'مفتوحة'",
+          "sample": {
+            "value": "58"
+          }
+        },
+        {
+          "title": "متوسط دورة البيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'متوسط دورة البيع' AS label, AVG(CAST(DATEDIFF(DAY, [تاريخ اكتساب العميل المحتمل], [تاريخ الإغلاق الفعلي]) AS FLOAT)) AS value FROM {leads} WHERE [تاريخ الإغلاق الفعلي] IS NOT NULL",
+          "sample": {
+            "value": "58.4",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط تأخر الإغلاق عن المتوقع",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'متوسط تأخر الإغلاق عن المتوقع' AS label, AVG(CAST(DATEDIFF(DAY, [تاريخ الإغلاق المتوقع], [تاريخ الإغلاق الفعلي]) AS FLOAT)) AS value FROM {leads} WHERE [تاريخ الإغلاق الفعلي] IS NOT NULL AND [تاريخ الإغلاق المتوقع] IS NOT NULL",
+          "sample": {
+            "value": "12.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "قيمة الصفقات المغلقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'قيمة الصفقات المغلقة' AS label, SUM([قيمة الصفقة]) AS value FROM {leads} WHERE [حالة العميل] IN (N'عميل', N'عميل متسرب')",
+          "sample": {
+            "value": "846",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات المحتملة المرجحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'المبيعات المحتملة المرجحة' AS label, SUM([قيمة الصفقة] * [الاحتمالية] / 100.0) AS value FROM {leads} WHERE [حالة العميل] NOT IN (N'عميل', N'عميل متسرب')",
+          "sample": {
+            "value": "2.64",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل الفوز",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "leads",
+          "sql": "SELECT N'معدل الفوز' AS label, 100.0 * SUM(CASE WHEN [مرحلة الفرصة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مرحلة الفرصة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {leads}",
+          "sample": {
+            "value": 54.2,
+            "target": 60
+          }
+        },
+        {
+          "title": "قمع مراحل الفرص",
+          "type": "funnel",
+          "span": 4,
+          "table": "leads",
+          "sql": "SELECT label, value FROM (SELECT [مرحلة الفرصة] AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'فرصة' AND [مرحلة الفرصة] IS NOT NULL GROUP BY [مرحلة الفرصة]) s ORDER BY CASE label WHEN N'تواصل أولي' THEN 1 WHEN N'رعاية' THEN 2 WHEN N'عرض مرسل' THEN 3 WHEN N'مفتوحة' THEN 4 WHEN N'مكسوبة' THEN 5 ELSE 6 END",
+          "sample": {
+            "x": [
+              "تواصل أولي",
+              "رعاية",
+              "عرض مرسل",
+              "مفتوحة",
+              "مكسوبة",
+              "خاسرة"
+            ],
+            "values": [
+              262,
+              188,
+              118,
+              58,
+              74,
+              52
+            ]
+          }
+        },
+        {
+          "title": "المبيعات المرجحة حسب مرحلة الفرصة",
+          "type": "bar",
+          "span": 4,
+          "table": "leads",
+          "sql": "SELECT [مرحلة الفرصة] AS [المرحلة], SUM([قيمة الصفقة] * [الاحتمالية] / 100.0) AS [المبيعات المرجحة] FROM {leads} WHERE [حالة العميل] = N'فرصة' AND [مرحلة الفرصة] IS NOT NULL GROUP BY [مرحلة الفرصة] ORDER BY CASE [مرحلة الفرصة] WHEN N'تواصل أولي' THEN 1 WHEN N'رعاية' THEN 2 WHEN N'عرض مرسل' THEN 3 WHEN N'مفتوحة' THEN 4 WHEN N'مكسوبة' THEN 5 ELSE 6 END",
+          "sample": {
+            "x": [
+              "تواصل أولي",
+              "رعاية",
+              "عرض مرسل",
+              "مفتوحة",
+              "مكسوبة",
+              "خاسرة"
+            ],
+            "series": [
+              [
+                612,
+                284,
+                196,
+                71,
+                148,
+                54
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "المرحلة",
+          "yKey": "المبيعات المرجحة",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "قيمة الصفقات المكسوبة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [الدولة], SUM([قيمة الصفقة]) AS [قيمة المكسوبة] FROM {leads} WHERE [مرحلة الفرصة] = N'مكسوبة' AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [قيمة المكسوبة] DESC",
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                64,
+                51,
+                43,
+                31,
+                24,
+                18
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الدولة",
+          "yKey": "قيمة المكسوبة",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الفرص المكسوبة والخاسرة حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT [المنتج], SUM(CASE WHEN [مرحلة الفرصة] = N'مكسوبة' THEN 1 ELSE 0 END) AS [مكسوبة], SUM(CASE WHEN [مرحلة الفرصة] = N'خاسرة' THEN 1 ELSE 0 END) AS [خاسرة], SUM(CASE WHEN [مرحلة الفرصة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {leads} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [المنتج]",
+          "sample": {
+            "x": [
+              "برمجيات كخدمة",
+              "حل مخصص",
+              "خدمات"
+            ],
+            "series": [
+              [
+                31,
+                14,
+                29
+              ],
+              [
+                21,
+                10,
+                21
+              ],
+              [
+                24,
+                11,
+                23
+              ]
+            ]
+          },
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "مكسوبة",
+              "label": "مكسوبة"
+            },
+            {
+              "key": "خاسرة",
+              "label": "خاسرة"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          }
+        },
+        {
+          "title": "أكبر الفرص المفتوحة",
+          "type": "table",
+          "span": 12,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [رقم العميل المحتمل], [المنظمة], [الدولة], [الصناعة], [المنتج], [حجم المنظمة], [وكيل المبيعات], [مرحلة الفرصة] AS [المرحلة], [قيمة الصفقة], [الاحتمالية], [قيمة الصفقة] * [الاحتمالية] / 100.0 AS [القيمة المرجحة], CONVERT(NVARCHAR(10), [تاريخ الإغلاق المتوقع], 23) AS [الإغلاق المتوقع] FROM {leads} WHERE [حالة العميل] = N'فرصة' AND ([مرحلة الفرصة] IS NULL OR [مرحلة الفرصة] NOT IN (N'مكسوبة', N'خاسرة')) ORDER BY [قيمة الصفقة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنظمة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "وكيل المبيعات",
+                "text"
+              ],
+              [
+                "المرحلة",
+                "text"
+              ],
+              [
+                "قيمة الصفقة",
+                "number"
+              ],
+              [
+                "الاحتمالية",
+                "number"
+              ],
+              [
+                "القيمة المرجحة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنظمة أ",
+                "الدولة أ",
+                "حل مخصص",
+                "سارة أحمد",
+                "عرض مرسل",
+                "12,850",
+                "45",
+                "5,782"
+              ],
+              [
+                "المنظمة ب",
+                "الدولة ج",
+                "خدمات",
+                "خالد العمري",
+                "رعاية",
+                "11,420",
+                "30",
+                "3,426"
+              ],
+              [
+                "المنظمة ج",
+                "الدولة ب",
+                "برمجيات كخدمة",
+                "نورة الحربي",
+                "مفتوحة",
+                "9,760",
+                "60",
+                "5,856"
+              ],
+              [
+                "المنظمة د",
+                "الدولة د",
+                "خدمات",
+                "فهد القحطاني",
+                "تواصل أولي",
+                "8,940",
+                "15",
+                "1,341"
+              ],
+              [
+                "المنظمة هـ",
+                "الدولة أ",
+                "برمجيات كخدمة",
+                "ريم الزهراني",
+                "عرض مرسل",
+                "8,310",
+                "50",
+                "4,155"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "وكلاء المبيعات",
+      "widgets": [
+        {
+          "title": "عدد وكلاء المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'عدد وكلاء المبيعات' AS label, COUNT(DISTINCT [وكيل المبيعات]) AS value FROM {leads}",
+          "sample": {
+            "value": "9"
+          }
+        },
+        {
+          "title": "قيمة الصفقات المغلقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'قيمة الصفقات المغلقة' AS label, SUM([قيمة الصفقة]) AS value FROM {leads} WHERE [حالة العميل] IN (N'عميل', N'عميل متسرب')",
+          "sample": {
+            "value": "846",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "معدل التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'معدل التحويل' AS label, 100.0 * SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {leads}",
+          "sample": {
+            "value": "11.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل تسرب العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'معدل تسرب العملاء' AS label, 100.0 * SUM(CASE WHEN [حالة العميل] = N'عميل متسرب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END), 0) AS value FROM {leads}",
+          "sample": {
+            "value": "48.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة الصفقات حسب وكيل المبيعات",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 20 [وكيل المبيعات], SUM([قيمة الصفقة]) AS [قيمة الصفقات] FROM {leads} WHERE [وكيل المبيعات] IS NOT NULL GROUP BY [وكيل المبيعات] ORDER BY [قيمة الصفقات] DESC",
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر الشهري",
+              "هند المطيري",
+              "ماجد السبيعي"
+            ],
+            "series": [
+              [
+                1.74,
+                1.21,
+                1.18,
+                0.72,
+                0.66,
+                0.6,
+                0.67,
+                0.64
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "وكيل المبيعات",
+          "yKey": "قيمة الصفقات",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "العملاء المغلقون حسب وكيل المبيعات",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 20 [وكيل المبيعات], SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [المغلقون] FROM {leads} WHERE [وكيل المبيعات] IS NOT NULL GROUP BY [وكيل المبيعات] ORDER BY [المغلقون] DESC",
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر الشهري",
+              "هند المطيري",
+              "ماجد السبيعي"
+            ],
+            "series": [
+              [
+                81,
+                52,
+                54,
+                28,
+                30,
+                24,
+                21,
+                14
+              ]
+            ]
+          },
+          "xKey": "وكيل المبيعات",
+          "yKey": "المغلقون",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "مزيج المنتجات لكل وكيل",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 20 [وكيل المبيعات], SUM(CASE WHEN [المنتج] = N'حل مخصص' THEN [قيمة الصفقة] ELSE 0 END) AS [حل مخصص], SUM(CASE WHEN [المنتج] = N'برمجيات كخدمة' THEN [قيمة الصفقة] ELSE 0 END) AS [برمجيات كخدمة], SUM(CASE WHEN [المنتج] = N'خدمات' THEN [قيمة الصفقة] ELSE 0 END) AS [خدمات] FROM {leads} WHERE [وكيل المبيعات] IS NOT NULL GROUP BY [وكيل المبيعات] ORDER BY SUM([قيمة الصفقة]) DESC",
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر الشهري"
+            ],
+            "series": [
+              [
+                0.25,
+                0.18,
+                0.2,
+                0.11,
+                0.1,
+                0.09
+              ],
+              [
+                0.71,
+                0.47,
+                0.46,
+                0.27,
+                0.24,
+                0.23
+              ],
+              [
+                0.78,
+                0.56,
+                0.52,
+                0.34,
+                0.32,
+                0.28
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "وكيل المبيعات",
+          "series": [
+            {
+              "key": "حل مخصص",
+              "label": "حل مخصص"
+            },
+            {
+              "key": "برمجيات كخدمة",
+              "label": "برمجيات كخدمة"
+            },
+            {
+              "key": "خدمات",
+              "label": "خدمات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          }
+        },
+        {
+          "title": "متوسط ساعات العمل مقابل معدل التحويل لكل وكيل",
+          "type": "scatter",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 20 [وكيل المبيعات] AS label, AVG([ساعات العمل على الصفقة]) AS x, 100.0 * SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {leads} WHERE [وكيل المبيعات] IS NOT NULL GROUP BY [وكيل المبيعات] ORDER BY label",
+          "sample": {
+            "points": [
+              [
+                "سارة أحمد",
+                41.2,
+                13.1
+              ],
+              [
+                "خالد العمري",
+                43.8,
+                11.8
+              ],
+              [
+                "نورة الحربي",
+                44.5,
+                12.2
+              ],
+              [
+                "فهد القحطاني",
+                39.6,
+                14.0
+              ],
+              [
+                "ريم الزهراني",
+                42.1,
+                10.9
+              ],
+              [
+                "عمر الشهري",
+                40.8,
+                12.7
+              ],
+              [
+                "هند المطيري",
+                45.3,
+                9.8
+              ],
+              [
+                "ماجد السبيعي",
+                46.0,
+                8.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء وكلاء المبيعات",
+          "type": "table",
+          "span": 12,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [وكيل المبيعات], COUNT(*) AS [العملاء المحتملون], SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [المغلقون], 100.0 * SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التحويل %], SUM(CASE WHEN [مرحلة الفرصة] = N'مكسوبة' THEN 1 ELSE 0 END) AS [الصفقات المكسوبة], AVG(CAST(DATEDIFF(DAY, [تاريخ اكتساب العميل المحتمل], [تاريخ الإغلاق الفعلي]) AS FLOAT)) AS [متوسط أيام الإغلاق], SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN [قيمة الصفقة] ELSE 0 END) AS [قيمة الصفقات المغلقة], 100.0 * SUM(CASE WHEN [حالة العميل] = N'عميل متسرب' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END), 0) AS [معدل التسرب %] FROM {leads} WHERE [وكيل المبيعات] IS NOT NULL GROUP BY [وكيل المبيعات] ORDER BY [قيمة الصفقات المغلقة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "وكيل المبيعات",
+                "text"
+              ],
+              [
+                "العملاء المحتملون",
+                "number"
+              ],
+              [
+                "المغلقون",
+                "number"
+              ],
+              [
+                "معدل التحويل %",
+                "number"
+              ],
+              [
+                "متوسط أيام الإغلاق",
+                "number"
+              ],
+              [
+                "قيمة الصفقات المغلقة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "618",
+                "81",
+                "13.1",
+                "54.2",
+                "196,400"
+              ],
+              [
+                "خالد العمري",
+                "441",
+                "52",
+                "11.8",
+                "66.8",
+                "158,300"
+              ],
+              [
+                "نورة الحربي",
+                "443",
+                "54",
+                "12.2",
+                "67.5",
+                "131,900"
+              ],
+              [
+                "فهد القحطاني",
+                "200",
+                "28",
+                "14.0",
+                "61.0",
+                "104,700"
+              ],
+              [
+                "ريم الزهراني",
+                "275",
+                "30",
+                "10.9",
+                "52.4",
+                "72,600"
+              ],
+              [
+                "عمر الشهري",
+                "189",
+                "24",
+                "12.7",
+                "60.3",
+                "68,900"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسواق وشرائح العملاء",
+      "widgets": [
+        {
+          "title": "عدد المنظمات",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'عدد المنظمات' AS label, COUNT(DISTINCT [المنظمة]) AS value FROM {leads}",
+          "sample": {
+            "value": "2,410"
+          }
+        },
+        {
+          "title": "العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'العملاء' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'عميل'",
+          "sample": {
+            "value": "156"
+          }
+        },
+        {
+          "title": "العملاء المتسربون",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'العملاء المتسربون' AS label, COUNT(*) AS value FROM {leads} WHERE [حالة العميل] = N'عميل متسرب'",
+          "sample": {
+            "value": "148"
+          }
+        },
+        {
+          "title": "متوسط قيمة الصفقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "leads",
+          "sql": "SELECT N'متوسط قيمة الصفقة' AS label, AVG([قيمة الصفقة]) AS value FROM {leads}",
+          "sample": {
+            "value": "2.81",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة الصفقات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 20 [الدولة], SUM([قيمة الصفقة]) AS [قيمة الصفقات] FROM {leads} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [قيمة الصفقات] DESC",
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                1.52,
+                1.08,
+                1.05,
+                0.92,
+                0.88,
+                0.51,
+                0.49,
+                0.47
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الدولة",
+          "yKey": "قيمة الصفقات",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "معدل التحويل حسب الدولة",
+          "type": "table",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [الدولة], COUNT(*) AS [العملاء المحتملون], SUM(CASE WHEN [حالة العميل] = N'عميل' THEN 1 ELSE 0 END) AS [العملاء], 100.0 * SUM(CASE WHEN [حالة العميل] = N'عميل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التحويل %] FROM {leads} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [معدل التحويل %] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "العملاء المحتملون",
+                "number"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "معدل التحويل %",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "312",
+                "22",
+                "7.1"
+              ],
+              [
+                "الدولة ب",
+                "288",
+                "20",
+                "6.9"
+              ],
+              [
+                "الدولة ج",
+                "301",
+                "19",
+                "6.3"
+              ],
+              [
+                "الدولة د",
+                "264",
+                "16",
+                "6.1"
+              ],
+              [
+                "الدولة هـ",
+                "345",
+                "19",
+                "5.5"
+              ],
+              [
+                "الدولة و",
+                "330",
+                "17",
+                "5.2"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قيمة الصفقات حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [الصناعة], SUM([قيمة الصفقة]) AS [قيمة الصفقات] FROM {leads} WHERE [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY [قيمة الصفقات] DESC",
+          "sample": {
+            "x": [
+              "النقل والخدمات اللوجستية",
+              "البنوك والمالية",
+              "تقنية المعلومات",
+              "الإدارة الحكومية والصحة",
+              "الخدمات المهنية والاستشارات",
+              "التعليم والعلوم",
+              "التجزئة والتوزيع",
+              "الاتصالات"
+            ],
+            "series": [
+              [
+                1.26,
+                0.98,
+                0.97,
+                0.64,
+                0.51,
+                0.43,
+                0.38,
+                0.36
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الصناعة",
+          "yKey": "قيمة الصفقات",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "العملاء والمتسربون حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT TOP 15 [الصناعة], SUM(CASE WHEN [حالة العميل] = N'عميل' THEN 1 ELSE 0 END) AS [عميل], SUM(CASE WHEN [حالة العميل] = N'عميل متسرب' THEN 1 ELSE 0 END) AS [عميل متسرب] FROM {leads} WHERE [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "x": [
+              "النقل والخدمات اللوجستية",
+              "البنوك والمالية",
+              "تقنية المعلومات",
+              "الإدارة الحكومية والصحة",
+              "الخدمات المهنية والاستشارات",
+              "التعليم والعلوم",
+              "التجزئة والتوزيع",
+              "الاتصالات"
+            ],
+            "series": [
+              [
+                31,
+                21,
+                18,
+                15,
+                13,
+                10,
+                9,
+                8
+              ],
+              [
+                28,
+                20,
+                17,
+                13,
+                12,
+                9,
+                8,
+                8
+              ]
+            ]
+          },
+          "xKey": "الصناعة",
+          "series": [
+            {
+              "key": "عميل",
+              "label": "عميل"
+            },
+            {
+              "key": "عميل متسرب",
+              "label": "عميل متسرب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          }
+        },
+        {
+          "title": "العملاء المغلقون حسب حجم المنظمة والمنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT [حجم المنظمة], SUM(CASE WHEN [المنتج] = N'حل مخصص' AND [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [حل مخصص], SUM(CASE WHEN [المنتج] = N'برمجيات كخدمة' AND [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [برمجيات كخدمة], SUM(CASE WHEN [المنتج] = N'خدمات' AND [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) AS [خدمات] FROM {leads} WHERE [حجم المنظمة] IS NOT NULL GROUP BY [حجم المنظمة] ORDER BY SUM(CASE WHEN [حالة العميل] IN (N'عميل', N'عميل متسرب') THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "x": [
+              "متوسطة (201-500)",
+              "صغيرة (11-200)",
+              "متناهية الصغر (1-10)",
+              "مؤسسة (1001+)",
+              "كبيرة (501-1000)"
+            ],
+            "series": [
+              [
+                22,
+                18,
+                13,
+                4,
+                2
+              ],
+              [
+                49,
+                40,
+                27,
+                3,
+                3
+              ],
+              [
+                47,
+                38,
+                26,
+                3,
+                2
+              ]
+            ]
+          },
+          "xKey": "حجم المنظمة",
+          "series": [
+            {
+              "key": "حل مخصص",
+              "label": "حل مخصص"
+            },
+            {
+              "key": "برمجيات كخدمة",
+              "label": "برمجيات كخدمة"
+            },
+            {
+              "key": "خدمات",
+              "label": "خدمات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          }
+        },
+        {
+          "title": "متوسط ساعات العمل حسب حجم المنظمة",
+          "type": "bar",
+          "span": 6,
+          "table": "leads",
+          "sql": "SELECT [حجم المنظمة], AVG([ساعات العمل على الصفقة]) AS [متوسط الساعات] FROM {leads} WHERE [حجم المنظمة] IS NOT NULL GROUP BY [حجم المنظمة] ORDER BY [متوسط الساعات] DESC",
+          "sample": {
+            "x": [
+              "متوسطة (201-500)",
+              "صغيرة (11-200)",
+              "متناهية الصغر (1-10)",
+              "كبيرة (501-1000)",
+              "مؤسسة (1001+)"
+            ],
+            "series": [
+              [
+                46.2,
+                44.8,
+                43.1,
+                38.4,
+                36.9
+              ]
+            ]
+          },
+          "xKey": "حجم المنظمة",
+          "yKey": "متوسط الساعات",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "توزيع شرائح العملاء",
+          "type": "pie",
+          "span": 4,
+          "table": "leads",
+          "sql": "WITH c AS (SELECT [المنظمة], MAX([الدولة]) AS [الدولة], MAX([وكيل المبيعات]) AS [وكيل المبيعات], SUM([قيمة الصفقة]) AS [إجمالي المبيعات], DATEDIFF(DAY, MAX([تاريخ الإغلاق الفعلي]), (SELECT MAX([تاريخ الإغلاق الفعلي]) FROM {leads})) AS [أيام منذ آخر شراء] FROM {leads} WHERE [حالة العميل] = N'عميل' AND [المنظمة] IS NOT NULL AND [تاريخ الإغلاق الفعلي] IS NOT NULL GROUP BY [المنظمة]), s AS (SELECT *, NTILE(5) OVER (ORDER BY [أيام منذ آخر شراء] DESC) AS [درجة الحداثة], NTILE(5) OVER (ORDER BY [إجمالي المبيعات]) AS [درجة القيمة] FROM c), g AS (SELECT *, CASE WHEN [درجة الحداثة] >= 4 AND [درجة القيمة] >= 4 THEN N'بطل' WHEN [درجة الحداثة] <= 2 AND [درجة القيمة] >= 4 THEN N'معرّض للفقد' WHEN [درجة الحداثة] >= 4 THEN N'واعد' WHEN [درجة الحداثة] = 3 THEN N'يحتاج اهتمامًا' ELSE N'خامل' END AS [شريحة العميل] FROM s) SELECT TOP 5 [شريحة العميل] AS label, COUNT(*) AS value FROM g GROUP BY [شريحة العميل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "خامل",
+              "واعد",
+              "يحتاج اهتمامًا",
+              "بطل",
+              "معرّض للفقد"
+            ],
+            "values": [
+              41,
+              33,
+              29,
+              28,
+              25
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "شرائح العملاء حسب الحداثة والقيمة",
+          "type": "table",
+          "span": 8,
+          "table": "leads",
+          "sql": "WITH c AS (SELECT [المنظمة], MAX([الدولة]) AS [الدولة], MAX([وكيل المبيعات]) AS [وكيل المبيعات], SUM([قيمة الصفقة]) AS [إجمالي المبيعات], DATEDIFF(DAY, MAX([تاريخ الإغلاق الفعلي]), (SELECT MAX([تاريخ الإغلاق الفعلي]) FROM {leads})) AS [أيام منذ آخر شراء] FROM {leads} WHERE [حالة العميل] = N'عميل' AND [المنظمة] IS NOT NULL AND [تاريخ الإغلاق الفعلي] IS NOT NULL GROUP BY [المنظمة]), s AS (SELECT *, NTILE(5) OVER (ORDER BY [أيام منذ آخر شراء] DESC) AS [درجة الحداثة], NTILE(5) OVER (ORDER BY [إجمالي المبيعات]) AS [درجة القيمة] FROM c), g AS (SELECT *, CASE WHEN [درجة الحداثة] >= 4 AND [درجة القيمة] >= 4 THEN N'بطل' WHEN [درجة الحداثة] <= 2 AND [درجة القيمة] >= 4 THEN N'معرّض للفقد' WHEN [درجة الحداثة] >= 4 THEN N'واعد' WHEN [درجة الحداثة] = 3 THEN N'يحتاج اهتمامًا' ELSE N'خامل' END AS [شريحة العميل] FROM s) SELECT TOP 15 [المنظمة], [الدولة], [شريحة العميل], [إجمالي المبيعات], [أيام منذ آخر شراء], [درجة الحداثة], [درجة القيمة], [وكيل المبيعات] FROM g ORDER BY [إجمالي المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنظمة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "شريحة العميل",
+                "text"
+              ],
+              [
+                "إجمالي المبيعات",
+                "number"
+              ],
+              [
+                "أيام منذ آخر شراء",
+                "number"
+              ],
+              [
+                "وكيل المبيعات",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "المنظمة و",
+                "الدولة ب",
+                "بطل",
+                "17,240",
+                "38",
+                "خالد العمري"
+              ],
+              [
+                "المنظمة ز",
+                "الدولة د",
+                "بطل",
+                "16,180",
+                "52",
+                "ريم الزهراني"
+              ],
+              [
+                "المنظمة ح",
+                "الدولة أ",
+                "معرّض للفقد",
+                "15,630",
+                "131",
+                "فهد القحطاني"
+              ],
+              [
+                "المنظمة ط",
+                "الدولة ج",
+                "بطل",
+                "14,970",
+                "61",
+                "نورة الحربي"
+              ],
+              [
+                "المنظمة ي",
+                "الدولة هـ",
+                "معرّض للفقد",
+                "13,820",
+                "148",
+                "سارة أحمد"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

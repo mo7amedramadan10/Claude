@@ -1,0 +1,1365 @@
+{
+  "id": "db-customer-support-ai",
+  "category": "cx",
+  "name": "خدمة العملاء والأتمتة بالذكاء الاصطناعي",
+  "nameEn": "Customer Support & AI Automation",
+  "description": "حجم التذاكر ونسبة الأتمتة والحل الدائم ورضا العملاء والالتزام بمستوى الخدمة وتكلفة الدعم، وتحويل الذكاء الاصطناعي للبشر وأسبابه، وتكلفة كل مسار دعم وتجربة العملاء حسب الفئة والشريحة والقناة",
+  "descriptionEn": "Ticket volume, automation, durable resolution, CSAT, SLA and support cost, AI-to-human handoffs and their reasons, cost by support path and customer experience by issue, tier and channel",
+  "similar": [],
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "سجل التذاكر",
+      "grain": "صف لكل تذكرة دعم (من نظام خدمة العملاء)",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة في نظام الدعم."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ فتح التذكرة."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "values": [
+            "محادثة مباشرة",
+            "رسائل",
+            "بريد إلكتروني"
+          ],
+          "note": "قناة التواصل التي وردت منها التذكرة."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "values": [
+            "قياسية",
+            "بلس",
+            "أعمال"
+          ],
+          "note": "شريحة اشتراك العميل."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "منطقة العميل."
+        },
+        {
+          "name": "فئة المشكلة",
+          "type": "text",
+          "values": [
+            "الطلبات والتوصيل",
+            "الدعم الفني",
+            "الوصول إلى الحساب",
+            "الفوترة والاسترداد",
+            "الاشتراك"
+          ],
+          "note": "التصنيف الرئيسي لمشكلة العميل."
+        },
+        {
+          "name": "عائلة المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "عائلة المنتج أو الخدمة محل التذكرة."
+        },
+        {
+          "name": "لغة العميل",
+          "type": "text",
+          "note": "لغة تواصل العميل."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عاجلة",
+            "عالية",
+            "عادية"
+          ],
+          "note": "أولوية التذكرة."
+        },
+        {
+          "name": "مسار الدعم",
+          "type": "text",
+          "values": [
+            "ذكاء اصطناعي فقط",
+            "ذكاء اصطناعي ثم بشري",
+            "بشري فقط"
+          ],
+          "note": "من عالج التذكرة: الذكاء الاصطناعي وحده، أو حوّلها لموظف، أو موظف من البداية."
+        },
+        {
+          "name": "مستوى التعقيد",
+          "type": "text",
+          "values": [
+            "منخفض",
+            "متوسط",
+            "عالٍ"
+          ],
+          "note": "تعقيد المشكلة كما يصنفه النظام."
+        },
+        {
+          "name": "سبب التحويل",
+          "type": "text",
+          "values": [
+            "ضعف ثقة الإجابة",
+            "طلب العميل موظفًا",
+            "الإجراء غير متاح",
+            "قيود السياسة",
+            "نقص المعرفة الفنية",
+            "التحقق من الهوية"
+          ],
+          "note": "سبب تحويل الذكاء الاصطناعي للتذكرة إلى موظف (للمحوّلة فقط)."
+        },
+        {
+          "name": "حلّها الذكاء الاصطناعي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل حلّ الذكاء الاصطناعي التذكرة دون تدخل بشري."
+        },
+        {
+          "name": "محلولة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُغلقت التذكرة بحل."
+        },
+        {
+          "name": "حل دائم",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل بقي الحل قائمًا دون عودة العميل بالمشكلة نفسها خلال فترة المتابعة."
+        },
+        {
+          "name": "اتصال متكرر",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل عاد العميل بالمشكلة نفسها بعد الإغلاق."
+        },
+        {
+          "name": "ضمن مستوى الخدمة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُنجزت التذكرة ضمن اتفاقية مستوى الخدمة (SLA)."
+        },
+        {
+          "name": "درجة الرضا",
+          "type": "number",
+          "note": "تقييم العميل من 1 إلى 5 (فارغ إن لم يقيّم)."
+        },
+        {
+          "name": "دقائق الانتظار",
+          "type": "number",
+          "note": "زمن انتظار العميل في الطابور بالدقائق."
+        },
+        {
+          "name": "دقائق أول استجابة",
+          "type": "number",
+          "note": "الزمن حتى أول رد على العميل بالدقائق."
+        },
+        {
+          "name": "ساعات الحل",
+          "type": "number",
+          "note": "الزمن من فتح التذكرة حتى حلها بالساعات."
+        },
+        {
+          "name": "دقائق المعالجة البشرية",
+          "type": "number",
+          "note": "دقائق عمل الموظف على التذكرة."
+        },
+        {
+          "name": "دقائق حتى التحويل",
+          "type": "number",
+          "note": "الزمن من بدء محادثة الذكاء الاصطناعي حتى التحويل لموظف بالدقائق."
+        },
+        {
+          "name": "تكلفة الذكاء الاصطناعي",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة معالجة الذكاء الاصطناعي للتذكرة."
+        },
+        {
+          "name": "التكلفة البشرية",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة وقت الموظفين على التذكرة."
+        },
+        {
+          "name": "تكلفة الاتصال المتكرر",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة معالجة عودة العميل بالمشكلة نفسها."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "القناة",
+      "table": "tickets",
+      "column": "القناة"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "tickets",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "المنطقة",
+      "table": "tickets",
+      "column": "المنطقة"
+    },
+    {
+      "label": "مسار الدعم",
+      "table": "tickets",
+      "column": "مسار الدعم"
+    },
+    {
+      "label": "فئة المشكلة",
+      "table": "tickets",
+      "column": "فئة المشكلة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على التذاكر",
+      "widgets": [
+        {
+          "title": "إجمالي التذاكر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'إجمالي التذاكر' AS label, COUNT(DISTINCT [رقم التذكرة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "9,840"
+          }
+        },
+        {
+          "title": "نسبة الأتمتة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الأتمتة' AS label, 100.0 * SUM(CASE WHEN [حلّها الذكاء الاصطناعي] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "36.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الحل الدائم",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الحل الدائم' AS label, 100.0 * SUM(CASE WHEN [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "82.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG([درجة الرضا]) AS value FROM {tickets}",
+          "sample": {
+            "value": "4.1",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "الالتزام بمستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'الالتزام بمستوى الخدمة' AS label, 100.0 * SUM(CASE WHEN [ضمن مستوى الخدمة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "88.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة الدعم لكل تذكرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'تكلفة الدعم لكل تذكرة' AS label, SUM((ISNULL([تكلفة الذكاء الاصطناعي], 0) + ISNULL([التكلفة البشرية], 0) + ISNULL([تكلفة الاتصال المتكرر], 0))) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "14.20"
+          }
+        },
+        {
+          "title": "حجم التذاكر الشهري",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT m.[الشهر], m.[التذاكر] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ الإنشاء], 126) AS [الشهر], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الإنشاء], 126) ORDER BY [الشهر] DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                1580,
+                1620,
+                1710,
+                1850,
+                1690,
+                1390
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الأتمتة الشهرية",
+          "type": "line",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT m.[الشهر], m.[نسبة الأتمتة] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ الإنشاء], 126) AS [الشهر], 100.0 * SUM(CASE WHEN [حلّها الذكاء الاصطناعي] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الأتمتة] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الإنشاء], 126) ORDER BY [الشهر] DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "نسبة الأتمتة",
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                33.1,
+                34.6,
+                35.2,
+                37.0,
+                38.3,
+                39.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلب حسب فئة المشكلة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [فئة المشكلة] AS [فئة المشكلة], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [فئة المشكلة] IS NOT NULL GROUP BY [فئة المشكلة] ORDER BY [التذاكر] DESC",
+          "xKey": "فئة المشكلة",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الطلبات والتوصيل",
+              "الدعم الفني",
+              "الوصول إلى الحساب",
+              "الفوترة والاسترداد",
+              "الاشتراك"
+            ],
+            "series": [
+              [
+                3040,
+                2390,
+                1710,
+                1460,
+                1240
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب شريحة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [شريحة العميل] AS [شريحة العميل], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY [التذاكر] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "قياسية",
+              "بلس",
+              "أعمال"
+            ],
+            "series": [
+              [
+                4610,
+                3080,
+                2150
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الأولوية",
+          "type": "pie",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [الأولوية] AS label, COUNT(*) AS value FROM {tickets} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "عادية",
+              "عالية",
+              "عاجلة"
+            ],
+            "values": [
+              6830,
+              2210,
+              800
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب مسار الدعم",
+          "type": "pie",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [مسار الدعم] AS label, COUNT(*) AS value FROM {tickets} WHERE [مسار الدعم] IS NOT NULL GROUP BY [مسار الدعم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكاء اصطناعي فقط",
+              "ذكاء اصطناعي ثم بشري",
+              "بشري فقط"
+            ],
+            "values": [
+              4120,
+              2860,
+              2860
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التحويل إلى الموظفين",
+      "widgets": [
+        {
+          "title": "التذاكر المحوّلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر المحوّلة' AS label, COUNT(*) AS value FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي ثم بشري'",
+          "sample": {
+            "value": "2,860"
+          }
+        },
+        {
+          "title": "نسبة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة التحويل' AS label, 100.0 * SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') AND [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "41.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الاتصال المتكرر للتذاكر المحوّلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'الاتصال المتكرر للتذاكر المحوّلة' AS label, 100.0 * SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' AND [اتصال متكرر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "24.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الحل الدائم للتذاكر المحوّلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'الحل الدائم للتذاكر المحوّلة' AS label, 100.0 * SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' AND [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "72.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط دقائق المعالجة البشرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط دقائق المعالجة البشرية' AS label, AVG([دقائق المعالجة البشرية]) AS value FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي ثم بشري'",
+          "sample": {
+            "value": "16.9",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "أسباب التحويل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [سبب التحويل] AS [سبب التحويل], COUNT(*) AS [التذاكر المحوّلة] FROM {tickets} WHERE [سبب التحويل] IS NOT NULL AND [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' GROUP BY [سبب التحويل] ORDER BY [التذاكر المحوّلة] DESC",
+          "xKey": "سبب التحويل",
+          "yKey": "التذاكر المحوّلة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ضعف ثقة الإجابة",
+              "طلب العميل موظفًا",
+              "الإجراء غير متاح",
+              "قيود السياسة",
+              "نقص المعرفة الفنية",
+              "التحقق من الهوية"
+            ],
+            "series": [
+              [
+                702,
+                664,
+                551,
+                476,
+                362,
+                105
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الحل الدائم حسب سبب التحويل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [سبب التحويل] AS [سبب التحويل], 100.0 * SUM(CASE WHEN [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الحل الدائم] FROM {tickets} WHERE [سبب التحويل] IS NOT NULL AND [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' GROUP BY [سبب التحويل] ORDER BY [نسبة الحل الدائم] DESC",
+          "xKey": "سبب التحويل",
+          "yKey": "نسبة الحل الدائم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التحقق من الهوية",
+              "طلب العميل موظفًا",
+              "قيود السياسة",
+              "الإجراء غير متاح",
+              "ضعف ثقة الإجابة",
+              "نقص المعرفة الفنية"
+            ],
+            "series": [
+              [
+                84.8,
+                79.1,
+                74.6,
+                71.0,
+                68.3,
+                61.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التحويلات حسب فئة المشكلة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [فئة المشكلة] AS [فئة المشكلة], COUNT(*) AS [التذاكر المحوّلة] FROM {tickets} WHERE [فئة المشكلة] IS NOT NULL AND [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' GROUP BY [فئة المشكلة] ORDER BY [التذاكر المحوّلة] DESC",
+          "xKey": "فئة المشكلة",
+          "yKey": "التذاكر المحوّلة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدعم الفني",
+              "الطلبات والتوصيل",
+              "الفوترة والاسترداد",
+              "الاشتراك",
+              "الوصول إلى الحساب"
+            ],
+            "series": [
+              [
+                905,
+                742,
+                531,
+                372,
+                310
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التحويلات حسب مستوى التعقيد",
+          "type": "pie",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [مستوى التعقيد] AS label, COUNT(*) AS value FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' AND [مستوى التعقيد] IS NOT NULL GROUP BY [مستوى التعقيد] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "عالٍ",
+              "منخفض"
+            ],
+            "values": [
+              1270,
+              930,
+              660
+            ]
+          }
+        },
+        {
+          "title": "التذاكر المحوّلة حسب زمن التحويل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT b.[زمن التحويل], b.[التذاكر] FROM (SELECT CASE WHEN [دقائق حتى التحويل] <= 5 THEN 1 WHEN [دقائق حتى التحويل] <= 12 THEN 2 ELSE 3 END AS o, CASE WHEN [دقائق حتى التحويل] <= 5 THEN N'حتى 5 دقائق' WHEN [دقائق حتى التحويل] <= 12 THEN N'5–12 دقيقة' ELSE N'أكثر من 12 دقيقة' END AS [زمن التحويل], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' AND [دقائق حتى التحويل] IS NOT NULL GROUP BY CASE WHEN [دقائق حتى التحويل] <= 5 THEN 1 WHEN [دقائق حتى التحويل] <= 12 THEN 2 ELSE 3 END, CASE WHEN [دقائق حتى التحويل] <= 5 THEN N'حتى 5 دقائق' WHEN [دقائق حتى التحويل] <= 12 THEN N'5–12 دقيقة' ELSE N'أكثر من 12 دقيقة' END) b ORDER BY b.o",
+          "xKey": "زمن التحويل",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "حتى 5 دقائق",
+              "5–12 دقيقة",
+              "أكثر من 12 دقيقة"
+            ],
+            "series": [
+              [
+                640,
+                1580,
+                640
+              ]
+            ]
+          }
+        },
+        {
+          "title": "زمن الانتظار مقابل رضا العملاء حسب اللغة",
+          "type": "scatter",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 20 [لغة العميل] AS label, AVG([دقائق الانتظار]) AS x, 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {tickets} WHERE [لغة العميل] IS NOT NULL GROUP BY [لغة العميل] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "اللغة أ",
+                118,
+                58.4
+              ],
+              [
+                "اللغة ب",
+                142,
+                61.2
+              ],
+              [
+                "اللغة ج",
+                167,
+                52.7
+              ],
+              [
+                "اللغة د",
+                185,
+                49.1
+              ],
+              [
+                "اللغة هـ",
+                131,
+                56.0
+              ],
+              [
+                "اللغة و",
+                173,
+                60.3
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تحسين الذكاء الاصطناعي والتكلفة",
+      "widgets": [
+        {
+          "title": "نسبة حل الذكاء الاصطناعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة حل الذكاء الاصطناعي' AS label, 100.0 * SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') AND [حلّها الذكاء الاصطناعي] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "51.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الحل الدائم لتذاكر الذكاء الاصطناعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'الحل الدائم لتذاكر الذكاء الاصطناعي' AS label, 100.0 * SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') AND [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "78.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "رضا عملاء دعم الذكاء الاصطناعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'رضا عملاء دعم الذكاء الاصطناعي' AS label, AVG([درجة الرضا]) AS value FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي فقط'",
+          "sample": {
+            "value": "4.0",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط ساعات الحل' AS label, AVG([ساعات الحل]) AS value FROM {tickets}",
+          "sample": {
+            "value": "3.6",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "تكلفة التذكرة المحوّلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'تكلفة التذكرة المحوّلة' AS label, SUM((ISNULL([تكلفة الذكاء الاصطناعي], 0) + ISNULL([التكلفة البشرية], 0) + ISNULL([تكلفة الاتصال المتكرر], 0))) / NULLIF(COUNT(*), 0) AS value FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي ثم بشري'",
+          "sample": {
+            "value": "26.40"
+          }
+        },
+        {
+          "title": "التكلفة لكل حل دائم",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'التكلفة لكل حل دائم' AS label, SUM((ISNULL([تكلفة الذكاء الاصطناعي], 0) + ISNULL([التكلفة البشرية], 0) + ISNULL([تكلفة الاتصال المتكرر], 0))) / NULLIF(SUM(CASE WHEN [حل دائم] = N'نعم' THEN 1 ELSE 0 END), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "17.25"
+          }
+        },
+        {
+          "title": "جودة حل الذكاء الاصطناعي حسب فئة المشكلة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [فئة المشكلة] AS [فئة المشكلة], 100.0 * SUM(CASE WHEN [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الحل الدائم] FROM {tickets} WHERE [فئة المشكلة] IS NOT NULL AND [مسار الدعم] = N'ذكاء اصطناعي فقط' GROUP BY [فئة المشكلة] ORDER BY [نسبة الحل الدائم] DESC",
+          "xKey": "فئة المشكلة",
+          "yKey": "نسبة الحل الدائم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الوصول إلى الحساب",
+              "الطلبات والتوصيل",
+              "الاشتراك",
+              "الدعم الفني",
+              "الفوترة والاسترداد"
+            ],
+            "series": [
+              [
+                86.2,
+                84.7,
+                81.3,
+                77.9,
+                74.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "رضا عملاء الذكاء الاصطناعي حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [القناة] AS [القناة], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الرضا] FROM {tickets} WHERE [القناة] IS NOT NULL AND [مسار الدعم] = N'ذكاء اصطناعي فقط' GROUP BY [القناة] ORDER BY [نسبة الرضا] DESC",
+          "xKey": "القناة",
+          "yKey": "نسبة الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "محادثة مباشرة",
+              "رسائل",
+              "بريد إلكتروني"
+            ],
+            "series": [
+              [
+                77.8,
+                75.1,
+                73.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تفصيل تكلفة الدعم حسب المسار",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 5 [مسار الدعم] AS [مسار الدعم], SUM([تكلفة الذكاء الاصطناعي]) AS [تكلفة الذكاء الاصطناعي], SUM([التكلفة البشرية]) AS [التكلفة البشرية], SUM([تكلفة الاتصال المتكرر]) AS [تكلفة الاتصال المتكرر] FROM {tickets} WHERE [مسار الدعم] IS NOT NULL GROUP BY [مسار الدعم] ORDER BY SUM([التكلفة البشرية]) DESC",
+          "xKey": "مسار الدعم",
+          "series": [
+            {
+              "key": "تكلفة الذكاء الاصطناعي",
+              "label": "تكلفة الذكاء الاصطناعي"
+            },
+            {
+              "key": "التكلفة البشرية",
+              "label": "التكلفة البشرية"
+            },
+            {
+              "key": "تكلفة الاتصال المتكرر",
+              "label": "تكلفة الاتصال المتكرر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "ذكاء اصطناعي ثم بشري",
+              "بشري فقط",
+              "ذكاء اصطناعي فقط"
+            ],
+            "series": [
+              [
+                3.1,
+                0,
+                2.4
+              ],
+              [
+                58.6,
+                45.3,
+                0
+              ],
+              [
+                13.8,
+                7.9,
+                8.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة الاتصال المتكرر حسب شريحة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [شريحة العميل] AS [شريحة العميل], SUM([تكلفة الاتصال المتكرر]) AS [تكلفة الاتصال المتكرر] FROM {tickets} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY [تكلفة الاتصال المتكرر] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "تكلفة الاتصال المتكرر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "قياسية",
+              "بلس",
+              "أعمال"
+            ],
+            "series": [
+              [
+                15.2,
+                10.4,
+                4.7
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التكلفة مقابل جودة الحل حسب عائلة المنتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 20 [عائلة المنتج] AS label, SUM((ISNULL([تكلفة الذكاء الاصطناعي], 0) + ISNULL([التكلفة البشرية], 0) + ISNULL([تكلفة الاتصال المتكرر], 0))) / NULLIF(COUNT(*), 0) AS x, 100.0 * SUM(CASE WHEN [حل دائم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {tickets} WHERE [عائلة المنتج] IS NOT NULL GROUP BY [عائلة المنتج] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "المنتج أ",
+                9.8,
+                84.1
+              ],
+              [
+                "المنتج ب",
+                11.2,
+                81.7
+              ],
+              [
+                "المنتج ج",
+                12.6,
+                79.4
+              ],
+              [
+                "المنتج د",
+                14.3,
+                80.2
+              ],
+              [
+                "المنتج هـ",
+                15.1,
+                78.8
+              ],
+              [
+                "المنتج و",
+                10.4,
+                83.0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "فعالية الذكاء الاصطناعي حسب فئة المشكلة",
+          "type": "scatter",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 20 [فئة المشكلة] AS label, 100.0 * SUM(CASE WHEN [محلولة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS x, COUNT(*) AS y FROM {tickets} WHERE [مسار الدعم] = N'ذكاء اصطناعي فقط' AND [فئة المشكلة] IS NOT NULL GROUP BY [فئة المشكلة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "الطلبات والتوصيل",
+                96.4,
+                1420
+              ],
+              [
+                "الوصول إلى الحساب",
+                96.9,
+                860
+              ],
+              [
+                "الدعم الفني",
+                95.3,
+                640
+              ],
+              [
+                "الاشتراك",
+                96.1,
+                560
+              ],
+              [
+                "الفوترة والاسترداد",
+                95.8,
+                440
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تجربة العملاء",
+      "widgets": [
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG([درجة الرضا]) AS value FROM {tickets}",
+          "sample": {
+            "value": "4.1",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "نسبة الاتصال المتكرر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الاتصال المتكرر' AS label, 100.0 * SUM(CASE WHEN [اتصال متكرر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "15.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط زمن أول استجابة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط زمن أول استجابة' AS label, AVG([دقائق أول استجابة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "64",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "تذاكر خارج مستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'تذاكر خارج مستوى الخدمة' AS label, SUM(CASE WHEN [ضمن مستوى الخدمة] = N'لا' THEN 1 ELSE 0 END) AS value FROM {tickets}",
+          "sample": {
+            "value": "1,122"
+          }
+        },
+        {
+          "title": "نسبة الحل الشهرية",
+          "type": "line",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT m.[الشهر], m.[نسبة الحل], m.[نسبة حل الذكاء الاصطناعي فقط] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ الإنشاء], 126) AS [الشهر], 100.0 * SUM(CASE WHEN [محلولة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الحل], 100.0 * SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي فقط' AND [حلّها الذكاء الاصطناعي] = N'نعم' AND [محلولة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] = N'ذكاء اصطناعي فقط' THEN 1 ELSE 0 END), 0) AS [نسبة حل الذكاء الاصطناعي فقط] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الإنشاء], 126) ORDER BY [الشهر] DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "نسبة الحل",
+              "label": "نسبة الحل"
+            },
+            {
+              "key": "نسبة حل الذكاء الاصطناعي فقط",
+              "label": "نسبة حل الذكاء الاصطناعي فقط"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                95.6,
+                95.4,
+                95.3,
+                95.1,
+                94.9,
+                94.8
+              ],
+              [
+                96.8,
+                96.6,
+                96.5,
+                96.3,
+                96.1,
+                96.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "توزيع تقييمات الرضا حسب عائلة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [عائلة المنتج] AS [عائلة المنتج], SUM(CASE WHEN ROUND([درجة الرضا], 0) = 1 THEN 1 ELSE 0 END) AS [تقييم 1], SUM(CASE WHEN ROUND([درجة الرضا], 0) = 2 THEN 1 ELSE 0 END) AS [تقييم 2], SUM(CASE WHEN ROUND([درجة الرضا], 0) = 3 THEN 1 ELSE 0 END) AS [تقييم 3], SUM(CASE WHEN ROUND([درجة الرضا], 0) = 4 THEN 1 ELSE 0 END) AS [تقييم 4], SUM(CASE WHEN ROUND([درجة الرضا], 0) = 5 THEN 1 ELSE 0 END) AS [تقييم 5] FROM {tickets} WHERE [عائلة المنتج] IS NOT NULL GROUP BY [عائلة المنتج] ORDER BY COUNT(*) DESC",
+          "xKey": "عائلة المنتج",
+          "series": [
+            {
+              "key": "تقييم 1",
+              "label": "تقييم 1"
+            },
+            {
+              "key": "تقييم 2",
+              "label": "تقييم 2"
+            },
+            {
+              "key": "تقييم 3",
+              "label": "تقييم 3"
+            },
+            {
+              "key": "تقييم 4",
+              "label": "تقييم 4"
+            },
+            {
+              "key": "تقييم 5",
+              "label": "تقييم 5"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج"
+            ],
+            "series": [
+              [
+                62,
+                71,
+                48
+              ],
+              [
+                280,
+                330,
+                205
+              ],
+              [
+                690,
+                760,
+                512
+              ],
+              [
+                1020,
+                1110,
+                760
+              ],
+              [
+                540,
+                610,
+                420
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاتصالات المتكررة حسب فئة المشكلة",
+          "type": "pie",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [فئة المشكلة] AS label, COUNT(*) AS value FROM {tickets} WHERE [اتصال متكرر] = N'نعم' AND [فئة المشكلة] IS NOT NULL GROUP BY [فئة المشكلة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الطلبات والتوصيل",
+              "الدعم الفني",
+              "الفوترة والاسترداد",
+              "الوصول إلى الحساب",
+              "الاشتراك"
+            ],
+            "values": [
+              452,
+              446,
+              294,
+              222,
+              82
+            ]
+          }
+        },
+        {
+          "title": "الانتظار والرضا حسب الشريحة وفئة المشكلة",
+          "type": "table",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [فئة المشكلة] AS [فئة المشكلة], [شريحة العميل] AS [شريحة العميل], AVG([دقائق الانتظار]) AS [متوسط الانتظار (دقيقة)], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {tickets} WHERE [فئة المشكلة] IS NOT NULL AND [شريحة العميل] IS NOT NULL GROUP BY [فئة المشكلة], [شريحة العميل] ORDER BY AVG([دقائق الانتظار]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "فئة المشكلة",
+                "text"
+              ],
+              [
+                "شريحة العميل",
+                "text"
+              ],
+              [
+                "متوسط الانتظار (دقيقة)",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الاشتراك",
+                "أعمال",
+                "412",
+                "3.92"
+              ],
+              [
+                "الطلبات والتوصيل",
+                "أعمال",
+                "348",
+                "4.06"
+              ],
+              [
+                "الوصول إلى الحساب",
+                "أعمال",
+                "366",
+                "4.02"
+              ],
+              [
+                "الفوترة والاسترداد",
+                "أعمال",
+                "331",
+                "3.71"
+              ],
+              [
+                "الطلبات والتوصيل",
+                "بلس",
+                "286",
+                "4.12"
+              ],
+              [
+                "الدعم الفني",
+                "قياسية",
+                "231",
+                "3.98"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء فئات المشكلات",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [فئة المشكلة] AS [فئة المشكلة], COUNT(*) AS [التذاكر], 100.0 * SUM(CASE WHEN [حلّها الذكاء الاصطناعي] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الأتمتة], 100.0 * SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') AND [مسار الدعم] = N'ذكاء اصطناعي ثم بشري' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [مسار الدعم] IN (N'ذكاء اصطناعي فقط', N'ذكاء اصطناعي ثم بشري') THEN 1 ELSE 0 END), 0) AS [نسبة التحويل], 100.0 * SUM(CASE WHEN [اتصال متكرر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الاتصال المتكرر ٪], 100.0 * SUM(CASE WHEN [محلولة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الحل], 100.0 * SUM(CASE WHEN [ضمن مستوى الخدمة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الالتزام بمستوى الخدمة ٪], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الرضا], SUM((ISNULL([تكلفة الذكاء الاصطناعي], 0) + ISNULL([التكلفة البشرية], 0) + ISNULL([تكلفة الاتصال المتكرر], 0))) / NULLIF(COUNT(*), 0) AS [التكلفة لكل تذكرة] FROM {tickets} WHERE [فئة المشكلة] IS NOT NULL GROUP BY [فئة المشكلة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "فئة المشكلة",
+                "text"
+              ],
+              [
+                "التذاكر",
+                "number"
+              ],
+              [
+                "نسبة الأتمتة",
+                "number"
+              ],
+              [
+                "نسبة التحويل",
+                "number"
+              ],
+              [
+                "الاتصال المتكرر ٪",
+                "number"
+              ],
+              [
+                "نسبة الحل",
+                "number"
+              ],
+              [
+                "الالتزام بمستوى الخدمة ٪",
+                "number"
+              ],
+              [
+                "نسبة الرضا",
+                "number"
+              ],
+              [
+                "التكلفة لكل تذكرة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الطلبات والتوصيل",
+                "3,040",
+                "41.8",
+                "35.2",
+                "14.9",
+                "95.4",
+                "87.1",
+                "79.6",
+                "9.10"
+              ],
+              [
+                "الدعم الفني",
+                "2,390",
+                "31.2",
+                "53.6",
+                "18.7",
+                "94.2",
+                "89.4",
+                "72.8",
+                "22.80"
+              ],
+              [
+                "الوصول إلى الحساب",
+                "1,710",
+                "40.6",
+                "30.4",
+                "13.0",
+                "95.1",
+                "90.6",
+                "78.9",
+                "6.20"
+              ],
+              [
+                "الفوترة والاسترداد",
+                "1,460",
+                "28.9",
+                "54.8",
+                "20.1",
+                "95.0",
+                "86.2",
+                "68.4",
+                "18.90"
+              ],
+              [
+                "الاشتراك",
+                "1,240",
+                "35.7",
+                "41.3",
+                "6.6",
+                "94.8",
+                "89.0",
+                "76.1",
+                "11.40"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

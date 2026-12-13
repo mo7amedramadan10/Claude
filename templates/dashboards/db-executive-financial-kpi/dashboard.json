@@ -1,0 +1,1222 @@
+{
+  "id": "db-executive-financial-kpi",
+  "category": "finance",
+  "name": "الأداء المالي التنفيذي",
+  "nameEn": "Executive Financial Performance",
+  "description": "الإيراد وEBITDA وهامش الربح الإجمالي فعليًا مقابل الموازنة والتوقع، والانحراف حسب القسم ووحدة العمل وخط المنتج والمنطقة والدولة، مع الاتجاه الشهري",
+  "descriptionEn": "Revenue, EBITDA and gross margin actual vs budget and forecast, with variance by division, business unit, product line, region and country, plus monthly trends",
+  "similar": [
+    "db-executive-customers-workforce-kpi"
+  ],
+  "tables": [
+    {
+      "key": "facts",
+      "name": "حقائق الأداء المالي الشهرية",
+      "grain": "صف لكل شهر × خط منتج × دولة × سيناريو (فعلي/موازنة/توقع) من نظام التخطيط المالي",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر القياس."
+        },
+        {
+          "name": "السيناريو",
+          "type": "text",
+          "values": [
+            "فعلي",
+            "موازنة",
+            "توقع"
+          ],
+          "note": "نوع الرقم: فعلي محقق، أو موازنة معتمدة، أو توقع محدّث."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الرئيسي (المستوى الأعلى في الهيكل التنظيمي)."
+        },
+        {
+          "name": "وحدة العمل",
+          "type": "text",
+          "note": "وحدة العمل التابعة للقسم."
+        },
+        {
+          "name": "خط المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "خط المنتج أو الخدمة داخل وحدة العمل."
+        },
+        {
+          "name": "المسؤول التنفيذي",
+          "type": "text",
+          "concept": "owner",
+          "note": "المسؤول التنفيذي المحاسَب على وحدة العمل (مثل مدير الإيرادات أو مدير التقنية)."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "أمريكا",
+            "أوروبا والشرق الأوسط وأفريقيا",
+            "آسيا والمحيط الهادئ"
+          ],
+          "note": "المنطقة الجغرافية الكبرى."
+        },
+        {
+          "name": "المنطقة الفرعية",
+          "type": "text",
+          "note": "المنطقة الفرعية داخل المنطقة (مثل أمريكا الشمالية، أوروبا الغربية)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة التشغيل."
+        },
+        {
+          "name": "فئة السوق",
+          "type": "text",
+          "values": [
+            "أساسية",
+            "نمو",
+            "ناشئة"
+          ],
+          "note": "تصنيف السوق حسب نضجه."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد الشهر للصف بعملة التقارير."
+        },
+        {
+          "name": "الربح الإجمالي",
+          "type": "number",
+          "note": "الإيراد ناقص تكلفة المبيعات للشهر (يُحسب منه هامش الربح الإجمالي)."
+        },
+        {
+          "name": "EBITDA",
+          "type": "number",
+          "note": "الأرباح قبل الفوائد والضرائب والإهلاك والاستهلاك للشهر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الشهر",
+      "table": "facts",
+      "column": "الشهر"
+    },
+    {
+      "label": "القسم",
+      "table": "facts",
+      "column": "القسم"
+    },
+    {
+      "label": "وحدة العمل",
+      "table": "facts",
+      "column": "وحدة العمل"
+    },
+    {
+      "label": "المنطقة",
+      "table": "facts",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المنطقة الفرعية",
+      "table": "facts",
+      "column": "المنطقة الفرعية"
+    },
+    {
+      "label": "فئة السوق",
+      "table": "facts",
+      "column": "فئة السوق"
+    },
+    {
+      "label": "المسؤول التنفيذي",
+      "table": "facts",
+      "column": "المسؤول التنفيذي"
+    },
+    {
+      "label": "خط المنتج",
+      "table": "facts",
+      "column": "خط المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الملخص التنفيذي",
+      "widgets": [
+        {
+          "title": "الإيراد الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'الإيراد الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "8.47",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد الموازن",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'الإيراد الموازن' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "8.27",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'انحراف الإيراد عن الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "+2.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد المتوقع",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'الإيراد المتوقع' AS label, SUM(CASE WHEN [السيناريو] = N'توقع' THEN [الإيراد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "8.58",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "EBITDA الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'EBITDA الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) AS value FROM {facts}",
+          "sample": {
+            "value": "2.13",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "هامش EBITDA",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'هامش EBITDA' AS label, 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "25.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "52.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الإيراد عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'نمو الإيراد عن العام السابق' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([الشهر]) = y.[آخر سنة] THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([الشهر]) = y.[آخر سنة] - 1 THEN [الإيراد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([الشهر]) = y.[آخر سنة] - 1 THEN [الإيراد] END), 0) AS value FROM {facts} CROSS JOIN (SELECT YEAR(MAX([الشهر])) AS [آخر سنة] FROM {facts} WHERE [السيناريو] = N'فعلي') y",
+          "sample": {
+            "value": "14.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد الشهري: الفعلي مقابل الموازنة والتوقع",
+          "type": "line",
+          "span": 8,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الموازنة], SUM(CASE WHEN [السيناريو] = N'توقع' THEN [الإيراد] END) AS [التوقع] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            },
+            {
+              "key": "التوقع",
+              "label": "التوقع"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                690,
+                712,
+                705,
+                731,
+                748,
+                776
+              ],
+              [
+                700,
+                698,
+                710,
+                720,
+                735,
+                760
+              ],
+              [
+                695,
+                708,
+                712,
+                728,
+                744,
+                781
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب القسم",
+          "type": "pie",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 8 [القسم] AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS value FROM {facts} GROUP BY [القسم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "التجاري",
+              "التقنية",
+              "العمليات"
+            ],
+            "values": [
+              3.21,
+              3.02,
+              2.24
+            ]
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب فئة السوق",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [فئة السوق] AS [فئة السوق], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي] FROM {facts} GROUP BY [فئة السوق] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "فئة السوق",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أساسية",
+              "نمو",
+              "ناشئة"
+            ],
+            "series": [
+              [
+                3.62,
+                3.48,
+                1.37
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب المسؤول التنفيذي",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [المسؤول التنفيذي] AS [المسؤول التنفيذي], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي] FROM {facts} GROUP BY [المسؤول التنفيذي] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "المسؤول التنفيذي",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مدير الإيرادات",
+              "مدير التقنية",
+              "مدير العمليات"
+            ],
+            "series": [
+              [
+                3.21,
+                3.02,
+                2.24
+              ]
+            ],
+            "unit": "مليار"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الانحراف عن الموازنة",
+      "widgets": [
+        {
+          "title": "الإيراد الفعلي مقابل الموازنة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الموازنة] FROM {facts} GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التجاري",
+              "التقنية",
+              "العمليات"
+            ],
+            "series": [
+              [
+                3.21,
+                3.02,
+                2.24
+              ],
+              [
+                3.4,
+                2.71,
+                2.16
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "انحراف الإيراد حسب وحدة العمل",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [وحدة العمل] AS [وحدة العمل], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الانحراف] FROM {facts} GROUP BY [وحدة العمل] ORDER BY [الانحراف] DESC",
+          "xKey": "وحدة العمل",
+          "series": [
+            {
+              "key": "الانحراف",
+              "label": "الانحراف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "وحدة المنصات",
+              "وحدة البيانات",
+              "وحدة التسليم",
+              "نجاح العملاء",
+              "المبيعات",
+              "التسويق"
+            ],
+            "series": [
+              [
+                96,
+                74,
+                22,
+                11,
+                -58,
+                -71
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS [المنطقة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الانحراف] FROM {facts} GROUP BY [المنطقة] ORDER BY [الانحراف] DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الانحراف",
+              "label": "الانحراف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمريكا",
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ"
+            ],
+            "series": [
+              [
+                142,
+                61,
+                -129
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "EBITDA الفعلي مقابل الموازنة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [EBITDA] END) AS [الموازنة] FROM {facts} GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التجاري",
+              "التقنية",
+              "العمليات"
+            ],
+            "series": [
+              [
+                0.83,
+                0.78,
+                0.52
+              ],
+              [
+                0.86,
+                0.7,
+                0.5
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS [الفعلي], 100.0 * SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS [الموازنة] FROM {facts} GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "العمليات",
+              "التجاري"
+            ],
+            "series": [
+              [
+                63.5,
+                51.2,
+                46.1
+              ],
+              [
+                60.8,
+                50.7,
+                49.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي الشهري: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS [الفعلي], 100.0 * SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                52.1,
+                52.9,
+                53.4,
+                52.6,
+                53.0,
+                52.4
+              ],
+              [
+                52.5,
+                52.5,
+                52.8,
+                52.8,
+                53.0,
+                53.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "EBITDA الشهري: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [EBITDA] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                171,
+                179,
+                176,
+                186,
+                190,
+                197
+              ],
+              [
+                174,
+                175,
+                178,
+                181,
+                185,
+                191
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب خط المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 12 [خط المنتج] AS [خط المنتج], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي] FROM {facts} GROUP BY [خط المنتج] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "خط المنتج",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                1.42,
+                1.28,
+                1.11,
+                0.97,
+                0.84
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "مصفوفة انحراف الإيراد: القسم والمنطقة",
+          "type": "table",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], SUM(CASE WHEN [المنطقة] = N'أمريكا' AND [السيناريو] = N'فعلي' THEN [الإيراد] WHEN [المنطقة] = N'أمريكا' AND [السيناريو] = N'موازنة' THEN -[الإيراد] END) AS [أمريكا], SUM(CASE WHEN [المنطقة] = N'أوروبا والشرق الأوسط وأفريقيا' AND [السيناريو] = N'فعلي' THEN [الإيراد] WHEN [المنطقة] = N'أوروبا والشرق الأوسط وأفريقيا' AND [السيناريو] = N'موازنة' THEN -[الإيراد] END) AS [أوروبا والشرق الأوسط وأفريقيا], SUM(CASE WHEN [المنطقة] = N'آسيا والمحيط الهادئ' AND [السيناريو] = N'فعلي' THEN [الإيراد] WHEN [المنطقة] = N'آسيا والمحيط الهادئ' AND [السيناريو] = N'موازنة' THEN -[الإيراد] END) AS [آسيا والمحيط الهادئ], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الإجمالي] FROM {facts} GROUP BY [القسم] ORDER BY [القسم]",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "أمريكا",
+                "number"
+              ],
+              [
+                "أوروبا والشرق الأوسط وأفريقيا",
+                "number"
+              ],
+              [
+                "آسيا والمحيط الهادئ",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التجاري",
+                "38,400,000",
+                "-71,200,000",
+                "-148,600,000",
+                "-181,400,000"
+              ],
+              [
+                "التقنية",
+                "64,900,000",
+                "92,300,000",
+                "-12,700,000",
+                "144,500,000"
+              ],
+              [
+                "العمليات",
+                "38,700,000",
+                "39,900,000",
+                "32,300,000",
+                "110,900,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الأقسام ووحدات العمل",
+          "type": "table",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], [وحدة العمل] AS [وحدة العمل], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الإيراد الموازن], 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS [الانحراف ٪], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) AS [EBITDA الفعلي], 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الربح الإجمالي] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS [هامش الربح الإجمالي ٪] FROM {facts} GROUP BY [القسم], [وحدة العمل] ORDER BY [الإيراد الفعلي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "وحدة العمل",
+                "text"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "الإيراد الموازن",
+                "number"
+              ],
+              [
+                "الانحراف ٪",
+                "number"
+              ],
+              [
+                "EBITDA الفعلي",
+                "number"
+              ],
+              [
+                "هامش الربح الإجمالي ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التجاري",
+                "المبيعات",
+                "1,284,000,000",
+                "1,342,000,000",
+                "-4.3",
+                "318,000,000",
+                "46.2"
+              ],
+              [
+                "التقنية",
+                "وحدة المنصات",
+                "1,196,000,000",
+                "1,100,000,000",
+                "8.7",
+                "327,000,000",
+                "64.1"
+              ],
+              [
+                "العمليات",
+                "وحدة التسليم",
+                "902,000,000",
+                "880,000,000",
+                "2.5",
+                "214,000,000",
+                "50.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأداء الجغرافي",
+      "widgets": [
+        {
+          "title": "الإيراد الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'الإيراد الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "8.47",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'انحراف الإيراد عن الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "+2.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الدول",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'عدد الدول' AS label, COUNT(DISTINCT [الدولة]) AS value FROM {facts}",
+          "sample": {
+            "value": "31"
+          }
+        },
+        {
+          "title": "هامش EBITDA في أفضل منطقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT TOP 1 [المنطقة] AS label, 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS value FROM {facts} GROUP BY [المنطقة] ORDER BY value DESC",
+          "sample": {
+            "value": "26.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي مقابل الموازنة حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS [المنطقة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الموازنة] FROM {facts} GROUP BY [المنطقة] ORDER BY [الفعلي] DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ",
+              "أمريكا"
+            ],
+            "series": [
+              [
+                3.88,
+                2.36,
+                2.23
+              ],
+              [
+                3.82,
+                2.49,
+                2.09
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب المنطقة الفرعية",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [المنطقة الفرعية] AS [المنطقة الفرعية], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي] FROM {facts} GROUP BY [المنطقة الفرعية] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "المنطقة الفرعية",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أوروبا الغربية",
+              "أمريكا الشمالية",
+              "جنوب شرق آسيا",
+              "وسط أوروبا",
+              "أمريكا اللاتينية",
+              "الشرق الأوسط"
+            ],
+            "series": [
+              [
+                1.36,
+                1.31,
+                1.02,
+                0.96,
+                0.88,
+                0.61
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي الربعي حسب المنطقة",
+          "type": "line",
+          "span": 8,
+          "table": "facts",
+          "sql": "SELECT TOP 16 CONCAT(YEAR([الشهر]), N'-ر', DATEPART(QUARTER, [الشهر])) AS [الربع], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المنطقة] = N'أمريكا' THEN [الإيراد] END) AS [أمريكا], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المنطقة] = N'أوروبا والشرق الأوسط وأفريقيا' THEN [الإيراد] END) AS [أوروبا والشرق الأوسط وأفريقيا], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المنطقة] = N'آسيا والمحيط الهادئ' THEN [الإيراد] END) AS [آسيا والمحيط الهادئ] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONCAT(YEAR([الشهر]), N'-ر', DATEPART(QUARTER, [الشهر])) ORDER BY CONCAT(YEAR([الشهر]), N'-ر', DATEPART(QUARTER, [الشهر]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "أمريكا",
+              "label": "أمريكا"
+            },
+            {
+              "key": "أوروبا والشرق الأوسط وأفريقيا",
+              "label": "أوروبا والشرق الأوسط وأفريقيا"
+            },
+            {
+              "key": "آسيا والمحيط الهادئ",
+              "label": "آسيا والمحيط الهادئ"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                530,
+                548,
+                566,
+                586
+              ],
+              [
+                928,
+                951,
+                987,
+                1014
+              ],
+              [
+                574,
+                583,
+                596,
+                607
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS value FROM {facts} GROUP BY [المنطقة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ",
+              "أمريكا"
+            ],
+            "values": [
+              3.88,
+              2.36,
+              2.23
+            ]
+          }
+        },
+        {
+          "title": "هامش EBITDA حسب المنطقة",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS [المنطقة], 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS [الفعلي], 100.0 * SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [EBITDA] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS [الموازنة] FROM {facts} GROUP BY [المنطقة] ORDER BY [الفعلي] DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمريكا",
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ"
+            ],
+            "series": [
+              [
+                26.3,
+                25.2,
+                23.7
+              ],
+              [
+                25.6,
+                25.0,
+                24.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الدول حسب فئة السوق",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [فئة السوق] AS [فئة السوق], COUNT(DISTINCT [الدولة]) AS [عدد الدول] FROM {facts} GROUP BY [فئة السوق] ORDER BY [عدد الدول] DESC",
+          "xKey": "فئة السوق",
+          "series": [
+            {
+              "key": "عدد الدول",
+              "label": "عدد الدول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "نمو",
+              "أساسية",
+              "ناشئة"
+            ],
+            "series": [
+              [
+                13,
+                12,
+                6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكبر فجوات الإيراد حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END) AS [الانحراف] FROM {facts} GROUP BY [الدولة] ORDER BY ABS(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END)) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "الانحراف",
+              "label": "الانحراف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                -64,
+                -41,
+                38,
+                33,
+                -27
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى الدول حسب الإيراد",
+          "type": "table",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], [المنطقة] AS [المنطقة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) AS [الإيراد الفعلي], 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [الإيراد] END), 0) AS [الانحراف عن الموازنة ٪], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) AS [EBITDA الفعلي], 100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [EBITDA] END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END), 0) AS [هامش EBITDA ٪] FROM {facts} GROUP BY [الدولة], [المنطقة] ORDER BY [الإيراد الفعلي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "الانحراف عن الموازنة ٪",
+                "number"
+              ],
+              [
+                "EBITDA الفعلي",
+                "number"
+              ],
+              [
+                "هامش EBITDA ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "أوروبا والشرق الأوسط وأفريقيا",
+                "612,000,000",
+                "3.1",
+                "158,000,000",
+                "25.8"
+              ],
+              [
+                "الدولة ب",
+                "أمريكا",
+                "574,000,000",
+                "6.2",
+                "151,000,000",
+                "26.3"
+              ],
+              [
+                "الدولة ج",
+                "آسيا والمحيط الهادئ",
+                "431,000,000",
+                "-9.4",
+                "101,000,000",
+                "23.4"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

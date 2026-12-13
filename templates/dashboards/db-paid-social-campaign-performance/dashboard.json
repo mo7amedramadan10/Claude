@@ -1,0 +1,1160 @@
+{
+  "id": "db-paid-social-campaign-performance",
+  "category": "ads",
+  "name": "الأداء المالي لحملات التواصل المدفوعة",
+  "nameEn": "Paid Social Campaign Performance",
+  "description": "الإنفاق والإيراد والربح والعائد على الإنفاق الإعلاني وتكاليف النقرة والتحويل ومعدلاتها حسب الحملة والإعلان وعبر الزمن",
+  "descriptionEn": "Spend, conversion value, profit, ROAS, ROI, CTR, CPC, CPA and conversion rate by campaign and ad over time",
+  "similar": [
+    "db-paid-social-channels-audience"
+  ],
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات اليومي",
+      "grain": "صف لكل يوم × حملة × إعلان × قناة × جهاز × مدينة (من مدير الإعلانات)",
+      "columns": [
+        {
+          "name": "رقم السجل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لسجل الأداء اليومي للإعلان في منصة الإعلانات."
+        },
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "يوم عرض الإعلان."
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "concept": "campaign",
+          "note": "اسم الحملة الإعلانية (مثل حملة موسمية)."
+        },
+        {
+          "name": "الإعلان",
+          "type": "text",
+          "note": "الإعلان أو نوع الإعلان داخل الحملة (مثل إعلان تشكيلة أو إعلان خصم)."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "منصة التواصل التي عُرض عليها الإعلان."
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "note": "نوع جهاز المشاهد (جوال، حاسوب مكتبي…)."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "region",
+          "note": "مدينة الجمهور المستهدف."
+        },
+        {
+          "name": "الظهور",
+          "type": "number",
+          "note": "عدد مرات ظهور الإعلان."
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "note": "عدد النقرات على الإعلان."
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المصروف على الإعلان في اليوم بعملة الحساب الإعلاني."
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "note": "عدد التحويلات (شراء أو تسجيل) المنسوبة إلى الإعلان."
+        },
+        {
+          "name": "قيمة التحويل",
+          "type": "number",
+          "concept": "revenue",
+          "note": "القيمة المالية للتحويلات المنسوبة إلى الإعلان (الإيراد)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "ads",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الحملة",
+      "table": "ads",
+      "column": "الحملة"
+    },
+    {
+      "label": "الإعلان",
+      "table": "ads",
+      "column": "الإعلان"
+    },
+    {
+      "label": "القناة",
+      "table": "ads",
+      "column": "القناة"
+    },
+    {
+      "label": "الجهاز",
+      "table": "ads",
+      "column": "الجهاز"
+    },
+    {
+      "label": "المدينة",
+      "table": "ads",
+      "column": "المدينة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "الإنفاق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}",
+          "sample": {
+            "value": "118.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'قيمة التحويل' AS label, SUM([قيمة التحويل]) AS value FROM {ads}",
+          "sample": {
+            "value": "1.26",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'الربح' AS label, SUM([قيمة التحويل]) - SUM([الإنفاق]) AS value FROM {ads}",
+          "sample": {
+            "value": "1.15",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "العائد على الإنفاق الإعلاني",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'العائد على الإنفاق الإعلاني' AS label, 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "10.7"
+          }
+        },
+        {
+          "title": "العائد على الاستثمار",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'العائد على الاستثمار' AS label, 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "967",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الظهور",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'الظهور' AS label, SUM([الظهور]) AS value FROM {ads}",
+          "sample": {
+            "value": "12.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "النقرات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'النقرات' AS label, SUM([النقرات]) AS value FROM {ads}",
+          "sample": {
+            "value": "158.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التحويلات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}",
+          "sample": {
+            "value": "34.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قمع الظهور إلى التحويل",
+          "type": "funnel",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT v.nm AS label, SUM(v.amt) AS value FROM {ads} CROSS APPLY (VALUES (1, N'الظهور', [الظهور]), (2, N'النقرات', [النقرات]), (3, N'التحويلات', [التحويلات])) v(ord, nm, amt) GROUP BY v.ord, v.nm ORDER BY v.ord",
+          "sample": {
+            "x": [
+              "الظهور",
+              "النقرات",
+              "التحويلات"
+            ],
+            "values": [
+              12800000,
+              158200,
+              34600
+            ]
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                11.2,
+                11.8,
+                12.1,
+                10.9,
+                11.4,
+                10.6,
+                16.8,
+                17.3,
+                16.3
+              ],
+              [
+                118,
+                121,
+                126,
+                117,
+                120,
+                113,
+                183,
+                190,
+                176
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح الشهري",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM([قيمة التحويل]) - SUM([الإنفاق]) AS [الربح] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                106.8,
+                109.2,
+                113.9,
+                106.1,
+                108.6,
+                102.4,
+                166.2,
+                172.7,
+                159.7
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY SUM([الإنفاق]) DESC",
+          "xKey": "الحملة",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حملة الربيع",
+              "حملة الصيف",
+              "حملة الخريف"
+            ],
+            "series": [
+              [
+                31.6,
+                28.4,
+                58.4
+              ],
+              [
+                412,
+                375,
+                477
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الكفاءة والتكلفة",
+      "widgets": [
+        {
+          "title": "نسبة النقر إلى الظهور",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'نسبة النقر إلى الظهور' AS label, 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "1.27",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة النقرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'تكلفة النقرة' AS label, 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "0.75"
+          }
+        },
+        {
+          "title": "تكلفة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'تكلفة التحويل' AS label, 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "3.42"
+          }
+        },
+        {
+          "title": "معدل التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'معدل التحويل' AS label, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "21.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الإنفاق اليومي للإعلان",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'متوسط الإنفاق اليومي للإعلان' AS label, 1.0 * SUM([الإنفاق]) / NULLIF(COUNT(DISTINCT [رقم السجل]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "14.2"
+          }
+        },
+        {
+          "title": "نسبة النقر إلى الظهور شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "نسبة النقر إلى الظهور",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                1.31,
+                1.27,
+                1.29,
+                1.12,
+                1.18,
+                1.21,
+                1.26,
+                1.33,
+                1.28
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل التحويل شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "معدل التحويل",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                22.8,
+                23.4,
+                21.7,
+                20.6,
+                22.1,
+                21.3,
+                22.9,
+                21.6,
+                20.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة النقرة وتكلفة التحويل شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "تكلفة النقرة",
+              "label": "تكلفة النقرة"
+            },
+            {
+              "key": "تكلفة التحويل",
+              "label": "تكلفة التحويل"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                0.71,
+                0.74,
+                0.73,
+                0.69,
+                0.72,
+                0.7,
+                0.81,
+                0.79,
+                0.8
+              ],
+              [
+                3.1,
+                3.2,
+                3.4,
+                3.3,
+                3.2,
+                3.3,
+                3.6,
+                3.7,
+                3.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تكلفة الألف ظهور شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], 1000.0 * SUM([الإنفاق]) / NULLIF(SUM([الظهور]), 0) AS [تكلفة الألف ظهور] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "تكلفة الألف ظهور",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                8.6,
+                8.9,
+                9.1,
+                8.2,
+                8.5,
+                8.4,
+                10.4,
+                10.7,
+                10.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العائد على الإنفاق الإعلاني حسب الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق الإعلاني] FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) DESC",
+          "xKey": "الحملة",
+          "yKey": "العائد على الإنفاق الإعلاني",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حملة الصيف",
+              "حملة الربيع",
+              "حملة الخريف"
+            ],
+            "series": [
+              [
+                13.2,
+                13.0,
+                8.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تكلفة التحويل حسب الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) DESC",
+          "xKey": "الحملة",
+          "yKey": "تكلفة التحويل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حملة الخريف",
+              "حملة الربيع",
+              "حملة الصيف"
+            ],
+            "series": [
+              [
+                4.6,
+                3.5,
+                2.4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "معدل التحويل حسب الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) DESC",
+          "xKey": "الحملة",
+          "yKey": "معدل التحويل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حملة الصيف",
+              "حملة الربيع",
+              "حملة الخريف"
+            ],
+            "series": [
+              [
+                29.6,
+                21.4,
+                16.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة النقر ومعدل التحويل حسب الإعلان",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الإعلان] AS [الإعلان], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [الإعلان] IS NOT NULL GROUP BY [الإعلان] ORDER BY 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) DESC",
+          "xKey": "الإعلان",
+          "series": [
+            {
+              "key": "نسبة النقر إلى الظهور",
+              "label": "نسبة النقر إلى الظهور"
+            },
+            {
+              "key": "معدل التحويل",
+              "label": "معدل التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إعلان التشكيلة",
+              "إعلان الخصم"
+            ],
+            "series": [
+              [
+                1.31,
+                1.17
+              ],
+              [
+                18.6,
+                25.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة النقرة وتكلفة التحويل حسب الإعلان",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الإعلان] AS [الإعلان], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [الإعلان] IS NOT NULL GROUP BY [الإعلان] ORDER BY 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) DESC",
+          "xKey": "الإعلان",
+          "series": [
+            {
+              "key": "تكلفة النقرة",
+              "label": "تكلفة النقرة"
+            },
+            {
+              "key": "تكلفة التحويل",
+              "label": "تكلفة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إعلان التشكيلة",
+              "إعلان الخصم"
+            ],
+            "series": [
+              [
+                0.78,
+                0.72
+              ],
+              [
+                3.9,
+                3.0
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "الحملات والإعلانات",
+      "widgets": [
+        {
+          "title": "أداء الحملات والإعلانات",
+          "type": "table",
+          "span": 12,
+          "table": "ads",
+          "sql": "SELECT TOP 15 [الحملة] AS [الحملة], [الإعلان] AS [الإعلان], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل], SUM([قيمة التحويل]) - SUM([الإنفاق]) AS [الربح], 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق الإعلاني], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [الحملة] IS NOT NULL AND [الإعلان] IS NOT NULL GROUP BY [الحملة], [الإعلان] ORDER BY SUM([الإنفاق]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الحملة",
+                "text"
+              ],
+              [
+                "الإعلان",
+                "text"
+              ],
+              [
+                "الإنفاق",
+                "number"
+              ],
+              [
+                "قيمة التحويل",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "العائد على الإنفاق الإعلاني",
+                "number"
+              ],
+              [
+                "نسبة النقر إلى الظهور",
+                "number"
+              ],
+              [
+                "معدل التحويل",
+                "number"
+              ],
+              [
+                "تكلفة التحويل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "حملة الخريف",
+                "إعلان الخصم",
+                "31,240",
+                "264,800",
+                "233,560",
+                "8.5",
+                "1.21",
+                "19.8",
+                "4.12"
+              ],
+              [
+                "حملة الخريف",
+                "إعلان التشكيلة",
+                "27,160",
+                "212,200",
+                "185,040",
+                "7.8",
+                "1.34",
+                "15.1",
+                "5.04"
+              ],
+              [
+                "حملة الربيع",
+                "إعلان الخصم",
+                "15,420",
+                "206,300",
+                "190,880",
+                "13.4",
+                "1.18",
+                "25.6",
+                "3.18"
+              ],
+              [
+                "حملة الربيع",
+                "إعلان التشكيلة",
+                "13,010",
+                "168,700",
+                "155,690",
+                "13.0",
+                "1.29",
+                "17.9",
+                "3.79"
+              ],
+              [
+                "حملة الصيف",
+                "إعلان الخصم",
+                "16,180",
+                "248,400",
+                "232,220",
+                "15.4",
+                "1.09",
+                "34.2",
+                "2.12"
+              ],
+              [
+                "حملة الصيف",
+                "إعلان التشكيلة",
+                "15,390",
+                "163,600",
+                "148,210",
+                "10.6",
+                "1.26",
+                "24.1",
+                "2.74"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حصة الإنفاق حسب الحملة",
+          "type": "pie",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS label, SUM([الإنفاق]) AS value FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "حملة الخريف",
+              "حملة الربيع",
+              "حملة الصيف"
+            ],
+            "values": [
+              58.4,
+              28.4,
+              31.6
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب الإعلان",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الإعلان] AS [الإعلان], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [الإعلان] IS NOT NULL GROUP BY [الإعلان] ORDER BY SUM([الإنفاق]) DESC",
+          "xKey": "الإعلان",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إعلان التشكيلة",
+              "إعلان الخصم"
+            ],
+            "series": [
+              [
+                62.8,
+                55.6
+              ],
+              [
+                719,
+                545
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العائد على الاستثمار حسب الإعلان",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الإعلان] AS [الإعلان], 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الاستثمار] FROM {ads} WHERE [الإعلان] IS NOT NULL GROUP BY [الإعلان] ORDER BY 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) DESC",
+          "xKey": "الإعلان",
+          "yKey": "العائد على الاستثمار",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إعلان الخصم",
+              "إعلان التشكيلة"
+            ],
+            "series": [
+              [
+                1045,
+                880
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإنفاق مقابل قيمة التحويل لكل حملة وإعلان",
+          "type": "scatter",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 CONCAT([الحملة], N' - ', [الإعلان]) AS label, SUM([الإنفاق]) AS x, SUM([قيمة التحويل]) AS y FROM {ads} WHERE [الحملة] IS NOT NULL AND [الإعلان] IS NOT NULL GROUP BY [الحملة], [الإعلان] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "حملة الخريف - إعلان الخصم",
+                31240,
+                264800
+              ],
+              [
+                "حملة الخريف - إعلان التشكيلة",
+                27160,
+                212200
+              ],
+              [
+                "حملة الربيع - إعلان الخصم",
+                15420,
+                206300
+              ],
+              [
+                "حملة الربيع - إعلان التشكيلة",
+                13010,
+                168700
+              ],
+              [
+                "حملة الصيف - إعلان الخصم",
+                16180,
+                248400
+              ],
+              [
+                "حملة الصيف - إعلان التشكيلة",
+                15390,
+                163600
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 12 CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) AS [الربع], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) ORDER BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                11.2,
+                34.8,
+                38.8,
+                33.6
+              ],
+              [
+                118,
+                364,
+                486,
+                296
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإنفاق اليومي آخر 60 يومًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 60 CAST([التاريخ] AS date) AS [اليوم], SUM([الإنفاق]) AS [الإنفاق] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] >= DATEADD(DAY, -59, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY CAST([التاريخ] AS date) ORDER BY CAST([التاريخ] AS date)",
+          "xKey": "اليوم",
+          "yKey": "الإنفاق",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-11-26",
+              "2025-11-27",
+              "2025-11-28",
+              "2025-11-29",
+              "2025-11-30"
+            ],
+            "series": [
+              [
+                548,
+                612,
+                575,
+                590,
+                604
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التحويلات اليومية آخر 60 يومًا",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 60 CAST([التاريخ] AS date) AS [اليوم], SUM([التحويلات]) AS [التحويلات] FROM {ads} WHERE [التاريخ] IS NOT NULL AND [التاريخ] >= DATEADD(DAY, -59, (SELECT MAX([التاريخ]) FROM {ads})) GROUP BY CAST([التاريخ] AS date) ORDER BY CAST([التاريخ] AS date)",
+          "xKey": "اليوم",
+          "yKey": "التحويلات",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-11-26",
+              "2025-11-27",
+              "2025-11-28",
+              "2025-11-29",
+              "2025-11-30"
+            ],
+            "series": [
+              [
+                148,
+                162,
+                139,
+                171,
+                155
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة التحويل حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 7 CASE (DATEDIFF(DAY, '19000101', [التاريخ]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY (DATEDIFF(DAY, '19000101', [التاريخ]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [التاريخ]) % 7)",
+          "xKey": "اليوم",
+          "yKey": "قيمة التحويل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                176,
+                198,
+                184,
+                181,
+                175,
+                172,
+                178
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    }
+  ]
+}

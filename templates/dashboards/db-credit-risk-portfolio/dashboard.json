@@ -1,0 +1,721 @@
+{
+  "id": "db-credit-risk-portfolio",
+  "category": "banking",
+  "name": "مخاطر الائتمان في محفظة القروض",
+  "nameEn": "Credit Risk Portfolio",
+  "description": "حجم المحفظة ومعدل التعثر حسب الدولة ونسبة الدين إلى الدخل وسجل التعثر وغرض القرض ونوع التوظيف، وخصائص العملاء منخفضي المخاطر وتوزيع المحفظة حسب الدخل والتعليم، وأثر سياسة حد نسبة الدين على التعثر",
+  "descriptionEn": "Portfolio size and default rate by country, debt-to-income, default history, loan purpose and employment, low-risk customer traits, portfolio mix by income and education, and the impact of a DTI cap policy",
+  "similar": [],
+  "tables": [
+    {
+      "key": "loans",
+      "name": "سجل القروض",
+      "grain": "صف لكل قرض/عميل في المحفظة (من نظام الإقراض)",
+      "columns": [
+        {
+          "name": "رقم القرض",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف القرض في نظام الإقراض."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "نوع التوظيف",
+          "type": "text",
+          "values": [
+            "دوام كامل",
+            "دوام جزئي",
+            "عمل حر",
+            "بلا عمل"
+          ],
+          "note": "حالة توظيف العميل عند الطلب."
+        },
+        {
+          "name": "المستوى التعليمي",
+          "type": "text",
+          "values": [
+            "ثانوي",
+            "دبلوم",
+            "بكالوريوس",
+            "ماجستير",
+            "دكتوراه"
+          ],
+          "note": "أعلى مؤهل دراسي للعميل."
+        },
+        {
+          "name": "الدخل السنوي",
+          "type": "number",
+          "note": "الدخل السنوي المصرّح به للعميل بعملة البيانات."
+        },
+        {
+          "name": "نسبة الدين إلى الدخل",
+          "type": "number",
+          "note": "نسبة التزامات العميل الشهرية إلى دخله (٪ من 0 إلى 100)."
+        },
+        {
+          "name": "سجل تعثر سابق",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل سبق للعميل التعثر في قرض سابق."
+        },
+        {
+          "name": "مدة القرض بالأشهر",
+          "type": "number",
+          "note": "مدة سداد القرض بالأشهر."
+        },
+        {
+          "name": "غرض القرض",
+          "type": "text",
+          "values": [
+            "توحيد الديون",
+            "علاج طبي",
+            "تحسين المنزل",
+            "شخصي",
+            "تعليم",
+            "مشروع تجاري"
+          ],
+          "note": "الغرض المصرّح به للقرض."
+        },
+        {
+          "name": "مبلغ القرض",
+          "type": "number",
+          "concept": "amount",
+          "note": "أصل مبلغ القرض بعملة البيانات."
+        },
+        {
+          "name": "متعثر",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تعثر العميل في سداد هذا القرض."
+        },
+        {
+          "name": "احتمالية التعثر",
+          "type": "number",
+          "note": "احتمالية التعثر (٪) من نموذج التقييم الائتماني في نظام المصدر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الدولة",
+      "table": "loans",
+      "column": "الدولة"
+    },
+    {
+      "label": "غرض القرض",
+      "table": "loans",
+      "column": "غرض القرض"
+    },
+    {
+      "label": "نوع التوظيف",
+      "table": "loans",
+      "column": "نوع التوظيف"
+    },
+    {
+      "label": "المستوى التعليمي",
+      "table": "loans",
+      "column": "المستوى التعليمي"
+    },
+    {
+      "label": "سجل تعثر سابق",
+      "table": "loans",
+      "column": "سجل تعثر سابق"
+    }
+  ],
+  "pages": [
+    {
+      "name": "حجم المخاطر",
+      "widgets": [
+        {
+          "title": "إجمالي العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'إجمالي العملاء' AS label, COUNT(DISTINCT [رقم القرض]) AS value FROM {loans}",
+          "sample": {
+            "value": "28,760"
+          }
+        },
+        {
+          "title": "إجمالي قيمة المحفظة",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'إجمالي قيمة المحفظة' AS label, SUM([مبلغ القرض]) AS value FROM {loans}",
+          "sample": {
+            "value": "274.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التعثر العام",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'معدل التعثر العام' AS label, 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {loans}",
+          "sample": {
+            "value": "23.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء المتعثرون",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'العملاء المتعثرون' AS label, SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) AS value FROM {loans}",
+          "sample": {
+            "value": "6,730"
+          }
+        },
+        {
+          "title": "معدل التعثر حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التعثر] FROM {loans} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [معدل التعثر] DESC",
+          "xKey": "الدولة",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج"
+            ],
+            "series": [
+              [
+                23.9,
+                23.4,
+                22.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل التعثر حسب شريحة نسبة الدين إلى الدخل",
+          "type": "bar",
+          "span": 8,
+          "table": "loans",
+          "sql": "SELECT b.[شريحة نسبة الدين], b.[معدل التعثر] FROM (SELECT CASE WHEN [نسبة الدين إلى الدخل] >= 70 THEN 1 WHEN [نسبة الدين إلى الدخل] >= 50 THEN 2 WHEN [نسبة الدين إلى الدخل] >= 30 THEN 3 ELSE 4 END AS o, CASE WHEN [نسبة الدين إلى الدخل] >= 70 THEN N'خطر شديد (70٪ فأكثر)' WHEN [نسبة الدين إلى الدخل] >= 50 THEN N'خطر مرتفع (50–70٪)' WHEN [نسبة الدين إلى الدخل] >= 30 THEN N'خطر متوسط (30–50٪)' ELSE N'خطر منخفض (أقل من 30٪)' END AS [شريحة نسبة الدين], 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التعثر] FROM {loans} WHERE [نسبة الدين إلى الدخل] IS NOT NULL GROUP BY CASE WHEN [نسبة الدين إلى الدخل] >= 70 THEN 1 WHEN [نسبة الدين إلى الدخل] >= 50 THEN 2 WHEN [نسبة الدين إلى الدخل] >= 30 THEN 3 ELSE 4 END, CASE WHEN [نسبة الدين إلى الدخل] >= 70 THEN N'خطر شديد (70٪ فأكثر)' WHEN [نسبة الدين إلى الدخل] >= 50 THEN N'خطر مرتفع (50–70٪)' WHEN [نسبة الدين إلى الدخل] >= 30 THEN N'خطر متوسط (30–50٪)' ELSE N'خطر منخفض (أقل من 30٪)' END) b ORDER BY b.o",
+          "xKey": "شريحة نسبة الدين",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "خطر شديد (70٪ فأكثر)",
+              "خطر مرتفع (50–70٪)",
+              "خطر متوسط (30–50٪)",
+              "خطر منخفض (أقل من 30٪)"
+            ],
+            "series": [
+              [
+                76.4,
+                51.8,
+                22.6,
+                13.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المتعثرون حسب سجل التعثر السابق",
+          "type": "pie",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT [سجل تعثر سابق] AS label, COUNT(*) AS value FROM {loans} WHERE [متعثر] = N'نعم' AND [سجل تعثر سابق] IS NOT NULL GROUP BY [سجل تعثر سابق] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "لا",
+              "نعم"
+            ],
+            "values": [
+              4310,
+              2420
+            ]
+          }
+        },
+        {
+          "title": "معدل التعثر حسب سجل التعثر السابق",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [سجل تعثر سابق] AS [سجل تعثر سابق], 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التعثر] FROM {loans} WHERE [سجل تعثر سابق] IS NOT NULL GROUP BY [سجل تعثر سابق] ORDER BY [معدل التعثر] DESC",
+          "xKey": "سجل تعثر سابق",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "نعم",
+              "لا"
+            ],
+            "series": [
+              [
+                39.6,
+                19.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "تحليل الأسباب",
+      "widgets": [
+        {
+          "title": "قيمة المحفظة حسب غرض القرض",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [غرض القرض] AS [غرض القرض], SUM([مبلغ القرض]) AS [قيمة المحفظة] FROM {loans} WHERE [غرض القرض] IS NOT NULL GROUP BY [غرض القرض] ORDER BY [قيمة المحفظة] DESC",
+          "xKey": "غرض القرض",
+          "yKey": "قيمة المحفظة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "تعليم",
+              "علاج طبي",
+              "مشروع تجاري",
+              "شخصي",
+              "توحيد الديون",
+              "تحسين المنزل"
+            ],
+            "series": [
+              [
+                54.2,
+                51.6,
+                48.9,
+                45.3,
+                43.7,
+                31.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التعثر حسب غرض القرض",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [غرض القرض] AS [غرض القرض], 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التعثر] FROM {loans} WHERE [غرض القرض] IS NOT NULL GROUP BY [غرض القرض] ORDER BY [معدل التعثر] DESC",
+          "xKey": "غرض القرض",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "علاج طبي",
+              "توحيد الديون",
+              "تحسين المنزل",
+              "شخصي",
+              "تعليم",
+              "مشروع تجاري"
+            ],
+            "series": [
+              [
+                28.7,
+                27.9,
+                25.1,
+                22.4,
+                18.3,
+                15.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل التعثر حسب نوع التوظيف",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [نوع التوظيف] AS [نوع التوظيف], 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل التعثر] FROM {loans} WHERE [نوع التوظيف] IS NOT NULL GROUP BY [نوع التوظيف] ORDER BY [معدل التعثر] DESC",
+          "xKey": "نوع التوظيف",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بلا عمل",
+              "عمل حر",
+              "دوام جزئي",
+              "دوام كامل"
+            ],
+            "series": [
+              [
+                41.2,
+                29.5,
+                26.8,
+                17.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المحفظة عالية المخاطر حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], SUM([مبلغ القرض]) AS [قيمة المحفظة عالية المخاطر] FROM {loans} WHERE [الدولة] IS NOT NULL AND [نسبة الدين إلى الدخل] >= 50 GROUP BY [الدولة] ORDER BY [قيمة المحفظة عالية المخاطر] DESC",
+          "xKey": "الدولة",
+          "yKey": "قيمة المحفظة عالية المخاطر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج"
+            ],
+            "series": [
+              [
+                16.8,
+                15.1,
+                4.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الدين إلى الدخل مقابل معدل التعثر",
+          "type": "scatter",
+          "span": 12,
+          "table": "loans",
+          "sql": "SELECT TOP 20 CONCAT([غرض القرض], N' – ', [الدولة]) AS label, AVG([نسبة الدين إلى الدخل]) AS x, 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {loans} WHERE [غرض القرض] IS NOT NULL AND [الدولة] IS NOT NULL GROUP BY [غرض القرض], [الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "علاج طبي – الدولة أ",
+                31.8,
+                29.4
+              ],
+              [
+                "توحيد الديون – الدولة أ",
+                31.2,
+                28.1
+              ],
+              [
+                "تعليم – الدولة ب",
+                27.9,
+                18.6
+              ],
+              [
+                "مشروع تجاري – الدولة أ",
+                26.4,
+                15.9
+              ],
+              [
+                "شخصي – الدولة ج",
+                29.1,
+                22.0
+              ],
+              [
+                "تحسين المنزل – الدولة ب",
+                30.3,
+                25.4
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "فرص الإقراض الآمن",
+      "widgets": [
+        {
+          "title": "العملاء منخفضو المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'العملاء منخفضو المخاطر' AS label, COUNT(*) AS value FROM {loans} WHERE [احتمالية التعثر] < 10",
+          "sample": {
+            "value": "5,840"
+          }
+        },
+        {
+          "title": "قيمة محفظة منخفضي المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'قيمة محفظة منخفضي المخاطر' AS label, SUM([مبلغ القرض]) AS value FROM {loans} WHERE [احتمالية التعثر] < 10",
+          "sample": {
+            "value": "61.7",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "العملاء منخفضو المخاطر حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], COUNT(*) AS [العملاء منخفضو المخاطر] FROM {loans} WHERE [الدولة] IS NOT NULL AND [احتمالية التعثر] < 10 GROUP BY [الدولة] ORDER BY [العملاء منخفضو المخاطر] DESC",
+          "xKey": "الدولة",
+          "yKey": "العملاء منخفضو المخاطر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج"
+            ],
+            "series": [
+              [
+                3260,
+                1740,
+                840
+              ]
+            ]
+          }
+        },
+        {
+          "title": "خصائص العملاء منخفضي المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT f.[الخاصية], f.[العملاء] FROM (SELECT 1 AS o, N'دوام كامل' AS [الخاصية], SUM(CASE WHEN [نوع التوظيف] = N'دوام كامل' THEN 1 ELSE 0 END) AS [العملاء] FROM {loans} WHERE [احتمالية التعثر] < 10 UNION ALL SELECT 2 AS o, N'نسبة دين منخفضة (أقل من 30٪)' AS [الخاصية], SUM(CASE WHEN [نسبة الدين إلى الدخل] < 30 THEN 1 ELSE 0 END) AS [العملاء] FROM {loans} WHERE [احتمالية التعثر] < 10 UNION ALL SELECT 3 AS o, N'بلا تعثر سابق' AS [الخاصية], SUM(CASE WHEN [سجل تعثر سابق] = N'لا' THEN 1 ELSE 0 END) AS [العملاء] FROM {loans} WHERE [احتمالية التعثر] < 10 UNION ALL SELECT 4 AS o, N'مدة متوسطة (13–36 شهرًا)' AS [الخاصية], SUM(CASE WHEN [مدة القرض بالأشهر] BETWEEN 13 AND 36 THEN 1 ELSE 0 END) AS [العملاء] FROM {loans} WHERE [احتمالية التعثر] < 10 UNION ALL SELECT 5 AS o, N'مدة طويلة (أكثر من 36 شهرًا)' AS [الخاصية], SUM(CASE WHEN [مدة القرض بالأشهر] > 36 THEN 1 ELSE 0 END) AS [العملاء] FROM {loans} WHERE [احتمالية التعثر] < 10) f ORDER BY f.o",
+          "xKey": "الخاصية",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "دوام كامل",
+              "نسبة دين منخفضة (أقل من 30٪)",
+              "بلا تعثر سابق",
+              "مدة متوسطة (13–36 شهرًا)",
+              "مدة طويلة (أكثر من 36 شهرًا)"
+            ],
+            "series": [
+              [
+                4720,
+                5310,
+                5480,
+                3460,
+                1190
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع المحفظة حسب فئة الدخل",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT b.[فئة الدخل], b.[العملاء] FROM (SELECT CASE WHEN [الدخل السنوي] >= 100000 THEN 4 WHEN [الدخل السنوي] >= 60000 THEN 3 WHEN [الدخل السنوي] >= 30000 THEN 2 ELSE 1 END AS o, CASE WHEN [الدخل السنوي] >= 100000 THEN N'دخل مرتفع جدًا (100 ألف فأكثر)' WHEN [الدخل السنوي] >= 60000 THEN N'دخل مرتفع (60–100 ألف)' WHEN [الدخل السنوي] >= 30000 THEN N'دخل متوسط (30–60 ألف)' ELSE N'دخل منخفض (أقل من 30 ألف)' END AS [فئة الدخل], COUNT(*) AS [العملاء] FROM {loans} WHERE [الدخل السنوي] IS NOT NULL GROUP BY CASE WHEN [الدخل السنوي] >= 100000 THEN 4 WHEN [الدخل السنوي] >= 60000 THEN 3 WHEN [الدخل السنوي] >= 30000 THEN 2 ELSE 1 END, CASE WHEN [الدخل السنوي] >= 100000 THEN N'دخل مرتفع جدًا (100 ألف فأكثر)' WHEN [الدخل السنوي] >= 60000 THEN N'دخل مرتفع (60–100 ألف)' WHEN [الدخل السنوي] >= 30000 THEN N'دخل متوسط (30–60 ألف)' ELSE N'دخل منخفض (أقل من 30 ألف)' END) b ORDER BY b.o",
+          "xKey": "فئة الدخل",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "دخل منخفض (أقل من 30 ألف)",
+              "دخل متوسط (30–60 ألف)",
+              "دخل مرتفع (60–100 ألف)",
+              "دخل مرتفع جدًا (100 ألف فأكثر)"
+            ],
+            "series": [
+              [
+                1420,
+                11380,
+                10260,
+                5700
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع المحفظة حسب المستوى التعليمي",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT TOP 10 [المستوى التعليمي] AS [المستوى التعليمي], COUNT(*) AS [العملاء] FROM {loans} WHERE [المستوى التعليمي] IS NOT NULL GROUP BY [المستوى التعليمي] ORDER BY [العملاء] DESC",
+          "xKey": "المستوى التعليمي",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بكالوريوس",
+              "ثانوي",
+              "دبلوم",
+              "ماجستير",
+              "دكتوراه"
+            ],
+            "series": [
+              [
+                10840,
+                7210,
+                5630,
+                4190,
+                890
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "سياسة نسبة الدين إلى الدخل",
+      "widgets": [
+        {
+          "title": "معدل التعثر العام",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'معدل التعثر العام' AS label, 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {loans}",
+          "sample": {
+            "value": "23.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل التعثر بعد رفض نسبة الدين 70٪ فأكثر",
+          "type": "kpi",
+          "span": 3,
+          "table": "loans",
+          "sql": "SELECT N'معدل التعثر بعد رفض نسبة الدين 70٪ فأكثر' AS label, 100.0 * SUM(CASE WHEN [متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {loans} WHERE [نسبة الدين إلى الدخل] < 70",
+          "sample": {
+            "value": "16.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلبات المرفوضة حسب حد نسبة الدين",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT t.lbl AS [حد نسبة الدين], COUNT(l.[رقم القرض]) AS [الطلبات المرفوضة] FROM (VALUES (1, N'بلا حد', 100000.0), (2, N'90٪', 90.0), (3, N'80٪', 80.0), (4, N'70٪', 70.0), (5, N'60٪', 60.0), (6, N'50٪', 50.0)) t(o, lbl, lim) LEFT JOIN {loans} l ON l.[نسبة الدين إلى الدخل] >= t.lim GROUP BY t.o, t.lbl ORDER BY t.o",
+          "xKey": "حد نسبة الدين",
+          "yKey": "الطلبات المرفوضة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا حد",
+              "90٪",
+              "80٪",
+              "70٪",
+              "60٪",
+              "50٪"
+            ],
+            "series": [
+              [
+                0,
+                24,
+                96,
+                410,
+                1520,
+                3480
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قيمة القروض المرفوضة حسب حد نسبة الدين",
+          "type": "bar",
+          "span": 6,
+          "table": "loans",
+          "sql": "SELECT t.lbl AS [حد نسبة الدين], ISNULL(SUM(l.[مبلغ القرض]), 0) AS [قيمة القروض المرفوضة] FROM (VALUES (1, N'بلا حد', 100000.0), (2, N'90٪', 90.0), (3, N'80٪', 80.0), (4, N'70٪', 70.0), (5, N'60٪', 60.0), (6, N'50٪', 50.0)) t(o, lbl, lim) LEFT JOIN {loans} l ON l.[نسبة الدين إلى الدخل] >= t.lim GROUP BY t.o, t.lbl ORDER BY t.o",
+          "xKey": "حد نسبة الدين",
+          "yKey": "قيمة القروض المرفوضة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا حد",
+              "90٪",
+              "80٪",
+              "70٪",
+              "60٪",
+              "50٪"
+            ],
+            "series": [
+              [
+                0,
+                0.3,
+                1.1,
+                5.2,
+                18.6,
+                41.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التعثر المتوقع حسب حد نسبة الدين",
+          "type": "bar",
+          "span": 12,
+          "table": "loans",
+          "sql": "SELECT t.lbl AS [حد نسبة الدين], 100.0 * SUM(CASE WHEN l.[متعثر] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(l.[رقم القرض]), 0) AS [معدل التعثر] FROM (VALUES (1, N'بلا حد', 100000.0), (2, N'90٪', 90.0), (3, N'80٪', 80.0), (4, N'70٪', 70.0), (5, N'60٪', 60.0), (6, N'50٪', 50.0)) t(o, lbl, lim) LEFT JOIN {loans} l ON l.[نسبة الدين إلى الدخل] < t.lim GROUP BY t.o, t.lbl ORDER BY t.o",
+          "xKey": "حد نسبة الدين",
+          "yKey": "معدل التعثر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا حد",
+              "90٪",
+              "80٪",
+              "70٪",
+              "60٪",
+              "50٪"
+            ],
+            "series": [
+              [
+                23.4,
+                23.3,
+                23.0,
+                16.1,
+                15.4,
+                14.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    }
+  ]
+}

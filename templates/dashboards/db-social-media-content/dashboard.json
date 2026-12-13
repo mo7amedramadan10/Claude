@@ -1,0 +1,1271 @@
+{
+  "id": "db-social-media-content",
+  "category": "social",
+  "name": "أداء محتوى التواصل الاجتماعي",
+  "nameEn": "Social Media Content Performance",
+  "description": "متابعة المنشورات والتفاعل ومعدله والمشاهدات والظهور والنقرات حسب المنصة ونوع المنشور وفئة المحتوى والوسم والدولة، مع مقارنة العضوي بالممول وأفضل ساعات وأيام النشر والاتجاه الشهري",
+  "descriptionEn": "Track posts, engagement and engagement rate, views, impressions and clicks by platform, post type, content category, hashtag and country, with organic vs sponsored comparison, best posting hours and days, and the monthly trend",
+  "similar": [],
+  "tables": [
+    {
+      "key": "posts",
+      "name": "منشورات التواصل الاجتماعي",
+      "grain": "صف لكل منشور (من أداة إدارة حسابات التواصل الاجتماعي)",
+      "columns": [
+        {
+          "name": "رقم المنشور",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المنشور الفريد."
+        },
+        {
+          "name": "تاريخ النشر",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ نشر المنشور."
+        },
+        {
+          "name": "ساعة النشر",
+          "type": "number",
+          "note": "ساعة النشر من 0 إلى 23."
+        },
+        {
+          "name": "يوم النشر",
+          "type": "text",
+          "values": [
+            "السبت",
+            "الأحد",
+            "الاثنين",
+            "الثلاثاء",
+            "الأربعاء",
+            "الخميس",
+            "الجمعة"
+          ],
+          "note": "يوم الأسبوع الذي نُشر فيه المنشور."
+        },
+        {
+          "name": "المنصة",
+          "type": "text",
+          "concept": "channel",
+          "note": "منصة التواصل الاجتماعي التي نُشر عليها المنشور."
+        },
+        {
+          "name": "نوع المنشور",
+          "type": "text",
+          "values": [
+            "فيديو",
+            "صورة",
+            "بث مباشر",
+            "نص",
+            "مقال",
+            "عرض شرائح",
+            "ملف PDF"
+          ],
+          "note": "صيغة المنشور."
+        },
+        {
+          "name": "فئة المحتوى",
+          "type": "text",
+          "values": [
+            "تعليمي",
+            "ترويج منتج",
+            "ترفيهي",
+            "قصة عميل",
+            "فعالية أو ندوة"
+          ],
+          "note": "الموضوع أو الغرض من المحتوى."
+        },
+        {
+          "name": "نوع المحتوى",
+          "type": "text",
+          "values": [
+            "عضوي",
+            "ممول"
+          ],
+          "note": "منشور عضوي أم ممول بإعلان مدفوع."
+        },
+        {
+          "name": "الوسم الرئيسي",
+          "type": "text",
+          "note": "الوسم (الهاشتاق) الرئيسي في المنشور."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "الدولة المستهدفة أو دولة الجمهور الأكبر للمنشور."
+        },
+        {
+          "name": "مستوى التفاعل",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "تصنيف أداء المنشور كما تحسبه أداة المصدر."
+        },
+        {
+          "name": "الظهور",
+          "type": "number",
+          "note": "عدد مرات ظهور المنشور."
+        },
+        {
+          "name": "المشاهدات",
+          "type": "number",
+          "note": "إجمالي المشاهدات."
+        },
+        {
+          "name": "مشاهدات الفيديو",
+          "type": "number",
+          "note": "مشاهدات المحتوى المرئي المسجّل."
+        },
+        {
+          "name": "مشاهدات البث المباشر",
+          "type": "number",
+          "note": "مشاهدات البث المباشر."
+        },
+        {
+          "name": "الإعجابات",
+          "type": "number",
+          "note": "عدد الإعجابات."
+        },
+        {
+          "name": "التعليقات",
+          "type": "number",
+          "note": "عدد التعليقات."
+        },
+        {
+          "name": "المشاركات",
+          "type": "number",
+          "note": "عدد المشاركات وإعادة النشر."
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "note": "النقرات على روابط المنشور."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ النشر",
+      "table": "posts",
+      "column": "تاريخ النشر"
+    },
+    {
+      "label": "المنصة",
+      "table": "posts",
+      "column": "المنصة"
+    },
+    {
+      "label": "نوع المنشور",
+      "table": "posts",
+      "column": "نوع المنشور"
+    },
+    {
+      "label": "فئة المحتوى",
+      "table": "posts",
+      "column": "فئة المحتوى"
+    },
+    {
+      "label": "نوع المحتوى",
+      "table": "posts",
+      "column": "نوع المحتوى"
+    },
+    {
+      "label": "الدولة",
+      "table": "posts",
+      "column": "الدولة"
+    },
+    {
+      "label": "مستوى التفاعل",
+      "table": "posts",
+      "column": "مستوى التفاعل"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المحتوى",
+      "widgets": [
+        {
+          "title": "إجمالي المنشورات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'إجمالي المنشورات' AS label, COUNT(DISTINCT [رقم المنشور]) AS value FROM {posts}",
+          "sample": {
+            "value": "4,820"
+          }
+        },
+        {
+          "title": "إجمالي التفاعل",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'إجمالي التفاعل' AS label, SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS value FROM {posts}",
+          "sample": {
+            "value": "538",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التفاعل",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'معدل التفاعل' AS label, ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS value FROM {posts}",
+          "sample": {
+            "value": "11.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "إجمالي الظهور",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'إجمالي الظهور' AS label, SUM([الظهور]) AS value FROM {posts}",
+          "sample": {
+            "value": "4.9",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "متوسط المنشورات شهريًا",
+          "type": "kpi",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT N'متوسط المنشورات شهريًا' AS label, ROUND(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT CONVERT(char(7), [تاريخ النشر], 126)), 0), 1) AS value FROM {posts}",
+          "sample": {
+            "value": "401.7"
+          }
+        },
+        {
+          "title": "عدد المنشورات الشهري",
+          "type": "line",
+          "span": 8,
+          "table": "posts",
+          "sql": "SELECT CONVERT(char(7), [تاريخ النشر], 126) AS [الشهر], COUNT(*) AS [عدد المنشورات] FROM {posts} WHERE [تاريخ النشر] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ النشر], 126) ORDER BY CONVERT(char(7), [تاريخ النشر], 126)",
+          "xKey": "الشهر",
+          "yKey": "عدد المنشورات",
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                520,
+                470,
+                455,
+                430,
+                410,
+                390,
+                380,
+                370,
+                355,
+                350,
+                345,
+                345
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع المنشورات حسب مستوى التفاعل",
+          "type": "pie",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT [مستوى التفاعل] AS label, COUNT(*) AS value FROM {posts} GROUP BY [مستوى التفاعل] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "values": [
+              1180,
+              2610,
+              1030
+            ]
+          }
+        },
+        {
+          "title": "حجم المنشورات حسب السنة ومستوى التفاعل",
+          "type": "bar",
+          "span": 8,
+          "table": "posts",
+          "sql": "SELECT CAST(YEAR([تاريخ النشر]) AS nvarchar(4)) AS [السنة], SUM(CASE WHEN [مستوى التفاعل] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى التفاعل] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى التفاعل] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {posts} WHERE [تاريخ النشر] IS NOT NULL GROUP BY YEAR([تاريخ النشر]) ORDER BY YEAR([تاريخ النشر])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                760,
+                420
+              ],
+              [
+                1690,
+                920
+              ],
+              [
+                670,
+                360
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المنشورات حسب المنصة",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [المنصة] AS [المنصة], COUNT(*) AS [عدد المنشورات] FROM {posts} GROUP BY [المنصة] ORDER BY COUNT(*) DESC",
+          "xKey": "المنصة",
+          "yKey": "عدد المنشورات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنصة أ",
+              "المنصة ب",
+              "المنصة ج",
+              "المنصة د",
+              "المنصة هـ",
+              "المنصة و"
+            ],
+            "series": [
+              [
+                1105,
+                1040,
+                990,
+                860,
+                470,
+                355
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المنشورات حسب فئة المحتوى",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [فئة المحتوى] AS [فئة المحتوى], COUNT(*) AS [عدد المنشورات] FROM {posts} GROUP BY [فئة المحتوى] ORDER BY COUNT(*) DESC",
+          "xKey": "فئة المحتوى",
+          "yKey": "عدد المنشورات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تعليمي",
+              "ترويج منتج",
+              "ترفيهي",
+              "قصة عميل",
+              "فعالية أو ندوة"
+            ],
+            "series": [
+              [
+                1650,
+                1080,
+                830,
+                720,
+                540
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المنشورات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], COUNT(*) AS [عدد المنشورات] FROM {posts} GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "yKey": "عدد المنشورات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "مصر",
+              "الإمارات",
+              "المغرب",
+              "الأردن",
+              "الكويت"
+            ],
+            "series": [
+              [
+                640,
+                612,
+                588,
+                571,
+                545,
+                520
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر الوسوم نشرًا",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 10 [الوسم الرئيسي] AS [الوسم], COUNT(*) AS [عدد المنشورات] FROM {posts} GROUP BY [الوسم الرئيسي] ORDER BY COUNT(*) DESC",
+          "xKey": "الوسم",
+          "yKey": "عدد المنشورات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "#وسم_أ",
+              "#وسم_ب",
+              "#وسم_ج",
+              "#وسم_د",
+              "#وسم_هـ",
+              "#وسم_و"
+            ],
+            "series": [
+              [
+                1460,
+                1120,
+                905,
+                610,
+                440,
+                385
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء التفاعل",
+      "widgets": [
+        {
+          "title": "إجمالي المشاهدات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'إجمالي المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {posts}",
+          "sample": {
+            "value": "4.1",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإعجابات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {posts}",
+          "sample": {
+            "value": "318",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التعليقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'التعليقات' AS label, SUM([التعليقات]) AS value FROM {posts}",
+          "sample": {
+            "value": "96",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المشاركات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'المشاركات' AS label, SUM([المشاركات]) AS value FROM {posts}",
+          "sample": {
+            "value": "124",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التفاعل حسب نوع المنشور",
+          "type": "bar",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [نوع المنشور] AS [نوع المنشور], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪] FROM {posts} GROUP BY [نوع المنشور] ORDER BY ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) DESC",
+          "xKey": "نوع المنشور",
+          "yKey": "معدل التفاعل ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "فيديو",
+              "صورة",
+              "بث مباشر",
+              "نص",
+              "مقال",
+              "عرض شرائح",
+              "ملف PDF"
+            ],
+            "series": [
+              [
+                13.4,
+                11.8,
+                11.2,
+                9.6,
+                8.9,
+                8.1,
+                6.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حجم التفاعل حسب الوسم",
+          "type": "treemap",
+          "span": 8,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [الوسم الرئيسي] AS label, SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS value FROM {posts} GROUP BY [الوسم الرئيسي] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "x": [
+              "#وسم_أ",
+              "#وسم_ب",
+              "#وسم_ج",
+              "#وسم_د",
+              "#وسم_هـ",
+              "#وسم_و",
+              "#وسم_ز",
+              "#وسم_ح"
+            ],
+            "values": [
+              142,
+              108,
+              86,
+              61,
+              47,
+              38,
+              31,
+              25
+            ]
+          }
+        },
+        {
+          "title": "الظهور مقابل التفاعل حسب المنصة",
+          "type": "scatter",
+          "span": 8,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [المنصة] AS label, SUM([الظهور]) AS x, SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS y FROM {posts} GROUP BY [المنصة]",
+          "sample": {
+            "points": [
+              [
+                "المنصة أ",
+                1180,
+                148
+              ],
+              [
+                "المنصة ب",
+                1090,
+                129
+              ],
+              [
+                "المنصة ج",
+                1010,
+                115
+              ],
+              [
+                "المنصة د",
+                880,
+                95
+              ],
+              [
+                "المنصة هـ",
+                420,
+                31
+              ],
+              [
+                "المنصة و",
+                320,
+                20
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عضوي مقابل ممول",
+          "type": "pie",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT [نوع المحتوى] AS label, SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS value FROM {posts} GROUP BY [نوع المحتوى] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "عضوي",
+              "ممول"
+            ],
+            "values": [
+              431,
+              107
+            ]
+          }
+        },
+        {
+          "title": "التفاعل الشهري",
+          "type": "line",
+          "span": 8,
+          "table": "posts",
+          "sql": "SELECT CONVERT(char(7), [تاريخ النشر], 126) AS [الشهر], SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS [التفاعل] FROM {posts} WHERE [تاريخ النشر] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ النشر], 126) ORDER BY CONVERT(char(7), [تاريخ النشر], 126)",
+          "xKey": "الشهر",
+          "yKey": "التفاعل",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                49.1,
+                47.8,
+                48.2,
+                46.9,
+                47.5,
+                48.8,
+                47.1,
+                46.4,
+                45.9,
+                44.6,
+                40.2,
+                25.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المشاهدات حسب نوع المنشور",
+          "type": "pie",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT [نوع المنشور] AS label, SUM([المشاهدات]) AS value FROM {posts} GROUP BY [نوع المنشور] ORDER BY SUM([المشاهدات]) DESC",
+          "sample": {
+            "x": [
+              "فيديو",
+              "صورة",
+              "بث مباشر",
+              "نص",
+              "مقال",
+              "عرض شرائح",
+              "ملف PDF"
+            ],
+            "values": [
+              2950,
+              340,
+              310,
+              190,
+              160,
+              105,
+              45
+            ]
+          }
+        },
+        {
+          "title": "معدل التفاعل حسب المنصة",
+          "type": "bar",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [المنصة] AS [المنصة], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪] FROM {posts} GROUP BY [المنصة] ORDER BY ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) DESC",
+          "xKey": "المنصة",
+          "yKey": "معدل التفاعل ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنصة أ",
+              "المنصة ب",
+              "المنصة ج",
+              "المنصة د",
+              "المنصة هـ",
+              "المنصة و"
+            ],
+            "series": [
+              [
+                12.6,
+                11.9,
+                11.4,
+                10.8,
+                9.7,
+                8.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التفاعل حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT TOP 12 [الدولة] AS [الدولة], SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS [التفاعل] FROM {posts} GROUP BY [الدولة] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "xKey": "الدولة",
+          "yKey": "التفاعل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "مصر",
+              "الإمارات",
+              "المغرب",
+              "الأردن",
+              "الكويت",
+              "قطر",
+              "عُمان"
+            ],
+            "series": [
+              [
+                78,
+                74,
+                71,
+                69,
+                66,
+                63,
+                60,
+                57
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التفاعل حسب المنصة",
+          "type": "bar",
+          "span": 4,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [المنصة] AS [المنصة], SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS [التفاعل] FROM {posts} GROUP BY [المنصة] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "xKey": "المنصة",
+          "yKey": "التفاعل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنصة أ",
+              "المنصة ب",
+              "المنصة ج",
+              "المنصة د",
+              "المنصة هـ",
+              "المنصة و"
+            ],
+            "series": [
+              [
+                148,
+                129,
+                115,
+                95,
+                31,
+                20
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "التوقيت وتحسين التفاعل",
+      "widgets": [
+        {
+          "title": "إجمالي النقرات",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'إجمالي النقرات' AS label, SUM([النقرات]) AS value FROM {posts}",
+          "sample": {
+            "value": "28",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة النقر إلى الظهور",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'نسبة النقر إلى الظهور' AS label, ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS value FROM {posts}",
+          "sample": {
+            "value": "0.57",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مشاهدات الفيديو",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'مشاهدات الفيديو' AS label, SUM([مشاهدات الفيديو]) AS value FROM {posts}",
+          "sample": {
+            "value": "3.2",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "مشاهدات البث المباشر",
+          "type": "kpi",
+          "span": 3,
+          "table": "posts",
+          "sql": "SELECT N'مشاهدات البث المباشر' AS label, SUM([مشاهدات البث المباشر]) AS value FROM {posts}",
+          "sample": {
+            "value": "410",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مشاهدات الفيديو والبث المباشر حسب المنصة",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [المنصة] AS [المنصة], SUM([مشاهدات الفيديو]) AS [مشاهدات الفيديو], SUM([مشاهدات البث المباشر]) AS [مشاهدات البث المباشر] FROM {posts} GROUP BY [المنصة] ORDER BY SUM([مشاهدات الفيديو]) DESC",
+          "xKey": "المنصة",
+          "series": [
+            {
+              "key": "مشاهدات الفيديو",
+              "label": "مشاهدات الفيديو"
+            },
+            {
+              "key": "مشاهدات البث المباشر",
+              "label": "مشاهدات البث المباشر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنصة أ",
+              "المنصة ب",
+              "المنصة ج",
+              "المنصة د",
+              "المنصة هـ",
+              "المنصة و"
+            ],
+            "series": [
+              [
+                980,
+                820,
+                760,
+                470,
+                110,
+                60
+              ],
+              [
+                120,
+                95,
+                88,
+                62,
+                30,
+                15
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "معدل التفاعل حسب فئة المحتوى",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [فئة المحتوى] AS [فئة المحتوى], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪] FROM {posts} GROUP BY [فئة المحتوى] ORDER BY ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) DESC",
+          "xKey": "فئة المحتوى",
+          "yKey": "معدل التفاعل ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تعليمي",
+              "ترويج منتج",
+              "ترفيهي",
+              "قصة عميل",
+              "فعالية أو ندوة"
+            ],
+            "series": [
+              [
+                14.2,
+                12.1,
+                10.4,
+                9.8,
+                7.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التفاعل حسب ساعة النشر ونوع المحتوى",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT [ساعة النشر], SUM(CASE WHEN [نوع المحتوى] = N'عضوي' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS [عضوي], SUM(CASE WHEN [نوع المحتوى] = N'ممول' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS [ممول] FROM {posts} WHERE [ساعة النشر] IS NOT NULL GROUP BY [ساعة النشر] ORDER BY [ساعة النشر]",
+          "xKey": "ساعة النشر",
+          "series": [
+            {
+              "key": "عضوي",
+              "label": "عضوي"
+            },
+            {
+              "key": "ممول",
+              "label": "ممول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "series": [
+              [
+                14,
+                16,
+                52,
+                57,
+                55,
+                13,
+                12,
+                54,
+                56,
+                53,
+                15,
+                12
+              ],
+              [
+                3,
+                4,
+                12,
+                13,
+                12,
+                3,
+                3,
+                13,
+                13,
+                12,
+                4,
+                3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التفاعل حسب يوم النشر ونوع المحتوى",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT [يوم النشر], SUM(CASE WHEN [نوع المحتوى] = N'عضوي' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS [عضوي], SUM(CASE WHEN [نوع المحتوى] = N'ممول' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS [ممول] FROM {posts} WHERE [يوم النشر] IS NOT NULL GROUP BY [يوم النشر] ORDER BY MIN(CASE [يوم النشر] WHEN N'السبت' THEN 0 WHEN N'الأحد' THEN 1 WHEN N'الاثنين' THEN 2 WHEN N'الثلاثاء' THEN 3 WHEN N'الأربعاء' THEN 4 WHEN N'الخميس' THEN 5 WHEN N'الجمعة' THEN 6 END)",
+          "xKey": "يوم النشر",
+          "series": [
+            {
+              "key": "عضوي",
+              "label": "عضوي"
+            },
+            {
+              "key": "ممول",
+              "label": "ممول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "السبت",
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة"
+            ],
+            "series": [
+              [
+                60,
+                63,
+                62,
+                61,
+                63,
+                60,
+                62
+              ],
+              [
+                15,
+                16,
+                15,
+                15,
+                16,
+                15,
+                15
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أفضل ساعات النشر",
+          "type": "table",
+          "span": 12,
+          "table": "posts",
+          "sql": "SELECT TOP 15 [ساعة النشر] AS [ساعة النشر], COUNT(*) AS [عدد المنشورات], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪], SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS [إجمالي التفاعل] FROM {posts} GROUP BY [ساعة النشر] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "ساعة النشر",
+                "number"
+              ],
+              [
+                "عدد المنشورات",
+                "number"
+              ],
+              [
+                "معدل التفاعل ٪",
+                "number"
+              ],
+              [
+                "إجمالي التفاعل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "11",
+                "612",
+                "11.6",
+                "70,100,000"
+              ],
+              [
+                "15",
+                "598",
+                "11.3",
+                "67,400,000"
+              ],
+              [
+                "16",
+                "605",
+                "11.1",
+                "66,900,000"
+              ],
+              [
+                "12",
+                "590",
+                "10.9",
+                "64,800,000"
+              ],
+              [
+                "10",
+                "577",
+                "10.8",
+                "63,500,000"
+              ],
+              [
+                "17",
+                "569",
+                "10.6",
+                "61,700,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التفاعل لكل منشور حسب نوع المنشور ومستوى التفاعل",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 20 [نوع المنشور] AS [نوع المنشور], ROUND(AVG(CASE WHEN [مستوى التفاعل] = N'مرتفع' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) * 1.0 END), 0) AS [مرتفع], ROUND(AVG(CASE WHEN [مستوى التفاعل] = N'متوسط' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) * 1.0 END), 0) AS [متوسط], ROUND(AVG(CASE WHEN [مستوى التفاعل] = N'منخفض' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) * 1.0 END), 0) AS [منخفض] FROM {posts} GROUP BY [نوع المنشور] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع المنشور",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "فيديو",
+              "صورة",
+              "بث مباشر",
+              "نص",
+              "مقال",
+              "عرض شرائح",
+              "ملف PDF"
+            ],
+            "series": [
+              [
+                1320,
+                880,
+                760,
+                410,
+                300,
+                180,
+                90
+              ],
+              [
+                640,
+                470,
+                430,
+                180,
+                150,
+                90,
+                40
+              ],
+              [
+                310,
+                220,
+                200,
+                90,
+                70,
+                40,
+                20
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المشاهدات والظهور حسب الوسم",
+          "type": "bar",
+          "span": 6,
+          "table": "posts",
+          "sql": "SELECT TOP 15 [الوسم الرئيسي] AS [الوسم], SUM([المشاهدات]) AS [المشاهدات], SUM([الظهور]) AS [الظهور] FROM {posts} GROUP BY [الوسم الرئيسي] ORDER BY SUM([الظهور]) DESC",
+          "xKey": "الوسم",
+          "series": [
+            {
+              "key": "المشاهدات",
+              "label": "المشاهدات"
+            },
+            {
+              "key": "الظهور",
+              "label": "الظهور"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "#وسم_أ",
+              "#وسم_ب",
+              "#وسم_ج",
+              "#وسم_د",
+              "#وسم_هـ",
+              "#وسم_و"
+            ],
+            "series": [
+              [
+                1080,
+                930,
+                760,
+                410,
+                180,
+                150
+              ],
+              [
+                1290,
+                1110,
+                905,
+                490,
+                215,
+                180
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    }
+  ]
+}
