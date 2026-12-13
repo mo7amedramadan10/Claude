@@ -8,10 +8,15 @@ using Microsoft.Extensions.Caching.Memory;
 namespace ChatToDashboard.Api.Controllers;
 
 public class FreeformComposePrepareRequest { public JsonElement Dashboard { get; set; } public Sources.SourceSelection? Sources { get; set; } }
+public class FreeformComposeTextsRequest
+{
+    public string? PrepId { get; set; } public string? Title { get; set; } public string? Lang { get; set; }
+    public List<SlideTextSlide>? Slides { get; set; } public List<SlideTextSlot>? Slots { get; set; }
+}
 public class FreeformComposeRequest
 {
     public string? PrepId { get; set; } public string? Html { get; set; } public string? Title { get; set; } public string? TemplateKey { get; set; }
-    public Sources.SourceSelection? Sources { get; set; } public int Placed { get; set; } public int Skipped { get; set; } public List<string>? Notes { get; set; }
+    public Sources.SourceSelection? Sources { get; set; } public int Placed { get; set; } public int Skipped { get; set; } public int Texts { get; set; } public List<string>? Notes { get; set; }
 }
 
 /// <summary>
@@ -25,7 +30,7 @@ public partial class FreeformController
 {
     private static readonly MemoryCache ComposePreps = new(new MemoryCacheOptions { SizeLimit = 500 });
     private static string PrepKey(string userId, string prepId) => userId + "|" + prepId;
-    private sealed record ComposePrep(List<FreeformQuery> Seeds, string? EntityId);
+    private sealed record ComposePrep(List<FreeformQuery> Seeds, string? EntityId, Dictionary<string, string> Titles);
 
     [HttpPost("from-dashboard/prepare")]
     public async Task<IActionResult> ComposePrepare([FromBody] FreeformComposePrepareRequest request, CancellationToken ct)
@@ -39,7 +44,7 @@ public partial class FreeformController
         var (seeds, specs, skipped) = await DashboardSpecsAsync(request.Dashboard, context, ct);
         if (specs.Count == 0) return BadRequest(new { error = "لا عنصر في اللوحة له بيانات تُنقل إلى الشرائح — حدّث اللوحة أولًا.", code = "no_data" });
         var prepId = Guid.NewGuid().ToString("N")[..16];
-        ComposePreps.Set(PrepKey(user.Id, prepId), new ComposePrep(seeds, selection.EntityId), new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) });
+        ComposePreps.Set(PrepKey(user.Id, prepId), new ComposePrep(seeds, selection.EntityId, specs.Where(x => x.Spec.Ref is not null || x.Spec.Cfg is not null).Select(x => (Key: KeyOf(x.Spec), x.Spec.Title)).Where(x => x.Key is not null).GroupBy(x => x.Key!).ToDictionary(g => g.Key, g => g.First().Title)), new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) });
         return Ok(new
         {
             prepId,
@@ -73,12 +78,43 @@ public partial class FreeformController
         var reply = $"رُكّبت {slides} شريحة من شرائح النموذج نفسه بلا موديل: {request.Placed} عنصرًا من اللوحة في أماكن الرسوم والمؤشرات، مربوطة ببياناتك وتتحدّث من «🔄 تحديث البيانات» وفي الرابط المنشور."
             + (request.Skipped > 0 ? $" {request.Skipped} عنصرًا بلا بيانات لم يُنقل." : "")
             + (request.Notes is { Count: > 0 } ns ? "\n" + string.Join("\n", ns.Take(8).Select(n => "• " + (n.Length > 200 ? n[..200] : n))) : "")
-            + "\nالنصوص الوصفية في الشرائح ما زالت نصوص النموذج — عدّلها من «✏️ تعديل» أو اطلبها هنا.";
+            + (request.Texts > 0
+                ? $"\nالعناوين والنصوص الوصفية كتبها الموديل من بيانات اللوحة وحدها (عدد النصوص: {request.Texts}) — راجعها وعدّلها من «✏️ تعديل» أو اطلب تعديلها هنا."
+                : "\nالنصوص الوصفية في الشرائح ما زالت نصوص النموذج — عدّلها من «✏️ تعديل» أو اطلبها هنا.");
         await _store.AddMessageAsync(design.Id, "user", $"تحويل لوحة المتابعة «{title}» إلى شرائح", null, ct);
         await _store.AddMessageAsync(design.Id, "assistant", reply, design.Version, ct);
         ComposePreps.Remove(PrepKey(user.Id, request.PrepId));
         var brand = await BrandAsync(entityId, ct, design.IdentityId);
         return Ok(new { design, html = ApplyBrandAssets(design.Html, brand), reply });
+    }
+
+    /// <summary>مفتاح نتيجة البلوك (q3 من «q3.value» أو من حقل q في مواصفة الرسمة).</summary>
+    private static string? KeyOf(FreeformDashboardBlocks.Spec s) =>
+        s.Ref is { } r ? r.Split('.')[0] : s.Cfg?["q"] is JsonValue v && v.TryGetValue<string>(out var q) ? q : null;
+
+    /// <summary>المرحلة 3: نصوص الشرائح المركّبة (العناوين والنصوص الوصفية) يكتبها الموديل من نتائج التجهيز وحدها، والمُركِّب يطبّقها ويفحص فيضها.</summary>
+    [HttpPost("from-dashboard/texts")]
+    public async Task<IActionResult> ComposeTexts([FromBody] FreeformComposeTextsRequest request, CancellationToken ct)
+    {
+        var cur = await CurrentAsync(ct); if (cur is null) return Unauthorized();
+        var (user, selection) = cur.Value;
+        if (string.IsNullOrWhiteSpace(request.PrepId) || !ComposePreps.TryGetValue(PrepKey(user.Id, request.PrepId), out ComposePrep? prep) || prep is null)
+            return BadRequest(new { error = "انتهت صلاحية التجهيز — أعد التحويل.", code = "prep_expired" });
+        var slots = (request.Slots ?? new()).Where(s => !string.IsNullOrWhiteSpace(s.Id) && s.Id.Length <= 12).Take(FreeformSlideTexts.MaxSlots)
+            .Select(s => s with { Kind = s.Kind is "title" or "label" ? s.Kind : "body", Text = (s.Text ?? "").Length > 400 ? s.Text![..400] : s.Text ?? "", Max = Math.Clamp(s.Max, 4, 400), Near = s.Near is { Length: > 120 } nn ? nn[..120] : s.Near }).ToList();
+        if (slots.Count == 0) return Ok(new { texts = new Dictionary<string, string>(), rejected = Array.Empty<string>() });
+        var slides = (request.Slides ?? new()).Take(60).ToList();
+        var data = prep.Seeds.Where(q => q.Result?["rows"] is JsonArray).Select(q => new SlideTextData(prep.Titles.TryGetValue(q.Key, out var t) ? t : q.Key, (JsonArray)q.Result!["rows"]!)).ToList();
+        var title = string.IsNullOrWhiteSpace(request.Title) ? "لوحة متابعة" : request.Title.Trim();
+        try
+        {
+            var svc = HttpContext.RequestServices.GetRequiredService<FreeformSlideTexts>();
+            var context = await _tools.DescribeSourcesAsync(selection, ct);
+            var res = await svc.WriteAsync(title.Length > 100 ? title[..100] : title, request.Lang == "en" ? "en" : "ar", slides, slots, data, context, user, ct);
+            return Ok(new { texts = res.Texts, rejected = res.Rejected });
+        }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return StatusCode(502, new { error = "تعذّر على الموديل كتابة نصوص الشرائح: " + ex.Message }); }
     }
 
     /// <summary>ينفّذ استعلام كل عنصر ويعيد النتائج مفاتيحَ q1, q2… ووصف بلوك كل عنصر نجح بترتيب اللوحة وصفحته، وعناوين ما لم يُنقل.</summary>

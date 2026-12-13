@@ -1,8 +1,10 @@
 // مُركِّب الشرائح الحتمي (المرحلة 2 من «تحويل اللوحة إلى شرائح»): يحمّل صفحة نموذج شرائح جاهز في إطار مخفي من الأصل نفسه، ويقيس كل شريحة
 // (رسومها، أرقامها الكبيرة، جداولها، عنوانها)، ثم يبني العرض من نسخ شرائح النموذج نفسه: الغلاف بعنوان اللوحة، شرائح مؤشرات تُربط أرقامها
 // ببيانات العناصر (data-jeem-value)، وشرائح رسوم توضع بلوكات العناصر (data-jeem-chart) مكان رسوم القالب بمواضعها ومقاساتها وألوانها،
-// وشريحة الختام. لا موديل: النصوص الوصفية تبقى نصوص النموذج، وما يحمل أرقام القالب الزائفة يُفرَّغ أو يُخفى (لا تلفيق).
-// الواجهة: JEEM_COMPOSE.compose({ html, items, title, subtitle, lang }) → { html, placed, slides, notes }
+// وشريحة الختام. لا موديل في التركيب، وما يحمل أرقام القالب الزائفة يُفرَّغ أو يُخفى (لا تلفيق).
+// المرحلة 3 (اختيارية بـ opts.rewrite): تُجمع خانات النص الباقية من القالب (العناوين والنصوص الوصفية) بأطوالها وتُرسل لمن يكتبها
+// (الموديل على الخادم، من بيانات اللوحة وحدها)، ثم تُطبَّق في أماكنها ويُفحص فيض كل نص عن مكانه فيُصغَّر خطه أو يُختصر.
+// الواجهة: JEEM_COMPOSE.compose({ html, items, title, subtitle, lang, rewrite? }) → { html, placed, slides, notes, texts, fixed }
 (function () {
   'use strict';
   var SLIDE = '.slide,[data-slide]';
@@ -85,7 +87,11 @@
     if (/<[a-z]/i.test(rest)) return html;
     return html.slice(0, i) + MARK + html.slice(i);
   }
-  var STATIC = null, OURS = null;
+  var STATIC = null, OURS = null, LOCK = null;
+  // نص وضعه المُركِّب من بيانات اللوحة (تسمية مؤشر أو رسمة، عنوان الغلاف): لا يُرسل لكاتب النصوص
+  function lock(e) { if (LOCK && e) LOCK.add(e); return e; }
+  // عنوان عنصر اللوحة الموضوع في كل قيمة/بلوك: يُعطى لكاتب النصوص «أقربَ عنصر» لكل خانة (تسمية بطاقة لم يتعرّف عليها القياس مثلًا)
+  var ITEM = null;
   function isStatic(e) { return !STATIC || STATIC.has(e) || OURS.has(e) || /^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(e.tagName); }
   function ours(e) { if (OURS && e) { OURS.add(e); [].forEach.call(e.querySelectorAll ? e.querySelectorAll('*') : [], function (x) { OURS.add(x); }); } return e; }
   // رسمة أنشأها سكربت القالب داخل حاوية ثابتة بمقاسها تقريبًا: الحاوية هي «الرسمة» (تُخفى هي فلا يظهر ما يعيد السكربت رسمه فيها)
@@ -303,7 +309,7 @@
   function chartBlock(doc, item, info) {
     var cfg = JSON.parse(JSON.stringify(item.cfg || {}));
     if (info && info.colors && info.colors.length >= 2 && !cfg.colors) cfg.colors = info.colors;
-    var b = doc.createElement('div'); b.setAttribute('data-jeem-chart', JSON.stringify(cfg)); b.style.boxSizing = 'border-box';
+    var b = doc.createElement('div'); b.setAttribute('data-jeem-chart', JSON.stringify(cfg)); b.style.boxSizing = 'border-box'; if (ITEM) ITEM.set(b, item.title);
     return ours(b);
   }
   // نص أطول من نص القالب في المكان نفسه: يُصغَّر خطه بنسبة الطول (حتى 60٪) فلا يُقص في صندوق القالب
@@ -345,12 +351,197 @@
   }
   function bindValue(clone, info, item) {
     var n = at(clone, info.path); if (!n) return;
-    n.setAttribute('data-jeem-value', item.valueRef); n.setAttribute('data-fmt', 'compact'); n.textContent = ''; n.style.whiteSpace = 'nowrap'; if (info.fit) n.style.fontSize = info.fit + 'px';
+    ITEM.set(n, item.title); n.setAttribute('data-jeem-value', item.valueRef); n.setAttribute('data-fmt', 'compact'); n.textContent = ''; n.style.whiteSpace = 'nowrap'; if (info.fit) n.style.fontSize = info.fit + 'px';
     for (var a = n; a; a = a.parentElement) { COUNTER_ATTRS.forEach(function (x) { a.removeAttribute(x); }); if (info.tile && a === at(clone, info.tile)) break; }
-    if (info.label) setText(at(clone, info.label), item.title);
+    if (info.label) { var lb = at(clone, info.label); setText(lb, item.title); lock(lb); }
     info.clear.forEach(function (p) { setText(at(clone, p), ''); });
   }
   function dropKpi(clone, info) { var t = info.tile ? at(clone, info.tile) : at(clone, info.path); ghost(t); }
+
+  // ---- المرحلة 3: نصوص الشرائح ----
+  var INLINE_T = /^(SPAN|B|STRONG|I|EM|SMALL|BR|A|FONT|SUP|SUB|U|MARK|tspan)$/;
+  var LETTERS = /[A-Za-zء-ي]{2}/;
+  function hiddenInline(e, root) {
+    for (var a = e; a && a !== root.parentNode; a = a.parentElement) {
+      if (a.hasAttribute && a.hasAttribute('data-jeem-replaced')) return true;
+      var st = a.style; if (st && (st.display === 'none' || st.visibility === 'hidden')) return true;
+      if (a.hidden) return true;
+    }
+    return false;
+  }
+  // نص العنصر كما يُقرأ: فاصل الأسطر <br> مسافة (textContent يلصق الكلمتين)
+  function textOf(e) { var t = ''; (function walk(n) { for (var k = n.firstChild; k; k = k.nextSibling) { if (k.nodeType === 3) t += k.nodeValue; else if (k.nodeType === 1) { if (k.tagName === 'BR') t += ' '; else walk(k); } } })(e); return t.replace(/\s+/g, ' ').trim(); }
+  function directText(e) { var t = ''; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.nodeValue; return t; }
+  // خانات النص في الشرائح المركّبة: عناصر نصها كله «سطري» (بلا كتل داخلها) وفيه حروف، غير مخفية، وليست مما وضعه المُركِّب من البيانات
+  function collectSlots(out) {
+    var slots = [];
+    out.forEach(function (c, j) {
+      var taken = [];
+      [].forEach.call(c.querySelectorAll('*'), function (e) {
+        if (slots.length >= 160) return;
+        if (taken.some(function (x) { return x.contains(e); })) return;
+        if (/^(SCRIPT|STYLE|BUTTON|INPUT|SELECT|TEXTAREA|OPTION|LABEL|NOSCRIPT|TEMPLATE)$/i.test(e.tagName)) return;
+        if (e.closest('[data-jeem-chart],[data-jeem-compose],[data-jeem-value],[data-jeem-chart-fo]') || e.querySelector('[data-jeem-chart],[data-jeem-value]')) return;
+        var svgText = /^text$/i.test(e.tagName);
+        if (!svgText && ![].every.call(e.children, function (k) { return INLINE_T.test(k.tagName); })) return;
+        if (!svgText && !LETTERS.test(directText(e)) && !(e.children.length && LETTERS.test(e.textContent))) return;
+        var t = textOf(e);
+        if (!LETTERS.test(t) || t.length > 400) return;
+        taken.push(e);
+        if (LOCK.has(e) || [].some.call(e.querySelectorAll('*'), function (x) { return LOCK.has(x); })) return;
+        for (var a = e.parentElement; a && a !== c; a = a.parentElement) if (LOCK.has(a)) return;
+        if (hiddenInline(e, c)) return;
+        var isTitle = c.__t && (c.__t === e || c.__t.contains(e) || e.contains(c.__t));
+        var words = t.split(' ').length;
+        var kind = isTitle ? 'title' : (t.length <= 24 && words <= 3 ? 'label' : 'body');
+        // تسمية قصيرة داخل بطاقة رسمة استُبدلت (شرح ألوان أو فئات القالب): بيانات القالب لا نص يُكتب — تُخفى
+        if (kind === 'label' && (c.__cards || []).some(function (k) { return k.contains(e); })) { ghost(e); return; }
+        var max = kind === 'title' ? Math.min(90, Math.max(28, t.length)) : kind === 'label' ? Math.max(12, Math.round(t.length * 1.15)) : Math.max(20, Math.round(t.length * 1.1));
+        slots.push({ el: e, id: 's' + (slots.length + 1), slide: j + 1, kind: kind, text: t, max: max });
+      });
+    });
+    return slots;
+  }
+  // إظهار شريحة واحدة من المركّبة للقياس (أصناف التفعيل، وإلغاء إخفاء مضمّن مؤقتًا)؛ restore يعيد الأصناف والأنماط كما كانت
+  function showOnly(win, out, j, activeCls) {
+    out.forEach(function (c, k) {
+      if (c.__saved === undefined) c.__saved = { cls: c.getAttribute('class'), st: c.getAttribute('style') };
+      (activeCls.length ? activeCls : ['active']).forEach(function (x) { c.classList.toggle(x, k === j); });
+    });
+    var c = out[j], cs = win.getComputedStyle(c);
+    if (cs.display === 'none') c.style.setProperty('display', 'block', 'important');
+    if (cs.visibility === 'hidden') c.style.setProperty('visibility', 'visible', 'important');
+    if (+cs.opacity === 0) c.style.setProperty('opacity', '1', 'important');
+    return c.getBoundingClientRect().width > 2;
+  }
+  function restoreSlides(out) {
+    out.forEach(function (c) {
+      if (!c.__saved) return;
+      if (c.__saved.cls == null) c.removeAttribute('class'); else c.setAttribute('class', c.__saved.cls);
+      if (c.__saved.st == null) c.removeAttribute('style'); else c.setAttribute('style', c.__saved.st);
+      c.__saved = undefined;
+    });
+  }
+  function measureAll(win, out, slots, activeCls, fn) {
+    for (var j = 0; j < out.length; j++) {
+      var list = slots.filter(function (x) { return x.slide === j + 1; }); if (!list.length) continue;
+      if (!showOnly(win, out, j, activeCls)) continue;
+      // إعادة ضبط الإظهار المؤقت لبقية الشرائح
+      out.forEach(function (c, k) { if (k !== j && c.__saved) { if (c.__saved.st == null) c.removeAttribute('style'); else c.setAttribute('style', c.__saved.st); } });
+      list.forEach(function (x) { fn(x, out[j]); });
+    }
+    restoreSlides(out);
+  }
+  function clipBox(win, e, slide) {
+    for (var a = e.parentElement; a; a = a.parentElement) {
+      var cs = win.getComputedStyle(a);
+      if (a === slide || cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return a.getBoundingClientRect();
+      if (a === slide.parentElement) break;
+    }
+    return slide.getBoundingClientRect();
+  }
+  // مستطيل النص نفسه (لا صندوق العنصر): نص قصير في صندوق عريض لا «يصطدم» بما حوله
+  function textRect(e) {
+    try { var rg = e.ownerDocument.createRange(); rg.selectNodeContents(e); var r = rg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return r; } catch (er) { /* */ }
+    return e.getBoundingClientRect();
+  }
+  function hits(a, b, pad) { return a.left < b.right - pad && a.right > b.left + pad && a.top < b.bottom - pad && a.bottom > b.top + pad; }
+  // عناصر الشريحة الظاهرة التي قد يصطدم بها نص طال: نصوص وصور ورسوم وبلوكات وصناديق ملوّنة (للقياس فقط)
+  function obstaclesOf(win, slide) {
+    var list = [];
+    [].forEach.call(slide.querySelectorAll('*'), function (e) {
+      var r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+      var tag = e.tagName.toUpperCase(), solid = /^(IMG|SVG|CANVAS|VIDEO|TABLE)$/.test(tag) || e.hasAttribute('data-jeem-chart') || e.hasAttribute('data-jeem-value');
+      if (!solid && isHtml(e)) {
+        var cs = win.getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+        var bg = cs.backgroundColor, img = cs.backgroundImage;
+        solid = (bg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(bg)) || (img && img !== 'none') || (!e.children.length && (e.textContent || '').trim());
+        if (solid && r.width * r.height > slide.getBoundingClientRect().width * slide.getBoundingClientRect().height * 0.6) solid = false;
+      } else if (!isHtml(e) && tag !== 'SVG') solid = solid || (tag === 'TEXT' && (e.textContent || '').trim());
+      if (solid) list.push({ e: e, r: r });
+    });
+    return list;
+  }
+  function overflowing(win, x, slide) {
+    var e = x.el, r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
+    if (slide.__obs) {
+      var tr = textRect(e);
+      for (var i = 0; i < slide.__obs.length; i++) {
+        var o = slide.__obs[i];
+        if (o.e === e || o.e.contains(e) || e.contains(o.e) || (x.ign && x.ign.has(o.e))) continue;
+        if (hits(tr, o.e.getBoundingClientRect(), 4)) return true;
+      }
+    }
+    var b = clipBox(win, e, slide), tol = 2;
+    if (r.bottom > b.bottom + tol || r.top < b.top - tol || r.right > b.right + tol || r.left < b.left - tol) return true;
+    if (x.h0 && r.height > x.h0 * 1.6 + 6) return true;
+    if (x.svg && x.w0 && r.width > x.w0 * 1.35 + 6) return true;
+    // نص لا يلتف (nowrap) أو صندوق بارتفاع ثابت: المحتوى يفيض عن الصندوق نفسه وإن بقي الصندوق في مكانه
+    if (!x.svg && e.clientWidth > 0 && (e.scrollWidth - e.clientWidth > (x.ox0 || 0) + 3 || e.scrollHeight - e.clientHeight > (x.oy0 || 0) + 3)) return true;
+    return false;
+  }
+  async function rewriteTexts(win, doc, out, activeCls, opts, L) {
+    var notes = [], slots = collectSlots(out);
+    if (!slots.length) return { texts: 0, fixed: 0, notes: notes };
+    // القيم المربوطة فارغة هنا (لا بيانات في إطار التركيب): رقم تقريبي بطولها المعتاد مؤقتًا حتى يُحسب الاصطدام بها
+    var vals = []; out.forEach(function (c) { [].forEach.call(c.querySelectorAll('[data-jeem-value]'), function (v) { if (!v.textContent) { v.textContent = '88.8K'; vals.push(v); } }); });
+    try { return await rewriteInner(win, doc, out, activeCls, opts, L, notes, slots); }
+    finally { vals.forEach(function (v) { v.textContent = ''; }); }
+  }
+  async function rewriteInner(win, doc, out, activeCls, opts, L, notes, slots) {
+    measureAll(win, out, slots, activeCls, function (x, slide) {
+      var e = x.el, r = e.getBoundingClientRect(); x.h0 = r.height; x.w0 = r.width; x.svg = !isHtml(e);
+      if (!x.svg) { x.ox0 = Math.max(0, e.scrollWidth - e.clientWidth); x.oy0 = Math.max(0, e.scrollHeight - e.clientHeight); }
+      // ما يتقاطع مع النص الأصلي (خلفية، شكل تحته) لا يُعدّ اصطدامًا لاحقًا
+      if (!slide.__obs) slide.__obs = obstaclesOf(win, slide);
+      var tr = textRect(e); x.ign = new Set(); slide.__obs.forEach(function (o) { if (hits(tr, o.r, 1)) x.ign.add(o.e); });
+      // أقرب عنصر من اللوحة إلى الخانة (بمركزيهما، ضمن ربع عرض الشريحة)
+      var sr = slide.getBoundingClientRect(), best = null, bd = sr.width * 0.25, cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+      [].forEach.call(slide.querySelectorAll('[data-jeem-value],[data-jeem-chart]'), function (v) {
+        var t = ITEM.get(v); if (!t) return; var r2 = v.getBoundingClientRect(); if (r2.width < 1) return;
+        var dx = Math.max(r2.left - cx, 0, cx - r2.right), dy = Math.max(r2.top - cy, 0, cy - r2.bottom), d = Math.sqrt(dx * dx + dy * dy);
+        if (d < bd) { bd = d; best = t; }
+      });
+      if (best && x.kind !== 'title') x.near = best;
+    });
+    out.forEach(function (c) { c.__obs = null; });
+    var res;
+    try {
+      res = await opts.rewrite({
+        slides: out.map(function (c, j) { return { n: j + 1, role: c.__role || 'text', title: c.__t ? (c.__t.textContent || '').replace(/\s+/g, ' ').trim() : null, widgets: c.__w || [] }; }),
+        slots: slots.map(function (x) { return { id: x.id, slide: x.slide, kind: x.kind, text: x.text, max: x.max, near: x.near || null }; })
+      });
+    } catch (e) {
+      notes.push(L('تعذّر على الموديل كتابة نصوص الشرائح (' + (e && e.message || e) + ') — بقيت نصوص النموذج.', 'The model could not write the slide texts (' + (e && e.message || e) + ') — template texts were kept.'));
+      return { texts: 0, fixed: 0, notes: notes };
+    }
+    var map = (res && res.texts) || {}, done = 0, hidden = 0;
+    slots.forEach(function (x) {
+      if (!Object.prototype.hasOwnProperty.call(map, x.id)) return;
+      var t = String(map[x.id] || '').trim();
+      if (!t) { ghost(x.el); x.gone = true; hidden++; return; }
+      setText(x.el, t);
+      x.done = true; done++;
+    });
+    var rejected = (res && res.rejected) || [];
+    if (rejected.length) notes.push(L('رُفضت نصوص من الموديل فيها أرقام ليست في بيانات اللوحة، وبقي نص القالب مكانها: ' + rejected.length, rejected.length + ' model texts were rejected for numbers not in the dashboard data — the template text was kept.'));
+    // فحص الفيض: نص خرج عن صندوقه أو طال كثيرًا عن نص القالب → يُصغَّر خطه حتى 70٪ ثم يُختصر بالكلمات
+    var fixed = 0;
+    measureAll(win, out, slots.filter(function (x) { return x.done; }), activeCls, function (x, slide) {
+      if (!slide.__obs) slide.__obs = obstaclesOf(win, slide);
+      if (!overflowing(win, x, slide)) return;
+      var e = x.el, base = parseFloat(win.getComputedStyle(e).fontSize) || 16, f = 1;
+      while (f > 0.72 && overflowing(win, x, slide)) { f -= 0.06; e.style.fontSize = (base * f).toFixed(1) + 'px'; }
+      if (overflowing(win, x, slide)) {
+        var words = (e.textContent || '').replace(/\s+/g, ' ').trim().split(' ');
+        while (words.length > 3 && overflowing(win, x, slide)) { words.pop(); setText(e, words.join(' ').replace(/[،,.:؛-]+$/, '') + '…'); }
+      }
+      fixed++;
+    });
+    if (fixed) notes.push(L('نصوص صُغِّر خطها أو اختُصرت لتبقى داخل أماكنها في القالب: ' + fixed, fixed + ' texts were shrunk or shortened to stay inside their template space.'));
+    if (hidden) notes.push(L('نصوص من القالب لا تخص اللوحة (أسماء، بيانات تواصل…) أُخفيت: ' + hidden, hidden + ' template texts unrelated to the dashboard (names, contact details…) were hidden.'));
+    return { texts: done, fixed: fixed, notes: notes };
+  }
 
   // ---- التركيب ----
   async function compose(opts) {
@@ -363,7 +554,7 @@
     try {
       await loaded; await wait(700);
       var win = f.contentWindow, doc = f.contentDocument;
-      STATIC = win.__jeemStatic || null; OURS = new WeakSet();
+      STATIC = win.__jeemStatic || null; OURS = new WeakSet(); LOCK = new WeakSet(); ITEM = new WeakMap();
       try { await doc.fonts.ready; } catch (e) { /* */ }
       var kill = doc.createElement('style'); kill.id = 'jc-style';
       kill.textContent = '#jeem-strip{display:none!important}html{--jeem-strip-w:0px!important;--jeem-strip-h:0px!important}*,*::before,*::after{transition:none!important;animation:none!important}';
@@ -407,8 +598,9 @@
           hide(ch);
         });
         var pageTitle = kind === 'kpi' ? L('المؤشرات الرئيسية', 'Key indicators') : titleOf(list);
-        if (tEl) setTitle(tEl, pageTitle, m.titleStyle); else {
-          var h = doc.createElement('h2'); h.textContent = pageTitle;
+        c.__role = kind; c.__w = list.map(function (x) { return x.title; });
+        if (tEl) { setTitle(tEl, pageTitle, m.titleStyle); c.__t = tEl; } else {
+          var h = doc.createElement('h2'); h.textContent = pageTitle; c.__t = h;
           var ts = blankTpl.titleStyle || {}; h.style.cssText = 'position:absolute;top:6%;inset-inline:6%;margin:0;font-size:' + (ts.size || '40px') + ';font-weight:' + (ts.weight || 700) + ';color:' + (ts.color || 'inherit');
           fr.appendChild(ours(h));
         }
@@ -433,9 +625,9 @@
       }
       // الغلاف
       var cover = clone(meta[0]);
-      if (meta[0].title) setText(at(cover, meta[0].title), opts.title);
-      if (meta[0].sub && opts.subtitle) setText(at(cover, meta[0].sub), opts.subtitle);
-      out.push(cover);
+      if (meta[0].title) setText(lock(at(cover, meta[0].title)), opts.title);
+      if (meta[0].sub && opts.subtitle) setText(lock(at(cover, meta[0].sub)), opts.subtitle);
+      cover.__role = 'cover'; out.push(cover);
       // المؤشرات
       if (kpiItems.length) {
         if (kpiTpls.length) {
@@ -443,7 +635,8 @@
           for (var k = 0; k < kpiItems.length && out.length < 40; k += per) {
             var chunk = kpiItems.slice(k, k + per), c = clone(t);
             t.kpis.forEach(function (ki, j) { if (j < chunk.length) { bindValue(c, ki, chunk[j]); placed++; } else dropKpi(c, ki); });
-            if (t.title) setTitle(at(c, t.title), L('المؤشرات الرئيسية', 'Key indicators'), t.titleStyle);
+            if (t.title) { c.__t = at(c, t.title); setTitle(c.__t, L('المؤشرات الرئيسية', 'Key indicators'), t.titleStyle); }
+            c.__role = 'kpi'; c.__w = chunk.map(function (x) { return x.title; });
             clearStray(c, t);
             out.push(c);
           }
@@ -463,7 +656,8 @@
           var tt = tableTpls[0], tc = clone(tt), ti = tt.tables[0]; queue.shift();
           placeAt(tc, doc, { path: ti.path, box: ti.box, hostStatic: ti.hostStatic }, chartBlock(doc, first, null)); placed++;
           tt.tables.slice(1).forEach(function (x) { ghost(at(tc, x.path)); });
-          if (tt.title) setTitle(at(tc, tt.title), first.title, tt.titleStyle);
+          if (tt.title) { tc.__t = at(tc, tt.title); setTitle(tc.__t, first.title, tt.titleStyle); }
+          tc.__role = 'table'; tc.__w = [first.title];
           out.push(tc); continue;
         }
         if (!chartTpls.length) { out.push(blankPage(queue.splice(0, 2), 'chart')); continue; }
@@ -473,20 +667,22 @@
         tpl.charts.forEach(function (ci, j) {
           if (j >= take.length) { ghost(ci.card ? at(cc, ci.card) : at(cc, ci.path)); (ci.over || []).forEach(function (p) { ghost(at(cc, p)); }); return; }
           var it = take[j], blk = chartBlock(doc, it, ci);
-          if (ci.label) { setText(at(cc, ci.label), it.title); labeled++; }
+          if (ci.label) { var cl = at(cc, ci.label); setText(cl, it.title); lock(cl); labeled++; }
           else if (slots > 1) { var cfg = JSON.parse(blk.getAttribute('data-jeem-chart')); cfg.title = it.title; blk.setAttribute('data-jeem-chart', JSON.stringify(cfg)); }
           (ci.clear || []).concat(ci.over || []).forEach(function (p) { setText(at(cc, p), ''); });
           (ci.legends || []).forEach(function (p) { hide(at(cc, p)); });
           if (placeAt(cc, doc, ci, blk)) placed++;
+          if (ci.card) (cc.__cards = cc.__cards || []).push(at(cc, ci.card));
         });
         // أرقام القالب الكبيرة على شريحة الرسوم: تُربط بمؤشرات اللوحة (بالدور) أو تُخفى — لا تبقى أرقام القالب الزائفة
         tpl.kpis.forEach(function (ki) { var x = nextKpi(); if (x) bindValue(cc, ki, x); else dropKpi(cc, ki); });
-        if (tpl.title) setTitle(at(cc, tpl.title), take.length === 1 && !labeled ? take[0].title : titleOf(take), tpl.titleStyle);
+        if (tpl.title) { cc.__t = at(cc, tpl.title); setTitle(cc.__t, take.length === 1 && !labeled ? take[0].title : titleOf(take), tpl.titleStyle); }
+        cc.__role = 'chart'; cc.__w = take.map(function (x) { return x.title; });
         clearStray(cc, tpl);
         out.push(cc);
       }
       if (queue.length) notes.push(L('بلغ العرض 40 شريحة — لم يُنقل ' + queue.length + ' عنصرًا.', 'The deck reached 40 slides — ' + queue.length + ' widgets were not moved.'));
-      if (closing) out.push(clone(closing));
+      if (closing) { var cl2 = clone(closing); cl2.__role = 'closing'; out.push(cl2); }
       // الشرائح الأصلية تُستبدل بالمركّبة في مكانها، وحالة «الظاهرة» تُعاد كما عند التحميل: الأولى ظاهرة والباقي لا
       var parent = slides[0].parentNode, anchor = slides[0];
       out.forEach(function (c, j) {
@@ -504,6 +700,12 @@
         park.appendChild(s);
       });
       parent.appendChild(park);
+      // المرحلة 3: نصوص القالب الباقية يكتبها opts.rewrite ثم يُفحص فيضها
+      var texts = 0, fixed = 0;
+      if (typeof opts.rewrite === 'function') {
+        var r3 = await rewriteTexts(win, doc, out, activeCls, opts, L);
+        texts = r3.texts; fixed = r3.fixed; r3.notes.forEach(function (x) { notes.push(x); });
+      }
       // تسلسل الصفحة بلا آثار المُركِّب وعُدّة المصغّرات وملاءمة الشرائح، وبلا ما أنشأته سكربتات القالب (تعيد إنشاءه عند التحميل)
       if (STATIC) [].slice.call(doc.body.querySelectorAll('*')).reverse().forEach(function (e) { if (!isStatic(e) && e.parentNode && !(e.closest && e.closest('[data-jeem-chart]'))) e.remove(); });
       var mk = doc.getElementById('jc-mark'); if (mk) mk.remove();
@@ -513,7 +715,7 @@
       [].forEach.call(root.querySelectorAll('[data-jeem-chart]'), function (x) { x.innerHTML = ''; });
       root.style.removeProperty('--jeem-strip-w'); root.style.removeProperty('--jeem-strip-h'); if (!root.getAttribute('style')) root.removeAttribute('style');
       var dt = doc.doctype ? '<!DOCTYPE ' + doc.doctype.name + '>\n' : '<!DOCTYPE html>\n';
-      return { html: dt + root.outerHTML, placed: placed, slides: out.length, notes: notes };
+      return { html: dt + root.outerHTML, placed: placed, slides: out.length, notes: notes, texts: texts, fixed: fixed };
     } finally { try { f.remove(); } catch (e) { /* */ } }
   }
   window.JEEM_COMPOSE = { compose: compose, inspect: inspect, numText: numText };

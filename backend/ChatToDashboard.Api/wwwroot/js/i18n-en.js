@@ -2638,6 +2638,7 @@ Object.assign(window.JEEM_I18N_EN_PATTERNS, {
 Object.assign(window.JEEM_I18N_EN, {
   'جارٍ تركيب الشرائح': 'Composing the slides',
   'تُنفَّذ استعلامات العناصر ثم تُوضع رسومها ومؤشراتها مكان رسوم النموذج وأرقامه — بلا موديل.': "The widgets' queries run, then their charts and KPIs are placed where the template's charts and numbers are — no model.",
+  'تُنفَّذ استعلامات العناصر وتُوضع رسومها ومؤشراتها مكان رسوم النموذج وأرقامه، ثم يكتب الموديل العناوين والنصوص من بيانات اللوحة.': "The widgets' queries run and their charts and KPIs are placed where the template's charts and numbers are, then the model writes the titles and texts from the dashboard data.",
   'تعذّر تحميل صفحة النموذج.': 'Could not load the template page.',
   'النصوص الوصفية في الشرائح ما زالت نصوص النموذج — عدّلها من «✏️ تعديل» أو اطلبها هنا.': "The descriptive text on the slides is still the template's — edit it from “✏️ Edit” or ask for it here.",
   'النموذج بلا شريحة مؤشرات — وُضعت المؤشرات على شريحة من تصميمه بلا أرقامه.': 'The template has no KPI slide — KPIs were placed on one of its slides.',
@@ -2659,4 +2660,10 @@ Object.assign(window.JEEM_I18N_EN_PATTERNS, {
   'بلغ العرض 40 شريحة — لم يُنقل {} عنصرًا.': 'The deck reached 40 slides — {1} widgets were not moved.',
   'بلوكات البيانات في الصفحة المركّبة غير صالحة: {}': 'Data blocks in the composed page are invalid: {1}',
   'تحويل لوحة المتابعة «{}» إلى شرائح': 'Convert the “{1}” dashboard to slides',
+  'العناوين والنصوص الوصفية كتبها الموديل من بيانات اللوحة وحدها (عدد النصوص: {}) — راجعها وعدّلها من «✏️ تعديل» أو اطلب تعديلها هنا.': 'The titles and descriptions were written by the model from the dashboard data only ({1} texts) — review and edit them from “✏️ Edit” or ask for changes here.',
+  'رُفضت نصوص من الموديل فيها أرقام ليست في بيانات اللوحة، وبقي نص القالب مكانها: {}': '{1} model texts were rejected for numbers not in the dashboard data — the template text was kept.',
+  'نصوص صُغِّر خطها أو اختُصرت لتبقى داخل أماكنها في القالب: {}': '{1} texts were shrunk or shortened to stay inside their template space.',
+  'نصوص من القالب لا تخص اللوحة (أسماء، بيانات تواصل…) أُخفيت: {}': '{1} template texts unrelated to the dashboard (names, contact details…) were hidden.',
+  'تعذّر على الموديل كتابة نصوص الشرائح ({}) — بقيت نصوص النموذج.': 'The model could not write the slide texts ({1}) — template texts were kept.',
+  'تعذّر على الموديل كتابة نصوص الشرائح: {}': 'The model could not write the slide texts: {1}',
 });

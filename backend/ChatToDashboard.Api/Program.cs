@@ -111,6 +111,7 @@ builder.Services.AddSingleton(sp => new ChatToDashboard.Api.ExternalSystems.Syst
 builder.Services.AddSingleton<ChatToDashboard.Api.ExternalSystems.OrgSystemStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.ExternalSystems.OrgSystemSyncService>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformBuilder>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformSlideTexts>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformTemplateStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Freeform.FreeformAssetStore>();
 // نسخة البريد: تصوير الصفحات بـ Chromium على الخادم + مخزن صور الرسائل
