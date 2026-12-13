@@ -1,0 +1,1281 @@
+{
+  "id": "db-law-firm-performance",
+  "category": "other",
+  "name": "أداء مكتب المحاماة",
+  "nameEn": "Law Firm Performance",
+  "description": "متابعة إيراد مكتب المحاماة وربحيته وهامشه وقضاياه حسب السنة والمكتب ومجال الممارسة، مع المخاطر وعبء عمل المحامين ومحفظة العملاء ورضاهم",
+  "descriptionEn": "Track law firm revenue, profit, margin and cases by year, office and practice area, with case risk, lawyer workload and client portfolio satisfaction",
+  "similar": [],
+  "tables": [
+    {
+      "key": "cases",
+      "name": "القضايا",
+      "grain": "صف لكل قضية (من نظام إدارة القضايا)",
+      "columns": [
+        {
+          "name": "رقم القضية",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للقضية في نظام إدارة القضايا."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "note": "معرّف العميل صاحب القضية (يربط بجدول العملاء)."
+        },
+        {
+          "name": "رقم المحامي",
+          "type": "text",
+          "note": "معرّف المحامي المسؤول عن القضية (يربط بجدول المحامين)."
+        },
+        {
+          "name": "المكتب",
+          "type": "text",
+          "concept": "location",
+          "note": "المكتب أو الفرع الذي يدير القضية."
+        },
+        {
+          "name": "مجال الممارسة",
+          "type": "text",
+          "concept": "category",
+          "note": "المجال القانوني للقضية."
+        },
+        {
+          "name": "تاريخ الفتح",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ فتح القضية."
+        },
+        {
+          "name": "حالة القضية",
+          "type": "text",
+          "values": [
+            "مفتوحة",
+            "تفاوض",
+            "بانتظار الإغلاق",
+            "مغلقة"
+          ],
+          "note": "الحالة الإجرائية الحالية للقضية."
+        },
+        {
+          "name": "نتيجة القضية",
+          "type": "text",
+          "values": [
+            "كسب",
+            "خسارة",
+            "تسوية",
+            "انسحاب",
+            "جارية"
+          ],
+          "note": "نتيجة القضية أو حالتها النهائية."
+        },
+        {
+          "name": "مستوى المخاطر",
+          "type": "text",
+          "values": [
+            "منخفض",
+            "متوسط",
+            "مرتفع",
+            "حرج"
+          ],
+          "note": "فئة مخاطر القضية."
+        },
+        {
+          "name": "درجة المخاطر",
+          "type": "number",
+          "concept": "score",
+          "note": "درجة المخاطر والتعقيد من 0 إلى 100 يقدّرها نظام إدارة القضايا."
+        },
+        {
+          "name": "أيام الفتح",
+          "type": "number",
+          "concept": "duration",
+          "note": "عدد الأيام منذ فتح القضية حتى إغلاقها أو حتى اليوم."
+        },
+        {
+          "name": "الساعات المسجلة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المفوترة المسجّلة على القضية."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "أتعاب القضية المفوترة بعملة البيانات."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة المباشرة للقضية بعملة البيانات."
+        },
+        {
+          "name": "درجة رضا العميل",
+          "type": "number",
+          "concept": "score",
+          "note": "تقييم العميل للخدمة من 0 إلى 10."
+        }
+      ]
+    },
+    {
+      "key": "lawyers",
+      "name": "المحامون",
+      "grain": "صف لكل محامٍ (من نظام الموارد البشرية)",
+      "columns": [
+        {
+          "name": "رقم المحامي",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المحامي في نظام الموارد البشرية."
+        },
+        {
+          "name": "المحامي",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم المحامي."
+        },
+        {
+          "name": "الدرجة الوظيفية",
+          "type": "text",
+          "values": [
+            "محامٍ مساعد",
+            "محامٍ أول",
+            "مستشار",
+            "شريك"
+          ],
+          "note": "الدرجة المهنية للمحامي."
+        },
+        {
+          "name": "سعر الساعة",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر ساعة العمل المعتمد للمحامي بعملة البيانات."
+        }
+      ]
+    },
+    {
+      "key": "clients",
+      "name": "العملاء",
+      "grain": "صف لكل عميل (من نظام إدارة العملاء)",
+      "columns": [
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف العميل في نظام إدارة العملاء."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل."
+        },
+        {
+          "name": "القطاع",
+          "type": "text",
+          "concept": "industry",
+          "note": "قطاع نشاط العميل."
+        },
+        {
+          "name": "منطقة العميل",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية للعميل."
+        },
+        {
+          "name": "عميل استراتيجي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل العميل مصنّف استراتيجيًا."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الفتح",
+      "table": "cases",
+      "column": "تاريخ الفتح"
+    },
+    {
+      "label": "مجال الممارسة",
+      "table": "cases",
+      "column": "مجال الممارسة"
+    },
+    {
+      "label": "المكتب",
+      "table": "cases",
+      "column": "المكتب"
+    },
+    {
+      "label": "مستوى المخاطر",
+      "table": "cases",
+      "column": "مستوى المخاطر"
+    },
+    {
+      "label": "نتيجة القضية",
+      "table": "cases",
+      "column": "نتيجة القضية"
+    },
+    {
+      "label": "حالة القضية",
+      "table": "cases",
+      "column": "حالة القضية"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة تنفيذية",
+      "widgets": [
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد]) AS value FROM {cases}",
+          "sample": {
+            "value": "2.14",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "إجمالي الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'إجمالي الربح' AS label, SUM([الإيراد]) - SUM([التكلفة]) AS value FROM {cases}",
+          "sample": {
+            "value": "1.19",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {cases}",
+          "sample": {
+            "value": "55.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "إجمالي القضايا",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'إجمالي القضايا' AS label, COUNT([رقم القضية]) AS value FROM {cases}",
+          "sample": {
+            "value": "12,600"
+          }
+        },
+        {
+          "title": "أداء المكتب حسب السنة",
+          "type": "table",
+          "span": 7,
+          "table": "cases",
+          "sql": "SELECT TOP 15 y.[السنة], y.[الإيراد], y.[الربح], CAST(100.0 * y.[الربح] / NULLIF(y.[الإيراد], 0) AS DECIMAL(9,2)) AS [هامش الربح ٪], y.[القضايا], CAST(100.0 * (y.[الإيراد] - LAG(y.[الإيراد]) OVER (ORDER BY y.[السنة])) / NULLIF(LAG(y.[الإيراد]) OVER (ORDER BY y.[السنة]), 0) AS DECIMAL(9,2)) AS [نمو الإيراد ٪], CAST(100.0 * (y.[الربح] - LAG(y.[الربح]) OVER (ORDER BY y.[السنة])) / NULLIF(LAG(y.[الربح]) OVER (ORDER BY y.[السنة]), 0) AS DECIMAL(9,2)) AS [نمو الربح ٪] FROM (SELECT YEAR([تاريخ الفتح]) AS [السنة], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) - SUM([التكلفة]) AS [الربح], COUNT(*) AS [القضايا] FROM {cases} WHERE [تاريخ الفتح] IS NOT NULL GROUP BY YEAR([تاريخ الفتح])) y ORDER BY y.[السنة]",
+          "sample": {
+            "columns": [
+              [
+                "السنة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "القضايا",
+                "number"
+              ],
+              [
+                "نمو الإيراد ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2024",
+                "512,400,000",
+                "283,900,000",
+                "55.41",
+                "3,710",
+                ""
+              ],
+              [
+                "2025",
+                "838,700,000",
+                "467,200,000",
+                "55.71",
+                "4,560",
+                "63.68"
+              ],
+              [
+                "2026",
+                "788,900,000",
+                "438,900,000",
+                "55.63",
+                "4,330",
+                "-5.94"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "اتجاه الإيراد السنوي",
+          "type": "bar",
+          "span": 5,
+          "table": "cases",
+          "sql": "SELECT TOP 20 YEAR([تاريخ الفتح]) AS [السنة], SUM([الإيراد]) AS [الإيراد] FROM {cases} WHERE [تاريخ الفتح] IS NOT NULL GROUP BY YEAR([تاريخ الفتح]) ORDER BY YEAR([تاريخ الفتح])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2024",
+              "2025",
+              "2026"
+            ],
+            "series": [
+              [
+                512.4,
+                838.7,
+                788.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب المكتب",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 15 [المكتب] AS [المكتب], SUM([الإيراد]) AS [الإيراد] FROM {cases} WHERE [المكتب] IS NOT NULL GROUP BY [المكتب] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "المكتب",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المكتب الرئيسي",
+              "مكتب الشمال",
+              "مكتب الغرب",
+              "مكتب الشرق",
+              "مكتب الجنوب",
+              "مكتب الوسط"
+            ],
+            "series": [
+              [
+                512,
+                421,
+                388,
+                342,
+                276,
+                201
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب مجال الممارسة",
+          "type": "pie",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 12 [مجال الممارسة] AS label, SUM([الإيراد]) AS value FROM {cases} WHERE [مجال الممارسة] IS NOT NULL GROUP BY [مجال الممارسة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الامتثال التنظيمي",
+              "الاندماج والاستحواذ",
+              "التقاضي",
+              "قانون الشركات",
+              "الملكية الفكرية",
+              "القانون التجاري",
+              "قانون العمل",
+              "القانون الضريبي",
+              "العقارات",
+              "قانون الأسرة"
+            ],
+            "values": [
+              338,
+              322,
+              287,
+              262,
+              231,
+              197,
+              172,
+              128,
+              115,
+              88
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المخاطر والربحية والقضايا",
+      "widgets": [
+        {
+          "title": "متوسط درجة المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'متوسط درجة المخاطر' AS label, AVG([درجة المخاطر]) AS value FROM {cases}",
+          "sample": {
+            "value": "42.7"
+          }
+        },
+        {
+          "title": "نسبة الكسب",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'نسبة الكسب' AS label, 100.0 * SUM(CASE WHEN [نتيجة القضية] = N'كسب' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {cases}",
+          "sample": {
+            "value": "26.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط مدة القضية",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'متوسط مدة القضية' AS label, AVG([أيام الفتح]) AS value FROM {cases}",
+          "sample": {
+            "value": "248",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "القضايا عالية المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'القضايا عالية المخاطر' AS label, SUM(CASE WHEN [مستوى المخاطر] IN (N'مرتفع', N'حرج') THEN 1 ELSE 0 END) AS value FROM {cases}",
+          "sample": {
+            "value": "3,140"
+          }
+        },
+        {
+          "title": "درجة المخاطر مقابل هامش الربح حسب مجال الممارسة",
+          "type": "scatter",
+          "span": 12,
+          "table": "cases",
+          "sql": "SELECT TOP 20 [مجال الممارسة] AS label, AVG([درجة المخاطر]) AS x, 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS y FROM {cases} WHERE [مجال الممارسة] IS NOT NULL GROUP BY [مجال الممارسة] ORDER BY x",
+          "sample": {
+            "points": [
+              [
+                "قانون الأسرة",
+                14,
+                46.1
+              ],
+              [
+                "العقارات",
+                22,
+                47.8
+              ],
+              [
+                "قانون العمل",
+                31,
+                49.5
+              ],
+              [
+                "القانون التجاري",
+                39,
+                51.2
+              ],
+              [
+                "الملكية الفكرية",
+                48,
+                53.9
+              ],
+              [
+                "التقاضي",
+                61,
+                57.4
+              ],
+              [
+                "الاندماج والاستحواذ",
+                74,
+                59.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفصيل فئات المخاطر",
+          "type": "table",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 4 [مستوى المخاطر] AS [الفئة], COUNT(*) AS [القضايا], CAST(100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS DECIMAL(9,2)) AS [هامش الربح ٪], CAST(100.0 * SUM(CASE WHEN [نتيجة القضية] = N'كسب' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,2)) AS [نسبة الكسب ٪] FROM {cases} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY MIN(CASE [مستوى المخاطر] WHEN N'منخفض' THEN 1 WHEN N'متوسط' THEN 2 WHEN N'مرتفع' THEN 3 ELSE 4 END)",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "القضايا",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "نسبة الكسب ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "منخفض",
+                "5,020",
+                "46.3",
+                "25.1"
+              ],
+              [
+                "متوسط",
+                "4,440",
+                "51.8",
+                "26.8"
+              ],
+              [
+                "مرتفع",
+                "2,470",
+                "56.9",
+                "28.4"
+              ],
+              [
+                "حرج",
+                "670",
+                "61.2",
+                "29.3"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة القضية حسب فئة المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 4 [مستوى المخاطر] AS [فئة المخاطر], AVG([أيام الفتح]) AS [متوسط المدة] FROM {cases} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY MIN(CASE [مستوى المخاطر] WHEN N'منخفض' THEN 1 WHEN N'متوسط' THEN 2 WHEN N'مرتفع' THEN 3 ELSE 4 END)",
+          "xKey": "فئة المخاطر",
+          "series": [
+            {
+              "key": "متوسط المدة",
+              "label": "متوسط المدة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "منخفض",
+              "متوسط",
+              "مرتفع",
+              "حرج"
+            ],
+            "series": [
+              [
+                168,
+                241,
+                327,
+                412
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "هامش الربح حسب مجال الممارسة",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 15 [مجال الممارسة] AS [مجال الممارسة], CAST(100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS DECIMAL(9,2)) AS [هامش الربح] FROM {cases} WHERE [مجال الممارسة] IS NOT NULL GROUP BY [مجال الممارسة] ORDER BY [هامش الربح] DESC",
+          "xKey": "مجال الممارسة",
+          "series": [
+            {
+              "key": "هامش الربح",
+              "label": "هامش الربح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الامتثال التنظيمي",
+              "الاندماج والاستحواذ",
+              "التقاضي",
+              "قانون الشركات",
+              "الملكية الفكرية",
+              "القانون التجاري"
+            ],
+            "series": [
+              [
+                59.6,
+                58.2,
+                57.4,
+                55.1,
+                53.9,
+                51.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "القضايا حسب النتيجة",
+          "type": "pie",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 10 [نتيجة القضية] AS label, COUNT(*) AS value FROM {cases} WHERE [نتيجة القضية] IS NOT NULL GROUP BY [نتيجة القضية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "تسوية",
+              "جارية",
+              "كسب",
+              "خسارة",
+              "انسحاب"
+            ],
+            "values": [
+              3420,
+              3110,
+              3390,
+              1820,
+              860
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل القضايا",
+          "type": "table",
+          "span": 12,
+          "table": "cases",
+          "sql": "SELECT TOP 15 c.[رقم القضية], k.[العميل], l.[المحامي], c.[المكتب], c.[حالة القضية], c.[نتيجة القضية], c.[مستوى المخاطر], c.[أيام الفتح], c.[الإيراد], CAST(100.0 * (c.[الإيراد] - c.[التكلفة]) / NULLIF(c.[الإيراد], 0) AS DECIMAL(9,2)) AS [الهامش ٪], c.[درجة رضا العميل] AS [الرضا] FROM {cases} c LEFT JOIN {clients} k ON k.[رقم العميل] = c.[رقم العميل] LEFT JOIN {lawyers} l ON l.[رقم المحامي] = c.[رقم المحامي] ORDER BY c.[الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم القضية",
+                "text"
+              ],
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "المحامي",
+                "text"
+              ],
+              [
+                "المكتب",
+                "text"
+              ],
+              [
+                "النتيجة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الرضا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "ق-1042",
+                "العميل أ",
+                "سارة أحمد",
+                "المكتب الرئيسي",
+                "كسب",
+                "940,000",
+                "8.6"
+              ],
+              [
+                "ق-2217",
+                "العميل ب",
+                "خالد محمود",
+                "مكتب الشمال",
+                "تسوية",
+                "812,000",
+                "7.1"
+              ],
+              [
+                "ق-0815",
+                "العميل ج",
+                "منى علي",
+                "مكتب الغرب",
+                "جارية",
+                "768,000",
+                "6.4"
+              ],
+              [
+                "ق-3390",
+                "العميل د",
+                "يوسف حسن",
+                "مكتب الشرق",
+                "خسارة",
+                "702,000",
+                "3.2"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المحامون وعبء العمل",
+      "widgets": [
+        {
+          "title": "عدد المحامين",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'عدد المحامين' AS label, COUNT(DISTINCT [رقم المحامي]) AS value FROM {cases}",
+          "sample": {
+            "value": "180"
+          }
+        },
+        {
+          "title": "متوسط القضايا لكل محامٍ سنويًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'متوسط القضايا لكل محامٍ سنويًا' AS label, COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT [رقم المحامي]) * COUNT(DISTINCT YEAR([تاريخ الفتح])), 0) AS value FROM {cases}",
+          "sample": {
+            "value": "23.3"
+          }
+        },
+        {
+          "title": "متوسط الساعات لكل قضية",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'متوسط الساعات لكل قضية' AS label, AVG([الساعات المسجلة]) AS value FROM {cases}",
+          "sample": {
+            "value": "118.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط سعر الساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lawyers",
+          "sql": "SELECT N'متوسط سعر الساعة' AS label, AVG([سعر الساعة]) AS value FROM {lawyers}",
+          "sample": {
+            "value": "1,040"
+          }
+        },
+        {
+          "title": "نسبة الكسب حسب الدرجة الوظيفية",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 4 l.[الدرجة الوظيفية] AS [الدرجة الوظيفية], CAST(100.0 * SUM(CASE WHEN c.[نتيجة القضية] = N'كسب' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,2)) AS [نسبة الكسب] FROM {cases} c JOIN {lawyers} l ON l.[رقم المحامي] = c.[رقم المحامي] WHERE l.[الدرجة الوظيفية] IS NOT NULL GROUP BY l.[الدرجة الوظيفية] ORDER BY MIN(CASE l.[الدرجة الوظيفية] WHEN N'محامٍ مساعد' THEN 1 WHEN N'محامٍ أول' THEN 2 WHEN N'مستشار' THEN 3 ELSE 4 END)",
+          "xKey": "الدرجة الوظيفية",
+          "series": [
+            {
+              "key": "نسبة الكسب",
+              "label": "نسبة الكسب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "محامٍ مساعد",
+              "محامٍ أول",
+              "مستشار",
+              "شريك"
+            ],
+            "series": [
+              [
+                23.4,
+                26.1,
+                29.2,
+                31.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط سعر الساعة حسب الدرجة الوظيفية",
+          "type": "bar",
+          "span": 6,
+          "table": "lawyers",
+          "sql": "SELECT TOP 4 l.[الدرجة الوظيفية] AS [الدرجة الوظيفية], AVG(l.[سعر الساعة]) AS [متوسط سعر الساعة] FROM {lawyers} l WHERE l.[الدرجة الوظيفية] IS NOT NULL GROUP BY l.[الدرجة الوظيفية] ORDER BY MIN(CASE l.[الدرجة الوظيفية] WHEN N'محامٍ مساعد' THEN 1 WHEN N'محامٍ أول' THEN 2 WHEN N'مستشار' THEN 3 ELSE 4 END)",
+          "xKey": "الدرجة الوظيفية",
+          "series": [
+            {
+              "key": "متوسط سعر الساعة",
+              "label": "متوسط سعر الساعة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "محامٍ مساعد",
+              "محامٍ أول",
+              "مستشار",
+              "شريك"
+            ],
+            "series": [
+              [
+                480,
+                760,
+                1420,
+                2290
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "عبء العمل حسب الدرجة الوظيفية",
+          "type": "table",
+          "span": 12,
+          "table": "cases",
+          "sql": "SELECT TOP 4 l.[الدرجة الوظيفية], COUNT(DISTINCT c.[رقم المحامي]) AS [المحامون], CAST(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT c.[رقم المحامي]) * COUNT(DISTINCT YEAR(c.[تاريخ الفتح])), 0) AS DECIMAL(9,1)) AS [القضايا لكل محامٍ سنويًا], CAST(AVG(c.[الساعات المسجلة]) AS DECIMAL(9,1)) AS [متوسط الساعات لكل قضية], SUM(c.[الإيراد]) AS [الإيراد] FROM {cases} c JOIN {lawyers} l ON l.[رقم المحامي] = c.[رقم المحامي] WHERE l.[الدرجة الوظيفية] IS NOT NULL GROUP BY l.[الدرجة الوظيفية] ORDER BY MIN(CASE l.[الدرجة الوظيفية] WHEN N'محامٍ مساعد' THEN 1 WHEN N'محامٍ أول' THEN 2 WHEN N'مستشار' THEN 3 ELSE 4 END)",
+          "sample": {
+            "columns": [
+              [
+                "الدرجة الوظيفية",
+                "text"
+              ],
+              [
+                "المحامون",
+                "number"
+              ],
+              [
+                "القضايا لكل محامٍ سنويًا",
+                "number"
+              ],
+              [
+                "متوسط الساعات لكل قضية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "محامٍ مساعد",
+                "78",
+                "23.6",
+                "46.2"
+              ],
+              [
+                "محامٍ أول",
+                "57",
+                "25.4",
+                "121.8"
+              ],
+              [
+                "مستشار",
+                "32",
+                "24.1",
+                "298.5"
+              ],
+              [
+                "شريك",
+                "13",
+                "15.2",
+                "471.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى 5 محامين إيرادًا",
+          "type": "table",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 5 l.[المحامي], l.[الدرجة الوظيفية], SUM(c.[الإيراد]) AS [الإيراد], COUNT(*) AS [القضايا] FROM {cases} c JOIN {lawyers} l ON l.[رقم المحامي] = c.[رقم المحامي] GROUP BY l.[المحامي], l.[الدرجة الوظيفية] ORDER BY SUM(c.[الإيراد]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المحامي",
+                "text"
+              ],
+              [
+                "الدرجة الوظيفية",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "القضايا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "شريك",
+                "58,400,000",
+                "52"
+              ],
+              [
+                "خالد محمود",
+                "شريك",
+                "55,900,000",
+                "47"
+              ],
+              [
+                "عمر إبراهيم",
+                "مستشار",
+                "53,200,000",
+                "81"
+              ],
+              [
+                "ليلى حسن",
+                "شريك",
+                "51,700,000",
+                "45"
+              ],
+              [
+                "ماجد سالم",
+                "شريك",
+                "49,800,000",
+                "44"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أدنى 5 محامين إيرادًا",
+          "type": "table",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 5 l.[المحامي], l.[الدرجة الوظيفية], SUM(c.[الإيراد]) AS [الإيراد], COUNT(*) AS [القضايا] FROM {cases} c JOIN {lawyers} l ON l.[رقم المحامي] = c.[رقم المحامي] GROUP BY l.[المحامي], l.[الدرجة الوظيفية] ORDER BY SUM(c.[الإيراد]) ASC",
+          "sample": {
+            "columns": [
+              [
+                "المحامي",
+                "text"
+              ],
+              [
+                "الدرجة الوظيفية",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "القضايا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "نور يوسف",
+                "محامٍ مساعد",
+                "980,000",
+                "48"
+              ],
+              [
+                "فهد علي",
+                "محامٍ مساعد",
+                "1,060,000",
+                "57"
+              ],
+              [
+                "ريم خالد",
+                "محامٍ مساعد",
+                "1,190,000",
+                "58"
+              ],
+              [
+                "طارق سعيد",
+                "محامٍ مساعد",
+                "1,240,000",
+                "44"
+              ],
+              [
+                "هدى عمر",
+                "محامٍ مساعد",
+                "1,310,000",
+                "59"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "العملاء والرضا",
+      "widgets": [
+        {
+          "title": "إجمالي العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "clients",
+          "sql": "SELECT N'إجمالي العملاء' AS label, COUNT([رقم العميل]) AS value FROM {clients}",
+          "sample": {
+            "value": "720"
+          }
+        },
+        {
+          "title": "عدد القطاعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "clients",
+          "sql": "SELECT N'عدد القطاعات' AS label, COUNT(DISTINCT [القطاع]) AS value FROM {clients}",
+          "sample": {
+            "value": "14"
+          }
+        },
+        {
+          "title": "عدد المناطق",
+          "type": "kpi",
+          "span": 3,
+          "table": "clients",
+          "sql": "SELECT N'عدد المناطق' AS label, COUNT(DISTINCT [منطقة العميل]) AS value FROM {clients}",
+          "sample": {
+            "value": "6"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "cases",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG([درجة رضا العميل]) AS value FROM {cases}",
+          "sample": {
+            "value": "6.9",
+            "unit": "من 10"
+          }
+        },
+        {
+          "title": "الإيراد حسب منطقة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 15 k.[منطقة العميل] AS [منطقة العميل], SUM(c.[الإيراد]) AS [الإيراد] FROM {cases} c JOIN {clients} k ON k.[رقم العميل] = c.[رقم العميل] WHERE k.[منطقة العميل] IS NOT NULL GROUP BY k.[منطقة العميل] ORDER BY SUM(c.[الإيراد]) ASC",
+          "xKey": "منطقة العميل",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشرقية",
+              "المنطقة الجنوبية",
+              "المنطقة الوسطى",
+              "المنطقة الشمالية",
+              "المنطقة الغربية"
+            ],
+            "series": [
+              [
+                98,
+                291,
+                342,
+                627,
+                782
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب نتيجة القضية",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 10 [نتيجة القضية] AS [نتيجة القضية], CAST(AVG([درجة رضا العميل]) AS DECIMAL(9,2)) AS [متوسط الرضا] FROM {cases} WHERE [نتيجة القضية] IS NOT NULL GROUP BY [نتيجة القضية] ORDER BY AVG([درجة رضا العميل])",
+          "xKey": "نتيجة القضية",
+          "series": [
+            {
+              "key": "متوسط الرضا",
+              "label": "متوسط الرضا"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "خسارة",
+              "انسحاب",
+              "تسوية",
+              "جارية",
+              "كسب"
+            ],
+            "series": [
+              [
+                3.8,
+                5.2,
+                6.6,
+                7.1,
+                8.7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل قضية: العملاء الاستراتيجيون مقابل غيرهم",
+          "type": "bar",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 2 CASE WHEN k.[عميل استراتيجي] = N'نعم' THEN N'استراتيجي' ELSE N'عادي' END AS [فئة العميل], SUM(c.[الإيراد]) * 1.0 / NULLIF(COUNT(*), 0) AS [متوسط الإيراد لكل قضية] FROM {cases} c JOIN {clients} k ON k.[رقم العميل] = c.[رقم العميل] GROUP BY CASE WHEN k.[عميل استراتيجي] = N'نعم' THEN N'استراتيجي' ELSE N'عادي' END ORDER BY [متوسط الإيراد لكل قضية] DESC",
+          "xKey": "فئة العميل",
+          "series": [
+            {
+              "key": "متوسط الإيراد لكل قضية",
+              "label": "متوسط الإيراد لكل قضية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "استراتيجي",
+              "عادي"
+            ],
+            "series": [
+              [
+                204300,
+                163800
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى العملاء إيرادًا",
+          "type": "table",
+          "span": 6,
+          "table": "cases",
+          "sql": "SELECT TOP 10 k.[العميل], k.[القطاع], k.[عميل استراتيجي], COUNT(*) AS [القضايا], SUM(c.[الإيراد]) AS [الإيراد] FROM {cases} c JOIN {clients} k ON k.[رقم العميل] = c.[رقم العميل] GROUP BY k.[العميل], k.[القطاع], k.[عميل استراتيجي] ORDER BY SUM(c.[الإيراد]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "القطاع",
+                "text"
+              ],
+              [
+                "عميل استراتيجي",
+                "text"
+              ],
+              [
+                "القضايا",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل أ",
+                "الإعلام",
+                "لا",
+                "61",
+                "13,900,000"
+              ],
+              [
+                "العميل ب",
+                "الطاقة",
+                "لا",
+                "54",
+                "12,400,000"
+              ],
+              [
+                "العميل ج",
+                "التقنية",
+                "نعم",
+                "49",
+                "11,100,000"
+              ],
+              [
+                "العميل د",
+                "التعليم",
+                "نعم",
+                "42",
+                "9,600,000"
+              ],
+              [
+                "العميل هـ",
+                "الرعاية الصحية",
+                "لا",
+                "40",
+                "9,200,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1528 @@
+{
+  "id": "db-hospital-patient-flow",
+  "category": "health",
+  "name": "الطوارئ وتدفق المرضى",
+  "nameEn": "Emergency Department & Patient Flow",
+  "description": "متابعة زيارات الطوارئ وأوقات الانتظار وتأخر العلاج والإشغال وإعادة الدخول والوفيات والاحتراق الوظيفي والأداء المالي حسب المستشفى والقسم ونوع الدخول",
+  "descriptionEn": "Track emergency visits, wait times, treatment delays, bed occupancy, readmissions, mortality, staff burnout and financial performance by hospital, department and admission type",
+  "similar": [],
+  "tables": [
+    {
+      "key": "visits",
+      "name": "زيارات الطوارئ",
+      "grain": "صف لكل زيارة طوارئ (من نظام معلومات المستشفى)",
+      "columns": [
+        {
+          "name": "رقم الزيارة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لزيارة الطوارئ في نظام معلومات المستشفى."
+        },
+        {
+          "name": "المستشفى",
+          "type": "text",
+          "concept": "location",
+          "note": "المستشفى الذي استقبل الزيارة."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية للمستشفى."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم أو التخصص الذي تولّى الحالة."
+        },
+        {
+          "name": "تاريخ الزيارة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ وصول المريض إلى الطوارئ."
+        },
+        {
+          "name": "نوع الدخول",
+          "type": "text",
+          "values": [
+            "طارئ",
+            "عاجل",
+            "اختياري",
+            "تحويل"
+          ],
+          "note": "طريقة وصول المريض."
+        },
+        {
+          "name": "نوع التأمين",
+          "type": "text",
+          "note": "جهة تغطية تكلفة العلاج (حكومي، تجاري، دفع ذاتي…)."
+        },
+        {
+          "name": "فئة التشخيص",
+          "type": "text",
+          "note": "الفئة التشخيصية الرئيسية للحالة."
+        },
+        {
+          "name": "درجة الخطورة",
+          "type": "number",
+          "note": "درجة الفرز من 1 (الأخطر) إلى 5 (الأقل خطورة)."
+        },
+        {
+          "name": "فئة المخاطر",
+          "type": "text",
+          "values": [
+            "منخفضة",
+            "متوسطة",
+            "عالية",
+            "حرجة"
+          ],
+          "note": "تصنيف مخاطر المريض السريرية."
+        },
+        {
+          "name": "الطبيب",
+          "type": "text",
+          "concept": "owner",
+          "note": "الطبيب المعالج المسؤول عن الزيارة."
+        },
+        {
+          "name": "الدرجة الوظيفية للطبيب",
+          "type": "text",
+          "note": "الدرجة الوظيفية للطبيب المعالج (استشاري، أخصائي، مقيم…)."
+        },
+        {
+          "name": "مرحلة الرعاية",
+          "type": "text",
+          "values": [
+            "تسجيل",
+            "فرز",
+            "بدء العلاج",
+            "خروج"
+          ],
+          "note": "أبعد مرحلة وصلت إليها الزيارة في مسار الطوارئ."
+        },
+        {
+          "name": "مآل الزيارة",
+          "type": "text",
+          "values": [
+            "تنويم",
+            "خروج",
+            "تحويل",
+            "وفاة",
+            "مغادرة ضد المشورة"
+          ],
+          "note": "نتيجة الزيارة عند مغادرة الطوارئ."
+        },
+        {
+          "name": "وقت الانتظار",
+          "type": "number",
+          "concept": "duration",
+          "note": "الدقائق من الوصول حتى أول تقييم."
+        },
+        {
+          "name": "تأخر بدء العلاج",
+          "type": "number",
+          "concept": "duration",
+          "note": "الدقائق من الفرز حتى بدء العلاج."
+        },
+        {
+          "name": "مدة الإقامة",
+          "type": "number",
+          "concept": "duration",
+          "note": "مدة إقامة المريض بالساعات."
+        },
+        {
+          "name": "درجة الرضا",
+          "type": "number",
+          "concept": "score",
+          "note": "درجة رضا المريض من 0 إلى 100."
+        },
+        {
+          "name": "دخول العناية المركزة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل نُقل المريض إلى العناية المركزة."
+        },
+        {
+          "name": "إعادة الدخول خلال 30 يومًا",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل عاد المريض خلال 30 يومًا من الخروج."
+        },
+        {
+          "name": "تجاوز 4 ساعات",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تجاوز بقاء المريض في الطوارئ أربع ساعات."
+        }
+      ]
+    },
+    {
+      "key": "hospital_months",
+      "name": "لقطات المستشفى الشهرية",
+      "grain": "صف لكل مستشفى في كل شهر (من أنظمة الأسرّة والموارد البشرية والمالية)",
+      "columns": [
+        {
+          "name": "رقم اللقطة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للقطة المستشفى الشهرية."
+        },
+        {
+          "name": "المستشفى",
+          "type": "text",
+          "concept": "location",
+          "note": "اسم المستشفى (يطابق المستشفى في سجل الزيارات)."
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر اللقطة."
+        },
+        {
+          "name": "أيام الأسرّة المتاحة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "مجموع الأسرّة المتاحة × أيام الشهر."
+        },
+        {
+          "name": "أيام الأسرّة المشغولة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "مجموع أيام الأسرّة المشغولة في الشهر."
+        },
+        {
+          "name": "مؤشر الاحتراق الوظيفي",
+          "type": "number",
+          "concept": "score",
+          "note": "متوسط مؤشر الاحتراق الوظيفي للموظفين من 0 إلى 1 (من استبيان الموظفين)."
+        },
+        {
+          "name": "أيام غياب الموظفين",
+          "type": "number",
+          "concept": "count",
+          "note": "أيام غياب الموظفين غير المخطط في الشهر."
+        },
+        {
+          "name": "أيام العمل المجدولة",
+          "type": "number",
+          "concept": "count",
+          "note": "أيام العمل المجدولة للموظفين في الشهر."
+        },
+        {
+          "name": "ساعات العمل الإضافي",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل الإضافي المدفوعة في الشهر."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد المستشفى في الشهر بعملة البيانات."
+        },
+        {
+          "name": "التكلفة التشغيلية",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة التشغيلية للمستشفى في الشهر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "المنطقة",
+      "table": "visits",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المستشفى",
+      "table": "visits",
+      "column": "المستشفى"
+    },
+    {
+      "label": "القسم",
+      "table": "visits",
+      "column": "القسم"
+    },
+    {
+      "label": "نوع الدخول",
+      "table": "visits",
+      "column": "نوع الدخول"
+    },
+    {
+      "label": "تاريخ الزيارة",
+      "table": "visits",
+      "column": "تاريخ الزيارة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الزيارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'إجمالي الزيارات' AS label, COUNT([رقم الزيارة]) AS value FROM {visits}",
+          "sample": {
+            "value": "8,460"
+          }
+        },
+        {
+          "title": "متوسط وقت الانتظار",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'متوسط وقت الانتظار' AS label, AVG([وقت الانتظار]) AS value FROM {visits}",
+          "sample": {
+            "value": "54.8",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "متوسط درجة الرضا",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'متوسط درجة الرضا' AS label, AVG([درجة الرضا]) AS value FROM {visits}",
+          "sample": {
+            "value": "66.3"
+          }
+        },
+        {
+          "title": "نسبة إشغال الأسرّة",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'نسبة إشغال الأسرّة' AS label, 100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([أيام الأسرّة المتاحة]), 0) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "61.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة إعادة الدخول",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة إعادة الدخول' AS label, 100.0 * SUM(CASE WHEN [إعادة الدخول خلال 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "14.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الوفيات",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة الوفيات' AS label, 100.0 * SUM(CASE WHEN [مآل الزيارة] = N'وفاة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "2.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تجاوز 4 ساعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة تجاوز 4 ساعات' AS label, 100.0 * SUM(CASE WHEN [تجاوز 4 ساعات] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "2.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط مؤشر الاحتراق الوظيفي",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'متوسط مؤشر الاحتراق الوظيفي' AS label, AVG([مؤشر الاحتراق الوظيفي]) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "0.57"
+          }
+        },
+        {
+          "title": "الزيارات الشهرية",
+          "type": "bar",
+          "span": 8,
+          "table": "visits",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23) AS [الشهر], COUNT(*) AS [الزيارات] FROM {visits} WHERE [تاريخ الزيارة] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الزيارات",
+              "label": "الزيارات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                930,
+                905,
+                862,
+                640,
+                612,
+                598,
+                701,
+                688,
+                620,
+                655,
+                684,
+                565
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الزيارات حسب نوع الدخول",
+          "type": "pie",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 10 [نوع الدخول] AS label, COUNT(*) AS value FROM {visits} WHERE [نوع الدخول] IS NOT NULL GROUP BY [نوع الدخول] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "طارئ",
+              "عاجل",
+              "اختياري",
+              "تحويل"
+            ],
+            "values": [
+              3520,
+              2410,
+              1830,
+              700
+            ]
+          }
+        },
+        {
+          "title": "متوسط وقت الانتظار شهريًا",
+          "type": "line",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23) AS [الشهر], AVG([وقت الانتظار]) AS [متوسط وقت الانتظار] FROM {visits} WHERE [تاريخ الزيارة] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ الزيارة], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "متوسط وقت الانتظار",
+              "label": "متوسط وقت الانتظار"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                63.1,
+                61.8,
+                58.4,
+                52.6,
+                50.9,
+                49.7,
+                53.2,
+                52.8,
+                51.4,
+                54.0,
+                55.6,
+                56.2
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "الزيارات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 7 CASE d.[رقم اليوم] WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [الزيارات] FROM {visits} v CROSS APPLY (SELECT DATEDIFF(DAY, '19000101', v.[تاريخ الزيارة]) % 7 AS [رقم اليوم]) d WHERE v.[تاريخ الزيارة] IS NOT NULL GROUP BY d.[رقم اليوم] ORDER BY d.[رقم اليوم]",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "الزيارات",
+              "label": "الزيارات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                1390,
+                1250,
+                1210,
+                1185,
+                1240,
+                1120,
+                1065
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الزيارات حسب المستشفى",
+          "type": "bar",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 15 [المستشفى] AS [المستشفى], COUNT(*) AS [الزيارات] FROM {visits} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY COUNT(*) DESC",
+          "xKey": "المستشفى",
+          "series": [
+            {
+              "key": "الزيارات",
+              "label": "الزيارات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و"
+            ],
+            "series": [
+              [
+                1520,
+                1480,
+                1430,
+                1390,
+                1350,
+                1290
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المستشفيات الأعلى ضغطًا تشغيليًا",
+          "type": "table",
+          "span": 8,
+          "table": "visits",
+          "sql": "SELECT TOP 15 [المستشفى], COUNT(*) AS [الزيارات], CAST(AVG([وقت الانتظار]) AS DECIMAL(9,1)) AS [متوسط الانتظار (دقيقة)], CAST(AVG([مدة الإقامة]) AS DECIMAL(9,1)) AS [متوسط مدة الإقامة (ساعة)], CAST(100.0 * SUM(CASE WHEN [تجاوز 4 ساعات] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,1)) AS [نسبة تجاوز 4 ساعات] FROM {visits} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY AVG([وقت الانتظار]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "الزيارات",
+                "number"
+              ],
+              [
+                "متوسط الانتظار (دقيقة)",
+                "number"
+              ],
+              [
+                "متوسط مدة الإقامة (ساعة)",
+                "number"
+              ],
+              [
+                "نسبة تجاوز 4 ساعات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "1,430",
+                "92.4",
+                "49.8",
+                "3.9"
+              ],
+              [
+                "المستشفى ب",
+                "1,520",
+                "88.1",
+                "51.2",
+                "3.1"
+              ],
+              [
+                "المستشفى ج",
+                "1,350",
+                "71.6",
+                "44.7",
+                "1.7"
+              ],
+              [
+                "المستشفى د",
+                "1,390",
+                "58.2",
+                "38.5",
+                "0.9"
+              ],
+              [
+                "المستشفى هـ",
+                "1,480",
+                "36.9",
+                "27.3",
+                "0.3"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التدفق السريري",
+      "widgets": [
+        {
+          "title": "نسبة الدخول الطارئ",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة الدخول الطارئ' AS label, 100.0 * SUM(CASE WHEN [نوع الدخول] = N'طارئ' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "41.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الحالات عالية الخطورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة الحالات عالية الخطورة' AS label, 100.0 * SUM(CASE WHEN [درجة الخطورة] <= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "19.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط تأخر بدء العلاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'متوسط تأخر بدء العلاج' AS label, AVG([تأخر بدء العلاج]) AS value FROM {visits}",
+          "sample": {
+            "value": "67.2",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'متوسط مدة الإقامة' AS label, AVG([مدة الإقامة]) AS value FROM {visits}",
+          "sample": {
+            "value": "38.6",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "نسبة دخول العناية المركزة",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'نسبة دخول العناية المركزة' AS label, 100.0 * SUM(CASE WHEN [دخول العناية المركزة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {visits}",
+          "sample": {
+            "value": "14.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط درجة الخطورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "visits",
+          "sql": "SELECT N'متوسط درجة الخطورة' AS label, AVG([درجة الخطورة]) AS value FROM {visits}",
+          "sample": {
+            "value": "3.2"
+          }
+        },
+        {
+          "title": "الانتظار وتأخر العلاج حسب درجة الخطورة",
+          "type": "bar",
+          "span": 6,
+          "table": "visits",
+          "sql": "SELECT TOP 5 CAST([درجة الخطورة] AS INT) AS [درجة الخطورة], AVG([وقت الانتظار]) AS [متوسط الانتظار], AVG([تأخر بدء العلاج]) AS [متوسط تأخر العلاج] FROM {visits} WHERE [درجة الخطورة] IS NOT NULL GROUP BY CAST([درجة الخطورة] AS INT) ORDER BY CAST([درجة الخطورة] AS INT)",
+          "xKey": "درجة الخطورة",
+          "series": [
+            {
+              "key": "متوسط الانتظار",
+              "label": "متوسط الانتظار"
+            },
+            {
+              "key": "متوسط تأخر العلاج",
+              "label": "متوسط تأخر العلاج"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                51,
+                53,
+                55,
+                56,
+                56
+              ],
+              [
+                131,
+                124,
+                74,
+                33,
+                31
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة حسب فئة التشخيص",
+          "type": "bar",
+          "span": 6,
+          "table": "visits",
+          "sql": "SELECT TOP 15 [فئة التشخيص] AS [فئة التشخيص], AVG([مدة الإقامة]) AS [متوسط مدة الإقامة] FROM {visits} WHERE [فئة التشخيص] IS NOT NULL GROUP BY [فئة التشخيص] ORDER BY AVG([مدة الإقامة]) DESC",
+          "xKey": "فئة التشخيص",
+          "series": [
+            {
+              "key": "متوسط مدة الإقامة",
+              "label": "متوسط مدة الإقامة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الأورام",
+              "الصحة النفسية",
+              "الأعصاب",
+              "القلب والأوعية",
+              "كبار السن والسقوط",
+              "الإصابات",
+              "العظام"
+            ],
+            "series": [
+              [
+                58,
+                52,
+                47,
+                43,
+                41,
+                36,
+                33
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "مآل الزيارات حسب نوع الدخول",
+          "type": "bar",
+          "span": 6,
+          "table": "visits",
+          "sql": "SELECT TOP 10 [نوع الدخول] AS [نوع الدخول], SUM(CASE WHEN [مآل الزيارة] = N'تنويم' THEN 1 ELSE 0 END) AS [تنويم], SUM(CASE WHEN [مآل الزيارة] = N'خروج' THEN 1 ELSE 0 END) AS [خروج], SUM(CASE WHEN [مآل الزيارة] = N'تحويل' THEN 1 ELSE 0 END) AS [تحويل], SUM(CASE WHEN [مآل الزيارة] = N'وفاة' THEN 1 ELSE 0 END) AS [وفاة], SUM(CASE WHEN [مآل الزيارة] = N'مغادرة ضد المشورة' THEN 1 ELSE 0 END) AS [مغادرة ضد المشورة] FROM {visits} WHERE [نوع الدخول] IS NOT NULL GROUP BY [نوع الدخول] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الدخول",
+          "series": [
+            {
+              "key": "تنويم",
+              "label": "تنويم"
+            },
+            {
+              "key": "خروج",
+              "label": "خروج"
+            },
+            {
+              "key": "تحويل",
+              "label": "تحويل"
+            },
+            {
+              "key": "وفاة",
+              "label": "وفاة"
+            },
+            {
+              "key": "مغادرة ضد المشورة",
+              "label": "مغادرة ضد المشورة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "طارئ",
+              "عاجل",
+              "اختياري",
+              "تحويل"
+            ],
+            "series": [
+              [
+                1040,
+                700,
+                590,
+                180
+              ],
+              [
+                2110,
+                1450,
+                1060,
+                420
+              ],
+              [
+                180,
+                130,
+                90,
+                60
+              ],
+              [
+                110,
+                60,
+                40,
+                20
+              ],
+              [
+                80,
+                70,
+                50,
+                20
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "مسار تدفق المرضى",
+          "type": "funnel",
+          "span": 6,
+          "table": "visits",
+          "sql": "SELECT s.label AS label, s.value AS value FROM (SELECT COUNT(*) AS a, SUM(CASE WHEN [مرحلة الرعاية] IN (N'فرز', N'بدء العلاج', N'خروج') THEN 1 ELSE 0 END) AS b, SUM(CASE WHEN [مرحلة الرعاية] IN (N'بدء العلاج', N'خروج') THEN 1 ELSE 0 END) AS c, SUM(CASE WHEN [مرحلة الرعاية] = N'خروج' THEN 1 ELSE 0 END) AS e FROM {visits}) x CROSS APPLY (VALUES (1, N'المسجّلون', x.a), (2, N'تم فرزهم', x.b), (3, N'بدأ علاجهم', x.c), (4, N'غادروا الطوارئ', x.e)) s(n, label, value) ORDER BY s.n",
+          "sample": {
+            "x": [
+              "المسجّلون",
+              "تم فرزهم",
+              "بدأ علاجهم",
+              "غادروا الطوارئ"
+            ],
+            "values": [
+              8460,
+              8190,
+              7980,
+              7610
+            ]
+          }
+        },
+        {
+          "title": "نسبة إعادة الدخول حسب فئة المخاطر",
+          "type": "bar",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 4 [فئة المخاطر] AS [فئة المخاطر], CAST(100.0 * SUM(CASE WHEN [إعادة الدخول خلال 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,2)) AS [نسبة إعادة الدخول] FROM {visits} WHERE [فئة المخاطر] IS NOT NULL GROUP BY [فئة المخاطر] ORDER BY MIN(CASE [فئة المخاطر] WHEN N'منخفضة' THEN 1 WHEN N'متوسطة' THEN 2 WHEN N'عالية' THEN 3 ELSE 4 END)",
+          "xKey": "فئة المخاطر",
+          "series": [
+            {
+              "key": "نسبة إعادة الدخول",
+              "label": "نسبة إعادة الدخول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "منخفضة",
+              "متوسطة",
+              "عالية",
+              "حرجة"
+            ],
+            "series": [
+              [
+                12.4,
+                13.1,
+                18.7,
+                24.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الزيارات حسب درجة الخطورة",
+          "type": "bar",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 5 CAST([درجة الخطورة] AS INT) AS [درجة الخطورة], COUNT(*) AS [الزيارات] FROM {visits} WHERE [درجة الخطورة] IS NOT NULL GROUP BY CAST([درجة الخطورة] AS INT) ORDER BY CAST([درجة الخطورة] AS INT)",
+          "xKey": "درجة الخطورة",
+          "series": [
+            {
+              "key": "الزيارات",
+              "label": "الزيارات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                410,
+                1270,
+                2780,
+                2540,
+                1460
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط تأخر العلاج حسب نوع التأمين",
+          "type": "bar",
+          "span": 4,
+          "table": "visits",
+          "sql": "SELECT TOP 10 [نوع التأمين] AS [نوع التأمين], AVG([تأخر بدء العلاج]) AS [متوسط تأخر العلاج] FROM {visits} WHERE [نوع التأمين] IS NOT NULL GROUP BY [نوع التأمين] ORDER BY AVG([تأخر بدء العلاج]) DESC",
+          "xKey": "نوع التأمين",
+          "series": [
+            {
+              "key": "متوسط تأخر العلاج",
+              "label": "متوسط تأخر العلاج"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "دفع ذاتي",
+              "تأمين تجاري",
+              "تأمين حكومي"
+            ],
+            "series": [
+              [
+                88.4,
+                69.1,
+                61.3
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "الأداء السريري حسب المستشفى",
+          "type": "table",
+          "span": 12,
+          "table": "visits",
+          "sql": "SELECT TOP 15 [المستشفى], SUM(CASE WHEN [دخول العناية المركزة] = N'نعم' THEN 1 ELSE 0 END) AS [دخول العناية المركزة], CAST(100.0 * SUM(CASE WHEN [إعادة الدخول خلال 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,1)) AS [نسبة إعادة الدخول], CAST(AVG([مدة الإقامة]) AS DECIMAL(9,1)) AS [متوسط مدة الإقامة], CAST(AVG([درجة الرضا]) AS DECIMAL(9,1)) AS [متوسط الرضا], CAST(AVG([درجة الخطورة]) AS DECIMAL(9,2)) AS [متوسط الخطورة], CAST(100.0 * SUM(CASE WHEN [مآل الزيارة] = N'وفاة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,1)) AS [نسبة الوفيات] FROM {visits} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM(CASE WHEN [دخول العناية المركزة] = N'نعم' THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "دخول العناية المركزة",
+                "number"
+              ],
+              [
+                "نسبة إعادة الدخول",
+                "number"
+              ],
+              [
+                "متوسط مدة الإقامة",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "نسبة الوفيات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "238",
+                "15.2",
+                "41.4",
+                "64.8",
+                "2.9"
+              ],
+              [
+                "المستشفى ب",
+                "221",
+                "13.8",
+                "39.7",
+                "67.1",
+                "2.6"
+              ],
+              [
+                "المستشفى ج",
+                "214",
+                "16.4",
+                "37.9",
+                "63.5",
+                "3.1"
+              ],
+              [
+                "المستشفى د",
+                "197",
+                "12.6",
+                "35.2",
+                "68.9",
+                "2.2"
+              ],
+              [
+                "المستشفى هـ",
+                "188",
+                "14.1",
+                "36.8",
+                "66.0",
+                "2.5"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الكوادر والمالية",
+      "widgets": [
+        {
+          "title": "نسبة غياب الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'نسبة غياب الموظفين' AS label, 100.0 * SUM([أيام غياب الموظفين]) / NULLIF(SUM([أيام العمل المجدولة]), 0) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "7.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ساعات العمل الإضافي",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'ساعات العمل الإضافي' AS label, SUM([ساعات العمل الإضافي]) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "34.8",
+            "unit": "ألف ساعة"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * (SUM([الإيراد]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "21.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد]) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "398.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إجمالي التكلفة التشغيلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'إجمالي التكلفة التشغيلية' AS label, SUM([التكلفة التشغيلية]) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "313.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط مؤشر الاحتراق الوظيفي",
+          "type": "kpi",
+          "span": 3,
+          "table": "hospital_months",
+          "sql": "SELECT N'متوسط مؤشر الاحتراق الوظيفي' AS label, AVG([مؤشر الاحتراق الوظيفي]) AS value FROM {hospital_months}",
+          "sample": {
+            "value": "0.57"
+          }
+        },
+        {
+          "title": "ساعات العمل الإضافي شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM([ساعات العمل الإضافي]) AS [ساعات العمل الإضافي] FROM {hospital_months} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "ساعات العمل الإضافي",
+              "label": "ساعات العمل الإضافي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                3150,
+                2610,
+                2740,
+                2700,
+                2820,
+                2590,
+                2980,
+                2700,
+                2620,
+                2990,
+                3420,
+                3480
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "مؤشر الاحتراق الوظيفي شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], AVG([مؤشر الاحتراق الوظيفي]) AS [مؤشر الاحتراق] FROM {hospital_months} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مؤشر الاحتراق",
+              "label": "مؤشر الاحتراق"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.58,
+                0.57,
+                0.55,
+                0.54,
+                0.55,
+                0.56,
+                0.56,
+                0.57,
+                0.57,
+                0.58,
+                0.59,
+                0.61
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الإيراد الشهري",
+          "type": "bar",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM([الإيراد]) AS [الإيراد] FROM {hospital_months} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                44.1,
+                42.8,
+                43.6,
+                27.9,
+                27.4,
+                27.0,
+                31.2,
+                32.4,
+                27.6,
+                29.3,
+                31.9,
+                33.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد مقابل التكلفة التشغيلية حسب المستشفى",
+          "type": "bar",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 15 [المستشفى] AS [المستشفى], SUM([الإيراد]) AS [الإيراد], SUM([التكلفة التشغيلية]) AS [التكلفة التشغيلية] FROM {hospital_months} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "المستشفى",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "التكلفة التشغيلية",
+              "label": "التكلفة التشغيلية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و"
+            ],
+            "series": [
+              [
+                78.2,
+                72.5,
+                69.8,
+                63.1,
+                60.4,
+                54.6
+              ],
+              [
+                60.1,
+                57.9,
+                55.2,
+                49.6,
+                47.3,
+                43.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الاحتراق الوظيفي مقابل نسبة الوفيات حسب المستشفى",
+          "type": "scatter",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 20 h.[المستشفى] AS label, h.[الاحتراق] AS x, v.[الوفيات] AS y FROM (SELECT [المستشفى], AVG([مؤشر الاحتراق الوظيفي]) AS [الاحتراق] FROM {hospital_months} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى]) h JOIN (SELECT [المستشفى], 100.0 * SUM(CASE WHEN [مآل الزيارة] = N'وفاة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الوفيات] FROM {visits} GROUP BY [المستشفى]) v ON v.[المستشفى] = h.[المستشفى] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "المستشفى أ",
+                0.61,
+                3.4
+              ],
+              [
+                "المستشفى ب",
+                0.6,
+                3.1
+              ],
+              [
+                "المستشفى ج",
+                0.58,
+                2.7
+              ],
+              [
+                "المستشفى د",
+                0.57,
+                2.4
+              ],
+              [
+                "المستشفى هـ",
+                0.55,
+                2.1
+              ],
+              [
+                "المستشفى و",
+                0.54,
+                1.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مؤشرات الكوادر والمالية حسب المستشفى",
+          "type": "table",
+          "span": 6,
+          "table": "hospital_months",
+          "sql": "SELECT TOP 15 [المستشفى], CAST(AVG([مؤشر الاحتراق الوظيفي]) AS DECIMAL(9,2)) AS [متوسط الاحتراق], CAST(100.0 * SUM([أيام غياب الموظفين]) / NULLIF(SUM([أيام العمل المجدولة]), 0) AS DECIMAL(9,1)) AS [نسبة الغياب], SUM([ساعات العمل الإضافي]) AS [ساعات إضافية], CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([أيام الأسرّة المتاحة]), 0) AS DECIMAL(9,1)) AS [نسبة الإشغال], CAST(100.0 * (SUM([الإيراد]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد]), 0) AS DECIMAL(9,1)) AS [هامش الربح], COUNT([رقم اللقطة]) AS [عدد الأشهر] FROM {hospital_months} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY AVG([مؤشر الاحتراق الوظيفي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "متوسط الاحتراق",
+                "number"
+              ],
+              [
+                "نسبة الغياب",
+                "number"
+              ],
+              [
+                "ساعات إضافية",
+                "number"
+              ],
+              [
+                "نسبة الإشغال",
+                "number"
+              ],
+              [
+                "هامش الربح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "0.61",
+                "7.6",
+                "6,240",
+                "66.2",
+                "17.8"
+              ],
+              [
+                "المستشفى ب",
+                "0.60",
+                "7.3",
+                "6,010",
+                "64.9",
+                "19.4"
+              ],
+              [
+                "المستشفى ج",
+                "0.58",
+                "7.0",
+                "5,780",
+                "62.1",
+                "21.0"
+              ],
+              [
+                "المستشفى د",
+                "0.57",
+                "6.8",
+                "5,560",
+                "59.7",
+                "22.6"
+              ],
+              [
+                "المستشفى هـ",
+                "0.55",
+                "6.5",
+                "5,410",
+                "57.3",
+                "24.1"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الأطباء",
+          "type": "table",
+          "span": 6,
+          "table": "visits",
+          "sql": "SELECT TOP 15 [الطبيب], [القسم], [الدرجة الوظيفية للطبيب] AS [الدرجة الوظيفية], COUNT(*) AS [المرضى], CAST(AVG([وقت الانتظار]) AS DECIMAL(9,1)) AS [متوسط الانتظار (دقيقة)], CAST(AVG([درجة الرضا]) AS DECIMAL(9,1)) AS [متوسط الرضا] FROM {visits} WHERE [الطبيب] IS NOT NULL GROUP BY [الطبيب], [القسم], [الدرجة الوظيفية للطبيب] ORDER BY AVG([درجة الرضا]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الطبيب",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "الدرجة الوظيفية",
+                "text"
+              ],
+              [
+                "المرضى",
+                "number"
+              ],
+              [
+                "متوسط الانتظار (دقيقة)",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "د. سارة أحمد",
+                "القلب",
+                "استشاري",
+                "46",
+                "38.2",
+                "74.6"
+              ],
+              [
+                "د. خالد محمود",
+                "الطوارئ",
+                "أخصائي",
+                "52",
+                "41.7",
+                "71.3"
+              ],
+              [
+                "د. منى علي",
+                "الأطفال",
+                "مقيم أول",
+                "39",
+                "47.9",
+                "68.8"
+              ],
+              [
+                "د. يوسف حسن",
+                "العظام",
+                "أخصائي",
+                "44",
+                "55.1",
+                "63.2"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
