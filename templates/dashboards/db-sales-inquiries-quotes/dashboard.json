@@ -1,0 +1,699 @@
+{
+  "id": "db-sales-inquiries-quotes",
+  "category": "sales",
+  "name": "الاستفسارات وعروض الأسعار",
+  "nameEn": "Inquiries and Quotes",
+  "description": "عدد الاستفسارات وزمن الاستجابة وقيمة العروض المفتوحة والمكسوبة والخاسرة، وحالة الاستفسارات حسب الشهر والساعة ويوم الأسبوع والمرحلة والفئة والموظف",
+  "descriptionEn": "Inquiry volume, response time and open, won and lost quote value, with inquiry status by month, hour, weekday, stage, category and employee",
+  "similar": [],
+  "tables": [
+    {
+      "key": "inquiries",
+      "name": "الاستفسارات",
+      "grain": "صف لكل استفسار وارد (من نظام إدارة علاقات العملاء)",
+      "columns": [
+        {
+          "name": "رقم الاستفسار",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف الاستفسار الفريد."
+        },
+        {
+          "name": "تاريخ الاستفسار",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ ورود الاستفسار."
+        },
+        {
+          "name": "ساعة الاستفسار",
+          "type": "number",
+          "note": "ساعة ورود الاستفسار من 0 إلى 23."
+        },
+        {
+          "name": "زمن الاستجابة (دقيقة)",
+          "type": "number",
+          "note": "الدقائق بين ورود الاستفسار وأول رد عليه."
+        },
+        {
+          "name": "حالة الاستفسار",
+          "type": "text",
+          "concept": "deal_status",
+          "values": [
+            "مفتوح",
+            "مكسوب",
+            "خاسر"
+          ],
+          "note": "الحالة الحالية للاستفسار أو عرضه."
+        },
+        {
+          "name": "المرحلة",
+          "type": "text",
+          "concept": "stage",
+          "values": [
+            "1. تم الإنشاء",
+            "2. الرد الأولي",
+            "3. تحديد اجتماع",
+            "4. انعقاد الاجتماع",
+            "5. إرسال العرض",
+            "6. تمت التسوية"
+          ],
+          "note": "أبعد مرحلة وصل إليها الاستفسار."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "المبيعات",
+            "الدعم",
+            "الاستعلامات العامة",
+            "العملاء المحتملون",
+            "الشركاء"
+          ],
+          "note": "نوع الاستفسار."
+        },
+        {
+          "name": "الموظف",
+          "type": "text",
+          "concept": "owner",
+          "note": "الموظف المسؤول عن الاستفسار."
+        },
+        {
+          "name": "قيمة العرض",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة عرض السعر المرسل بعملة البيانات (فارغ إن لم يُرسل عرض)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الاستفسار",
+      "table": "inquiries",
+      "column": "تاريخ الاستفسار"
+    },
+    {
+      "label": "حالة الاستفسار",
+      "table": "inquiries",
+      "column": "حالة الاستفسار"
+    },
+    {
+      "label": "المرحلة",
+      "table": "inquiries",
+      "column": "المرحلة"
+    },
+    {
+      "label": "الفئة",
+      "table": "inquiries",
+      "column": "الفئة"
+    },
+    {
+      "label": "الموظف",
+      "table": "inquiries",
+      "column": "الموظف"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "عدد الاستفسارات",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'عدد الاستفسارات' AS label, COUNT(DISTINCT [رقم الاستفسار]) AS value FROM {inquiries}",
+          "sample": {
+            "value": "694"
+          }
+        },
+        {
+          "title": "متوسط زمن الاستجابة",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'متوسط زمن الاستجابة' AS label, AVG([زمن الاستجابة (دقيقة)]) AS value FROM {inquiries}",
+          "sample": {
+            "value": "62.8",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "عدد العروض",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'عدد العروض' AS label, SUM(CASE WHEN [قيمة العرض] IS NOT NULL THEN 1 ELSE 0 END) AS value FROM {inquiries}",
+          "sample": {
+            "value": "158"
+          }
+        },
+        {
+          "title": "قيمة العروض المفتوحة",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'قيمة العروض المفتوحة' AS label, SUM(CASE WHEN [حالة الاستفسار] = N'مفتوح' THEN [قيمة العرض] ELSE 0 END) AS value FROM {inquiries}",
+          "sample": {
+            "value": "1.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة العروض المكسوبة",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'قيمة العروض المكسوبة' AS label, SUM(CASE WHEN [حالة الاستفسار] = N'مكسوب' THEN [قيمة العرض] ELSE 0 END) AS value FROM {inquiries}",
+          "sample": {
+            "value": "1.27",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة العروض الخاسرة",
+          "type": "kpi",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT N'قيمة العروض الخاسرة' AS label, SUM(CASE WHEN [حالة الاستفسار] = N'خاسر' THEN [قيمة العرض] ELSE 0 END) AS value FROM {inquiries}",
+          "sample": {
+            "value": "0.92",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "حالة الاستفسارات حسب الشهر",
+          "type": "bar",
+          "span": 8,
+          "table": "inquiries",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ الاستفسار], 126) AS [الشهر], SUM(CASE WHEN [حالة الاستفسار] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوح], SUM(CASE WHEN [حالة الاستفسار] = N'مكسوب' THEN 1 ELSE 0 END) AS [مكسوب], SUM(CASE WHEN [حالة الاستفسار] = N'خاسر' THEN 1 ELSE 0 END) AS [خاسر] FROM {inquiries} WHERE [تاريخ الاستفسار] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الاستفسار], 126) ORDER BY CONVERT(char(7), [تاريخ الاستفسار], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مفتوح",
+              "label": "مفتوح"
+            },
+            {
+              "key": "مكسوب",
+              "label": "مكسوب"
+            },
+            {
+              "key": "خاسر",
+              "label": "خاسر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                12,
+                15,
+                18,
+                22,
+                21,
+                26,
+                24,
+                38,
+                62,
+                41
+              ],
+              [
+                17,
+                13,
+                16,
+                15,
+                14,
+                18,
+                17,
+                16,
+                19,
+                14
+              ],
+              [
+                88,
+                34,
+                32,
+                24,
+                18,
+                15,
+                13,
+                12,
+                8,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الاستفسارات حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT TOP 20 [حالة الاستفسار] AS label, COUNT(*) AS value FROM {inquiries} GROUP BY [حالة الاستفسار] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مفتوح",
+              "خاسر",
+              "مكسوب"
+            ],
+            "values": [
+              279,
+              251,
+              164
+            ]
+          }
+        },
+        {
+          "title": "متوسط زمن الاستجابة حسب الشهر",
+          "type": "line",
+          "span": 8,
+          "table": "inquiries",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ الاستفسار], 126) AS [الشهر], AVG([زمن الاستجابة (دقيقة)]) AS [متوسط زمن الاستجابة (دقيقة)] FROM {inquiries} WHERE [تاريخ الاستفسار] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الاستفسار], 126) ORDER BY CONVERT(char(7), [تاريخ الاستفسار], 126)",
+          "xKey": "الشهر",
+          "yKey": "متوسط زمن الاستجابة (دقيقة)",
+          "sample": {
+            "x": [
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                88,
+                71,
+                67,
+                59,
+                64,
+                58,
+                61,
+                55,
+                52,
+                57
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "الاستفسارات حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "inquiries",
+          "sql": "SELECT TOP 20 [الفئة] AS label, COUNT(*) AS value FROM {inquiries} GROUP BY [الفئة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "الدعم",
+              "الاستعلامات العامة",
+              "العملاء المحتملون",
+              "الشركاء"
+            ],
+            "values": [
+              361,
+              104,
+              96,
+              82,
+              51
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التوقيت والمراحل والفريق",
+      "widgets": [
+        {
+          "title": "حالة الاستفسارات حسب الساعة",
+          "type": "bar",
+          "span": 12,
+          "table": "inquiries",
+          "sql": "SELECT [ساعة الاستفسار] AS [الساعة], SUM(CASE WHEN [حالة الاستفسار] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوح], SUM(CASE WHEN [حالة الاستفسار] = N'مكسوب' THEN 1 ELSE 0 END) AS [مكسوب], SUM(CASE WHEN [حالة الاستفسار] = N'خاسر' THEN 1 ELSE 0 END) AS [خاسر] FROM {inquiries} WHERE [ساعة الاستفسار] IS NOT NULL GROUP BY [ساعة الاستفسار] ORDER BY [ساعة الاستفسار]",
+          "xKey": "الساعة",
+          "series": [
+            {
+              "key": "مفتوح",
+              "label": "مفتوح"
+            },
+            {
+              "key": "مكسوب",
+              "label": "مكسوب"
+            },
+            {
+              "key": "خاسر",
+              "label": "خاسر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00",
+              "14:00",
+              "15:00",
+              "16:00",
+              "17:00",
+              "18:00",
+              "19:00"
+            ],
+            "series": [
+              [
+                9,
+                12,
+                17,
+                19,
+                15,
+                14,
+                16,
+                18,
+                27,
+                13,
+                11,
+                10
+              ],
+              [
+                6,
+                8,
+                9,
+                8,
+                7,
+                8,
+                9,
+                7,
+                12,
+                6,
+                5,
+                5
+              ],
+              [
+                7,
+                10,
+                12,
+                11,
+                9,
+                10,
+                12,
+                11,
+                21,
+                9,
+                8,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن الاستجابة حسب الساعة",
+          "type": "line",
+          "span": 12,
+          "table": "inquiries",
+          "sql": "SELECT [ساعة الاستفسار] AS [الساعة], AVG([زمن الاستجابة (دقيقة)]) AS [متوسط زمن الاستجابة (دقيقة)] FROM {inquiries} WHERE [ساعة الاستفسار] IS NOT NULL GROUP BY [ساعة الاستفسار] ORDER BY [ساعة الاستفسار]",
+          "xKey": "الساعة",
+          "yKey": "متوسط زمن الاستجابة (دقيقة)",
+          "sample": {
+            "x": [
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00",
+              "14:00",
+              "15:00",
+              "16:00",
+              "17:00",
+              "18:00",
+              "19:00"
+            ],
+            "series": [
+              [
+                41,
+                36,
+                33,
+                30,
+                34,
+                47,
+                38,
+                35,
+                29,
+                44,
+                72,
+                96
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "حالة الاستفسارات حسب المرحلة",
+          "type": "bar",
+          "span": 6,
+          "table": "inquiries",
+          "sql": "SELECT TOP 20 [المرحلة] AS [المرحلة], SUM(CASE WHEN [حالة الاستفسار] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوح], SUM(CASE WHEN [حالة الاستفسار] = N'مكسوب' THEN 1 ELSE 0 END) AS [مكسوب], SUM(CASE WHEN [حالة الاستفسار] = N'خاسر' THEN 1 ELSE 0 END) AS [خاسر] FROM {inquiries} GROUP BY [المرحلة] ORDER BY [المرحلة]",
+          "xKey": "المرحلة",
+          "series": [
+            {
+              "key": "مفتوح",
+              "label": "مفتوح"
+            },
+            {
+              "key": "مكسوب",
+              "label": "مكسوب"
+            },
+            {
+              "key": "خاسر",
+              "label": "خاسر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1. تم الإنشاء",
+              "2. الرد الأولي",
+              "3. تحديد اجتماع",
+              "4. انعقاد الاجتماع",
+              "5. إرسال العرض",
+              "6. تمت التسوية"
+            ],
+            "series": [
+              [
+                96,
+                82,
+                19,
+                11,
+                23,
+                0
+              ],
+              [
+                51,
+                47,
+                4,
+                3,
+                21,
+                38
+              ],
+              [
+                88,
+                71,
+                6,
+                0,
+                19,
+                59
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "حالة الاستفسارات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "inquiries",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 0 THEN N'1. الاثنين' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 1 THEN N'2. الثلاثاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 2 THEN N'3. الأربعاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 3 THEN N'4. الخميس' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 4 THEN N'5. الجمعة' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 5 THEN N'6. السبت' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 6 THEN N'7. الأحد' END AS [اليوم], SUM(CASE WHEN [حالة الاستفسار] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوح], SUM(CASE WHEN [حالة الاستفسار] = N'مكسوب' THEN 1 ELSE 0 END) AS [مكسوب], SUM(CASE WHEN [حالة الاستفسار] = N'خاسر' THEN 1 ELSE 0 END) AS [خاسر] FROM {inquiries} WHERE [تاريخ الاستفسار] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 0 THEN N'1. الاثنين' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 1 THEN N'2. الثلاثاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 2 THEN N'3. الأربعاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 3 THEN N'4. الخميس' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 4 THEN N'5. الجمعة' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 5 THEN N'6. السبت' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 6 THEN N'7. الأحد' END ORDER BY CASE WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 0 THEN N'1. الاثنين' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 1 THEN N'2. الثلاثاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 2 THEN N'3. الأربعاء' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 3 THEN N'4. الخميس' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 4 THEN N'5. الجمعة' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 5 THEN N'6. السبت' WHEN DATEDIFF(DAY, '19000101', [تاريخ الاستفسار]) % 7 = 6 THEN N'7. الأحد' END",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "مفتوح",
+              "label": "مفتوح"
+            },
+            {
+              "key": "مكسوب",
+              "label": "مكسوب"
+            },
+            {
+              "key": "خاسر",
+              "label": "خاسر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1. الاثنين",
+              "2. الثلاثاء",
+              "3. الأربعاء",
+              "4. الخميس",
+              "5. الجمعة",
+              "6. السبت",
+              "7. الأحد"
+            ],
+            "series": [
+              [
+                46,
+                12,
+                10,
+                61,
+                40,
+                52,
+                58
+              ],
+              [
+                23,
+                6,
+                4,
+                38,
+                30,
+                34,
+                29
+              ],
+              [
+                44,
+                9,
+                8,
+                52,
+                48,
+                47,
+                43
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الاستفسارات حسب الموظف والفئة",
+          "type": "bar",
+          "span": 12,
+          "table": "inquiries",
+          "sql": "SELECT TOP 15 [الموظف] AS [الموظف], SUM(CASE WHEN [الفئة] = N'المبيعات' THEN 1 ELSE 0 END) AS [المبيعات], SUM(CASE WHEN [الفئة] = N'الدعم' THEN 1 ELSE 0 END) AS [الدعم], SUM(CASE WHEN [الفئة] = N'الاستعلامات العامة' THEN 1 ELSE 0 END) AS [الاستعلامات العامة], SUM(CASE WHEN [الفئة] = N'العملاء المحتملون' THEN 1 ELSE 0 END) AS [العملاء المحتملون], SUM(CASE WHEN [الفئة] = N'الشركاء' THEN 1 ELSE 0 END) AS [الشركاء] FROM {inquiries} GROUP BY [الموظف] ORDER BY COUNT(*) DESC",
+          "xKey": "الموظف",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الدعم",
+              "label": "الدعم"
+            },
+            {
+              "key": "الاستعلامات العامة",
+              "label": "الاستعلامات العامة"
+            },
+            {
+              "key": "العملاء المحتملون",
+              "label": "العملاء المحتملون"
+            },
+            {
+              "key": "الشركاء",
+              "label": "الشركاء"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد علي",
+              "منى حسن",
+              "عمر يوسف",
+              "ليلى سعيد"
+            ],
+            "series": [
+              [
+                94,
+                8,
+                21,
+                30,
+                9
+              ],
+              [
+                82,
+                25,
+                17,
+                19,
+                12
+              ],
+              [
+                71,
+                31,
+                24,
+                14,
+                10
+              ],
+              [
+                64,
+                22,
+                19,
+                11,
+                11
+              ],
+              [
+                50,
+                18,
+                15,
+                8,
+                9
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    }
+  ]
+}
