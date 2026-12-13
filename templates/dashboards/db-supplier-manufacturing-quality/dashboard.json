@@ -1,0 +1,1395 @@
+{
+  "id": "db-supplier-manufacturing-quality",
+  "category": "supply",
+  "name": "الموردون والتصنيع والجودة",
+  "nameEn": "Suppliers, Manufacturing and Quality",
+  "description": "متابعة زمن توريد الموردين وأسعارهم، وحجم الإنتاج مقابل المستهدف وتكلفة التصنيع وزمنه، ونتائج فحص الجودة ونسب العيوب حسب المورد ونوع المنتج والموقع، مع المخزون مقابل الطلب",
+  "descriptionEn": "Track supplier lead times and prices, production volume against target, manufacturing cost and time, inspection results and defect rates by supplier, product type and location, with stock against demand",
+  "similar": [
+    "db-supply-sales-demographics",
+    "db-shipping-carriers-costs"
+  ],
+  "tables": [
+    {
+      "key": "products",
+      "name": "منتجات سلسلة الإمداد",
+      "grain": "صف لكل منتج (رمز SKU) من سجل سلسلة الإمداد",
+      "columns": [
+        {
+          "name": "رمز المنتج",
+          "type": "text",
+          "key": true,
+          "concept": "product",
+          "note": "رمز المنتج (SKU) الفريد في سجل سلسلة الإمداد."
+        },
+        {
+          "name": "نوع المنتج",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "العناية بالبشرة",
+            "العناية بالشعر",
+            "مستحضرات التجميل"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "concept": "supplier",
+          "note": "المورد الذي يوفّر المواد الخام للمنتج."
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "المدينة أو الموقع الذي يُباع فيه المنتج ويُخزَّن."
+        },
+        {
+          "name": "موقع التصنيع",
+          "type": "text",
+          "note": "موقع المصنع الذي يُنتج فيه المنتج."
+        },
+        {
+          "name": "زمن توريد المورد (أيام)",
+          "type": "number",
+          "note": "زمن توريد المواد الخام من المورد بالأيام."
+        },
+        {
+          "name": "حجم الإنتاج",
+          "type": "number",
+          "note": "عدد الوحدات المنتَجة من المنتج."
+        },
+        {
+          "name": "حجم الإنتاج المستهدف",
+          "type": "number",
+          "note": "حجم الإنتاج المخطط للمنتج كما في خطة الإنتاج."
+        },
+        {
+          "name": "زمن التصنيع (أيام)",
+          "type": "number",
+          "note": "زمن تصنيع المنتج بالأيام."
+        },
+        {
+          "name": "تكلفة التصنيع",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة تصنيع المنتج بعملة البيانات."
+        },
+        {
+          "name": "نتيجة الفحص",
+          "type": "text",
+          "values": [
+            "ناجح",
+            "معلّق",
+            "راسب"
+          ],
+          "note": "نتيجة فحص الجودة للمنتج."
+        },
+        {
+          "name": "نسبة العيوب",
+          "type": "number",
+          "note": "نسبة الوحدات المعيبة من المنتج (٪)."
+        },
+        {
+          "name": "السعر",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر بيع الوحدة بعملة البيانات."
+        },
+        {
+          "name": "مستوى المخزون",
+          "type": "number",
+          "note": "الكمية المتاحة في المخزون حاليًا."
+        },
+        {
+          "name": "الكمية المطلوبة",
+          "type": "number",
+          "note": "كمية الطلبات الجارية على المنتج."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "الإيراد المتحقق من مبيعات المنتج بعملة البيانات."
+        },
+        {
+          "name": "تكلفة سلسلة الإمداد",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكاليف اللوجستية والتشغيلية للمنتج في سلسلة الإمداد (النقل والمناولة) بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "نوع المنتج",
+      "table": "products",
+      "column": "نوع المنتج"
+    },
+    {
+      "label": "المورد",
+      "table": "products",
+      "column": "المورد"
+    },
+    {
+      "label": "الموقع",
+      "table": "products",
+      "column": "الموقع"
+    },
+    {
+      "label": "نتيجة الفحص",
+      "table": "products",
+      "column": "نتيجة الفحص"
+    }
+  ],
+  "pages": [
+    {
+      "name": "أداء الموردين",
+      "widgets": [
+        {
+          "title": "متوسط زمن توريد المورد",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط زمن توريد المورد' AS label, AVG([زمن توريد المورد (أيام)]) AS value FROM {products}",
+          "sample": {
+            "value": "16.4",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط نسبة العيوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط نسبة العيوب' AS label, AVG([نسبة العيوب]) AS value FROM {products}",
+          "sample": {
+            "value": "2.41",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الكمية المطلوبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'الكمية المطلوبة' AS label, SUM([الكمية المطلوبة]) AS value FROM {products}",
+          "sample": {
+            "value": "5,180"
+          }
+        },
+        {
+          "title": "عدد الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT [المورد]) AS value FROM {products}",
+          "sample": {
+            "value": "5"
+          }
+        },
+        {
+          "title": "عدد المنتجات لكل مورد",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], COUNT(DISTINCT [رمز المنتج]) AS [عدد المنتجات] FROM {products} GROUP BY [المورد] ORDER BY COUNT(DISTINCT [رمز المنتج]) DESC",
+          "xKey": "المورد",
+          "yKey": "عدد المنتجات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                26,
+                21,
+                19,
+                18,
+                16
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن التوريد حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG([زمن توريد المورد (أيام)]) AS [متوسط زمن التوريد] FROM {products} GROUP BY [المورد] ORDER BY AVG([زمن توريد المورد (أيام)]) DESC",
+          "xKey": "المورد",
+          "yKey": "متوسط زمن التوريد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                19.6,
+                18.1,
+                16.9,
+                14.6,
+                13.2
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط نسبة العيوب حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG([نسبة العيوب]) AS [متوسط نسبة العيوب] FROM {products} GROUP BY [المورد] ORDER BY AVG([نسبة العيوب]) DESC",
+          "xKey": "المورد",
+          "yKey": "متوسط نسبة العيوب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                2.81,
+                2.55,
+                2.4,
+                2.22,
+                1.93
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الكمية المطلوبة حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], SUM([الكمية المطلوبة]) AS [الكمية المطلوبة] FROM {products} GROUP BY [المورد] ORDER BY SUM([الكمية المطلوبة]) DESC",
+          "xKey": "المورد",
+          "yKey": "الكمية المطلوبة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                1310,
+                1180,
+                1030,
+                920,
+                740
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "زمن التوريد وزمن التصنيع حسب المورد",
+          "type": "bar",
+          "span": 8,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG([زمن توريد المورد (أيام)]) AS [زمن توريد المورد], AVG([زمن التصنيع (أيام)]) AS [زمن التصنيع] FROM {products} GROUP BY [المورد] ORDER BY AVG([زمن توريد المورد (أيام)]) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "زمن توريد المورد",
+              "label": "زمن توريد المورد"
+            },
+            {
+              "key": "زمن التصنيع",
+              "label": "زمن التصنيع"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                19.6,
+                18.1,
+                16.9,
+                14.6,
+                13.2
+              ],
+              [
+                16.2,
+                9.4,
+                15.1,
+                12.4,
+                11.7
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط تكلفة التصنيع وسعر المنتج حسب المورد",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG([تكلفة التصنيع]) AS [متوسط تكلفة التصنيع], AVG([السعر]) AS [متوسط السعر] FROM {products} GROUP BY [المورد] ORDER BY AVG([تكلفة التصنيع]) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "متوسط تكلفة التصنيع",
+              "label": "متوسط تكلفة التصنيع"
+            },
+            {
+              "key": "متوسط السعر",
+              "label": "متوسط السعر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                58.4,
+                47.2,
+                46.1,
+                44.0,
+                40.3
+              ],
+              [
+                48.7,
+                57.6,
+                46.0,
+                44.2,
+                47.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط سعر المنتج حسب المورد ونوع المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG(CASE WHEN [نوع المنتج] = N'العناية بالبشرة' THEN [السعر] END) AS [العناية بالبشرة], AVG(CASE WHEN [نوع المنتج] = N'العناية بالشعر' THEN [السعر] END) AS [العناية بالشعر], AVG(CASE WHEN [نوع المنتج] = N'مستحضرات التجميل' THEN [السعر] END) AS [مستحضرات التجميل] FROM {products} GROUP BY [المورد] ORDER BY AVG([السعر]) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "العناية بالبشرة",
+              "label": "العناية بالبشرة"
+            },
+            {
+              "key": "العناية بالشعر",
+              "label": "العناية بالشعر"
+            },
+            {
+              "key": "مستحضرات التجميل",
+              "label": "مستحضرات التجميل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                57.1,
+                41.6,
+                62.2,
+                52.8,
+                33.9
+              ],
+              [
+                45.0,
+                53.7,
+                37.4,
+                58.3,
+                36.2
+              ],
+              [
+                62.5,
+                40.1,
+                48.8,
+                36.9,
+                61.0
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن توريد المورد حسب موقع التصنيع",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [موقع التصنيع] AS [موقع التصنيع], AVG([زمن توريد المورد (أيام)]) AS [متوسط زمن التوريد] FROM {products} GROUP BY [موقع التصنيع] ORDER BY AVG([زمن توريد المورد (أيام)]) DESC",
+          "xKey": "موقع التصنيع",
+          "yKey": "متوسط زمن التوريد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "موقع التصنيع 1",
+              "موقع التصنيع 2",
+              "موقع التصنيع 3",
+              "موقع التصنيع 4",
+              "موقع التصنيع 5"
+            ],
+            "series": [
+              [
+                19.9,
+                18.2,
+                16.7,
+                15.0,
+                13.8
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد حسب المورد والموقع",
+          "type": "table",
+          "span": 8,
+          "table": "products",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], [الموقع] AS [الموقع], COUNT(DISTINCT [رمز المنتج]) AS [عدد المنتجات], SUM([تكلفة سلسلة الإمداد]) AS [إجمالي التكلفة], AVG([زمن توريد المورد (أيام)]) AS [متوسط زمن التوريد] FROM {products} GROUP BY [المورد], [الموقع] ORDER BY SUM([تكلفة سلسلة الإمداد]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "الموقع",
+                "text"
+              ],
+              [
+                "عدد المنتجات",
+                "number"
+              ],
+              [
+                "إجمالي التكلفة",
+                "number"
+              ],
+              [
+                "متوسط زمن التوريد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المورد أ",
+                "المدينة د",
+                "7",
+                "5,910",
+                "14.2"
+              ],
+              [
+                "المورد ب",
+                "المدينة ج",
+                "6",
+                "3,640",
+                "22.5"
+              ],
+              [
+                "المورد أ",
+                "المدينة أ",
+                "5",
+                "3,180",
+                "17.0"
+              ],
+              [
+                "المورد هـ",
+                "المدينة ب",
+                "5",
+                "3,020",
+                "13.6"
+              ],
+              [
+                "المورد د",
+                "المدينة هـ",
+                "4",
+                "2,760",
+                "18.8"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التصنيع والإنتاج",
+      "widgets": [
+        {
+          "title": "حجم الإنتاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'حجم الإنتاج' AS label, SUM([حجم الإنتاج]) AS value FROM {products}",
+          "sample": {
+            "value": "59,240"
+          }
+        },
+        {
+          "title": "إجمالي تكلفة التصنيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'إجمالي تكلفة التصنيع' AS label, SUM([تكلفة التصنيع]) AS value FROM {products}",
+          "sample": {
+            "value": "4,960"
+          }
+        },
+        {
+          "title": "متوسط زمن التصنيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط زمن التصنيع' AS label, AVG([زمن التصنيع (أيام)]) AS value FROM {products}",
+          "sample": {
+            "value": "14.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة تحقيق مستهدف الإنتاج",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'نسبة تحقيق مستهدف الإنتاج' AS label, SUM([حجم الإنتاج]) * 100.0 / NULLIF(SUM([حجم الإنتاج المستهدف]), 0) AS value FROM {products}",
+          "sample": {
+            "value": 93.8,
+            "target": 100
+          }
+        },
+        {
+          "title": "حجم الإنتاج والمستهدف حسب نوع المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM([حجم الإنتاج]) AS [حجم الإنتاج], SUM([حجم الإنتاج المستهدف]) AS [المستهدف] FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([حجم الإنتاج]) DESC",
+          "xKey": "نوع المنتج",
+          "series": [
+            {
+              "key": "حجم الإنتاج",
+              "label": "حجم الإنتاج"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                25.1,
+                19.6,
+                14.54
+              ],
+              [
+                27.0,
+                20.9,
+                15.25
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "حجم الإنتاج والكمية المطلوبة حسب المورد",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], SUM([حجم الإنتاج]) AS [حجم الإنتاج], SUM([الكمية المطلوبة]) AS [الكمية المطلوبة] FROM {products} GROUP BY [المورد] ORDER BY SUM([حجم الإنتاج]) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "حجم الإنتاج",
+              "label": "حجم الإنتاج"
+            },
+            {
+              "key": "الكمية المطلوبة",
+              "label": "الكمية المطلوبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                15200,
+                13100,
+                11600,
+                10300,
+                9040
+              ],
+              [
+                1310,
+                1180,
+                1030,
+                920,
+                740
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حجم الإنتاج حسب الموقع ونوع المنتج",
+          "type": "bar",
+          "span": 8,
+          "table": "products",
+          "sql": "SELECT TOP 20 [الموقع] AS [الموقع], SUM(CASE WHEN [نوع المنتج] = N'العناية بالبشرة' THEN [حجم الإنتاج] ELSE 0 END) AS [العناية بالبشرة], SUM(CASE WHEN [نوع المنتج] = N'العناية بالشعر' THEN [حجم الإنتاج] ELSE 0 END) AS [العناية بالشعر], SUM(CASE WHEN [نوع المنتج] = N'مستحضرات التجميل' THEN [حجم الإنتاج] ELSE 0 END) AS [مستحضرات التجميل] FROM {products} GROUP BY [الموقع] ORDER BY SUM([حجم الإنتاج]) DESC",
+          "xKey": "الموقع",
+          "series": [
+            {
+              "key": "العناية بالبشرة",
+              "label": "العناية بالبشرة"
+            },
+            {
+              "key": "العناية بالشعر",
+              "label": "العناية بالشعر"
+            },
+            {
+              "key": "مستحضرات التجميل",
+              "label": "مستحضرات التجميل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ"
+            ],
+            "series": [
+              [
+                5.8,
+                5.2,
+                5.0,
+                4.7,
+                4.4
+              ],
+              [
+                4.5,
+                4.1,
+                3.9,
+                3.7,
+                3.4
+              ],
+              [
+                3.3,
+                3.1,
+                2.9,
+                2.74,
+                2.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة التصنيع حسب نوع المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS label, SUM([تكلفة التصنيع]) AS value FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([تكلفة التصنيع]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "values": [
+              2060,
+              1720,
+              1180
+            ]
+          }
+        },
+        {
+          "title": "تكلفة التصنيع للوحدة حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], SUM([تكلفة التصنيع]) / NULLIF(SUM([حجم الإنتاج]), 0) AS [تكلفة الوحدة] FROM {products} GROUP BY [المورد] ORDER BY SUM([تكلفة التصنيع]) / NULLIF(SUM([حجم الإنتاج]), 0) DESC",
+          "xKey": "المورد",
+          "yKey": "تكلفة الوحدة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                0.11,
+                0.09,
+                0.08,
+                0.08,
+                0.07
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المخزون والكمية المطلوبة حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM([مستوى المخزون]) AS [مستوى المخزون], SUM([الكمية المطلوبة]) AS [الكمية المطلوبة] FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([الكمية المطلوبة]) DESC",
+          "xKey": "نوع المنتج",
+          "series": [
+            {
+              "key": "مستوى المخزون",
+              "label": "مستوى المخزون"
+            },
+            {
+              "key": "الكمية المطلوبة",
+              "label": "الكمية المطلوبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                1720,
+                1690,
+                1610
+              ],
+              [
+                2180,
+                1560,
+                1440
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المنتجات حسب حالة المخزون",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT [حالة المخزون] AS label, COUNT(*) AS value FROM (SELECT CASE WHEN [مستوى المخزون] < [الكمية المطلوبة] THEN N'عجز في المخزون' WHEN [مستوى المخزون] > 2 * [الكمية المطلوبة] THEN N'فائض في المخزون' ELSE N'مخزون كافٍ' END AS [حالة المخزون] FROM {products}) s GROUP BY [حالة المخزون] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فائض في المخزون",
+              "مخزون كافٍ",
+              "عجز في المخزون"
+            ],
+            "values": [
+              47,
+              31,
+              22
+            ]
+          }
+        },
+        {
+          "title": "حجم الإنتاج مقابل زمن التصنيع لكل منتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 200 [رمز المنتج] AS label, SUM([حجم الإنتاج]) AS x, SUM([زمن التصنيع (أيام)]) AS y FROM {products} GROUP BY [رمز المنتج]",
+          "sample": {
+            "points": [
+              [
+                "المنتج 4",
+                820,
+                22
+              ],
+              [
+                "المنتج 19",
+                310,
+                6
+              ],
+              [
+                "المنتج 33",
+                655,
+                17
+              ],
+              [
+                "المنتج 70",
+                190,
+                27
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المنتجات الأقل تحقيقًا لمستهدف الإنتاج",
+          "type": "progress-table",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 15 [رمز المنتج] AS [المنتج], [نوع المنتج] AS [النوع], SUM([حجم الإنتاج]) AS [حجم الإنتاج], SUM([حجم الإنتاج المستهدف]) AS [المستهدف], SUM([حجم الإنتاج]) * 100.0 / NULLIF(SUM([حجم الإنتاج المستهدف]), 0) AS [نسبة التحقيق ٪] FROM {products} GROUP BY [رمز المنتج], [نوع المنتج] ORDER BY SUM([حجم الإنتاج]) * 1.0 / NULLIF(SUM([حجم الإنتاج المستهدف]), 0) ASC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "النوع",
+                "text"
+              ],
+              [
+                "حجم الإنتاج",
+                "number"
+              ],
+              [
+                "المستهدف",
+                "number"
+              ],
+              [
+                "نسبة التحقيق ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج 27",
+                "العناية بالشعر",
+                "214",
+                "330",
+                "64.8"
+              ],
+              [
+                "المنتج 58",
+                "العناية بالبشرة",
+                "402",
+                "560",
+                "71.8"
+              ],
+              [
+                "المنتج 11",
+                "مستحضرات التجميل",
+                "365",
+                "470",
+                "77.7"
+              ],
+              [
+                "المنتج 84",
+                "العناية بالبشرة",
+                "610",
+                "740",
+                "82.4"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الجودة والفحص",
+      "widgets": [
+        {
+          "title": "نسبة المنتجات الناجحة في الفحص",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'نسبة المنتجات الناجحة في الفحص' AS label, COUNT(CASE WHEN [نتيجة الفحص] = N'ناجح' THEN 1 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM {products}",
+          "sample": {
+            "value": "27",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المنتجات المعلّقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'نسبة المنتجات المعلّقة' AS label, COUNT(CASE WHEN [نتيجة الفحص] = N'معلّق' THEN 1 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM {products}",
+          "sample": {
+            "value": "38",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المنتجات الراسبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'نسبة المنتجات الراسبة' AS label, COUNT(CASE WHEN [نتيجة الفحص] = N'راسب' THEN 1 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM {products}",
+          "sample": {
+            "value": "35",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المنتجات عالية العيوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'المنتجات عالية العيوب' AS label, COUNT(DISTINCT CASE WHEN [نسبة العيوب] > 3 THEN [رمز المنتج] END) AS value FROM {products}",
+          "sample": {
+            "value": "29"
+          }
+        },
+        {
+          "title": "متوسط نسبة العيوب حسب نتيجة الفحص",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نتيجة الفحص] AS [نتيجة الفحص], AVG([نسبة العيوب]) AS [متوسط نسبة العيوب] FROM {products} GROUP BY [نتيجة الفحص] ORDER BY AVG([نسبة العيوب]) DESC",
+          "xKey": "نتيجة الفحص",
+          "yKey": "متوسط نسبة العيوب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "راسب",
+              "معلّق",
+              "ناجح"
+            ],
+            "series": [
+              [
+                2.66,
+                2.31,
+                2.18
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نتائج الفحص حسب المورد",
+          "type": "bar",
+          "span": 8,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], SUM(CASE WHEN [نتيجة الفحص] = N'ناجح' THEN 1 ELSE 0 END) AS [ناجح], SUM(CASE WHEN [نتيجة الفحص] = N'معلّق' THEN 1 ELSE 0 END) AS [معلّق], SUM(CASE WHEN [نتيجة الفحص] = N'راسب' THEN 1 ELSE 0 END) AS [راسب] FROM {products} GROUP BY [المورد] ORDER BY COUNT(*) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "ناجح",
+              "label": "ناجح"
+            },
+            {
+              "key": "معلّق",
+              "label": "معلّق"
+            },
+            {
+              "key": "راسب",
+              "label": "راسب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                9,
+                6,
+                4,
+                3,
+                5
+              ],
+              [
+                10,
+                8,
+                9,
+                6,
+                5
+              ],
+              [
+                7,
+                7,
+                6,
+                9,
+                6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نتائج الفحص حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM(CASE WHEN [نتيجة الفحص] = N'ناجح' THEN 1 ELSE 0 END) AS [ناجح], SUM(CASE WHEN [نتيجة الفحص] = N'معلّق' THEN 1 ELSE 0 END) AS [معلّق], SUM(CASE WHEN [نتيجة الفحص] = N'راسب' THEN 1 ELSE 0 END) AS [راسب] FROM {products} GROUP BY [نوع المنتج] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع المنتج",
+          "series": [
+            {
+              "key": "ناجح",
+              "label": "ناجح"
+            },
+            {
+              "key": "معلّق",
+              "label": "معلّق"
+            },
+            {
+              "key": "راسب",
+              "label": "راسب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                11,
+                9,
+                7
+              ],
+              [
+                16,
+                12,
+                10
+              ],
+              [
+                14,
+                11,
+                10
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط نسبة العيوب حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], AVG([نسبة العيوب]) AS [متوسط نسبة العيوب] FROM {products} GROUP BY [نوع المنتج] ORDER BY AVG([نسبة العيوب]) DESC",
+          "xKey": "نوع المنتج",
+          "yKey": "متوسط نسبة العيوب",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                2.52,
+                2.39,
+                2.27
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب نتيجة الفحص",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نتيجة الفحص] AS label, SUM([الإيراد]) AS value FROM {products} GROUP BY [نتيجة الفحص] ORDER BY SUM([الإيراد]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "معلّق",
+              "راسب",
+              "ناجح"
+            ],
+            "values": [
+              247.3,
+              213.3,
+              151.8
+            ]
+          }
+        },
+        {
+          "title": "متوسط نسبة العيوب حسب المورد ونتيجة الفحص",
+          "type": "bar",
+          "span": 12,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المورد] AS [المورد], AVG(CASE WHEN [نتيجة الفحص] = N'ناجح' THEN [نسبة العيوب] END) AS [ناجح], AVG(CASE WHEN [نتيجة الفحص] = N'معلّق' THEN [نسبة العيوب] END) AS [معلّق], AVG(CASE WHEN [نتيجة الفحص] = N'راسب' THEN [نسبة العيوب] END) AS [راسب] FROM {products} GROUP BY [المورد] ORDER BY AVG([نسبة العيوب]) DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "ناجح",
+              "label": "ناجح"
+            },
+            {
+              "key": "معلّق",
+              "label": "معلّق"
+            },
+            {
+              "key": "راسب",
+              "label": "راسب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                1.6,
+                2.4,
+                2.1,
+                2.9,
+                1.7
+              ],
+              [
+                2.3,
+                2.6,
+                2.2,
+                2.8,
+                2.0
+              ],
+              [
+                1.9,
+                2.7,
+                3.1,
+                3.0,
+                2.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حجم الإنتاج مقابل نسبة العيوب لكل منتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 200 [رمز المنتج] AS label, SUM([حجم الإنتاج]) AS x, SUM([نسبة العيوب]) AS y FROM {products} GROUP BY [رمز المنتج]",
+          "sample": {
+            "points": [
+              [
+                "المنتج 4",
+                820,
+                3.6
+              ],
+              [
+                "المنتج 19",
+                310,
+                0.8
+              ],
+              [
+                "المنتج 33",
+                655,
+                2.4
+              ],
+              [
+                "المنتج 70",
+                190,
+                4.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد مقابل نسبة العيوب لكل منتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 200 [رمز المنتج] AS label, SUM([تكلفة سلسلة الإمداد]) AS x, SUM([نسبة العيوب]) AS y FROM {products} GROUP BY [رمز المنتج]",
+          "sample": {
+            "points": [
+              [
+                "المنتج 4",
+                712,
+                3.6
+              ],
+              [
+                "المنتج 19",
+                240,
+                0.8
+              ],
+              [
+                "المنتج 33",
+                505,
+                2.4
+              ],
+              [
+                "المنتج 70",
+                880,
+                4.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مراقبة العيوب حسب الموقع ونوع المنتج",
+          "type": "table",
+          "span": 12,
+          "table": "products",
+          "sql": "SELECT TOP 15 [الموقع] AS [الموقع], [نوع المنتج] AS [النوع], AVG(CASE WHEN [نتيجة الفحص] = N'راسب' THEN [نسبة العيوب] END) AS [عيوب الراسب ٪], AVG(CASE WHEN [نتيجة الفحص] = N'ناجح' THEN [نسبة العيوب] END) AS [عيوب الناجح ٪], AVG(CASE WHEN [نتيجة الفحص] = N'معلّق' THEN [نسبة العيوب] END) AS [عيوب المعلّق ٪], AVG([نسبة العيوب]) AS [متوسط العيوب ٪] FROM {products} GROUP BY [الموقع], [نوع المنتج] ORDER BY AVG([نسبة العيوب]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموقع",
+                "text"
+              ],
+              [
+                "النوع",
+                "text"
+              ],
+              [
+                "عيوب الراسب ٪",
+                "number"
+              ],
+              [
+                "عيوب الناجح ٪",
+                "number"
+              ],
+              [
+                "عيوب المعلّق ٪",
+                "number"
+              ],
+              [
+                "متوسط العيوب ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة ب",
+                "مستحضرات التجميل",
+                "3.9",
+                "2.6",
+                "3.1",
+                "3.3"
+              ],
+              [
+                "المدينة ج",
+                "العناية بالشعر",
+                "3.4",
+                "2.2",
+                "2.9",
+                "2.9"
+              ],
+              [
+                "المدينة أ",
+                "العناية بالبشرة",
+                "3.0",
+                "1.9",
+                "2.5",
+                "2.5"
+              ],
+              [
+                "المدينة هـ",
+                "العناية بالشعر",
+                "2.7",
+                "1.6",
+                "2.2",
+                "2.2"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

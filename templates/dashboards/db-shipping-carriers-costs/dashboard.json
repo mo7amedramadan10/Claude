@@ -1,0 +1,1077 @@
+{
+  "id": "db-shipping-carriers-costs",
+  "category": "supply",
+  "name": "ناقلو الشحن وتكاليف النقل",
+  "nameEn": "Shipping Carriers and Transport Costs",
+  "description": "متابعة تكاليف الشحن وأزمنته والكميات المنقولة حسب شركة الشحن والمسار ووسيلة النقل والموقع، مع تكاليف سلسلة الإمداد وتكلفة الوحدة والربح بعد تكاليف النقل حسب نوع المنتج",
+  "descriptionEn": "Track shipping costs, times and carried volumes by carrier, route, transport mode and location, with supply chain costs, unit cost and profit after transport costs by product type",
+  "similar": [
+    "db-supply-sales-demographics",
+    "db-supplier-manufacturing-quality"
+  ],
+  "tables": [
+    {
+      "key": "products",
+      "name": "منتجات سلسلة الإمداد",
+      "grain": "صف لكل منتج (رمز SKU) من سجل سلسلة الإمداد",
+      "columns": [
+        {
+          "name": "رمز المنتج",
+          "type": "text",
+          "key": true,
+          "concept": "product",
+          "note": "رمز المنتج (SKU) الفريد في سجل سلسلة الإمداد."
+        },
+        {
+          "name": "نوع المنتج",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "العناية بالبشرة",
+            "العناية بالشعر",
+            "مستحضرات التجميل"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "الموقع",
+          "type": "text",
+          "concept": "region",
+          "note": "المدينة أو الموقع الذي يُباع فيه المنتج ويُخزَّن."
+        },
+        {
+          "name": "شركة الشحن",
+          "type": "text",
+          "concept": "carrier",
+          "note": "شركة الشحن الناقلة للمنتج."
+        },
+        {
+          "name": "المسار",
+          "type": "text",
+          "note": "مسار النقل المستخدم للمنتج."
+        },
+        {
+          "name": "وسيلة النقل",
+          "type": "text",
+          "values": [
+            "بري",
+            "سكك حديدية",
+            "جوي",
+            "بحري"
+          ],
+          "note": "وسيلة نقل المنتج."
+        },
+        {
+          "name": "تكلفة الشحن",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة شحن المنتج بعملة البيانات."
+        },
+        {
+          "name": "زمن الشحن (أيام)",
+          "type": "number",
+          "note": "زمن شحن المنتج إلى العميل بالأيام."
+        },
+        {
+          "name": "عدد المنتجات المباعة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المباعة من المنتج."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "الإيراد المتحقق من مبيعات المنتج بعملة البيانات."
+        },
+        {
+          "name": "تكلفة سلسلة الإمداد",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكاليف اللوجستية والتشغيلية للمنتج في سلسلة الإمداد (النقل والمناولة) بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "نوع المنتج",
+      "table": "products",
+      "column": "نوع المنتج"
+    },
+    {
+      "label": "الموقع",
+      "table": "products",
+      "column": "الموقع"
+    },
+    {
+      "label": "شركة الشحن",
+      "table": "products",
+      "column": "شركة الشحن"
+    },
+    {
+      "label": "وسيلة النقل",
+      "table": "products",
+      "column": "وسيلة النقل"
+    },
+    {
+      "label": "المسار",
+      "table": "products",
+      "column": "المسار"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على الشحن",
+      "widgets": [
+        {
+          "title": "إجمالي تكلفة الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'إجمالي تكلفة الشحن' AS label, SUM([تكلفة الشحن]) AS value FROM {products}",
+          "sample": {
+            "value": "571.3"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط تكلفة الشحن' AS label, AVG([تكلفة الشحن]) AS value FROM {products}",
+          "sample": {
+            "value": "5.71"
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط زمن الشحن' AS label, AVG([زمن الشحن (أيام)]) AS value FROM {products}",
+          "sample": {
+            "value": "5.9",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الكمية المنقولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'الكمية المنقولة' AS label, SUM([عدد المنتجات المباعة]) AS value FROM {products}",
+          "sample": {
+            "value": "48,350"
+          }
+        },
+        {
+          "title": "الكمية المنقولة حسب شركة الشحن",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS label, SUM([عدد المنتجات المباعة]) AS value FROM {products} GROUP BY [شركة الشحن] ORDER BY SUM([عدد المنتجات المباعة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج"
+            ],
+            "values": [
+              21200,
+              14650,
+              12500
+            ]
+          }
+        },
+        {
+          "title": "الكمية المنقولة حسب المسار",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المسار] AS label, SUM([عدد المنتجات المباعة]) AS value FROM {products} GROUP BY [المسار] ORDER BY SUM([عدد المنتجات المباعة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المسار الشمالي",
+              "المسار الأوسط",
+              "المسار الجنوبي"
+            ],
+            "values": [
+              19900,
+              18600,
+              9850
+            ]
+          }
+        },
+        {
+          "title": "الكمية المنقولة حسب وسيلة النقل",
+          "type": "pie",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [وسيلة النقل] AS label, SUM([عدد المنتجات المباعة]) AS value FROM {products} GROUP BY [وسيلة النقل] ORDER BY SUM([عدد المنتجات المباعة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بري",
+              "سكك حديدية",
+              "جوي",
+              "بحري"
+            ],
+            "values": [
+              13900,
+              12700,
+              11350,
+              10400
+            ]
+          }
+        },
+        {
+          "title": "إجمالي تكلفة الشحن حسب شركة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], SUM([تكلفة الشحن]) AS [تكلفة الشحن] FROM {products} GROUP BY [شركة الشحن] ORDER BY SUM([تكلفة الشحن]) DESC",
+          "xKey": "شركة الشحن",
+          "yKey": "تكلفة الشحن",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج"
+            ],
+            "series": [
+              [
+                241.6,
+                171.2,
+                158.5
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحن حسب المسار",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المسار] AS [المسار], AVG([تكلفة الشحن]) AS [متوسط تكلفة الشحن] FROM {products} GROUP BY [المسار] ORDER BY AVG([تكلفة الشحن]) DESC",
+          "xKey": "المسار",
+          "yKey": "متوسط تكلفة الشحن",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المسار الشمالي",
+              "المسار الأوسط",
+              "المسار الجنوبي"
+            ],
+            "series": [
+              [
+                5.94,
+                5.62,
+                5.48
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن حسب المسار",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المسار] AS [المسار], AVG([زمن الشحن (أيام)]) AS [متوسط زمن الشحن] FROM {products} GROUP BY [المسار] ORDER BY AVG([زمن الشحن (أيام)]) DESC",
+          "xKey": "المسار",
+          "yKey": "متوسط زمن الشحن",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المسار الشمالي",
+              "المسار الأوسط",
+              "المسار الجنوبي"
+            ],
+            "series": [
+              [
+                6.2,
+                5.8,
+                5.4
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "ملخص المسارات وشركات الشحن",
+          "type": "table",
+          "span": 12,
+          "table": "products",
+          "sql": "SELECT TOP 15 [المسار] AS [المسار], [شركة الشحن] AS [شركة الشحن], [وسيلة النقل] AS [وسيلة النقل], COUNT(DISTINCT [رمز المنتج]) AS [عدد المنتجات], AVG([تكلفة الشحن]) AS [متوسط التكلفة], AVG([زمن الشحن (أيام)]) AS [متوسط الزمن], SUM([عدد المنتجات المباعة]) AS [الكمية المنقولة] FROM {products} GROUP BY [المسار], [شركة الشحن], [وسيلة النقل] ORDER BY AVG([تكلفة الشحن]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسار",
+                "text"
+              ],
+              [
+                "شركة الشحن",
+                "text"
+              ],
+              [
+                "وسيلة النقل",
+                "text"
+              ],
+              [
+                "عدد المنتجات",
+                "number"
+              ],
+              [
+                "متوسط التكلفة",
+                "number"
+              ],
+              [
+                "متوسط الزمن",
+                "number"
+              ],
+              [
+                "الكمية المنقولة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المسار الأوسط",
+                "شركة الشحن أ",
+                "جوي",
+                "4",
+                "8.62",
+                "3",
+                "2,140"
+              ],
+              [
+                "المسار الشمالي",
+                "شركة الشحن ج",
+                "جوي",
+                "3",
+                "8.15",
+                "7",
+                "1,560"
+              ],
+              [
+                "المسار الجنوبي",
+                "شركة الشحن أ",
+                "بري",
+                "5",
+                "6.84",
+                "4",
+                "2,930"
+              ],
+              [
+                "المسار الشمالي",
+                "شركة الشحن ب",
+                "بحري",
+                "4",
+                "6.12",
+                "8",
+                "1,870"
+              ],
+              [
+                "المسار الأوسط",
+                "شركة الشحن ب",
+                "سكك حديدية",
+                "6",
+                "4.37",
+                "6",
+                "2,410"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "شركات الشحن ووسائل النقل",
+      "widgets": [
+        {
+          "title": "تكلفة الشحن لكل وحدة منقولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'تكلفة الشحن لكل وحدة منقولة' AS label, SUM([تكلفة الشحن]) / NULLIF(SUM([عدد المنتجات المباعة]), 0) AS value FROM {products}",
+          "sample": {
+            "value": "0.0118"
+          }
+        },
+        {
+          "title": "أدنى تكلفة شحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'أدنى تكلفة شحن' AS label, MIN([تكلفة الشحن]) AS value FROM {products}",
+          "sample": {
+            "value": "1.12"
+          }
+        },
+        {
+          "title": "أعلى تكلفة شحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'أعلى تكلفة شحن' AS label, MAX([تكلفة الشحن]) AS value FROM {products}",
+          "sample": {
+            "value": "9.86"
+          }
+        },
+        {
+          "title": "أطول زمن شحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'أطول زمن شحن' AS label, MAX([زمن الشحن (أيام)]) AS value FROM {products}",
+          "sample": {
+            "value": "11",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحن حسب وسيلة النقل",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [وسيلة النقل] AS [وسيلة النقل], AVG([تكلفة الشحن]) AS [متوسط تكلفة الشحن] FROM {products} GROUP BY [وسيلة النقل] ORDER BY AVG([تكلفة الشحن]) DESC",
+          "xKey": "وسيلة النقل",
+          "yKey": "متوسط تكلفة الشحن",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "جوي",
+              "بري",
+              "سكك حديدية",
+              "بحري"
+            ],
+            "series": [
+              [
+                6.21,
+                5.66,
+                5.52,
+                4.79
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن حسب وسيلة النقل",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [وسيلة النقل] AS [وسيلة النقل], AVG([زمن الشحن (أيام)]) AS [متوسط زمن الشحن] FROM {products} GROUP BY [وسيلة النقل] ORDER BY AVG([زمن الشحن (أيام)]) DESC",
+          "xKey": "وسيلة النقل",
+          "yKey": "متوسط زمن الشحن",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بحري",
+              "سكك حديدية",
+              "جوي",
+              "بري"
+            ],
+            "series": [
+              [
+                7.3,
+                6.8,
+                6.4,
+                5.1
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "إيراد المنتجات حسب شركة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], SUM([الإيراد]) AS [الإيراد] FROM {products} GROUP BY [شركة الشحن] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "شركة الشحن",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج"
+            ],
+            "series": [
+              [
+                262.1,
+                186.4,
+                163.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة الشحن حسب شركة الشحن ووسيلة النقل",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], SUM(CASE WHEN [وسيلة النقل] = N'بري' THEN [تكلفة الشحن] ELSE 0 END) AS [بري], SUM(CASE WHEN [وسيلة النقل] = N'سكك حديدية' THEN [تكلفة الشحن] ELSE 0 END) AS [سكك حديدية], SUM(CASE WHEN [وسيلة النقل] = N'جوي' THEN [تكلفة الشحن] ELSE 0 END) AS [جوي], SUM(CASE WHEN [وسيلة النقل] = N'بحري' THEN [تكلفة الشحن] ELSE 0 END) AS [بحري] FROM {products} GROUP BY [شركة الشحن] ORDER BY SUM([تكلفة الشحن]) DESC",
+          "xKey": "شركة الشحن",
+          "series": [
+            {
+              "key": "بري",
+              "label": "بري"
+            },
+            {
+              "key": "سكك حديدية",
+              "label": "سكك حديدية"
+            },
+            {
+              "key": "جوي",
+              "label": "جوي"
+            },
+            {
+              "key": "بحري",
+              "label": "بحري"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج"
+            ],
+            "series": [
+              [
+                71.4,
+                40.2,
+                47.2
+              ],
+              [
+                58.3,
+                49.1,
+                55.4
+              ],
+              [
+                82.1,
+                35.6,
+                33.7
+              ],
+              [
+                29.8,
+                46.3,
+                22.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الكمية المنقولة حسب شركة الشحن ووسيلة النقل",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], SUM(CASE WHEN [وسيلة النقل] = N'بري' THEN [عدد المنتجات المباعة] ELSE 0 END) AS [بري], SUM(CASE WHEN [وسيلة النقل] = N'سكك حديدية' THEN [عدد المنتجات المباعة] ELSE 0 END) AS [سكك حديدية], SUM(CASE WHEN [وسيلة النقل] = N'جوي' THEN [عدد المنتجات المباعة] ELSE 0 END) AS [جوي], SUM(CASE WHEN [وسيلة النقل] = N'بحري' THEN [عدد المنتجات المباعة] ELSE 0 END) AS [بحري] FROM {products} GROUP BY [شركة الشحن] ORDER BY SUM([عدد المنتجات المباعة]) DESC",
+          "xKey": "شركة الشحن",
+          "series": [
+            {
+              "key": "بري",
+              "label": "بري"
+            },
+            {
+              "key": "سكك حديدية",
+              "label": "سكك حديدية"
+            },
+            {
+              "key": "جوي",
+              "label": "جوي"
+            },
+            {
+              "key": "بحري",
+              "label": "بحري"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج"
+            ],
+            "series": [
+              [
+                6.1,
+                4.3,
+                3.5
+              ],
+              [
+                5.2,
+                4.0,
+                3.5
+              ],
+              [
+                6.2,
+                3.0,
+                2.15
+              ],
+              [
+                3.7,
+                3.35,
+                3.35
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحن حسب المسار ووسيلة النقل",
+          "type": "bar",
+          "span": 8,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المسار] AS [المسار], AVG(CASE WHEN [وسيلة النقل] = N'بري' THEN [تكلفة الشحن] END) AS [بري], AVG(CASE WHEN [وسيلة النقل] = N'سكك حديدية' THEN [تكلفة الشحن] END) AS [سكك حديدية], AVG(CASE WHEN [وسيلة النقل] = N'جوي' THEN [تكلفة الشحن] END) AS [جوي], AVG(CASE WHEN [وسيلة النقل] = N'بحري' THEN [تكلفة الشحن] END) AS [بحري] FROM {products} GROUP BY [المسار] ORDER BY AVG([تكلفة الشحن]) DESC",
+          "xKey": "المسار",
+          "series": [
+            {
+              "key": "بري",
+              "label": "بري"
+            },
+            {
+              "key": "سكك حديدية",
+              "label": "سكك حديدية"
+            },
+            {
+              "key": "جوي",
+              "label": "جوي"
+            },
+            {
+              "key": "بحري",
+              "label": "بحري"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المسار الشمالي",
+              "المسار الأوسط",
+              "المسار الجنوبي"
+            ],
+            "series": [
+              [
+                5.8,
+                5.5,
+                5.4
+              ],
+              [
+                5.4,
+                5.9,
+                5.2
+              ],
+              [
+                6.6,
+                6.0,
+                5.9
+              ],
+              [
+                4.6,
+                5.1,
+                4.7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن مقابل التكلفة لكل شركة شحن",
+          "type": "scatter",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS label, AVG([زمن الشحن (أيام)]) AS x, AVG([تكلفة الشحن]) AS y FROM {products} GROUP BY [شركة الشحن]",
+          "sample": {
+            "points": [
+              [
+                "شركة الشحن أ",
+                5.4,
+                5.82
+              ],
+              [
+                "شركة الشحن ب",
+                6.1,
+                5.63
+              ],
+              [
+                "شركة الشحن ج",
+                6.3,
+                5.69
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن حسب شركة الشحن والمسار",
+          "type": "table",
+          "span": 12,
+          "table": "products",
+          "sql": "SELECT TOP 15 [شركة الشحن] AS [شركة الشحن], [المسار] AS [المسار], AVG([زمن الشحن (أيام)]) AS [متوسط زمن الشحن], AVG([تكلفة الشحن]) AS [متوسط تكلفة الشحن], COUNT(DISTINCT [رمز المنتج]) AS [عدد المنتجات] FROM {products} GROUP BY [شركة الشحن], [المسار] ORDER BY AVG([زمن الشحن (أيام)]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "شركة الشحن",
+                "text"
+              ],
+              [
+                "المسار",
+                "text"
+              ],
+              [
+                "متوسط زمن الشحن",
+                "number"
+              ],
+              [
+                "متوسط تكلفة الشحن",
+                "number"
+              ],
+              [
+                "عدد المنتجات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "شركة الشحن ج",
+                "المسار الجنوبي",
+                "7.6",
+                "5.9",
+                "8"
+              ],
+              [
+                "شركة الشحن أ",
+                "المسار الأوسط",
+                "6.7",
+                "6.1",
+                "11"
+              ],
+              [
+                "شركة الشحن ب",
+                "المسار الشمالي",
+                "6.2",
+                "5.4",
+                "14"
+              ],
+              [
+                "شركة الشحن أ",
+                "المسار الجنوبي",
+                "4.3",
+                "5.2",
+                "9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تكاليف النقل والربحية",
+      "widgets": [
+        {
+          "title": "إجمالي تكلفة سلسلة الإمداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'إجمالي تكلفة سلسلة الإمداد' AS label, SUM([تكلفة سلسلة الإمداد]) AS value FROM {products}",
+          "sample": {
+            "value": "56.8",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد لكل وحدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'تكلفة سلسلة الإمداد لكل وحدة' AS label, SUM([تكلفة سلسلة الإمداد]) / NULLIF(SUM([عدد المنتجات المباعة]), 0) AS value FROM {products}",
+          "sample": {
+            "value": "1.17"
+          }
+        },
+        {
+          "title": "نسبة التكلفة إلى الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'نسبة التكلفة إلى الإيراد' AS label, SUM([تكلفة سلسلة الإمداد]) * 100.0 / NULLIF(SUM([الإيراد]), 0) AS value FROM {products}",
+          "sample": {
+            "value": "9.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط تكلفة سلسلة الإمداد للمنتج",
+          "type": "kpi",
+          "span": 3,
+          "table": "products",
+          "sql": "SELECT N'متوسط تكلفة سلسلة الإمداد للمنتج' AS label, AVG([تكلفة سلسلة الإمداد]) AS value FROM {products}",
+          "sample": {
+            "value": "568"
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد حسب وسيلة النقل",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [وسيلة النقل] AS [وسيلة النقل], SUM([تكلفة سلسلة الإمداد]) AS [تكلفة سلسلة الإمداد] FROM {products} GROUP BY [وسيلة النقل] ORDER BY SUM([تكلفة سلسلة الإمداد]) DESC",
+          "xKey": "وسيلة النقل",
+          "yKey": "تكلفة سلسلة الإمداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بري",
+              "سكك حديدية",
+              "جوي",
+              "بحري"
+            ],
+            "series": [
+              [
+                17.2,
+                16.1,
+                15.3,
+                8.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد حسب المسار",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [المسار] AS [المسار], SUM([تكلفة سلسلة الإمداد]) AS [تكلفة سلسلة الإمداد] FROM {products} GROUP BY [المسار] ORDER BY SUM([تكلفة سلسلة الإمداد]) DESC",
+          "xKey": "المسار",
+          "yKey": "تكلفة سلسلة الإمداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المسار الشمالي",
+              "المسار الأوسط",
+              "المسار الجنوبي"
+            ],
+            "series": [
+              [
+                21.9,
+                20.4,
+                14.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة سلسلة الإمداد حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM([تكلفة سلسلة الإمداد]) AS [تكلفة سلسلة الإمداد] FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([تكلفة سلسلة الإمداد]) DESC",
+          "xKey": "نوع المنتج",
+          "yKey": "تكلفة سلسلة الإمداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                23.6,
+                18.7,
+                14.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح بعد تكاليف النقل حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM([الإيراد]) - SUM([تكلفة سلسلة الإمداد]) - SUM([تكلفة الشحن]) AS [الربح] FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([الإيراد]) - SUM([تكلفة سلسلة الإمداد]) - SUM([تكلفة الشحن]) DESC",
+          "xKey": "نوع المنتج",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                224.8,
+                177.4,
+                152.8
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة الوحدة حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], SUM([تكلفة سلسلة الإمداد]) / NULLIF(SUM([عدد المنتجات المباعة]), 0) AS [تكلفة الوحدة] FROM {products} GROUP BY [نوع المنتج] ORDER BY SUM([تكلفة سلسلة الإمداد]) / NULLIF(SUM([عدد المنتجات المباعة]), 0) DESC",
+          "xKey": "نوع المنتج",
+          "yKey": "تكلفة الوحدة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "العناية بالبشرة",
+              "العناية بالشعر",
+              "مستحضرات التجميل"
+            ],
+            "series": [
+              [
+                1.3,
+                1.15,
+                1.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحن حسب نوع المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "products",
+          "sql": "SELECT TOP 20 [نوع المنتج] AS [نوع المنتج], AVG([تكلفة الشحن]) AS [متوسط تكلفة الشحن] FROM {products} GROUP BY [نوع المنتج] ORDER BY AVG([تكلفة الشحن]) DESC",
+          "xKey": "نوع المنتج",
+          "yKey": "متوسط تكلفة الشحن",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مستحضرات التجميل",
+              "العناية بالشعر",
+              "العناية بالبشرة"
+            ],
+            "series": [
+              [
+                6.18,
+                5.95,
+                5.12
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تكلفة الشحن حسب الموقع",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [الموقع] AS [الموقع], SUM([تكلفة الشحن]) AS [تكلفة الشحن] FROM {products} GROUP BY [الموقع] ORDER BY SUM([تكلفة الشحن]) DESC",
+          "xKey": "الموقع",
+          "yKey": "تكلفة الشحن",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ"
+            ],
+            "series": [
+              [
+                128.4,
+                121.7,
+                112.6,
+                108.3,
+                100.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط زمن الشحن حسب الموقع",
+          "type": "bar",
+          "span": 6,
+          "table": "products",
+          "sql": "SELECT TOP 20 [الموقع] AS [الموقع], AVG([زمن الشحن (أيام)]) AS [متوسط زمن الشحن] FROM {products} GROUP BY [الموقع] ORDER BY AVG([زمن الشحن (أيام)]) DESC",
+          "xKey": "الموقع",
+          "yKey": "متوسط زمن الشحن",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ"
+            ],
+            "series": [
+              [
+                6.4,
+                6.1,
+                5.8,
+                5.6,
+                5.3
+              ]
+            ],
+            "unit": "يوم"
+          }
+        }
+      ]
+    }
+  ]
+}
