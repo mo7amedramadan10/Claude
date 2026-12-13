@@ -1,0 +1,1278 @@
+{
+  "id": "db-consumer-complaints-companies-geography",
+  "category": "cx",
+  "name": "شكاوى المستهلكين الماليين: أداء الشركات والجغرافيا",
+  "nameEn": "Consumer Financial Complaints: Company Performance and Geography",
+  "description": "الشكاوى حسب الشركة وحجمها وحصتها السوقية ودرجة سمعتها وسجل إجراءاتها التنظيمية، وكفاءة استجابتها والتزامها بالمواعيد، وبؤر الشكاوى حسب الإقليم والقسم الجغرافي والولاية",
+  "descriptionEn": "Complaints by company, size, market share, reputation score and regulatory history, company response efficiency and timeliness, and complaint hotspots by region, geographic division and state",
+  "similar": [
+    "db-consumer-complaints-overview"
+  ],
+  "tables": [
+    {
+      "key": "c",
+      "name": "شكاوى المستهلكين",
+      "grain": "صف لكل شكوى مع خصائص الشركة المشتكى منها (من نظام تسجيل الشكاوى)",
+      "columns": [
+        {
+          "name": "رقم الشكوى",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الشكوى الفريد."
+        },
+        {
+          "name": "تاريخ الاستلام",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ استلام الشكوى من المستهلك."
+        },
+        {
+          "name": "تاريخ رد الشركة",
+          "type": "date",
+          "note": "تاريخ رد الشركة؛ أيام الاستجابة = الفرق بين التاريخين."
+        },
+        {
+          "name": "الشركة",
+          "type": "text",
+          "note": "الشركة المشتكى منها (اسمها أو معرّفها)."
+        },
+        {
+          "name": "حجم الشركة",
+          "type": "text",
+          "values": [
+            "صغيرة",
+            "متوسطة",
+            "كبيرة"
+          ],
+          "note": "فئة حجم الشركة."
+        },
+        {
+          "name": "الحصة السوقية",
+          "type": "number",
+          "note": "الحصة السوقية للشركة بالنسبة المئوية (1.5 = 1.5٪)، ثابتة لكل شركة."
+        },
+        {
+          "name": "درجة السمعة",
+          "type": "number",
+          "note": "درجة سمعة الشركة من 0 إلى 100 كما يحسبها نظام المصدر."
+        },
+        {
+          "name": "إجراءات تنظيمية سابقة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل سبق أن خضعت الشركة لإجراء تنظيمي أو جزاء."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج المالي محل الشكوى."
+        },
+        {
+          "name": "قناة التقديم",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "إحالة",
+            "الهاتف",
+            "البريد",
+            "الفاكس",
+            "البريد الإلكتروني"
+          ],
+          "note": "القناة التي قُدّمت عبرها الشكوى."
+        },
+        {
+          "name": "رد الشركة للمستهلك",
+          "type": "text",
+          "values": [
+            "إغلاق مع توضيح",
+            "إغلاق مع تعويض مالي",
+            "إغلاق مع تعويض غير مالي",
+            "قيد المعالجة",
+            "مغلقة"
+          ],
+          "note": "نتيجة معالجة الشركة للشكوى."
+        },
+        {
+          "name": "استجابة في الموعد",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل ردّت الشركة خلال المهلة النظامية."
+        },
+        {
+          "name": "رد علني",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل نشرت الشركة ردًا علنيًا على الشكوى."
+        },
+        {
+          "name": "الإقليم",
+          "type": "text",
+          "concept": "region",
+          "note": "الإقليم الجغرافي للمستهلك."
+        },
+        {
+          "name": "القسم الجغرافي",
+          "type": "text",
+          "note": "القسم الجغرافي داخل الإقليم (تقسيم إحصائي أصغر من الإقليم)."
+        },
+        {
+          "name": "الولاية",
+          "type": "text",
+          "note": "الولاية أو المحافظة التي يقيم فيها المستهلك."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الإقليم",
+      "table": "c",
+      "column": "الإقليم"
+    },
+    {
+      "label": "القسم الجغرافي",
+      "table": "c",
+      "column": "القسم الجغرافي"
+    },
+    {
+      "label": "الولاية",
+      "table": "c",
+      "column": "الولاية"
+    },
+    {
+      "label": "حجم الشركة",
+      "table": "c",
+      "column": "حجم الشركة"
+    },
+    {
+      "label": "إجراءات تنظيمية سابقة",
+      "table": "c",
+      "column": "إجراءات تنظيمية سابقة"
+    },
+    {
+      "label": "المنتج",
+      "table": "c",
+      "column": "المنتج"
+    },
+    {
+      "label": "قناة التقديم",
+      "table": "c",
+      "column": "قناة التقديم"
+    },
+    {
+      "label": "تاريخ الاستلام",
+      "table": "c",
+      "column": "تاريخ الاستلام"
+    }
+  ],
+  "pages": [
+    {
+      "name": "أداء الشركات",
+      "widgets": [
+        {
+          "title": "عدد الشركات",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'عدد الشركات' AS label, COUNT(DISTINCT [الشركة]) AS value FROM {c}",
+          "sample": {
+            "value": "1,020"
+          }
+        },
+        {
+          "title": "متوسط الشكاوى لكل شركة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط الشكاوى لكل شركة' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT [الشركة]), 0) AS value FROM {c}",
+          "sample": {
+            "value": "54.6"
+          }
+        },
+        {
+          "title": "متوسط درجة السمعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط درجة السمعة' AS label, AVG(k.r) AS value FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k",
+          "sample": {
+            "value": "74.3"
+          }
+        },
+        {
+          "title": "متوسط الحصة السوقية",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط الحصة السوقية' AS label, AVG(k.s) AS value FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k",
+          "sample": {
+            "value": "8.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الشركات ذات إجراءات تنظيمية",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الشركات ذات إجراءات تنظيمية' AS label, 100.0 * SUM(CASE WHEN k.e = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k",
+          "sample": {
+            "value": "18.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الشكاوى لكل 1٪ من الحصة السوقية",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط الشكاوى لكل 1٪ من الحصة السوقية' AS label, AVG(1.0 * k.n / NULLIF(k.s, 0)) AS value FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k",
+          "sample": {
+            "value": "1,540"
+          }
+        },
+        {
+          "title": "أعلى الشركات في عدد الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 15 [الشركة] AS [الشركة], COUNT(*) AS [الشكاوى] FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة] ORDER BY [الشكاوى] DESC",
+          "xKey": "الشركة",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشركة أ",
+              "الشركة ب",
+              "الشركة ج",
+              "الشركة د",
+              "الشركة هـ",
+              "الشركة و"
+            ],
+            "series": [
+              [
+                86,
+                84,
+                81,
+                79,
+                77,
+                76
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى الشركات في الشكاوى لكل 1٪ من الحصة السوقية",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 15 k.co AS [الشركة], 1.0 * k.n / NULLIF(k.s, 0) AS [الشكاوى لكل 1٪ حصة] FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k WHERE k.s > 0 ORDER BY [الشكاوى لكل 1٪ حصة] DESC",
+          "xKey": "الشركة",
+          "yKey": "الشكاوى لكل 1٪ حصة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشركة ز",
+              "الشركة ح",
+              "الشركة ط",
+              "الشركة ي",
+              "الشركة ك",
+              "الشركة ل"
+            ],
+            "series": [
+              [
+                7420,
+                7130,
+                6980,
+                6850,
+                6710,
+                6540
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى حسب حجم الشركة",
+          "type": "pie",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT [حجم الشركة] AS label, COUNT(*) AS value FROM {c} WHERE [حجم الشركة] IS NOT NULL GROUP BY [حجم الشركة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "صغيرة",
+              "متوسطة",
+              "كبيرة"
+            ],
+            "values": [
+              39180,
+              11050,
+              5460
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الشكاوى حسب سجل الإجراءات التنظيمية",
+          "type": "pie",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT [إجراءات تنظيمية سابقة] AS label, COUNT(*) AS value FROM {c} WHERE [إجراءات تنظيمية سابقة] IS NOT NULL GROUP BY [إجراءات تنظيمية سابقة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "لا",
+              "نعم"
+            ],
+            "values": [
+              44940,
+              10750
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الشكاوى حسب فئة السمعة",
+          "type": "pie",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT b.label, b.value FROM (SELECT CASE WHEN [درجة السمعة] >= 90 THEN 1 WHEN [درجة السمعة] >= 75 THEN 2 WHEN [درجة السمعة] >= 60 THEN 3 ELSE 4 END AS o, CASE WHEN [درجة السمعة] >= 90 THEN N'ممتازة' WHEN [درجة السمعة] >= 75 THEN N'عالية' WHEN [درجة السمعة] >= 60 THEN N'متوسطة' ELSE N'منخفضة' END AS label, COUNT(*) AS value FROM {c} WHERE [درجة السمعة] IS NOT NULL GROUP BY CASE WHEN [درجة السمعة] >= 90 THEN 1 WHEN [درجة السمعة] >= 75 THEN 2 WHEN [درجة السمعة] >= 60 THEN 3 ELSE 4 END, CASE WHEN [درجة السمعة] >= 90 THEN N'ممتازة' WHEN [درجة السمعة] >= 75 THEN N'عالية' WHEN [درجة السمعة] >= 60 THEN N'متوسطة' ELSE N'منخفضة' END) b ORDER BY b.o",
+          "sample": {
+            "x": [
+              "ممتازة",
+              "عالية",
+              "متوسطة",
+              "منخفضة"
+            ],
+            "values": [
+              15820,
+              18930,
+              13600,
+              7340
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "أداء الشركات",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 k.co AS [الشركة], k.z AS [حجم الشركة], k.n AS [الشكاوى], 100.0 * k.t / NULLIF(k.n, 0) AS [نسبة الاستجابة في الموعد], k.d AS [متوسط أيام الاستجابة], k.r AS [درجة السمعة], k.s AS [الحصة السوقية], k.e AS [إجراءات تنظيمية سابقة], 1.0 * k.n / NULLIF(k.s, 0) AS [الشكاوى لكل 1٪ حصة] FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k ORDER BY k.n DESC",
+          "sample": {
+            "columns": [
+              [
+                "الشركة",
+                "text"
+              ],
+              [
+                "حجم الشركة",
+                "text"
+              ],
+              [
+                "الشكاوى",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام الاستجابة",
+                "number"
+              ],
+              [
+                "درجة السمعة",
+                "number"
+              ],
+              [
+                "الحصة السوقية",
+                "number"
+              ],
+              [
+                "إجراءات تنظيمية سابقة",
+                "text"
+              ],
+              [
+                "الشكاوى لكل 1٪ حصة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الشركة أ",
+                "صغيرة",
+                "86",
+                "94.2",
+                "14.3",
+                "62",
+                "1.1",
+                "لا",
+                "7,820"
+              ],
+              [
+                "الشركة ب",
+                "صغيرة",
+                "84",
+                "91.7",
+                "15.1",
+                "71",
+                "1.2",
+                "نعم",
+                "7,000"
+              ],
+              [
+                "الشركة ج",
+                "متوسطة",
+                "81",
+                "96.3",
+                "13.8",
+                "84",
+                "6.4",
+                "لا",
+                "1,266"
+              ],
+              [
+                "الشركة د",
+                "كبيرة",
+                "79",
+                "92.4",
+                "14.9",
+                "56",
+                "18.2",
+                "لا",
+                "434"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "كفاءة الاستجابة",
+      "widgets": [
+        {
+          "title": "نسبة الاستجابة في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الاستجابة في الموعد' AS label, 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "93.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط أيام الاستجابة' AS label, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS value FROM {c}",
+          "sample": {
+            "value": "14.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الرد العلني",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الرد العلني' AS label, 100.0 * SUM(CASE WHEN [رد علني] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "4.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الشكاوى المغلقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الشكاوى المغلقة' AS label, 100.0 * SUM(CASE WHEN [رد الشركة للمستهلك] <> N'قيد المعالجة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "97.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الاستجابة في الموعد حسب حجم الشركة",
+          "type": "bar",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT b.[حجم الشركة], b.[نسبة الاستجابة في الموعد] FROM (SELECT CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END AS o, [حجم الشركة] AS [حجم الشركة], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد] FROM {c} WHERE [حجم الشركة] IS NOT NULL GROUP BY CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END, [حجم الشركة]) b ORDER BY b.o",
+          "xKey": "حجم الشركة",
+          "yKey": "نسبة الاستجابة في الموعد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صغيرة",
+              "متوسطة",
+              "كبيرة"
+            ],
+            "series": [
+              [
+                93.3,
+                93.0,
+                92.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة حسب حجم الشركة",
+          "type": "bar",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT b.[حجم الشركة], b.[متوسط أيام الاستجابة] FROM (SELECT CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END AS o, [حجم الشركة] AS [حجم الشركة], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [حجم الشركة] IS NOT NULL GROUP BY CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END, [حجم الشركة]) b ORDER BY b.o",
+          "xKey": "حجم الشركة",
+          "yKey": "متوسط أيام الاستجابة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صغيرة",
+              "متوسطة",
+              "كبيرة"
+            ],
+            "series": [
+              [
+                14.5,
+                14.7,
+                14.9
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الاستجابة في الموعد حسب سجل الإجراءات التنظيمية",
+          "type": "bar",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT [إجراءات تنظيمية سابقة] AS [إجراءات تنظيمية سابقة], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد] FROM {c} WHERE [إجراءات تنظيمية سابقة] IS NOT NULL GROUP BY [إجراءات تنظيمية سابقة] ORDER BY [إجراءات تنظيمية سابقة]",
+          "xKey": "إجراءات تنظيمية سابقة",
+          "yKey": "نسبة الاستجابة في الموعد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "لا",
+              "نعم"
+            ],
+            "series": [
+              [
+                93.4,
+                91.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "درجة السمعة مقابل نسبة الاستجابة في الموعد",
+          "type": "scatter",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 300 k.co AS label, k.r AS x, 100.0 * k.t / NULLIF(k.n, 0) AS y FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k WHERE k.r IS NOT NULL ORDER BY k.n DESC",
+          "sample": {
+            "points": [
+              [
+                "الشركة أ",
+                62,
+                94.2
+              ],
+              [
+                "الشركة ب",
+                71,
+                91.7
+              ],
+              [
+                "الشركة ج",
+                84,
+                96.3
+              ],
+              [
+                "الشركة د",
+                56,
+                92.4
+              ],
+              [
+                "الشركة هـ",
+                93,
+                89.5
+              ],
+              [
+                "الشركة و",
+                78,
+                95.1
+              ],
+              [
+                "الشركة ز",
+                66,
+                97.4
+              ],
+              [
+                "الشركة ح",
+                88,
+                90.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الحصة السوقية مقابل عدد الشكاوى",
+          "type": "scatter",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 300 k.co AS label, k.s AS x, k.n AS y FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k WHERE k.s IS NOT NULL ORDER BY k.n DESC",
+          "sample": {
+            "points": [
+              [
+                "الشركة أ",
+                1.1,
+                86
+              ],
+              [
+                "الشركة ب",
+                1.2,
+                84
+              ],
+              [
+                "الشركة ج",
+                6.4,
+                81
+              ],
+              [
+                "الشركة د",
+                18.2,
+                79
+              ],
+              [
+                "الشركة هـ",
+                0.4,
+                77
+              ],
+              [
+                "الشركة و",
+                9.6,
+                76
+              ],
+              [
+                "الشركة ز",
+                0.7,
+                52
+              ],
+              [
+                "الشركة ح",
+                14.1,
+                48
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع الشركات حسب عدد الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT b.[عدد الشكاوى], b.[الشركات] FROM (SELECT FLOOR(k.n / 10.0) AS o, CONCAT(FLOOR(k.n / 10.0) * 10, N'–', FLOOR(k.n / 10.0) * 10 + 9) AS [عدد الشكاوى], COUNT(*) AS [الشركات] FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k GROUP BY FLOOR(k.n / 10.0), CONCAT(FLOOR(k.n / 10.0) * 10, N'–', FLOOR(k.n / 10.0) * 10 + 9)) b ORDER BY b.o",
+          "xKey": "عدد الشكاوى",
+          "yKey": "الشركات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "20–29",
+              "30–39",
+              "40–49",
+              "50–59",
+              "60–69",
+              "70–79",
+              "80–89"
+            ],
+            "series": [
+              [
+                14,
+                61,
+                238,
+                372,
+                251,
+                74,
+                10
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "توزيع الشركات حسب نسبة الاستجابة في الموعد",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT b.[نسبة الاستجابة في الموعد], b.[الشركات] FROM (SELECT CASE WHEN 100.0 * k.t / NULLIF(k.n, 0) < 80 THEN 1 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 85 THEN 2 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 90 THEN 3 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 95 THEN 4 ELSE 5 END AS o, CASE WHEN 100.0 * k.t / NULLIF(k.n, 0) < 80 THEN N'أقل من 80٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 85 THEN N'80–85٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 90 THEN N'85–90٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 95 THEN N'90–95٪' ELSE N'95٪ فأكثر' END AS [نسبة الاستجابة في الموعد], COUNT(*) AS [الشركات] FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k GROUP BY CASE WHEN 100.0 * k.t / NULLIF(k.n, 0) < 80 THEN 1 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 85 THEN 2 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 90 THEN 3 WHEN 100.0 * k.t / NULLIF(k.n, 0) < 95 THEN 4 ELSE 5 END, CASE WHEN 100.0 * k.t / NULLIF(k.n, 0) < 80 THEN N'أقل من 80٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 85 THEN N'80–85٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 90 THEN N'85–90٪' WHEN 100.0 * k.t / NULLIF(k.n, 0) < 95 THEN N'90–95٪' ELSE N'95٪ فأكثر' END) b ORDER BY b.o",
+          "xKey": "نسبة الاستجابة في الموعد",
+          "yKey": "الشركات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 80٪",
+              "80–85٪",
+              "85–90٪",
+              "90–95٪",
+              "95٪ فأكثر"
+            ],
+            "series": [
+              [
+                6,
+                38,
+                214,
+                489,
+                273
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة حسب فئة السمعة وحجم الشركة",
+          "type": "table",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT b.[فئة السمعة], b.[صغيرة], b.[متوسطة], b.[كبيرة] FROM (SELECT CASE WHEN [درجة السمعة] >= 90 THEN 1 WHEN [درجة السمعة] >= 75 THEN 2 WHEN [درجة السمعة] >= 60 THEN 3 ELSE 4 END AS o, CASE WHEN [درجة السمعة] >= 90 THEN N'ممتازة' WHEN [درجة السمعة] >= 75 THEN N'عالية' WHEN [درجة السمعة] >= 60 THEN N'متوسطة' ELSE N'منخفضة' END AS [فئة السمعة], AVG(CASE WHEN [حجم الشركة] = N'صغيرة' THEN CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT) END) AS [صغيرة], AVG(CASE WHEN [حجم الشركة] = N'متوسطة' THEN CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT) END) AS [متوسطة], AVG(CASE WHEN [حجم الشركة] = N'كبيرة' THEN CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT) END) AS [كبيرة] FROM {c} WHERE [درجة السمعة] IS NOT NULL GROUP BY CASE WHEN [درجة السمعة] >= 90 THEN 1 WHEN [درجة السمعة] >= 75 THEN 2 WHEN [درجة السمعة] >= 60 THEN 3 ELSE 4 END, CASE WHEN [درجة السمعة] >= 90 THEN N'ممتازة' WHEN [درجة السمعة] >= 75 THEN N'عالية' WHEN [درجة السمعة] >= 60 THEN N'متوسطة' ELSE N'منخفضة' END) b ORDER BY b.o",
+          "sample": {
+            "columns": [
+              [
+                "فئة السمعة",
+                "text"
+              ],
+              [
+                "صغيرة",
+                "number"
+              ],
+              [
+                "متوسطة",
+                "number"
+              ],
+              [
+                "كبيرة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "ممتازة",
+                "14.4",
+                "14.9",
+                "14.2"
+              ],
+              [
+                "عالية",
+                "14.6",
+                "14.5",
+                "14.8"
+              ],
+              [
+                "متوسطة",
+                "14.5",
+                "14.7",
+                "15.0"
+              ],
+              [
+                "منخفضة",
+                "14.8",
+                "14.6",
+                "15.3"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نتيجة رد الشركة حسب حجم الشركة",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT b.[حجم الشركة], b.[إغلاق مع توضيح], b.[إغلاق مع تعويض مالي], b.[إغلاق مع تعويض غير مالي], b.[قيد المعالجة] FROM (SELECT CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END AS o, [حجم الشركة] AS [حجم الشركة], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع توضيح' THEN 1 ELSE 0 END) AS [إغلاق مع توضيح], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض غير مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض غير مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة] FROM {c} WHERE [حجم الشركة] IS NOT NULL GROUP BY CASE [حجم الشركة] WHEN N'صغيرة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END, [حجم الشركة]) b ORDER BY b.o",
+          "xKey": "حجم الشركة",
+          "series": [
+            {
+              "key": "إغلاق مع توضيح",
+              "label": "إغلاق مع توضيح"
+            },
+            {
+              "key": "إغلاق مع تعويض مالي",
+              "label": "إغلاق مع تعويض مالي"
+            },
+            {
+              "key": "إغلاق مع تعويض غير مالي",
+              "label": "إغلاق مع تعويض غير مالي"
+            },
+            {
+              "key": "قيد المعالجة",
+              "label": "قيد المعالجة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "صغيرة",
+              "متوسطة",
+              "كبيرة"
+            ],
+            "series": [
+              [
+                26170,
+                7380,
+                3650
+              ],
+              [
+                9200,
+                2600,
+                1280
+              ],
+              [
+                3010,
+                860,
+                430
+              ],
+              [
+                800,
+                210,
+                100
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشركات الأقل التزامًا بموعد الاستجابة",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 k.co AS [الشركة], k.n AS [الشكاوى], k.d AS [متوسط أيام الاستجابة], 100.0 * k.t / NULLIF(k.n, 0) AS [نسبة الاستجابة في الموعد], k.z AS [حجم الشركة] FROM (SELECT [الشركة] AS co, COUNT(*) AS n, SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) AS t, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS d, MAX([الحصة السوقية]) AS s, MAX([درجة السمعة]) AS r, MAX([حجم الشركة]) AS z, MAX([إجراءات تنظيمية سابقة]) AS e FROM {c} WHERE [الشركة] IS NOT NULL GROUP BY [الشركة]) k WHERE k.n >= 5 ORDER BY [نسبة الاستجابة في الموعد], k.d DESC",
+          "sample": {
+            "columns": [
+              [
+                "الشركة",
+                "text"
+              ],
+              [
+                "الشكاوى",
+                "number"
+              ],
+              [
+                "متوسط أيام الاستجابة",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة في الموعد",
+                "number"
+              ],
+              [
+                "حجم الشركة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "الشركة م",
+                "52",
+                "14.1",
+                "79.8",
+                "صغيرة"
+              ],
+              [
+                "الشركة ن",
+                "47",
+                "16.9",
+                "82.6",
+                "صغيرة"
+              ],
+              [
+                "الشركة س",
+                "58",
+                "15.4",
+                "83.1",
+                "متوسطة"
+              ],
+              [
+                "الشركة ع",
+                "61",
+                "14.8",
+                "84.0",
+                "صغيرة"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الجغرافيا",
+      "widgets": [
+        {
+          "title": "إجمالي الشكاوى",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'إجمالي الشكاوى' AS label, COUNT(DISTINCT [رقم الشكوى]) AS value FROM {c}",
+          "sample": {
+            "value": "55,690"
+          }
+        },
+        {
+          "title": "عدد الولايات",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'عدد الولايات' AS label, COUNT(DISTINCT [الولاية]) AS value FROM {c}",
+          "sample": {
+            "value": "52"
+          }
+        },
+        {
+          "title": "عدد الأقسام الجغرافية",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'عدد الأقسام الجغرافية' AS label, COUNT(DISTINCT [القسم الجغرافي]) AS value FROM {c}",
+          "sample": {
+            "value": "10"
+          }
+        },
+        {
+          "title": "حصة الإقليم الأكثر شكاوى",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT TOP 1 [الإقليم] AS label, 100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS value FROM {c} WHERE [الإقليم] IS NOT NULL GROUP BY [الإقليم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "value": "36.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الشكاوى حسب الإقليم",
+          "type": "bar",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT TOP 12 [الإقليم] AS [الإقليم], COUNT(*) AS [الشكاوى] FROM {c} WHERE [الإقليم] IS NOT NULL GROUP BY [الإقليم] ORDER BY [الشكاوى] DESC",
+          "xKey": "الإقليم",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الجنوبية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية الشرقية",
+              "المنطقة الوسطى"
+            ],
+            "series": [
+              [
+                20160,
+                17830,
+                11480,
+                6220
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى حسب القسم الجغرافي",
+          "type": "bar",
+          "span": 8,
+          "table": "c",
+          "sql": "SELECT TOP 15 [القسم الجغرافي] AS [القسم الجغرافي], COUNT(*) AS [الشكاوى] FROM {c} WHERE [القسم الجغرافي] IS NOT NULL GROUP BY [القسم الجغرافي] ORDER BY [الشكاوى] DESC",
+          "xKey": "القسم الجغرافي",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القسم 1",
+              "القسم 2",
+              "القسم 3",
+              "القسم 4",
+              "القسم 5",
+              "القسم 6",
+              "القسم 7",
+              "القسم 8",
+              "القسم 9",
+              "القسم 10"
+            ],
+            "series": [
+              [
+                14020,
+                14010,
+                8050,
+                4960,
+                4520,
+                3640,
+                3430,
+                1540,
+                1220,
+                300
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى الولايات في الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 15 [الولاية] AS [الولاية], COUNT(*) AS [الشكاوى] FROM {c} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY [الشكاوى] DESC",
+          "xKey": "الولاية",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الولاية أ",
+              "الولاية ب",
+              "الولاية ج",
+              "الولاية د",
+              "الولاية هـ",
+              "الولاية و"
+            ],
+            "series": [
+              [
+                11930,
+                5840,
+                4210,
+                3960,
+                2640,
+                2290
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى المغلقة وقيد المعالجة حسب الولاية",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [الولاية] AS [الولاية], SUM(CASE WHEN [رد الشركة للمستهلك] <> N'قيد المعالجة' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [رد الشركة للمستهلك] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة] FROM {c} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY COUNT(*) DESC",
+          "xKey": "الولاية",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "قيد المعالجة",
+              "label": "قيد المعالجة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الولاية أ",
+              "الولاية ب",
+              "الولاية ج",
+              "الولاية د",
+              "الولاية هـ",
+              "الولاية و"
+            ],
+            "series": [
+              [
+                11590,
+                5680,
+                4100,
+                3850,
+                2570,
+                2230
+              ],
+              [
+                340,
+                160,
+                110,
+                110,
+                70,
+                60
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نتائج إغلاق الشكاوى حسب الإقليم",
+          "type": "bar",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 12 [الإقليم] AS [الإقليم], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع توضيح' THEN 1 ELSE 0 END) AS [إغلاق مع توضيح], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض غير مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض غير مالي] FROM {c} WHERE [الإقليم] IS NOT NULL GROUP BY [الإقليم] ORDER BY COUNT(*) DESC",
+          "xKey": "الإقليم",
+          "series": [
+            {
+              "key": "إغلاق مع توضيح",
+              "label": "إغلاق مع توضيح"
+            },
+            {
+              "key": "إغلاق مع تعويض مالي",
+              "label": "إغلاق مع تعويض مالي"
+            },
+            {
+              "key": "إغلاق مع تعويض غير مالي",
+              "label": "إغلاق مع تعويض غير مالي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الجنوبية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية الشرقية",
+              "المنطقة الوسطى"
+            ],
+            "series": [
+              [
+                13440,
+                11870,
+                7650,
+                4160
+              ],
+              [
+                4730,
+                4190,
+                2710,
+                1450
+              ],
+              [
+                1520,
+                1340,
+                860,
+                470
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "مؤشرات الشكاوى حسب الولاية",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 [الولاية] AS [الولاية], MAX([الإقليم]) AS [الإقليم], COUNT(*) AS [الشكاوى], COUNT(DISTINCT [الشركة]) AS [الشركات], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY [الشكاوى] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الولاية",
+                "text"
+              ],
+              [
+                "الإقليم",
+                "text"
+              ],
+              [
+                "الشكاوى",
+                "number"
+              ],
+              [
+                "الشركات",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام الاستجابة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الولاية أ",
+                "المنطقة الغربية",
+                "11,930",
+                "842",
+                "92.8",
+                "14.5"
+              ],
+              [
+                "الولاية ب",
+                "المنطقة الجنوبية",
+                "5,840",
+                "611",
+                "93.6",
+                "14.7"
+              ],
+              [
+                "الولاية ج",
+                "المنطقة الجنوبية",
+                "4,210",
+                "540",
+                "93.0",
+                "14.4"
+              ],
+              [
+                "الولاية د",
+                "المنطقة الشمالية الشرقية",
+                "3,960",
+                "522",
+                "92.5",
+                "14.8"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
