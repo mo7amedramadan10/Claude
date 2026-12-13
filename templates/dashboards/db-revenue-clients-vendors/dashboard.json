@@ -1,0 +1,1107 @@
+{
+  "id": "db-revenue-clients-vendors",
+  "category": "finance",
+  "name": "مصادر الإيراد والعملاء والموردون",
+  "nameEn": "Revenue Sources, Clients and Vendors",
+  "description": "عدد المعاملات وقيمتها، والإيراد حسب الحساب ونوع المعاملة والوصف والإيراد المتكرر وغير المتكرر، وأعلى العملاء والموردين ونموهم عن العام السابق، مع الاتجاه الشهري للإيراد والمصروفات",
+  "descriptionEn": "Transaction counts and value, revenue by account, transaction type, memo and recurring vs non-recurring, top clients and vendors with year-over-year growth, and monthly revenue and expense trends",
+  "similar": [
+    "db-budget-vs-actual-variance",
+    "db-multi-year-pnl-growth"
+  ],
+  "tables": [
+    {
+      "key": "ledger",
+      "name": "القيود المالية",
+      "grain": "صف لكل معاملة فعلية أو بند موازنة لحساب في تاريخ (من النظام المالي ونظام الموازنة)",
+      "columns": [
+        {
+          "name": "رقم القيد",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للقيد في النظام المالي (معاملة فعلية أو بند موازنة)."
+        },
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ المعاملة الفعلية، أو الشهر الذي يخصه بند الموازنة."
+        },
+        {
+          "name": "السيناريو",
+          "type": "text",
+          "values": [
+            "فعلي",
+            "موازنة"
+          ],
+          "note": "«فعلي» للمعاملات المسجّلة و«موازنة» للمبالغ المخططة."
+        },
+        {
+          "name": "نوع المعاملة",
+          "type": "text",
+          "values": [
+            "فاتورة بيع",
+            "فاتورة مورد",
+            "إيداع",
+            "قيد يومية",
+            "مصروف"
+          ],
+          "note": "نوع المستند المحاسبي للمعاملة الفعلية (فارغ لبنود الموازنة)."
+        },
+        {
+          "name": "الحساب",
+          "type": "text",
+          "note": "رقم الحساب واسمه في دليل الحسابات (مثل: 40100 إيراد الاشتراكات)."
+        },
+        {
+          "name": "نوع الحساب",
+          "type": "text",
+          "values": [
+            "إيراد",
+            "مصروف"
+          ],
+          "note": "هل الحساب إيراد أم مصروف."
+        },
+        {
+          "name": "الطرف",
+          "type": "text",
+          "concept": "customer",
+          "note": "العميل في معاملات الإيراد، والمورد في معاملات المصروف (فارغ لبنود الموازنة)."
+        },
+        {
+          "name": "الوصف",
+          "type": "text",
+          "note": "وصف المعاملة أو المذكرة (اشتراكات شهرية، الرواتب، ترخيص المنتج…)."
+        },
+        {
+          "name": "نوع الإيراد",
+          "type": "text",
+          "values": [
+            "متكرر",
+            "غير متكرر",
+            "أخرى"
+          ],
+          "note": "طبيعة الإيراد لحسابات الإيراد (فارغ للمصروفات)."
+        },
+        {
+          "name": "المبلغ",
+          "type": "number",
+          "concept": "amount",
+          "note": "مبلغ القيد بعملة البيانات (موجب دائمًا؛ الإشارة تُحدَّد بنوع الحساب)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "ledger",
+      "column": "التاريخ"
+    },
+    {
+      "label": "نوع الحساب",
+      "table": "ledger",
+      "column": "نوع الحساب"
+    },
+    {
+      "label": "نوع المعاملة",
+      "table": "ledger",
+      "column": "نوع المعاملة"
+    },
+    {
+      "label": "الحساب",
+      "table": "ledger",
+      "column": "الحساب"
+    },
+    {
+      "label": "الطرف",
+      "table": "ledger",
+      "column": "الطرف"
+    },
+    {
+      "label": "نوع الإيراد",
+      "table": "ledger",
+      "column": "نوع الإيراد"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المعاملات ومصادر الإيراد",
+      "widgets": [
+        {
+          "title": "عدد المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد المعاملات' AS label, COUNT(CASE WHEN [السيناريو] = N'فعلي' THEN [رقم القيد] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "1,612"
+          }
+        },
+        {
+          "title": "معاملات الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'معاملات الإيراد' AS label, COUNT(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [رقم القيد] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "448"
+          }
+        },
+        {
+          "title": "معاملات المصروف",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'معاملات المصروف' AS label, COUNT(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [رقم القيد] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "1,164"
+          }
+        },
+        {
+          "title": "إجمالي قيمة المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'إجمالي قيمة المعاملات' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "50.5",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الإيراد الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "24.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) / NULLIF(COUNT(CASE WHEN [السيناريو] = N'فعلي' THEN [رقم القيد] END), 0) AS value FROM {ledger}",
+          "sample": {
+            "value": "31,330"
+          }
+        },
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [الطرف] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "17"
+          }
+        },
+        {
+          "title": "عدد الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [الطرف] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "34"
+          }
+        },
+        {
+          "title": "الإيراد حسب الحساب",
+          "type": "pie",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT [الحساب] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الحساب] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "40100 إيراد الاشتراكات",
+              "40200 إيراد تراخيص المنتج",
+              "70100 إيراد الفوائد"
+            ],
+            "values": [
+              19.4,
+              5.05,
+              0.15
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع المعاملة",
+          "type": "pie",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT [نوع المعاملة] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [نوع المعاملة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "فاتورة بيع",
+              "إيداع"
+            ],
+            "values": [
+              24.45,
+              0.15
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد المتكرر وغير المتكرر",
+          "type": "pie",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT [نوع الإيراد] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [نوع الإيراد] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "متكرر",
+              "غير متكرر",
+              "أخرى"
+            ],
+            "values": [
+              19.4,
+              5.05,
+              0.15
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد حسب الوصف",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الوصف] AS [الوصف], SUM([المبلغ]) AS [الإيراد] FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الوصف] ORDER BY [الإيراد] DESC",
+          "xKey": "الوصف",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "اشتراكات سنوية",
+              "اشتراكات شهرية",
+              "ترخيص المنتج للمؤسسات",
+              "فوائد بنكية"
+            ],
+            "series": [
+              [
+                12.6,
+                6.8,
+                5.05,
+                0.15
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي مقابل الموازنة حسب الحساب",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [الحساب] AS [الحساب], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الموازن] FROM {ledger} WHERE [نوع الحساب] = N'إيراد' GROUP BY [الحساب] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "الحساب",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "الإيراد الموازن",
+              "label": "الإيراد الموازن"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "40100 إيراد الاشتراكات",
+              "40200 إيراد تراخيص المنتج",
+              "70100 إيراد الفوائد"
+            ],
+            "series": [
+              [
+                19.4,
+                5.05,
+                0.15
+              ],
+              [
+                17.9,
+                5.8,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الشهري حسب نوع الإيراد",
+          "type": "line",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND [نوع الإيراد] = N'متكرر' THEN [المبلغ] ELSE 0 END) AS [متكرر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND [نوع الإيراد] = N'غير متكرر' THEN [المبلغ] ELSE 0 END) AS [غير متكرر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND [نوع الإيراد] = N'أخرى' THEN [المبلغ] ELSE 0 END) AS [أخرى] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "متكرر",
+              "label": "متكرر"
+            },
+            {
+              "key": "غير متكرر",
+              "label": "غير متكرر"
+            },
+            {
+              "key": "أخرى",
+              "label": "أخرى"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.64,
+                0.66,
+                0.69,
+                0.71,
+                0.73,
+                0.75,
+                0.79,
+                0.81,
+                0.83,
+                0.85,
+                0.88,
+                0.91
+              ],
+              [
+                0.17,
+                0.18,
+                0.18,
+                0.18,
+                0.19,
+                0.19,
+                0.2,
+                0.2,
+                0.2,
+                0.21,
+                0.21,
+                0.22
+              ],
+              [
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01,
+                0.01
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "العملاء",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [الطرف] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "17"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط الإيراد لكل عميل' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [الطرف] END), 0) AS value FROM {ledger}",
+          "sample": {
+            "value": "1.45",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نمو الإيراد عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نمو الإيراد عن العام السابق' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m",
+          "sample": {
+            "value": "44.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط معاملات الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط معاملات الإيراد لكل عميل' AS label, ROUND(1.0 * COUNT(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [رقم القيد] END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [الطرف] END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "26.4"
+          }
+        },
+        {
+          "title": "أعلى العملاء حسب الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الطرف] AS [العميل], SUM([المبلغ]) AS [الإيراد] FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الطرف] ORDER BY [الإيراد] DESC",
+          "xKey": "العميل",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العميل أ",
+              "العميل ب",
+              "العميل ج",
+              "العميل د",
+              "العميل هـ",
+              "العميل و",
+              "العميل ز",
+              "العميل ح"
+            ],
+            "series": [
+              [
+                6.1,
+                4.4,
+                2.6,
+                2.2,
+                1.4,
+                1.3,
+                1.2,
+                1.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إيراد أعلى العملاء: العام الأخير مقابل السابق",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الطرف] AS [العميل], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [العام الأخير], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) AS [العام السابق] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الطرف] ORDER BY [العام الأخير] DESC",
+          "xKey": "العميل",
+          "series": [
+            {
+              "key": "العام الأخير",
+              "label": "العام الأخير"
+            },
+            {
+              "key": "العام السابق",
+              "label": "العام السابق"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العميل أ",
+              "العميل ب",
+              "العميل ج",
+              "العميل د",
+              "العميل هـ",
+              "العميل و"
+            ],
+            "series": [
+              [
+                2.9,
+                2.0,
+                1.2,
+                1.0,
+                0.65,
+                0.6
+              ],
+              [
+                2.2,
+                1.6,
+                0.9,
+                0.75,
+                0.42,
+                0.45
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "العملاء: عدد المعاملات مقابل الإيراد",
+          "type": "scatter",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 20 [الطرف] AS label, COUNT([رقم القيد]) AS x, SUM([المبلغ]) AS y FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الطرف] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "العميل أ",
+                72,
+                6100000
+              ],
+              [
+                "العميل ب",
+                44,
+                4400000
+              ],
+              [
+                "العميل ج",
+                44,
+                2600000
+              ],
+              [
+                "العميل د",
+                41,
+                2200000
+              ],
+              [
+                "العميل هـ",
+                33,
+                1400000
+              ],
+              [
+                "العميل و",
+                27,
+                1300000
+              ],
+              [
+                "العميل ز",
+                35,
+                1200000
+              ],
+              [
+                "العميل ح",
+                22,
+                1100000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حصص العملاء من الإيراد",
+          "type": "treemap",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 20 [الطرف] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الطرف] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "العميل أ",
+              "العميل ب",
+              "العميل ج",
+              "العميل د",
+              "العميل هـ",
+              "العميل و",
+              "العميل ز",
+              "العميل ح"
+            ],
+            "values": [
+              6.1,
+              4.4,
+              2.6,
+              2.2,
+              1.4,
+              1.3,
+              1.2,
+              1.1
+            ]
+          }
+        },
+        {
+          "title": "العملاء النشطون شهريًا",
+          "type": "line",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [الطرف] END) AS [العملاء النشطون] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "العملاء النشطون",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                11,
+                11,
+                12,
+                12,
+                12,
+                13,
+                13,
+                14,
+                14,
+                15,
+                15,
+                16
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل إيراد العملاء",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [الطرف] AS [العميل], SUM([المبلغ]) AS [الإيراد], COUNT([رقم القيد]) AS [عدد المعاملات], SUM([المبلغ]) / NULLIF(COUNT([رقم القيد]), 0) AS [متوسط المعاملة], SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [إيراد العام الأخير], ROUND(100.0 * (SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END), 0), 1) AS [النمو عن العام السابق ٪] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' GROUP BY [الطرف] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "عدد المعاملات",
+                "number"
+              ],
+              [
+                "متوسط المعاملة",
+                "number"
+              ],
+              [
+                "إيراد العام الأخير",
+                "number"
+              ],
+              [
+                "النمو عن العام السابق ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل أ",
+                "6,100,000",
+                "72",
+                "84,722",
+                "2,900,000",
+                "31.8"
+              ],
+              [
+                "العميل ب",
+                "4,400,000",
+                "44",
+                "100,000",
+                "2,000,000",
+                "25.0"
+              ],
+              [
+                "العميل ج",
+                "2,600,000",
+                "44",
+                "59,091",
+                "1,200,000",
+                "33.3"
+              ],
+              [
+                "العميل د",
+                "2,200,000",
+                "41",
+                "53,659",
+                "1,000,000",
+                "33.3"
+              ],
+              [
+                "العميل هـ",
+                "1,400,000",
+                "33",
+                "42,424",
+                "650,000",
+                "54.8"
+              ],
+              [
+                "العميل و",
+                "1,300,000",
+                "27",
+                "48,148",
+                "600,000",
+                "33.3"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الموردون والمصروفات",
+      "widgets": [
+        {
+          "title": "المصروفات الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'المصروفات الفعلية' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "25.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [الطرف] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "34"
+          }
+        },
+        {
+          "title": "متوسط المصروف لكل مورد",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط المصروف لكل مورد' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [الطرف] END), 0) AS value FROM {ledger}",
+          "sample": {
+            "value": "762",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نمو المصروفات عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نمو المصروفات عن العام السابق' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m",
+          "sample": {
+            "value": "28.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى الموردين حسب المصروفات",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الطرف] AS [المورد], SUM([المبلغ]) AS [المصروفات] FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [الطرف] ORDER BY [المصروفات] DESC",
+          "xKey": "المورد",
+          "yKey": "المصروفات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مزود خدمات الرواتب",
+              "مورد الأجهزة",
+              "شركة التأمين الصحي",
+              "مزود الاستضافة السحابية",
+              "منصة الإعلانات الرقمية",
+              "مكتب الاستشارات",
+              "مالك المكتب",
+              "بوابة الدفع"
+            ],
+            "series": [
+              [
+                13.9,
+                3.0,
+                2.1,
+                1.7,
+                1.0,
+                0.7,
+                0.6,
+                0.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مصروفات أعلى الموردين: العام الأخير مقابل السابق",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الطرف] AS [المورد], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [العام الأخير], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) AS [العام السابق] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [الطرف] ORDER BY [العام الأخير] DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "العام الأخير",
+              "label": "العام الأخير"
+            },
+            {
+              "key": "العام السابق",
+              "label": "العام السابق"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مزود خدمات الرواتب",
+              "مورد الأجهزة",
+              "شركة التأمين الصحي",
+              "مزود الاستضافة السحابية",
+              "منصة الإعلانات الرقمية",
+              "مكتب الاستشارات"
+            ],
+            "series": [
+              [
+                6.2,
+                1.35,
+                0.95,
+                0.8,
+                0.42,
+                0.3
+              ],
+              [
+                4.8,
+                1.05,
+                0.75,
+                0.6,
+                0.38,
+                0.25
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات حسب نوع المعاملة",
+          "type": "pie",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT [نوع المعاملة] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [نوع المعاملة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "فاتورة مورد",
+              "قيد يومية",
+              "مصروف"
+            ],
+            "values": [
+              25.4,
+              0.4,
+              0.1
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المصروفات حسب الوصف",
+          "type": "bar",
+          "span": 8,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [الوصف] AS [الوصف], SUM([المبلغ]) AS [المصروفات] FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [الوصف] ORDER BY [المصروفات] DESC",
+          "xKey": "الوصف",
+          "yKey": "المصروفات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الرواتب",
+              "تكاليف تصنيع المنتج",
+              "التأمين الصحي",
+              "الاستضافة السحابية",
+              "عمولات المبيعات",
+              "الإعلانات الرقمية"
+            ],
+            "series": [
+              [
+                11.6,
+                3.0,
+                2.1,
+                1.7,
+                1.6,
+                1.0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد مقابل المصروفات شهريًا",
+          "type": "line",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "المصروفات الفعلية",
+              "label": "المصروفات الفعلية"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.82,
+                0.85,
+                0.88,
+                0.9,
+                0.93,
+                0.95,
+                1.0,
+                1.02,
+                1.04,
+                1.07,
+                1.1,
+                1.14
+              ],
+              [
+                0.93,
+                0.92,
+                0.93,
+                0.94,
+                0.95,
+                0.95,
+                0.98,
+                0.98,
+                0.99,
+                1.0,
+                1.01,
+                1.02
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تفاصيل مصروفات الموردين",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [الطرف] AS [المورد], SUM([المبلغ]) AS [المصروفات], COUNT([رقم القيد]) AS [عدد المعاملات], SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [مصروفات العام الأخير], ROUND(100.0 * (SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN 1 = 1 AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END), 0), 1) AS [النمو عن العام السابق ٪] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [الطرف] ORDER BY [المصروفات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "المصروفات",
+                "number"
+              ],
+              [
+                "عدد المعاملات",
+                "number"
+              ],
+              [
+                "مصروفات العام الأخير",
+                "number"
+              ],
+              [
+                "النمو عن العام السابق ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "مزود خدمات الرواتب",
+                "13,900,000",
+                "72",
+                "6,200,000",
+                "29.2"
+              ],
+              [
+                "مورد الأجهزة",
+                "3,000,000",
+                "66",
+                "1,350,000",
+                "28.6"
+              ],
+              [
+                "شركة التأمين الصحي",
+                "2,100,000",
+                "36",
+                "950,000",
+                "26.7"
+              ],
+              [
+                "مزود الاستضافة السحابية",
+                "1,700,000",
+                "36",
+                "800,000",
+                "33.3"
+              ],
+              [
+                "منصة الإعلانات الرقمية",
+                "1,000,000",
+                "30",
+                "420,000",
+                "10.5"
+              ],
+              [
+                "مكتب الاستشارات",
+                "700,000",
+                "24",
+                "300,000",
+                "20.0"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

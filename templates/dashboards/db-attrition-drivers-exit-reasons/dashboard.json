@@ -1,0 +1,1623 @@
+{
+  "id": "db-attrition-drivers-exit-reasons",
+  "category": "hr",
+  "name": "محركات الاستقالة وأسباب الخروج",
+  "nameEn": "Attrition Drivers & Exit Reasons",
+  "description": "الخروج الطوعي وغير الطوعي ومعدل الاستقالة المتجدد 12 شهرًا، وأسباب الخروج حسب مدة الخدمة، والاستقالة حسب درجة الارتباط وتقييم الأداء، ومقارنة المغادرين بالباقين، وخريطة الأقدمية مع المستوى، والاستقالة حسب الجنس والعمر وفجوة الأجر",
+  "descriptionEn": "Voluntary and involuntary exits, rolling 12-month attrition, exit reasons by tenure, attrition by engagement and performance, leavers vs stayers, tenure-by-level heatmap, and attrition by gender, age and pay gap",
+  "similar": [
+    "db-hr-workforce-planning"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "سجل الموظفين",
+      "grain": "صف لكل موظف حالي أو سابق (من نظام الموارد البشرية)",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الموظف في نظام الموارد البشرية."
+        },
+        {
+          "name": "الوظيفة الرئيسية",
+          "type": "text",
+          "note": "المجموعة الوظيفية العليا التي يتبعها القسم (مثل الإيرادات، العمليات، المنتجات والتقنية، الإدارة العامة)."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم أو الإدارة التي يعمل بها الموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "المسمى الوظيفي للموظف."
+        },
+        {
+          "name": "المستوى",
+          "type": "text",
+          "values": [
+            "المستوى 1",
+            "المستوى 2",
+            "المستوى 3",
+            "المستوى 4",
+            "المستوى 5"
+          ],
+          "note": "المستوى الوظيفي (المستويان 4 و5 قياديان)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة مقر العمل، أو «عن بُعد»."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "غير مفصح"
+          ],
+          "note": "جنس الموظف كما سجّله."
+        },
+        {
+          "name": "تاريخ الميلاد",
+          "type": "date",
+          "note": "تُحسب منه الفئة العمرية."
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ التحاق الموظف بالعمل."
+        },
+        {
+          "name": "تاريخ الخروج",
+          "type": "date",
+          "note": "تاريخ انتهاء الخدمة (فارغ إن كان على رأس العمل)."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "نشط",
+            "غادر"
+          ],
+          "note": "هل الموظف على رأس العمل أم غادر."
+        },
+        {
+          "name": "نوع الخروج",
+          "type": "text",
+          "values": [
+            "طوعي",
+            "غير طوعي"
+          ],
+          "note": "طبيعة انتهاء الخدمة للموظف المغادر (فارغ للنشط)."
+        },
+        {
+          "name": "سبب الخروج",
+          "type": "text",
+          "values": [
+            "النمو الوظيفي",
+            "التعويضات",
+            "التوازن بين العمل والحياة",
+            "العلاقة بالمدير",
+            "الانتقال لمكان آخر",
+            "إعادة الهيكلة",
+            "الأداء",
+            "إلغاء الوظيفة"
+          ],
+          "note": "سبب انتهاء الخدمة المسجّل في مقابلة الخروج أو قرار الإنهاء."
+        },
+        {
+          "name": "الراتب السنوي",
+          "type": "number",
+          "concept": "cost",
+          "note": "الراتب السنوي الإجمالي للموظف."
+        },
+        {
+          "name": "درجة الارتباط",
+          "type": "number",
+          "note": "درجة الارتباط الوظيفي من 1 إلى 5 في آخر استبيان."
+        },
+        {
+          "name": "تقييم الأداء",
+          "type": "number",
+          "note": "آخر تقييم أداء سنوي من 1 إلى 5."
+        },
+        {
+          "name": "أيام الغياب",
+          "type": "number",
+          "note": "أيام الغياب خلال آخر 12 شهرًا."
+        },
+        {
+          "name": "درجة خطر الاستقالة",
+          "type": "number",
+          "note": "درجة خطر الاستقالة كما يحسبها نظام الموارد البشرية (1 إلى 10)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "الوظيفة الرئيسية",
+      "table": "employees",
+      "column": "الوظيفة الرئيسية"
+    },
+    {
+      "label": "الدولة",
+      "table": "employees",
+      "column": "الدولة"
+    },
+    {
+      "label": "المستوى",
+      "table": "employees",
+      "column": "المستوى"
+    },
+    {
+      "label": "الجنس",
+      "table": "employees",
+      "column": "الجنس"
+    },
+    {
+      "label": "تاريخ التعيين",
+      "table": "employees",
+      "column": "تاريخ التعيين"
+    }
+  ],
+  "pages": [
+    {
+      "name": "أين ومتى نخسر الموظفين",
+      "widgets": [
+        {
+          "title": "حالات الخروج",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'حالات الخروج' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sample": {
+            "value": "268"
+          }
+        },
+        {
+          "title": "معدل الاستقالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}",
+          "sample": {
+            "value": "17.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة الطوعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة الطوعية' AS label, 100.0 * SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}",
+          "sample": {
+            "value": "6.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة المتجدد 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة المتجدد 12 شهرًا' AS label, 100.0 * SUM(CASE WHEN [تاريخ الخروج] > DATEADD(MONTH, -12, d.m) AND [تاريخ الخروج] <= d.m THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التعيين] <= d.m AND ([تاريخ الخروج] IS NULL OR [تاريخ الخروج] > d.m) THEN 1 ELSE 0 END), 0) AS value FROM {employees} CROSS JOIN (SELECT MAX([تاريخ الخروج]) AS m FROM {employees}) d",
+          "sample": {
+            "value": "15.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الموظفون عالو الخطورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الموظفون عالو الخطورة' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [درجة خطر الاستقالة] >= 7",
+          "sample": {
+            "value": "196"
+          }
+        },
+        {
+          "title": "متوسط الأقدمية عند الخروج",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الأقدمية عند الخروج' AS label, AVG(CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT)) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sample": {
+            "value": "29.6",
+            "unit": "شهر"
+          }
+        },
+        {
+          "title": "معدل الاستقالة المتجدد 12 شهرًا حسب الشهر",
+          "type": "line",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT x.[الشهر], x.[الإجمالي], x.[الطوعي], x.[غير الطوعي] FROM (SELECT TOP 24 CONVERT(CHAR(7), mm.me, 120) AS [الشهر], mm.me AS me, 100.0 * (SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ الخروج] > DATEADD(MONTH, -12, mm.me) AND e.[تاريخ الخروج] <= mm.me) / NULLIF((SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ التعيين] <= mm.me AND (e.[تاريخ الخروج] IS NULL OR e.[تاريخ الخروج] > mm.me)), 0) AS [الإجمالي], 100.0 * (SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ الخروج] > DATEADD(MONTH, -12, mm.me) AND e.[تاريخ الخروج] <= mm.me AND e.[نوع الخروج] = N'طوعي') / NULLIF((SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ التعيين] <= mm.me AND (e.[تاريخ الخروج] IS NULL OR e.[تاريخ الخروج] > mm.me)), 0) AS [الطوعي], 100.0 * (SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ الخروج] > DATEADD(MONTH, -12, mm.me) AND e.[تاريخ الخروج] <= mm.me AND e.[نوع الخروج] = N'غير طوعي') / NULLIF((SELECT COUNT(*) FROM {employees} e WHERE e.[تاريخ التعيين] <= mm.me AND (e.[تاريخ الخروج] IS NULL OR e.[تاريخ الخروج] > mm.me)), 0) AS [غير الطوعي] FROM (SELECT DISTINCT EOMONTH([تاريخ الخروج]) AS me FROM {employees} WHERE [تاريخ الخروج] IS NOT NULL) mm ORDER BY mm.me DESC) x ORDER BY x.me",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإجمالي",
+              "label": "الإجمالي"
+            },
+            {
+              "key": "الطوعي",
+              "label": "الطوعي"
+            },
+            {
+              "key": "غير الطوعي",
+              "label": "غير الطوعي"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                4.6,
+                4.8,
+                5.0,
+                5.1,
+                5.3,
+                9.8,
+                12.9,
+                13.4,
+                13.9,
+                14.4,
+                14.9,
+                15.3
+              ],
+              [
+                2.7,
+                2.8,
+                2.9,
+                2.9,
+                3.0,
+                3.2,
+                3.4,
+                3.6,
+                3.8,
+                4.0,
+                4.2,
+                4.4
+              ],
+              [
+                1.9,
+                2.0,
+                2.1,
+                2.2,
+                2.3,
+                6.6,
+                9.5,
+                9.8,
+                10.1,
+                10.4,
+                10.7,
+                10.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حالات الخروج حسب القسم والنوع",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) AS [الخروج الطوعي], SUM(CASE WHEN [نوع الخروج] = N'غير طوعي' THEN 1 ELSE 0 END) AS [الخروج غير الطوعي] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الخروج الطوعي",
+              "label": "الخروج الطوعي"
+            },
+            {
+              "key": "الخروج غير الطوعي",
+              "label": "الخروج غير الطوعي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "الهندسة",
+              "نجاح العملاء",
+              "العمليات",
+              "التسويق",
+              "البيانات والتحليلات",
+              "الموارد البشرية",
+              "المالية"
+            ],
+            "series": [
+              [
+                30,
+                22,
+                17,
+                12,
+                10,
+                5,
+                4,
+                4
+              ],
+              [
+                40,
+                38,
+                26,
+                22,
+                14,
+                8,
+                8,
+                8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حالات الخروج حسب الشهر",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT x.[الشهر], x.[الخروج الطوعي], x.[الخروج غير الطوعي] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ الخروج], 120) AS [الشهر], SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) AS [الخروج الطوعي], SUM(CASE WHEN [نوع الخروج] = N'غير طوعي' THEN 1 ELSE 0 END) AS [الخروج غير الطوعي] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [تاريخ الخروج] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الخروج], 120) ORDER BY CONVERT(CHAR(7), [تاريخ الخروج], 120) DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الخروج الطوعي",
+              "label": "الخروج الطوعي"
+            },
+            {
+              "key": "الخروج غير الطوعي",
+              "label": "الخروج غير الطوعي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                4,
+                3,
+                5,
+                4,
+                3,
+                6,
+                5,
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              [
+                2,
+                1,
+                3,
+                2,
+                2,
+                82,
+                23,
+                4,
+                3,
+                5,
+                6,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الدولة",
+          "type": "bar",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [معدل الاستقالة] DESC",
+          "xKey": "الدولة",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عن بُعد",
+              "مصر",
+              "الأردن",
+              "الإمارات",
+              "السعودية",
+              "البحرين"
+            ],
+            "series": [
+              [
+                22.6,
+                19.4,
+                18.1,
+                17.5,
+                16.9,
+                13.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب المستوى",
+          "type": "bar",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [المستوى] AS [المستوى], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [المستوى] IS NOT NULL GROUP BY [المستوى] ORDER BY [المستوى]",
+          "xKey": "المستوى",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستوى 1",
+              "المستوى 2",
+              "المستوى 3",
+              "المستوى 4",
+              "المستوى 5"
+            ],
+            "series": [
+              [
+                21.3,
+                19.6,
+                17.2,
+                15.8,
+                14.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "خريطة الاستقالة حسب الأقدمية والمستوى",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT b.[مدة الخدمة], b.[المستوى 1], b.[المستوى 2], b.[المستوى 3], b.[المستوى 4], b.[المستوى 5] FROM (SELECT CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END AS [مدة الخدمة], MIN(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN 1 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN 2 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN 3 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN 4 ELSE 5 END) AS k, 100.0 * SUM(CASE WHEN [المستوى] = N'المستوى 1' AND [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى] = N'المستوى 1' THEN 1 ELSE 0 END), 0) AS [المستوى 1], 100.0 * SUM(CASE WHEN [المستوى] = N'المستوى 2' AND [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى] = N'المستوى 2' THEN 1 ELSE 0 END), 0) AS [المستوى 2], 100.0 * SUM(CASE WHEN [المستوى] = N'المستوى 3' AND [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى] = N'المستوى 3' THEN 1 ELSE 0 END), 0) AS [المستوى 3], 100.0 * SUM(CASE WHEN [المستوى] = N'المستوى 4' AND [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى] = N'المستوى 4' THEN 1 ELSE 0 END), 0) AS [المستوى 4], 100.0 * SUM(CASE WHEN [المستوى] = N'المستوى 5' AND [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى] = N'المستوى 5' THEN 1 ELSE 0 END), 0) AS [المستوى 5] FROM {employees} GROUP BY CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END) b ORDER BY b.k",
+          "sample": {
+            "columns": [
+              [
+                "مدة الخدمة",
+                "text"
+              ],
+              [
+                "المستوى 1",
+                "number"
+              ],
+              [
+                "المستوى 2",
+                "number"
+              ],
+              [
+                "المستوى 3",
+                "number"
+              ],
+              [
+                "المستوى 4",
+                "number"
+              ],
+              [
+                "المستوى 5",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أقل من 6 أشهر",
+                "11.2",
+                "15.4",
+                "17.9",
+                "16.1",
+                "12.0"
+              ],
+              [
+                "6–12 شهرًا",
+                "26.5",
+                "29.8",
+                "22.7",
+                "24.3",
+                "18.6"
+              ],
+              [
+                "سنة إلى سنتين",
+                "18.4",
+                "21.9",
+                "19.2",
+                "13.6",
+                "12.4"
+              ],
+              [
+                "سنتان إلى 5 سنوات",
+                "17.7",
+                "18.3",
+                "16.8",
+                "15.1",
+                "19.3"
+              ],
+              [
+                "5 سنوات فأكثر",
+                "12.1",
+                "13.9",
+                "15.6",
+                "11.8",
+                "14.2"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أسباب الخروج",
+      "widgets": [
+        {
+          "title": "الخروج الطوعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الخروج الطوعي' AS label, COUNT(*) AS value FROM {employees} WHERE [نوع الخروج] = N'طوعي'",
+          "sample": {
+            "value": "104"
+          }
+        },
+        {
+          "title": "الخروج غير الطوعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الخروج غير الطوعي' AS label, COUNT(*) AS value FROM {employees} WHERE [نوع الخروج] = N'غير طوعي'",
+          "sample": {
+            "value": "164"
+          }
+        },
+        {
+          "title": "الخروج بسبب إعادة الهيكلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الخروج بسبب إعادة الهيكلة' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [سبب الخروج] = N'إعادة الهيكلة'",
+          "sample": {
+            "value": "112"
+          }
+        },
+        {
+          "title": "نسبة الخروج في السنة الأولى",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'نسبة الخروج في السنة الأولى' AS label, 100.0 * SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sample": {
+            "value": "23.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حالات الخروج حسب السبب",
+          "type": "pie",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [سبب الخروج] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [سبب الخروج] IS NOT NULL GROUP BY [سبب الخروج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "إعادة الهيكلة",
+              "التعويضات",
+              "الأداء",
+              "التوازن بين العمل والحياة",
+              "النمو الوظيفي",
+              "إلغاء الوظيفة",
+              "الانتقال لمكان آخر",
+              "العلاقة بالمدير"
+            ],
+            "values": [
+              112,
+              30,
+              30,
+              26,
+              24,
+              22,
+              18,
+              6
+            ]
+          }
+        },
+        {
+          "title": "الخروج حسب النوع",
+          "type": "pie",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 5 [نوع الخروج] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [نوع الخروج] IS NOT NULL GROUP BY [نوع الخروج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "غير طوعي",
+              "طوعي"
+            ],
+            "values": [
+              164,
+              104
+            ]
+          }
+        },
+        {
+          "title": "حالات الخروج حسب السبب ومدة الخدمة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [سبب الخروج] AS [سبب الخروج], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN 1 ELSE 0 END) AS [أقل من 6 أشهر], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 6 AND 11 THEN 1 ELSE 0 END) AS [6–12 شهرًا], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 12 AND 23 THEN 1 ELSE 0 END) AS [سنة إلى سنتين], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 24 AND 59 THEN 1 ELSE 0 END) AS [سنتان إلى 5 سنوات], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) >= 60 THEN 1 ELSE 0 END) AS [5 سنوات فأكثر] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [سبب الخروج] IS NOT NULL GROUP BY [سبب الخروج] ORDER BY COUNT(*) DESC",
+          "xKey": "سبب الخروج",
+          "series": [
+            {
+              "key": "أقل من 6 أشهر",
+              "label": "أقل من 6 أشهر"
+            },
+            {
+              "key": "6–12 شهرًا",
+              "label": "6–12 شهرًا"
+            },
+            {
+              "key": "سنة إلى سنتين",
+              "label": "سنة إلى سنتين"
+            },
+            {
+              "key": "سنتان إلى 5 سنوات",
+              "label": "سنتان إلى 5 سنوات"
+            },
+            {
+              "key": "5 سنوات فأكثر",
+              "label": "5 سنوات فأكثر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "إعادة الهيكلة",
+              "التعويضات",
+              "الأداء",
+              "التوازن بين العمل والحياة",
+              "النمو الوظيفي",
+              "إلغاء الوظيفة",
+              "الانتقال لمكان آخر",
+              "العلاقة بالمدير"
+            ],
+            "series": [
+              [
+                6,
+                3,
+                3,
+                4,
+                2,
+                4,
+                3,
+                2
+              ],
+              [
+                12,
+                5,
+                4,
+                4,
+                3,
+                3,
+                3,
+                2
+              ],
+              [
+                22,
+                6,
+                6,
+                6,
+                6,
+                2,
+                3,
+                1
+              ],
+              [
+                44,
+                11,
+                11,
+                9,
+                10,
+                7,
+                5,
+                1
+              ],
+              [
+                28,
+                5,
+                6,
+                3,
+                3,
+                6,
+                4,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الأداء والارتباط حسب سبب الخروج",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [سبب الخروج] AS [سبب الخروج], AVG(CAST([تقييم الأداء] AS FLOAT)) AS [متوسط الأداء], AVG(CAST([درجة الارتباط] AS FLOAT)) AS [متوسط الارتباط] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [سبب الخروج] IS NOT NULL GROUP BY [سبب الخروج] ORDER BY COUNT(*) DESC",
+          "xKey": "سبب الخروج",
+          "series": [
+            {
+              "key": "متوسط الأداء",
+              "label": "متوسط الأداء"
+            },
+            {
+              "key": "متوسط الارتباط",
+              "label": "متوسط الارتباط"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "إعادة الهيكلة",
+              "التعويضات",
+              "الأداء",
+              "التوازن بين العمل والحياة",
+              "النمو الوظيفي",
+              "إلغاء الوظيفة",
+              "الانتقال لمكان آخر",
+              "العلاقة بالمدير"
+            ],
+            "series": [
+              [
+                3.6,
+                3.4,
+                2.1,
+                3.5,
+                3.9,
+                3.4,
+                3.3,
+                3.2
+              ],
+              [
+                3.3,
+                2.4,
+                2.9,
+                2.2,
+                1.9,
+                3.2,
+                3.1,
+                2.0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل أسباب الخروج",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [نوع الخروج] AS [نوع الخروج], [سبب الخروج] AS [سبب الخروج], COUNT(*) AS [حالات الخروج], 100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY [نوع الخروج]), 0) AS [النسبة داخل النوع ٪], SUM(CASE WHEN YEAR([تاريخ الخروج]) = d.y THEN 1 ELSE 0 END) AS [آخر سنة], SUM(CASE WHEN YEAR([تاريخ الخروج]) = d.y - 1 THEN 1 ELSE 0 END) AS [السنة السابقة] FROM {employees} CROSS JOIN (SELECT MAX(YEAR([تاريخ الخروج])) AS y FROM {employees}) d WHERE [حالة الموظف] = N'غادر' AND [سبب الخروج] IS NOT NULL GROUP BY [نوع الخروج], [سبب الخروج] ORDER BY [نوع الخروج], COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الخروج",
+                "text"
+              ],
+              [
+                "سبب الخروج",
+                "text"
+              ],
+              [
+                "حالات الخروج",
+                "number"
+              ],
+              [
+                "النسبة داخل النوع ٪",
+                "number"
+              ],
+              [
+                "آخر سنة",
+                "number"
+              ],
+              [
+                "السنة السابقة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "طوعي",
+                "التعويضات",
+                "30",
+                "28.8",
+                "15",
+                "8"
+              ],
+              [
+                "طوعي",
+                "التوازن بين العمل والحياة",
+                "26",
+                "25.0",
+                "13",
+                "7"
+              ],
+              [
+                "طوعي",
+                "النمو الوظيفي",
+                "24",
+                "23.1",
+                "12",
+                "7"
+              ],
+              [
+                "طوعي",
+                "الانتقال لمكان آخر",
+                "18",
+                "17.3",
+                "9",
+                "5"
+              ],
+              [
+                "طوعي",
+                "العلاقة بالمدير",
+                "6",
+                "5.8",
+                "3",
+                "2"
+              ],
+              [
+                "غير طوعي",
+                "إعادة الهيكلة",
+                "112",
+                "68.3",
+                "112",
+                "0"
+              ],
+              [
+                "غير طوعي",
+                "إلغاء الوظيفة",
+                "22",
+                "13.4",
+                "12",
+                "6"
+              ],
+              [
+                "غير طوعي",
+                "الأداء",
+                "30",
+                "18.3",
+                "14",
+                "9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "محركات الاستقالة ومقارنة المغادرين",
+      "widgets": [
+        {
+          "title": "ارتباط المغادرين طوعًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'ارتباط المغادرين طوعًا' AS label, AVG(CAST([درجة الارتباط] AS FLOAT)) AS value FROM {employees} WHERE [نوع الخروج] = N'طوعي'",
+          "sample": {
+            "value": "2.4",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "ارتباط الموظفين الحاليين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'ارتباط الموظفين الحاليين' AS label, AVG(CAST([درجة الارتباط] AS FLOAT)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "3.7",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "أداء المغادرين طوعًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'أداء المغادرين طوعًا' AS label, AVG(CAST([تقييم الأداء] AS FLOAT)) AS value FROM {employees} WHERE [نوع الخروج] = N'طوعي'",
+          "sample": {
+            "value": "3.6",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "أداء الموظفين الحاليين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'أداء الموظفين الحاليين' AS label, AVG(CAST([تقييم الأداء] AS FLOAT)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "3.5",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب درجة الارتباط",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT CONCAT(N'الدرجة ', CAST(ROUND([درجة الارتباط], 0) AS INT)) AS [درجة الارتباط], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة], 100.0 * SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة الطوعية] FROM {employees} WHERE [درجة الارتباط] IS NOT NULL GROUP BY CAST(ROUND([درجة الارتباط], 0) AS INT) ORDER BY CAST(ROUND([درجة الارتباط], 0) AS INT)",
+          "xKey": "درجة الارتباط",
+          "series": [
+            {
+              "key": "معدل الاستقالة",
+              "label": "معدل الاستقالة"
+            },
+            {
+              "key": "معدل الاستقالة الطوعية",
+              "label": "معدل الاستقالة الطوعية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الدرجة 1",
+              "الدرجة 2",
+              "الدرجة 3",
+              "الدرجة 4",
+              "الدرجة 5"
+            ],
+            "series": [
+              [
+                34.2,
+                27.6,
+                17.4,
+                12.8,
+                8.6
+              ],
+              [
+                21.5,
+                14.3,
+                5.2,
+                2.9,
+                1.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب تقييم الأداء",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT CONCAT(N'التقييم ', CAST(ROUND([تقييم الأداء], 0) AS INT)) AS [تقييم الأداء], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة], 100.0 * SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة الطوعية] FROM {employees} WHERE [تقييم الأداء] IS NOT NULL GROUP BY CAST(ROUND([تقييم الأداء], 0) AS INT) ORDER BY CAST(ROUND([تقييم الأداء], 0) AS INT)",
+          "xKey": "تقييم الأداء",
+          "series": [
+            {
+              "key": "معدل الاستقالة",
+              "label": "معدل الاستقالة"
+            },
+            {
+              "key": "معدل الاستقالة الطوعية",
+              "label": "معدل الاستقالة الطوعية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "التقييم 1",
+              "التقييم 2",
+              "التقييم 3",
+              "التقييم 4",
+              "التقييم 5"
+            ],
+            "series": [
+              [
+                29.1,
+                21.4,
+                16.3,
+                17.0,
+                18.4
+              ],
+              [
+                5.8,
+                6.1,
+                6.2,
+                7.6,
+                9.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مقارنة ملف المغادرين طوعًا بالموظفين الحاليين",
+          "type": "table",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT N'درجة الارتباط' AS [المؤشر], AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([درجة الارتباط] AS FLOAT) END) AS [الباقون], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([درجة الارتباط] AS FLOAT) END) AS [المغادرون طوعًا], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([درجة الارتباط] AS FLOAT) END) - AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([درجة الارتباط] AS FLOAT) END) AS [الفرق] FROM {employees} UNION ALL SELECT N'تقييم الأداء' AS [المؤشر], AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([تقييم الأداء] AS FLOAT) END) AS [الباقون], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([تقييم الأداء] AS FLOAT) END) AS [المغادرون طوعًا], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([تقييم الأداء] AS FLOAT) END) - AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([تقييم الأداء] AS FLOAT) END) AS [الفرق] FROM {employees} UNION ALL SELECT N'متوسط الراتب السنوي' AS [المؤشر], AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([الراتب السنوي] AS FLOAT) END) AS [الباقون], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([الراتب السنوي] AS FLOAT) END) AS [المغادرون طوعًا], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([الراتب السنوي] AS FLOAT) END) - AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([الراتب السنوي] AS FLOAT) END) AS [الفرق] FROM {employees} UNION ALL SELECT N'أيام الغياب' AS [المؤشر], AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([أيام الغياب] AS FLOAT) END) AS [الباقون], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([أيام الغياب] AS FLOAT) END) AS [المغادرون طوعًا], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST([أيام الغياب] AS FLOAT) END) - AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST([أيام الغياب] AS FLOAT) END) AS [الفرق] FROM {employees} UNION ALL SELECT N'الأقدمية بالأشهر' AS [المؤشر], AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT) END) AS [الباقون], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT) END) AS [المغادرون طوعًا], AVG(CASE WHEN [نوع الخروج] = N'طوعي' THEN CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT) END) - AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT) END) AS [الفرق] FROM {employees}",
+          "sample": {
+            "columns": [
+              [
+                "المؤشر",
+                "text"
+              ],
+              [
+                "الباقون",
+                "number"
+              ],
+              [
+                "المغادرون طوعًا",
+                "number"
+              ],
+              [
+                "الفرق",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "درجة الارتباط",
+                "3.7",
+                "2.4",
+                "-1.3"
+              ],
+              [
+                "تقييم الأداء",
+                "3.5",
+                "3.6",
+                "0.1"
+              ],
+              [
+                "متوسط الراتب السنوي",
+                "77,700",
+                "74,300",
+                "-3,400"
+              ],
+              [
+                "أيام الغياب",
+                "10.8",
+                "7.9",
+                "-2.9"
+              ],
+              [
+                "الأقدمية بالأشهر",
+                "41.2",
+                "26.4",
+                "-14.8"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الارتباط عند الخروج حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], AVG(CAST([درجة الارتباط] AS FLOAT)) AS [متوسط الارتباط عند الخروج] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [متوسط الارتباط عند الخروج] DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط الارتباط عند الخروج",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العمليات",
+              "نجاح العملاء",
+              "التسويق",
+              "المالية",
+              "المبيعات",
+              "البيانات والتحليلات",
+              "الهندسة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                3.4,
+                3.3,
+                3.3,
+                3.2,
+                3.1,
+                3.0,
+                2.9,
+                2.8
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "الأداء مقابل معدل الاستقالة حسب القسم والمسمى",
+          "type": "scatter",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 CONCAT([القسم], N' – ', [المسمى الوظيفي]) AS label, AVG(CAST([تقييم الأداء] AS FLOAT)) AS x, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {employees} WHERE [القسم] IS NOT NULL AND [المسمى الوظيفي] IS NOT NULL GROUP BY [القسم], [المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "المبيعات – مندوب مبيعات",
+                3.3,
+                26.1
+              ],
+              [
+                "المبيعات – مدير حسابات",
+                3.6,
+                22.4
+              ],
+              [
+                "الهندسة – مهندس برمجيات",
+                3.7,
+                7.2
+              ],
+              [
+                "الهندسة – مهندس جودة",
+                3.4,
+                9.5
+              ],
+              [
+                "نجاح العملاء – أخصائي دعم",
+                3.2,
+                19.8
+              ],
+              [
+                "العمليات – منسق عمليات",
+                3.5,
+                15.6
+              ],
+              [
+                "التسويق – أخصائي محتوى",
+                3.4,
+                13.1
+              ],
+              [
+                "المالية – محاسب",
+                3.8,
+                5.4
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الارتباط مقابل معدل الاستقالة حسب القسم",
+          "type": "scatter",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [القسم] AS label, AVG(CAST([درجة الارتباط] AS FLOAT)) AS x, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "الهندسة",
+                3.9,
+                6.2
+              ],
+              [
+                "المبيعات",
+                3.1,
+                21.4
+              ],
+              [
+                "نجاح العملاء",
+                3.3,
+                16.8
+              ],
+              [
+                "العمليات",
+                3.4,
+                14.9
+              ],
+              [
+                "التسويق",
+                3.5,
+                12.6
+              ],
+              [
+                "الموارد البشرية",
+                3.8,
+                8.4
+              ],
+              [
+                "البيانات والتحليلات",
+                3.7,
+                7.5
+              ],
+              [
+                "المالية",
+                4.0,
+                5.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الوظيفة الرئيسية",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [الوظيفة الرئيسية] AS [الوظيفة الرئيسية], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة], 100.0 * SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة الطوعية] FROM {employees} WHERE [الوظيفة الرئيسية] IS NOT NULL GROUP BY [الوظيفة الرئيسية] ORDER BY [معدل الاستقالة] DESC",
+          "xKey": "الوظيفة الرئيسية",
+          "series": [
+            {
+              "key": "معدل الاستقالة",
+              "label": "معدل الاستقالة"
+            },
+            {
+              "key": "معدل الاستقالة الطوعية",
+              "label": "معدل الاستقالة الطوعية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الإيرادات",
+              "العمليات",
+              "الإدارة العامة",
+              "المنتجات والتقنية"
+            ],
+            "series": [
+              [
+                19.6,
+                14.9,
+                7.1,
+                6.5
+              ],
+              [
+                9.4,
+                5.1,
+                2.8,
+                2.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الجنس والعمر والأجر",
+      "widgets": [
+        {
+          "title": "فجوة الأجر بين الجنسين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'فجوة الأجر بين الجنسين' AS label, 100.0 * (AVG(CASE WHEN [الجنس] = N'ذكر' THEN CAST([الراتب السنوي] AS FLOAT) END) - AVG(CASE WHEN [الجنس] = N'أنثى' THEN CAST([الراتب السنوي] AS FLOAT) END)) / NULLIF(AVG(CASE WHEN [الجنس] = N'ذكر' THEN CAST([الراتب السنوي] AS FLOAT) END), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "2.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة النساء في المستويات القيادية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'نسبة النساء في المستويات القيادية' AS label, 100.0 * SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [المستوى] IN (N'المستوى 4', N'المستوى 5')",
+          "sample": {
+            "value": "44.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل استقالة الإناث",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل استقالة الإناث' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [الجنس] = N'أنثى'",
+          "sample": {
+            "value": "17.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل استقالة من هم دون 30",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل استقالة من هم دون 30' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30",
+          "sample": {
+            "value": "22.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 5 [الجنس] AS [الجنس], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة], 100.0 * SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة الطوعية] FROM {employees} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "xKey": "الجنس",
+          "series": [
+            {
+              "key": "معدل الاستقالة",
+              "label": "معدل الاستقالة"
+            },
+            {
+              "key": "معدل الاستقالة الطوعية",
+              "label": "معدل الاستقالة الطوعية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "غير مفصح"
+            ],
+            "series": [
+              [
+                18.4,
+                17.1,
+                20.0
+              ],
+              [
+                7.2,
+                6.5,
+                8.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT a.[الفئة العمرية], a.[معدل الاستقالة] FROM (SELECT CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN N'أقل من 30' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN N'30–39' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN N'40–49' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN N'50–59' ELSE N'60 فأكثر' END AS [الفئة العمرية], MIN(CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN 1 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN 2 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN 3 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN 4 ELSE 5 END) AS k, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [تاريخ الميلاد] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN N'أقل من 30' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN N'30–39' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN N'40–49' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN N'50–59' ELSE N'60 فأكثر' END) a ORDER BY a.k",
+          "xKey": "الفئة العمرية",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من 30",
+              "30–39",
+              "40–49",
+              "50–59",
+              "60 فأكثر"
+            ],
+            "series": [
+              [
+                22.8,
+                17.6,
+                15.9,
+                14.2,
+                11.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حالات الخروج حسب الجنس والنوع",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 5 [الجنس] AS [الجنس], SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) AS [الخروج الطوعي], SUM(CASE WHEN [نوع الخروج] = N'غير طوعي' THEN 1 ELSE 0 END) AS [الخروج غير الطوعي] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "xKey": "الجنس",
+          "series": [
+            {
+              "key": "الخروج الطوعي",
+              "label": "الخروج الطوعي"
+            },
+            {
+              "key": "الخروج غير الطوعي",
+              "label": "الخروج غير الطوعي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "غير مفصح"
+            ],
+            "series": [
+              [
+                54,
+                47,
+                3
+              ],
+              [
+                84,
+                77,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الراتب حسب المستوى والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT [المستوى] AS [المستوى], AVG(CASE WHEN [الجنس] = N'ذكر' THEN CAST([الراتب السنوي] AS FLOAT) END) AS [متوسط راتب الذكور], AVG(CASE WHEN [الجنس] = N'أنثى' THEN CAST([الراتب السنوي] AS FLOAT) END) AS [متوسط راتب الإناث] FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [المستوى] IS NOT NULL GROUP BY [المستوى] ORDER BY [المستوى]",
+          "xKey": "المستوى",
+          "series": [
+            {
+              "key": "متوسط راتب الذكور",
+              "label": "متوسط راتب الذكور"
+            },
+            {
+              "key": "متوسط راتب الإناث",
+              "label": "متوسط راتب الإناث"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستوى 1",
+              "المستوى 2",
+              "المستوى 3",
+              "المستوى 4",
+              "المستوى 5"
+            ],
+            "series": [
+              [
+                52400,
+                63800,
+                76100,
+                92300,
+                118600
+              ],
+              [
+                51900,
+                62700,
+                75400,
+                90100,
+                116200
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "المسميات الأعلى استقالة ومتوسط رواتبها",
+          "type": "table",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [المسمى الوظيفي] AS [المسمى الوظيفي], COUNT(*) AS [عدد الموظفين], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة ٪], AVG(CAST([الراتب السنوي] AS FLOAT)) AS [متوسط الراتب] FROM {employees} WHERE [المسمى الوظيفي] IS NOT NULL GROUP BY [المسمى الوظيفي] ORDER BY [معدل الاستقالة ٪] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسمى الوظيفي",
+                "text"
+              ],
+              [
+                "عدد الموظفين",
+                "number"
+              ],
+              [
+                "معدل الاستقالة ٪",
+                "number"
+              ],
+              [
+                "متوسط الراتب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "مندوب مبيعات",
+                "92",
+                "26.1",
+                "58,400"
+              ],
+              [
+                "أخصائي دعم",
+                "74",
+                "19.8",
+                "54,900"
+              ],
+              [
+                "مدير حسابات",
+                "68",
+                "22.4",
+                "71,200"
+              ],
+              [
+                "منسق عمليات",
+                "61",
+                "15.6",
+                "56,300"
+              ],
+              [
+                "أخصائي محتوى",
+                "44",
+                "13.1",
+                "60,800"
+              ],
+              [
+                "مهندس جودة",
+                "52",
+                "9.5",
+                "74,600"
+              ],
+              [
+                "مهندس برمجيات",
+                "188",
+                "7.2",
+                "88,900"
+              ],
+              [
+                "محاسب",
+                "36",
+                "5.4",
+                "69,700"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
