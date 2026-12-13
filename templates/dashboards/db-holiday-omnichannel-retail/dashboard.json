@@ -1,0 +1,1652 @@
+{
+  "id": "db-holiday-omnichannel-retail",
+  "category": "retail",
+  "name": "مبيعات موسم الأعياد متعددة القنوات",
+  "nameEn": "Holiday Omnichannel Retail Sales",
+  "description": "متابعة الإيراد والربح والهامش والطلبات ومتوسط قيمة الطلب والخصومات والمرتجعات والتسليم المتأخر خلال موسم الأعياد حسب القناة والحملة الموسمية والفئة والمنطقة وطريقة الدفع وشريحة العملاء، مع الاتجاه اليومي",
+  "descriptionEn": "Track holiday-season revenue, profit, margin, orders, average order value, discounts, returns and late deliveries by channel, seasonal campaign, category, region, payment method and customer segment, with the daily trend",
+  "similar": [],
+  "tables": [
+    {
+      "key": "lines",
+      "name": "أسطر الطلبات",
+      "grain": "صف لكل سطر في طلب (من نظام المبيعات متعدد القنوات)",
+      "columns": [
+        {
+          "name": "رقم السطر",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف سطر الطلب الفريد."
+        },
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "note": "رقم الطلب الذي يتبع له السطر."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إنشاء الطلب."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "المتجر",
+            "السوق الإلكتروني"
+          ],
+          "note": "قناة البيع."
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "values": [
+            "الجمعة البيضاء",
+            "الاثنين الإلكتروني",
+            "موسم الأعياد",
+            "التصفية"
+          ],
+          "note": "الحملة الموسمية التي تم البيع خلالها."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "منطقة العميل أو المتجر."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "values": [
+            "بطاقة",
+            "نقدًا",
+            "محفظة إلكترونية",
+            "اشترِ الآن وادفع لاحقًا"
+          ],
+          "note": "وسيلة الدفع المستخدمة."
+        },
+        {
+          "name": "شريحة العملاء",
+          "type": "text",
+          "values": [
+            "عملاء الولاء",
+            "عملاء عائدون",
+            "عملاء جدد",
+            "عام"
+          ],
+          "note": "الشريحة المستهدفة التي ينتمي إليها العميل."
+        },
+        {
+          "name": "نوع العميل",
+          "type": "text",
+          "values": [
+            "متعدد القنوات",
+            "قناة واحدة"
+          ],
+          "note": "هل يشتري العميل من أكثر من قناة."
+        },
+        {
+          "name": "نوع الطلب",
+          "type": "text",
+          "values": [
+            "توصيل للمنزل",
+            "استلام من المتجر"
+          ],
+          "note": "طريقة استلام الطلب."
+        },
+        {
+          "name": "شركة الشحن",
+          "type": "text",
+          "note": "شركة الشحن الناقلة."
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "note": "المستودع الذي جُهّز منه الطلب."
+        },
+        {
+          "name": "الإيراد قبل الخصم",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة السطر بسعر البيع قبل الخصم."
+        },
+        {
+          "name": "قيمة الخصم",
+          "type": "number",
+          "note": "الخصم المطبق على السطر."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للسطر."
+        },
+        {
+          "name": "مرتجع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرجع السطر."
+        },
+        {
+          "name": "سبب الإرجاع",
+          "type": "text",
+          "values": [
+            "مقاس غير مناسب",
+            "تغيير الرأي",
+            "منتج معيب",
+            "تأخر التسليم",
+            "أخرى"
+          ],
+          "note": "سبب إرجاع السطر (فارغ إن لم يُرجع)."
+        },
+        {
+          "name": "نتيجة الإرجاع",
+          "type": "text",
+          "values": [
+            "إعادة بيع",
+            "شطب"
+          ],
+          "note": "ما تم بالمنتج المرتجع."
+        },
+        {
+          "name": "حالة التسليم",
+          "type": "text",
+          "values": [
+            "في الموعد",
+            "متأخر"
+          ],
+          "note": "هل وصل الطلب في الموعد الموعود."
+        },
+        {
+          "name": "مدة التوصيل المتوقعة",
+          "type": "number",
+          "note": "عدد أيام التوصيل الموعودة للعميل."
+        },
+        {
+          "name": "مدة التوصيل الفعلية",
+          "type": "number",
+          "note": "عدد أيام التوصيل الفعلية."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "lines",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "القناة",
+      "table": "lines",
+      "column": "القناة"
+    },
+    {
+      "label": "الحملة",
+      "table": "lines",
+      "column": "الحملة"
+    },
+    {
+      "label": "الفئة",
+      "table": "lines",
+      "column": "الفئة"
+    },
+    {
+      "label": "المنطقة",
+      "table": "lines",
+      "column": "المنطقة"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "lines",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "نوع العميل",
+      "table": "lines",
+      "column": "نوع العميل"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الملخص التنفيذي",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الإيراد' AS label, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS value FROM {lines}",
+          "sample": {
+            "value": "38.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الربح' AS label, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS value FROM {lines}",
+          "sample": {
+            "value": "9.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'هامش الربح' AS label, ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "24.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {lines}",
+          "sample": {
+            "value": "41,200"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "937"
+          }
+        },
+        {
+          "title": "نسبة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة المرتجعات' AS label, ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "10.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التسليم المتأخر",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة التسليم المتأخر' AS label, ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "57.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء الجدد",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'العملاء الجدد' AS label, COUNT(DISTINCT CASE WHEN [شريحة العملاء] = N'عملاء جدد' THEN [رقم العميل] END) AS value FROM {lines}",
+          "sample": {
+            "value": "6,310"
+          }
+        },
+        {
+          "title": "الإيراد اليومي",
+          "type": "line",
+          "span": 8,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(10), [تاريخ الطلب], 23) AS [اليوم], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ الطلب], 23) ORDER BY CONVERT(char(10), [تاريخ الطلب], 23)",
+          "xKey": "اليوم",
+          "yKey": "الإيراد",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-26",
+              "2025-11-28",
+              "2025-11-30",
+              "2025-12-02",
+              "2025-12-06",
+              "2025-12-12",
+              "2025-12-18",
+              "2025-12-24",
+              "2025-12-28",
+              "2026-01-02"
+            ],
+            "series": [
+              [
+                0.31,
+                0.36,
+                1.42,
+                0.98,
+                1.12,
+                0.64,
+                0.58,
+                0.71,
+                0.86,
+                0.4,
+                0.22
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب القناة",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [القناة] AS label, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS value FROM {lines} GROUP BY [القناة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "المتجر",
+              "السوق الإلكتروني"
+            ],
+            "values": [
+              22.4,
+              10.1,
+              6.1
+            ]
+          }
+        },
+        {
+          "title": "الإيراد والربح حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS [الربح] FROM {lines} GROUP BY [القناة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "المتجر",
+              "السوق الإلكتروني"
+            ],
+            "series": [
+              [
+                22.4,
+                10.1,
+                6.1
+              ],
+              [
+                5.58,
+                2.43,
+                1.42
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب المنطقة وشريحة العملاء",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [المنطقة] AS [المنطقة], SUM(CASE WHEN [شريحة العملاء] = N'عملاء الولاء' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END) AS [عملاء الولاء], SUM(CASE WHEN [شريحة العملاء] = N'عملاء عائدون' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END) AS [عملاء عائدون], SUM(CASE WHEN [شريحة العملاء] = N'عملاء جدد' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END) AS [عملاء جدد], SUM(CASE WHEN [شريحة العملاء] = N'عام' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END) AS [عام] FROM {lines} GROUP BY [المنطقة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "عملاء الولاء",
+              "label": "عملاء الولاء"
+            },
+            {
+              "key": "عملاء عائدون",
+              "label": "عملاء عائدون"
+            },
+            {
+              "key": "عملاء جدد",
+              "label": "عملاء جدد"
+            },
+            {
+              "key": "عام",
+              "label": "عام"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشمالية",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الوسطى",
+              "المنطقة الجنوبية",
+              "المنطقة الساحلية"
+            ],
+            "series": [
+              [
+                2.9,
+                2.8,
+                2.8,
+                2.7,
+                2.7,
+                2.6
+              ],
+              [
+                2.7,
+                2.7,
+                2.6,
+                2.6,
+                2.5,
+                2.5
+              ],
+              [
+                0.4,
+                0.4,
+                0.4,
+                0.4,
+                0.4,
+                0.3
+              ],
+              [
+                0.5,
+                0.5,
+                0.4,
+                0.4,
+                0.4,
+                0.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح اليومي",
+          "type": "line",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(10), [تاريخ الطلب], 23) AS [اليوم], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ الطلب], 23) ORDER BY CONVERT(char(10), [تاريخ الطلب], 23)",
+          "xKey": "اليوم",
+          "yKey": "هامش الربح ٪",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-26",
+              "2025-11-28",
+              "2025-11-30",
+              "2025-12-02",
+              "2025-12-06",
+              "2025-12-12",
+              "2025-12-18",
+              "2025-12-24",
+              "2025-12-28",
+              "2026-01-02"
+            ],
+            "series": [
+              [
+                26.1,
+                25.4,
+                21.8,
+                22.9,
+                23.6,
+                24.8,
+                25.2,
+                24.1,
+                23.4,
+                26.0,
+                27.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الحملات والعملاء",
+      "widgets": [
+        {
+          "title": "متوسط نسبة الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط نسبة الخصم' AS label, ROUND(SUM(ISNULL([قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0)), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "21.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {lines}",
+          "sample": {
+            "value": "22,400"
+          }
+        },
+        {
+          "title": "نسبة عملاء تعدد القنوات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة عملاء تعدد القنوات' AS label, ROUND(COUNT(DISTINCT CASE WHEN [نوع العميل] = N'متعدد القنوات' THEN [رقم العميل] END) * 100.0 / NULLIF(COUNT(DISTINCT [رقم العميل]), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "41.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الإيراد لكل عميل' AS label, ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم العميل]), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "1,723"
+          }
+        },
+        {
+          "title": "هامش الربح حسب الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪] FROM {lines} GROUP BY [الحملة] ORDER BY ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) DESC",
+          "xKey": "الحملة",
+          "yKey": "هامش الربح ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "موسم الأعياد",
+              "التصفية"
+            ],
+            "series": [
+              [
+                26.3,
+                25.7,
+                23.4,
+                21.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح حسب الحملة والقناة",
+          "type": "bar",
+          "span": 8,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], ROUND(SUM(CASE WHEN [القناة] = N'الموقع الإلكتروني' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN [القناة] = N'الموقع الإلكتروني' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END), 0), 2) AS [الموقع الإلكتروني], ROUND(SUM(CASE WHEN [القناة] = N'المتجر' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN [القناة] = N'المتجر' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END), 0), 2) AS [المتجر], ROUND(SUM(CASE WHEN [القناة] = N'السوق الإلكتروني' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN [القناة] = N'السوق الإلكتروني' THEN ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) ELSE 0 END), 0), 2) AS [السوق الإلكتروني] FROM {lines} GROUP BY [الحملة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "xKey": "الحملة",
+          "series": [
+            {
+              "key": "الموقع الإلكتروني",
+              "label": "الموقع الإلكتروني"
+            },
+            {
+              "key": "المتجر",
+              "label": "المتجر"
+            },
+            {
+              "key": "السوق الإلكتروني",
+              "label": "السوق الإلكتروني"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "موسم الأعياد",
+              "التصفية"
+            ],
+            "series": [
+              [
+                26.8,
+                26.0,
+                23.9,
+                22.3
+              ],
+              [
+                25.9,
+                25.4,
+                23.0,
+                21.6
+              ],
+              [
+                25.1,
+                24.8,
+                22.5,
+                20.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "بطاقة أداء الحملات",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [الحملة] AS [الحملة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS [الربح], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪], ROUND(SUM(ISNULL([قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0)), 0), 2) AS [نسبة الخصم ٪], ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة المرتجعات ٪] FROM {lines} GROUP BY [الحملة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الحملة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "نسبة الخصم ٪",
+                "number"
+              ],
+              [
+                "نسبة المرتجعات ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "موسم الأعياد",
+                "17,640",
+                "15,820,000",
+                "3,700,000",
+                "23.4",
+                "22.8",
+                "11.4"
+              ],
+              [
+                "الجمعة البيضاء",
+                "12,910",
+                "12,050,000",
+                "3,170,000",
+                "26.3",
+                "20.4",
+                "10.2"
+              ],
+              [
+                "الاثنين الإلكتروني",
+                "5,380",
+                "5,410,000",
+                "1,390,000",
+                "25.7",
+                "20.9",
+                "10.5"
+              ],
+              [
+                "التصفية",
+                "5,270",
+                "5,320,000",
+                "1,140,000",
+                "21.9",
+                "25.1",
+                "11.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "هامش الربح حسب شريحة العملاء",
+          "type": "bar",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [شريحة العملاء] AS [شريحة العملاء], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪] FROM {lines} GROUP BY [شريحة العملاء] ORDER BY ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) DESC",
+          "xKey": "شريحة العملاء",
+          "yKey": "هامش الربح ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عملاء الولاء",
+              "عملاء عائدون",
+              "عملاء جدد",
+              "عام"
+            ],
+            "series": [
+              [
+                27.1,
+                25.0,
+                19.6,
+                18.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب طريقة الدفع",
+          "type": "pie",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT [طريقة الدفع] AS label, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS value FROM {lines} GROUP BY [طريقة الدفع] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة",
+              "نقدًا",
+              "محفظة إلكترونية",
+              "اشترِ الآن وادفع لاحقًا"
+            ],
+            "values": [
+              17.8,
+              6.9,
+              8.2,
+              5.7
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب نوع العميل",
+          "type": "pie",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT [نوع العميل] AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {lines} GROUP BY [نوع العميل] ORDER BY COUNT(DISTINCT [رقم العميل]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متعدد القنوات",
+              "قناة واحدة"
+            ],
+            "values": [
+              9250,
+              13150
+            ]
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب حسب القناة",
+          "type": "bar",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 2) AS [متوسط قيمة الطلب] FROM {lines} GROUP BY [القناة] ORDER BY ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 2) DESC",
+          "xKey": "القناة",
+          "yKey": "متوسط قيمة الطلب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "المتجر",
+              "السوق الإلكتروني"
+            ],
+            "series": [
+              [
+                948,
+                931,
+                912
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أداء العملاء حسب نوع العميل",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [نوع العميل] AS [نوع العميل], COUNT(DISTINCT [رقم العميل]) AS [العملاء], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS [الربح], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 2) AS [متوسط قيمة الطلب], ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة المرتجعات ٪], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) * 1.0 / NULLIF(COUNT(DISTINCT [رقم العميل]), 0), 2) AS [الإيراد لكل عميل] FROM {lines} GROUP BY [نوع العميل] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع العميل",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "متوسط قيمة الطلب",
+                "number"
+              ],
+              [
+                "نسبة المرتجعات ٪",
+                "number"
+              ],
+              [
+                "الإيراد لكل عميل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "متعدد القنوات",
+                "9,250",
+                "25,300",
+                "23,900,000",
+                "5,880,000",
+                "945",
+                "11.2",
+                "2,584"
+              ],
+              [
+                "قناة واحدة",
+                "13,150",
+                "15,900",
+                "14,700,000",
+                "3,520,000",
+                "925",
+                "10.2",
+                "1,118"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الفئات والمرتجعات",
+      "widgets": [
+        {
+          "title": "نسبة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة المرتجعات' AS label, ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "10.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد المرتجعات' AS label, COUNT(CASE WHEN [مرتجع] = N'نعم' THEN [رقم السطر] END) AS value FROM {lines}",
+          "sample": {
+            "value": "19,600"
+          }
+        },
+        {
+          "title": "أثر الشطب",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'أثر الشطب' AS label, SUM(CASE WHEN [نتيجة الإرجاع] = N'شطب' THEN ISNULL([التكلفة], 0) ELSE 0 END) AS value FROM {lines}",
+          "sample": {
+            "value": "1.38",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'قيمة الخصم' AS label, SUM(ISNULL([قيمة الخصم], 0)) AS value FROM {lines}",
+          "sample": {
+            "value": "10.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الخصم ونسبة المرتجعات حسب الفئة",
+          "type": "bar",
+          "span": 8,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [الفئة] AS [الفئة], ROUND(SUM(ISNULL([قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0)), 0), 2) AS [نسبة الخصم ٪], ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة المرتجعات ٪] FROM {lines} GROUP BY [الفئة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "نسبة الخصم ٪",
+              "label": "نسبة الخصم ٪"
+            },
+            {
+              "key": "نسبة المرتجعات ٪",
+              "label": "نسبة المرتجعات ٪"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأزياء",
+              "الأحذية",
+              "الإلكترونيات",
+              "الألعاب",
+              "الكتب",
+              "المنزل",
+              "الرياضة",
+              "البقالة",
+              "المجوهرات",
+              "التجميل"
+            ],
+            "series": [
+              [
+                22.1,
+                21.8,
+                20.9,
+                21.4,
+                22.6,
+                21.2,
+                21.9,
+                20.7,
+                22.3,
+                21.5
+              ],
+              [
+                11.6,
+                11.9,
+                10.4,
+                10.9,
+                10.1,
+                11.3,
+                10.8,
+                10.2,
+                10.6,
+                11.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [الفئة] AS [الفئة], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪] FROM {lines} GROUP BY [الفئة] ORDER BY ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) DESC",
+          "xKey": "الفئة",
+          "yKey": "هامش الربح ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الأزياء",
+              "الأحذية",
+              "الإلكترونيات",
+              "الألعاب",
+              "الكتب",
+              "المنزل",
+              "الرياضة",
+              "البقالة"
+            ],
+            "series": [
+              [
+                25.1,
+                24.9,
+                24.8,
+                24.5,
+                24.0,
+                23.9,
+                23.7,
+                23.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أسباب الإرجاع",
+          "type": "pie",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [سبب الإرجاع] AS label, COUNT(*) AS value FROM {lines} WHERE [مرتجع] = N'نعم' GROUP BY [سبب الإرجاع] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مقاس غير مناسب",
+              "تغيير الرأي",
+              "منتج معيب",
+              "تأخر التسليم",
+              "أخرى"
+            ],
+            "values": [
+              5650,
+              4720,
+              3960,
+              3080,
+              2190
+            ]
+          }
+        },
+        {
+          "title": "نتائج الإرجاع",
+          "type": "pie",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [نتيجة الإرجاع] AS label, COUNT(*) AS value FROM {lines} WHERE [مرتجع] = N'نعم' GROUP BY [نتيجة الإرجاع] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "إعادة بيع",
+              "شطب"
+            ],
+            "values": [
+              11960,
+              7640
+            ]
+          }
+        },
+        {
+          "title": "المرتجعات اليومية",
+          "type": "line",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(10), [تاريخ الطلب], 23) AS [اليوم], SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) AS [المرتجعات] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ الطلب], 23) ORDER BY CONVERT(char(10), [تاريخ الطلب], 23)",
+          "xKey": "اليوم",
+          "yKey": "المرتجعات",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-26",
+              "2025-11-28",
+              "2025-11-30",
+              "2025-12-02",
+              "2025-12-06",
+              "2025-12-12",
+              "2025-12-18",
+              "2025-12-24",
+              "2025-12-28",
+              "2026-01-02"
+            ],
+            "series": [
+              [
+                160,
+                180,
+                620,
+                540,
+                590,
+                310,
+                280,
+                330,
+                1180,
+                1410,
+                620
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "بطاقة أداء الفئات",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS [الربح], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪], SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) AS [المرتجعات], ROUND(SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة المرتجعات ٪], SUM(CASE WHEN [نتيجة الإرجاع] = N'شطب' THEN ISNULL([التكلفة], 0) ELSE 0 END) AS [أثر الشطب] FROM {lines} GROUP BY [الفئة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "المرتجعات",
+                "number"
+              ],
+              [
+                "نسبة المرتجعات ٪",
+                "number"
+              ],
+              [
+                "أثر الشطب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "البقالة",
+                "4,310",
+                "4,120,000",
+                "1,010,000",
+                "24.5",
+                "2,080",
+                "11.1",
+                "151,000"
+              ],
+              [
+                "المجوهرات",
+                "4,180",
+                "3,990,000",
+                "1,000,000",
+                "25.1",
+                "1,940",
+                "10.6",
+                "143,000"
+              ],
+              [
+                "الرياضة",
+                "4,150",
+                "3,950,000",
+                "980,000",
+                "24.8",
+                "1,970",
+                "10.8",
+                "139,000"
+              ],
+              [
+                "الأحذية",
+                "4,090",
+                "3,880,000",
+                "930,000",
+                "24.0",
+                "2,040",
+                "11.9",
+                "148,000"
+              ],
+              [
+                "الإلكترونيات",
+                "4,010",
+                "3,820,000",
+                "950,000",
+                "24.9",
+                "1,830",
+                "10.4",
+                "132,000"
+              ],
+              [
+                "الأزياء",
+                "3,970",
+                "3,760,000",
+                "900,000",
+                "23.9",
+                "2,010",
+                "11.6",
+                "141,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التنفيذ واللوجستيات",
+      "widgets": [
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {lines}",
+          "sample": {
+            "value": "41,200"
+          }
+        },
+        {
+          "title": "الطلبات المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الطلبات المتأخرة' AS label, COUNT(DISTINCT CASE WHEN [حالة التسليم] = N'متأخر' THEN [رقم الطلب] END) AS value FROM {lines}",
+          "sample": {
+            "value": "23,650"
+          }
+        },
+        {
+          "title": "متوسط تأخر الشحن (يوم)",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط تأخر الشحن (يوم)' AS label, ROUND(AVG(CAST([مدة التوصيل الفعلية] - [مدة التوصيل المتوقعة] AS FLOAT)), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "1.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط مدة التوصيل (يوم)",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط مدة التوصيل (يوم)' AS label, ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) AS value FROM {lines}",
+          "sample": {
+            "value": "4.3",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "مدة التوصيل المتوقعة والفعلية حسب شركة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], ROUND(AVG(CAST([مدة التوصيل المتوقعة] AS FLOAT)), 2) AS [المدة المتوقعة], ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) AS [المدة الفعلية] FROM {lines} GROUP BY [شركة الشحن] ORDER BY COUNT(*) DESC",
+          "xKey": "شركة الشحن",
+          "series": [
+            {
+              "key": "المدة المتوقعة",
+              "label": "المدة المتوقعة"
+            },
+            {
+              "key": "المدة الفعلية",
+              "label": "المدة الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج",
+              "شركة الشحن د"
+            ],
+            "series": [
+              [
+                2.7,
+                2.6,
+                2.7,
+                2.6
+              ],
+              [
+                4.4,
+                4.3,
+                4.2,
+                4.3
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة التسليم المتأخر حسب المستودع",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [المستودع] AS [المستودع], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة التسليم المتأخر ٪] FROM {lines} GROUP BY [المستودع] ORDER BY ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "المستودع",
+          "yKey": "نسبة التسليم المتأخر ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستودع 1",
+              "المستودع 2",
+              "المستودع 3",
+              "المستودع 4",
+              "المستودع 5"
+            ],
+            "series": [
+              [
+                58.3,
+                57.9,
+                57.4,
+                57.0,
+                56.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التسليم في الموعد مقابل المتأخر",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [حالة التسليم] AS label, COUNT(*) AS value FROM {lines} GROUP BY [حالة التسليم] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متأخر",
+              "في الموعد"
+            ],
+            "values": [
+              104300,
+              77400
+            ]
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع الطلب",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [نوع الطلب] AS label, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS value FROM {lines} GROUP BY [نوع الطلب] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "توصيل للمنزل",
+              "استلام من المتجر"
+            ],
+            "values": [
+              29.1,
+              9.5
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة التوصيل حسب نوع الطلب",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [نوع الطلب] AS [نوع الطلب], ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) AS [متوسط مدة التوصيل] FROM {lines} GROUP BY [نوع الطلب] ORDER BY ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) DESC",
+          "xKey": "نوع الطلب",
+          "yKey": "متوسط مدة التوصيل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "توصيل للمنزل",
+              "استلام من المتجر"
+            ],
+            "series": [
+              [
+                4.5,
+                3.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة التسليم المتأخر اليومية",
+          "type": "line",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(10), [تاريخ الطلب], 23) AS [اليوم], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة التسليم المتأخر ٪] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ الطلب], 23) ORDER BY CONVERT(char(10), [تاريخ الطلب], 23)",
+          "xKey": "اليوم",
+          "yKey": "نسبة التسليم المتأخر ٪",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-26",
+              "2025-11-28",
+              "2025-11-30",
+              "2025-12-02",
+              "2025-12-06",
+              "2025-12-12",
+              "2025-12-18",
+              "2025-12-24",
+              "2025-12-28",
+              "2026-01-02"
+            ],
+            "series": [
+              [
+                51.2,
+                52.8,
+                60.4,
+                59.1,
+                57.6,
+                55.3,
+                54.9,
+                58.2,
+                66.7,
+                63.1,
+                49.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "بطاقة الأداء التشغيلي حسب المنطقة",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [المنطقة] AS [المنطقة], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS [الإيراد], SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS [الربح], ROUND(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)), 0), 2) AS [هامش الربح ٪], ROUND(SUM(ISNULL([قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL([الإيراد قبل الخصم], 0)), 0), 2) AS [نسبة الخصم ٪], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) AS [متوسط مدة التوصيل], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة التسليم المتأخر ٪] FROM {lines} GROUP BY [المنطقة] ORDER BY SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "نسبة الخصم ٪",
+                "number"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "متوسط مدة التوصيل",
+                "number"
+              ],
+              [
+                "نسبة التسليم المتأخر ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الشمالية",
+                "6,610,000",
+                "1,630,000",
+                "24.7",
+                "21.4",
+                "7,060",
+                "4.3",
+                "57.8"
+              ],
+              [
+                "المنطقة الغربية",
+                "6,520,000",
+                "1,600,000",
+                "24.5",
+                "21.6",
+                "6,950",
+                "4.2",
+                "57.1"
+              ],
+              [
+                "المنطقة الشرقية",
+                "6,460,000",
+                "1,570,000",
+                "24.3",
+                "21.7",
+                "6,890",
+                "4.4",
+                "57.6"
+              ],
+              [
+                "المنطقة الوسطى",
+                "6,420,000",
+                "1,570,000",
+                "24.4",
+                "21.5",
+                "6,850",
+                "4.3",
+                "57.3"
+              ],
+              [
+                "المنطقة الجنوبية",
+                "6,330,000",
+                "1,530,000",
+                "24.2",
+                "21.8",
+                "6,760",
+                "4.3",
+                "57.0"
+              ],
+              [
+                "المنطقة الساحلية",
+                "6,260,000",
+                "1,500,000",
+                "24.0",
+                "21.7",
+                "6,690",
+                "4.4",
+                "57.5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة التوصيل حسب المستودع وشركة الشحن",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [المستودع] AS [المستودع], [شركة الشحن] AS [شركة الشحن], COUNT(*) AS [الأسطر], ROUND(AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)), 2) AS [متوسط مدة التوصيل] FROM {lines} GROUP BY [المستودع], [شركة الشحن] ORDER BY AVG(CAST([مدة التوصيل الفعلية] AS FLOAT)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستودع",
+                "text"
+              ],
+              [
+                "شركة الشحن",
+                "text"
+              ],
+              [
+                "الأسطر",
+                "number"
+              ],
+              [
+                "متوسط مدة التوصيل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستودع 3",
+                "شركة الشحن أ",
+                "9,120",
+                "4.6"
+              ],
+              [
+                "المستودع 1",
+                "شركة الشحن ب",
+                "9,040",
+                "4.5"
+              ],
+              [
+                "المستودع 5",
+                "شركة الشحن ج",
+                "8,980",
+                "4.5"
+              ],
+              [
+                "المستودع 2",
+                "شركة الشحن أ",
+                "9,210",
+                "4.4"
+              ],
+              [
+                "المستودع 4",
+                "شركة الشحن د",
+                "8,870",
+                "4.3"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
