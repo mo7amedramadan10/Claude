@@ -1,0 +1,1338 @@
+{
+  "id": "db-software-ecommerce-sales",
+  "category": "retail",
+  "name": "مبيعات متجر البرمجيات والاشتراكات الرقمية",
+  "nameEn": "Software & Digital Subscriptions Store Sales",
+  "description": "صافي الإيراد والكمية والمعاملات حسب المنطقة والدولة والمورّد والفئة وقناة البيع وطريقة الدفع ودورة الفوترة، مع الخصومات ورموزها والمبالغ المستردة وأسبابها",
+  "descriptionEn": "Net revenue, quantity and transactions by region, country, vendor, category, sales channel, payment method and billing cycle, with discounts, discount codes, refunds and refund reasons",
+  "similar": [
+    "db-software-ecommerce-customers"
+  ],
+  "tables": [
+    {
+      "key": "events",
+      "name": "أحداث البيع",
+      "grain": "صف لكل حدث بيع (طلب أو فاتورة) لمنتج واحد من نظام المتجر",
+      "columns": [
+        {
+          "name": "رقم الحدث",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لحدث البيع (طلب أو فاتورة)."
+        },
+        {
+          "name": "تاريخ الحدث",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب أو الفاتورة."
+        },
+        {
+          "name": "نوع الحدث",
+          "type": "text",
+          "values": [
+            "طلب",
+            "فاتورة"
+          ],
+          "note": "نوع حدث البيع."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "concept": "segment",
+          "values": [
+            "مستهلك",
+            "مكتب منزلي",
+            "منشأة صغيرة ومتوسطة",
+            "مؤسسة"
+          ],
+          "note": "شريحة العميل التجارية."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "أمريكا الشمالية",
+            "أوروبا",
+            "آسيا والمحيط الهادئ",
+            "أمريكا اللاتينية"
+          ],
+          "note": "المنطقة الجغرافية للعميل."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "المورّد",
+          "type": "text",
+          "concept": "vendor",
+          "note": "الجهة المصنّعة للبرنامج أو الخدمة."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج (أدوات المطورين، التصميم، التحليلات…)."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج أو الخطة."
+        },
+        {
+          "name": "نوع المنتج",
+          "type": "text",
+          "values": [
+            "منتج أساسي",
+            "إضافة"
+          ],
+          "note": "منتج أساسي أو إضافة تُشترى معه."
+        },
+        {
+          "name": "قناة البيع",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "البيع المباشر",
+            "الموزع",
+            "الشريك",
+            "السوق الإلكتروني"
+          ],
+          "note": "القناة التي تم عبرها البيع."
+        },
+        {
+          "name": "قناة الاكتساب",
+          "type": "text",
+          "values": [
+            "بحث طبيعي",
+            "بحث مدفوع",
+            "تواصل اجتماعي",
+            "بريد إلكتروني",
+            "تسويق بالعمولة",
+            "وسائط التجزئة"
+          ],
+          "note": "القناة التي اكتُسب منها العميل."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "values": [
+            "بطاقة ائتمان",
+            "فاتورة",
+            "محفظة إلكترونية",
+            "تحويل بنكي"
+          ],
+          "note": "وسيلة سداد المبلغ."
+        },
+        {
+          "name": "دورة الفوترة",
+          "type": "text",
+          "values": [
+            "سنوية",
+            "شهرية",
+            "لمرة واحدة"
+          ],
+          "note": "دورة فوترة الخطة."
+        },
+        {
+          "name": "العملة",
+          "type": "text",
+          "concept": "currency",
+          "values": [
+            "دولار أمريكي",
+            "يورو",
+            "جنيه إسترليني",
+            "دولار أسترالي"
+          ],
+          "note": "عملة البيع المحلية."
+        },
+        {
+          "name": "رمز الخصم",
+          "type": "text",
+          "note": "رمز الخصم المستخدم (فارغ إن لم يُستخدم خصم)."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات أو المقاعد المباعة."
+        },
+        {
+          "name": "الإيراد الإجمالي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة البيع قبل الخصم بالدولار الأمريكي."
+        },
+        {
+          "name": "مبلغ الخصم",
+          "type": "number",
+          "concept": "discount",
+          "note": "قيمة الخصم الممنوح بالدولار الأمريكي."
+        },
+        {
+          "name": "صافي الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "الإيراد بعد الخصم بالدولار الأمريكي."
+        },
+        {
+          "name": "مسترد",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل استُرد مبلغ هذا الحدث."
+        },
+        {
+          "name": "مبلغ الاسترداد",
+          "type": "number",
+          "concept": "refund",
+          "note": "المبلغ المسترد للعميل بالدولار الأمريكي (صفر إن لم يُسترد)."
+        },
+        {
+          "name": "سبب الاسترداد",
+          "type": "text",
+          "values": [
+            "خطأ في الفوترة",
+            "شراء غير مقصود",
+            "طلب مكرر",
+            "عدم الرضا عن الخدمة"
+          ],
+          "note": "سبب طلب الاسترداد."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الحدث",
+      "table": "events",
+      "column": "تاريخ الحدث"
+    },
+    {
+      "label": "المنطقة",
+      "table": "events",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الدولة",
+      "table": "events",
+      "column": "الدولة"
+    },
+    {
+      "label": "المورّد",
+      "table": "events",
+      "column": "المورّد"
+    },
+    {
+      "label": "الفئة",
+      "table": "events",
+      "column": "الفئة"
+    },
+    {
+      "label": "قناة البيع",
+      "table": "events",
+      "column": "قناة البيع"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "events",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "نوع الحدث",
+      "table": "events",
+      "column": "نوع الحدث"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "صافي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'صافي الإيراد' AS label, SUM([صافي الإيراد]) AS value FROM {events}",
+          "sample": {
+            "value": "24.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {events}",
+          "sample": {
+            "value": "212",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'المعاملات' AS label, COUNT(DISTINCT [رقم الحدث]) AS value FROM {events}",
+          "sample": {
+            "value": "36,400"
+          }
+        },
+        {
+          "title": "العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {events}",
+          "sample": {
+            "value": "3,150"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM([صافي الإيراد]) / NULLIF(COUNT(*), 0) AS value FROM {events}",
+          "sample": {
+            "value": "676",
+            "unit": "$"
+          }
+        },
+        {
+          "title": "المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'المنتجات' AS label, COUNT(DISTINCT [المنتج]) AS value FROM {events}",
+          "sample": {
+            "value": "94"
+          }
+        },
+        {
+          "title": "نسبة الطلبات من المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'نسبة الطلبات من المعاملات' AS label, 100.0 * SUM(CASE WHEN [نوع الحدث] = N'طلب' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {events}",
+          "sample": {
+            "value": "70.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المعاملات المخصومة",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'نسبة المعاملات المخصومة' AS label, 100.0 * SUM(CASE WHEN [مبلغ الخصم] > 0 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {events}",
+          "sample": {
+            "value": "33.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي الإيراد شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "events",
+          "sql": "SELECT FORMAT([تاريخ الحدث], 'yyyy-MM') AS [الشهر], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY FORMAT([تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                1.42,
+                1.51,
+                2.36,
+                2.62,
+                2.71,
+                2.58,
+                2.24,
+                1.73,
+                1.46,
+                1.39,
+                1.92,
+                2.66
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT TOP 20 [المنطقة] AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY [المنطقة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أمريكا الشمالية",
+              "أوروبا",
+              "آسيا والمحيط الهادئ",
+              "أمريكا اللاتينية"
+            ],
+            "values": [
+              9.7,
+              9.9,
+              4.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "title": "المعاملات والكمية شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "events",
+          "sql": "SELECT FORMAT([تاريخ الحدث], 'yyyy-MM') AS [الشهر], COUNT(*) AS [المعاملات], SUM([الكمية]) / 10.0 AS [الكمية بالعشرات] FROM {events} GROUP BY FORMAT([تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "المعاملات",
+              "label": "المعاملات"
+            },
+            {
+              "key": "الكمية بالعشرات",
+              "label": "الكمية بالعشرات"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                2150,
+                2280,
+                3410,
+                3820,
+                3940,
+                3760,
+                3250,
+                2510,
+                2120,
+                2010,
+                2790,
+                3360
+              ],
+              [
+                1270,
+                1340,
+                1990,
+                2220,
+                2300,
+                2190,
+                1890,
+                1460,
+                1240,
+                1170,
+                1620,
+                1960
+              ]
+            ]
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب قناة البيع",
+          "type": "pie",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT TOP 20 [قناة البيع] AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY [قناة البيع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "البيع المباشر",
+              "الموزع",
+              "السوق الإلكتروني",
+              "الشريك"
+            ],
+            "values": [
+              11.2,
+              4.9,
+              3.4,
+              2.6,
+              2.5
+            ]
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY [الدولة] ORDER BY [صافي الإيراد] DESC",
+          "xKey": "الدولة",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                6.6,
+                3.9,
+                2.5,
+                2.4,
+                2.1,
+                1.9,
+                1.4,
+                1.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب طريقة الدفع",
+          "type": "pie",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 20 [طريقة الدفع] AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY [طريقة الدفع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة ائتمان",
+              "فاتورة",
+              "محفظة إلكترونية",
+              "تحويل بنكي"
+            ],
+            "values": [
+              13.9,
+              6.1,
+              3.4,
+              1.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المنتجات والتسعير",
+      "widgets": [
+        {
+          "title": "صافي الإيراد حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 20 [الفئة] AS [الفئة], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY [الفئة] ORDER BY [صافي الإيراد] DESC",
+          "xKey": "الفئة",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أدوات المطورين",
+              "التصميم",
+              "أدوات الذكاء الاصطناعي",
+              "التحليلات",
+              "الإنتاجية",
+              "التعاون",
+              "الدعم",
+              "التخزين"
+            ],
+            "series": [
+              [
+                4.1,
+                3.6,
+                2.9,
+                2.7,
+                2.5,
+                1.8,
+                1.4,
+                0.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب المورّد",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 10 [المورّد] AS [المورّد], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY [المورّد] ORDER BY [صافي الإيراد] DESC",
+          "xKey": "المورّد",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المورّد أ",
+              "المورّد ب",
+              "المورّد ج",
+              "المورّد د",
+              "المورّد هـ",
+              "المورّد و"
+            ],
+            "series": [
+              [
+                7.9,
+                4.3,
+                3.2,
+                2.1,
+                1.6,
+                1.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى المنتجات حسب صافي الإيراد",
+          "type": "table",
+          "span": 12,
+          "table": "events",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], MAX([المورّد]) AS [المورّد], MAX([الفئة]) AS [الفئة], COUNT(*) AS [المعاملات], SUM([الكمية]) AS [الكمية], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY [المنتج] ORDER BY [صافي الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "المورّد",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "صافي الإيراد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "المورّد أ",
+                "الإنتاجية",
+                "412",
+                "2,380",
+                "1,284,500"
+              ],
+              [
+                "المنتج ب",
+                "المورّد أ",
+                "أدوات المطورين",
+                "398",
+                "2,210",
+                "962,300"
+              ],
+              [
+                "المنتج ج",
+                "المورّد ج",
+                "التحليلات",
+                "405",
+                "2,140",
+                "905,800"
+              ],
+              [
+                "المنتج د",
+                "المورّد ب",
+                "التصميم",
+                "389",
+                "2,060",
+                "871,200"
+              ],
+              [
+                "المنتج هـ",
+                "المورّد ب",
+                "أدوات الذكاء الاصطناعي",
+                "377",
+                "1,990",
+                "844,600"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط سعر البيع حسب المورّد",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 10 [المورّد] AS [المورّد], SUM([صافي الإيراد]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر البيع] FROM {events} GROUP BY [المورّد] ORDER BY [متوسط سعر البيع] DESC",
+          "xKey": "المورّد",
+          "yKey": "متوسط سعر البيع",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المورّد أ",
+              "المورّد ب",
+              "المورّد ج",
+              "المورّد د",
+              "المورّد هـ",
+              "المورّد و"
+            ],
+            "series": [
+              [
+                142,
+                136,
+                128,
+                121,
+                117,
+                109
+              ]
+            ],
+            "unit": "$"
+          }
+        },
+        {
+          "title": "متوسط سعر البيع حسب العملة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT [العملة] AS [العملة], SUM([صافي الإيراد]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر البيع] FROM {events} GROUP BY [العملة] ORDER BY [متوسط سعر البيع] DESC",
+          "xKey": "العملة",
+          "yKey": "متوسط سعر البيع",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "دولار أسترالي",
+              "دولار أمريكي",
+              "يورو",
+              "جنيه إسترليني"
+            ],
+            "series": [
+              [
+                148,
+                112,
+                104,
+                93
+              ]
+            ],
+            "unit": "$"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب دورة الفوترة",
+          "type": "pie",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT TOP 20 [دورة الفوترة] AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY [دورة الفوترة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "سنوية",
+              "شهرية",
+              "لمرة واحدة"
+            ],
+            "values": [
+              21.5,
+              2.4,
+              0.7
+            ]
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة حسب دورة الفوترة",
+          "type": "bar",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT [دورة الفوترة] AS [دورة الفوترة], SUM([صافي الإيراد]) / NULLIF(COUNT(*), 0) AS [متوسط قيمة المعاملة] FROM {events} GROUP BY [دورة الفوترة] ORDER BY [متوسط قيمة المعاملة] DESC",
+          "xKey": "دورة الفوترة",
+          "yKey": "متوسط قيمة المعاملة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "سنوية",
+              "لمرة واحدة",
+              "شهرية"
+            ],
+            "series": [
+              [
+                1180,
+                940,
+                128
+              ]
+            ],
+            "unit": "$"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب شريحة العميل",
+          "type": "pie",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT TOP 20 [شريحة العميل] AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY [شريحة العميل] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مستهلك",
+              "مكتب منزلي",
+              "منشأة صغيرة ومتوسطة",
+              "مؤسسة"
+            ],
+            "values": [
+              15.6,
+              4.7,
+              3.6,
+              0.7
+            ]
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب قناة الاكتساب وقناة البيع",
+          "type": "bar",
+          "span": 12,
+          "table": "events",
+          "sql": "SELECT [قناة الاكتساب] AS [قناة الاكتساب], SUM(CASE WHEN [قناة البيع] = N'الموقع الإلكتروني' THEN [صافي الإيراد] ELSE 0 END) AS [الموقع الإلكتروني], SUM(CASE WHEN [قناة البيع] = N'البيع المباشر' THEN [صافي الإيراد] ELSE 0 END) AS [البيع المباشر], SUM(CASE WHEN [قناة البيع] = N'الموزع' THEN [صافي الإيراد] ELSE 0 END) AS [الموزع], SUM(CASE WHEN [قناة البيع] = N'الشريك' THEN [صافي الإيراد] ELSE 0 END) AS [الشريك], SUM(CASE WHEN [قناة البيع] = N'السوق الإلكتروني' THEN [صافي الإيراد] ELSE 0 END) AS [السوق الإلكتروني] FROM {events} GROUP BY [قناة الاكتساب] ORDER BY SUM([صافي الإيراد]) DESC",
+          "xKey": "قناة الاكتساب",
+          "series": [
+            {
+              "key": "الموقع الإلكتروني",
+              "label": "الموقع الإلكتروني"
+            },
+            {
+              "key": "البيع المباشر",
+              "label": "البيع المباشر"
+            },
+            {
+              "key": "الموزع",
+              "label": "الموزع"
+            },
+            {
+              "key": "الشريك",
+              "label": "الشريك"
+            },
+            {
+              "key": "السوق الإلكتروني",
+              "label": "السوق الإلكتروني"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "بحث طبيعي",
+              "بحث مدفوع",
+              "تواصل اجتماعي",
+              "بريد إلكتروني",
+              "تسويق بالعمولة",
+              "وسائط التجزئة"
+            ],
+            "series": [
+              [
+                3.1,
+                2.4,
+                2.0,
+                1.7,
+                1.2,
+                0.8
+              ],
+              [
+                1.4,
+                1.0,
+                0.9,
+                0.8,
+                0.5,
+                0.3
+              ],
+              [
+                1.0,
+                0.7,
+                0.6,
+                0.5,
+                0.4,
+                0.2
+              ],
+              [
+                0.7,
+                0.5,
+                0.4,
+                0.4,
+                0.3,
+                0.2
+              ],
+              [
+                0.8,
+                0.6,
+                0.4,
+                0.3,
+                0.2,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة إرفاق الإضافات",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'نسبة إرفاق الإضافات' AS label, 100.0 * SUM(CASE WHEN [نوع المنتج] = N'إضافة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {events}",
+          "sample": {
+            "value": "12.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أكثر الإضافات شراءً",
+          "type": "bar",
+          "span": 9,
+          "table": "events",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {events} WHERE [نوع المنتج] = N'إضافة' GROUP BY [المنتج] ORDER BY [العملاء] DESC",
+          "xKey": "المنتج",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإضافة أ",
+              "الإضافة ب",
+              "الإضافة ج",
+              "الإضافة د",
+              "الإضافة هـ"
+            ],
+            "series": [
+              [
+                438,
+                421,
+                409,
+                396,
+                384
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الخصومات والمبالغ المستردة",
+      "widgets": [
+        {
+          "title": "قيمة الخصومات",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'قيمة الخصومات' AS label, SUM([مبلغ الخصم]) AS value FROM {events}",
+          "sample": {
+            "value": "0.97",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المعاملات المخصومة",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'المعاملات المخصومة' AS label, SUM(CASE WHEN [مبلغ الخصم] > 0 THEN 1 ELSE 0 END) AS value FROM {events}",
+          "sample": {
+            "value": "12,090"
+          }
+        },
+        {
+          "title": "نسبة الخصم من الإيراد الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'نسبة الخصم من الإيراد الإجمالي' AS label, 100.0 * SUM([مبلغ الخصم]) / NULLIF(SUM([الإيراد الإجمالي]), 0) AS value FROM {events}",
+          "sample": {
+            "value": "3.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المبالغ المستردة",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'قيمة المبالغ المستردة' AS label, SUM([مبلغ الاسترداد]) AS value FROM {events}",
+          "sample": {
+            "value": "0.52",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عمليات الاسترداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'عمليات الاسترداد' AS label, SUM(CASE WHEN [مسترد] = N'نعم' THEN 1 ELSE 0 END) AS value FROM {events}",
+          "sample": {
+            "value": "820"
+          }
+        },
+        {
+          "title": "نسبة الاسترداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'نسبة الاسترداد' AS label, 100.0 * SUM(CASE WHEN [مسترد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {events}",
+          "sample": {
+            "value": "2.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي الإيراد بعد الاسترداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'صافي الإيراد بعد الاسترداد' AS label, SUM([صافي الإيراد]) - SUM([مبلغ الاسترداد]) AS value FROM {events}",
+          "sample": {
+            "value": "24.1",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط مبلغ الاسترداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'متوسط مبلغ الاسترداد' AS label, SUM([مبلغ الاسترداد]) / NULLIF(SUM(CASE WHEN [مسترد] = N'نعم' THEN 1 ELSE 0 END), 0) AS value FROM {events}",
+          "sample": {
+            "value": "634",
+            "unit": "$"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب رمز الخصم",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 12 [رمز الخصم] AS [رمز الخصم], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} WHERE [مبلغ الخصم] > 0 AND [رمز الخصم] IS NOT NULL GROUP BY [رمز الخصم] ORDER BY [صافي الإيراد] DESC",
+          "xKey": "رمز الخصم",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "رمز الترحيب",
+              "رمز العميل الجديد",
+              "رمز التوفير",
+              "رمز الموسم",
+              "رمز الولاء",
+              "رمز الطلاب"
+            ],
+            "series": [
+              [
+                1.46,
+                1.41,
+                1.38,
+                1.22,
+                0.93,
+                0.24
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد المخصوم وغير المخصوم",
+          "type": "pie",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT CASE WHEN [مبلغ الخصم] > 0 THEN N'مخصوم' ELSE N'غير مخصوم' END AS label, SUM([صافي الإيراد]) AS value FROM {events} GROUP BY CASE WHEN [مبلغ الخصم] > 0 THEN N'مخصوم' ELSE N'غير مخصوم' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "غير مخصوم",
+              "مخصوم"
+            ],
+            "values": [
+              16.9,
+              7.7
+            ]
+          }
+        },
+        {
+          "title": "عمليات الاسترداد ومبالغها حسب السبب",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT [سبب الاسترداد] AS [سبب الاسترداد], SUM([مبلغ الاسترداد]) / 1000.0 AS [المبلغ المسترد بالآلاف], COUNT(*) AS [عمليات الاسترداد] FROM {events} WHERE [مسترد] = N'نعم' GROUP BY [سبب الاسترداد] ORDER BY [عمليات الاسترداد] DESC",
+          "xKey": "سبب الاسترداد",
+          "series": [
+            {
+              "key": "المبلغ المسترد بالآلاف",
+              "label": "المبلغ المسترد بالآلاف"
+            },
+            {
+              "key": "عمليات الاسترداد",
+              "label": "عمليات الاسترداد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "خطأ في الفوترة",
+              "شراء غير مقصود",
+              "طلب مكرر",
+              "عدم الرضا عن الخدمة"
+            ],
+            "series": [
+              [
+                141,
+                126,
+                152,
+                101
+              ],
+              [
+                221,
+                214,
+                197,
+                188
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عمليات الاسترداد حسب قناة البيع",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 20 [قناة البيع] AS [قناة البيع], COUNT(*) AS [عمليات الاسترداد] FROM {events} WHERE [مسترد] = N'نعم' GROUP BY [قناة البيع] ORDER BY [عمليات الاسترداد] DESC",
+          "xKey": "قناة البيع",
+          "yKey": "عمليات الاسترداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "البيع المباشر",
+              "الموزع",
+              "السوق الإلكتروني",
+              "الشريك"
+            ],
+            "series": [
+              [
+                372,
+                166,
+                113,
+                89,
+                80
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبالغ المستردة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 5 [الدولة] AS [الدولة], SUM([مبلغ الاسترداد]) AS [المبلغ المسترد] FROM {events} GROUP BY [الدولة] ORDER BY [المبلغ المسترد] DESC",
+          "xKey": "الدولة",
+          "yKey": "المبلغ المسترد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                118400,
+                87300,
+                61900,
+                58600,
+                49200
+              ]
+            ],
+            "unit": "$"
+          }
+        },
+        {
+          "title": "نسبة الاسترداد حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], 100.0 * SUM(CASE WHEN [مسترد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاسترداد] FROM {events} GROUP BY [الفئة] ORDER BY [نسبة الاسترداد] DESC",
+          "xKey": "الفئة",
+          "yKey": "نسبة الاسترداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أدوات المطورين",
+              "التصميم",
+              "أدوات الذكاء الاصطناعي",
+              "التحليلات",
+              "الإنتاجية",
+              "التعاون",
+              "الدعم",
+              "التخزين"
+            ],
+            "series": [
+              [
+                2.9,
+                2.7,
+                2.5,
+                2.4,
+                2.2,
+                2.1,
+                1.9,
+                1.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي الإيراد والمبالغ المستردة شهريًا",
+          "type": "line",
+          "span": 12,
+          "table": "events",
+          "sql": "SELECT FORMAT([تاريخ الحدث], 'yyyy-MM') AS [الشهر], SUM([صافي الإيراد]) - SUM([مبلغ الاسترداد]) AS [صافي الإيراد بعد الاسترداد], SUM([مبلغ الاسترداد]) AS [المبالغ المستردة] FROM {events} GROUP BY FORMAT([تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "صافي الإيراد بعد الاسترداد",
+              "label": "صافي الإيراد بعد الاسترداد"
+            },
+            {
+              "key": "المبالغ المستردة",
+              "label": "المبالغ المستردة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                1.39,
+                1.48,
+                2.31,
+                2.57,
+                2.66,
+                2.53,
+                2.2,
+                1.7,
+                1.43,
+                1.36,
+                1.88,
+                2.61
+              ],
+              [
+                0.03,
+                0.03,
+                0.05,
+                0.05,
+                0.05,
+                0.05,
+                0.04,
+                0.03,
+                0.03,
+                0.03,
+                0.04,
+                0.05
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    }
+  ]
+}

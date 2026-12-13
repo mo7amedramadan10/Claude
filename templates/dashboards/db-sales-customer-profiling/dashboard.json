@@ -1,0 +1,531 @@
+{
+  "id": "db-sales-customer-profiling",
+  "category": "sales",
+  "name": "ملف العملاء والفواتير",
+  "nameEn": "Sales Customer Profiling",
+  "description": "قيمة المبيعات وعدد الفواتير ومتوسطها وعدد العملاء عبر الزمن مقارنة بالفترة السابقة، والمبيعات وعدد المشتريات حسب مجموعة المنتجات والمنتج ومجموعة العملاء والعميل، والعلاقة بين عدد المشتريات والمبيعات",
+  "descriptionEn": "Sales value, invoice count, average invoice and customer count over time versus the previous period, sales and purchases by product group, product, customer group and customer, and the purchases-to-sales relationship",
+  "similar": [],
+  "tables": [
+    {
+      "key": "invoices",
+      "name": "فواتير المبيعات",
+      "grain": "صف لكل فاتورة بيع لمنتج واحد",
+      "columns": [
+        {
+          "name": "رقم الفاتورة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للفاتورة."
+        },
+        {
+          "name": "تاريخ الفاتورة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إصدار الفاتورة."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل."
+        },
+        {
+          "name": "مجموعة العملاء",
+          "type": "text",
+          "concept": "segment",
+          "values": [
+            "جديد",
+            "منتظم",
+            "مميز",
+            "حساس للسعر"
+          ],
+          "note": "تصنيف العميل حسب سلوكه الشرائي."
+        },
+        {
+          "name": "مجموعة المنتجات",
+          "type": "text",
+          "concept": "category",
+          "note": "المجموعة التي ينتمي إليها المنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج المباع."
+        },
+        {
+          "name": "قيمة الفاتورة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الفاتورة بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الفاتورة",
+      "table": "invoices",
+      "column": "تاريخ الفاتورة"
+    },
+    {
+      "label": "مجموعة العملاء",
+      "table": "invoices",
+      "column": "مجموعة العملاء"
+    },
+    {
+      "label": "العميل",
+      "table": "invoices",
+      "column": "العميل"
+    },
+    {
+      "label": "مجموعة المنتجات",
+      "table": "invoices",
+      "column": "مجموعة المنتجات"
+    },
+    {
+      "label": "المنتج",
+      "table": "invoices",
+      "column": "المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "ملف العملاء",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "invoices",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([قيمة الفاتورة]) AS value FROM {invoices}",
+          "sample": {
+            "value": "8.94",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الفواتير",
+          "type": "kpi",
+          "span": 3,
+          "table": "invoices",
+          "sql": "SELECT N'عدد الفواتير' AS label, COUNT(DISTINCT [رقم الفاتورة]) AS value FROM {invoices}",
+          "sample": {
+            "value": "684"
+          }
+        },
+        {
+          "title": "متوسط قيمة الفاتورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "invoices",
+          "sql": "SELECT N'متوسط قيمة الفاتورة' AS label, SUM([قيمة الفاتورة]) / NULLIF(COUNT(DISTINCT [رقم الفاتورة]), 0) AS value FROM {invoices}",
+          "sample": {
+            "value": "13,070"
+          }
+        },
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "invoices",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {invoices}",
+          "sample": {
+            "value": "46"
+          }
+        },
+        {
+          "title": "المبيعات شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "invoices",
+          "sql": "SELECT FORMAT([تاريخ الفاتورة], 'yyyy-MM') AS [الشهر], SUM([قيمة الفاتورة]) AS [المبيعات] FROM {invoices} GROUP BY FORMAT([تاريخ الفاتورة], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المبيعات",
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                0.61,
+                0.58,
+                0.72,
+                0.69,
+                0.77,
+                0.74,
+                0.81,
+                0.79,
+                0.71,
+                0.83,
+                0.86,
+                0.83
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب مجموعة المنتجات",
+          "type": "pie",
+          "span": 4,
+          "table": "invoices",
+          "sql": "SELECT [مجموعة المنتجات] AS label, SUM([قيمة الفاتورة]) AS value FROM {invoices} GROUP BY [مجموعة المنتجات] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المجموعة أ",
+              "المجموعة ب",
+              "المجموعة ج",
+              "المجموعة د"
+            ],
+            "values": [
+              4.38,
+              2.41,
+              1.39,
+              0.76
+            ]
+          }
+        },
+        {
+          "title": "المبيعات سنويًا مقارنة بالسنة السابقة",
+          "type": "bar",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT YEAR([تاريخ الفاتورة]) AS [السنة], SUM([قيمة الفاتورة]) AS [المبيعات], LAG(SUM([قيمة الفاتورة])) OVER (ORDER BY YEAR([تاريخ الفاتورة])) AS [مبيعات السنة السابقة] FROM {invoices} GROUP BY YEAR([تاريخ الفاتورة]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "مبيعات السنة السابقة",
+              "label": "مبيعات السنة السابقة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                6.2,
+                7.4,
+                8.1,
+                8.94
+              ],
+              [
+                0,
+                6.2,
+                7.4,
+                8.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد المشتريات سنويًا مقارنة بالسنة السابقة",
+          "type": "bar",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT YEAR([تاريخ الفاتورة]) AS [السنة], COUNT(*) AS [عدد المشتريات], LAG(COUNT(*)) OVER (ORDER BY YEAR([تاريخ الفاتورة])) AS [مشتريات السنة السابقة] FROM {invoices} GROUP BY YEAR([تاريخ الفاتورة]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "عدد المشتريات",
+              "label": "عدد المشتريات"
+            },
+            {
+              "key": "مشتريات السنة السابقة",
+              "label": "مشتريات السنة السابقة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                480,
+                566,
+                621,
+                684
+              ],
+              [
+                0,
+                480,
+                566,
+                621
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], SUM([قيمة الفاتورة]) AS [المبيعات] FROM {invoices} GROUP BY [المنتج] ORDER BY [المبيعات] DESC",
+          "xKey": "المنتج",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                1.62,
+                1.31,
+                1.08,
+                0.94,
+                0.81,
+                0.66
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد المشتريات حسب مجموعة المنتجات",
+          "type": "pie",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT [مجموعة المنتجات] AS label, COUNT(*) AS value FROM {invoices} GROUP BY [مجموعة المنتجات] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المجموعة أ",
+              "المجموعة ب",
+              "المجموعة ج",
+              "المجموعة د"
+            ],
+            "values": [
+              318,
+              205,
+              88,
+              73
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب مجموعة العملاء",
+          "type": "pie",
+          "span": 4,
+          "table": "invoices",
+          "sql": "SELECT [مجموعة العملاء] AS label, SUM([قيمة الفاتورة]) AS value FROM {invoices} GROUP BY [مجموعة العملاء] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منتظم",
+              "مميز",
+              "جديد",
+              "حساس للسعر"
+            ],
+            "values": [
+              3.31,
+              3.02,
+              2.08,
+              0.53
+            ]
+          }
+        },
+        {
+          "title": "عدد المشتريات حسب مجموعة العملاء",
+          "type": "pie",
+          "span": 4,
+          "table": "invoices",
+          "sql": "SELECT [مجموعة العملاء] AS label, COUNT(*) AS value FROM {invoices} GROUP BY [مجموعة العملاء] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منتظم",
+              "مميز",
+              "جديد",
+              "حساس للسعر"
+            ],
+            "values": [
+              262,
+              228,
+              152,
+              42
+            ]
+          }
+        },
+        {
+          "title": "المبيعات وعدد المشتريات حسب مجموعة العملاء",
+          "type": "scatter",
+          "span": 4,
+          "table": "invoices",
+          "sql": "SELECT [مجموعة العملاء] AS label, COUNT(*) AS x, SUM([قيمة الفاتورة]) AS y FROM {invoices} GROUP BY [مجموعة العملاء]",
+          "sample": {
+            "points": [
+              [
+                "منتظم",
+                262,
+                3310000
+              ],
+              [
+                "مميز",
+                228,
+                3020000
+              ],
+              [
+                "جديد",
+                152,
+                2080000
+              ],
+              [
+                "حساس للسعر",
+                42,
+                530000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبيعات وعدد المشتريات حسب العميل",
+          "type": "scatter",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT TOP 50 [العميل] AS label, COUNT(*) AS x, SUM([قيمة الفاتورة]) AS y FROM {invoices} GROUP BY [العميل] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "العميل أ",
+                24,
+                312000
+              ],
+              [
+                "العميل ب",
+                21,
+                288000
+              ],
+              [
+                "العميل ج",
+                19,
+                251000
+              ],
+              [
+                "العميل د",
+                14,
+                176000
+              ],
+              [
+                "العميل هـ",
+                9,
+                104000
+              ],
+              [
+                "العميل و",
+                5,
+                48000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب مجموعة العملاء والعميل",
+          "type": "table",
+          "span": 6,
+          "table": "invoices",
+          "sql": "SELECT TOP 15 MAX([مجموعة العملاء]) AS [مجموعة العملاء], [العميل] AS [العميل], COUNT(*) AS [عدد المشتريات], SUM([قيمة الفاتورة]) AS [المبيعات] FROM {invoices} GROUP BY [العميل] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة العملاء",
+                "text"
+              ],
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "عدد المشتريات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "منتظم",
+                "العميل أ",
+                "24",
+                "312,000"
+              ],
+              [
+                "مميز",
+                "العميل ب",
+                "21",
+                "288,000"
+              ],
+              [
+                "جديد",
+                "العميل ج",
+                "19",
+                "251,000"
+              ],
+              [
+                "مميز",
+                "العميل د",
+                "14",
+                "176,000"
+              ],
+              [
+                "منتظم",
+                "العميل هـ",
+                "9",
+                "104,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
