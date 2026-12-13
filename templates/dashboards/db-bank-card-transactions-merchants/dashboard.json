@@ -1,0 +1,1397 @@
+{
+  "id": "db-bank-card-transactions-merchants",
+  "category": "banking",
+  "name": "معاملات البطاقات وإنفاق التجار",
+  "nameEn": "Card Transactions & Merchant Spending",
+  "description": "عدد معاملات البطاقات وقيمتها عبر الزمن حسب طريقة الاستخدام ونوع البطاقة وعلامتها، والإنفاق حسب فئة التاجر ومدينته وولايته، والمعاملات المحلية والخارجية، وأخطاء المعاملات ومعدلها والمعاملات المشبوهة",
+  "descriptionEn": "Card transaction volume and value over time by usage method, card type and brand; spending by merchant category, city and state; domestic vs foreign; transaction errors, error rate and suspicious transactions",
+  "similar": [
+    "db-bank-cardholder-financial-health"
+  ],
+  "tables": [
+    {
+      "key": "transactions",
+      "name": "معاملات البطاقات",
+      "grain": "صف لكل معاملة بطاقة (من نظام معالجة المدفوعات)",
+      "columns": [
+        {
+          "name": "رقم المعاملة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المعاملة الفريد."
+        },
+        {
+          "name": "تاريخ المعاملة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تنفيذ المعاملة."
+        },
+        {
+          "name": "ساعة المعاملة",
+          "type": "number",
+          "note": "ساعة تنفيذ المعاملة (0–23)."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "العميل صاحب المعاملة (يربط بجدول العملاء)."
+        },
+        {
+          "name": "رقم البطاقة",
+          "type": "text",
+          "note": "البطاقة المستخدمة (يربط بجدول البطاقات)."
+        },
+        {
+          "name": "المبلغ",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المعاملة بعملة البيانات (السالب استرداد). تُعد المعاملة مشبوهة إذا تجاوزت خمسة أضعاف متوسط باقي معاملات العميل."
+        },
+        {
+          "name": "طريقة الاستخدام",
+          "type": "text",
+          "values": [
+            "شريحة",
+            "تمرير",
+            "عبر الإنترنت"
+          ],
+          "note": "طريقة تنفيذ المعاملة."
+        },
+        {
+          "name": "رقم التاجر",
+          "type": "text",
+          "note": "معرّف التاجر."
+        },
+        {
+          "name": "فئة التاجر",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة نشاط التاجر (رمز فئة التاجر ووصفه)."
+        },
+        {
+          "name": "مدينة التاجر",
+          "type": "text",
+          "note": "مدينة التاجر (أو «عبر الإنترنت»)."
+        },
+        {
+          "name": "ولاية التاجر",
+          "type": "text",
+          "concept": "region",
+          "note": "ولاية التاجر أو دولته للمعاملات الخارجية."
+        },
+        {
+          "name": "نطاق المعاملة",
+          "type": "text",
+          "values": [
+            "محلية",
+            "خارجية"
+          ],
+          "note": "هل التاجر داخل الدولة أم خارجها."
+        },
+        {
+          "name": "نوع الخطأ",
+          "type": "text",
+          "values": [
+            "رصيد غير كافٍ",
+            "رقم سري خاطئ",
+            "خلل تقني",
+            "تاريخ انتهاء خاطئ",
+            "رقم بطاقة خاطئ",
+            "رمز تحقق خاطئ",
+            "رمز بريدي خاطئ"
+          ],
+          "note": "سبب فشل المعاملة؛ فارغ للمعاملة الناجحة."
+        }
+      ]
+    },
+    {
+      "key": "cards",
+      "name": "البطاقات",
+      "grain": "صف لكل بطاقة (من نظام البطاقات)",
+      "columns": [
+        {
+          "name": "رقم البطاقة",
+          "type": "text",
+          "key": true,
+          "note": "معرّف البطاقة الفريد."
+        },
+        {
+          "name": "نوع البطاقة",
+          "type": "text",
+          "values": [
+            "ائتمان",
+            "خصم",
+            "خصم مسبق الدفع"
+          ],
+          "note": "نوع البطاقة."
+        },
+        {
+          "name": "علامة البطاقة",
+          "type": "text",
+          "concept": "product",
+          "note": "شبكة الدفع أو العلامة التجارية للبطاقة."
+        }
+      ]
+    },
+    {
+      "key": "customers",
+      "name": "العملاء",
+      "grain": "صف لكل عميل (من نظام العملاء)",
+      "columns": [
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "key": true,
+          "note": "معرّف العميل الفريد."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس العميل."
+        },
+        {
+          "name": "العمر الحالي",
+          "type": "number",
+          "note": "عمر العميل بالسنوات."
+        },
+        {
+          "name": "درجة الائتمان",
+          "type": "number",
+          "note": "درجة الائتمان (300–850)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ المعاملة",
+      "table": "transactions",
+      "column": "تاريخ المعاملة"
+    },
+    {
+      "label": "طريقة الاستخدام",
+      "table": "transactions",
+      "column": "طريقة الاستخدام"
+    },
+    {
+      "label": "فئة التاجر",
+      "table": "transactions",
+      "column": "فئة التاجر"
+    },
+    {
+      "label": "ولاية التاجر",
+      "table": "transactions",
+      "column": "ولاية التاجر"
+    },
+    {
+      "label": "نطاق المعاملة",
+      "table": "transactions",
+      "column": "نطاق المعاملة"
+    },
+    {
+      "label": "نوع البطاقة",
+      "table": "cards",
+      "column": "نوع البطاقة"
+    },
+    {
+      "label": "علامة البطاقة",
+      "table": "cards",
+      "column": "علامة البطاقة"
+    },
+    {
+      "label": "الجنس",
+      "table": "customers",
+      "column": "الجنس"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'إجمالي المعاملات' AS label, COUNT(*) AS value FROM {transactions}",
+          "sample": {
+            "value": "186,400"
+          }
+        },
+        {
+          "title": "إجمالي قيمة المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'إجمالي قيمة المعاملات' AS label, SUM([المبلغ]) AS value FROM {transactions}",
+          "sample": {
+            "value": "8.42",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, AVG([المبلغ]) AS value FROM {transactions}",
+          "sample": {
+            "value": "45.2",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "عدد التجار",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'عدد التجار' AS label, COUNT(DISTINCT [رقم التاجر]) AS value FROM {transactions}",
+          "sample": {
+            "value": "7,350"
+          }
+        },
+        {
+          "title": "عدد المعاملات حسب الشهر",
+          "type": "line",
+          "span": 12,
+          "table": "transactions",
+          "sql": "SELECT TOP 36 LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) AS [الشهر], COUNT(*) AS [المعاملات] FROM {transactions} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) ORDER BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7)",
+          "xKey": "الشهر",
+          "yKey": "المعاملات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                5120,
+                5340,
+                5010,
+                5280,
+                4870,
+                4460
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب الشهر وطريقة الاستخدام",
+          "type": "bar",
+          "span": 8,
+          "table": "transactions",
+          "sql": "SELECT TOP 36 LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) AS [الشهر], SUM(CASE WHEN [طريقة الاستخدام] = N'شريحة' THEN [المبلغ] ELSE 0 END) AS [شريحة], SUM(CASE WHEN [طريقة الاستخدام] = N'تمرير' THEN [المبلغ] ELSE 0 END) AS [تمرير], SUM(CASE WHEN [طريقة الاستخدام] = N'عبر الإنترنت' THEN [المبلغ] ELSE 0 END) AS [عبر الإنترنت] FROM {transactions} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) ORDER BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "شريحة",
+              "label": "شريحة"
+            },
+            {
+              "key": "تمرير",
+              "label": "تمرير"
+            },
+            {
+              "key": "عبر الإنترنت",
+              "label": "عبر الإنترنت"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                168,
+                176,
+                163,
+                171,
+                158,
+                149
+              ],
+              [
+                41,
+                43,
+                40,
+                42,
+                38,
+                36
+              ],
+              [
+                27,
+                29,
+                26,
+                28,
+                25,
+                24
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المعاملات حسب طريقة الاستخدام",
+          "type": "pie",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 [طريقة الاستخدام] AS label, COUNT(*) AS value FROM {transactions} WHERE [طريقة الاستخدام] IS NOT NULL GROUP BY [طريقة الاستخدام] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "شريحة",
+              "تمرير",
+              "عبر الإنترنت"
+            ],
+            "values": [
+              129800,
+              34100,
+              22500
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المعاملات حسب السنة وطريقة الاستخدام",
+          "type": "bar",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 20 CAST(YEAR([تاريخ المعاملة]) AS NVARCHAR(4)) AS [السنة], SUM(CASE WHEN [طريقة الاستخدام] = N'شريحة' THEN 1 ELSE 0 END) AS [شريحة], SUM(CASE WHEN [طريقة الاستخدام] = N'تمرير' THEN 1 ELSE 0 END) AS [تمرير], SUM(CASE WHEN [طريقة الاستخدام] = N'عبر الإنترنت' THEN 1 ELSE 0 END) AS [عبر الإنترنت] FROM {transactions} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "شريحة",
+              "label": "شريحة"
+            },
+            {
+              "key": "تمرير",
+              "label": "تمرير"
+            },
+            {
+              "key": "عبر الإنترنت",
+              "label": "عبر الإنترنت"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                44100,
+                45300,
+                40400
+              ],
+              [
+                11500,
+                11800,
+                10800
+              ],
+              [
+                7600,
+                7900,
+                7000
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعاملات حسب فترة اليوم",
+          "type": "pie",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT b.label, COUNT(*) AS value FROM (SELECT CASE WHEN [ساعة المعاملة] < 6 THEN 1 WHEN [ساعة المعاملة] < 12 THEN 2 WHEN [ساعة المعاملة] < 18 THEN 3 ELSE 4 END AS o, CASE WHEN [ساعة المعاملة] < 6 THEN N'00:00–05:59' WHEN [ساعة المعاملة] < 12 THEN N'06:00–11:59' WHEN [ساعة المعاملة] < 18 THEN N'12:00–17:59' ELSE N'18:00–23:59' END AS label FROM {transactions} WHERE [ساعة المعاملة] IS NOT NULL) b GROUP BY b.o, b.label ORDER BY b.o",
+          "sample": {
+            "x": [
+              "00:00–05:59",
+              "06:00–11:59",
+              "12:00–17:59",
+              "18:00–23:59"
+            ],
+            "values": [
+              12300,
+              74100,
+              67200,
+              32800
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة حسب طريقة الاستخدام",
+          "type": "bar",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 [طريقة الاستخدام] AS [طريقة الاستخدام], AVG([المبلغ]) AS [متوسط قيمة المعاملة] FROM {transactions} WHERE [طريقة الاستخدام] IS NOT NULL GROUP BY [طريقة الاستخدام] ORDER BY [متوسط قيمة المعاملة] DESC",
+          "xKey": "طريقة الاستخدام",
+          "yKey": "متوسط قيمة المعاملة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عبر الإنترنت",
+              "شريحة",
+              "تمرير"
+            ],
+            "series": [
+              [
+                51.8,
+                44.6,
+                42.1
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "المعاملات حسب الشهر وفترة اليوم",
+          "type": "table",
+          "span": 12,
+          "table": "transactions",
+          "sql": "SELECT TOP 12 b.[الشهر], SUM(CASE WHEN b.p = 1 THEN 1 ELSE 0 END) AS [00:00–05:59], SUM(CASE WHEN b.p = 2 THEN 1 ELSE 0 END) AS [06:00–11:59], SUM(CASE WHEN b.p = 3 THEN 1 ELSE 0 END) AS [12:00–17:59], SUM(CASE WHEN b.p = 4 THEN 1 ELSE 0 END) AS [18:00–23:59], COUNT(*) AS [الإجمالي] FROM (SELECT MONTH([تاريخ المعاملة]) AS o, CASE MONTH([تاريخ المعاملة]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' WHEN 12 THEN N'ديسمبر' END AS [الشهر], CASE WHEN [ساعة المعاملة] < 6 THEN 1 WHEN [ساعة المعاملة] < 12 THEN 2 WHEN [ساعة المعاملة] < 18 THEN 3 ELSE 4 END AS p FROM {transactions} WHERE [تاريخ المعاملة] IS NOT NULL) b GROUP BY b.o, b.[الشهر] ORDER BY b.o",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "00:00–05:59",
+                "number"
+              ],
+              [
+                "06:00–11:59",
+                "number"
+              ],
+              [
+                "12:00–17:59",
+                "number"
+              ],
+              [
+                "18:00–23:59",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "يناير",
+                "1,040",
+                "6,180",
+                "5,620",
+                "2,710",
+                "15,550"
+              ],
+              [
+                "فبراير",
+                "980",
+                "5,720",
+                "5,240",
+                "2,560",
+                "14,500"
+              ],
+              [
+                "مارس",
+                "1,070",
+                "6,310",
+                "5,690",
+                "2,790",
+                "15,860"
+              ],
+              [
+                "أبريل",
+                "1,010",
+                "6,050",
+                "5,480",
+                "2,680",
+                "15,220"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التجار والمواقع",
+      "widgets": [
+        {
+          "title": "عدد فئات التجار",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'عدد فئات التجار' AS label, COUNT(DISTINCT [فئة التاجر]) AS value FROM {transactions}",
+          "sample": {
+            "value": "104"
+          }
+        },
+        {
+          "title": "عدد مدن التجار",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'عدد مدن التجار' AS label, COUNT(DISTINCT [مدينة التاجر]) AS value FROM {transactions}",
+          "sample": {
+            "value": "2,860"
+          }
+        },
+        {
+          "title": "قيمة المعاملات عبر الإنترنت",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'قيمة المعاملات عبر الإنترنت' AS label, SUM(CASE WHEN [طريقة الاستخدام] = N'عبر الإنترنت' THEN [المبلغ] ELSE 0 END) AS value FROM {transactions}",
+          "sample": {
+            "value": "1.24",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المعاملات الخارجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'نسبة المعاملات الخارجية' AS label, 100.0 * SUM(CASE WHEN [نطاق المعاملة] = N'خارجية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {transactions}",
+          "sample": {
+            "value": "1.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب فئة التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [فئة التاجر] AS [فئة التاجر], SUM([المبلغ]) AS [قيمة المعاملات] FROM {transactions} WHERE [فئة التاجر] IS NOT NULL GROUP BY [فئة التاجر] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "فئة التاجر",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "محطات الوقود",
+              "البقالة والسوبرماركت",
+              "المطاعم",
+              "تحويل الأموال",
+              "الصيدليات",
+              "المرافق العامة"
+            ],
+            "series": [
+              [
+                712,
+                648,
+                571,
+                534,
+                489,
+                402
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد المعاملات حسب فئة التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [فئة التاجر] AS [فئة التاجر], COUNT(*) AS [المعاملات] FROM {transactions} WHERE [فئة التاجر] IS NOT NULL GROUP BY [فئة التاجر] ORDER BY [المعاملات] DESC",
+          "xKey": "فئة التاجر",
+          "yKey": "المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البقالة والسوبرماركت",
+              "محطات الوقود",
+              "متاجر الأغذية المتنوعة",
+              "المطاعم",
+              "الصيدليات",
+              "رسوم الطرق"
+            ],
+            "series": [
+              [
+                21400,
+                20100,
+                19800,
+                13600,
+                10500,
+                9400
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب ولاية التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [ولاية التاجر] AS [ولاية التاجر], SUM([المبلغ]) AS [قيمة المعاملات] FROM {transactions} WHERE [ولاية التاجر] IS NOT NULL GROUP BY [ولاية التاجر] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "ولاية التاجر",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                934,
+                812,
+                563,
+                318,
+                296
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب مدينة التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [مدينة التاجر] AS [مدينة التاجر], SUM([المبلغ]) AS [قيمة المعاملات] FROM {transactions} WHERE [مدينة التاجر] IS NOT NULL GROUP BY [مدينة التاجر] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "مدينة التاجر",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عبر الإنترنت",
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د"
+            ],
+            "series": [
+              [
+                1240,
+                152,
+                108,
+                97,
+                91
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المعاملات المحلية مقابل الخارجية",
+          "type": "pie",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 [نطاق المعاملة] AS label, COUNT(*) AS value FROM {transactions} WHERE [نطاق المعاملة] IS NOT NULL GROUP BY [نطاق المعاملة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "محلية",
+              "خارجية"
+            ],
+            "values": [
+              183050,
+              3350
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "أعلى فئات التجار في المعاملات عبر الإنترنت",
+          "type": "bar",
+          "span": 8,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [فئة التاجر] AS [فئة التاجر], SUM([المبلغ]) AS [قيمة المعاملات] FROM {transactions} WHERE [طريقة الاستخدام] = N'عبر الإنترنت' AND [فئة التاجر] IS NOT NULL GROUP BY [فئة التاجر] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "فئة التاجر",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "رسوم الطرق",
+              "خدمات الاتصالات",
+              "وكالات السفر",
+              "المرافق العامة",
+              "المتاجر الكبرى"
+            ],
+            "series": [
+              [
+                318,
+                174,
+                126,
+                119,
+                102
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أبرز فئة تاجر لكل طريقة استخدام",
+          "type": "table",
+          "span": 12,
+          "table": "transactions",
+          "sql": "SELECT TOP 15 r.[طريقة الاستخدام], r.[فئة التاجر], r.[المعاملات], r.[قيمة المعاملات] FROM (SELECT [طريقة الاستخدام], [فئة التاجر], COUNT(*) AS [المعاملات], SUM([المبلغ]) AS [قيمة المعاملات], ROW_NUMBER() OVER (PARTITION BY [طريقة الاستخدام] ORDER BY COUNT(*) DESC) AS rn FROM {transactions} WHERE [طريقة الاستخدام] IS NOT NULL AND [فئة التاجر] IS NOT NULL GROUP BY [طريقة الاستخدام], [فئة التاجر]) r WHERE r.rn = 1 ORDER BY r.[المعاملات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "طريقة الاستخدام",
+                "text"
+              ],
+              [
+                "فئة التاجر",
+                "text"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "قيمة المعاملات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "تمرير",
+                "البقالة والسوبرماركت",
+                "21,400",
+                "648,000"
+              ],
+              [
+                "شريحة",
+                "متاجر الأغذية المتنوعة",
+                "16,900",
+                "503,000"
+              ],
+              [
+                "عبر الإنترنت",
+                "رسوم الطرق",
+                "9,300",
+                "318,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأخطاء والمعاملات المشبوهة",
+      "widgets": [
+        {
+          "title": "معدل أخطاء المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'معدل أخطاء المعاملات' AS label, 100.0 * SUM(CASE WHEN [نوع الخطأ] IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {transactions}",
+          "sample": {
+            "value": "1.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المعاملات الفاشلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'المعاملات الفاشلة' AS label, SUM(CASE WHEN [نوع الخطأ] IS NOT NULL THEN 1 ELSE 0 END) AS value FROM {transactions}",
+          "sample": {
+            "value": "3,540"
+          }
+        },
+        {
+          "title": "قيمة المعاملات الفاشلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'قيمة المعاملات الفاشلة' AS label, SUM(CASE WHEN [نوع الخطأ] IS NOT NULL THEN [المبلغ] ELSE 0 END) AS value FROM {transactions}",
+          "sample": {
+            "value": "196,300",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "المعاملات المشبوهة",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'المعاملات المشبوهة' AS label, COUNT(*) AS value FROM (SELECT t.*, (SUM(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - t.[المبلغ]) / NULLIF(COUNT(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - 1, 0) AS avg_c FROM {transactions} t) x WHERE x.[المبلغ] > 5 * x.avg_c AND x.avg_c > 0",
+          "sample": {
+            "value": "812"
+          }
+        },
+        {
+          "title": "المعاملات حسب نوع الخطأ",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [نوع الخطأ] AS [نوع الخطأ], COUNT(*) AS [المعاملات] FROM {transactions} WHERE [نوع الخطأ] IS NOT NULL GROUP BY [نوع الخطأ] ORDER BY [المعاملات] DESC",
+          "xKey": "نوع الخطأ",
+          "yKey": "المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "رصيد غير كافٍ",
+              "رقم سري خاطئ",
+              "خلل تقني",
+              "تاريخ انتهاء خاطئ",
+              "رمز تحقق خاطئ"
+            ],
+            "series": [
+              [
+                2280,
+                512,
+                436,
+                168,
+                144
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "معدل الأخطاء حسب طريقة الاستخدام",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 [طريقة الاستخدام] AS [طريقة الاستخدام], 100.0 * SUM(CASE WHEN [نوع الخطأ] IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الأخطاء] FROM {transactions} WHERE [طريقة الاستخدام] IS NOT NULL GROUP BY [طريقة الاستخدام] ORDER BY [معدل الأخطاء] DESC",
+          "xKey": "طريقة الاستخدام",
+          "yKey": "معدل الأخطاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عبر الإنترنت",
+              "تمرير",
+              "شريحة"
+            ],
+            "series": [
+              [
+                2.6,
+                2.1,
+                1.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المعاملات الفاشلة حسب الشهر",
+          "type": "line",
+          "span": 8,
+          "table": "transactions",
+          "sql": "SELECT TOP 36 LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) AS [الشهر], SUM(CASE WHEN [نوع الخطأ] IS NOT NULL THEN 1 ELSE 0 END) AS [المعاملات الفاشلة] FROM {transactions} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7) ORDER BY LEFT(CONVERT(NVARCHAR(10), [تاريخ المعاملة], 23), 7)",
+          "xKey": "الشهر",
+          "yKey": "المعاملات الفاشلة",
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                98,
+                104,
+                92,
+                101,
+                88,
+                83
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعاملات الفاشلة حسب علامة البطاقة",
+          "type": "pie",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 k.[علامة البطاقة] AS label, COUNT(*) AS value FROM {transactions} t LEFT JOIN {cards} k ON k.[رقم البطاقة] = t.[رقم البطاقة] WHERE t.[نوع الخطأ] IS NOT NULL AND k.[علامة البطاقة] IS NOT NULL GROUP BY k.[علامة البطاقة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د"
+            ],
+            "values": [
+              1720,
+              1390,
+              310,
+              120
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قيمة المعاملات الفاشلة حسب مدينة التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [مدينة التاجر] AS [مدينة التاجر], SUM([المبلغ]) AS [قيمة المعاملات الفاشلة] FROM {transactions} WHERE [نوع الخطأ] IS NOT NULL AND [مدينة التاجر] IS NOT NULL GROUP BY [مدينة التاجر] ORDER BY [قيمة المعاملات الفاشلة] DESC",
+          "xKey": "مدينة التاجر",
+          "yKey": "قيمة المعاملات الفاشلة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عبر الإنترنت",
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د"
+            ],
+            "series": [
+              [
+                38.4,
+                6.2,
+                5.1,
+                4.7,
+                3.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المعاملات المشبوهة حسب فئة التاجر",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 x.[فئة التاجر] AS [فئة التاجر], COUNT(*) AS [المعاملات المشبوهة] FROM (SELECT t.*, (SUM(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - t.[المبلغ]) / NULLIF(COUNT(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - 1, 0) AS avg_c FROM {transactions} t) x WHERE x.[المبلغ] > 5 * x.avg_c AND x.avg_c > 0 AND x.[فئة التاجر] IS NOT NULL GROUP BY x.[فئة التاجر] ORDER BY [المعاملات المشبوهة] DESC",
+          "xKey": "فئة التاجر",
+          "yKey": "المعاملات المشبوهة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "تحويل الأموال",
+              "المتاجر الكبرى",
+              "الإلكترونيات",
+              "وكالات السفر",
+              "المجوهرات"
+            ],
+            "series": [
+              [
+                214,
+                138,
+                97,
+                71,
+                46
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعاملات المشبوهة الأعلى قيمة",
+          "type": "table",
+          "span": 12,
+          "table": "transactions",
+          "sql": "SELECT TOP 15 x.[رقم المعاملة], CONVERT(NVARCHAR(10), x.[تاريخ المعاملة], 23) AS [التاريخ], x.[رقم العميل], x.[المبلغ], x.avg_c AS [متوسط باقي معاملات العميل], x.[المبلغ] / NULLIF(x.avg_c, 0) AS [مضاعف المتوسط], x.[فئة التاجر], x.[طريقة الاستخدام], ISNULL(x.[نوع الخطأ], N'بلا خطأ') AS [نتيجة المعاملة] FROM (SELECT t.*, (SUM(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - t.[المبلغ]) / NULLIF(COUNT(t.[المبلغ]) OVER (PARTITION BY t.[رقم العميل]) - 1, 0) AS avg_c FROM {transactions} t) x WHERE x.[المبلغ] > 5 * x.avg_c AND x.avg_c > 0 ORDER BY x.[المبلغ] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المعاملة",
+                "text"
+              ],
+              [
+                "التاريخ",
+                "text"
+              ],
+              [
+                "المبلغ",
+                "number"
+              ],
+              [
+                "مضاعف المتوسط",
+                "number"
+              ],
+              [
+                "فئة التاجر",
+                "text"
+              ],
+              [
+                "نتيجة المعاملة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "T-50812",
+                "2024-09-14",
+                "1,864",
+                "11.2",
+                "تحويل الأموال",
+                "بلا خطأ"
+              ],
+              [
+                "T-48230",
+                "2024-06-02",
+                "1,702",
+                "9.8",
+                "المتاجر الكبرى",
+                "بلا خطأ"
+              ],
+              [
+                "T-47719",
+                "2024-05-21",
+                "1,655",
+                "13.4",
+                "الإلكترونيات",
+                "رصيد غير كافٍ"
+              ],
+              [
+                "T-45106",
+                "2024-03-08",
+                "1,590",
+                "8.6",
+                "وكالات السفر",
+                "بلا خطأ"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "البطاقات والعملاء",
+      "widgets": [
+        {
+          "title": "العملاء النشطون",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'العملاء النشطون' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {transactions}",
+          "sample": {
+            "value": "1,870"
+          }
+        },
+        {
+          "title": "البطاقات المستخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'البطاقات المستخدمة' AS label, COUNT(DISTINCT [رقم البطاقة]) AS value FROM {transactions}",
+          "sample": {
+            "value": "4,120"
+          }
+        },
+        {
+          "title": "متوسط المعاملات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'متوسط المعاملات لكل عميل' AS label, COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {transactions}",
+          "sample": {
+            "value": "99.7"
+          }
+        },
+        {
+          "title": "متوسط الإنفاق لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "transactions",
+          "sql": "SELECT N'متوسط الإنفاق لكل عميل' AS label, SUM([المبلغ]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {transactions}",
+          "sample": {
+            "value": "4,503",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب نوع البطاقة",
+          "type": "pie",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 k.[نوع البطاقة] AS label, SUM(t.[المبلغ]) AS value FROM {transactions} t LEFT JOIN {cards} k ON k.[رقم البطاقة] = t.[رقم البطاقة] WHERE k.[نوع البطاقة] IS NOT NULL GROUP BY k.[نوع البطاقة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "خصم",
+              "ائتمان",
+              "خصم مسبق الدفع"
+            ],
+            "values": [
+              4.86,
+              3.28,
+              0.28
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب علامة البطاقة",
+          "type": "bar",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 k.[علامة البطاقة] AS [علامة البطاقة], SUM(t.[المبلغ]) AS [قيمة المعاملات] FROM {transactions} t LEFT JOIN {cards} k ON k.[رقم البطاقة] = t.[رقم البطاقة] WHERE k.[علامة البطاقة] IS NOT NULL GROUP BY k.[علامة البطاقة] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "علامة البطاقة",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                4.12,
+                3.31,
+                0.74,
+                0.25
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المعاملات حسب علامة البطاقة ونوعها",
+          "type": "bar",
+          "span": 4,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 k.[علامة البطاقة] AS [علامة البطاقة], SUM(CASE WHEN k.[نوع البطاقة] = N'ائتمان' THEN 1 ELSE 0 END) AS [ائتمان], SUM(CASE WHEN k.[نوع البطاقة] = N'خصم' THEN 1 ELSE 0 END) AS [خصم], SUM(CASE WHEN k.[نوع البطاقة] = N'خصم مسبق الدفع' THEN 1 ELSE 0 END) AS [خصم مسبق الدفع] FROM {transactions} t LEFT JOIN {cards} k ON k.[رقم البطاقة] = t.[رقم البطاقة] WHERE k.[علامة البطاقة] IS NOT NULL GROUP BY k.[علامة البطاقة] ORDER BY COUNT(*) DESC",
+          "xKey": "علامة البطاقة",
+          "series": [
+            {
+              "key": "ائتمان",
+              "label": "ائتمان"
+            },
+            {
+              "key": "خصم",
+              "label": "خصم"
+            },
+            {
+              "key": "خصم مسبق الدفع",
+              "label": "خصم مسبق الدفع"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                31200,
+                26400,
+                6100,
+                2300
+              ],
+              [
+                52800,
+                41900,
+                7400,
+                2900
+              ],
+              [
+                5900,
+                4600,
+                900,
+                300
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT b.[الفئة العمرية], SUM(b.[المبلغ]) AS [قيمة المعاملات] FROM (SELECT CASE WHEN u.[العمر الحالي] < 25 THEN 1 WHEN u.[العمر الحالي] < 35 THEN 2 WHEN u.[العمر الحالي] < 45 THEN 3 WHEN u.[العمر الحالي] < 55 THEN 4 WHEN u.[العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN u.[العمر الحالي] < 25 THEN N'أقل من 25' WHEN u.[العمر الحالي] < 35 THEN N'25–34' WHEN u.[العمر الحالي] < 45 THEN N'35–44' WHEN u.[العمر الحالي] < 55 THEN N'45–54' WHEN u.[العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], t.[المبلغ] FROM {transactions} t LEFT JOIN {customers} u ON u.[رقم العميل] = t.[رقم العميل] WHERE u.[العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                0.21,
+                1.34,
+                2.12,
+                2.06,
+                1.58,
+                1.11
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة المعاملات حسب الجنس",
+          "type": "pie",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 5 u.[الجنس] AS label, SUM(t.[المبلغ]) AS value FROM {transactions} t LEFT JOIN {customers} u ON u.[رقم العميل] = t.[رقم العميل] WHERE u.[الجنس] IS NOT NULL GROUP BY u.[الجنس] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "values": [
+              4.39,
+              4.03
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المعاملات حسب فئة درجة الائتمان",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT b.[فئة درجة الائتمان], COUNT(*) AS [المعاملات] FROM (SELECT CASE WHEN u.[درجة الائتمان] < 580 THEN 1 WHEN u.[درجة الائتمان] < 670 THEN 2 WHEN u.[درجة الائتمان] < 740 THEN 3 WHEN u.[درجة الائتمان] < 800 THEN 4 ELSE 5 END AS o, CASE WHEN u.[درجة الائتمان] < 580 THEN N'ضعيف' WHEN u.[درجة الائتمان] < 670 THEN N'مقبول' WHEN u.[درجة الائتمان] < 740 THEN N'جيد' WHEN u.[درجة الائتمان] < 800 THEN N'جيد جدًا' ELSE N'ممتاز' END AS [فئة درجة الائتمان], t.[رقم المعاملة] FROM {transactions} t LEFT JOIN {customers} u ON u.[رقم العميل] = t.[رقم العميل] WHERE u.[درجة الائتمان] IS NOT NULL) b GROUP BY b.o, b.[فئة درجة الائتمان] ORDER BY b.o",
+          "xKey": "فئة درجة الائتمان",
+          "yKey": "المعاملات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ضعيف",
+              "مقبول",
+              "جيد",
+              "جيد جدًا",
+              "ممتاز"
+            ],
+            "series": [
+              [
+                11800,
+                34600,
+                81900,
+                40200,
+                17900
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العملاء الأعلى إنفاقًا",
+          "type": "bar",
+          "span": 6,
+          "table": "transactions",
+          "sql": "SELECT TOP 10 [رقم العميل] AS [رقم العميل], SUM([المبلغ]) AS [قيمة المعاملات] FROM {transactions} WHERE [رقم العميل] IS NOT NULL GROUP BY [رقم العميل] ORDER BY [قيمة المعاملات] DESC",
+          "xKey": "رقم العميل",
+          "yKey": "قيمة المعاملات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العميل 0412",
+              "العميل 1187",
+              "العميل 0093",
+              "العميل 1560",
+              "العميل 0731"
+            ],
+            "series": [
+              [
+                128.4,
+                97.2,
+                88.6,
+                84.1,
+                80.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    }
+  ]
+}
