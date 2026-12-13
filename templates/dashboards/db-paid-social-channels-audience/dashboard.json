@@ -1,0 +1,1269 @@
+{
+  "id": "db-paid-social-channels-audience",
+  "category": "ads",
+  "name": "قنوات وجمهور حملات التواصل المدفوعة",
+  "nameEn": "Paid Social Channels & Audience",
+  "description": "الإنفاق والعائد والتحويلات حسب القناة والجهاز والمدينة، مع الإعجابات والمشاركات والتعليقات ومعدل التفاعل",
+  "descriptionEn": "Spend, return and conversions by channel, device and city, with likes, shares, comments and engagement rate",
+  "similar": [
+    "db-paid-social-campaign-performance"
+  ],
+  "tables": [
+    {
+      "key": "ads",
+      "name": "أداء الإعلانات اليومي",
+      "grain": "صف لكل يوم × حملة × إعلان × قناة × جهاز × مدينة (من مدير الإعلانات)",
+      "columns": [
+        {
+          "name": "رقم السجل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لسجل الأداء اليومي للإعلان في منصة الإعلانات."
+        },
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "يوم عرض الإعلان."
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "concept": "campaign",
+          "note": "اسم الحملة الإعلانية (مثل حملة موسمية)."
+        },
+        {
+          "name": "الإعلان",
+          "type": "text",
+          "note": "الإعلان أو نوع الإعلان داخل الحملة (مثل إعلان تشكيلة أو إعلان خصم)."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "منصة التواصل التي عُرض عليها الإعلان."
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "note": "نوع جهاز المشاهد (جوال، حاسوب مكتبي…)."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "region",
+          "note": "مدينة الجمهور المستهدف."
+        },
+        {
+          "name": "الظهور",
+          "type": "number",
+          "note": "عدد مرات ظهور الإعلان."
+        },
+        {
+          "name": "النقرات",
+          "type": "number",
+          "note": "عدد النقرات على الإعلان."
+        },
+        {
+          "name": "الإعجابات",
+          "type": "number",
+          "note": "عدد الإعجابات والتفاعلات بالإعجاب."
+        },
+        {
+          "name": "المشاركات",
+          "type": "number",
+          "note": "عدد مرات مشاركة الإعلان."
+        },
+        {
+          "name": "التعليقات",
+          "type": "number",
+          "note": "عدد التعليقات على الإعلان."
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "concept": "cost",
+          "note": "المبلغ المصروف على الإعلان في اليوم بعملة الحساب الإعلاني."
+        },
+        {
+          "name": "التحويلات",
+          "type": "number",
+          "note": "عدد التحويلات (شراء أو تسجيل) المنسوبة إلى الإعلان."
+        },
+        {
+          "name": "قيمة التحويل",
+          "type": "number",
+          "concept": "revenue",
+          "note": "القيمة المالية للتحويلات المنسوبة إلى الإعلان (الإيراد)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "ads",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الحملة",
+      "table": "ads",
+      "column": "الحملة"
+    },
+    {
+      "label": "الإعلان",
+      "table": "ads",
+      "column": "الإعلان"
+    },
+    {
+      "label": "القناة",
+      "table": "ads",
+      "column": "القناة"
+    },
+    {
+      "label": "الجهاز",
+      "table": "ads",
+      "column": "الجهاز"
+    },
+    {
+      "label": "المدينة",
+      "table": "ads",
+      "column": "المدينة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "القنوات",
+      "widgets": [
+        {
+          "title": "الإنفاق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {ads}",
+          "sample": {
+            "value": "118.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'قيمة التحويل' AS label, SUM([قيمة التحويل]) AS value FROM {ads}",
+          "sample": {
+            "value": "1.26",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "العائد على الإنفاق الإعلاني",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'العائد على الإنفاق الإعلاني' AS label, 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "10.7"
+          }
+        },
+        {
+          "title": "التحويلات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'التحويلات' AS label, SUM([التحويلات]) AS value FROM {ads}",
+          "sample": {
+            "value": "34.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط الظهور اليومي للإعلان",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'متوسط الظهور اليومي للإعلان' AS label, 1.0 * SUM([الظهور]) / NULLIF(COUNT(DISTINCT [رقم السجل]), 0) AS value FROM {ads}",
+          "sample": {
+            "value": "1,536"
+          }
+        },
+        {
+          "title": "حصة الإنفاق حسب القناة",
+          "type": "pie",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS label, SUM([الإنفاق]) AS value FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "values": [
+              52.4,
+              45.1,
+              20.9
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب القناة",
+          "type": "bar",
+          "span": 8,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY SUM([الإنفاق]) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                52.4,
+                45.1,
+                20.9
+              ],
+              [
+                318,
+                486,
+                460
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العائد على الإنفاق الإعلاني حسب القناة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق الإعلاني] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) DESC",
+          "xKey": "القناة",
+          "yKey": "العائد على الإنفاق الإعلاني",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة ج",
+              "القناة ب",
+              "القناة أ"
+            ],
+            "series": [
+              [
+                22.0,
+                10.8,
+                6.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التحويلات حسب القناة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM([التحويلات]) AS [التحويلات] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY SUM([التحويلات]) DESC",
+          "xKey": "القناة",
+          "yKey": "التحويلات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة ب",
+              "القناة أ",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                13.4,
+                11.6,
+                9.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة النقر ومعدل التحويل حسب القناة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "نسبة النقر إلى الظهور",
+              "label": "نسبة النقر إلى الظهور"
+            },
+            {
+              "key": "معدل التحويل",
+              "label": "معدل التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                1.27,
+                1.36,
+                1.06
+              ],
+              [
+                19.1,
+                23.0,
+                26.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة النقرة وتكلفة التحويل حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) AS [تكلفة النقرة], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY 1.0 * SUM([الإنفاق]) / NULLIF(SUM([النقرات]), 0) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "تكلفة النقرة",
+              "label": "تكلفة النقرة"
+            },
+            {
+              "key": "تكلفة التحويل",
+              "label": "تكلفة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                0.86,
+                0.78,
+                0.57
+              ],
+              [
+                4.52,
+                3.37,
+                2.18
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النقرات حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM([النقرات]) AS [النقرات] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY SUM([النقرات]) DESC",
+          "xKey": "القناة",
+          "yKey": "النقرات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                60.8,
+                57.8,
+                39.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء القنوات حسب الجهاز",
+          "type": "table",
+          "span": 12,
+          "table": "ads",
+          "sql": "SELECT TOP 15 [القناة] AS [القناة], [الجهاز] AS [الجهاز], SUM([الظهور]) AS [الظهور], SUM([النقرات]) AS [النقرات], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل], 1.0 * SUM([قيمة التحويل]) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الإنفاق الإعلاني], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [القناة] IS NOT NULL AND [الجهاز] IS NOT NULL GROUP BY [القناة], [الجهاز] ORDER BY SUM([الإنفاق]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "الجهاز",
+                "text"
+              ],
+              [
+                "الظهور",
+                "number"
+              ],
+              [
+                "النقرات",
+                "number"
+              ],
+              [
+                "الإنفاق",
+                "number"
+              ],
+              [
+                "قيمة التحويل",
+                "number"
+              ],
+              [
+                "العائد على الإنفاق الإعلاني",
+                "number"
+              ],
+              [
+                "معدل التحويل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "القناة أ",
+                "حاسوب مكتبي",
+                "2,510,000",
+                "32,400",
+                "27,900",
+                "171,600",
+                "6.2",
+                "18.7"
+              ],
+              [
+                "القناة أ",
+                "جوال",
+                "2,240,000",
+                "28,400",
+                "24,500",
+                "146,400",
+                "6.0",
+                "19.6"
+              ],
+              [
+                "القناة ب",
+                "حاسوب مكتبي",
+                "2,190,000",
+                "30,100",
+                "23,600",
+                "258,300",
+                "10.9",
+                "22.4"
+              ],
+              [
+                "القناة ب",
+                "جوال",
+                "2,060,000",
+                "27,700",
+                "21,500",
+                "227,700",
+                "10.6",
+                "23.7"
+              ],
+              [
+                "القناة ج",
+                "حاسوب مكتبي",
+                "1,950,000",
+                "20,500",
+                "10,900",
+                "243,800",
+                "22.4",
+                "25.9"
+              ],
+              [
+                "القناة ج",
+                "جوال",
+                "1,850,000",
+                "19,100",
+                "10,000",
+                "216,200",
+                "21.6",
+                "26.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأجهزة والمدن",
+      "widgets": [
+        {
+          "title": "حصة الإنفاق حسب الجهاز",
+          "type": "pie",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS label, SUM([الإنفاق]) AS value FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "values": [
+              56.0,
+              62.4
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY SUM([الإنفاق]) DESC",
+          "xKey": "الجهاز",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "series": [
+              [
+                56.0,
+                62.4
+              ],
+              [
+                590,
+                674
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة النقر ومعدل التحويل حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) DESC",
+          "xKey": "الجهاز",
+          "series": [
+            {
+              "key": "نسبة النقر إلى الظهور",
+              "label": "نسبة النقر إلى الظهور"
+            },
+            {
+              "key": "معدل التحويل",
+              "label": "معدل التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "series": [
+              [
+                1.19,
+                1.29
+              ],
+              [
+                22.6,
+                21.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العائد على الاستثمار حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الاستثمار] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) DESC",
+          "xKey": "الجهاز",
+          "yKey": "العائد على الاستثمار",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حاسوب مكتبي",
+              "جوال"
+            ],
+            "series": [
+              [
+                980,
+                954
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة التحويل حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) DESC",
+          "xKey": "الجهاز",
+          "yKey": "تكلفة التحويل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "series": [
+              [
+                3.51,
+                3.34
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الإنفاق وقيمة التحويل حسب المدينة",
+          "type": "bar",
+          "span": 8,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [المدينة] AS [المدينة], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل] FROM {ads} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY SUM([الإنفاق]) DESC",
+          "xKey": "المدينة",
+          "series": [
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            },
+            {
+              "key": "قيمة التحويل",
+              "label": "قيمة التحويل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د"
+            ],
+            "series": [
+              [
+                41.2,
+                36.8,
+                24.9,
+                15.5
+              ],
+              [
+                372,
+                418,
+                296,
+                178
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العائد على الاستثمار حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [المدينة] AS [المدينة], 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الاستثمار] FROM {ads} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) DESC",
+          "xKey": "المدينة",
+          "yKey": "العائد على الاستثمار",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة ج",
+              "المدينة ب",
+              "المدينة د",
+              "المدينة أ"
+            ],
+            "series": [
+              [
+                1089,
+                1036,
+                1048,
+                803
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة التحويل حسب المدينة",
+          "type": "treemap",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [المدينة] AS label, SUM([قيمة التحويل]) AS value FROM {ads} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د"
+            ],
+            "values": [
+              372,
+              418,
+              296,
+              178
+            ]
+          }
+        },
+        {
+          "title": "أداء المدن",
+          "type": "table",
+          "span": 12,
+          "table": "ads",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], SUM([الظهور]) AS [الظهور], SUM([النقرات]) AS [النقرات], SUM([الإنفاق]) AS [الإنفاق], SUM([قيمة التحويل]) AS [قيمة التحويل], 100.0 * (SUM([قيمة التحويل]) - SUM([الإنفاق])) / NULLIF(SUM([الإنفاق]), 0) AS [العائد على الاستثمار], 100.0 * SUM([النقرات]) / NULLIF(SUM([الظهور]), 0) AS [نسبة النقر إلى الظهور], 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS [معدل التحويل], 1.0 * SUM([الإنفاق]) / NULLIF(SUM([التحويلات]), 0) AS [تكلفة التحويل] FROM {ads} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY SUM([الإنفاق]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "الظهور",
+                "number"
+              ],
+              [
+                "النقرات",
+                "number"
+              ],
+              [
+                "الإنفاق",
+                "number"
+              ],
+              [
+                "قيمة التحويل",
+                "number"
+              ],
+              [
+                "العائد على الاستثمار",
+                "number"
+              ],
+              [
+                "نسبة النقر إلى الظهور",
+                "number"
+              ],
+              [
+                "معدل التحويل",
+                "number"
+              ],
+              [
+                "تكلفة التحويل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "4,320,000",
+                "53,100",
+                "41,200",
+                "372,000",
+                "803",
+                "1.23",
+                "19.2",
+                "4.04"
+              ],
+              [
+                "المدينة ب",
+                "3,910,000",
+                "48,600",
+                "36,800",
+                "418,000",
+                "1036",
+                "1.27",
+                "21.8",
+                "3.47"
+              ],
+              [
+                "المدينة ج",
+                "2,750,000",
+                "34,700",
+                "24,900",
+                "296,000",
+                "1089",
+                "1.26",
+                "23.5",
+                "3.05"
+              ],
+              [
+                "المدينة د",
+                "1,820,000",
+                "21,800",
+                "15,500",
+                "178,000",
+                "1048",
+                "1.20",
+                "24.1",
+                "2.95"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التفاعل",
+      "widgets": [
+        {
+          "title": "إجمالي التفاعل",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'إجمالي التفاعل' AS label, SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) AS value FROM {ads}",
+          "sample": {
+            "value": "682.5",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإعجابات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {ads}",
+          "sample": {
+            "value": "521.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المشاركات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'المشاركات' AS label, SUM([المشاركات]) AS value FROM {ads}",
+          "sample": {
+            "value": "98.7",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التعليقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ads",
+          "sql": "SELECT N'التعليقات' AS label, SUM([التعليقات]) AS value FROM {ads}",
+          "sample": {
+            "value": "62.5",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التفاعل حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM([الإعجابات]) AS [الإعجابات], SUM([المشاركات]) AS [المشاركات], SUM([التعليقات]) AS [التعليقات] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY 1.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "الإعجابات",
+              "label": "الإعجابات"
+            },
+            {
+              "key": "المشاركات",
+              "label": "المشاركات"
+            },
+            {
+              "key": "التعليقات",
+              "label": "التعليقات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج"
+            ],
+            "series": [
+              [
+                198,
+                186,
+                137
+              ],
+              [
+                41,
+                32,
+                26
+              ],
+              [
+                24,
+                22,
+                16
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التفاعل حسب الجهاز",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], SUM([الإعجابات]) AS [الإعجابات], SUM([المشاركات]) AS [المشاركات], SUM([التعليقات]) AS [التعليقات] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY 1.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) DESC",
+          "xKey": "الجهاز",
+          "series": [
+            {
+              "key": "الإعجابات",
+              "label": "الإعجابات"
+            },
+            {
+              "key": "المشاركات",
+              "label": "المشاركات"
+            },
+            {
+              "key": "التعليقات",
+              "label": "التعليقات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "series": [
+              [
+                276,
+                245
+              ],
+              [
+                52,
+                47
+              ],
+              [
+                33,
+                29
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التفاعل حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [المدينة] AS [المدينة], SUM([الإعجابات]) AS [الإعجابات], SUM([المشاركات]) AS [المشاركات], SUM([التعليقات]) AS [التعليقات] FROM {ads} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY 1.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) DESC",
+          "xKey": "المدينة",
+          "series": [
+            {
+              "key": "الإعجابات",
+              "label": "الإعجابات"
+            },
+            {
+              "key": "المشاركات",
+              "label": "المشاركات"
+            },
+            {
+              "key": "التعليقات",
+              "label": "التعليقات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د"
+            ],
+            "series": [
+              [
+                184,
+                162,
+                108,
+                67
+              ],
+              [
+                35,
+                30,
+                21,
+                13
+              ],
+              [
+                22,
+                19,
+                13,
+                8
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التفاعل الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "ads",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM([الإعجابات]) AS [الإعجابات], SUM([المشاركات]) AS [المشاركات], SUM([التعليقات]) AS [التعليقات] FROM {ads} WHERE [التاريخ] IS NOT NULL GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإعجابات",
+              "label": "الإعجابات"
+            },
+            {
+              "key": "المشاركات",
+              "label": "المشاركات"
+            },
+            {
+              "key": "التعليقات",
+              "label": "التعليقات"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11"
+            ],
+            "series": [
+              [
+                55,
+                57,
+                58,
+                56,
+                57,
+                55,
+                61,
+                62,
+                60
+              ],
+              [
+                10,
+                11,
+                11,
+                10,
+                11,
+                10,
+                12,
+                12,
+                11
+              ],
+              [
+                6.6,
+                6.8,
+                7.0,
+                6.7,
+                6.9,
+                6.6,
+                7.4,
+                7.5,
+                7.0
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "معدل التفاعل حسب القناة",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) / NULLIF(SUM([الظهور]), 0) AS [معدل التفاعل] FROM {ads} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) / NULLIF(SUM([الظهور]), 0) DESC",
+          "xKey": "القناة",
+          "yKey": "معدل التفاعل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة ج",
+              "القناة ب",
+              "القناة أ"
+            ],
+            "series": [
+              [
+                4.9,
+                5.6,
+                5.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل التفاعل حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الجهاز] AS [الجهاز], 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) / NULLIF(SUM([الظهور]), 0) AS [معدل التفاعل] FROM {ads} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) / NULLIF(SUM([الظهور]), 0) DESC",
+          "xKey": "الجهاز",
+          "yKey": "معدل التفاعل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جوال",
+              "حاسوب مكتبي"
+            ],
+            "series": [
+              [
+                5.5,
+                5.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حصة التفاعل حسب الحملة",
+          "type": "pie",
+          "span": 4,
+          "table": "ads",
+          "sql": "SELECT TOP 20 [الحملة] AS label, SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) AS value FROM {ads} WHERE [الحملة] IS NOT NULL GROUP BY [الحملة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "حملة الربيع",
+              "حملة الصيف",
+              "حملة الخريف"
+            ],
+            "values": [
+              221,
+              236,
+              226
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "معدل التفاعل مقابل معدل التحويل حسب القناة والمدينة",
+          "type": "scatter",
+          "span": 12,
+          "table": "ads",
+          "sql": "SELECT TOP 20 CONCAT([القناة], N' - ', [المدينة]) AS label, 100.0 * SUM(ISNULL([الإعجابات], 0) + ISNULL([المشاركات], 0) + ISNULL([التعليقات], 0)) / NULLIF(SUM([الظهور]), 0) AS x, 100.0 * SUM([التحويلات]) / NULLIF(SUM([النقرات]), 0) AS y FROM {ads} WHERE [القناة] IS NOT NULL AND [المدينة] IS NOT NULL GROUP BY [القناة], [المدينة] ORDER BY SUM([الظهور]) DESC",
+          "sample": {
+            "points": [
+              [
+                "القناة أ - المدينة أ",
+                5.3,
+                18.4
+              ],
+              [
+                "القناة ب - المدينة أ",
+                5.7,
+                21.9
+              ],
+              [
+                "القناة ج - المدينة أ",
+                4.8,
+                24.6
+              ],
+              [
+                "القناة أ - المدينة ب",
+                5.5,
+                19.8
+              ],
+              [
+                "القناة ب - المدينة ب",
+                5.8,
+                23.1
+              ],
+              [
+                "القناة ج - المدينة ب",
+                5.0,
+                26.7
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
