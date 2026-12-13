@@ -1,0 +1,392 @@
+{
+  "id": "db-annual-recurring-revenue",
+  "category": "saas",
+  "name": "الإيراد السنوي المتكرر",
+  "nameEn": "Annual Recurring Revenue (ARR)",
+  "description": "متابعة التغير في الإيراد السنوي المتكرر ونموه التراكمي والحسابات والاشتراكات النشطة، والتغير حسب الفئة والمنتج والمسؤول ونوع التغير (جديد، توسع، تخفيض)",
+  "descriptionEn": "Track changes in annual recurring revenue, cumulative ARR growth, active accounts and subscriptions, and ARR change by category, product, owner and change type (new, expansion, contraction)",
+  "similar": [],
+  "tables": [
+    {
+      "key": "changes",
+      "name": "حركات الإيراد المتكرر",
+      "grain": "صف لكل حركة تغيّر في الإيراد السنوي لاشتراك (من نظام الفوترة والاشتراكات)",
+      "columns": [
+        {
+          "name": "رقم الاشتراك",
+          "type": "text",
+          "note": "معرّف الاشتراك الذي تغيّر إيراده"
+        },
+        {
+          "name": "حساب المستخدم النهائي",
+          "type": "text",
+          "note": "حساب المستخدم النهائي المستفيد من الاشتراك"
+        },
+        {
+          "name": "حساب الفوترة",
+          "type": "text",
+          "concept": "customer",
+          "note": "الحساب الذي تصدر له الفواتير"
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل"
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج أو الخطة المشترك فيها"
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "note": "فئة المنتج"
+        },
+        {
+          "name": "المسؤول",
+          "type": "text",
+          "concept": "owner",
+          "note": "مدير الحساب المسؤول عن العميل"
+        },
+        {
+          "name": "نوع التغير",
+          "type": "text",
+          "values": [
+            "جديد",
+            "توسع",
+            "تخفيض"
+          ],
+          "note": "نوع الحركة على الإيراد المتكرر"
+        },
+        {
+          "name": "حالة الاشتراك",
+          "type": "text",
+          "values": [
+            "نشط",
+            "ملغى",
+            "منتهٍ"
+          ],
+          "note": "حالة الاشتراك الحالية"
+        },
+        {
+          "name": "تاريخ التغير",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ سريان التغير"
+        },
+        {
+          "name": "التغير في الإيراد السنوي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "مقدار التغير في الإيراد السنوي المتكرر (سالب للتخفيض) بعملة البيانات"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ التغير",
+      "table": "changes",
+      "column": "تاريخ التغير"
+    },
+    {
+      "label": "الفئة",
+      "table": "changes",
+      "column": "الفئة"
+    },
+    {
+      "label": "المنتج",
+      "table": "changes",
+      "column": "المنتج"
+    },
+    {
+      "label": "المسؤول",
+      "table": "changes",
+      "column": "المسؤول"
+    },
+    {
+      "label": "نوع التغير",
+      "table": "changes",
+      "column": "نوع التغير"
+    },
+    {
+      "label": "العميل",
+      "table": "changes",
+      "column": "العميل"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "التغير التراكمي في الإيراد المتكرر",
+          "type": "kpi",
+          "span": 3,
+          "table": "changes",
+          "sql": "SELECT N'التغير التراكمي في الإيراد المتكرر' AS label, SUM([التغير في الإيراد السنوي]) AS value FROM {changes}",
+          "sample": {
+            "value": "136.6",
+            "unit": "ألف ر.س"
+          }
+        },
+        {
+          "title": "حسابات المستخدمين النهائيين النشطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "changes",
+          "sql": "SELECT N'حسابات المستخدمين النهائيين النشطة' AS label, COUNT(DISTINCT [حساب المستخدم النهائي]) AS value FROM {changes} WHERE [حالة الاشتراك] = N'نشط'",
+          "sample": {
+            "value": "2,412"
+          }
+        },
+        {
+          "title": "حسابات الفوترة النشطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "changes",
+          "sql": "SELECT N'حسابات الفوترة النشطة' AS label, COUNT(DISTINCT [حساب الفوترة]) AS value FROM {changes} WHERE [حالة الاشتراك] = N'نشط'",
+          "sample": {
+            "value": "1,968"
+          }
+        },
+        {
+          "title": "الاشتراكات النشطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "changes",
+          "sql": "SELECT N'الاشتراكات النشطة' AS label, COUNT(DISTINCT [رقم الاشتراك]) AS value FROM {changes} WHERE [حالة الاشتراك] = N'نشط'",
+          "sample": {
+            "value": "2,704"
+          }
+        },
+        {
+          "title": "التغير في الإيراد المتكرر عن الفترة السابقة حسب السنة",
+          "type": "bar",
+          "span": 8,
+          "table": "changes",
+          "sql": "SELECT CAST(YEAR([تاريخ التغير]) AS NVARCHAR(4)) AS [السنة], SUM(SUM([التغير في الإيراد السنوي])) OVER (ORDER BY YEAR([تاريخ التغير]) ROWS UNBOUNDED PRECEDING) - SUM([التغير في الإيراد السنوي]) AS [التراكمي حتى الفترة السابقة], SUM([التغير في الإيراد السنوي]) AS [تغير الفترة] FROM {changes} WHERE [تاريخ التغير] IS NOT NULL GROUP BY YEAR([تاريخ التغير]) ORDER BY YEAR([تاريخ التغير])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "التراكمي حتى الفترة السابقة",
+              "label": "التراكمي حتى الفترة السابقة"
+            },
+            {
+              "key": "تغير الفترة",
+              "label": "تغير الفترة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                0,
+                2.1,
+                10.5,
+                30.1,
+                57.4,
+                89.2,
+                111.7
+              ],
+              [
+                2.1,
+                8.4,
+                19.6,
+                27.3,
+                31.8,
+                22.5,
+                24.9
+              ]
+            ],
+            "unit": "ألف ر.س"
+          }
+        },
+        {
+          "title": "التغير الإيجابي في الإيراد المتكرر حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "changes",
+          "sql": "SELECT [الفئة] AS label, SUM([التغير في الإيراد السنوي]) AS value FROM {changes} WHERE [التغير في الإيراد السنوي] > 0 GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الفئة أ",
+              "الفئة ب",
+              "الفئة ج",
+              "الفئة د"
+            ],
+            "values": [
+              58.3,
+              48.1,
+              34.5,
+              24.4
+            ]
+          }
+        },
+        {
+          "title": "نسبة التغير الشهري عن الفترة السابقة",
+          "type": "line",
+          "span": 8,
+          "table": "changes",
+          "sql": "SELECT [الشهر], 100.0 * [تغير الشهر] / NULLIF([التراكمي] - [تغير الشهر], 0) AS [نسبة التغير ٪] FROM (SELECT CONVERT(CHAR(7), [تاريخ التغير], 126) AS [الشهر], SUM([التغير في الإيراد السنوي]) AS [تغير الشهر], SUM(SUM([التغير في الإيراد السنوي])) OVER (ORDER BY CONVERT(CHAR(7), [تاريخ التغير], 126) ROWS UNBOUNDED PRECEDING) AS [التراكمي] FROM {changes} WHERE [تاريخ التغير] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ التغير], 126)) m ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "نسبة التغير ٪",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                2.4,
+                1.9,
+                1.6,
+                2.1,
+                1.3,
+                1.8,
+                1.2,
+                0.9,
+                1.5,
+                1.1,
+                1.7,
+                1.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير في الإيراد المتكرر حسب المسؤول",
+          "type": "bar",
+          "span": 4,
+          "table": "changes",
+          "sql": "SELECT TOP 10 [المسؤول], SUM([التغير في الإيراد السنوي]) AS [التغير في الإيراد] FROM {changes} GROUP BY [المسؤول] ORDER BY [التغير في الإيراد] DESC",
+          "xKey": "المسؤول",
+          "yKey": "التغير في الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد عمر",
+              "ليلى حسن",
+              "فهد سالم"
+            ],
+            "series": [
+              [
+                8.6,
+                7.9,
+                7.4,
+                6.8
+              ]
+            ],
+            "unit": "ألف ر.س"
+          }
+        },
+        {
+          "title": "التغير في الإيراد المتكرر حسب نوع التغير",
+          "type": "bar",
+          "span": 6,
+          "table": "changes",
+          "sql": "SELECT [نوع التغير], SUM([التغير في الإيراد السنوي]) AS [التغير في الإيراد] FROM {changes} GROUP BY [نوع التغير] ORDER BY CASE [نوع التغير] WHEN N'جديد' THEN 1 WHEN N'توسع' THEN 2 ELSE 3 END",
+          "xKey": "نوع التغير",
+          "yKey": "التغير في الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "جديد",
+              "توسع",
+              "تخفيض"
+            ],
+            "series": [
+              [
+                118.4,
+                46.9,
+                -28.7
+              ]
+            ],
+            "unit": "ألف ر.س"
+          }
+        },
+        {
+          "title": "التغير في الإيراد المتكرر حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "changes",
+          "sql": "SELECT TOP 15 [المنتج], SUM(CASE WHEN [التغير في الإيراد السنوي] > 0 THEN [التغير في الإيراد السنوي] ELSE 0 END) AS [الزيادة], SUM(CASE WHEN [التغير في الإيراد السنوي] < 0 THEN [التغير في الإيراد السنوي] ELSE 0 END) AS [النقص] FROM {changes} GROUP BY [المنتج] ORDER BY SUM([التغير في الإيراد السنوي]) DESC",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "الزيادة",
+              "label": "الزيادة"
+            },
+            {
+              "key": "النقص",
+              "label": "النقص"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                52.6,
+                41.3,
+                33.8,
+                22.1,
+                15.5
+              ],
+              [
+                -9.2,
+                -7.4,
+                -5.8,
+                -3.9,
+                -2.4
+              ]
+            ],
+            "unit": "ألف ر.س"
+          }
+        }
+      ]
+    }
+  ]
+}
