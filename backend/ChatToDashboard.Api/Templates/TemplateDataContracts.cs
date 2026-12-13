@@ -102,6 +102,9 @@ public sealed class TemplateDataContracts
                 catch (JsonException ex) { problems.Add($"{Path.GetFileName(file)}: {ex.Message}"); }
             }
         }
+        // عقود نماذج المجلدات (Templates/Dashboards) — مُتحقَّق منها في المحمِّل نفسه
+        foreach (var c in DashboardFolderTemplates.Contracts)
+            _byId.TryAdd(c.Id, c);
         foreach (var p in providers ?? Array.Empty<IInteractiveDataProvider>())
         {
             if (_byId.ContainsKey(p.TemplateId)) continue;

@@ -288,6 +288,11 @@ var app = builder.Build();
     // تصنيف شرائح النماذج لصلاحيتها لتحويل لوحة متابعة (slide-roles.json من tools/slide-roles/classify.js)
     var classified = ChatToDashboard.Api.Freeform.FreeformSlideRoles.Load(app.Environment.WebRootPath);
     app.Logger.LogInformation("Freeform slide roles: {Count} template(s) classified", classified);
+    // نماذج «لوحات المتابعة» المسلَّمة مجلداتٍ تحت Templates/Dashboards/<id>/dashboard.json (docs/dashboard-template-spec.md)
+    var dashFolders = ChatToDashboard.Api.Templates.DashboardFolderTemplates.Loaded;
+    app.Logger.LogInformation("Dashboard folder templates: {Count} loaded, {Rejected} rejected", dashFolders.Defs.Count, dashFolders.Rejected.Count);
+    foreach (var reason in dashFolders.Rejected)
+        app.Logger.LogWarning("Dashboard folder template skipped: {Reason}", reason);
 }
 
 // This is a JSON API consumed by the SPA's own fetch calls (see the 401/403 auth events

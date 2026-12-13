@@ -52,5 +52,7 @@
 
   <ItemGroup>
     <Content Update="Templates\Contracts\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="Templates\Dashboards\**\dashboard.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="Templates\Dashboards\REPORT.md" />
   </ItemGroup>
 </Project>

@@ -181,6 +181,8 @@ public class TemplatesController : ControllerBase
                 sources = DeserializeSources(o?.SourcesJson) ?? b.Sources.ToList(),
                 widgets = DeserializeWidgets(o?.WidgetsJson) ?? b.Widgets.Select(w => (object)new { type = w.Type, title = w.Title }).ToList(),
                 renderKind = b.RenderKind,
+                // نموذج مجلد: معاينته التوضيحية تُجلب عند الطلب من GET /api/templates/{id}/preview (لا تُحمَّل كل المعاينات مع الصفحة)
+                preview = DashboardFolderTemplates.IsFolderTemplate(b.Id) ? true : (bool?)null,
             });
         }
         foreach (var o in dashboardOverrides.Values.Where(o => o.IsCustom))
@@ -203,6 +205,14 @@ public class TemplatesController : ControllerBase
         var disabledCats = await _templates.GetDisabledKpiCategoriesAsync(ct);
 
         return Ok(new { widgets, dashboards, kpiOverrides, kpiDisabledCategories = disabledCats });
+    }
+
+    /// <summary>مدخل المعاينة التوضيحية لنموذج لوحة من المجلدات بصيغة dash-library.js (أرقام توضيحية من التسليم، بلا SQL).</summary>
+    [HttpGet("{id}/preview")]
+    public IActionResult Preview(string id)
+    {
+        var def = DashboardFolderTemplates.Find(id);
+        return def is null ? NotFound() : Ok(DashboardFolderTemplates.PreviewEntry(def));
     }
 
     // ---------- Admin: widget / dashboard templates ----------

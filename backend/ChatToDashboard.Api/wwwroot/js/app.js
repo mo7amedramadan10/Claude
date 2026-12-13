@@ -5196,7 +5196,24 @@ function dashGalDemoAvailable(d) {
   if (d.renderKind === 'analysis') return !!window.JEEM_ANALYSIS_DEMO;
   if (d.renderKind === 'command') return !!window.JEEM_COMMAND_DEMO;
   if (d.renderKind === 'finance') return !!window.JEEM_FINANCE_DEMO;
+  if (d.preview) return true; // نموذج مجلد: معاينته تُجلب عند الطلب (galLoadPreview)
   return !!(window.JEEM_DASH_LIBRARY && window.JEEM_DASH_LIBRARY.some(x => x.id === d.id));
+}
+// نماذج «لوحات المتابعة» المسلَّمة مجلداتٍ (Templates/Dashboards) لا تُضمَّن في dash-library.js حتى لا يكبر مع آلاف النماذج:
+// مدخل معاينتها يُجلب مرة من الخادم ويُضاف إلى المكتبة نفسها فيرسمه المحرّك كأي نموذج.
+const galPreviewLoads = {};
+function galLoadPreview(d) {
+  const lib = window.JEEM_DASH_LIBRARY || (window.JEEM_DASH_LIBRARY = []);
+  const have = lib.find(x => x.id === d.id);
+  if (have || !d.preview) return Promise.resolve(have || null);
+  if (!galPreviewLoads[d.id]) {
+    galPreviewLoads[d.id] = fetch(`/api/templates/${encodeURIComponent(d.id)}/preview`, { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(e => { if (e && e.id) { if (!lib.some(x => x.id === e.id)) lib.push(e); return e; } return null; })
+      .catch(() => null)
+      .finally(() => { if (!lib.some(x => x.id === d.id)) delete galPreviewLoads[d.id]; });
+  }
+  return galPreviewLoads[d.id];
 }
 // في المعاينة: الشارة + أكثر المفاهيم نقصًا مع إرشاد المستخدم إلى «المصادر» لتأكيد معنى عمود.
 function dashGalFeasHint(d) {
@@ -5285,6 +5302,10 @@ function openDashGalPreview(d) {
 // لمسار البناء الحقيقي (ask() + templateRef) — نفس الزرار بتاع المعاينة البسيطة بالظبط.
 function openDashGalDemo(d) {
   const entry = (window.JEEM_DASH_LIBRARY || []).find(x => x.id === d.id);
+  if (!entry && d.preview) {
+    galLoadPreview(d).then(e => { if (e) openDashGalDemo(d); else alert('تعذّر تحميل المعاينة التوضيحية لهذا النموذج — حاول مرة أخرى.'); });
+    return;
+  }
   if (!entry || !window.JR) return;
   const nPages = entry.p.length, nWidgets = entry.p.reduce((s, p) => s + p.w.length, 0);
   galEl('demo').innerHTML = `

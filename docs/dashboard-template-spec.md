@@ -6,7 +6,7 @@
 بطاقة الكتالوج، و**صفحة بيانات النموذج** (الجداول والأعمدة وجمل SQL لكل عنصر)، و**المعاينة بأرقام توضيحية** في المعرض.
 
 ```
-templates/dashboards/
+backend/ChatToDashboard.Api/Templates/Dashboards/
   db-project-analytics/
     dashboard.json
   db-store-sales/
@@ -14,7 +14,7 @@ templates/dashboards/
   ...
 ```
 
-المدقّق: `python3 tools/dashboard-templates/validate.py templates/dashboards` — **كل مجلد يجب أن يمر بلا أخطاء قبل التسليم**.
+المدقّق: `python3 tools/dashboard-templates/validate.py backend/ChatToDashboard.Api/Templates/Dashboards` — **كل مجلد يجب أن يمر بلا أخطاء قبل التسليم**.
 المرجع العملي (نموذج كامل بالصيغة نفسها): `tools/dashboard-templates/example/db-project-analytics/dashboard.json`.
 
 ---
@@ -162,8 +162,8 @@ templates/dashboards/
 
 ## 4) التسليم
 
-- على فرع مستقل (مثلًا `dashboards/batch-1`) تحت `templates/dashboards/`، دفعات بحدود 200–300 لوحة.
-- مع كل دفعة ملف `templates/dashboards/REPORT.md`: عدد اللوحات، المدموج كمكرر، العناصر التي لم تُنقل وسببها، والتصنيفات الناقصة.
+- على فرع مستقل (مثلًا `dashboards/batch-1`) تحت `backend/ChatToDashboard.Api/Templates/Dashboards/` (اجلب فرع المنصة أولًا ثم ادمجه)، دفعات بحدود 200–300 لوحة.
+- مع كل دفعة ملف `backend/ChatToDashboard.Api/Templates/Dashboards/REPORT.md`: عدد اللوحات، المدموج كمكرر، العناصر التي لم تُنقل وسببها، والتصنيفات الناقصة.
 - كل مجلد يمر على المدقّق بلا أخطاء.
 
 ## 5) ما تفعله المنصة عند الدمج (للعلم)

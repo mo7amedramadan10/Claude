@@ -2667,3 +2667,7 @@ Object.assign(window.JEEM_I18N_EN_PATTERNS, {
   'تعذّر على الموديل كتابة نصوص الشرائح ({}) — بقيت نصوص النموذج.': 'The model could not write the slide texts ({1}) — template texts were kept.',
   'تعذّر على الموديل كتابة نصوص الشرائح: {}': 'The model could not write the slide texts: {1}',
 });
+// نماذج «لوحات المتابعة» من المجلدات: المعاينة التوضيحية تُجلب عند الطلب
+window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
+  'تعذّر تحميل المعاينة التوضيحية لهذا النموذج — حاول مرة أخرى.': 'Could not load the illustrative preview for this template — please try again.',
+});

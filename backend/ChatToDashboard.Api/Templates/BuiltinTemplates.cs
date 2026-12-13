@@ -336,7 +336,9 @@ public static class BuiltinTemplates
             RenderKind: "finance"),
     }.Concat(BuiltinDashboardsGenerated.Items).Concat(BuiltinDashboardsOpportunities.Items)
         .Concat(BuiltinDashboardsStorePerformance.Items)
-        .Concat(BuiltinDashboardsProjectAnalytics.Items).ToList();
+        .Concat(BuiltinDashboardsProjectAnalytics.Items)
+        // نماذج المجلدات (Templates/Dashboards/<id>/dashboard.json): المعرّف المكرر مع نموذج مكتوب في الكود يُتجاهل
+        .Concat(DashboardFolderTemplates.Items).DistinctBy(d => d.Id).ToList();
 
     /// <summary>Index = measure-type (0 pct, 1 time, 2 money, 3 score, 4 count, 5 other), matching
     /// kpi-library.js's own KPI_MT_KEY/mtypes ordering. {{kpi_name}} is the only placeholder —
