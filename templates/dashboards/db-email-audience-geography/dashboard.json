@@ -1,0 +1,1092 @@
+{
+  "id": "db-email-audience-geography",
+  "category": "marketing",
+  "name": "جمهور حملات البريد وجغرافيتها",
+  "nameEn": "Email Audience & Geography",
+  "description": "تحليل جمهور الحملات البريدية حسب شريحة العميل والجهاز ونطاق البريد والدولة والقارة: الفتح والنقر والتحويل والارتداد وإلغاء الاشتراك، وأعلى الدول تفاعلًا",
+  "descriptionEn": "Analyze email campaign audiences by customer segment, device, mail domain, country and continent: opens, clicks, conversions, bounces and unsubscribes, with the most engaged countries",
+  "similar": [],
+  "tables": [
+    {
+      "key": "e",
+      "name": "رسائل الحملات البريدية",
+      "grain": "رسالة بريد إلكتروني واحدة إلى مستلم واحد لكل صف (من نظام التسويق بالبريد)",
+      "columns": [
+        {
+          "name": "رقم الرسالة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لرسالة واحدة أُرسلت إلى مستلم واحد."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف المستلم في نظام التسويق (يتكرر بتكرار الرسائل له)."
+        },
+        {
+          "name": "نوع الحملة",
+          "type": "text",
+          "values": [
+            "النشرة الإخبارية",
+            "الفعاليات والندوات",
+            "رعاية العملاء المحتملين",
+            "ترويجية"
+          ],
+          "note": "تصنيف الحملة."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "values": [
+            "عميل",
+            "عميل محتمل"
+          ],
+          "note": "هل المستلم عميل قائم أم عميل محتمل."
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "values": [
+            "سطح المكتب",
+            "الجوال",
+            "الجهاز اللوحي",
+            "غير معروف"
+          ],
+          "note": "الجهاز الذي فُتحت عليه الرسالة."
+        },
+        {
+          "name": "نطاق البريد",
+          "type": "text",
+          "note": "مزوّد بريد المستلم (مثل نطاق مزوّد البريد المجاني أو نطاق الشركة)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة المستلم."
+        },
+        {
+          "name": "القارة",
+          "type": "text",
+          "concept": "region",
+          "note": "قارة المستلم."
+        },
+        {
+          "name": "تاريخ الإرسال",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إرسال الرسالة."
+        },
+        {
+          "name": "مفتوحة",
+          "type": "number",
+          "note": "1 إن فتح المستلم الرسالة، وإلا 0."
+        },
+        {
+          "name": "تم النقر",
+          "type": "number",
+          "note": "1 إن نقر المستلم رابطًا في الرسالة، وإلا 0."
+        },
+        {
+          "name": "تحويل",
+          "type": "number",
+          "note": "1 إن أتمّ المستلم هدف التحويل، وإلا 0."
+        },
+        {
+          "name": "مرتدة",
+          "type": "number",
+          "note": "1 إن ارتدّت الرسالة ولم تُسلَّم، وإلا 0."
+        },
+        {
+          "name": "إلغاء الاشتراك",
+          "type": "number",
+          "note": "1 إن ألغى المستلم اشتراكه من الرسالة، وإلا 0."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإرسال",
+      "table": "e",
+      "column": "تاريخ الإرسال"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "e",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "الجهاز",
+      "table": "e",
+      "column": "الجهاز"
+    },
+    {
+      "label": "نطاق البريد",
+      "table": "e",
+      "column": "نطاق البريد"
+    },
+    {
+      "label": "القارة",
+      "table": "e",
+      "column": "القارة"
+    },
+    {
+      "label": "الدولة",
+      "table": "e",
+      "column": "الدولة"
+    },
+    {
+      "label": "نوع الحملة",
+      "table": "e",
+      "column": "نوع الحملة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الشرائح والأجهزة",
+      "widgets": [
+        {
+          "title": "الرسائل المرسلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'الرسائل المرسلة' AS label, COUNT([رقم الرسالة]) AS value FROM {e}",
+          "sample": {
+            "value": "68,420"
+          }
+        },
+        {
+          "title": "عدد المستلمين",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'عدد المستلمين' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {e}",
+          "sample": {
+            "value": "11,860"
+          }
+        },
+        {
+          "title": "نسبة الفتح",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة الفتح' AS label, 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS value FROM {e}",
+          "sample": {
+            "value": "26.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة التحويل' AS label, 100.0 * SUM([تحويل]) / NULLIF(COUNT(*), 0) AS value FROM {e}",
+          "sample": {
+            "value": "1.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرسائل المرسلة حسب شريحة العميل",
+          "type": "pie",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 4 [شريحة العميل] AS label, COUNT(*) AS value FROM {e} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "عميل"
+            ],
+            "values": [
+              41380,
+              27040
+            ]
+          }
+        },
+        {
+          "title": "نسب الفتح والنقر حسب شريحة العميل",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 4 [شريحة العميل] AS [شريحة العميل], 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة الفتح], 100.0 * SUM([تم النقر]) / NULLIF(COUNT(*), 0) AS [نسبة النقر] FROM {e} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY [نسبة الفتح] DESC",
+          "xKey": "شريحة العميل",
+          "series": [
+            {
+              "key": "نسبة الفتح",
+              "label": "نسبة الفتح"
+            },
+            {
+              "key": "نسبة النقر",
+              "label": "نسبة النقر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عميل",
+              "عميل محتمل"
+            ],
+            "series": [
+              [
+                27.2,
+                25.9
+              ],
+              [
+                2.4,
+                2.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "النقرات حسب الجهاز",
+          "type": "pie",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 6 [الجهاز] AS label, SUM([تم النقر]) AS value FROM {e} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "سطح المكتب",
+              "الجوال",
+              "غير معروف"
+            ],
+            "values": [
+              1062,
+              712,
+              6
+            ]
+          }
+        },
+        {
+          "title": "نسبة التحويل حسب الجهاز والشريحة",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 6 [الجهاز] AS [الجهاز], 100.0 * SUM(CASE WHEN [شريحة العميل] = N'عميل' THEN [تحويل] ELSE 0 END) / NULLIF(SUM(CASE WHEN [شريحة العميل] = N'عميل' THEN 1 ELSE 0 END), 0) AS [عميل], 100.0 * SUM(CASE WHEN [شريحة العميل] = N'عميل محتمل' THEN [تحويل] ELSE 0 END) / NULLIF(SUM(CASE WHEN [شريحة العميل] = N'عميل محتمل' THEN 1 ELSE 0 END), 0) AS [عميل محتمل] FROM {e} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY COUNT(*) DESC",
+          "xKey": "الجهاز",
+          "series": [
+            {
+              "key": "عميل",
+              "label": "عميل"
+            },
+            {
+              "key": "عميل محتمل",
+              "label": "عميل محتمل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "سطح المكتب",
+              "الجوال",
+              "غير معروف"
+            ],
+            "series": [
+              [
+                1.6,
+                1.3,
+                0.4
+              ],
+              [
+                1.7,
+                1.5,
+                0.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التحويلات حسب الشريحة والجهاز",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 4 [شريحة العميل] AS [شريحة العميل], SUM(CASE WHEN [الجهاز] = N'سطح المكتب' THEN [تحويل] ELSE 0 END) AS [سطح المكتب], SUM(CASE WHEN [الجهاز] = N'الجوال' THEN [تحويل] ELSE 0 END) AS [الجوال], SUM(CASE WHEN [الجهاز] = N'الجهاز اللوحي' THEN [تحويل] ELSE 0 END) AS [الجهاز اللوحي], SUM(CASE WHEN [الجهاز] = N'غير معروف' THEN [تحويل] ELSE 0 END) AS [غير معروف] FROM {e} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY COUNT(*) DESC",
+          "xKey": "شريحة العميل",
+          "series": [
+            {
+              "key": "سطح المكتب",
+              "label": "سطح المكتب"
+            },
+            {
+              "key": "الجوال",
+              "label": "الجوال"
+            },
+            {
+              "key": "الجهاز اللوحي",
+              "label": "الجهاز اللوحي"
+            },
+            {
+              "key": "غير معروف",
+              "label": "غير معروف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "عميل"
+            ],
+            "series": [
+              [
+                372,
+                246
+              ],
+              [
+                251,
+                151
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الشرائح والأجهزة",
+          "type": "table",
+          "span": 12,
+          "table": "e",
+          "sql": "SELECT TOP 15 [شريحة العميل] AS [شريحة العميل], [الجهاز] AS [الجهاز], COUNT(*) AS [الرسائل المرسلة], COUNT(DISTINCT [رقم العميل]) AS [المستلمون], 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة الفتح], 100.0 * SUM([تم النقر]) / NULLIF(COUNT(*), 0) AS [نسبة النقر], SUM([تحويل]) AS [التحويلات], 100.0 * SUM([تحويل]) / NULLIF(COUNT(*), 0) AS [نسبة التحويل] FROM {e} GROUP BY [شريحة العميل], [الجهاز] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "شريحة العميل",
+                "text"
+              ],
+              [
+                "الجهاز",
+                "text"
+              ],
+              [
+                "الرسائل المرسلة",
+                "number"
+              ],
+              [
+                "نسبة الفتح",
+                "number"
+              ],
+              [
+                "نسبة التحويل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "عميل محتمل",
+                "سطح المكتب",
+                "16,120",
+                "26.1٪",
+                "1.7٪"
+              ],
+              [
+                "عميل محتمل",
+                "الجوال",
+                "9,980",
+                "25.8٪",
+                "1.5٪"
+              ],
+              [
+                "عميل",
+                "سطح المكتب",
+                "10,410",
+                "27.4٪",
+                "1.6٪"
+              ],
+              [
+                "عميل",
+                "الجوال",
+                "6,350",
+                "26.9٪",
+                "1.3٪"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "نطاقات البريد",
+      "widgets": [
+        {
+          "title": "نسبة الارتداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة الارتداد' AS label, 100.0 * SUM([مرتدة]) / NULLIF(COUNT(*), 0) AS value FROM {e}",
+          "sample": {
+            "value": "0.04",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة إلغاء الاشتراك",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة إلغاء الاشتراك' AS label, 100.0 * SUM([إلغاء الاشتراك]) / NULLIF(COUNT(*), 0) AS value FROM {e}",
+          "sample": {
+            "value": "0.06",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة النقر",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة النقر' AS label, 100.0 * SUM([تم النقر]) / NULLIF(COUNT(*), 0) AS value FROM {e}",
+          "sample": {
+            "value": "2.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد نطاقات البريد",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'عدد نطاقات البريد' AS label, COUNT(DISTINCT [نطاق البريد]) AS value FROM {e}",
+          "sample": {
+            "value": "5"
+          }
+        },
+        {
+          "title": "الرسائل المرسلة حسب نطاق البريد",
+          "type": "pie",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 8 [نطاق البريد] AS label, COUNT(*) AS value FROM {e} WHERE [نطاق البريد] IS NOT NULL GROUP BY [نطاق البريد] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "النطاق أ",
+              "النطاق ب",
+              "النطاق ج",
+              "النطاق د",
+              "النطاق هـ"
+            ],
+            "values": [
+              14120,
+              13910,
+              13780,
+              13460,
+              13150
+            ]
+          }
+        },
+        {
+          "title": "نسبة الارتداد حسب نطاق البريد",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 10 [نطاق البريد] AS [نطاق البريد], 100.0 * SUM([مرتدة]) / NULLIF(COUNT(*), 0) AS [نسبة الارتداد] FROM {e} WHERE [نطاق البريد] IS NOT NULL GROUP BY [نطاق البريد] ORDER BY [نسبة الارتداد] DESC",
+          "xKey": "نطاق البريد",
+          "yKey": "نسبة الارتداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "النطاق ج",
+              "النطاق هـ",
+              "النطاق د",
+              "النطاق أ",
+              "النطاق ب"
+            ],
+            "series": [
+              [
+                0.06,
+                0.05,
+                0.04,
+                0.03,
+                0.02
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التحويلات حسب نطاق البريد والجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 10 [نطاق البريد] AS [نطاق البريد], SUM(CASE WHEN [الجهاز] = N'سطح المكتب' THEN [تحويل] ELSE 0 END) AS [سطح المكتب], SUM(CASE WHEN [الجهاز] = N'الجوال' THEN [تحويل] ELSE 0 END) AS [الجوال] FROM {e} WHERE [نطاق البريد] IS NOT NULL GROUP BY [نطاق البريد] ORDER BY SUM([تحويل]) DESC",
+          "xKey": "نطاق البريد",
+          "series": [
+            {
+              "key": "سطح المكتب",
+              "label": "سطح المكتب"
+            },
+            {
+              "key": "الجوال",
+              "label": "الجوال"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "النطاق أ",
+              "النطاق ب",
+              "النطاق ج",
+              "النطاق د",
+              "النطاق هـ"
+            ],
+            "series": [
+              [
+                128,
+                124,
+                121,
+                118,
+                117
+              ],
+              [
+                83,
+                82,
+                80,
+                78,
+                80
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة النقر حسب نطاق البريد ونوع الحملة",
+          "type": "table",
+          "span": 12,
+          "table": "e",
+          "sql": "SELECT TOP 15 [نطاق البريد] AS [نطاق البريد], 100.0 * SUM(CASE WHEN [نوع الحملة] = N'النشرة الإخبارية' THEN [تم النقر] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع الحملة] = N'النشرة الإخبارية' THEN 1 ELSE 0 END), 0) AS [النشرة الإخبارية], 100.0 * SUM(CASE WHEN [نوع الحملة] = N'الفعاليات والندوات' THEN [تم النقر] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع الحملة] = N'الفعاليات والندوات' THEN 1 ELSE 0 END), 0) AS [الفعاليات والندوات], 100.0 * SUM(CASE WHEN [نوع الحملة] = N'رعاية العملاء المحتملين' THEN [تم النقر] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع الحملة] = N'رعاية العملاء المحتملين' THEN 1 ELSE 0 END), 0) AS [رعاية العملاء المحتملين], 100.0 * SUM(CASE WHEN [نوع الحملة] = N'ترويجية' THEN [تم النقر] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع الحملة] = N'ترويجية' THEN 1 ELSE 0 END), 0) AS [ترويجية] FROM {e} WHERE [نطاق البريد] IS NOT NULL GROUP BY [نطاق البريد] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نطاق البريد",
+                "text"
+              ],
+              [
+                "النشرة الإخبارية",
+                "number"
+              ],
+              [
+                "الفعاليات والندوات",
+                "number"
+              ],
+              [
+                "رعاية العملاء المحتملين",
+                "number"
+              ],
+              [
+                "ترويجية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "النطاق أ",
+                "1.3٪",
+                "3.4٪",
+                "4.1٪",
+                "13.2٪"
+              ],
+              [
+                "النطاق ب",
+                "1.1٪",
+                "3.7٪",
+                "3.8٪",
+                "11.9٪"
+              ],
+              [
+                "النطاق ج",
+                "1.4٪",
+                "3.2٪",
+                "4.3٪",
+                "12.4٪"
+              ],
+              [
+                "النطاق د",
+                "1.2٪",
+                "3.5٪",
+                "4.0٪",
+                "10.8٪"
+              ],
+              [
+                "النطاق هـ",
+                "1.0٪",
+                "3.3٪",
+                "4.4٪",
+                "14.1٪"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء نطاقات البريد",
+          "type": "table",
+          "span": 12,
+          "table": "e",
+          "sql": "SELECT TOP 15 [نطاق البريد] AS [نطاق البريد], COUNT(DISTINCT [رقم العميل]) AS [المستلمون], COUNT(*) AS [الرسائل المرسلة], 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة الفتح], 100.0 * SUM([تم النقر]) / NULLIF(COUNT(*), 0) AS [نسبة النقر], SUM([تحويل]) AS [التحويلات], 100.0 * SUM([مرتدة]) / NULLIF(COUNT(*), 0) AS [نسبة الارتداد], 100.0 * SUM([إلغاء الاشتراك]) / NULLIF(COUNT(*), 0) AS [نسبة إلغاء الاشتراك] FROM {e} WHERE [نطاق البريد] IS NOT NULL GROUP BY [نطاق البريد] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نطاق البريد",
+                "text"
+              ],
+              [
+                "المستلمون",
+                "number"
+              ],
+              [
+                "الرسائل المرسلة",
+                "number"
+              ],
+              [
+                "نسبة الفتح",
+                "number"
+              ],
+              [
+                "التحويلات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "النطاق أ",
+                "2,410",
+                "14,120",
+                "26.8٪",
+                "211"
+              ],
+              [
+                "النطاق ب",
+                "2,380",
+                "13,910",
+                "27.1٪",
+                "206"
+              ],
+              [
+                "النطاق ج",
+                "2,370",
+                "13,780",
+                "26.2٪",
+                "201"
+              ],
+              [
+                "النطاق د",
+                "2,360",
+                "13,460",
+                "25.9٪",
+                "196"
+              ],
+              [
+                "النطاق هـ",
+                "2,340",
+                "13,150",
+                "25.6٪",
+                "212"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الجغرافيا",
+      "widgets": [
+        {
+          "title": "الرسائل المرسلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'الرسائل المرسلة' AS label, COUNT([رقم الرسالة]) AS value FROM {e}",
+          "sample": {
+            "value": "68,420"
+          }
+        },
+        {
+          "title": "عدد الدول",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'عدد الدول' AS label, COUNT(DISTINCT [الدولة]) AS value FROM {e}",
+          "sample": {
+            "value": "148"
+          }
+        },
+        {
+          "title": "الرسائل غير المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'الرسائل غير المفتوحة' AS label, COUNT(*) - SUM([مفتوحة]) AS value FROM {e}",
+          "sample": {
+            "value": "50,360"
+          }
+        },
+        {
+          "title": "نسبة التحويل من الفتح",
+          "type": "kpi",
+          "span": 3,
+          "table": "e",
+          "sql": "SELECT N'نسبة التحويل من الفتح' AS label, 100.0 * SUM([تحويل]) / NULLIF(SUM([مفتوحة]), 0) AS value FROM {e}",
+          "sample": {
+            "value": "5.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرسائل المرسلة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT(*) AS [الرسائل المرسلة] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "yKey": "الرسائل المرسلة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                21400,
+                4380,
+                3950,
+                2710,
+                2280,
+                1960,
+                1720,
+                1510
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى الدول بنسبة التفاعل",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], 100.0 * SUM([تحويل]) / NULLIF(SUM([مفتوحة]), 0) AS [التحويل من الفتح] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] HAVING COUNT(*) >= 20 ORDER BY [التحويل من الفتح] DESC",
+          "xKey": "الدولة",
+          "yKey": "التحويل من الفتح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                9.8,
+                8.6,
+                8.1,
+                7.4,
+                6.9,
+                6.2,
+                5.8,
+                5.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرسائل المرسلة حسب القارة والشريحة",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 8 [القارة] AS [القارة], SUM(CASE WHEN [شريحة العميل] = N'عميل' THEN 1 ELSE 0 END) AS [عميل], SUM(CASE WHEN [شريحة العميل] = N'عميل محتمل' THEN 1 ELSE 0 END) AS [عميل محتمل] FROM {e} WHERE [القارة] IS NOT NULL GROUP BY [القارة] ORDER BY COUNT(*) DESC",
+          "xKey": "القارة",
+          "series": [
+            {
+              "key": "عميل",
+              "label": "عميل"
+            },
+            {
+              "key": "عميل محتمل",
+              "label": "عميل محتمل"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "آسيا",
+              "أفريقيا",
+              "أوروبا",
+              "أمريكا الشمالية",
+              "أمريكا الجنوبية",
+              "أوقيانوسيا"
+            ],
+            "series": [
+              [
+                14100,
+                4020,
+                3470,
+                2580,
+                2390,
+                480
+              ],
+              [
+                22300,
+                6250,
+                5410,
+                4050,
+                3720,
+                650
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة التحويل حسب القارة",
+          "type": "bar",
+          "span": 6,
+          "table": "e",
+          "sql": "SELECT TOP 8 [القارة] AS [القارة], 100.0 * SUM([تحويل]) / NULLIF(COUNT(*), 0) AS [نسبة التحويل] FROM {e} WHERE [القارة] IS NOT NULL GROUP BY [القارة] ORDER BY [نسبة التحويل] DESC",
+          "xKey": "القارة",
+          "yKey": "نسبة التحويل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أوقيانوسيا",
+              "أمريكا الشمالية",
+              "أوروبا",
+              "أمريكا الجنوبية",
+              "أفريقيا",
+              "آسيا"
+            ],
+            "series": [
+              [
+                3.6,
+                2.4,
+                2.2,
+                1.3,
+                1.6,
+                0.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أدنى الدول بنسبة الفتح",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 5 [الدولة] AS [الدولة], 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة الفتح] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] HAVING COUNT(*) >= 20 ORDER BY [نسبة الفتح] ASC",
+          "xKey": "الدولة",
+          "yKey": "نسبة الفتح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                2.8,
+                3.6,
+                4.4,
+                5.9,
+                6.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى الدول بنسبة الارتداد",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 5 [الدولة] AS [الدولة], 100.0 * SUM([مرتدة]) / NULLIF(COUNT(*), 0) AS [نسبة الارتداد] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] HAVING COUNT(*) >= 20 ORDER BY [نسبة الارتداد] DESC",
+          "xKey": "الدولة",
+          "yKey": "نسبة الارتداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                2.9,
+                0.31,
+                0.18,
+                0.12,
+                0.09
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى الدول بنسبة إلغاء الاشتراك",
+          "type": "bar",
+          "span": 4,
+          "table": "e",
+          "sql": "SELECT TOP 5 [الدولة] AS [الدولة], 100.0 * SUM([إلغاء الاشتراك]) / NULLIF(COUNT(*), 0) AS [نسبة إلغاء الاشتراك] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] HAVING COUNT(*) >= 20 ORDER BY [نسبة إلغاء الاشتراك] DESC",
+          "xKey": "الدولة",
+          "yKey": "نسبة إلغاء الاشتراك",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                1.9,
+                1.4,
+                1.1,
+                0.7,
+                0.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أداء الدول",
+          "type": "table",
+          "span": 12,
+          "table": "e",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], MAX([القارة]) AS [القارة], COUNT(*) AS [الرسائل المرسلة], SUM([مفتوحة]) AS [المفتوحة], 100.0 * COUNT(*) - SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة عدم الفتح], SUM(CASE WHEN [شريحة العميل] = N'عميل' THEN 1 ELSE 0 END) AS [رسائل العملاء], SUM(CASE WHEN [شريحة العميل] = N'عميل محتمل' THEN 1 ELSE 0 END) AS [رسائل المحتملين], 100.0 * SUM([مفتوحة]) / NULLIF(COUNT(*), 0) AS [نسبة الفتح], 100.0 * SUM([تم النقر]) / NULLIF(COUNT(*), 0) AS [نسبة النقر], 100.0 * SUM([تحويل]) / NULLIF(COUNT(*), 0) AS [نسبة التحويل], 100.0 * SUM([مرتدة]) / NULLIF(COUNT(*), 0) AS [نسبة الارتداد], 100.0 * SUM([إلغاء الاشتراك]) / NULLIF(COUNT(*), 0) AS [نسبة إلغاء الاشتراك] FROM {e} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الرسائل المرسلة",
+                "number"
+              ],
+              [
+                "المفتوحة",
+                "number"
+              ],
+              [
+                "نسبة الفتح",
+                "number"
+              ],
+              [
+                "نسبة النقر",
+                "number"
+              ],
+              [
+                "نسبة التحويل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "21,400",
+                "4,870",
+                "22.8٪",
+                "1.4٪",
+                "0.8٪"
+              ],
+              [
+                "الدولة ب",
+                "4,380",
+                "1,240",
+                "28.3٪",
+                "3.2٪",
+                "1.9٪"
+              ],
+              [
+                "الدولة ج",
+                "3,950",
+                "1,180",
+                "29.9٪",
+                "4.0٪",
+                "2.4٪"
+              ],
+              [
+                "الدولة د",
+                "2,710",
+                "560",
+                "20.7٪",
+                "0.9٪",
+                "0.6٪"
+              ],
+              [
+                "الدولة هـ",
+                "2,280",
+                "720",
+                "31.6٪",
+                "4.7٪",
+                "2.6٪"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
