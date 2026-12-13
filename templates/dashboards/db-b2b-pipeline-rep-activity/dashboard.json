@@ -1,0 +1,1266 @@
+{
+  "id": "db-b2b-pipeline-rep-activity",
+  "category": "sales",
+  "name": "أداء مندوبي مبيعات الشركات وأنشطتهم",
+  "nameEn": "B2B Sales Rep Performance & Activities",
+  "description": "الإيراد المكسوب والخط المفتوح ونسبة الفوز لكل مندوب حسب الدور والأقدمية، وأنشطة التواصل مع العملاء حسب النوع وأثرها على الفوز، ومدة دورة البيع حسب الصناعة وحجم الشركة",
+  "descriptionEn": "Won revenue, open pipeline and win rate per sales rep by role and seniority, client engagement activities by type and their impact on winning, and sales cycle length by industry and company size",
+  "similar": [
+    "db-b2b-sales-pipeline-deals",
+    "db-b2b-pipeline-risk-health"
+  ],
+  "tables": [
+    {
+      "key": "reps",
+      "name": "مندوبو المبيعات",
+      "grain": "صف لكل مندوب (من نظام المبيعات أو الموارد البشرية)",
+      "columns": [
+        {
+          "name": "رقم المندوب",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المندوب في نظام المبيعات."
+        },
+        {
+          "name": "اسم المندوب",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم مندوب المبيعات."
+        },
+        {
+          "name": "الدور",
+          "type": "text",
+          "values": [
+            "مدير حسابات",
+            "مدير حسابات المؤسسات",
+            "نجاح العملاء",
+            "تطوير الأعمال",
+            "تطوير المبيعات"
+          ],
+          "note": "الدور الوظيفي للمندوب."
+        },
+        {
+          "name": "الأقدمية",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "أول"
+          ],
+          "note": "مستوى أقدمية المندوب."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة التي يغطيها المندوب."
+        },
+        {
+          "name": "تاريخ الالتحاق",
+          "type": "date",
+          "note": "تاريخ التحاق المندوب بفريق المبيعات."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "على رأس العمل",
+            "مغادر"
+          ],
+          "note": "حالة المندوب الوظيفية."
+        }
+      ]
+    },
+    {
+      "key": "deals",
+      "name": "الصفقات",
+      "grain": "صف لكل صفقة (من نظام إدارة علاقات العملاء)",
+      "columns": [
+        {
+          "name": "رقم الصفقة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الصفقة في نظام إدارة علاقات العملاء."
+        },
+        {
+          "name": "رقم المندوب",
+          "type": "text",
+          "note": "المندوب المسؤول عن الصفقة (يربطها بجدول المندوبين)."
+        },
+        {
+          "name": "الصناعة",
+          "type": "text",
+          "note": "قطاع نشاط الشركة العميلة."
+        },
+        {
+          "name": "حجم الشركة",
+          "type": "text",
+          "values": [
+            "شركات كبرى",
+            "شركات متوسطة",
+            "شركات صغيرة"
+          ],
+          "note": "شريحة حجم الشركة العميلة."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة المنتج أو الخدمة المعروضة."
+        },
+        {
+          "name": "حالة الصفقة",
+          "type": "text",
+          "concept": "deal_status",
+          "values": [
+            "مفتوحة",
+            "مكسوبة",
+            "خاسرة"
+          ],
+          "note": "حالة الصفقة."
+        },
+        {
+          "name": "قيمة الصفقة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الصفقة بعملة البيانات."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إنشاء الصفقة."
+        },
+        {
+          "name": "تاريخ الإغلاق",
+          "type": "date",
+          "note": "تاريخ إغلاق الصفقة فعليًا (فارغ للمفتوحة)."
+        }
+      ]
+    },
+    {
+      "key": "activities",
+      "name": "أنشطة التواصل",
+      "grain": "صف لكل نشاط تواصل مع العميل على صفقة",
+      "columns": [
+        {
+          "name": "رقم النشاط",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف نشاط التواصل."
+        },
+        {
+          "name": "رقم الصفقة",
+          "type": "text",
+          "note": "الصفقة التي سُجّل عليها النشاط (يربطه بجدول الصفقات)."
+        },
+        {
+          "name": "نوع النشاط",
+          "type": "text",
+          "values": [
+            "بريد إلكتروني",
+            "اتصال",
+            "اجتماع",
+            "عرض توضيحي",
+            "ورشة عمل"
+          ],
+          "note": "نوع نشاط التواصل مع العميل."
+        },
+        {
+          "name": "تاريخ النشاط",
+          "type": "date",
+          "note": "تاريخ تنفيذ النشاط."
+        },
+        {
+          "name": "مدة النشاط بالدقائق",
+          "type": "number",
+          "note": "مدة النشاط بالدقائق."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "المنطقة",
+      "table": "reps",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الدور",
+      "table": "reps",
+      "column": "الدور"
+    },
+    {
+      "label": "الأقدمية",
+      "table": "reps",
+      "column": "الأقدمية"
+    },
+    {
+      "label": "حالة الموظف",
+      "table": "reps",
+      "column": "حالة الموظف"
+    },
+    {
+      "label": "الصناعة",
+      "table": "deals",
+      "column": "الصناعة"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "deals",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "deals",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "نوع النشاط",
+      "table": "activities",
+      "column": "نوع النشاط"
+    }
+  ],
+  "pages": [
+    {
+      "name": "أداء المندوبين",
+      "widgets": [
+        {
+          "title": "المندوبون على رأس العمل",
+          "type": "kpi",
+          "span": 3,
+          "table": "reps",
+          "sql": "SELECT N'المندوبون على رأس العمل' AS label, COUNT(*) AS value FROM {reps} WHERE [حالة الموظف] = N'على رأس العمل'",
+          "sample": {
+            "value": "48"
+          }
+        },
+        {
+          "title": "الإيراد المكسوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الإيراد المكسوب' AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS value FROM {deals} d",
+          "sample": {
+            "value": "186.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الفوز",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة الفوز' AS label, 100.0 * SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {deals} d",
+          "sample": {
+            "value": "47.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة الخط المفتوح",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'قيمة الخط المفتوح' AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN d.[قيمة الصفقة] ELSE 0 END) AS value FROM {deals} d",
+          "sample": {
+            "value": "412.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 مندوبين حسب الإيراد المكسوب",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT TOP 10 r.[اسم المندوب], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الإيراد المكسوب] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] GROUP BY r.[اسم المندوب] ORDER BY [الإيراد المكسوب] DESC",
+          "xKey": "اسم المندوب",
+          "yKey": "الإيراد المكسوب",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر السالم",
+              "هند العتيبي",
+              "ماجد الدوسري",
+              "لينا الشمري",
+              "ياسر المطيري"
+            ],
+            "series": [
+              [
+                12.4,
+                10.8,
+                9.6,
+                8.1,
+                7.3,
+                6.9,
+                6.4,
+                6.1,
+                5.8,
+                5.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 مندوبين حسب الخط المفتوح",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT TOP 10 r.[اسم المندوب], SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الخط المفتوح] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] GROUP BY r.[اسم المندوب] ORDER BY [الخط المفتوح] DESC",
+          "xKey": "اسم المندوب",
+          "yKey": "الخط المفتوح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر السالم",
+              "هند العتيبي",
+              "ماجد الدوسري",
+              "لينا الشمري",
+              "ياسر المطيري"
+            ],
+            "series": [
+              [
+                28.6,
+                24.1,
+                21.7,
+                19.4,
+                18.8,
+                16.2,
+                15.1,
+                13.9,
+                12.6,
+                11.8
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الصفقات المكسوبة والخاسرة والمفتوحة لكل مندوب",
+          "type": "bar",
+          "span": 12,
+          "table": "reps",
+          "sql": "SELECT TOP 10 r.[اسم المندوب], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) AS [مكسوبة], SUM(CASE WHEN d.[حالة الصفقة] = N'خاسرة' THEN 1 ELSE 0 END) AS [خاسرة], SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] GROUP BY r.[اسم المندوب] ORDER BY COUNT(d.[رقم الصفقة]) DESC",
+          "xKey": "اسم المندوب",
+          "series": [
+            {
+              "key": "مكسوبة",
+              "label": "مكسوبة"
+            },
+            {
+              "key": "خاسرة",
+              "label": "خاسرة"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد العمري",
+              "نورة الحربي",
+              "فهد القحطاني",
+              "ريم الزهراني",
+              "عمر السالم"
+            ],
+            "series": [
+              [
+                96,
+                84,
+                77,
+                70,
+                64,
+                58
+              ],
+              [
+                71,
+                62,
+                55,
+                51,
+                47,
+                42
+              ],
+              [
+                218,
+                196,
+                181,
+                167,
+                152,
+                141
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد المكسوب حسب الدور",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT r.[الدور], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الإيراد المكسوب] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[الدور] IS NOT NULL GROUP BY r.[الدور] ORDER BY [الإيراد المكسوب] DESC",
+          "xKey": "الدور",
+          "yKey": "الإيراد المكسوب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مدير حسابات",
+              "مدير حسابات المؤسسات",
+              "نجاح العملاء",
+              "تطوير الأعمال",
+              "تطوير المبيعات"
+            ],
+            "series": [
+              [
+                84.2,
+                51.6,
+                21.3,
+                17.8,
+                11.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الفوز حسب الدور",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT r.[الدور], 100.0 * SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[الدور] IS NOT NULL GROUP BY r.[الدور] ORDER BY [نسبة الفوز] DESC",
+          "xKey": "الدور",
+          "yKey": "نسبة الفوز",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مدير حسابات",
+              "مدير حسابات المؤسسات",
+              "نجاح العملاء",
+              "تطوير الأعمال",
+              "تطوير المبيعات"
+            ],
+            "series": [
+              [
+                49.6,
+                48.8,
+                47.2,
+                46.5,
+                44.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الصفقات المكسوبة حسب الأقدمية",
+          "type": "pie",
+          "span": 4,
+          "table": "reps",
+          "sql": "SELECT r.[الأقدمية] AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) AS value FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[الأقدمية] IS NOT NULL GROUP BY r.[الأقدمية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "أول",
+              "مبتدئ"
+            ],
+            "values": [
+              1120,
+              868,
+              642
+            ]
+          }
+        },
+        {
+          "title": "الصفقات المكسوبة حسب الدور والأقدمية",
+          "type": "bar",
+          "span": 8,
+          "table": "reps",
+          "sql": "SELECT r.[الدور], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' AND r.[الأقدمية] = N'مبتدئ' THEN 1 ELSE 0 END) AS [مبتدئ], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' AND r.[الأقدمية] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' AND r.[الأقدمية] = N'أول' THEN 1 ELSE 0 END) AS [أول] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[الدور] IS NOT NULL GROUP BY r.[الدور] ORDER BY SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) DESC",
+          "xKey": "الدور",
+          "series": [
+            {
+              "key": "مبتدئ",
+              "label": "مبتدئ"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "أول",
+              "label": "أول"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "مدير حسابات",
+              "مدير حسابات المؤسسات",
+              "نجاح العملاء",
+              "تطوير الأعمال",
+              "تطوير المبيعات"
+            ],
+            "series": [
+              [
+                312,
+                96,
+                148,
+                62,
+                24
+              ],
+              [
+                426,
+                301,
+                121,
+                84,
+                188
+              ],
+              [
+                402,
+                237,
+                96,
+                27,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المندوبون حسب سنة الالتحاق",
+          "type": "pie",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT CAST(YEAR([تاريخ الالتحاق]) AS NVARCHAR(4)) AS label, COUNT(*) AS value FROM {reps} WHERE [تاريخ الالتحاق] IS NOT NULL GROUP BY YEAR([تاريخ الالتحاق]) ORDER BY YEAR([تاريخ الالتحاق])",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "values": [
+              14,
+              19,
+              11,
+              8
+            ]
+          }
+        },
+        {
+          "title": "الإيراد المكسوب حسب حالة الموظف",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT r.[حالة الموظف], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الإيراد المكسوب] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[حالة الموظف] IS NOT NULL GROUP BY r.[حالة الموظف] ORDER BY [الإيراد المكسوب] DESC",
+          "xKey": "حالة الموظف",
+          "yKey": "الإيراد المكسوب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "على رأس العمل",
+              "مغادر"
+            ],
+            "series": [
+              [
+                158.9,
+                27.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأنشطة والتفاعل",
+      "widgets": [
+        {
+          "title": "إجمالي الأنشطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "activities",
+          "sql": "SELECT N'إجمالي الأنشطة' AS label, COUNT(*) AS value FROM {activities}",
+          "sample": {
+            "value": "86,420"
+          }
+        },
+        {
+          "title": "الأنشطة لكل صفقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "activities",
+          "sql": "SELECT N'الأنشطة لكل صفقة' AS label, 1.0 * COUNT(a.[رقم النشاط]) / NULLIF(COUNT(DISTINCT a.[رقم الصفقة]), 0) AS value FROM {activities} a",
+          "sample": {
+            "value": "8.9"
+          }
+        },
+        {
+          "title": "الإيراد المكسوب لكل نشاط",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الإيراد المكسوب لكل نشاط' AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) / NULLIF((SELECT COUNT(*) FROM {activities}), 0) AS value FROM {deals} d",
+          "sample": {
+            "value": "2.16",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "إجمالي دقائق الأنشطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "activities",
+          "sql": "SELECT N'إجمالي دقائق الأنشطة' AS label, SUM([مدة النشاط بالدقائق]) AS value FROM {activities}",
+          "sample": {
+            "value": "3.62",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط مدة النشاط",
+          "type": "kpi",
+          "span": 3,
+          "table": "activities",
+          "sql": "SELECT N'متوسط مدة النشاط' AS label, AVG(CAST([مدة النشاط بالدقائق] AS FLOAT)) AS value FROM {activities}",
+          "sample": {
+            "value": "41.9",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "متوسط دورة البيع للمكسوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط دورة البيع للمكسوب' AS label, AVG(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN CAST(DATEDIFF(DAY, d.[تاريخ الإنشاء], d.[تاريخ الإغلاق]) AS FLOAT) END) AS value FROM {deals} d",
+          "sample": {
+            "value": "126",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الأنشطة حسب النوع",
+          "type": "bar",
+          "span": 6,
+          "table": "activities",
+          "sql": "SELECT [نوع النشاط], COUNT(*) AS [عدد الأنشطة] FROM {activities} WHERE [نوع النشاط] IS NOT NULL GROUP BY [نوع النشاط] ORDER BY [عدد الأنشطة] DESC",
+          "xKey": "نوع النشاط",
+          "yKey": "عدد الأنشطة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بريد إلكتروني",
+              "اتصال",
+              "اجتماع",
+              "عرض توضيحي",
+              "ورشة عمل"
+            ],
+            "series": [
+              [
+                52680,
+                17120,
+                10390,
+                4310,
+                1920
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الفوز حسب نوع النشاط",
+          "type": "bar",
+          "span": 6,
+          "table": "activities",
+          "sql": "SELECT a.[نوع النشاط], 100.0 * COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[رقم الصفقة] END) / NULLIF(COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN d.[رقم الصفقة] END), 0) AS [نسبة الفوز] FROM {activities} a JOIN {deals} d ON d.[رقم الصفقة] = a.[رقم الصفقة] WHERE a.[نوع النشاط] IS NOT NULL GROUP BY a.[نوع النشاط] ORDER BY [نسبة الفوز] DESC",
+          "xKey": "نوع النشاط",
+          "yKey": "نسبة الفوز",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "عرض توضيحي",
+              "اجتماع",
+              "ورشة عمل",
+              "اتصال",
+              "بريد إلكتروني"
+            ],
+            "series": [
+              [
+                53.4,
+                51.8,
+                50.6,
+                48.1,
+                46.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "اتجاه الأنشطة الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "activities",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ النشاط], 126) AS [الشهر], COUNT(*) AS [عدد الأنشطة] FROM {activities} WHERE [تاريخ النشاط] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ النشاط], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "عدد الأنشطة",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                3920,
+                4410,
+                4870,
+                5240,
+                6130,
+                5880
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الأنشطة حسب النوع وحالة الصفقة",
+          "type": "bar",
+          "span": 6,
+          "table": "activities",
+          "sql": "SELECT a.[نوع النشاط], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) AS [مكسوبة], SUM(CASE WHEN d.[حالة الصفقة] = N'خاسرة' THEN 1 ELSE 0 END) AS [خاسرة], SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {activities} a JOIN {deals} d ON d.[رقم الصفقة] = a.[رقم الصفقة] WHERE a.[نوع النشاط] IS NOT NULL GROUP BY a.[نوع النشاط] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع النشاط",
+          "series": [
+            {
+              "key": "مكسوبة",
+              "label": "مكسوبة"
+            },
+            {
+              "key": "خاسرة",
+              "label": "خاسرة"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "بريد إلكتروني",
+              "اتصال",
+              "اجتماع",
+              "عرض توضيحي",
+              "ورشة عمل"
+            ],
+            "series": [
+              [
+                14210,
+                4580,
+                2790,
+                1180,
+                520
+              ],
+              [
+                9870,
+                3190,
+                1930,
+                790,
+                350
+              ],
+              [
+                28600,
+                9350,
+                5670,
+                2340,
+                1050
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الفوز حسب مستوى التفاعل",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT label AS [مستوى التفاعل], [نسبة الفوز] FROM (SELECT CASE WHEN n <= 6 THEN N'منخفض (1-6)' WHEN n <= 11 THEN N'متوسط (7-11)' WHEN n <= 16 THEN N'مرتفع (12-16)' ELSE N'مرتفع جدًا (17+)' END AS label, 100.0 * SUM(CASE WHEN st = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN st IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز], MIN(n) AS mn FROM (SELECT d.[رقم الصفقة] AS id, d.[حالة الصفقة] AS st, COUNT(a.[رقم النشاط]) AS n FROM {deals} d LEFT JOIN {activities} a ON a.[رقم الصفقة] = d.[رقم الصفقة] GROUP BY d.[رقم الصفقة], d.[حالة الصفقة]) x GROUP BY CASE WHEN n <= 6 THEN N'منخفض (1-6)' WHEN n <= 11 THEN N'متوسط (7-11)' WHEN n <= 16 THEN N'مرتفع (12-16)' ELSE N'مرتفع جدًا (17+)' END) s ORDER BY mn",
+          "xKey": "مستوى التفاعل",
+          "yKey": "نسبة الفوز",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "منخفض (1-6)",
+              "متوسط (7-11)",
+              "مرتفع (12-16)",
+              "مرتفع جدًا (17+)"
+            ],
+            "series": [
+              [
+                49.1,
+                48.3,
+                47.2,
+                46.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الأنشطة لكل صفقة حسب حالتها",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT d.[حالة الصفقة], 1.0 * COUNT(a.[رقم النشاط]) / NULLIF(COUNT(DISTINCT d.[رقم الصفقة]), 0) AS [الأنشطة لكل صفقة] FROM {deals} d LEFT JOIN {activities} a ON a.[رقم الصفقة] = d.[رقم الصفقة] WHERE d.[حالة الصفقة] IS NOT NULL GROUP BY d.[حالة الصفقة] ORDER BY [الأنشطة لكل صفقة] DESC",
+          "xKey": "حالة الصفقة",
+          "yKey": "الأنشطة لكل صفقة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "خاسرة",
+              "مكسوبة",
+              "مفتوحة"
+            ],
+            "series": [
+              [
+                14.2,
+                11.6,
+                6.4
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الأنشطة حسب الأقدمية",
+          "type": "bar",
+          "span": 6,
+          "table": "activities",
+          "sql": "SELECT r.[الأقدمية], COUNT(*) AS [عدد الأنشطة] FROM {activities} a JOIN {deals} d ON d.[رقم الصفقة] = a.[رقم الصفقة] JOIN {reps} r ON r.[رقم المندوب] = d.[رقم المندوب] WHERE r.[الأقدمية] IS NOT NULL GROUP BY r.[الأقدمية] ORDER BY [عدد الأنشطة] DESC",
+          "xKey": "الأقدمية",
+          "yKey": "عدد الأنشطة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "أول",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                36820,
+                28140,
+                21460
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "دورة البيع والأسواق",
+      "widgets": [
+        {
+          "title": "متوسط دورة البيع للمكسوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط دورة البيع للمكسوب' AS label, AVG(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN CAST(DATEDIFF(DAY, d.[تاريخ الإنشاء], d.[تاريخ الإغلاق]) AS FLOAT) END) AS value FROM {deals} d",
+          "sample": {
+            "value": "126",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الفوز",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة الفوز' AS label, 100.0 * SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {deals} d",
+          "sample": {
+            "value": "47.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة الخط المفتوح",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'قيمة الخط المفتوح' AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN d.[قيمة الصفقة] ELSE 0 END) AS value FROM {deals} d",
+          "sample": {
+            "value": "412.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد المكسوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الإيراد المكسوب' AS label, SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS value FROM {deals} d",
+          "sample": {
+            "value": "186.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الأنشطة لكل صفقة مقابل نسبة الفوز لكل مندوب",
+          "type": "scatter",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT TOP 20 r.[اسم المندوب] AS label, 1.0 * COUNT(a.[رقم النشاط]) / NULLIF(COUNT(DISTINCT d.[رقم الصفقة]), 0) AS x, 100.0 * COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[رقم الصفقة] END) / NULLIF(COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN d.[رقم الصفقة] END), 0) AS y FROM {reps} r JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] LEFT JOIN {activities} a ON a.[رقم الصفقة] = d.[رقم الصفقة] GROUP BY r.[اسم المندوب] ORDER BY COUNT(DISTINCT d.[رقم الصفقة]) DESC",
+          "sample": {
+            "points": [
+              [
+                "سارة أحمد",
+                8.2,
+                51.4
+              ],
+              [
+                "خالد العمري",
+                8.37,
+                50.8
+              ],
+              [
+                "نورة الحربي",
+                8.54,
+                50.2
+              ],
+              [
+                "فهد القحطاني",
+                8.71,
+                49.6
+              ],
+              [
+                "ريم الزهراني",
+                8.88,
+                49.0
+              ],
+              [
+                "عمر السالم",
+                9.05,
+                48.4
+              ],
+              [
+                "هند العتيبي",
+                9.22,
+                47.8
+              ],
+              [
+                "ماجد الدوسري",
+                9.39,
+                47.2
+              ],
+              [
+                "لينا الشمري",
+                9.56,
+                46.6
+              ],
+              [
+                "ياسر المطيري",
+                9.73,
+                46.0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط دورة البيع حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 15 d.[الصناعة], AVG(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN CAST(DATEDIFF(DAY, d.[تاريخ الإنشاء], d.[تاريخ الإغلاق]) AS FLOAT) END) AS [متوسط دورة البيع] FROM {deals} d WHERE d.[الصناعة] IS NOT NULL GROUP BY d.[الصناعة] ORDER BY [متوسط دورة البيع] DESC",
+          "xKey": "الصناعة",
+          "yKey": "متوسط دورة البيع",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الخدمات المالية",
+              "التقنية",
+              "الرعاية الصحية",
+              "التصنيع",
+              "التجزئة",
+              "اللوجستيات",
+              "التعليم"
+            ],
+            "series": [
+              [
+                134,
+                131,
+                128,
+                126,
+                123,
+                121,
+                118
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط دورة البيع حسب حجم الشركة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT d.[حجم الشركة], AVG(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN CAST(DATEDIFF(DAY, d.[تاريخ الإنشاء], d.[تاريخ الإغلاق]) AS FLOAT) END) AS [متوسط دورة البيع] FROM {deals} d WHERE d.[حجم الشركة] IS NOT NULL GROUP BY d.[حجم الشركة] ORDER BY [متوسط دورة البيع] DESC",
+          "xKey": "حجم الشركة",
+          "yKey": "متوسط دورة البيع",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركات كبرى",
+              "شركات متوسطة",
+              "شركات صغيرة"
+            ],
+            "series": [
+              [
+                132,
+                124,
+                113
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط دورة البيع حسب الأقدمية",
+          "type": "bar",
+          "span": 6,
+          "table": "reps",
+          "sql": "SELECT r.[الأقدمية], AVG(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN CAST(DATEDIFF(DAY, d.[تاريخ الإنشاء], d.[تاريخ الإغلاق]) AS FLOAT) END) AS [متوسط دورة البيع] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] WHERE r.[الأقدمية] IS NOT NULL GROUP BY r.[الأقدمية] ORDER BY [متوسط دورة البيع] DESC",
+          "xKey": "الأقدمية",
+          "yKey": "متوسط دورة البيع",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "متوسط",
+              "أول"
+            ],
+            "series": [
+              [
+                133,
+                125,
+                119
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الإيراد المكسوب حسب الصناعة والمنطقة",
+          "type": "table",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 15 d.[الصناعة], r.[المنطقة], SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الإيراد المكسوب], 100.0 * SUM(CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز] FROM {deals} d JOIN {reps} r ON r.[رقم المندوب] = d.[رقم المندوب] WHERE d.[الصناعة] IS NOT NULL GROUP BY d.[الصناعة], r.[المنطقة] ORDER BY [الإيراد المكسوب] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصناعة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الإيراد المكسوب",
+                "number"
+              ],
+              [
+                "نسبة الفوز",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التقنية",
+                "أوروبا",
+                "31,240,000",
+                "48.6"
+              ],
+              [
+                "الخدمات المالية",
+                "أوروبا",
+                "24,870,000",
+                "47.9"
+              ],
+              [
+                "التقنية",
+                "أمريكا الشمالية",
+                "9,620,000",
+                "46.8"
+              ],
+              [
+                "الخدمات المالية",
+                "آسيا",
+                "8,940,000",
+                "49.2"
+              ],
+              [
+                "التعليم",
+                "أوروبا",
+                "8,310,000",
+                "45.4"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "لوحة أداء المندوبين",
+          "type": "table",
+          "span": 12,
+          "table": "reps",
+          "sql": "SELECT TOP 15 r.[اسم المندوب], r.[الدور], r.[الأقدمية], r.[المنطقة], COUNT(DISTINCT d.[رقم الصفقة]) AS [الصفقات], COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[رقم الصفقة] END) AS [المكسوبة], 100.0 * COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] = N'مكسوبة' THEN d.[رقم الصفقة] END) / NULLIF(COUNT(DISTINCT CASE WHEN d.[حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN d.[رقم الصفقة] END), 0) AS [نسبة الفوز], SUM(CASE WHEN d.[حالة الصفقة] = N'مفتوحة' THEN d.[قيمة الصفقة] ELSE 0 END) AS [الخط المفتوح] FROM {reps} r LEFT JOIN {deals} d ON d.[رقم المندوب] = r.[رقم المندوب] GROUP BY r.[اسم المندوب], r.[الدور], r.[الأقدمية], r.[المنطقة] ORDER BY [المكسوبة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "اسم المندوب",
+                "text"
+              ],
+              [
+                "الدور",
+                "text"
+              ],
+              [
+                "الأقدمية",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الصفقات",
+                "number"
+              ],
+              [
+                "المكسوبة",
+                "number"
+              ],
+              [
+                "نسبة الفوز",
+                "number"
+              ],
+              [
+                "الخط المفتوح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "مدير حسابات",
+                "متوسط",
+                "أوروبا",
+                "385",
+                "96",
+                "57.5",
+                "28,600,000"
+              ],
+              [
+                "خالد العمري",
+                "مدير حسابات المؤسسات",
+                "أول",
+                "أوروبا",
+                "342",
+                "84",
+                "57.5",
+                "24,100,000"
+              ],
+              [
+                "نورة الحربي",
+                "مدير حسابات",
+                "مبتدئ",
+                "آسيا",
+                "313",
+                "77",
+                "58.3",
+                "21,700,000"
+              ],
+              [
+                "فهد القحطاني",
+                "تطوير الأعمال",
+                "متوسط",
+                "الشرق الأوسط",
+                "288",
+                "70",
+                "57.9",
+                "19,400,000"
+              ],
+              [
+                "ريم الزهراني",
+                "نجاح العملاء",
+                "أول",
+                "أمريكا الشمالية",
+                "263",
+                "64",
+                "57.7",
+                "18,800,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
