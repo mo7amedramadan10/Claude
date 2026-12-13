@@ -1,0 +1,1206 @@
+{
+  "id": "db-pmo-resource-capacity",
+  "category": "projects",
+  "name": "الموارد والطاقة في محفظة المشاريع",
+  "nameEn": "PMO Resource Capacity",
+  "description": "الساعات المطلوبة مقابل المتاحة وفجوة الطاقة والاستغلال حسب البرنامج ووحدة العمل والفئة والدور، وأثر نقص الطاقة على الجدول والتكلفة والمعالم",
+  "descriptionEn": "Required vs available hours, capacity gap and utilization by programme, business unit, category and role, and the impact of capacity shortfalls on schedule, cost and milestones",
+  "similar": [
+    "db-pmo-milestones-risk"
+  ],
+  "tables": [
+    {
+      "key": "projects",
+      "name": "مشاريع المحفظة",
+      "grain": "صف لكل مشروع (من نظام إدارة المحفظة)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المشروع في نظام إدارة المحفظة."
+        },
+        {
+          "name": "اسم المشروع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المشروع."
+        },
+        {
+          "name": "البرنامج",
+          "type": "text",
+          "note": "البرنامج الذي يتبع له المشروع."
+        },
+        {
+          "name": "وحدة العمل",
+          "type": "text",
+          "concept": "department",
+          "note": "وحدة العمل أو القطاع المالك للمشروع."
+        },
+        {
+          "name": "فئة المحفظة",
+          "type": "text",
+          "note": "فئة المحفظة (كفاءة، نمو، مخاطر…)."
+        },
+        {
+          "name": "نموذج التسليم",
+          "type": "text",
+          "values": [
+            "رشيق",
+            "شلالي",
+            "هجين"
+          ],
+          "note": "منهجية التسليم."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "حرجة",
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية المشروع."
+        },
+        {
+          "name": "حالة المشروع",
+          "type": "text",
+          "values": [
+            "نشط",
+            "مكتمل",
+            "متوقف",
+            "ملغى"
+          ],
+          "note": "حالة المشروع في المحفظة."
+        },
+        {
+          "name": "الميزانية المعتمدة",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية المعتمدة للمشروع بعملة البيانات."
+        },
+        {
+          "name": "التكلفة المتوقعة",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة المتوقعة عند الإنجاز كما يحسبها نظام المصدر."
+        },
+        {
+          "name": "مؤشر أداء الجدول",
+          "type": "number",
+          "note": "SPI كما يحسبه نظام المصدر (1 = حسب الخطة)."
+        },
+        {
+          "name": "مؤشر أداء التكلفة",
+          "type": "number",
+          "note": "CPI كما يحسبه نظام المصدر (1 = حسب الميزانية)."
+        },
+        {
+          "name": "التأخير المتوقع بالأيام",
+          "type": "number",
+          "note": "أيام التأخير المتوقعة للانتهاء عن خط الأساس."
+        },
+        {
+          "name": "المعالم المستحقة",
+          "type": "number",
+          "note": "عدد معالم المشروع التي حلّ موعدها."
+        },
+        {
+          "name": "المعالم المنجزة في الموعد",
+          "type": "number",
+          "note": "عدد المعالم المستحقة التي أُنجزت في موعدها أو قبله."
+        }
+      ]
+    },
+    {
+      "key": "allocations",
+      "name": "تخصيص الموارد",
+      "grain": "صف لكل مورد في مشروع في شهر (من نظام إدارة الموارد)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع نفسه في نظام إدارة المحفظة (مفتاح ربط التخصيص بمشروعه؛ يتكرر لكل مورد وشهر)."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم المورد (الموظف أو المتعاقد)."
+        },
+        {
+          "name": "الدور",
+          "type": "text",
+          "note": "الدور الوظيفي للمورد في المشروع."
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم من شهر التخصيص."
+        },
+        {
+          "name": "الساعات المطلوبة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل التي يحتاجها المشروع من المورد في الشهر."
+        },
+        {
+          "name": "الساعات المتاحة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات المورد المتاحة للمشروع في الشهر."
+        },
+        {
+          "name": "الساعات الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المسجّلة فعليًا على المشروع في الشهر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "البرنامج",
+      "table": "projects",
+      "column": "البرنامج"
+    },
+    {
+      "label": "وحدة العمل",
+      "table": "projects",
+      "column": "وحدة العمل"
+    },
+    {
+      "label": "فئة المحفظة",
+      "table": "projects",
+      "column": "فئة المحفظة"
+    },
+    {
+      "label": "نموذج التسليم",
+      "table": "projects",
+      "column": "نموذج التسليم"
+    },
+    {
+      "label": "الأولوية",
+      "table": "projects",
+      "column": "الأولوية"
+    },
+    {
+      "label": "حالة المشروع",
+      "table": "projects",
+      "column": "حالة المشروع"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الطاقة والفجوة",
+      "widgets": [
+        {
+          "title": "الساعات المطلوبة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'الساعات المطلوبة' AS label, SUM(a.[الساعات المطلوبة]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "248,400",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "الساعات المتاحة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'الساعات المتاحة' AS label, SUM(a.[الساعات المتاحة]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "231,600",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "فجوة الطاقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'فجوة الطاقة' AS label, SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "-16,800",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "نسبة الاستغلال",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'نسبة الاستغلال' AS label, 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "98.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع تحت ضغط الطاقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع تحت ضغط الطاقة' AS label, COUNT(*) AS value FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] WHERE h.av < h.req",
+          "sample": {
+            "value": "46"
+          }
+        },
+        {
+          "title": "نسبة المشاريع تحت ضغط الطاقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'نسبة المشاريع تحت ضغط الطاقة' AS label, 100.0 * SUM(CASE WHEN h.av < h.req THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "46.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الساعات المطلوبة والمتاحة والفعلية شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 24 CONVERT(NVARCHAR(7), a.[الشهر], 23) AS [الشهر], SUM(a.[الساعات المطلوبة]) AS [الساعات المطلوبة], SUM(a.[الساعات المتاحة]) AS [الساعات المتاحة], SUM(a.[الساعات الفعلية]) AS [الساعات الفعلية] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE a.[الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), a.[الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), a.[الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الساعات المطلوبة",
+              "label": "المطلوبة"
+            },
+            {
+              "key": "الساعات المتاحة",
+              "label": "المتاحة"
+            },
+            {
+              "key": "الساعات الفعلية",
+              "label": "الفعلية"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                40.1,
+                41.0,
+                41.8,
+                42.2,
+                41.6,
+                41.7
+              ],
+              [
+                38.2,
+                38.6,
+                38.9,
+                38.8,
+                38.4,
+                38.7
+              ],
+              [
+                37.5,
+                37.9,
+                38.1,
+                37.6,
+                37.8,
+                38.0
+              ]
+            ],
+            "unit": "ألف ساعة"
+          }
+        },
+        {
+          "title": "فجوة الطاقة حسب نموذج التسليم",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[نموذج التسليم] AS [نموذج التسليم], SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS [فجوة الطاقة] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[نموذج التسليم] IS NOT NULL GROUP BY p.[نموذج التسليم] ORDER BY [فجوة الطاقة] ASC",
+          "xKey": "نموذج التسليم",
+          "yKey": "فجوة الطاقة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "رشيق",
+              "شلالي",
+              "هجين"
+            ],
+            "series": [
+              [
+                -6900,
+                -5400,
+                -4500
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "فجوة الطاقة حسب وحدة العمل",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[وحدة العمل] AS [وحدة العمل], SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS [فجوة الطاقة] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[وحدة العمل] IS NOT NULL GROUP BY p.[وحدة العمل] ORDER BY [فجوة الطاقة] ASC",
+          "xKey": "وحدة العمل",
+          "yKey": "فجوة الطاقة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العمليات",
+              "التقنية",
+              "المالية",
+              "الموارد البشرية",
+              "الامتثال"
+            ],
+            "series": [
+              [
+                -6400,
+                -4300,
+                -2900,
+                -1900,
+                -1300
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "فجوة الطاقة حسب البرنامج",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[البرنامج] AS [البرنامج], SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS [فجوة الطاقة] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[البرنامج] IS NOT NULL GROUP BY p.[البرنامج] ORDER BY [فجوة الطاقة] ASC",
+          "xKey": "البرنامج",
+          "yKey": "فجوة الطاقة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البرنامج أ",
+              "البرنامج ب",
+              "البرنامج ج",
+              "البرنامج د",
+              "البرنامج هـ",
+              "البرنامج و"
+            ],
+            "series": [
+              [
+                -4200,
+                -3600,
+                -3100,
+                -2700,
+                -2000,
+                -1200
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "نسبة الاستغلال حسب فئة المحفظة",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[فئة المحفظة] AS [فئة المحفظة], 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS [نسبة الاستغلال] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[فئة المحفظة] IS NOT NULL GROUP BY p.[فئة المحفظة] ORDER BY [نسبة الاستغلال] DESC",
+          "xKey": "فئة المحفظة",
+          "yKey": "نسبة الاستغلال",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الكفاءة",
+              "العمليات",
+              "المخاطر",
+              "الاستدامة",
+              "الأفراد",
+              "التقنية",
+              "النمو"
+            ],
+            "series": [
+              [
+                103.4,
+                101.2,
+                99.6,
+                97.8,
+                96.1,
+                94.5,
+                91.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الساعات المطلوبة مقابل المتاحة حسب البرنامج",
+          "type": "bar",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[البرنامج] AS [البرنامج], SUM(a.[الساعات المطلوبة]) AS [الساعات المطلوبة], SUM(a.[الساعات المتاحة]) AS [الساعات المتاحة] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[البرنامج] IS NOT NULL GROUP BY p.[البرنامج] ORDER BY SUM(a.[الساعات المطلوبة]) DESC",
+          "xKey": "البرنامج",
+          "series": [
+            {
+              "key": "الساعات المطلوبة",
+              "label": "المطلوبة"
+            },
+            {
+              "key": "الساعات المتاحة",
+              "label": "المتاحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البرنامج أ",
+              "البرنامج ب",
+              "البرنامج ج",
+              "البرنامج د",
+              "البرنامج هـ",
+              "البرنامج و"
+            ],
+            "series": [
+              [
+                52.4,
+                47.1,
+                43.0,
+                39.2,
+                36.5,
+                30.2
+              ],
+              [
+                48.2,
+                43.5,
+                39.9,
+                36.5,
+                34.5,
+                29.0
+              ]
+            ],
+            "unit": "ألف ساعة"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الموارد والأدوار",
+      "widgets": [
+        {
+          "title": "عدد الموارد",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'عدد الموارد' AS label, COUNT(DISTINCT a.[المورد]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "312"
+          }
+        },
+        {
+          "title": "الموارد المحمّلة فوق طاقتها",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT TOP 1 N'الموارد المحمّلة فوق طاقتها' AS label, SUM(CASE WHEN SUM(a.[الساعات المطلوبة]) > SUM(a.[الساعات المتاحة]) THEN 1 ELSE 0 END) OVER () AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] GROUP BY a.[المورد]",
+          "sample": {
+            "value": "87"
+          }
+        },
+        {
+          "title": "نسبة الاستغلال",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'نسبة الاستغلال' AS label, 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "98.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "فجوة الطاقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'فجوة الطاقة' AS label, SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "-16,800",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "الساعات المطلوبة مقابل المتاحة حسب الدور",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 a.[الدور] AS [الدور], SUM(a.[الساعات المطلوبة]) AS [الساعات المطلوبة], SUM(a.[الساعات المتاحة]) AS [الساعات المتاحة] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE a.[الدور] IS NOT NULL GROUP BY a.[الدور] ORDER BY SUM(a.[الساعات المطلوبة]) DESC",
+          "xKey": "الدور",
+          "series": [
+            {
+              "key": "الساعات المطلوبة",
+              "label": "المطلوبة"
+            },
+            {
+              "key": "الساعات المتاحة",
+              "label": "المتاحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مطوّر",
+              "محلل أعمال",
+              "مدير مشروع",
+              "مهندس بيانات",
+              "مختبر جودة",
+              "مصمم"
+            ],
+            "series": [
+              [
+                71.2,
+                46.8,
+                39.5,
+                34.1,
+                31.6,
+                25.2
+              ],
+              [
+                64.0,
+                44.1,
+                40.2,
+                30.6,
+                29.8,
+                22.9
+              ]
+            ],
+            "unit": "ألف ساعة"
+          }
+        },
+        {
+          "title": "نسبة الاستغلال حسب الدور",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 a.[الدور] AS [الدور], 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS [نسبة الاستغلال] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE a.[الدور] IS NOT NULL GROUP BY a.[الدور] ORDER BY [نسبة الاستغلال] DESC",
+          "xKey": "الدور",
+          "yKey": "نسبة الاستغلال",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مطوّر",
+              "مهندس بيانات",
+              "مصمم",
+              "مختبر جودة",
+              "محلل أعمال",
+              "مدير مشروع"
+            ],
+            "series": [
+              [
+                104.8,
+                103.1,
+                101.5,
+                98.2,
+                95.7,
+                90.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الموارد حسب الدور",
+          "type": "pie",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 8 a.[الدور] AS label, COUNT(DISTINCT a.[المورد]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE a.[الدور] IS NOT NULL GROUP BY a.[الدور] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مطوّر",
+              "محلل أعمال",
+              "مدير مشروع",
+              "مهندس بيانات",
+              "مختبر جودة",
+              "مصمم"
+            ],
+            "values": [
+              98,
+              56,
+              44,
+              41,
+              40,
+              33
+            ]
+          }
+        },
+        {
+          "title": "الساعات المطلوبة حسب فئة المحفظة",
+          "type": "treemap",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[فئة المحفظة] AS label, SUM(a.[الساعات المطلوبة]) AS value FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] WHERE p.[فئة المحفظة] IS NOT NULL GROUP BY p.[فئة المحفظة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "الكفاءة",
+              "العمليات",
+              "المخاطر",
+              "الاستدامة",
+              "الأفراد",
+              "التقنية",
+              "النمو"
+            ],
+            "values": [
+              52100,
+              44800,
+              38600,
+              33200,
+              29400,
+              27900,
+              22400
+            ]
+          }
+        },
+        {
+          "title": "أكثر الموارد تحميلًا",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 a.[المورد] AS [المورد], a.[الدور] AS [الدور], COUNT(DISTINCT a.[رقم المشروع]) AS [عدد المشاريع], SUM(a.[الساعات المطلوبة]) AS [الساعات المطلوبة], SUM(a.[الساعات المتاحة]) AS [الساعات المتاحة], SUM(a.[الساعات المتاحة]) - SUM(a.[الساعات المطلوبة]) AS [فجوة الطاقة], 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS [نسبة الاستغلال] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] GROUP BY a.[المورد], a.[الدور] ORDER BY SUM(a.[الساعات المطلوبة]) * 1.0 / NULLIF(SUM(a.[الساعات المتاحة]), 0) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "الدور",
+                "text"
+              ],
+              [
+                "عدد المشاريع",
+                "number"
+              ],
+              [
+                "الساعات المطلوبة",
+                "number"
+              ],
+              [
+                "الساعات المتاحة",
+                "number"
+              ],
+              [
+                "فجوة الطاقة",
+                "number"
+              ],
+              [
+                "نسبة الاستغلال",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "مطوّر",
+                "4",
+                "1,420",
+                "1,040",
+                "-380",
+                "112.5"
+              ],
+              [
+                "خالد يوسف",
+                "مهندس بيانات",
+                "3",
+                "1,310",
+                "980",
+                "-330",
+                "109.8"
+              ],
+              [
+                "منى سالم",
+                "مصمم",
+                "5",
+                "1,180",
+                "920",
+                "-260",
+                "106.0"
+              ],
+              [
+                "عمر حسن",
+                "مختبر جودة",
+                "3",
+                "1,090",
+                "880",
+                "-210",
+                "104.3"
+              ],
+              [
+                "ليلى ناصر",
+                "محلل أعمال",
+                "4",
+                "1,050",
+                "900",
+                "-150",
+                "101.7"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "استغلال الطاقة حسب البرنامج",
+          "type": "progress-table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[البرنامج] AS [البرنامج], COUNT(DISTINCT p.[رقم المشروع]) AS [عدد المشاريع], SUM(a.[الساعات المتاحة]) AS [الساعات المتاحة], SUM(a.[الساعات الفعلية]) AS [الساعات الفعلية], 100.0 * SUM(a.[الساعات الفعلية]) / NULLIF(SUM(a.[الساعات المتاحة]), 0) AS [نسبة الاستغلال] FROM {projects} p JOIN {allocations} a ON a.[رقم المشروع] = p.[رقم المشروع] GROUP BY p.[البرنامج] ORDER BY [نسبة الاستغلال] DESC",
+          "sample": {
+            "columns": [
+              [
+                "البرنامج",
+                "text"
+              ],
+              [
+                "عدد المشاريع",
+                "number"
+              ],
+              [
+                "الساعات المتاحة",
+                "number"
+              ],
+              [
+                "الساعات الفعلية",
+                "number"
+              ],
+              [
+                "نسبة الاستغلال",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "البرنامج أ",
+                "14",
+                "48,200",
+                "49,600",
+                "102.9"
+              ],
+              [
+                "البرنامج ب",
+                "12",
+                "43,500",
+                "43,100",
+                "99.1"
+              ],
+              [
+                "البرنامج ج",
+                "11",
+                "39,900",
+                "38,800",
+                "97.2"
+              ],
+              [
+                "البرنامج د",
+                "10",
+                "36,500",
+                "35,000",
+                "95.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أثر الطاقة على الجدول والتكلفة",
+      "widgets": [
+        {
+          "title": "متوسط مؤشر أداء الجدول",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط مؤشر أداء الجدول' AS label, AVG(p.[مؤشر أداء الجدول]) AS value FROM {projects} p",
+          "sample": {
+            "value": "0.93"
+          }
+        },
+        {
+          "title": "متوسط مؤشر أداء التكلفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط مؤشر أداء التكلفة' AS label, AVG(p.[مؤشر أداء التكلفة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "0.95"
+          }
+        },
+        {
+          "title": "متوسط التأخير المتوقع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط التأخير المتوقع' AS label, AVG(p.[التأخير المتوقع بالأيام] * 1.0) AS value FROM {projects} p",
+          "sample": {
+            "value": "54",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "التجاوز المتوقع للتكلفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'التجاوز المتوقع للتكلفة' AS label, SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "3.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المعالم في الموعد: بفجوة طاقة مقابل بلا فجوة",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END AS [المجموعة], 100.0 * SUM(p.[المعالم المنجزة في الموعد]) / NULLIF(SUM(p.[المعالم المستحقة]), 0) AS [نسبة المعالم في الموعد] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] GROUP BY CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END ORDER BY [المجموعة]",
+          "xKey": "المجموعة",
+          "yKey": "نسبة المعالم في الموعد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بفجوة طاقة",
+              "بلا فجوة"
+            ],
+            "series": [
+              [
+                67.5,
+                88.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط التأخير: بفجوة طاقة مقابل بلا فجوة",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END AS [المجموعة], AVG(p.[التأخير المتوقع بالأيام] * 1.0) AS [متوسط التأخير بالأيام] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] GROUP BY CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END ORDER BY [المجموعة]",
+          "xKey": "المجموعة",
+          "yKey": "متوسط التأخير بالأيام",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بفجوة طاقة",
+              "بلا فجوة"
+            ],
+            "series": [
+              [
+                78,
+                34
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "تجاوز التكلفة المتوقع: بفجوة طاقة مقابل بلا فجوة",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END AS [المجموعة], SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS [التجاوز المتوقع] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] GROUP BY CASE WHEN h.av < h.req THEN N'بفجوة طاقة' ELSE N'بلا فجوة' END ORDER BY [المجموعة]",
+          "xKey": "المجموعة",
+          "yKey": "التجاوز المتوقع",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بفجوة طاقة",
+              "بلا فجوة"
+            ],
+            "series": [
+              [
+                2.7,
+                1.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "فجوة الطاقة مقابل التأخير المتوقع لكل مشروع",
+          "type": "scatter",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 150 p.[اسم المشروع] AS label, h.av - h.req AS x, p.[التأخير المتوقع بالأيام] AS y FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] WHERE h.req IS NOT NULL ORDER BY h.av - h.req",
+          "sample": {
+            "points": [
+              [
+                "المشروع أ",
+                -1450,
+                142
+              ],
+              [
+                "المشروع ب",
+                -920,
+                98
+              ],
+              [
+                "المشروع ج",
+                -410,
+                61
+              ],
+              [
+                "المشروع د",
+                -120,
+                40
+              ],
+              [
+                "المشروع هـ",
+                0,
+                22
+              ],
+              [
+                "المشروع و",
+                180,
+                15
+              ],
+              [
+                "المشروع ز",
+                350,
+                8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مؤشر أداء التكلفة مقابل مؤشر أداء الجدول",
+          "type": "scatter",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 150 p.[اسم المشروع] AS label, p.[مؤشر أداء التكلفة] AS x, p.[مؤشر أداء الجدول] AS y FROM {projects} p WHERE p.[مؤشر أداء الجدول] IS NOT NULL ORDER BY p.[مؤشر أداء الجدول]",
+          "sample": {
+            "points": [
+              [
+                "المشروع أ",
+                0.78,
+                0.72
+              ],
+              [
+                "المشروع ب",
+                0.86,
+                0.81
+              ],
+              [
+                "المشروع ج",
+                0.93,
+                0.9
+              ],
+              [
+                "المشروع د",
+                0.99,
+                0.97
+              ],
+              [
+                "المشروع هـ",
+                1.04,
+                1.02
+              ],
+              [
+                "المشروع و",
+                1.08,
+                1.06
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مؤشرا أداء الجدول والتكلفة حسب نموذج التسليم",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 6 p.[نموذج التسليم] AS [نموذج التسليم], AVG(p.[مؤشر أداء الجدول]) AS [مؤشر أداء الجدول], AVG(p.[مؤشر أداء التكلفة]) AS [مؤشر أداء التكلفة] FROM {projects} p WHERE p.[نموذج التسليم] IS NOT NULL GROUP BY p.[نموذج التسليم] ORDER BY p.[نموذج التسليم]",
+          "xKey": "نموذج التسليم",
+          "series": [
+            {
+              "key": "مؤشر أداء الجدول",
+              "label": "مؤشر أداء الجدول"
+            },
+            {
+              "key": "مؤشر أداء التكلفة",
+              "label": "مؤشر أداء التكلفة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "رشيق",
+              "شلالي",
+              "هجين"
+            ],
+            "series": [
+              [
+                0.91,
+                0.94,
+                0.95
+              ],
+              [
+                0.94,
+                0.96,
+                0.95
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المشاريع تحت ضغط الطاقة حسب الأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 6 p.[الأولوية] AS [الأولوية], COUNT(*) AS [عدد المشاريع] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] WHERE h.av < h.req GROUP BY p.[الأولوية] ORDER BY [عدد المشاريع] DESC",
+          "xKey": "الأولوية",
+          "yKey": "عدد المشاريع",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عالية",
+              "حرجة",
+              "متوسطة",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                17,
+                12,
+                11,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء المشاريع الأكثر عجزًا في الطاقة",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[رقم المشروع] AS [رقم المشروع], p.[اسم المشروع] AS [المشروع], p.[البرنامج] AS [البرنامج], h.req AS [الساعات المطلوبة], h.av AS [الساعات المتاحة], h.av - h.req AS [فجوة الطاقة], 100.0 * h.act / NULLIF(h.av, 0) AS [نسبة الاستغلال], p.[مؤشر أداء الجدول] AS [مؤشر أداء الجدول], p.[مؤشر أداء التكلفة] AS [مؤشر أداء التكلفة], p.[التأخير المتوقع بالأيام] AS [التأخير المتوقع], 100.0 * p.[المعالم المنجزة في الموعد] / NULLIF(p.[المعالم المستحقة], 0) AS [المعالم في الموعد ٪] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM([الساعات المطلوبة]) AS req, SUM([الساعات المتاحة]) AS av, SUM([الساعات الفعلية]) AS act FROM {allocations} GROUP BY [رقم المشروع]) h ON h.[رقم المشروع] = p.[رقم المشروع] ORDER BY h.av - h.req",
+          "sample": {
+            "columns": [
+              [
+                "المشروع",
+                "text"
+              ],
+              [
+                "البرنامج",
+                "text"
+              ],
+              [
+                "الساعات المطلوبة",
+                "number"
+              ],
+              [
+                "الساعات المتاحة",
+                "number"
+              ],
+              [
+                "فجوة الطاقة",
+                "number"
+              ],
+              [
+                "مؤشر أداء الجدول",
+                "number"
+              ],
+              [
+                "التأخير المتوقع",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المشروع أ",
+                "البرنامج ب",
+                "5,820",
+                "4,370",
+                "-1,450",
+                "0.72",
+                "142"
+              ],
+              [
+                "المشروع ب",
+                "البرنامج أ",
+                "4,960",
+                "4,040",
+                "-920",
+                "0.81",
+                "98"
+              ],
+              [
+                "المشروع ج",
+                "البرنامج د",
+                "3,700",
+                "3,290",
+                "-410",
+                "0.90",
+                "61"
+              ],
+              [
+                "المشروع د",
+                "البرنامج ج",
+                "2,640",
+                "2,520",
+                "-120",
+                "0.97",
+                "40"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

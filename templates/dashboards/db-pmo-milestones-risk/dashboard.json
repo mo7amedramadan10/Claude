@@ -1,0 +1,1525 @@
+{
+  "id": "db-pmo-milestones-risk",
+  "category": "projects",
+  "name": "المعالم والتأخير والمخاطر في محفظة المشاريع",
+  "nameEn": "PMO Milestones, Delays and Risk",
+  "description": "المعالم الحرجة المتأخرة وتأخر المعالم عن خط الأساس، وتوزيع المخاطر وإجراءات التخفيف المتأخرة، والإنفاق الفعلي مقابل المخطط وتحويله إلى منافع، واتجاه الصحة ومؤشر أداء الجدول ربعيًا",
+  "descriptionEn": "Critical overdue milestones and baseline slippage, risk distribution and overdue mitigations, cumulative actual vs planned spend, benefit realisation by category, and quarterly health and SPI trends",
+  "similar": [
+    "db-pmo-resource-capacity"
+  ],
+  "tables": [
+    {
+      "key": "projects",
+      "name": "مشاريع المحفظة",
+      "grain": "صف لكل مشروع (من نظام إدارة المحفظة)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المشروع في نظام إدارة المحفظة."
+        },
+        {
+          "name": "اسم المشروع",
+          "type": "text",
+          "concept": "project",
+          "note": "اسم المشروع."
+        },
+        {
+          "name": "البرنامج",
+          "type": "text",
+          "note": "البرنامج الذي يتبع له المشروع."
+        },
+        {
+          "name": "وحدة العمل",
+          "type": "text",
+          "concept": "department",
+          "note": "وحدة العمل أو القطاع المالك للمشروع."
+        },
+        {
+          "name": "فئة المحفظة",
+          "type": "text",
+          "note": "فئة المحفظة (كفاءة، نمو، مخاطر…)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة أو موقع تنفيذ المشروع."
+        },
+        {
+          "name": "حالة المشروع",
+          "type": "text",
+          "values": [
+            "نشط",
+            "مكتمل",
+            "متوقف",
+            "ملغى"
+          ],
+          "note": "حالة المشروع في المحفظة."
+        },
+        {
+          "name": "حالة RAG",
+          "type": "text",
+          "values": [
+            "أخضر",
+            "كهرماني",
+            "أحمر"
+          ],
+          "note": "التقييم اللوني للمشروع كما يسجله مكتب إدارة المشاريع."
+        },
+        {
+          "name": "الميزانية المعتمدة",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية المعتمدة بعملة البيانات."
+        },
+        {
+          "name": "التكلفة المتوقعة",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة المتوقعة عند الإنجاز."
+        },
+        {
+          "name": "المنافع المخططة",
+          "type": "number",
+          "note": "قيمة المنافع المخططة في دراسة الجدوى."
+        },
+        {
+          "name": "المنافع المحققة",
+          "type": "number",
+          "note": "قيمة المنافع المحققة حتى الآن."
+        }
+      ]
+    },
+    {
+      "key": "milestones",
+      "name": "معالم المشاريع",
+      "grain": "صف لكل معلم في مشروع (من خطة المشروع)",
+      "columns": [
+        {
+          "name": "رقم المعلم",
+          "type": "text",
+          "concept": "record_id",
+          "note": "معرّف المعلم."
+        },
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع الذي يتبع له المعلم (مفتاح الربط؛ يتكرر لكل معلم)."
+        },
+        {
+          "name": "المعلم",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم المعلم."
+        },
+        {
+          "name": "حرج",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل المعلم على المسار الحرج."
+        },
+        {
+          "name": "حالة المعلم",
+          "type": "text",
+          "values": [
+            "منجز",
+            "قيد التنفيذ",
+            "لم يبدأ"
+          ],
+          "note": "حالة إنجاز المعلم."
+        },
+        {
+          "name": "تاريخ خط الأساس",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ المعلم في خط الأساس المعتمد."
+        },
+        {
+          "name": "التاريخ المتوقع",
+          "type": "date",
+          "note": "التاريخ المتوقع لإنجاز المعلم."
+        },
+        {
+          "name": "التاريخ الفعلي",
+          "type": "date",
+          "note": "تاريخ الإنجاز الفعلي (فارغ إن لم يُنجز)."
+        }
+      ]
+    },
+    {
+      "key": "risks",
+      "name": "سجل المخاطر",
+      "grain": "صف لكل مخاطرة (من سجل المخاطر)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع الذي تتبع له المخاطرة (مفتاح الربط؛ يتكرر لكل مخاطرة)."
+        },
+        {
+          "name": "حالة المخاطرة",
+          "type": "text",
+          "values": [
+            "مفتوحة",
+            "مغلقة"
+          ],
+          "note": "حالة المخاطرة."
+        },
+        {
+          "name": "الخطورة",
+          "type": "text",
+          "values": [
+            "حرجة",
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "تصنيف خطورة المخاطرة."
+        },
+        {
+          "name": "درجة التعرض",
+          "type": "number",
+          "note": "درجة التعرض (الاحتمالية × الأثر) كما يحسبها سجل المخاطر."
+        },
+        {
+          "name": "تاريخ التسجيل",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل المخاطرة."
+        },
+        {
+          "name": "تاريخ استحقاق التخفيف",
+          "type": "date",
+          "note": "موعد استحقاق إجراء التخفيف."
+        },
+        {
+          "name": "حالة إجراء التخفيف",
+          "type": "text",
+          "values": [
+            "مكتمل",
+            "مفتوح"
+          ],
+          "note": "حالة إجراء التخفيف."
+        }
+      ]
+    },
+    {
+      "key": "snapshots",
+      "name": "لقطات أداء المشاريع الشهرية",
+      "grain": "صف لكل مشروع في كل شهر (لقطة من نظام إدارة المحفظة)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع (مفتاح الربط؛ يتكرر كل شهر)."
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم من شهر اللقطة."
+        },
+        {
+          "name": "درجة الصحة",
+          "type": "number",
+          "note": "درجة صحة المشروع (0–100) كما يحسبها نظام المصدر."
+        },
+        {
+          "name": "مؤشر أداء الجدول",
+          "type": "number",
+          "note": "SPI في نهاية الشهر."
+        },
+        {
+          "name": "مؤشر أداء التكلفة",
+          "type": "number",
+          "note": "CPI في نهاية الشهر."
+        },
+        {
+          "name": "الإنفاق المخطط",
+          "type": "number",
+          "note": "الإنفاق المخطط للمشروع في الشهر (غير تراكمي)."
+        },
+        {
+          "name": "الإنفاق الفعلي",
+          "type": "number",
+          "concept": "cost",
+          "note": "الإنفاق الفعلي للمشروع في الشهر (غير تراكمي)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "البرنامج",
+      "table": "projects",
+      "column": "البرنامج"
+    },
+    {
+      "label": "وحدة العمل",
+      "table": "projects",
+      "column": "وحدة العمل"
+    },
+    {
+      "label": "فئة المحفظة",
+      "table": "projects",
+      "column": "فئة المحفظة"
+    },
+    {
+      "label": "حالة RAG",
+      "table": "projects",
+      "column": "حالة RAG"
+    },
+    {
+      "label": "حالة المشروع",
+      "table": "projects",
+      "column": "حالة المشروع"
+    },
+    {
+      "label": "الدولة",
+      "table": "projects",
+      "column": "الدولة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نبض المحفظة",
+      "widgets": [
+        {
+          "title": "المشاريع النشطة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع النشطة' AS label, COUNT(*) AS value FROM {projects} p WHERE p.[حالة المشروع] = N'نشط'",
+          "sample": {
+            "value": "58"
+          }
+        },
+        {
+          "title": "متوسط درجة الصحة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'متوسط درجة الصحة' AS label, AVG(s.[درجة الصحة]) AS value FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots})",
+          "sample": {
+            "value": "79.4"
+          }
+        },
+        {
+          "title": "متوسط مؤشر أداء الجدول",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'متوسط مؤشر أداء الجدول' AS label, AVG(s.[مؤشر أداء الجدول]) AS value FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots})",
+          "sample": {
+            "value": "0.93"
+          }
+        },
+        {
+          "title": "متوسط مؤشر أداء التكلفة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'متوسط مؤشر أداء التكلفة' AS label, AVG(s.[مؤشر أداء التكلفة]) AS value FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots})",
+          "sample": {
+            "value": "0.94"
+          }
+        },
+        {
+          "title": "التجاوز المتوقع للتكلفة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'التجاوز المتوقع للتكلفة' AS label, SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "6.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المعالم الحرجة المتأخرة",
+          "type": "kpi",
+          "span": 2,
+          "table": "projects",
+          "sql": "SELECT N'المعالم الحرجة المتأخرة' AS label, COUNT(*) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حرج] = N'نعم' AND m.[حالة المعلم] <> N'منجز' AND m.[تاريخ خط الأساس] < CAST(GETDATE() AS date)",
+          "sample": {
+            "value": "37"
+          }
+        },
+        {
+          "title": "اتجاه درجة الصحة ربعيًا",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر])) AS [الربع], AVG(s.[درجة الصحة]) AS [درجة الصحة] FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] IS NOT NULL GROUP BY CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر])) ORDER BY CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر]))",
+          "xKey": "الربع",
+          "yKey": "درجة الصحة",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-ر3",
+              "2025-ر4",
+              "2026-ر1",
+              "2026-ر2",
+              "2026-ر3"
+            ],
+            "series": [
+              [
+                77.2,
+                78.6,
+                78.1,
+                79.0,
+                79.4
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مؤشرا أداء الجدول والتكلفة ربعيًا",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر])) AS [الربع], AVG(s.[مؤشر أداء الجدول]) AS [مؤشر أداء الجدول], AVG(s.[مؤشر أداء التكلفة]) AS [مؤشر أداء التكلفة] FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] IS NOT NULL GROUP BY CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر])) ORDER BY CONCAT(YEAR(s.[الشهر]), N'-ر', DATEPART(QUARTER, s.[الشهر]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "مؤشر أداء الجدول",
+              "label": "مؤشر أداء الجدول"
+            },
+            {
+              "key": "مؤشر أداء التكلفة",
+              "label": "مؤشر أداء التكلفة"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-ر3",
+              "2025-ر4",
+              "2026-ر1",
+              "2026-ر2",
+              "2026-ر3"
+            ],
+            "series": [
+              [
+                0.95,
+                0.94,
+                0.93,
+                0.92,
+                0.93
+              ],
+              [
+                0.97,
+                0.96,
+                0.95,
+                0.95,
+                0.94
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المشاريع حسب حالة RAG",
+          "type": "pie",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT TOP 4 p.[حالة RAG] AS label, COUNT(*) AS value FROM {projects} p WHERE p.[حالة RAG] IS NOT NULL GROUP BY p.[حالة RAG] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أخضر",
+              "كهرماني",
+              "أحمر"
+            ],
+            "values": [
+              44,
+              10,
+              4
+            ]
+          }
+        },
+        {
+          "title": "نسبة تحقيق المنافع حسب فئة المحفظة",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[فئة المحفظة] AS [فئة المحفظة], 100.0 * SUM(p.[المنافع المحققة]) / NULLIF(SUM(p.[المنافع المخططة]), 0) AS [نسبة تحقيق المنافع] FROM {projects} p WHERE p.[فئة المحفظة] IS NOT NULL GROUP BY p.[فئة المحفظة] ORDER BY [نسبة تحقيق المنافع] DESC",
+          "xKey": "فئة المحفظة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "نسبة تحقيق المنافع",
+          "sample": {
+            "x": [
+              "المخاطر",
+              "العمليات",
+              "الأفراد",
+              "الاستدامة",
+              "التقنية",
+              "الكفاءة",
+              "النمو"
+            ],
+            "series": [
+              [
+                74.1,
+                71.8,
+                70.2,
+                67.5,
+                66.0,
+                62.4,
+                51.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المعالم والتأخير",
+      "widgets": [
+        {
+          "title": "إجمالي المعالم",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'إجمالي المعالم' AS label, COUNT(*) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع]",
+          "sample": {
+            "value": "1,240"
+          }
+        },
+        {
+          "title": "المعالم المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المعالم المتأخرة' AS label, COUNT(*) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حالة المعلم] <> N'منجز' AND m.[تاريخ خط الأساس] < CAST(GETDATE() AS date)",
+          "sample": {
+            "value": "118"
+          }
+        },
+        {
+          "title": "المعالم الحرجة المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المعالم الحرجة المتأخرة' AS label, COUNT(*) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حرج] = N'نعم' AND m.[حالة المعلم] <> N'منجز' AND m.[تاريخ خط الأساس] < CAST(GETDATE() AS date)",
+          "sample": {
+            "value": "37"
+          }
+        },
+        {
+          "title": "متوسط تأخر المعالم عن خط الأساس",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط تأخر المعالم عن خط الأساس' AS label, AVG(DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) * 1.0) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع]) IS NOT NULL",
+          "sample": {
+            "value": "19",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة المعالم المنجزة في الموعد",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT N'نسبة المعالم المنجزة في الموعد' AS label, 100.0 * SUM(CASE WHEN m.[التاريخ الفعلي] <= m.[تاريخ خط الأساس] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN m.[حالة المعلم] = N'منجز' THEN 1 ELSE 0 END), 0) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حالة المعلم] = N'منجز'",
+          "sample": {
+            "value": 81.6,
+            "target": 90
+          }
+        },
+        {
+          "title": "المعالم الحرجة المتأخرة حسب البرنامج",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[البرنامج] AS [البرنامج], COUNT(*) AS [المعالم الحرجة المتأخرة] FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حرج] = N'نعم' AND m.[حالة المعلم] <> N'منجز' AND m.[تاريخ خط الأساس] < CAST(GETDATE() AS date) GROUP BY p.[البرنامج] ORDER BY [المعالم الحرجة المتأخرة] DESC",
+          "xKey": "البرنامج",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "المعالم الحرجة المتأخرة",
+          "sample": {
+            "x": [
+              "البرنامج أ",
+              "البرنامج ب",
+              "البرنامج ج",
+              "البرنامج د",
+              "البرنامج هـ",
+              "البرنامج و"
+            ],
+            "series": [
+              [
+                10,
+                8,
+                7,
+                5,
+                4,
+                3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط تأخر المعالم حسب وحدة العمل",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[وحدة العمل] AS [وحدة العمل], AVG(DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) * 1.0) AS [متوسط التأخر بالأيام] FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع]) IS NOT NULL GROUP BY p.[وحدة العمل] ORDER BY [متوسط التأخر بالأيام] DESC",
+          "xKey": "وحدة العمل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "متوسط التأخر بالأيام",
+          "sample": {
+            "x": [
+              "المالية",
+              "العمليات",
+              "التقنية",
+              "الامتثال",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                31,
+                24,
+                18,
+                14,
+                9
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المعالم المتأخرة عن خط الأساس حسب الشهر",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 24 CONVERT(NVARCHAR(7), m.[تاريخ خط الأساس], 23) AS [شهر خط الأساس], SUM(CASE WHEN DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) > 0 THEN 1 ELSE 0 END) AS [المعالم المتأخرة], SUM(CASE WHEN DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) > 0 AND m.[حرج] = N'نعم' THEN 1 ELSE 0 END) AS [منها حرجة] FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[تاريخ خط الأساس] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), m.[تاريخ خط الأساس], 23) ORDER BY CONVERT(NVARCHAR(7), m.[تاريخ خط الأساس], 23)",
+          "xKey": "شهر خط الأساس",
+          "series": [
+            {
+              "key": "المعالم المتأخرة",
+              "label": "المعالم المتأخرة"
+            },
+            {
+              "key": "منها حرجة",
+              "label": "منها حرجة"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2026-04",
+              "2026-05",
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                14,
+                17,
+                19,
+                22,
+                21,
+                25
+              ],
+              [
+                4,
+                5,
+                6,
+                7,
+                6,
+                9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المعالم حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT TOP 4 m.[حالة المعلم] AS label, COUNT(*) AS value FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حالة المعلم] IS NOT NULL GROUP BY m.[حالة المعلم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منجز",
+              "قيد التنفيذ",
+              "لم يبدأ"
+            ],
+            "values": [
+              690,
+              330,
+              220
+            ]
+          }
+        },
+        {
+          "title": "المشاريع الأكثر تأخرًا في معالمها",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 10 p.[اسم المشروع] AS [المشروع], AVG(DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) * 1.0) AS [متوسط التأخر بالأيام] FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع]) IS NOT NULL GROUP BY p.[اسم المشروع] ORDER BY [متوسط التأخر بالأيام] DESC",
+          "xKey": "المشروع",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "متوسط التأخر بالأيام",
+          "sample": {
+            "x": [
+              "المشروع أ",
+              "المشروع ب",
+              "المشروع ج",
+              "المشروع د",
+              "المشروع هـ",
+              "المشروع و"
+            ],
+            "series": [
+              [
+                96,
+                82,
+                71,
+                63,
+                55,
+                48
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أكثر المعالم الحرجة تأخرًا",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 m.[رقم المعلم] AS [رقم المعلم], p.[اسم المشروع] AS [المشروع], p.[البرنامج] AS [البرنامج], m.[المعلم] AS [المعلم], m.[حالة المعلم] AS [الحالة], CONVERT(NVARCHAR(10), m.[تاريخ خط الأساس], 23) AS [خط الأساس], CONVERT(NVARCHAR(10), COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع]), 23) AS [الفعلي أو المتوقع], DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) AS [أيام التأخير] FROM {projects} p JOIN {milestones} m ON m.[رقم المشروع] = p.[رقم المشروع] WHERE m.[حرج] = N'نعم' AND DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) > 0 ORDER BY DATEDIFF(DAY, m.[تاريخ خط الأساس], COALESCE(m.[التاريخ الفعلي], m.[التاريخ المتوقع])) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المشروع",
+                "text"
+              ],
+              [
+                "المعلم",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "خط الأساس",
+                "text"
+              ],
+              [
+                "أيام التأخير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المشروع أ",
+                "اعتماد التصميم",
+                "قيد التنفيذ",
+                "2026-03-15",
+                "142"
+              ],
+              [
+                "المشروع ب",
+                "إطلاق المرحلة الأولى",
+                "لم يبدأ",
+                "2026-04-30",
+                "118"
+              ],
+              [
+                "المشروع ج",
+                "ترحيل البيانات",
+                "منجز",
+                "2026-02-28",
+                "96"
+              ],
+              [
+                "المشروع د",
+                "اختبار القبول",
+                "قيد التنفيذ",
+                "2026-05-31",
+                "74"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المخاطر",
+      "widgets": [
+        {
+          "title": "المخاطر المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المخاطر المفتوحة' AS label, COUNT(*) AS value FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة'",
+          "sample": {
+            "value": "264"
+          }
+        },
+        {
+          "title": "المخاطر الحرجة المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المخاطر الحرجة المفتوحة' AS label, COUNT(*) AS value FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' AND r.[الخطورة] = N'حرجة'",
+          "sample": {
+            "value": "38"
+          }
+        },
+        {
+          "title": "إجراءات التخفيف المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'إجراءات التخفيف المتأخرة' AS label, COUNT(*) AS value FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' AND r.[حالة إجراء التخفيف] <> N'مكتمل' AND r.[تاريخ استحقاق التخفيف] < CAST(GETDATE() AS date)",
+          "sample": {
+            "value": "71"
+          }
+        },
+        {
+          "title": "متوسط درجة التعرض للمخاطر المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط درجة التعرض للمخاطر المفتوحة' AS label, AVG(r.[درجة التعرض] * 1.0) AS value FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة'",
+          "sample": {
+            "value": "12.6"
+          }
+        },
+        {
+          "title": "المخاطر المفتوحة حسب الخطورة",
+          "type": "pie",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT TOP 4 r.[الخطورة] AS label, COUNT(*) AS value FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' GROUP BY r.[الخطورة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة",
+              "حرجة"
+            ],
+            "values": [
+              104,
+              72,
+              50,
+              38
+            ]
+          }
+        },
+        {
+          "title": "توزيع المخاطر المفتوحة حسب حالة المشروع",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 4 p.[حالة RAG] AS [حالة RAG], SUM(CASE WHEN r.[الخطورة] = N'حرجة' THEN 1 ELSE 0 END) AS [حرجة], SUM(CASE WHEN r.[الخطورة] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN r.[الخطورة] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN r.[الخطورة] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' GROUP BY p.[حالة RAG] ORDER BY COUNT(*) DESC",
+          "xKey": "حالة RAG",
+          "series": [
+            {
+              "key": "حرجة",
+              "label": "حرجة"
+            },
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أخضر",
+              "كهرماني",
+              "أحمر"
+            ],
+            "series": [
+              [
+                14,
+                13,
+                11
+              ],
+              [
+                38,
+                22,
+                12
+              ],
+              [
+                70,
+                26,
+                8
+              ],
+              [
+                38,
+                9,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "درجة التعرض للمخاطر حسب البرنامج",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[البرنامج] AS [البرنامج], SUM(r.[درجة التعرض]) AS [درجة التعرض] FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' GROUP BY p.[البرنامج] ORDER BY [درجة التعرض] DESC",
+          "xKey": "البرنامج",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "درجة التعرض",
+          "sample": {
+            "x": [
+              "البرنامج أ",
+              "البرنامج ب",
+              "البرنامج ج",
+              "البرنامج د",
+              "البرنامج هـ",
+              "البرنامج و"
+            ],
+            "series": [
+              [
+                720,
+                610,
+                540,
+                480,
+                410,
+                330
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "إجراءات التخفيف المتأخرة حسب البرنامج",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[البرنامج] AS [البرنامج], COUNT(*) AS [الإجراءات المتأخرة] FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[حالة المخاطرة] = N'مفتوحة' AND r.[حالة إجراء التخفيف] <> N'مكتمل' AND r.[تاريخ استحقاق التخفيف] < CAST(GETDATE() AS date) GROUP BY p.[البرنامج] ORDER BY [الإجراءات المتأخرة] DESC",
+          "xKey": "البرنامج",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "الإجراءات المتأخرة",
+          "sample": {
+            "x": [
+              "البرنامج ب",
+              "البرنامج أ",
+              "البرنامج د",
+              "البرنامج ج",
+              "البرنامج و",
+              "البرنامج هـ"
+            ],
+            "series": [
+              [
+                16,
+                14,
+                13,
+                11,
+                9,
+                8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المخاطر المسجلة شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 24 CONVERT(NVARCHAR(7), r.[تاريخ التسجيل], 23) AS [شهر التسجيل], COUNT(*) AS [المخاطر المسجلة], SUM(CASE WHEN r.[الخطورة] = N'حرجة' THEN 1 ELSE 0 END) AS [منها حرجة] FROM {projects} p JOIN {risks} r ON r.[رقم المشروع] = p.[رقم المشروع] WHERE r.[تاريخ التسجيل] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), r.[تاريخ التسجيل], 23) ORDER BY CONVERT(NVARCHAR(7), r.[تاريخ التسجيل], 23)",
+          "xKey": "شهر التسجيل",
+          "series": [
+            {
+              "key": "المخاطر المسجلة",
+              "label": "المخاطر المسجلة"
+            },
+            {
+              "key": "منها حرجة",
+              "label": "منها حرجة"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2026-04",
+              "2026-05",
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                31,
+                28,
+                36,
+                34,
+                40,
+                38
+              ],
+              [
+                4,
+                3,
+                6,
+                5,
+                7,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "درجة التعرض للمخاطر مقابل درجة الصحة لكل مشروع",
+          "type": "scatter",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 150 p.[اسم المشروع] AS label, COALESCE(ra.expo, 0) AS x, s.[درجة الصحة] AS y FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] LEFT JOIN (SELECT [رقم المشروع], SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' THEN 1 ELSE 0 END) AS openr, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' AND [الخطورة] = N'حرجة' THEN 1 ELSE 0 END) AS critr, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' THEN [درجة التعرض] ELSE 0 END) AS expo, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' AND [حالة إجراء التخفيف] <> N'مكتمل' AND [تاريخ استحقاق التخفيف] < CAST(GETDATE() AS date) THEN 1 ELSE 0 END) AS lateact FROM {risks} GROUP BY [رقم المشروع]) ra ON ra.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots}) ORDER BY COALESCE(ra.expo, 0) DESC",
+          "sample": {
+            "points": [
+              [
+                "المشروع أ",
+                210,
+                58
+              ],
+              [
+                "المشروع ب",
+                176,
+                64
+              ],
+              [
+                "المشروع ج",
+                132,
+                71
+              ],
+              [
+                "المشروع د",
+                98,
+                78
+              ],
+              [
+                "المشروع هـ",
+                64,
+                84
+              ],
+              [
+                "المشروع و",
+                30,
+                91
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المشاريع الأعلى تعرضًا للمخاطر",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[رقم المشروع] AS [رقم المشروع], p.[اسم المشروع] AS [المشروع], p.[البرنامج] AS [البرنامج], p.[حالة RAG] AS [حالة RAG], ra.openr AS [المخاطر المفتوحة], ra.critr AS [الحرجة], ra.expo AS [درجة التعرض], ra.lateact AS [إجراءات التخفيف المتأخرة] FROM {projects} p LEFT JOIN (SELECT [رقم المشروع], SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' THEN 1 ELSE 0 END) AS openr, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' AND [الخطورة] = N'حرجة' THEN 1 ELSE 0 END) AS critr, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' THEN [درجة التعرض] ELSE 0 END) AS expo, SUM(CASE WHEN [حالة المخاطرة] = N'مفتوحة' AND [حالة إجراء التخفيف] <> N'مكتمل' AND [تاريخ استحقاق التخفيف] < CAST(GETDATE() AS date) THEN 1 ELSE 0 END) AS lateact FROM {risks} GROUP BY [رقم المشروع]) ra ON ra.[رقم المشروع] = p.[رقم المشروع] WHERE ra.openr > 0 ORDER BY ra.expo DESC",
+          "sample": {
+            "columns": [
+              [
+                "المشروع",
+                "text"
+              ],
+              [
+                "البرنامج",
+                "text"
+              ],
+              [
+                "حالة RAG",
+                "text"
+              ],
+              [
+                "المخاطر المفتوحة",
+                "number"
+              ],
+              [
+                "الحرجة",
+                "number"
+              ],
+              [
+                "درجة التعرض",
+                "number"
+              ],
+              [
+                "إجراءات التخفيف المتأخرة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المشروع أ",
+                "البرنامج ب",
+                "أحمر",
+                "14",
+                "4",
+                "210",
+                "6"
+              ],
+              [
+                "المشروع ب",
+                "البرنامج أ",
+                "كهرماني",
+                "12",
+                "3",
+                "176",
+                "5"
+              ],
+              [
+                "المشروع ج",
+                "البرنامج د",
+                "كهرماني",
+                "10",
+                "2",
+                "132",
+                "3"
+              ],
+              [
+                "المشروع د",
+                "البرنامج ج",
+                "أخضر",
+                "8",
+                "1",
+                "98",
+                "2"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الإنفاق والمنافع",
+      "widgets": [
+        {
+          "title": "الميزانية المعتمدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'الميزانية المعتمدة' AS label, SUM(p.[الميزانية المعتمدة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "48.5",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التكلفة المتوقعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'التكلفة المتوقعة' AS label, SUM(p.[التكلفة المتوقعة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "54.7",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التجاوز المتوقع للتكلفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'التجاوز المتوقع للتكلفة' AS label, SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS value FROM {projects} p",
+          "sample": {
+            "value": "6.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تحقيق المنافع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'نسبة تحقيق المنافع' AS label, 100.0 * SUM(p.[المنافع المحققة]) / NULLIF(SUM(p.[المنافع المخططة]), 0) AS value FROM {projects} p",
+          "sample": {
+            "value": "66.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإنفاق الفعلي مقابل المخطط تراكميًا",
+          "type": "line",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), s.[الشهر], 23) AS [الشهر], SUM(SUM(s.[الإنفاق المخطط])) OVER (ORDER BY CONVERT(NVARCHAR(7), s.[الشهر], 23)) AS [المخطط التراكمي], SUM(SUM(s.[الإنفاق الفعلي])) OVER (ORDER BY CONVERT(NVARCHAR(7), s.[الشهر], 23)) AS [الفعلي التراكمي] FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), s.[الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), s.[الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "المخطط التراكمي",
+              "label": "المخطط التراكمي"
+            },
+            {
+              "key": "الفعلي التراكمي",
+              "label": "الفعلي التراكمي"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2026-04",
+              "2026-05",
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                18.2,
+                21.4,
+                24.7,
+                27.9,
+                31.1,
+                34.4
+              ],
+              [
+                17.6,
+                20.9,
+                24.4,
+                27.8,
+                31.3,
+                34.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإنفاق المخطط مقابل الفعلي شهريًا",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT TOP 12 CONVERT(NVARCHAR(7), s.[الشهر], 23) AS [الشهر], SUM(s.[الإنفاق المخطط]) AS [الإنفاق المخطط], SUM(s.[الإنفاق الفعلي]) AS [الإنفاق الفعلي] FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] >= DATEADD(MONTH, -11, (SELECT MAX([الشهر]) FROM {snapshots})) GROUP BY CONVERT(NVARCHAR(7), s.[الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), s.[الشهر], 23)",
+          "xKey": "الشهر",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "series": [
+            {
+              "key": "الإنفاق المخطط",
+              "label": "الإنفاق المخطط"
+            },
+            {
+              "key": "الإنفاق الفعلي",
+              "label": "الإنفاق الفعلي"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                3.2,
+                3.2,
+                3.3
+              ],
+              [
+                3.4,
+                3.5,
+                3.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التجاوز المتوقع للتكلفة حسب فئة المحفظة",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[فئة المحفظة] AS [فئة المحفظة], SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS [التجاوز المتوقع] FROM {projects} p WHERE p.[فئة المحفظة] IS NOT NULL GROUP BY p.[فئة المحفظة] ORDER BY [التجاوز المتوقع] DESC",
+          "xKey": "فئة المحفظة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "التجاوز المتوقع",
+          "sample": {
+            "x": [
+              "الكفاءة",
+              "المخاطر",
+              "العمليات",
+              "الاستدامة",
+              "التقنية",
+              "الأفراد",
+              "النمو"
+            ],
+            "series": [
+              [
+                1.9,
+                1.4,
+                0.8,
+                0.7,
+                0.6,
+                0.5,
+                0.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المنافع المخططة مقابل المحققة حسب فئة المحفظة",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[فئة المحفظة] AS [فئة المحفظة], SUM(p.[المنافع المخططة]) AS [المنافع المخططة], SUM(p.[المنافع المحققة]) AS [المنافع المحققة] FROM {projects} p WHERE p.[فئة المحفظة] IS NOT NULL GROUP BY p.[فئة المحفظة] ORDER BY [المنافع المخططة] DESC",
+          "xKey": "فئة المحفظة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "series": [
+            {
+              "key": "المنافع المخططة",
+              "label": "المنافع المخططة"
+            },
+            {
+              "key": "المنافع المحققة",
+              "label": "المنافع المحققة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "الكفاءة",
+              "العمليات",
+              "المخاطر",
+              "التقنية",
+              "الاستدامة",
+              "الأفراد",
+              "النمو"
+            ],
+            "series": [
+              [
+                22.4,
+                18.1,
+                15.6,
+                13.2,
+                11.0,
+                9.4,
+                8.8
+              ],
+              [
+                14.0,
+                13.0,
+                11.6,
+                8.7,
+                7.4,
+                6.6,
+                4.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التجاوز المتوقع للتكلفة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 12 p.[الدولة] AS [الدولة], SUM(p.[التكلفة المتوقعة] - p.[الميزانية المعتمدة]) AS [التجاوز المتوقع] FROM {projects} p WHERE p.[الدولة] IS NOT NULL GROUP BY p.[الدولة] ORDER BY [التجاوز المتوقع] DESC",
+          "xKey": "الدولة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "yKey": "التجاوز المتوقع",
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                1.8,
+                1.5,
+                1.2,
+                0.9,
+                0.8
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المنافع إلى الميزانية مقابل درجة الصحة",
+          "type": "scatter",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 150 p.[اسم المشروع] AS label, p.[المنافع المخططة] / NULLIF(p.[الميزانية المعتمدة], 0) AS x, s.[درجة الصحة] AS y FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots}) ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "المشروع أ",
+                2.9,
+                92
+              ],
+              [
+                "المشروع ب",
+                2.2,
+                85
+              ],
+              [
+                "المشروع ج",
+                1.7,
+                80
+              ],
+              [
+                "المشروع د",
+                1.2,
+                73
+              ],
+              [
+                "المشروع هـ",
+                0.8,
+                61
+              ],
+              [
+                "المشروع و",
+                0.6,
+                52
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تحويل الإنفاق إلى منافع حسب فئة المحفظة",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[فئة المحفظة] AS [فئة المحفظة], COUNT(*) AS [عدد المشاريع], SUM(p.[الميزانية المعتمدة]) AS [الميزانية المعتمدة], SUM(p.[التكلفة المتوقعة]) AS [التكلفة المتوقعة], SUM(p.[المنافع المخططة]) AS [المنافع المخططة], SUM(p.[المنافع المحققة]) AS [المنافع المحققة], 100.0 * SUM(p.[المنافع المحققة]) / NULLIF(SUM(p.[المنافع المخططة]), 0) AS [نسبة تحقيق المنافع], SUM(p.[المنافع المخططة]) / NULLIF(SUM(p.[الميزانية المعتمدة]), 0) AS [المنافع لكل وحدة ميزانية] FROM {projects} p GROUP BY p.[فئة المحفظة] ORDER BY [نسبة تحقيق المنافع] DESC",
+          "sample": {
+            "columns": [
+              [
+                "فئة المحفظة",
+                "text"
+              ],
+              [
+                "عدد المشاريع",
+                "number"
+              ],
+              [
+                "الميزانية المعتمدة",
+                "number"
+              ],
+              [
+                "المنافع المخططة",
+                "number"
+              ],
+              [
+                "المنافع المحققة",
+                "number"
+              ],
+              [
+                "نسبة تحقيق المنافع",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المخاطر",
+                "11",
+                "8.9",
+                "15.6",
+                "11.6",
+                "74.1"
+              ],
+              [
+                "العمليات",
+                "12",
+                "9.4",
+                "18.1",
+                "13.0",
+                "71.8"
+              ],
+              [
+                "الأفراد",
+                "8",
+                "5.1",
+                "9.4",
+                "6.6",
+                "70.2"
+              ],
+              [
+                "الكفاءة",
+                "15",
+                "11.8",
+                "22.4",
+                "14.0",
+                "62.4"
+              ],
+              [
+                "النمو",
+                "6",
+                "4.2",
+                "8.8",
+                "4.5",
+                "51.3"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
