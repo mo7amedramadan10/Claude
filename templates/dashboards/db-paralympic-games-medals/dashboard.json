@@ -1,0 +1,804 @@
+{
+  "id": "db-paralympic-games-medals",
+  "category": "other",
+  "name": "ميداليات الألعاب البارالمبية",
+  "nameEn": "Paralympic Games Medals",
+  "description": "الميداليات الذهبية والفضية والبرونزية حسب الدولة والقارة والرياضة والرياضي، مع الرياضات والأحداث والدول الفائزة لكل دورة وموسم",
+  "descriptionEn": "Gold, silver and bronze medals by country, continent, sport and athlete, with sports, events and winning nations per Games and season",
+  "similar": [],
+  "tables": [
+    {
+      "key": "medals",
+      "name": "الميداليات الممنوحة",
+      "grain": "صف لكل ميدالية ممنوحة في حدث (من سجل نتائج الدورات)",
+      "columns": [
+        {
+          "name": "رقم الميدالية",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للميدالية الممنوحة في سجل النتائج."
+        },
+        {
+          "name": "سنة الدورة",
+          "type": "number",
+          "concept": "year",
+          "note": "سنة إقامة الدورة البارالمبية."
+        },
+        {
+          "name": "الموسم",
+          "type": "text",
+          "values": [
+            "صيفية",
+            "شتوية"
+          ],
+          "note": "موسم الدورة."
+        },
+        {
+          "name": "الرياضة",
+          "type": "text",
+          "concept": "category",
+          "note": "الرياضة التي مُنحت فيها الميدالية."
+        },
+        {
+          "name": "الحدث",
+          "type": "text",
+          "note": "الحدث أو المنافسة داخل الرياضة (يُكتب مع الفئة لتمييزه، مثل: 100 م حرة — فئة S9 رجال)."
+        },
+        {
+          "name": "الفائز",
+          "type": "text",
+          "note": "اسم الرياضي الحائز على الميدالية، أو اسم الفريق في المنافسات الجماعية (الميدالية الجماعية صف واحد)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "اللجنة البارالمبية الوطنية (الدولة) التي يمثلها الفائز."
+        },
+        {
+          "name": "القارة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "أوروبا",
+            "آسيا",
+            "أمريكا الشمالية",
+            "أمريكا الجنوبية",
+            "أوقيانوسيا",
+            "أفريقيا"
+          ],
+          "note": "قارة الدولة."
+        },
+        {
+          "name": "نوع الميدالية",
+          "type": "text",
+          "values": [
+            "ذهبية",
+            "فضية",
+            "برونزية"
+          ],
+          "note": "نوع الميدالية."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "سنة الدورة",
+      "table": "medals",
+      "column": "سنة الدورة"
+    },
+    {
+      "label": "الموسم",
+      "table": "medals",
+      "column": "الموسم"
+    },
+    {
+      "label": "القارة",
+      "table": "medals",
+      "column": "القارة"
+    },
+    {
+      "label": "الدولة",
+      "table": "medals",
+      "column": "الدولة"
+    },
+    {
+      "label": "الرياضة",
+      "table": "medals",
+      "column": "الرياضة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الميداليات حسب الدولة والقارة",
+      "widgets": [
+        {
+          "title": "إجمالي الميداليات",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'إجمالي الميداليات' AS label, COUNT([رقم الميدالية]) AS value FROM {medals}",
+          "sample": {
+            "value": "1,086"
+          }
+        },
+        {
+          "title": "الميداليات الذهبية",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'الميداليات الذهبية' AS label, SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS value FROM {medals}",
+          "sample": {
+            "value": "362"
+          }
+        },
+        {
+          "title": "الميداليات الفضية",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'الميداليات الفضية' AS label, SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS value FROM {medals}",
+          "sample": {
+            "value": "358"
+          }
+        },
+        {
+          "title": "الميداليات البرونزية",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'الميداليات البرونزية' AS label, SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS value FROM {medals}",
+          "sample": {
+            "value": "366"
+          }
+        },
+        {
+          "title": "أعلى 5 دول حصدًا للميداليات",
+          "type": "bar",
+          "span": 4,
+          "table": "medals",
+          "sql": "SELECT TOP 5 [الدولة] AS [الدولة], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية] FROM {medals} GROUP BY [الدولة] ORDER BY COUNT([رقم الميدالية]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "ذهبية",
+              "label": "ذهبية"
+            },
+            {
+              "key": "فضية",
+              "label": "فضية"
+            },
+            {
+              "key": "برونزية",
+              "label": "برونزية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                96,
+                58,
+                49,
+                36,
+                18
+              ],
+              [
+                74,
+                41,
+                33,
+                31,
+                24
+              ],
+              [
+                52,
+                39,
+                30,
+                38,
+                27
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الميداليات حسب الدولة",
+          "type": "bar",
+          "span": 8,
+          "table": "medals",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT([رقم الميدالية]) AS [الميداليات] FROM {medals} GROUP BY [الدولة] ORDER BY [الميداليات] DESC",
+          "xKey": "الدولة",
+          "yKey": "الميداليات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح",
+              "الدولة ط",
+              "الدولة ي"
+            ],
+            "series": [
+              [
+                222,
+                138,
+                112,
+                105,
+                69,
+                61,
+                54,
+                47,
+                41,
+                36
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "توزيع الميداليات حسب القارة",
+          "type": "pie",
+          "span": 4,
+          "table": "medals",
+          "sql": "SELECT [القارة] AS label, COUNT([رقم الميدالية]) AS value FROM {medals} GROUP BY [القارة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أوروبا",
+              "آسيا",
+              "أمريكا الشمالية",
+              "أمريكا الجنوبية",
+              "أوقيانوسيا",
+              "أفريقيا"
+            ],
+            "values": [
+              471,
+              302,
+              141,
+              72,
+              58,
+              42
+            ]
+          }
+        },
+        {
+          "title": "الميداليات حسب الرياضة",
+          "type": "pie",
+          "span": 4,
+          "table": "medals",
+          "sql": "SELECT TOP 10 [الرياضة] AS label, COUNT([رقم الميدالية]) AS value FROM {medals} GROUP BY [الرياضة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ألعاب القوى",
+              "السباحة",
+              "الدراجات",
+              "تنس الطاولة",
+              "المبارزة على الكراسي",
+              "رفع الأثقال",
+              "أخرى"
+            ],
+            "values": [
+              251,
+              445,
+              71,
+              63,
+              38,
+              41,
+              177
+            ]
+          }
+        },
+        {
+          "title": "جدول الميداليات حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "medals",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], MAX([القارة]) AS [القارة], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية], COUNT([رقم الميدالية]) AS [الإجمالي] FROM {medals} GROUP BY [الدولة] ORDER BY [ذهبية] DESC, [الإجمالي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "القارة",
+                "text"
+              ],
+              [
+                "ذهبية",
+                "number"
+              ],
+              [
+                "فضية",
+                "number"
+              ],
+              [
+                "برونزية",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "آسيا",
+                "96",
+                "74",
+                "52",
+                "222"
+              ],
+              [
+                "الدولة ب",
+                "أوروبا",
+                "58",
+                "41",
+                "39",
+                "138"
+              ],
+              [
+                "الدولة ج",
+                "أمريكا الشمالية",
+                "49",
+                "33",
+                "30",
+                "112"
+              ],
+              [
+                "الدولة د",
+                "أوروبا",
+                "36",
+                "31",
+                "38",
+                "105"
+              ],
+              [
+                "الدولة هـ",
+                "أمريكا الجنوبية",
+                "18",
+                "24",
+                "27",
+                "69"
+              ],
+              [
+                "الدولة و",
+                "أوروبا",
+                "21",
+                "19",
+                "21",
+                "61"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الرياضات والرياضيون",
+      "widgets": [
+        {
+          "title": "عدد الرياضات",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'عدد الرياضات' AS label, COUNT(DISTINCT [الرياضة]) AS value FROM {medals}",
+          "sample": {
+            "value": "21"
+          }
+        },
+        {
+          "title": "عدد الأحداث",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'عدد الأحداث' AS label, COUNT(DISTINCT [الحدث]) AS value FROM {medals}",
+          "sample": {
+            "value": "487"
+          }
+        },
+        {
+          "title": "الدول الحاصلة على ميداليات",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'الدول الحاصلة على ميداليات' AS label, COUNT(DISTINCT [الدولة]) AS value FROM {medals}",
+          "sample": {
+            "value": "79"
+          }
+        },
+        {
+          "title": "عدد الفائزين بميداليات",
+          "type": "kpi",
+          "span": 3,
+          "table": "medals",
+          "sql": "SELECT N'عدد الفائزين بميداليات' AS label, COUNT(DISTINCT [الفائز]) AS value FROM {medals}",
+          "sample": {
+            "value": "1,412"
+          }
+        },
+        {
+          "title": "الميداليات حسب الرياضة ونوعها",
+          "type": "bar",
+          "span": 6,
+          "table": "medals",
+          "sql": "SELECT TOP 10 [الرياضة] AS [الرياضة], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية] FROM {medals} GROUP BY [الرياضة] ORDER BY COUNT([رقم الميدالية]) DESC",
+          "xKey": "الرياضة",
+          "series": [
+            {
+              "key": "ذهبية",
+              "label": "ذهبية"
+            },
+            {
+              "key": "فضية",
+              "label": "فضية"
+            },
+            {
+              "key": "برونزية",
+              "label": "برونزية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "السباحة",
+              "ألعاب القوى",
+              "الدراجات",
+              "تنس الطاولة",
+              "رفع الأثقال",
+              "المبارزة على الكراسي",
+              "الجودو"
+            ],
+            "series": [
+              [
+                148,
+                92,
+                22,
+                19,
+                14,
+                12,
+                9
+              ],
+              [
+                156,
+                79,
+                26,
+                21,
+                13,
+                13,
+                8
+              ],
+              [
+                141,
+                80,
+                23,
+                23,
+                14,
+                13,
+                11
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "عدد الفائزين بميداليات حسب الرياضة",
+          "type": "bar",
+          "span": 6,
+          "table": "medals",
+          "sql": "SELECT TOP 10 [الرياضة] AS [الرياضة], COUNT(DISTINCT [الفائز]) AS [الفائزون] FROM {medals} GROUP BY [الرياضة] ORDER BY [الفائزون] DESC",
+          "xKey": "الرياضة",
+          "yKey": "الفائزون",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "السباحة",
+              "ألعاب القوى",
+              "الدراجات",
+              "تنس الطاولة",
+              "رفع الأثقال",
+              "الكرة الطائرة جلوسًا"
+            ],
+            "series": [
+              [
+                312,
+                214,
+                61,
+                58,
+                37,
+                64
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "جدول الميداليات حسب الرياضي",
+          "type": "table",
+          "span": 6,
+          "table": "medals",
+          "sql": "SELECT TOP 15 [الفائز] AS [الرياضي], MAX([الدولة]) AS [الدولة], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية], COUNT([رقم الميدالية]) AS [الإجمالي] FROM {medals} GROUP BY [الفائز] ORDER BY [ذهبية] DESC, [الإجمالي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الرياضي",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "ذهبية",
+                "number"
+              ],
+              [
+                "فضية",
+                "number"
+              ],
+              [
+                "برونزية",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "الدولة أ",
+                "6",
+                "2",
+                "0",
+                "8"
+              ],
+              [
+                "خالد يوسف",
+                "الدولة ب",
+                "5",
+                "1",
+                "1",
+                "7"
+              ],
+              [
+                "منى علي",
+                "الدولة أ",
+                "4",
+                "2",
+                "1",
+                "7"
+              ],
+              [
+                "عمر حسن",
+                "الدولة د",
+                "4",
+                "1",
+                "0",
+                "5"
+              ],
+              [
+                "ليلى محمود",
+                "الدولة ج",
+                "3",
+                "3",
+                "1",
+                "7"
+              ],
+              [
+                "يوسف سالم",
+                "الدولة هـ",
+                "3",
+                "0",
+                "2",
+                "5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "جدول الميداليات حسب الرياضة",
+          "type": "table",
+          "span": 6,
+          "table": "medals",
+          "sql": "SELECT TOP 15 [الرياضة] AS [الرياضة], COUNT(DISTINCT [الحدث]) AS [الأحداث], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية], COUNT([رقم الميدالية]) AS [الإجمالي] FROM {medals} GROUP BY [الرياضة] ORDER BY [الإجمالي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الرياضة",
+                "text"
+              ],
+              [
+                "الأحداث",
+                "number"
+              ],
+              [
+                "ذهبية",
+                "number"
+              ],
+              [
+                "فضية",
+                "number"
+              ],
+              [
+                "برونزية",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السباحة",
+                "148",
+                "148",
+                "156",
+                "141",
+                "445"
+              ],
+              [
+                "ألعاب القوى",
+                "162",
+                "92",
+                "79",
+                "80",
+                "251"
+              ],
+              [
+                "الدراجات",
+                "44",
+                "22",
+                "26",
+                "23",
+                "71"
+              ],
+              [
+                "تنس الطاولة",
+                "28",
+                "19",
+                "21",
+                "23",
+                "63"
+              ],
+              [
+                "رفع الأثقال",
+                "19",
+                "14",
+                "13",
+                "14",
+                "41"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرياضيون الأكثر تتويجًا",
+          "type": "table",
+          "span": 12,
+          "table": "medals",
+          "sql": "SELECT TOP 5 [الفائز] AS [الرياضي], MAX([الدولة]) AS [الدولة], MAX([الرياضة]) AS [الرياضة], COUNT(DISTINCT [سنة الدورة]) AS [الدورات], SUM(CASE WHEN [نوع الميدالية] = N'ذهبية' THEN 1 ELSE 0 END) AS [ذهبية], SUM(CASE WHEN [نوع الميدالية] = N'فضية' THEN 1 ELSE 0 END) AS [فضية], SUM(CASE WHEN [نوع الميدالية] = N'برونزية' THEN 1 ELSE 0 END) AS [برونزية], COUNT([رقم الميدالية]) AS [الإجمالي] FROM {medals} GROUP BY [الفائز] ORDER BY [الإجمالي] DESC, [ذهبية] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الرياضي",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الرياضة",
+                "text"
+              ],
+              [
+                "الدورات",
+                "number"
+              ],
+              [
+                "ذهبية",
+                "number"
+              ],
+              [
+                "فضية",
+                "number"
+              ],
+              [
+                "برونزية",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "هالة سعيد",
+                "الدولة ج",
+                "السباحة",
+                "5",
+                "18",
+                "7",
+                "4",
+                "29"
+              ],
+              [
+                "أحمد كمال",
+                "الدولة ب",
+                "ألعاب القوى",
+                "4",
+                "14",
+                "5",
+                "3",
+                "22"
+              ],
+              [
+                "ريم فؤاد",
+                "الدولة أ",
+                "السباحة",
+                "4",
+                "11",
+                "6",
+                "4",
+                "21"
+              ],
+              [
+                "طارق نبيل",
+                "الدولة د",
+                "الدراجات",
+                "5",
+                "9",
+                "6",
+                "5",
+                "20"
+              ],
+              [
+                "نور عادل",
+                "الدولة هـ",
+                "تنس الطاولة",
+                "4",
+                "8",
+                "5",
+                "4",
+                "17"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
