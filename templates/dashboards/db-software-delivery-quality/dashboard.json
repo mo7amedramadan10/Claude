@@ -1,0 +1,1696 @@
+{
+  "id": "db-software-delivery-quality",
+  "category": "dev",
+  "name": "تسليم الإصدارات البرمجية وجودتها",
+  "nameEn": "Software Release Delivery & Quality",
+  "description": "متابعة التزام الإصدارات البرمجية بمواعيدها وأيام التأخير وأتمتة الاختبارات وعيوب الإنتاج حسب الفريق والمنتج ونوع الإصدار مقارنة بالمستهدفات",
+  "descriptionEn": "Track on-time software releases, delay days, test automation and production defects by team, product and release type against targets",
+  "similar": [
+    "db-software-incidents-downtime"
+  ],
+  "tables": [
+    {
+      "key": "releases",
+      "name": "الإصدارات البرمجية",
+      "grain": "صف لكل إصدار برمجي (من نظام إدارة الإصدارات وأدوات الاختبار)",
+      "columns": [
+        {
+          "name": "رقم الإصدار",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإصدار الفريد."
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "owner",
+          "note": "فريق التطوير المسؤول عن الإصدار."
+        },
+        {
+          "name": "مجموعة المنتجات",
+          "type": "text",
+          "note": "مجموعة المنتجات التي يتبعها المنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج البرمجي."
+        },
+        {
+          "name": "الوحدة",
+          "type": "text",
+          "note": "الوحدة أو المكوّن داخل المنتج."
+        },
+        {
+          "name": "نوع الإصدار",
+          "type": "text",
+          "values": [
+            "رئيسي",
+            "فرعي",
+            "تصحيحي"
+          ],
+          "note": "حجم الإصدار: رئيسي أو فرعي أو تصحيحي."
+        },
+        {
+          "name": "تاريخ الإصدار المخطط",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ الإصدار في الخطة."
+        },
+        {
+          "name": "تاريخ الإصدار الفعلي",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ نشر الإصدار فعليًا (فارغ إن لم يُنشر)."
+        },
+        {
+          "name": "عدد الميزات المسلّمة",
+          "type": "number",
+          "note": "عدد الميزات الجديدة في الإصدار."
+        },
+        {
+          "name": "عدد الإصلاحات المسلّمة",
+          "type": "number",
+          "note": "عدد إصلاحات الأخطاء في الإصدار."
+        },
+        {
+          "name": "أيام التطوير",
+          "type": "number",
+          "note": "أيام العمل في التطوير قبل الإصدار."
+        },
+        {
+          "name": "أيام الاختبار",
+          "type": "number",
+          "note": "أيام الاختبار قبل الإصدار."
+        },
+        {
+          "name": "الاختبارات المنفذة",
+          "type": "number",
+          "note": "إجمالي حالات الاختبار المنفذة."
+        },
+        {
+          "name": "الاختبارات الآلية",
+          "type": "number",
+          "note": "عدد حالات الاختبار المنفذة آليًا."
+        },
+        {
+          "name": "الاختبارات الفاشلة",
+          "type": "number",
+          "note": "عدد حالات الاختبار الفاشلة."
+        },
+        {
+          "name": "العيوب قبل الإصدار",
+          "type": "number",
+          "note": "العيوب المكتشفة قبل النشر."
+        },
+        {
+          "name": "عيوب الإنتاج",
+          "type": "number",
+          "note": "العيوب المكتشفة بعد النشر في بيئة الإنتاج."
+        },
+        {
+          "name": "عيوب الإنتاج الحرجة",
+          "type": "number",
+          "note": "عيوب الإنتاج المصنّفة حرجة."
+        },
+        {
+          "name": "حوادث الإنتاج",
+          "type": "number",
+          "note": "عدد حوادث الإنتاج المنسوبة للإصدار."
+        },
+        {
+          "name": "متوسط ساعات الحل",
+          "type": "number",
+          "note": "متوسط ساعات حل حوادث الإنتاج للإصدار."
+        },
+        {
+          "name": "تكلفة التوقف",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة توقف الخدمة المقدّرة الناتجة عن الإصدار."
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "مستهدفات التسليم والجودة",
+      "grain": "صف لكل مؤشر بمستهدفه المعتمد",
+      "columns": [
+        {
+          "name": "المؤشر",
+          "type": "text",
+          "values": [
+            "نسبة الإصدار في الموعد",
+            "متوسط أيام التأخير",
+            "نسبة الاختبارات الآلية",
+            "معدل فشل الاختبارات",
+            "عيوب الإنتاج لكل إصدار",
+            "حوادث الإنتاج لكل إصدار",
+            "متوسط ساعات حل الحوادث"
+          ],
+          "note": "اسم المؤشر كما يرد في القائمة."
+        },
+        {
+          "name": "المستهدف",
+          "type": "number",
+          "concept": "target",
+          "note": "القيمة المستهدفة (النسب بالمئة، التأخير بالأيام، الحل بالساعات)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإصدار المخطط",
+      "table": "releases",
+      "column": "تاريخ الإصدار المخطط"
+    },
+    {
+      "label": "الفريق",
+      "table": "releases",
+      "column": "الفريق"
+    },
+    {
+      "label": "مجموعة المنتجات",
+      "table": "releases",
+      "column": "مجموعة المنتجات"
+    },
+    {
+      "label": "المنتج",
+      "table": "releases",
+      "column": "المنتج"
+    },
+    {
+      "label": "نوع الإصدار",
+      "table": "releases",
+      "column": "نوع الإصدار"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "عدد الإصدارات",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'عدد الإصدارات' AS label, COUNT(*) AS value FROM {releases}",
+          "sample": {
+            "value": "512"
+          }
+        },
+        {
+          "title": "الميزات المسلّمة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'الميزات المسلّمة' AS label, SUM([عدد الميزات المسلّمة]) AS value FROM {releases}",
+          "sample": {
+            "value": "3,980"
+          }
+        },
+        {
+          "title": "نسبة الإصدار في الموعد",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'نسبة الإصدار في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "68.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير للمتأخرة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط أيام التأخير للمتأخرة' AS label, AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) AS value FROM {releases}",
+          "sample": {
+            "value": "3.7",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "عيوب الإنتاج لكل إصدار",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'عيوب الإنتاج لكل إصدار' AS label, 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "1.24"
+          }
+        },
+        {
+          "title": "حوادث الإنتاج لكل إصدار",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'حوادث الإنتاج لكل إصدار' AS label, 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "0.29"
+          }
+        },
+        {
+          "title": "عدد الإصدارات شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) AS [الشهر], COUNT(*) AS [الإصدارات] FROM {releases} WHERE [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23)",
+          "xKey": "الشهر",
+          "yKey": "الإصدارات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                38,
+                41,
+                36,
+                44,
+                47,
+                40,
+                35,
+                46,
+                43,
+                49,
+                45,
+                48
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الإصدار في الموعد شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) AS [الشهر], 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة الإصدار في الموعد], (SELECT MAX([المستهدف]) FROM {targets} WHERE [المؤشر] = N'نسبة الإصدار في الموعد') AS [المستهدف] FROM {releases} WHERE [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "نسبة الإصدار في الموعد",
+              "label": "نسبة الإصدار في الموعد"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                64,
+                66,
+                61,
+                70,
+                72,
+                67,
+                63,
+                69,
+                71,
+                73,
+                68,
+                70
+              ],
+              [
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90,
+                90
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإصدارات حسب نوع الإصدار",
+          "type": "pie",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT [نوع الإصدار] AS label, COUNT(*) AS value FROM {releases} WHERE [نوع الإصدار] IS NOT NULL GROUP BY [نوع الإصدار] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فرعي",
+              "تصحيحي",
+              "رئيسي"
+            ],
+            "values": [
+              288,
+              146,
+              78
+            ]
+          }
+        },
+        {
+          "title": "الإصدارات حسب فئة التأخير",
+          "type": "bar",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) < 0 THEN N'مبكر' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) = 0 THEN N'في الموعد' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 3 THEN N'1–3 أيام' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 5 THEN N'4–5 أيام' ELSE N'6 أيام فأكثر' END AS [فئة التأخير], COUNT(*) AS [الإصدارات] FROM {releases} WHERE [تاريخ الإصدار الفعلي] IS NOT NULL AND [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) < 0 THEN N'مبكر' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) = 0 THEN N'في الموعد' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 3 THEN N'1–3 أيام' WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 5 THEN N'4–5 أيام' ELSE N'6 أيام فأكثر' END ORDER BY MIN(CASE WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) < 0 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) = 0 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 3 THEN 3 WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) <= 5 THEN 4 ELSE 5 END)",
+          "xKey": "فئة التأخير",
+          "yKey": "الإصدارات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مبكر",
+              "في الموعد",
+              "1–3 أيام",
+              "4–5 أيام",
+              "6 أيام فأكثر"
+            ],
+            "series": [
+              [
+                171,
+                179,
+                92,
+                28,
+                42
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الإصدارات حسب المنتج",
+          "type": "treemap",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [المنتج] AS label, COUNT(*) AS value FROM {releases} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "values": [
+              118,
+              104,
+              89,
+              77,
+              68,
+              56
+            ]
+          }
+        },
+        {
+          "title": "الإصدارات حسب الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [الفريق] AS [الفريق], COUNT(*) AS [الإصدارات] FROM {releases} WHERE [الفريق] IS NOT NULL GROUP BY [الفريق] ORDER BY COUNT(*) DESC",
+          "xKey": "الفريق",
+          "yKey": "الإصدارات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفريق الشمالي",
+              "الفريق الجنوبي",
+              "الفريق الشرقي",
+              "الفريق الغربي",
+              "فريق المنصة",
+              "فريق التكامل"
+            ],
+            "series": [
+              [
+                104,
+                96,
+                88,
+                81,
+                75,
+                68
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الميزات والإصلاحات حسب نوع الإصدار",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT [نوع الإصدار] AS [نوع الإصدار], SUM([عدد الميزات المسلّمة]) AS [الميزات], SUM([عدد الإصلاحات المسلّمة]) AS [الإصلاحات] FROM {releases} WHERE [نوع الإصدار] IS NOT NULL GROUP BY [نوع الإصدار] ORDER BY SUM([عدد الميزات المسلّمة]) DESC",
+          "xKey": "نوع الإصدار",
+          "series": [
+            {
+              "key": "الميزات",
+              "label": "الميزات"
+            },
+            {
+              "key": "الإصلاحات",
+              "label": "الإصلاحات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "فرعي",
+              "رئيسي",
+              "تصحيحي"
+            ],
+            "series": [
+              [
+                2240,
+                1310,
+                430
+              ],
+              [
+                520,
+                180,
+                340
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "الالتزام بالمواعيد",
+      "widgets": [
+        {
+          "title": "نسبة الإصدار في الموعد",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'نسبة الإصدار في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "68.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير للمتأخرة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط أيام التأخير للمتأخرة' AS label, AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) AS value FROM {releases}",
+          "sample": {
+            "value": "3.7",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الإصدارات المتأخرة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'الإصدارات المتأخرة' AS label, SUM(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) AS value FROM {releases}",
+          "sample": {
+            "value": "162"
+          }
+        },
+        {
+          "title": "الإصدارات شديدة التأخير",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'الإصدارات شديدة التأخير' AS label, SUM(CASE WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) >= 6 THEN 1 ELSE 0 END) AS value FROM {releases}",
+          "sample": {
+            "value": "42"
+          }
+        },
+        {
+          "title": "أطول تأخير",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'أطول تأخير' AS label, MAX(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) END) AS value FROM {releases}",
+          "sample": {
+            "value": "21",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام التطوير",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط أيام التطوير' AS label, AVG(CAST([أيام التطوير] AS FLOAT)) AS value FROM {releases}",
+          "sample": {
+            "value": "17.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الإصدار في الموعد حسب الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [الفريق] AS [الفريق], 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة الإصدار في الموعد] FROM {releases} WHERE [الفريق] IS NOT NULL GROUP BY [الفريق] ORDER BY 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) ASC",
+          "xKey": "الفريق",
+          "yKey": "نسبة الإصدار في الموعد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "فريق التكامل",
+              "فريق المنصة",
+              "الفريق الغربي",
+              "الفريق الشرقي",
+              "الفريق الجنوبي",
+              "الفريق الشمالي"
+            ],
+            "series": [
+              [
+                52.4,
+                58.9,
+                63.1,
+                71.6,
+                76.2,
+                81.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [الفريق] AS [الفريق], AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) AS [متوسط أيام التأخير] FROM {releases} WHERE [الفريق] IS NOT NULL GROUP BY [الفريق] ORDER BY AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) DESC",
+          "xKey": "الفريق",
+          "yKey": "متوسط أيام التأخير",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفريق الشمالي",
+              "الفريق الجنوبي",
+              "الفريق الشرقي",
+              "الفريق الغربي",
+              "فريق المنصة",
+              "فريق التكامل"
+            ],
+            "series": [
+              [
+                5.9,
+                4.8,
+                4.1,
+                3.2,
+                2.6,
+                2.1
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الإصدار في الموعد حسب مجموعة المنتجات",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [مجموعة المنتجات] AS [مجموعة المنتجات], 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة الإصدار في الموعد] FROM {releases} WHERE [مجموعة المنتجات] IS NOT NULL GROUP BY [مجموعة المنتجات] ORDER BY 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) DESC",
+          "xKey": "مجموعة المنتجات",
+          "yKey": "نسبة الإصدار في الموعد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تجربة العملاء",
+              "التعاون",
+              "البيانات والذكاء الاصطناعي",
+              "التحليلات",
+              "التجارة",
+              "المنصة الأساسية"
+            ],
+            "series": [
+              [
+                79.5,
+                74.2,
+                69.8,
+                66.1,
+                61.3,
+                57.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط])) AS [الربع], AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) AS [متوسط أيام التأخير], (SELECT MAX([المستهدف]) FROM {targets} WHERE [المؤشر] = N'متوسط أيام التأخير') AS [المستهدف] FROM {releases} WHERE [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط])) ORDER BY CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "متوسط أيام التأخير",
+              "label": "متوسط أيام التأخير"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                4.9,
+                3.4,
+                4.6,
+                3.6,
+                3.3,
+                3.8,
+                3.5,
+                3.2
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الإصدارات المتأخرة حسب نوع الإصدار",
+          "type": "bar",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT [نوع الإصدار] AS [نوع الإصدار], 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة المتأخرة] FROM {releases} WHERE [نوع الإصدار] IS NOT NULL GROUP BY [نوع الإصدار] ORDER BY [نسبة المتأخرة] DESC",
+          "xKey": "نوع الإصدار",
+          "yKey": "نسبة المتأخرة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "رئيسي",
+              "تصحيحي",
+              "فرعي"
+            ],
+            "series": [
+              [
+                35.9,
+                32.2,
+                30.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أطول الإصدارات تأخيرًا",
+          "type": "table",
+          "span": 8,
+          "table": "releases",
+          "sql": "SELECT TOP 10 [رقم الإصدار] AS [رقم الإصدار], [الفريق], [المنتج], [الوحدة], [نوع الإصدار], CONVERT(NVARCHAR(10), [تاريخ الإصدار المخطط], 23) AS [التاريخ المخطط], CONVERT(NVARCHAR(10), [تاريخ الإصدار الفعلي], 23) AS [التاريخ الفعلي], DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS [أيام التأخير] FROM {releases} WHERE [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] ORDER BY DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الإصدار",
+                "text"
+              ],
+              [
+                "الفريق",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الوحدة",
+                "text"
+              ],
+              [
+                "أيام التأخير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "REL-0117",
+                "الفريق الشمالي",
+                "المنتج ج",
+                "التقارير",
+                "21"
+              ],
+              [
+                "REL-0284",
+                "الفريق الغربي",
+                "المنتج أ",
+                "الهوية",
+                "17"
+              ],
+              [
+                "REL-0052",
+                "فريق التكامل",
+                "المنتج د",
+                "التكاملات",
+                "15"
+              ],
+              [
+                "REL-0391",
+                "الفريق الجنوبي",
+                "المنتج ب",
+                "البحث",
+                "13"
+              ],
+              [
+                "REL-0206",
+                "فريق المنصة",
+                "المنتج أ",
+                "الفوترة",
+                "12"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء المنتجات في التسليم",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [مجموعة المنتجات] AS [مجموعة المنتجات], [المنتج] AS [المنتج], COUNT(*) AS [الإصدارات], ROUND(100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0), 1) AS [نسبة الإصدار في الموعد], ROUND(AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END), 1) AS [متوسط أيام التأخير], SUM(CASE WHEN DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) >= 4 THEN 1 ELSE 0 END) AS [متأخرة 4 أيام فأكثر] FROM {releases} GROUP BY [مجموعة المنتجات], [المنتج] ORDER BY 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) ASC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة المنتجات",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الإصدارات",
+                "number"
+              ],
+              [
+                "نسبة الإصدار في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "number"
+              ],
+              [
+                "متأخرة 4 أيام فأكثر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "البيانات والذكاء الاصطناعي",
+                "المنتج د",
+                "77",
+                "54.5",
+                "5.6",
+                "15"
+              ],
+              [
+                "التحليلات",
+                "المنتج ج",
+                "89",
+                "59.6",
+                "4.7",
+                "17"
+              ],
+              [
+                "التجارة",
+                "المنتج هـ",
+                "68",
+                "63.2",
+                "4.2",
+                "9"
+              ],
+              [
+                "المنصة الأساسية",
+                "المنتج أ",
+                "118",
+                "66.1",
+                "3.9",
+                "18"
+              ],
+              [
+                "التعاون",
+                "المنتج ب",
+                "104",
+                "74.0",
+                "2.0",
+                "5"
+              ],
+              [
+                "تجربة العملاء",
+                "المنتج و",
+                "56",
+                "80.4",
+                "1.8",
+                "2"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الجودة والاختبارات",
+      "widgets": [
+        {
+          "title": "نسبة الاختبارات الآلية",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'نسبة الاختبارات الآلية' AS label, 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "71.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل فشل الاختبارات",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'معدل فشل الاختبارات' AS label, 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "4.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عيوب الإنتاج",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'عيوب الإنتاج' AS label, SUM([عيوب الإنتاج]) AS value FROM {releases}",
+          "sample": {
+            "value": "635"
+          }
+        },
+        {
+          "title": "معدل تسرب العيوب",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'معدل تسرب العيوب' AS label, 100.0 * SUM([عيوب الإنتاج]) / NULLIF(SUM([العيوب قبل الإصدار]) + SUM([عيوب الإنتاج]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "28.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عيوب الإنتاج الحرجة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'عيوب الإنتاج الحرجة' AS label, SUM([عيوب الإنتاج الحرجة]) AS value FROM {releases}",
+          "sample": {
+            "value": "64"
+          }
+        },
+        {
+          "title": "الإصدارات الخالية من العيوب",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'الإصدارات الخالية من العيوب' AS label, 100.0 * SUM(CASE WHEN [عيوب الإنتاج] = 0 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "41.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عيوب الإنتاج لكل إصدار حسب مستوى الأتمتة",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN N'أقل من 60٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN N'60–70٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN N'70–75٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN N'75–80٪' ELSE N'80٪ فأكثر' END AS [مستوى الأتمتة], 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) AS [عيوب الإنتاج لكل إصدار] FROM {releases} WHERE [الاختبارات المنفذة] > 0 GROUP BY CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN N'أقل من 60٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN N'60–70٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN N'70–75٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN N'75–80٪' ELSE N'80٪ فأكثر' END ORDER BY MIN(CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN 1 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN 2 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN 3 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN 4 ELSE 5 END)",
+          "xKey": "مستوى الأتمتة",
+          "yKey": "عيوب الإنتاج لكل إصدار",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أقل من 60٪",
+              "60–70٪",
+              "70–75٪",
+              "75–80٪",
+              "80٪ فأكثر"
+            ],
+            "series": [
+              [
+                1.71,
+                1.48,
+                1.27,
+                1.02,
+                0.94
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الإصدار في الموعد حسب مستوى الأتمتة",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN N'أقل من 60٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN N'60–70٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN N'70–75٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN N'75–80٪' ELSE N'80٪ فأكثر' END AS [مستوى الأتمتة], 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة الإصدار في الموعد] FROM {releases} WHERE [الاختبارات المنفذة] > 0 GROUP BY CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN N'أقل من 60٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN N'60–70٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN N'70–75٪' WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN N'75–80٪' ELSE N'80٪ فأكثر' END ORDER BY MIN(CASE WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 60 THEN 1 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 70 THEN 2 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 75 THEN 3 WHEN 100.0 * [الاختبارات الآلية] / NULLIF([الاختبارات المنفذة], 0) < 80 THEN 4 ELSE 5 END)",
+          "xKey": "مستوى الأتمتة",
+          "yKey": "نسبة الإصدار في الموعد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أقل من 60٪",
+              "60–70٪",
+              "70–75٪",
+              "75–80٪",
+              "80٪ فأكثر"
+            ],
+            "series": [
+              [
+                51.2,
+                60.8,
+                67.4,
+                72.9,
+                78.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الأتمتة مقابل عيوب الإنتاج حسب الفريق",
+          "type": "scatter",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 20 [الفريق] AS label, 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS x, 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) AS y FROM {releases} WHERE [الفريق] IS NOT NULL GROUP BY [الفريق] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "الفريق الشمالي",
+                62.4,
+                1.62
+              ],
+              [
+                "الفريق الجنوبي",
+                68.1,
+                1.41
+              ],
+              [
+                "الفريق الشرقي",
+                71.9,
+                1.25
+              ],
+              [
+                "الفريق الغربي",
+                74.3,
+                1.18
+              ],
+              [
+                "فريق المنصة",
+                79.6,
+                0.97
+              ],
+              [
+                "فريق التكامل",
+                83.2,
+                0.88
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عيوب الإنتاج لكل إصدار حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) AS [عيوب الإنتاج لكل إصدار], (SELECT MAX([المستهدف]) FROM {targets} WHERE [المؤشر] = N'عيوب الإنتاج لكل إصدار') AS [المستهدف] FROM {releases} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) DESC",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "عيوب الإنتاج لكل إصدار",
+              "label": "عيوب الإنتاج لكل إصدار"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                1.92,
+                1.55,
+                1.31,
+                1.12,
+                0.84,
+                0.66
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الأتمتة وتسرب العيوب ربعيًا",
+          "type": "line",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط])) AS [الربع], 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS [نسبة الاختبارات الآلية], 100.0 * SUM([عيوب الإنتاج]) / NULLIF(SUM([العيوب قبل الإصدار]) + SUM([عيوب الإنتاج]), 0) AS [معدل تسرب العيوب] FROM {releases} WHERE [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط])) ORDER BY CONCAT(YEAR([تاريخ الإصدار المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ الإصدار المخطط]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "نسبة الاختبارات الآلية",
+              "label": "نسبة الاختبارات الآلية"
+            },
+            {
+              "key": "معدل تسرب العيوب",
+              "label": "معدل تسرب العيوب"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                70.2,
+                71.0,
+                70.6,
+                71.8,
+                72.1,
+                71.4,
+                72.6,
+                73.0
+              ],
+              [
+                27.4,
+                29.8,
+                31.2,
+                28.6,
+                29.1,
+                28.0,
+                27.5,
+                28.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل تسرب العيوب حسب مدة الاختبار",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CASE WHEN [أيام الاختبار] <= 2 THEN N'0–2 يوم' WHEN [أيام الاختبار] <= 4 THEN N'3–4 أيام' WHEN [أيام الاختبار] <= 6 THEN N'5–6 أيام' WHEN [أيام الاختبار] <= 8 THEN N'7–8 أيام' WHEN [أيام الاختبار] <= 10 THEN N'9–10 أيام' ELSE N'11 يومًا فأكثر' END AS [مدة الاختبار], 100.0 * SUM([عيوب الإنتاج]) / NULLIF(SUM([العيوب قبل الإصدار]) + SUM([عيوب الإنتاج]), 0) AS [معدل تسرب العيوب] FROM {releases} WHERE [أيام الاختبار] IS NOT NULL GROUP BY CASE WHEN [أيام الاختبار] <= 2 THEN N'0–2 يوم' WHEN [أيام الاختبار] <= 4 THEN N'3–4 أيام' WHEN [أيام الاختبار] <= 6 THEN N'5–6 أيام' WHEN [أيام الاختبار] <= 8 THEN N'7–8 أيام' WHEN [أيام الاختبار] <= 10 THEN N'9–10 أيام' ELSE N'11 يومًا فأكثر' END ORDER BY MIN(CASE WHEN [أيام الاختبار] <= 2 THEN 1 WHEN [أيام الاختبار] <= 4 THEN 2 WHEN [أيام الاختبار] <= 6 THEN 3 WHEN [أيام الاختبار] <= 8 THEN 4 WHEN [أيام الاختبار] <= 10 THEN 5 ELSE 6 END)",
+          "xKey": "مدة الاختبار",
+          "yKey": "معدل تسرب العيوب",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "0–2 يوم",
+              "3–4 أيام",
+              "5–6 أيام",
+              "7–8 أيام",
+              "9–10 أيام",
+              "11 يومًا فأكثر"
+            ],
+            "series": [
+              [
+                26.1,
+                29.4,
+                28.2,
+                29.9,
+                30.3,
+                29.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أيام التطوير مقابل الميزات المسلّمة",
+          "type": "scatter",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 200 [رقم الإصدار] AS label, [أيام التطوير] AS x, [عدد الميزات المسلّمة] AS y FROM {releases} WHERE [أيام التطوير] IS NOT NULL ORDER BY [تاريخ الإصدار المخطط] DESC",
+          "sample": {
+            "points": [
+              [
+                "REL-0501",
+                8,
+                4
+              ],
+              [
+                "REL-0498",
+                14,
+                7
+              ],
+              [
+                "REL-0495",
+                21,
+                11
+              ],
+              [
+                "REL-0490",
+                27,
+                13
+              ],
+              [
+                "REL-0486",
+                33,
+                17
+              ],
+              [
+                "REL-0481",
+                12,
+                5
+              ],
+              [
+                "REL-0477",
+                40,
+                19
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أيام التطوير والاختبار لكل ميزة شهريًا",
+          "type": "line",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) AS [الشهر], 1.0 * SUM([أيام التطوير]) / NULLIF(SUM([عدد الميزات المسلّمة]), 0) AS [أيام التطوير لكل ميزة], 1.0 * SUM([أيام الاختبار]) / NULLIF(SUM([عدد الميزات المسلّمة]), 0) AS [أيام الاختبار لكل ميزة] FROM {releases} WHERE [تاريخ الإصدار المخطط] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ الإصدار المخطط], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "أيام التطوير لكل ميزة",
+              "label": "أيام التطوير لكل ميزة"
+            },
+            {
+              "key": "أيام الاختبار لكل ميزة",
+              "label": "أيام الاختبار لكل ميزة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                2.4,
+                2.3,
+                2.5,
+                2.2,
+                2.1,
+                2.3,
+                2.4,
+                2.2,
+                2.0,
+                2.1,
+                2.2,
+                2.0
+              ],
+              [
+                0.8,
+                0.8,
+                0.9,
+                0.8,
+                0.7,
+                0.8,
+                0.8,
+                0.7,
+                0.7,
+                0.7,
+                0.8,
+                0.7
+              ]
+            ],
+            "unit": "يوم"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المؤشرات مقابل المستهدف",
+      "widgets": [
+        {
+          "title": "نسبة الإصدار في الموعد مقابل المستهدف",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "releases",
+          "sql": "SELECT N'نسبة الإصدار في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {releases}",
+          "sample": {
+            "value": 68.4,
+            "target": 90
+          }
+        },
+        {
+          "title": "نسبة الاختبارات الآلية مقابل المستهدف",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "releases",
+          "sql": "SELECT N'نسبة الاختبارات الآلية' AS label, 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": 71.6,
+            "target": 75
+          }
+        },
+        {
+          "title": "متوسط ساعات حل الحوادث",
+          "type": "kpi",
+          "span": 3,
+          "table": "releases",
+          "sql": "SELECT N'متوسط ساعات حل الحوادث' AS label, 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "3.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "معدل فشل الاختبارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "releases",
+          "sql": "SELECT N'معدل فشل الاختبارات' AS label, 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) AS value FROM {releases}",
+          "sample": {
+            "value": "4.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "بطاقة المؤشرات مقابل المستهدف",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT t.[المؤشر] AS [المؤشر], ROUND(CASE t.[المؤشر] WHEN N'نسبة الإصدار في الموعد' THEN 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) WHEN N'متوسط أيام التأخير' THEN AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) WHEN N'نسبة الاختبارات الآلية' THEN 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'معدل فشل الاختبارات' THEN 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'عيوب الإنتاج لكل إصدار' THEN 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'حوادث الإنتاج لكل إصدار' THEN 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'متوسط ساعات حل الحوادث' THEN 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) END, 2) AS [الفعلي], t.[المستهدف] AS [المستهدف], CASE WHEN (t.[المؤشر] IN (N'نسبة الإصدار في الموعد', N'نسبة الاختبارات الآلية') AND CASE t.[المؤشر] WHEN N'نسبة الإصدار في الموعد' THEN 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) WHEN N'متوسط أيام التأخير' THEN AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) WHEN N'نسبة الاختبارات الآلية' THEN 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'معدل فشل الاختبارات' THEN 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'عيوب الإنتاج لكل إصدار' THEN 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'حوادث الإنتاج لكل إصدار' THEN 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'متوسط ساعات حل الحوادث' THEN 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) END >= t.[المستهدف]) OR (t.[المؤشر] NOT IN (N'نسبة الإصدار في الموعد', N'نسبة الاختبارات الآلية') AND CASE t.[المؤشر] WHEN N'نسبة الإصدار في الموعد' THEN 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) WHEN N'متوسط أيام التأخير' THEN AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) WHEN N'نسبة الاختبارات الآلية' THEN 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'معدل فشل الاختبارات' THEN 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) WHEN N'عيوب الإنتاج لكل إصدار' THEN 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'حوادث الإنتاج لكل إصدار' THEN 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) WHEN N'متوسط ساعات حل الحوادث' THEN 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) END <= t.[المستهدف]) THEN N'تحقّق' ELSE N'لم يتحقق' END AS [الحالة] FROM {releases} CROSS JOIN {targets} t GROUP BY t.[المؤشر], t.[المستهدف] ORDER BY t.[المؤشر]",
+          "sample": {
+            "columns": [
+              [
+                "المؤشر",
+                "text"
+              ],
+              [
+                "الفعلي",
+                "number"
+              ],
+              [
+                "المستهدف",
+                "number"
+              ],
+              [
+                "الحالة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "نسبة الإصدار في الموعد",
+                "68.4",
+                "90",
+                "لم يتحقق"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "3.7",
+                "3",
+                "لم يتحقق"
+              ],
+              [
+                "نسبة الاختبارات الآلية",
+                "71.6",
+                "75",
+                "لم يتحقق"
+              ],
+              [
+                "معدل فشل الاختبارات",
+                "4.6",
+                "5",
+                "تحقّق"
+              ],
+              [
+                "عيوب الإنتاج لكل إصدار",
+                "1.24",
+                "2",
+                "تحقّق"
+              ],
+              [
+                "حوادث الإنتاج لكل إصدار",
+                "0.29",
+                "0.3",
+                "تحقّق"
+              ],
+              [
+                "متوسط ساعات حل الحوادث",
+                "3.4",
+                "2",
+                "لم يتحقق"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الفرق مقابل المستهدفات",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [الفريق] AS [الفريق], COUNT(*) AS [الإصدارات], ROUND(100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0), 1) AS [نسبة الإصدار في الموعد], ROUND(AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END), 1) AS [متوسط أيام التأخير], ROUND(100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0), 1) AS [نسبة الاختبارات الآلية], ROUND(100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0), 1) AS [معدل فشل الاختبارات], ROUND(1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0), 2) AS [عيوب الإنتاج لكل إصدار], ROUND(1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0), 2) AS [حوادث الإنتاج لكل إصدار], ROUND(1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0), 1) AS [ساعات الحل], SUM([تكلفة التوقف]) AS [تكلفة التوقف], CASE WHEN 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) >= g.[هدف الموعد] THEN 1 ELSE 0 END + CASE WHEN AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) <= g.[هدف التأخير] THEN 1 ELSE 0 END + CASE WHEN 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) >= g.[هدف الأتمتة] THEN 1 ELSE 0 END + CASE WHEN 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) <= g.[هدف الفشل] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) <= g.[هدف العيوب] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) <= g.[هدف الحوادث] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) <= g.[هدف الحل] THEN 1 ELSE 0 END AS [المستهدفات المحققة] FROM {releases} CROSS JOIN (SELECT MAX(CASE WHEN [المؤشر] = N'نسبة الإصدار في الموعد' THEN [المستهدف] END) AS [هدف الموعد], MAX(CASE WHEN [المؤشر] = N'متوسط أيام التأخير' THEN [المستهدف] END) AS [هدف التأخير], MAX(CASE WHEN [المؤشر] = N'نسبة الاختبارات الآلية' THEN [المستهدف] END) AS [هدف الأتمتة], MAX(CASE WHEN [المؤشر] = N'معدل فشل الاختبارات' THEN [المستهدف] END) AS [هدف الفشل], MAX(CASE WHEN [المؤشر] = N'عيوب الإنتاج لكل إصدار' THEN [المستهدف] END) AS [هدف العيوب], MAX(CASE WHEN [المؤشر] = N'حوادث الإنتاج لكل إصدار' THEN [المستهدف] END) AS [هدف الحوادث], MAX(CASE WHEN [المؤشر] = N'متوسط ساعات حل الحوادث' THEN [المستهدف] END) AS [هدف الحل] FROM {targets}) g WHERE [الفريق] IS NOT NULL GROUP BY [الفريق], g.[هدف الموعد], g.[هدف التأخير], g.[هدف الأتمتة], g.[هدف الفشل], g.[هدف العيوب], g.[هدف الحوادث], g.[هدف الحل] ORDER BY [المستهدفات المحققة] DESC, COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفريق",
+                "text"
+              ],
+              [
+                "الإصدارات",
+                "number"
+              ],
+              [
+                "نسبة الإصدار في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "number"
+              ],
+              [
+                "نسبة الاختبارات الآلية",
+                "number"
+              ],
+              [
+                "عيوب الإنتاج لكل إصدار",
+                "number"
+              ],
+              [
+                "حوادث الإنتاج لكل إصدار",
+                "number"
+              ],
+              [
+                "تكلفة التوقف",
+                "number"
+              ],
+              [
+                "المستهدفات المحققة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "فريق التكامل",
+                "68",
+                "81.5",
+                "2.1",
+                "83.2",
+                "0.88",
+                "0.17",
+                "48,200",
+                "5"
+              ],
+              [
+                "فريق المنصة",
+                "75",
+                "76.2",
+                "2.6",
+                "79.6",
+                "0.97",
+                "0.21",
+                "96,400",
+                "4"
+              ],
+              [
+                "الفريق الغربي",
+                "81",
+                "71.6",
+                "3.2",
+                "74.3",
+                "1.18",
+                "0.26",
+                "182,500",
+                "3"
+              ],
+              [
+                "الفريق الشرقي",
+                "88",
+                "63.1",
+                "4.1",
+                "71.9",
+                "1.25",
+                "0.31",
+                "354,800",
+                "2"
+              ],
+              [
+                "الفريق الجنوبي",
+                "96",
+                "58.9",
+                "4.8",
+                "68.1",
+                "1.41",
+                "0.36",
+                "611,300",
+                "2"
+              ],
+              [
+                "الفريق الشمالي",
+                "104",
+                "52.4",
+                "5.9",
+                "62.4",
+                "1.62",
+                "0.41",
+                "1,066,900",
+                "1"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء مجموعات المنتجات مقابل المستهدفات",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 15 [مجموعة المنتجات] AS [مجموعة المنتجات], COUNT(*) AS [الإصدارات], ROUND(100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0), 1) AS [نسبة الإصدار في الموعد], ROUND(AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END), 1) AS [متوسط أيام التأخير], ROUND(100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0), 1) AS [نسبة الاختبارات الآلية], ROUND(100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0), 1) AS [معدل فشل الاختبارات], ROUND(1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0), 2) AS [عيوب الإنتاج لكل إصدار], ROUND(1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0), 2) AS [حوادث الإنتاج لكل إصدار], ROUND(1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0), 1) AS [ساعات الحل], SUM([تكلفة التوقف]) AS [تكلفة التوقف], CASE WHEN 100.0 * SUM(CASE WHEN [تاريخ الإصدار الفعلي] <= [تاريخ الإصدار المخطط] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإصدار الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) >= g.[هدف الموعد] THEN 1 ELSE 0 END + CASE WHEN AVG(CASE WHEN [تاريخ الإصدار الفعلي] > [تاريخ الإصدار المخطط] THEN CAST(DATEDIFF(DAY, [تاريخ الإصدار المخطط], [تاريخ الإصدار الفعلي]) AS FLOAT) END) <= g.[هدف التأخير] THEN 1 ELSE 0 END + CASE WHEN 100.0 * SUM([الاختبارات الآلية]) / NULLIF(SUM([الاختبارات المنفذة]), 0) >= g.[هدف الأتمتة] THEN 1 ELSE 0 END + CASE WHEN 100.0 * SUM([الاختبارات الفاشلة]) / NULLIF(SUM([الاختبارات المنفذة]), 0) <= g.[هدف الفشل] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([عيوب الإنتاج]) / NULLIF(COUNT(*), 0) <= g.[هدف العيوب] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([حوادث الإنتاج]) / NULLIF(COUNT(*), 0) <= g.[هدف الحوادث] THEN 1 ELSE 0 END + CASE WHEN 1.0 * SUM([متوسط ساعات الحل] * [حوادث الإنتاج]) / NULLIF(SUM([حوادث الإنتاج]), 0) <= g.[هدف الحل] THEN 1 ELSE 0 END AS [المستهدفات المحققة] FROM {releases} CROSS JOIN (SELECT MAX(CASE WHEN [المؤشر] = N'نسبة الإصدار في الموعد' THEN [المستهدف] END) AS [هدف الموعد], MAX(CASE WHEN [المؤشر] = N'متوسط أيام التأخير' THEN [المستهدف] END) AS [هدف التأخير], MAX(CASE WHEN [المؤشر] = N'نسبة الاختبارات الآلية' THEN [المستهدف] END) AS [هدف الأتمتة], MAX(CASE WHEN [المؤشر] = N'معدل فشل الاختبارات' THEN [المستهدف] END) AS [هدف الفشل], MAX(CASE WHEN [المؤشر] = N'عيوب الإنتاج لكل إصدار' THEN [المستهدف] END) AS [هدف العيوب], MAX(CASE WHEN [المؤشر] = N'حوادث الإنتاج لكل إصدار' THEN [المستهدف] END) AS [هدف الحوادث], MAX(CASE WHEN [المؤشر] = N'متوسط ساعات حل الحوادث' THEN [المستهدف] END) AS [هدف الحل] FROM {targets}) g WHERE [مجموعة المنتجات] IS NOT NULL GROUP BY [مجموعة المنتجات], g.[هدف الموعد], g.[هدف التأخير], g.[هدف الأتمتة], g.[هدف الفشل], g.[هدف العيوب], g.[هدف الحوادث], g.[هدف الحل] ORDER BY [المستهدفات المحققة] DESC, COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة المنتجات",
+                "text"
+              ],
+              [
+                "الإصدارات",
+                "number"
+              ],
+              [
+                "نسبة الإصدار في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "number"
+              ],
+              [
+                "نسبة الاختبارات الآلية",
+                "number"
+              ],
+              [
+                "عيوب الإنتاج لكل إصدار",
+                "number"
+              ],
+              [
+                "حوادث الإنتاج لكل إصدار",
+                "number"
+              ],
+              [
+                "تكلفة التوقف",
+                "number"
+              ],
+              [
+                "المستهدفات المحققة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "تجربة العملاء",
+                "56",
+                "80.4",
+                "1.8",
+                "80.1",
+                "0.66",
+                "0.12",
+                "31,000",
+                "6"
+              ],
+              [
+                "التعاون",
+                "104",
+                "74.0",
+                "2.0",
+                "79.2",
+                "0.84",
+                "0.19",
+                "78,500",
+                "5"
+              ],
+              [
+                "التجارة",
+                "68",
+                "63.2",
+                "4.2",
+                "72.0",
+                "1.12",
+                "0.33",
+                "702,100",
+                "2"
+              ],
+              [
+                "المنصة الأساسية",
+                "118",
+                "66.1",
+                "3.9",
+                "64.8",
+                "1.31",
+                "0.44",
+                "986,400",
+                "1"
+              ],
+              [
+                "التحليلات",
+                "89",
+                "59.6",
+                "4.7",
+                "70.5",
+                "1.55",
+                "0.36",
+                "141,200",
+                "2"
+              ],
+              [
+                "البيانات والذكاء الاصطناعي",
+                "77",
+                "54.5",
+                "5.6",
+                "73.9",
+                "1.92",
+                "0.49",
+                "421,600",
+                "2"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

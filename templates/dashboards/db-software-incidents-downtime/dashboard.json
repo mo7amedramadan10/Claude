@@ -1,0 +1,1225 @@
+{
+  "id": "db-software-incidents-downtime",
+  "category": "dev",
+  "name": "حوادث الإنتاج وتكلفة التوقف",
+  "nameEn": "Production Incidents & Downtime Cost",
+  "description": "متابعة حوادث الإنتاج الناتجة عن الإصدارات البرمجية وزمن حلها وتكلفة التوقف حسب المنتج والوحدة والفريق والخطورة واتجاهها الزمني",
+  "descriptionEn": "Track production incidents caused by software releases, resolution time and downtime cost by product, module, team and severity over time",
+  "similar": [
+    "db-software-delivery-quality"
+  ],
+  "tables": [
+    {
+      "key": "releases",
+      "name": "الإصدارات البرمجية",
+      "grain": "صف لكل إصدار برمجي (من نظام إدارة الإصدارات)",
+      "columns": [
+        {
+          "name": "رقم الإصدار",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الإصدار الفريد."
+        },
+        {
+          "name": "تاريخ الإصدار",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ نشر الإصدار."
+        },
+        {
+          "name": "الفريق",
+          "type": "text",
+          "concept": "owner",
+          "note": "فريق التطوير المسؤول عن الإصدار."
+        },
+        {
+          "name": "مجموعة المنتجات",
+          "type": "text",
+          "note": "مجموعة المنتجات التي يتبعها المنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج البرمجي."
+        },
+        {
+          "name": "الوحدة",
+          "type": "text",
+          "note": "الوحدة أو المكوّن داخل المنتج."
+        },
+        {
+          "name": "نوع الإصدار",
+          "type": "text",
+          "values": [
+            "رئيسي",
+            "فرعي",
+            "تصحيحي"
+          ],
+          "note": "حجم الإصدار."
+        },
+        {
+          "name": "نسبة الاختبارات الآلية",
+          "type": "number",
+          "note": "نسبة حالات الاختبار المنفذة آليًا في الإصدار (0–100)."
+        }
+      ]
+    },
+    {
+      "key": "incidents",
+      "name": "حوادث الإنتاج",
+      "grain": "صف لكل حادثة إنتاج (من نظام إدارة الحوادث)",
+      "columns": [
+        {
+          "name": "رقم الحادثة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الحادثة."
+        },
+        {
+          "name": "رقم الإصدار",
+          "type": "text",
+          "note": "الإصدار الذي تسبّب في الحادثة (يربطها بجدول الإصدارات)."
+        },
+        {
+          "name": "تاريخ الحادثة",
+          "type": "date",
+          "note": "تاريخ وقوع الحادثة."
+        },
+        {
+          "name": "الخطورة",
+          "type": "text",
+          "values": [
+            "حرجة",
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "درجة خطورة الحادثة."
+        },
+        {
+          "name": "دقائق التوقف",
+          "type": "number",
+          "note": "مدة توقف الخدمة بالدقائق."
+        },
+        {
+          "name": "ساعات الحل",
+          "type": "number",
+          "note": "الساعات من البلاغ حتى الحل."
+        },
+        {
+          "name": "تكلفة التوقف",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة التوقف المقدّرة للحادثة."
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "مستهدفات الحوادث",
+      "grain": "صف لكل مؤشر بمستهدفه المعتمد",
+      "columns": [
+        {
+          "name": "المؤشر",
+          "type": "text",
+          "values": [
+            "حوادث الإنتاج لكل إصدار",
+            "متوسط ساعات حل الحوادث"
+          ],
+          "note": "اسم المؤشر."
+        },
+        {
+          "name": "المستهدف",
+          "type": "number",
+          "concept": "target",
+          "note": "القيمة المستهدفة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإصدار",
+      "table": "releases",
+      "column": "تاريخ الإصدار"
+    },
+    {
+      "label": "الفريق",
+      "table": "releases",
+      "column": "الفريق"
+    },
+    {
+      "label": "مجموعة المنتجات",
+      "table": "releases",
+      "column": "مجموعة المنتجات"
+    },
+    {
+      "label": "المنتج",
+      "table": "releases",
+      "column": "المنتج"
+    },
+    {
+      "label": "نوع الإصدار",
+      "table": "releases",
+      "column": "نوع الإصدار"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على الحوادث",
+      "widgets": [
+        {
+          "title": "حوادث الإنتاج",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'حوادث الإنتاج' AS label, COUNT(i.[رقم الحادثة]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "176"
+          }
+        },
+        {
+          "title": "حوادث الإنتاج لكل إصدار",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'حوادث الإنتاج لكل إصدار' AS label, 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "0.34"
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط ساعات الحل' AS label, AVG(CAST(i.[ساعات الحل] AS FLOAT)) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "3.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "ساعات التوقف",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'ساعات التوقف' AS label, SUM(i.[دقائق التوقف]) / 60.0 AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "161",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "تكلفة التوقف",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'تكلفة التوقف' AS label, SUM(i.[تكلفة التوقف]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "2.36",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإصدارات الخالية من الحوادث",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'الإصدارات الخالية من الحوادث' AS label, 100.0 * (COUNT(DISTINCT r.[رقم الإصدار]) - COUNT(DISTINCT i.[رقم الإصدار])) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "76.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حوادث الإنتاج شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23) AS [الشهر], COUNT(i.[رقم الحادثة]) AS [الحوادث] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[تاريخ الحادثة] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23) ORDER BY CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23)",
+          "xKey": "الشهر",
+          "yKey": "الحوادث",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                11,
+                16,
+                13,
+                9,
+                22,
+                14,
+                17,
+                12,
+                8,
+                15,
+                19,
+                20
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تكلفة التوقف شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23) AS [الشهر], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[تاريخ الحادثة] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23) ORDER BY CONVERT(NVARCHAR(7), i.[تاريخ الحادثة], 23)",
+          "xKey": "الشهر",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                142,
+                231,
+                168,
+                96,
+                305,
+                187,
+                214,
+                151,
+                88,
+                193,
+                276,
+                309
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الحوادث حسب الخطورة",
+          "type": "pie",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT i.[الخطورة] AS label, COUNT(i.[رقم الحادثة]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[الخطورة] IS NOT NULL GROUP BY i.[الخطورة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة",
+              "حرجة"
+            ],
+            "values": [
+              68,
+              49,
+              38,
+              21
+            ]
+          }
+        },
+        {
+          "title": "حوادث الإنتاج لكل إصدار حسب نوع الإصدار",
+          "type": "bar",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[نوع الإصدار] AS [نوع الإصدار], 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS [حوادث لكل إصدار] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[نوع الإصدار] IS NOT NULL GROUP BY r.[نوع الإصدار] ORDER BY 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) DESC",
+          "xKey": "نوع الإصدار",
+          "yKey": "حوادث لكل إصدار",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "رئيسي",
+              "فرعي",
+              "تصحيحي"
+            ],
+            "series": [
+              [
+                0.81,
+                0.31,
+                0.12
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "حوادث الإنتاج لكل إصدار ربعيًا",
+          "type": "line",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT CONCAT(YEAR(r.[تاريخ الإصدار]), N'-ر', DATEPART(QUARTER, r.[تاريخ الإصدار])) AS [الربع], 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS [حوادث لكل إصدار], (SELECT MAX([المستهدف]) FROM {targets} WHERE [المؤشر] = N'حوادث الإنتاج لكل إصدار') AS [المستهدف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[تاريخ الإصدار] IS NOT NULL GROUP BY CONCAT(YEAR(r.[تاريخ الإصدار]), N'-ر', DATEPART(QUARTER, r.[تاريخ الإصدار])) ORDER BY CONCAT(YEAR(r.[تاريخ الإصدار]), N'-ر', DATEPART(QUARTER, r.[تاريخ الإصدار]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "حوادث لكل إصدار",
+              "label": "حوادث لكل إصدار"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                0.29,
+                0.37,
+                0.31,
+                0.35,
+                0.33,
+                0.41,
+                0.3,
+                0.36
+              ],
+              [
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب مجموعة المنتجات",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[مجموعة المنتجات] AS [مجموعة المنتجات], AVG(CAST(i.[ساعات الحل] AS FLOAT)) AS [متوسط ساعات الحل], (SELECT MAX([المستهدف]) FROM {targets} WHERE [المؤشر] = N'متوسط ساعات حل الحوادث') AS [المستهدف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[مجموعة المنتجات] IS NOT NULL GROUP BY r.[مجموعة المنتجات] ORDER BY AVG(CAST(i.[ساعات الحل] AS FLOAT)) DESC",
+          "xKey": "مجموعة المنتجات",
+          "series": [
+            {
+              "key": "متوسط ساعات الحل",
+              "label": "متوسط ساعات الحل"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنصة الأساسية",
+              "التجارة",
+              "البيانات والذكاء الاصطناعي",
+              "التحليلات",
+              "التعاون",
+              "تجربة العملاء"
+            ],
+            "series": [
+              [
+                4.3,
+                3.6,
+                3.5,
+                2.6,
+                2.4,
+                1.9
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[الفريق] AS [الفريق], AVG(CAST(i.[ساعات الحل] AS FLOAT)) AS [متوسط ساعات الحل] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الفريق] IS NOT NULL GROUP BY r.[الفريق] ORDER BY AVG(CAST(i.[ساعات الحل] AS FLOAT)) DESC",
+          "xKey": "الفريق",
+          "yKey": "متوسط ساعات الحل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفريق الشمالي",
+              "الفريق الجنوبي",
+              "الفريق الشرقي",
+              "الفريق الغربي",
+              "فريق المنصة",
+              "فريق التكامل"
+            ],
+            "series": [
+              [
+                4.8,
+                4.1,
+                3.6,
+                3.2,
+                2.5,
+                1.7
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        }
+      ]
+    },
+    {
+      "name": "تكلفة التوقف",
+      "widgets": [
+        {
+          "title": "تكلفة التوقف",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'تكلفة التوقف' AS label, SUM(i.[تكلفة التوقف]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "2.36",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "دقائق التوقف",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'دقائق التوقف' AS label, SUM(i.[دقائق التوقف]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "9,660"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الحادثة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط تكلفة الحادثة' AS label, 1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(COUNT(i.[رقم الحادثة]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "13.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الإصدار",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'متوسط تكلفة الإصدار' AS label, 1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "4.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة دقيقة التوقف",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'تكلفة دقيقة التوقف' AS label, 1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(SUM(i.[دقائق التوقف]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "244"
+          }
+        },
+        {
+          "title": "حصة أعلى 10 إصدارات من التكلفة",
+          "type": "kpi",
+          "span": 2,
+          "table": "releases",
+          "sql": "SELECT N'حصة أعلى 10 إصدارات من التكلفة' AS label, 100.0 * (SELECT SUM(x.[تكلفة]) FROM (SELECT TOP 10 SUM(i2.[تكلفة التوقف]) AS [تكلفة] FROM {incidents} i2 GROUP BY i2.[رقم الإصدار] ORDER BY SUM(i2.[تكلفة التوقف]) DESC) x) / NULLIF(SUM(i.[تكلفة التوقف]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
+          "sample": {
+            "value": "37",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة التوقف حسب مجموعة المنتجات",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[مجموعة المنتجات] AS [مجموعة المنتجات], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[مجموعة المنتجات] IS NOT NULL GROUP BY r.[مجموعة المنتجات] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "xKey": "مجموعة المنتجات",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنصة الأساسية",
+              "التجارة",
+              "البيانات والذكاء الاصطناعي",
+              "التحليلات",
+              "التعاون",
+              "تجربة العملاء"
+            ],
+            "series": [
+              [
+                0.92,
+                0.71,
+                0.38,
+                0.17,
+                0.11,
+                0.07
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة التوقف حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[المنتج] AS [المنتج], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[المنتج] IS NOT NULL GROUP BY r.[المنتج] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "xKey": "المنتج",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                0.88,
+                0.74,
+                0.33,
+                0.18,
+                0.12,
+                0.11
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى الوحدات تكلفة",
+          "type": "bar",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 10 r.[الوحدة] AS [الوحدة], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الوحدة] IS NOT NULL GROUP BY r.[الوحدة] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "xKey": "الوحدة",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الفوترة",
+              "التكاملات",
+              "البحث",
+              "الهوية",
+              "الضرائب",
+              "المدفوعات",
+              "الصلاحيات",
+              "التقارير",
+              "بوابة الواجهات",
+              "التنبيهات"
+            ],
+            "series": [
+              [
+                448,
+                362,
+                231,
+                207,
+                196,
+                184,
+                152,
+                131,
+                97,
+                84
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة التوقف حسب نوع الإصدار",
+          "type": "pie",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT r.[نوع الإصدار] AS label, SUM(i.[تكلفة التوقف]) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[نوع الإصدار] IS NOT NULL GROUP BY r.[نوع الإصدار] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فرعي",
+              "رئيسي",
+              "تصحيحي"
+            ],
+            "values": [
+              1.36,
+              0.82,
+              0.18
+            ]
+          }
+        },
+        {
+          "title": "تكلفة التوقف حسب الخطورة",
+          "type": "bar",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT i.[الخطورة] AS [الخطورة], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[الخطورة] IS NOT NULL GROUP BY i.[الخطورة] ORDER BY MIN(CASE i.[الخطورة] WHEN N'حرجة' THEN 1 WHEN N'عالية' THEN 2 WHEN N'متوسطة' THEN 3 ELSE 4 END)",
+          "xKey": "الخطورة",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "حرجة",
+              "عالية",
+              "متوسطة",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                0.98,
+                0.79,
+                0.46,
+                0.13
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة التوقف حسب الفريق",
+          "type": "bar",
+          "span": 4,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[الفريق] AS [الفريق], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الفريق] IS NOT NULL GROUP BY r.[الفريق] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "xKey": "الفريق",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفريق الشمالي",
+              "الفريق الجنوبي",
+              "الفريق الشرقي",
+              "الفريق الغربي",
+              "فريق المنصة",
+              "فريق التكامل"
+            ],
+            "series": [
+              [
+                0.81,
+                0.62,
+                0.41,
+                0.27,
+                0.16,
+                0.09
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة التوقف ربعيًا",
+          "type": "bar",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT CONCAT(YEAR(i.[تاريخ الحادثة]), N'-ر', DATEPART(QUARTER, i.[تاريخ الحادثة])) AS [الربع], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[تاريخ الحادثة] IS NOT NULL GROUP BY CONCAT(YEAR(i.[تاريخ الحادثة]), N'-ر', DATEPART(QUARTER, i.[تاريخ الحادثة])) ORDER BY CONCAT(YEAR(i.[تاريخ الحادثة]), N'-ر', DATEPART(QUARTER, i.[تاريخ الحادثة]))",
+          "xKey": "الربع",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                0.31,
+                0.27,
+                0.35,
+                0.29,
+                0.26,
+                0.33,
+                0.24,
+                0.31
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الإصدارات والوحدات الأكثر تأثيرًا",
+      "widgets": [
+        {
+          "title": "أعلى 10 إصدارات تكلفة",
+          "type": "bar",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 10 CONCAT(r.[رقم الإصدار], N' · ', r.[المنتج]) AS [الإصدار], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[رقم الحادثة] IS NOT NULL GROUP BY r.[رقم الإصدار], r.[المنتج] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "xKey": "الإصدار",
+          "yKey": "تكلفة التوقف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "REL-0188 · المنتج أ",
+              "REL-0342 · المنتج ج",
+              "REL-0271 · المنتج ب",
+              "REL-0409 · المنتج أ",
+              "REL-0155 · المنتج ب",
+              "REL-0367 · المنتج د",
+              "REL-0230 · المنتج أ",
+              "REL-0451 · المنتج ب",
+              "REL-0064 · المنتج هـ",
+              "REL-0418 · المنتج ب"
+            ],
+            "series": [
+              [
+                168,
+                121,
+                109,
+                98,
+                74,
+                66,
+                58,
+                51,
+                47,
+                44
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تفاصيل الإصدارات الأعلى تكلفة",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[رقم الإصدار] AS [رقم الإصدار], CONVERT(NVARCHAR(10), r.[تاريخ الإصدار], 23) AS [تاريخ الإصدار], r.[الفريق] AS [الفريق], r.[المنتج] AS [المنتج], r.[الوحدة] AS [الوحدة], r.[نوع الإصدار] AS [نوع الإصدار], COUNT(i.[رقم الحادثة]) AS [الحوادث], SUM(i.[دقائق التوقف]) AS [دقائق التوقف], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف], ROUND(AVG(CAST(i.[ساعات الحل] AS FLOAT)), 1) AS [متوسط ساعات الحل], MAX(r.[نسبة الاختبارات الآلية]) AS [نسبة الأتمتة] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[رقم الحادثة] IS NOT NULL GROUP BY r.[رقم الإصدار], r.[تاريخ الإصدار], r.[الفريق], r.[المنتج], r.[الوحدة], r.[نوع الإصدار] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الإصدار",
+                "text"
+              ],
+              [
+                "الفريق",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الوحدة",
+                "text"
+              ],
+              [
+                "الحوادث",
+                "number"
+              ],
+              [
+                "دقائق التوقف",
+                "number"
+              ],
+              [
+                "تكلفة التوقف",
+                "number"
+              ],
+              [
+                "متوسط ساعات الحل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "REL-0188",
+                "الفريق الشمالي",
+                "المنتج أ",
+                "الفوترة",
+                "3",
+                "512",
+                "168,400",
+                "4.6"
+              ],
+              [
+                "REL-0342",
+                "الفريق الجنوبي",
+                "المنتج ج",
+                "البحث",
+                "4",
+                "441",
+                "121,300",
+                "2.4"
+              ],
+              [
+                "REL-0271",
+                "الفريق الشرقي",
+                "المنتج ب",
+                "الصلاحيات",
+                "2",
+                "389",
+                "109,200",
+                "1.8"
+              ],
+              [
+                "REL-0409",
+                "الفريق الشمالي",
+                "المنتج أ",
+                "الفوترة",
+                "5",
+                "336",
+                "98,100",
+                "2.9"
+              ],
+              [
+                "REL-0155",
+                "الفريق الغربي",
+                "المنتج ب",
+                "التكاملات",
+                "2",
+                "254",
+                "74,300",
+                "3.1"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المنتجات: الحوادث لكل إصدار مقابل التكلفة",
+          "type": "scatter",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 20 r.[المنتج] AS label, 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS x, SUM(i.[تكلفة التوقف]) AS y FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[المنتج] IS NOT NULL GROUP BY r.[المنتج] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "المنتج أ",
+                0.46,
+                880000
+              ],
+              [
+                "المنتج ب",
+                0.52,
+                740000
+              ],
+              [
+                "المنتج ج",
+                0.87,
+                330000
+              ],
+              [
+                "المنتج د",
+                0.38,
+                180000
+              ],
+              [
+                "المنتج هـ",
+                0.21,
+                120000
+              ],
+              [
+                "المنتج و",
+                0.14,
+                110000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوحدات: مدة التوقف لكل حادثة مقابل تكلفة الدقيقة",
+          "type": "scatter",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 20 r.[الوحدة] AS label, 1.0 * SUM(i.[دقائق التوقف]) / NULLIF(COUNT(i.[رقم الحادثة]), 0) AS x, 1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(SUM(i.[دقائق التوقف]), 0) AS y FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الوحدة] IS NOT NULL AND i.[رقم الحادثة] IS NOT NULL GROUP BY r.[الوحدة] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "sample": {
+            "points": [
+              [
+                "الفوترة",
+                72,
+                318
+              ],
+              [
+                "التكاملات",
+                61,
+                292
+              ],
+              [
+                "البحث",
+                48,
+                205
+              ],
+              [
+                "الهوية",
+                37,
+                188
+              ],
+              [
+                "الضرائب",
+                55,
+                262
+              ],
+              [
+                "التقارير",
+                29,
+                121
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الفرق: نسبة الأتمتة مقابل الحوادث لكل إصدار",
+          "type": "scatter",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 20 r.[الفريق] AS label, AVG(CAST(r.[نسبة الاختبارات الآلية] AS FLOAT)) AS x, 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS y FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الفريق] IS NOT NULL GROUP BY r.[الفريق] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "الفريق الشمالي",
+                63.5,
+                0.52
+              ],
+              [
+                "الفريق الجنوبي",
+                68.0,
+                0.44
+              ],
+              [
+                "الفريق الشرقي",
+                71.2,
+                0.36
+              ],
+              [
+                "الفريق الغربي",
+                74.8,
+                0.28
+              ],
+              [
+                "فريق المنصة",
+                79.1,
+                0.21
+              ],
+              [
+                "فريق التكامل",
+                83.6,
+                0.14
+              ]
+            ]
+          }
+        },
+        {
+          "title": "جودة الوحدات وتكلفة التوقف",
+          "type": "table",
+          "span": 6,
+          "table": "releases",
+          "sql": "SELECT TOP 15 r.[مجموعة المنتجات] AS [مجموعة المنتجات], r.[المنتج] AS [المنتج], r.[الوحدة] AS [الوحدة], COUNT(i.[رقم الحادثة]) AS [الحوادث], SUM(CASE WHEN i.[الخطورة] = N'حرجة' THEN 1 ELSE 0 END) AS [الحوادث الحرجة], SUM(i.[دقائق التوقف]) AS [دقائق التوقف], SUM(i.[تكلفة التوقف]) AS [تكلفة التوقف], ROUND(1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(SUM(i.[دقائق التوقف]), 0), 1) AS [تكلفة الدقيقة] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE r.[الوحدة] IS NOT NULL GROUP BY r.[مجموعة المنتجات], r.[المنتج], r.[الوحدة] ORDER BY SUM(i.[تكلفة التوقف]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الوحدة",
+                "text"
+              ],
+              [
+                "الحوادث",
+                "number"
+              ],
+              [
+                "الحوادث الحرجة",
+                "number"
+              ],
+              [
+                "دقائق التوقف",
+                "number"
+              ],
+              [
+                "تكلفة التوقف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "الفوترة",
+                "14",
+                "4",
+                "1,410",
+                "448,000"
+              ],
+              [
+                "المنتج ب",
+                "التكاملات",
+                "12",
+                "3",
+                "1,240",
+                "362,000"
+              ],
+              [
+                "المنتج ج",
+                "البحث",
+                "11",
+                "2",
+                "1,130",
+                "231,000"
+              ],
+              [
+                "المنتج ب",
+                "الهوية",
+                "9",
+                "2",
+                "1,100",
+                "207,000"
+              ],
+              [
+                "المنتج أ",
+                "الضرائب",
+                "8",
+                "1",
+                "750",
+                "196,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "سجل الحوادث الحرجة",
+          "type": "table",
+          "span": 12,
+          "table": "releases",
+          "sql": "SELECT TOP 15 i.[رقم الحادثة] AS [رقم الحادثة], r.[رقم الإصدار] AS [رقم الإصدار], CONVERT(NVARCHAR(10), i.[تاريخ الحادثة], 23) AS [تاريخ الحادثة], r.[المنتج] AS [المنتج], r.[الوحدة] AS [الوحدة], i.[دقائق التوقف] AS [دقائق التوقف], i.[ساعات الحل] AS [ساعات الحل], i.[تكلفة التوقف] AS [تكلفة التوقف] FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار] WHERE i.[الخطورة] = N'حرجة' ORDER BY i.[تاريخ الحادثة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الحادثة",
+                "text"
+              ],
+              [
+                "رقم الإصدار",
+                "text"
+              ],
+              [
+                "تاريخ الحادثة",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "دقائق التوقف",
+                "number"
+              ],
+              [
+                "تكلفة التوقف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "INC-0921",
+                "REL-0498",
+                "2025-12-18",
+                "المنتج أ",
+                "142",
+                "41,600"
+              ],
+              [
+                "INC-0907",
+                "REL-0490",
+                "2025-12-03",
+                "المنتج ج",
+                "96",
+                "22,100"
+              ],
+              [
+                "INC-0883",
+                "REL-0476",
+                "2025-11-21",
+                "المنتج ب",
+                "118",
+                "33,800"
+              ],
+              [
+                "INC-0861",
+                "REL-0462",
+                "2025-11-02",
+                "المنتج د",
+                "64",
+                "12,400"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
