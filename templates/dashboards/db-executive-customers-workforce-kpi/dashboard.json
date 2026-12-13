@@ -1,0 +1,1196 @@
+{
+  "id": "db-executive-customers-workforce-kpi",
+  "category": "ops",
+  "name": "العملاء والقوى العاملة والتشغيل",
+  "nameEn": "Customers, Workforce & Operations",
+  "description": "العملاء النشطون وصافي العملاء الجدد وعدد الموظفين فعليًا مقابل الموازنة حسب القسم والمنطقة، مع مؤشرات التشغيل: التسليم في الموعد وتوافر النظام وتذاكر الدعم وزمن الدورة",
+  "descriptionEn": "Active customers, net customer adds and headcount actual vs budget by division and region, plus operational KPIs: on-time delivery, system uptime, support tickets and cycle time",
+  "similar": [
+    "db-executive-financial-kpi"
+  ],
+  "tables": [
+    {
+      "key": "facts",
+      "name": "حقائق مؤشرات العملاء والتشغيل الشهرية",
+      "grain": "صف لكل شهر × خط منتج × دولة × سيناريو (فعلي/موازنة/توقع) من نظام التقارير التنفيذية",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر القياس."
+        },
+        {
+          "name": "السيناريو",
+          "type": "text",
+          "values": [
+            "فعلي",
+            "موازنة",
+            "توقع"
+          ],
+          "note": "نوع الرقم: فعلي محقق، أو موازنة معتمدة، أو توقع محدّث."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الرئيسي (المستوى الأعلى في الهيكل التنظيمي)."
+        },
+        {
+          "name": "وحدة العمل",
+          "type": "text",
+          "note": "وحدة العمل التابعة للقسم."
+        },
+        {
+          "name": "خط المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "خط المنتج أو الخدمة داخل وحدة العمل."
+        },
+        {
+          "name": "المسؤول التنفيذي",
+          "type": "text",
+          "concept": "owner",
+          "note": "المسؤول التنفيذي المحاسَب على وحدة العمل (مثل مدير الإيرادات أو مدير التقنية)."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "أمريكا",
+            "أوروبا والشرق الأوسط وأفريقيا",
+            "آسيا والمحيط الهادئ"
+          ],
+          "note": "المنطقة الجغرافية الكبرى."
+        },
+        {
+          "name": "المنطقة الفرعية",
+          "type": "text",
+          "note": "المنطقة الفرعية داخل المنطقة (مثل أمريكا الشمالية، أوروبا الغربية)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة التشغيل."
+        },
+        {
+          "name": "العملاء النشطون",
+          "type": "number",
+          "concept": "customers",
+          "note": "عدد العملاء النشطين في نهاية الشهر (رصيد لا يُجمع عبر الأشهر)."
+        },
+        {
+          "name": "صافي العملاء الجدد",
+          "type": "number",
+          "note": "العملاء المكتسبون خلال الشهر ناقص المفقودين."
+        },
+        {
+          "name": "عدد الموظفين",
+          "type": "number",
+          "concept": "headcount",
+          "note": "عدد الموظفين بدوام كامل في نهاية الشهر (رصيد)."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد الشهر، لحساب الإيراد لكل موظف ولكل عميل."
+        },
+        {
+          "name": "نسبة التسليم في الموعد",
+          "type": "number",
+          "note": "نسبة الطلبات/المشاريع المسلّمة في موعدها خلال الشهر (0–100)."
+        },
+        {
+          "name": "نسبة توافر النظام",
+          "type": "number",
+          "note": "نسبة توافر الأنظمة والخدمات خلال الشهر (0–100)."
+        },
+        {
+          "name": "تذاكر الدعم",
+          "type": "number",
+          "note": "عدد تذاكر الدعم المفتوحة خلال الشهر."
+        },
+        {
+          "name": "زمن الدورة بالأيام",
+          "type": "number",
+          "note": "متوسط زمن الدورة من الطلب حتى الإنجاز بالأيام."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الشهر",
+      "table": "facts",
+      "column": "الشهر"
+    },
+    {
+      "label": "القسم",
+      "table": "facts",
+      "column": "القسم"
+    },
+    {
+      "label": "وحدة العمل",
+      "table": "facts",
+      "column": "وحدة العمل"
+    },
+    {
+      "label": "المنطقة",
+      "table": "facts",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المنطقة الفرعية",
+      "table": "facts",
+      "column": "المنطقة الفرعية"
+    },
+    {
+      "label": "الدولة",
+      "table": "facts",
+      "column": "الدولة"
+    },
+    {
+      "label": "المسؤول التنفيذي",
+      "table": "facts",
+      "column": "المسؤول التنفيذي"
+    },
+    {
+      "label": "خط المنتج",
+      "table": "facts",
+      "column": "خط المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "العملاء",
+      "widgets": [
+        {
+          "title": "العملاء النشطون",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'العملاء النشطون' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "184.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء النشطون مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'العملاء النشطون مقابل الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [العملاء النشطون] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [العملاء النشطون] END), 0) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "+1.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي العملاء الجدد",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'صافي العملاء الجدد' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "71.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "صافي العملاء الجدد مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'صافي العملاء الجدد مقابل الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [صافي العملاء الجدد] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [صافي العملاء الجدد] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "+2.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل نمو قاعدة العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'معدل نمو قاعدة العملاء' AS label, 100.0 * (SELECT SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END), 0) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "3.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'متوسط الإيراد لكل عميل' AS label, (SELECT SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END), 0) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "3.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء النشطون شهريًا: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [العملاء النشطون] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                176.2,
+                177.9,
+                179.1,
+                180.8,
+                182.7,
+                184.6
+              ],
+              [
+                176.0,
+                177.4,
+                178.8,
+                180.2,
+                181.6,
+                183.0
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "صافي العملاء الجدد شهريًا: الفعلي مقابل الموازنة",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [صافي العملاء الجدد] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                5.6,
+                5.9,
+                5.4,
+                6.1,
+                6.6,
+                7.3
+              ],
+              [
+                5.7,
+                5.7,
+                5.8,
+                5.9,
+                6.0,
+                6.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء النشطون حسب القسم: الفعلي مقابل الموازنة",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [العملاء النشطون] END) AS [الموازنة] FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "العمليات",
+              "التجاري"
+            ],
+            "series": [
+              [
+                64.1,
+                63.0,
+                57.5
+              ],
+              [
+                61.8,
+                62.4,
+                58.8
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "صافي العملاء الجدد حسب المنطقة الفرعية",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 12 [المنطقة الفرعية] AS [المنطقة الفرعية], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) AS [صافي العملاء الجدد] FROM {facts} GROUP BY [المنطقة الفرعية] ORDER BY [صافي العملاء الجدد] DESC",
+          "xKey": "المنطقة الفرعية",
+          "series": [
+            {
+              "key": "صافي العملاء الجدد",
+              "label": "صافي العملاء الجدد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمريكا الشمالية",
+              "أوروبا الغربية",
+              "جنوب شرق آسيا",
+              "أمريكا اللاتينية",
+              "وسط أوروبا",
+              "الشرق الأوسط"
+            ],
+            "series": [
+              [
+                16.2,
+                15.8,
+                12.4,
+                10.1,
+                9.3,
+                7.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء النشطون حسب المسؤول التنفيذي",
+          "type": "pie",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 8 [المسؤول التنفيذي] AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [العملاء النشطون] END) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [المسؤول التنفيذي] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مدير التقنية",
+              "مدير العمليات",
+              "مدير الإيرادات"
+            ],
+            "values": [
+              64.1,
+              63.0,
+              57.5
+            ]
+          }
+        },
+        {
+          "title": "انحراف صافي العملاء الجدد حسب وحدة العمل",
+          "type": "bar",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [وحدة العمل] AS [وحدة العمل], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [صافي العملاء الجدد] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [صافي العملاء الجدد] END) AS [الانحراف] FROM {facts} GROUP BY [وحدة العمل] ORDER BY [الانحراف] DESC",
+          "xKey": "وحدة العمل",
+          "series": [
+            {
+              "key": "الانحراف",
+              "label": "الانحراف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "وحدة المنصات",
+              "وحدة البيانات",
+              "وحدة التسليم",
+              "نجاح العملاء",
+              "المبيعات",
+              "التسويق"
+            ],
+            "series": [
+              [
+                620,
+                410,
+                180,
+                90,
+                -240,
+                -310
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "القوى العاملة",
+      "widgets": [
+        {
+          "title": "عدد الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'عدد الموظفين' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "52.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الموظفين الموازن",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'عدد الموظفين الموازن' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [عدد الموظفين] END) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "51.7",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "انحراف عدد الموظفين عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'انحراف عدد الموظفين عن الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [عدد الموظفين] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [عدد الموظفين] END), 0) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts})",
+          "sample": {
+            "value": "+1.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'الإيراد لكل موظف' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) / NULLIF((1.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' THEN CONVERT(NVARCHAR(7), [الشهر], 23) END), 0)), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "162",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الموظفين شهريًا: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 8,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [عدد الموظفين] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                50.9,
+                51.2,
+                51.4,
+                51.8,
+                52.1,
+                52.4
+              ],
+              [
+                51.0,
+                51.1,
+                51.3,
+                51.4,
+                51.6,
+                51.7
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS value FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [المنطقة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ",
+              "أمريكا"
+            ],
+            "values": [
+              23.1,
+              16.3,
+              13.0
+            ]
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب القسم: الفعلي مقابل الموازنة",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [عدد الموظفين] END) AS [الموازنة] FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "التجاري",
+              "العمليات"
+            ],
+            "series": [
+              [
+                19.3,
+                17.6,
+                15.5
+              ],
+              [
+                17.6,
+                18.7,
+                15.4
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب خط المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 12 [خط المنتج] AS [خط المنتج], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS [عدد الموظفين] FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [خط المنتج] ORDER BY [عدد الموظفين] DESC",
+          "xKey": "خط المنتج",
+          "series": [
+            {
+              "key": "عدد الموظفين",
+              "label": "عدد الموظفين"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                8.2,
+                7.4,
+                6.9,
+                6.1,
+                5.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب المنطقة الفرعية",
+          "type": "bar",
+          "span": 4,
+          "table": "facts",
+          "sql": "SELECT TOP 12 [المنطقة الفرعية] AS [المنطقة الفرعية], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) AS [عدد الموظفين] FROM {facts} WHERE CONVERT(NVARCHAR(7), [الشهر], 23) = (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) FROM {facts}) GROUP BY [المنطقة الفرعية] ORDER BY [عدد الموظفين] DESC",
+          "xKey": "المنطقة الفرعية",
+          "series": [
+            {
+              "key": "عدد الموظفين",
+              "label": "عدد الموظفين"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أوروبا الغربية",
+              "أمريكا الشمالية",
+              "جنوب شرق آسيا",
+              "وسط أوروبا",
+              "أمريكا اللاتينية"
+            ],
+            "series": [
+              [
+                9.8,
+                8.1,
+                6.7,
+                5.9,
+                4.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "إنتاجية الأقسام",
+          "type": "table",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], SUM(CASE WHEN [السيناريو] = N'فعلي' AND CONVERT(NVARCHAR(7), [الشهر], 23) = m.[آخر شهر] THEN [عدد الموظفين] END) AS [الموظفون الفعليون], SUM(CASE WHEN [السيناريو] = N'موازنة' AND CONVERT(NVARCHAR(7), [الشهر], 23) = m.[آخر شهر] THEN [عدد الموظفين] END) AS [الموظفون الموازنون], SUM(CASE WHEN [السيناريو] = N'فعلي' AND CONVERT(NVARCHAR(7), [الشهر], 23) = m.[آخر شهر] THEN [عدد الموظفين] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND CONVERT(NVARCHAR(7), [الشهر], 23) = m.[آخر شهر] THEN [عدد الموظفين] END) AS [الانحراف], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [الإيراد] END) / NULLIF((1.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [عدد الموظفين] END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' THEN CONVERT(NVARCHAR(7), [الشهر], 23) END), 0)), 0) AS [الإيراد لكل موظف] FROM {facts} CROSS JOIN (SELECT CONVERT(NVARCHAR(7), MAX([الشهر]), 23) AS [آخر شهر] FROM {facts}) m GROUP BY [القسم] ORDER BY [الموظفون الفعليون] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "الموظفون الفعليون",
+                "number"
+              ],
+              [
+                "الموظفون الموازنون",
+                "number"
+              ],
+              [
+                "الانحراف",
+                "number"
+              ],
+              [
+                "الإيراد لكل موظف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التقنية",
+                "19,300",
+                "17,600",
+                "1,700",
+                "171,000"
+              ],
+              [
+                "التجاري",
+                "17,600",
+                "18,700",
+                "-1,100",
+                "178,000"
+              ],
+              [
+                "العمليات",
+                "15,500",
+                "15,400",
+                "100",
+                "132,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "مؤشرات التشغيل",
+      "widgets": [
+        {
+          "title": "نسبة التسليم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'نسبة التسليم في الموعد' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة التسليم في الموعد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "92.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة توافر النظام",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'نسبة توافر النظام' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة توافر النظام] END) AS value FROM {facts}",
+          "sample": {
+            "value": "99.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تذاكر الدعم",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'تذاكر الدعم' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [تذاكر الدعم] END) AS value FROM {facts}",
+          "sample": {
+            "value": "58.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط زمن الدورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'متوسط زمن الدورة' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) AS value FROM {facts}",
+          "sample": {
+            "value": "6.3",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "التسليم في الموعد مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'التسليم في الموعد مقابل الموازنة' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة التسليم في الموعد] END) - AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [نسبة التسليم في الموعد] END) AS value FROM {facts}",
+          "sample": {
+            "value": "+1.1",
+            "unit": "نقطة"
+          }
+        },
+        {
+          "title": "توافر النظام مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'توافر النظام مقابل الموازنة' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة توافر النظام] END) - AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [نسبة توافر النظام] END) AS value FROM {facts}",
+          "sample": {
+            "value": "+0.3",
+            "unit": "نقطة"
+          }
+        },
+        {
+          "title": "تذاكر الدعم مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'تذاكر الدعم مقابل الموازنة' AS label, 100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [تذاكر الدعم] END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [تذاكر الدعم] END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [تذاكر الدعم] END), 0) AS value FROM {facts}",
+          "sample": {
+            "value": "+3.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "زمن الدورة مقابل الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "facts",
+          "sql": "SELECT N'زمن الدورة مقابل الموازنة' AS label, AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) - AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [زمن الدورة بالأيام] END) AS value FROM {facts}",
+          "sample": {
+            "value": "-0.2",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد شهريًا: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة التسليم في الموعد] END) AS [الفعلي], AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [نسبة التسليم في الموعد] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                91.8,
+                92.6,
+                92.1,
+                93.0,
+                92.3,
+                92.7
+              ],
+              [
+                91.3,
+                91.3,
+                91.3,
+                91.5,
+                91.5,
+                91.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تذاكر الدعم شهريًا: الفعلي مقابل الموازنة",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [تذاكر الدعم] END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [تذاكر الدعم] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                9.4,
+                9.6,
+                9.3,
+                9.5,
+                9.8,
+                10.6
+              ],
+              [
+                9.3,
+                9.3,
+                9.4,
+                9.4,
+                9.5,
+                9.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "زمن الدورة شهريًا: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) AS [الفعلي], AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [زمن الدورة بالأيام] END) AS [الموازنة] FROM {facts} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                6.6,
+                6.5,
+                6.4,
+                6.3,
+                6.1,
+                6.0
+              ],
+              [
+                6.5,
+                6.5,
+                6.5,
+                6.4,
+                6.4,
+                6.4
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 6 [المنطقة] AS [المنطقة], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة التسليم في الموعد] END) AS [الفعلي], AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [نسبة التسليم في الموعد] END) AS [الموازنة] FROM {facts} GROUP BY [المنطقة] ORDER BY [الفعلي] DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمريكا",
+              "أوروبا والشرق الأوسط وأفريقيا",
+              "آسيا والمحيط الهادئ"
+            ],
+            "series": [
+              [
+                93.5,
+                92.8,
+                90.6
+              ],
+              [
+                91.5,
+                91.5,
+                91.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "زمن الدورة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 10 [القسم] AS [القسم], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) AS [الفعلي], AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [زمن الدورة بالأيام] END) AS [الموازنة] FROM {facts} GROUP BY [القسم] ORDER BY [الفعلي] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الفعلي",
+              "label": "الفعلي"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التجاري",
+              "العمليات",
+              "التقنية"
+            ],
+            "series": [
+              [
+                6.9,
+                6.2,
+                5.8
+              ],
+              [
+                6.5,
+                6.4,
+                6.3
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "انحراف زمن الدورة حسب وحدة العمل",
+          "type": "bar",
+          "span": 6,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [وحدة العمل] AS [وحدة العمل], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) - AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [زمن الدورة بالأيام] END) AS [الانحراف بالأيام] FROM {facts} GROUP BY [وحدة العمل] ORDER BY [الانحراف بالأيام] DESC",
+          "xKey": "وحدة العمل",
+          "series": [
+            {
+              "key": "الانحراف بالأيام",
+              "label": "الانحراف بالأيام"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التسويق",
+              "المبيعات",
+              "نجاح العملاء",
+              "وحدة التسليم",
+              "وحدة البيانات",
+              "وحدة المنصات"
+            ],
+            "series": [
+              [
+                0.7,
+                0.5,
+                0.1,
+                -0.2,
+                -0.4,
+                -0.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "مؤشرات التشغيل حسب القسم",
+          "type": "table",
+          "span": 12,
+          "table": "facts",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة التسليم في الموعد] END) AS [التسليم في الموعد ٪], AVG(CASE WHEN [السيناريو] = N'موازنة' THEN [نسبة التسليم في الموعد] END) AS [التسليم الموازن ٪], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [نسبة توافر النظام] END) AS [توافر النظام ٪], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [تذاكر الدعم] END) AS [تذاكر الدعم], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [تذاكر الدعم] END) AS [تذاكر الدعم الموازنة], AVG(CASE WHEN [السيناريو] = N'فعلي' THEN [زمن الدورة بالأيام] END) AS [زمن الدورة بالأيام] FROM {facts} GROUP BY [القسم] ORDER BY [القسم]",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "التسليم في الموعد ٪",
+                "number"
+              ],
+              [
+                "التسليم الموازن ٪",
+                "number"
+              ],
+              [
+                "توافر النظام ٪",
+                "number"
+              ],
+              [
+                "تذاكر الدعم",
+                "number"
+              ],
+              [
+                "تذاكر الدعم الموازنة",
+                "number"
+              ],
+              [
+                "زمن الدورة بالأيام",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التجاري",
+                "91.2",
+                "91.5",
+                "99.4",
+                "21,600",
+                "20,700",
+                "6.9"
+              ],
+              [
+                "التقنية",
+                "93.8",
+                "91.5",
+                "99.8",
+                "17,900",
+                "17,600",
+                "5.8"
+              ],
+              [
+                "العمليات",
+                "92.3",
+                "91.5",
+                "99.6",
+                "18,700",
+                "17,800",
+                "6.2"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
