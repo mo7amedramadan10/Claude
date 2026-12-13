@@ -43,6 +43,7 @@
   // يكتب النص في أول قطعة تحمله (فيبقى تنسيقها: حجم الخط ولونه في قطع PowerPoint مثلًا) ويفرّغ الباقي
   function setText(el, t) {
     if (!el) return;
+    if (!t && EMPTIED) EMPTIED.add(el);
     var nodes = [], w = el.ownerDocument.createTreeWalker(el, 4); for (var n; (n = w.nextNode());) if (n.nodeValue.trim()) nodes.push(n);
     if (!nodes.length) { if (t) el.textContent = t; return; }
     // نص القالب على أسطر يفصلها <br>: النص الجديد يُوزَّع على العدد نفسه من الأسطر بالكلمات
@@ -87,7 +88,7 @@
     if (/<[a-z]/i.test(rest)) return html;
     return html.slice(0, i) + MARK + html.slice(i);
   }
-  var STATIC = null, OURS = null, LOCK = null;
+  var STATIC = null, OURS = null, LOCK = null, EMPTIED = null;
   // نص وضعه المُركِّب من بيانات اللوحة (تسمية مؤشر أو رسمة، عنوان الغلاف): لا يُرسل لكاتب النصوص
   function lock(e) { if (LOCK && e) LOCK.add(e); return e; }
   // عنوان عنصر اللوحة الموضوع في كل قيمة/بلوك: يُعطى لكاتب النصوص «أقربَ عنصر» لكل خانة (تسمية بطاقة لم يتعرّف عليها القياس مثلًا)
@@ -402,6 +403,35 @@
     });
     return slots;
   }
+  // صندوق من القالب (إطار أو خلفية) فرغ كل نصه بعد التركيب أو كتابة النصوص — رقم زائف فُرِّغ وتسميته أُخفيت — يُخفى حتى لا يبقى مستطيل فارغ.
+  // الصناديق الزخرفية التي لم يكن فيها نص أصلًا لا تُمس (لا أبناء نصية فيها).
+  var BOXTXT = /^(B|STRONG|SPAN|P|H[1-6]|EM|I|SMALL|LABEL|DIV)$/;
+  function emptyBoxes(win, out, activeCls) {
+    var n = 0;
+    function shown(x) { var cs = win.getComputedStyle(x); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity !== 0; }
+    function boxed(cs) { var bw = ['Top', 'Right', 'Bottom', 'Left'].some(function (k) { return parseFloat(cs['border' + k + 'Width']) > 0 && cs['border' + k + 'Style'] !== 'none'; }); return bw || !!hex(cs.backgroundColor) || (cs.backgroundImage && cs.backgroundImage !== 'none'); }
+    for (var j = 0; j < out.length; j++) {
+      if (!showOnly(win, out, j, activeCls)) continue;
+      out.forEach(function (c, k) { if (k !== j && c.__saved) { if (c.__saved.st == null) c.removeAttribute('style'); else c.setAttribute('style', c.__saved.st); } });
+      var c = out[j], frame = c.querySelector('.frame') || c, F = frame.getBoundingClientRect(), A = Math.max(1, F.width * F.height);
+      [].forEach.call(frame.querySelectorAll('*'), function (e) {
+        if (!isHtml(e) || e === frame || (LOCK && LOCK.has(e)) || !shown(e)) return;
+        if (e.closest('[data-jeem-chart],[data-jeem-value],[data-jeem-parked]') || e.querySelector('[data-jeem-chart],[data-jeem-value],[data-jeem-motion-embed]')) return;
+        var r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.width * r.height > A * 0.35) return;
+        var kids = [].filter.call(e.querySelectorAll('*'), function (x) { return isHtml(x) && BOXTXT.test(x.tagName); });
+        // كان فيه نص أصلًا: نص باقٍ (مخفي) أو عنصر فرّغه المُركِّب — وإلا فهو زخرفة (شريط تقدّم، خط) لا تُمس
+        if (!kids.length || !((e.textContent || '').trim() || kids.some(function (x) { return EMPTIED.has(x); }))) return;
+        var tw = e.ownerDocument.createTreeWalker(e, 4), live = false;
+        for (var tn; !live && (tn = tw.nextNode());) if (tn.nodeValue.trim() && shown(tn.parentElement)) live = true;
+        if (live) return;
+        if ([].some.call(e.querySelectorAll('img,svg,canvas,video,iframe,picture'), function (x) { return shown(x) && x.getBoundingClientRect().width > 4; })) return;
+        if (!boxed(win.getComputedStyle(e))) return;
+        ghost(e); n++;
+      });
+    }
+    restoreSlides(out);
+    return n;
+  }
   // إظهار شريحة واحدة من المركّبة للقياس (أصناف التفعيل، وإلغاء إخفاء مضمّن مؤقتًا)؛ restore يعيد الأصناف والأنماط كما كانت
   function showOnly(win, out, j, activeCls) {
     out.forEach(function (c, k) {
@@ -554,7 +584,7 @@
     try {
       await loaded; await wait(700);
       var win = f.contentWindow, doc = f.contentDocument;
-      STATIC = win.__jeemStatic || null; OURS = new WeakSet(); LOCK = new WeakSet(); ITEM = new WeakMap();
+      STATIC = win.__jeemStatic || null; OURS = new WeakSet(); LOCK = new WeakSet(); EMPTIED = new WeakSet(); ITEM = new WeakMap();
       try { await doc.fonts.ready; } catch (e) { /* */ }
       var kill = doc.createElement('style'); kill.id = 'jc-style';
       kill.textContent = '#jeem-strip{display:none!important}html{--jeem-strip-w:0px!important;--jeem-strip-h:0px!important}*,*::before,*::after{transition:none!important;animation:none!important}';
@@ -706,6 +736,7 @@
         var r3 = await rewriteTexts(win, doc, out, activeCls, opts, L);
         texts = r3.texts; fixed = r3.fixed; r3.notes.forEach(function (x) { notes.push(x); });
       }
+      try { emptyBoxes(win, out, activeCls); } catch (e) { /* فحص تجميلي: فشله لا يوقف التحويل */ }
       // تسلسل الصفحة بلا آثار المُركِّب وعُدّة المصغّرات وملاءمة الشرائح، وبلا ما أنشأته سكربتات القالب (تعيد إنشاءه عند التحميل)
       if (STATIC) [].slice.call(doc.body.querySelectorAll('*')).reverse().forEach(function (e) { if (!isStatic(e) && e.parentNode && !(e.closest && e.closest('[data-jeem-chart]'))) e.remove(); });
       var mk = doc.getElementById('jc-mark'); if (mk) mk.remove();

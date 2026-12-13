@@ -12210,6 +12210,27 @@ function ffslLoadThumbs(html) {
   const fit = () => frames.forEach(f => { const w = f.parentElement.clientWidth; if (w) f.parentElement.style.setProperty('--ffsl-k', (w / 1280).toFixed(4)); });
   fit(); if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(el('ffsl-body')); }
 }
+// مصغّرة الصفحة الأولى لكل نموذج في قائمة «من نماذج أخرى»: صفحة النموذج تُجلب عند ظهور بطاقته فقط (كسولًا، ثلاث في وقت واحد)
+function ffslLoadTplThumbs(all) {
+  const frames = [...el('ffsl-body').querySelectorAll('.ffsl-tpl .ffsl-tv iframe')];
+  const queue = [], gen = (FFSL.gen = (FFSL.gen || 0) + 1); let running = 0;
+  const lang = ffslLang();
+  const pump = () => {
+    while (running < 3 && queue.length && gen === FFSL.gen) {
+      const f = queue.shift(), t = all.find(x => x.key === f.dataset.k); running++;
+      let done = false; const fin = () => { if (done) return; done = true; running--; pump(); };
+      ffTemplatePageHtml(t, lang === 'en' && t && t.pageEn ? 'en' : 'ar').then(html => {
+        if (gen !== FFSL.gen || !html || !f.isConnected) { fin(); return; }
+        f.addEventListener('load', () => setTimeout(fin, 120), { once: true }); setTimeout(fin, 4000);
+        f.srcdoc = ffslThumbDoc(html, 0);
+      }).catch(fin);
+    }
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); pump(); } }), { root: el('ffsl-body'), rootMargin: '200px' });
+  frames.forEach(f => io.observe(f));
+  const fit = () => frames.forEach(f => { const w = f.parentElement.clientWidth; if (w) f.parentElement.style.setProperty('--ffsl-k', (w / 1280).toFixed(4)); });
+  fit(); if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(el('ffsl-body')); }
+}
 async function ffslRender() {
   document.querySelectorAll('[data-ffsl-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.ffslTab === FFSL.tab ? 'true' : 'false'));
   const body = el('ffsl-body'); el('ffsl-status').textContent = '';
@@ -12234,9 +12255,10 @@ async function ffslRender() {
     const list = cat === 'all' ? found : found.filter(t => (t.category || 'general') === cat);
     body.innerHTML = `<input type="search" id="ffsl-q" class="ffsl-q" placeholder="ابحث في نماذج الشرائح…" value="${esc(FFSL.q)}" aria-label="بحث في النماذج">
       <div class="ffsl-cats" role="group" aria-label="تصنيف النماذج">${cats.map(([k, name]) => `<button type="button" class="ffsl-cat" data-ffsl-cat="${k}" aria-pressed="${k === cat}">${esc(name)} <span class="ffsl-cat-n">${k === 'all' ? found.length : count(k)}</span></button>`).join('')}</div>
-      <div class="ffsl-tpls">${list.map(t => `<button type="button" class="ffsl-tpl" data-ffsl-tpl="${esc(t.key)}"><span class="ffsl-ic" aria-hidden="true">${esc(t.icon || '🖼️')}</span><span><b>${esc(ffslLang() === 'en' && t.nameEn ? t.nameEn : t.name)}</b><small class="muted">${esc(t.description || '')}</small></span>${FF.design && FF.design.templateKey === t.key ? '<em>نموذج هذا العرض</em>' : ''}</button>`).join('') || '<p class="muted">لا نماذج تطابق البحث.</p>'}</div>`;
+      <div class="ffsl-tpls">${list.map(t => `<button type="button" class="ffsl-tpl" data-ffsl-tpl="${esc(t.key)}"><span class="ffsl-tv" aria-hidden="true"><iframe tabindex="-1" sandbox="allow-scripts" data-k="${esc(t.key)}"></iframe></span><span><b>${esc(ffslLang() === 'en' && t.nameEn ? t.nameEn : t.name)}</b><small class="muted">${esc(t.description || '')}</small></span>${FF.design && FF.design.templateKey === t.key ? '<em>نموذج هذا العرض</em>' : ''}</button>`).join('') || '<p class="muted">لا نماذج تطابق البحث.</p>'}</div>`;
     const qi = el('ffsl-q'); qi.addEventListener('input', () => { FFSL.q = qi.value; const pos = qi.selectionStart; ffslRender().then(() => { const n = el('ffsl-q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); });
     body.querySelectorAll('[data-ffsl-tpl]').forEach(b => b.addEventListener('click', () => { FFSL.tpl = all.find(t => t.key === b.dataset.ffslTpl); ffslRender(); }));
+    ffslLoadTplThumbs(all);
     body.querySelectorAll('[data-ffsl-cat]').forEach(b => b.addEventListener('click', () => { FFSL.cat = b.dataset.ffslCat; ffslRender().then(() => { const n = body.querySelector(`[data-ffsl-cat="${FFSL.cat}"]`); if (n) n.focus(); }); }));
     return;
   }
