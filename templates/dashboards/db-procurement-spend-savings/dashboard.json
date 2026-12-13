@@ -1,0 +1,1333 @@
+{
+  "id": "db-procurement-spend-savings",
+  "category": "procurement",
+  "name": "الإنفاق والوفورات وأداء الموردين",
+  "nameEn": "Procurement Spend, Savings & Supplier Performance",
+  "description": "متابعة إنفاق المشتريات مقابل الموازنة والوفورات المحققة، والإنفاق خارج العقود، والفواتير والمدفوعات المعلقة، وأداء الموردين في التسليم والمخاطر والاستدامة",
+  "descriptionEn": "Track procurement spend against budget, achieved savings, maverick spend, overdue invoices and payments, and supplier delivery, risk and sustainability performance",
+  "similar": [],
+  "tables": [
+    {
+      "key": "pos",
+      "name": "أوامر الشراء",
+      "grain": "صف لكل أمر شراء (من نظام المشتريات)",
+      "columns": [
+        {
+          "name": "رقم أمر الشراء",
+          "type": "text",
+          "note": "معرّف أمر الشراء الفريد في نظام المشتريات.",
+          "key": true,
+          "concept": "record_id"
+        },
+        {
+          "name": "تاريخ أمر الشراء",
+          "type": "date",
+          "note": "تاريخ إصدار أمر الشراء.",
+          "concept": "date"
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "note": "القسم الطالب الذي يتحمّل الإنفاق.",
+          "concept": "department"
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "note": "فئة المشتريات (برمجيات، أجهزة، خدمات مهنية…).",
+          "concept": "product"
+        },
+        {
+          "name": "الفئة الفرعية",
+          "type": "text",
+          "note": "الفئة الفرعية أو البند داخل الفئة."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "note": "اسم المورد المنفّذ لأمر الشراء.",
+          "concept": "supplier"
+        },
+        {
+          "name": "دولة المورد",
+          "type": "text",
+          "note": "دولة المورد."
+        },
+        {
+          "name": "منطقة المورد",
+          "type": "text",
+          "note": "المنطقة الجغرافية للمورد (أوروبا، آسيا…).",
+          "concept": "region"
+        },
+        {
+          "name": "حالة المورد",
+          "type": "text",
+          "note": "تصنيف المورد في قائمة الموردين.",
+          "values": [
+            "مفضل",
+            "معتمد",
+            "مشروط"
+          ]
+        },
+        {
+          "name": "مستوى مخاطر المورد",
+          "type": "text",
+          "note": "تقييم مخاطر المورد في نظام إدارة الموردين.",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ]
+        },
+        {
+          "name": "مورد محلي",
+          "type": "text",
+          "note": "هل المورد محلي أم دولي.",
+          "values": [
+            "محلي",
+            "دولي"
+          ]
+        },
+        {
+          "name": "درجة الاستدامة",
+          "type": "number",
+          "note": "درجة الحوكمة البيئية والاجتماعية للمورد (0–100) من نظام تقييم الموردين."
+        },
+        {
+          "name": "نوع العقد",
+          "type": "text",
+          "note": "نوع العقد الذي صدر أمر الشراء بموجبه.",
+          "values": [
+            "شراء فوري",
+            "عقد طويل الأجل",
+            "اتفاقية إطارية",
+            "عقد توريد رئيسي"
+          ]
+        },
+        {
+          "name": "مصدر وحيد",
+          "type": "text",
+          "note": "هل للبند مورد وحيد بلا بديل.",
+          "values": [
+            "نعم",
+            "لا"
+          ]
+        },
+        {
+          "name": "خارج العقود",
+          "type": "text",
+          "note": "هل تم الشراء خارج العقود والقنوات المعتمدة.",
+          "values": [
+            "نعم",
+            "لا"
+          ]
+        },
+        {
+          "name": "الموازنة",
+          "type": "number",
+          "note": "الموازنة المعتمدة لأمر الشراء.",
+          "concept": "budget"
+        },
+        {
+          "name": "الإنفاق",
+          "type": "number",
+          "note": "المبلغ المصروف فعليًا على أمر الشراء.",
+          "concept": "cost"
+        },
+        {
+          "name": "الوفورات",
+          "type": "number",
+          "note": "الوفورات المحققة من التفاوض على أمر الشراء (قد تكون سالبة)."
+        },
+        {
+          "name": "تاريخ التسليم المتوقع",
+          "type": "date",
+          "note": "تاريخ التسليم المتفق عليه.",
+          "concept": "due_date"
+        },
+        {
+          "name": "تاريخ التسليم الفعلي",
+          "type": "date",
+          "note": "تاريخ استلام البضاعة أو الخدمة فعليًا."
+        },
+        {
+          "name": "حالة الفاتورة",
+          "type": "text",
+          "note": "حالة فاتورة المورد.",
+          "values": [
+            "مدفوعة",
+            "قيد المراجعة",
+            "متأخرة",
+            "متنازع عليها"
+          ]
+        },
+        {
+          "name": "نوع المطابقة",
+          "type": "text",
+          "note": "نوع مطابقة الفاتورة مع أمر الشراء والاستلام.",
+          "values": [
+            "مطابقة ثلاثية",
+            "مطابقة ثنائية",
+            "بلا مطابقة"
+          ]
+        },
+        {
+          "name": "شروط الدفع",
+          "type": "text",
+          "note": "مدة السداد المتفق عليها.",
+          "values": [
+            "30 يومًا",
+            "45 يومًا",
+            "60 يومًا"
+          ]
+        },
+        {
+          "name": "حالة الدفع",
+          "type": "text",
+          "note": "حالة سداد مستحق المورد.",
+          "values": [
+            "مدفوع",
+            "قيد الانتظار",
+            "معلّق",
+            "متأخر"
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ أمر الشراء",
+      "table": "pos",
+      "column": "تاريخ أمر الشراء"
+    },
+    {
+      "label": "القسم",
+      "table": "pos",
+      "column": "القسم"
+    },
+    {
+      "label": "الفئة",
+      "table": "pos",
+      "column": "الفئة"
+    },
+    {
+      "label": "الفئة الفرعية",
+      "table": "pos",
+      "column": "الفئة الفرعية"
+    },
+    {
+      "label": "منطقة المورد",
+      "table": "pos",
+      "column": "منطقة المورد"
+    },
+    {
+      "label": "دولة المورد",
+      "table": "pos",
+      "column": "دولة المورد"
+    },
+    {
+      "label": "مستوى مخاطر المورد",
+      "table": "pos",
+      "column": "مستوى مخاطر المورد"
+    },
+    {
+      "label": "مورد محلي",
+      "table": "pos",
+      "column": "مورد محلي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الإنفاق والموازنة",
+      "widgets": [
+        {
+          "title": "إجمالي الإنفاق",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'إجمالي الإنفاق' AS label, SUM([الإنفاق]) AS value FROM {pos}",
+          "sample": {
+            "value": "812.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إجمالي الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'إجمالي الموازنة' AS label, SUM([الموازنة]) AS value FROM {pos}",
+          "sample": {
+            "value": "846.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الوفورات المحققة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'الوفورات المحققة' AS label, SUM([الوفورات]) AS value FROM {pos}",
+          "sample": {
+            "value": "87.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الوفورات",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'نسبة الوفورات' AS label, 100.0 * SUM([الوفورات]) / NULLIF(SUM([الإنفاق]) + SUM([الوفورات]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "9.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "دقة الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'دقة الموازنة' AS label, 100.0 - 100.0 * ABS(SUM([الإنفاق]) - SUM([الموازنة])) / NULLIF(SUM([الموازنة]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "95.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد أوامر الشراء",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'عدد أوامر الشراء' AS label, COUNT(DISTINCT [رقم أمر الشراء]) AS value FROM {pos}",
+          "sample": {
+            "value": "4,380"
+          }
+        },
+        {
+          "title": "الإنفاق مقابل الموازنة حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT CAST(YEAR([تاريخ أمر الشراء]) AS NVARCHAR(4)) AS [السنة], SUM([الموازنة]) AS [الموازنة], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} WHERE [تاريخ أمر الشراء] IS NOT NULL GROUP BY CAST(YEAR([تاريخ أمر الشراء]) AS NVARCHAR(4)) ORDER BY CAST(YEAR([تاريخ أمر الشراء]) AS NVARCHAR(4))",
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                268.1,
+                284.6,
+                294.2
+              ],
+              [
+                259.7,
+                272.3,
+                280.4
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            },
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "اتجاه الإنفاق الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ أمر الشراء], 126) AS [الشهر], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} WHERE [تاريخ أمر الشراء] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ أمر الشراء], 126) ORDER BY CONVERT(char(7), [تاريخ أمر الشراء], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                21.4,
+                19.8,
+                24.6,
+                22.1,
+                25.3,
+                23.7
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الشهر",
+          "yKey": "الإنفاق",
+          "look": {
+            "area": true
+          }
+        },
+        {
+          "title": "الإنفاق حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} GROUP BY [القسم] ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "x": [
+              "العمليات",
+              "التسويق",
+              "تقنية المعلومات",
+              "المالية",
+              "الموارد البشرية",
+              "المرافق"
+            ],
+            "series": [
+              [
+                148.2,
+                131.5,
+                126.8,
+                104.3,
+                98.7,
+                72.4
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "القسم",
+          "yKey": "الإنفاق",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "أعلى الفئات إنفاقًا",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} GROUP BY [الفئة] ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "x": [
+              "البرمجيات",
+              "الخدمات المهنية",
+              "التسويق",
+              "الأجهزة",
+              "التدريب"
+            ],
+            "series": [
+              [
+                271.6,
+                158.4,
+                121.9,
+                108.2,
+                84.5
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الفئة",
+          "yKey": "الإنفاق",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "توزيع الموازنة حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT TOP 8 [الفئة] AS label, SUM([الموازنة]) AS value FROM {pos} GROUP BY [الفئة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "البرمجيات",
+              "الخدمات المهنية",
+              "التسويق",
+              "الأجهزة",
+              "أخرى"
+            ],
+            "values": [
+              281.3,
+              165.7,
+              128.4,
+              112.6,
+              158.9
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الموازنة مقابل الإنفاق حسب الفئة الفرعية",
+          "type": "bar",
+          "span": 8,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [الفئة الفرعية] AS [الفئة الفرعية], SUM([الموازنة]) AS [الموازنة], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} GROUP BY [الفئة الفرعية] ORDER BY SUM([الإنفاق]) DESC",
+          "sample": {
+            "x": [
+              "التراخيص",
+              "الاستشارات",
+              "الخوادم",
+              "الحملات",
+              "الصيانة"
+            ],
+            "series": [
+              [
+                142.5,
+                98.1,
+                74.3,
+                66.8,
+                41.2
+              ],
+              [
+                136.9,
+                101.4,
+                70.6,
+                63.9,
+                43.5
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الفئة الفرعية",
+          "series": [
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            },
+            {
+              "key": "الإنفاق",
+              "label": "الإنفاق"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الوفورات حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([الوفورات]) AS [الوفورات] FROM {pos} GROUP BY [الفئة] ORDER BY [الوفورات] DESC",
+          "sample": {
+            "x": [
+              "البرمجيات",
+              "الخدمات المهنية",
+              "التسويق",
+              "الأجهزة",
+              "التدريب"
+            ],
+            "series": [
+              [
+                31.2,
+                18.6,
+                12.4,
+                11.8,
+                7.1
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الفئة",
+          "yKey": "الوفورات",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "نسبة الوفورات حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], 100.0 * SUM([الوفورات]) / NULLIF(SUM([الإنفاق]) + SUM([الوفورات]), 0) AS [نسبة الوفورات] FROM {pos} GROUP BY [الفئة] ORDER BY [نسبة الوفورات] DESC",
+          "sample": {
+            "x": [
+              "البرمجيات",
+              "الخدمات المهنية",
+              "التسويق",
+              "الأجهزة",
+              "التدريب"
+            ],
+            "series": [
+              [
+                10.3,
+                10.5,
+                9.2,
+                9.8,
+                7.8
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "الفئة",
+          "yKey": "نسبة الوفورات",
+          "look": {
+            "orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الامتثال والمدفوعات",
+      "widgets": [
+        {
+          "title": "الإنفاق خارج العقود",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'الإنفاق خارج العقود' AS label, 100.0 * SUM(CASE WHEN [خارج العقود] = N'نعم' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "11.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أوامر خارج العقود",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'أوامر خارج العقود' AS label, SUM(CASE WHEN [خارج العقود] = N'نعم' THEN 1 ELSE 0 END) AS value FROM {pos}",
+          "sample": {
+            "value": "512"
+          }
+        },
+        {
+          "title": "تغطية العقود",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'تغطية العقود' AS label, 100.0 * SUM(CASE WHEN [نوع العقد] <> N'شراء فوري' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "58.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تركز المصدر الوحيد",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'تركز المصدر الوحيد' AS label, 100.0 * SUM(CASE WHEN [مصدر وحيد] = N'نعم' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "13.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الفواتير المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'نسبة الفواتير المتأخرة' AS label, 100.0 * SUM(CASE WHEN [حالة الفاتورة] = N'متأخرة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "16.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المدفوعات المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'نسبة المدفوعات المتأخرة' AS label, 100.0 * SUM(CASE WHEN [حالة الدفع] = N'متأخر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "13.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الفواتير بلا مطابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'الفواتير بلا مطابقة' AS label, 100.0 * SUM(CASE WHEN [نوع المطابقة] = N'بلا مطابقة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "24.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المدفوعات المعلقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'المدفوعات المعلقة' AS label, SUM(CASE WHEN [حالة الدفع] <> N'مدفوع' THEN [الإنفاق] ELSE 0 END) AS value FROM {pos}",
+          "sample": {
+            "value": "421.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "اتجاه الإنفاق خارج العقود",
+          "type": "line",
+          "span": 8,
+          "table": "pos",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ أمر الشراء], 126) AS [الشهر], SUM(CASE WHEN [خارج العقود] = N'نعم' THEN [الإنفاق] ELSE 0 END) AS [الإنفاق خارج العقود] FROM {pos} WHERE [تاريخ أمر الشراء] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ أمر الشراء], 126) ORDER BY CONVERT(char(7), [تاريخ أمر الشراء], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                2.6,
+                2.1,
+                3.2,
+                2.4,
+                2.9,
+                2.7
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الشهر",
+          "yKey": "الإنفاق خارج العقود"
+        },
+        {
+          "title": "أوامر الشراء حسب نوع العقد",
+          "type": "pie",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT [نوع العقد] AS label, COUNT(*) AS value FROM {pos} GROUP BY [نوع العقد] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "شراء فوري",
+              "عقد طويل الأجل",
+              "عقد توريد رئيسي",
+              "اتفاقية إطارية"
+            ],
+            "values": [
+              2140,
+              760,
+              745,
+              735
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "نسبة الإنفاق خارج العقود حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], 100.0 * SUM(CASE WHEN [خارج العقود] = N'نعم' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS [النسبة] FROM {pos} GROUP BY [القسم] ORDER BY [النسبة] DESC",
+          "sample": {
+            "x": [
+              "المشتريات",
+              "التسويق",
+              "المرافق",
+              "المالية",
+              "تقنية المعلومات",
+              "المبيعات"
+            ],
+            "series": [
+              [
+                13.8,
+                12.9,
+                12.2,
+                11.6,
+                10.9,
+                10.4
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "القسم",
+          "yKey": "النسبة",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الإنفاق خارج العقود حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM(CASE WHEN [خارج العقود] = N'نعم' THEN [الإنفاق] ELSE 0 END) AS [الإنفاق خارج العقود] FROM {pos} GROUP BY [الفئة] ORDER BY [الإنفاق خارج العقود] DESC",
+          "sample": {
+            "x": [
+              "التسويق",
+              "البرمجيات",
+              "الخدمات المهنية",
+              "الأجهزة",
+              "التدريب"
+            ],
+            "series": [
+              [
+                18.4,
+                17.9,
+                16.2,
+                9.8,
+                7.5
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "الفئة",
+          "yKey": "الإنفاق خارج العقود",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "حالة الفواتير",
+          "type": "pie",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT [حالة الفاتورة] AS label, COUNT(*) AS value FROM {pos} GROUP BY [حالة الفاتورة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "قيد المراجعة",
+              "مدفوعة",
+              "متأخرة",
+              "متنازع عليها"
+            ],
+            "values": [
+              1720,
+              1390,
+              718,
+              552
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "نسبة الفواتير المتأخرة حسب نوع المطابقة",
+          "type": "bar",
+          "span": 8,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [نوع المطابقة] AS [نوع المطابقة], 100.0 * SUM(CASE WHEN [حالة الفاتورة] = N'متأخرة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [النسبة] FROM {pos} GROUP BY [نوع المطابقة] ORDER BY [النسبة] DESC",
+          "sample": {
+            "x": [
+              "مطابقة ثلاثية",
+              "مطابقة ثنائية",
+              "بلا مطابقة"
+            ],
+            "series": [
+              [
+                11.7,
+                15.8,
+                22.9
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "نوع المطابقة",
+          "yKey": "النسبة",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "نسبة المدفوعات المتأخرة حسب شروط الدفع",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [شروط الدفع] AS [شروط الدفع], 100.0 * SUM(CASE WHEN [حالة الدفع] = N'متأخر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [النسبة] FROM {pos} GROUP BY [شروط الدفع] ORDER BY [شروط الدفع]",
+          "sample": {
+            "x": [
+              "30 يومًا",
+              "45 يومًا",
+              "60 يومًا"
+            ],
+            "series": [
+              [
+                13.6,
+                14.2,
+                11.5
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "شروط الدفع",
+          "yKey": "النسبة",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "المدفوعات غير المسددة حسب الحالة",
+          "type": "pie",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT [حالة الدفع] AS label, SUM([الإنفاق]) AS value FROM {pos} WHERE [حالة الدفع] <> N'مدفوع' GROUP BY [حالة الدفع] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "قيد الانتظار",
+              "معلّق",
+              "متأخر"
+            ],
+            "values": [
+              204.6,
+              118.3,
+              98.9
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء الموردين",
+      "widgets": [
+        {
+          "title": "التسليم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'التسليم في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "66.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط مدة التوريد",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'متوسط مدة التوريد' AS label, AVG(CAST(DATEDIFF(day, [تاريخ أمر الشراء], [تاريخ التسليم الفعلي]) AS FLOAT)) AS value FROM {pos}",
+          "sample": {
+            "value": "33.5",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "تغطية الموردين المفضلين",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'تغطية الموردين المفضلين' AS label, 100.0 * SUM(CASE WHEN [حالة المورد] = N'مفضل' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "31.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط درجة الاستدامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'متوسط درجة الاستدامة' AS label, SUM([درجة الاستدامة] * [الإنفاق]) / NULLIF(SUM(CASE WHEN [درجة الاستدامة] IS NOT NULL THEN [الإنفاق] END), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "62.4"
+          }
+        },
+        {
+          "title": "إنفاق الموردين عالي المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'إنفاق الموردين عالي المخاطر' AS label, 100.0 * SUM(CASE WHEN [مستوى مخاطر المورد] = N'مرتفع' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS value FROM {pos}",
+          "sample": {
+            "value": "7.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "pos",
+          "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT [المورد]) AS value FROM {pos}",
+          "sample": {
+            "value": "18"
+          }
+        },
+        {
+          "title": "مدة التوريد مقابل التسليم في الموعد حسب المورد",
+          "type": "scatter",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [المورد] AS label, AVG(CAST(DATEDIFF(day, [تاريخ أمر الشراء], [تاريخ التسليم الفعلي]) AS FLOAT)) AS x, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS y FROM {pos} GROUP BY [المورد] ORDER BY SUM([الإنفاق]) DESC",
+          "sample": {
+            "points": [
+              [
+                "المورد أ",
+                31.8,
+                69.2
+              ],
+              [
+                "المورد ب",
+                34.6,
+                63.5
+              ],
+              [
+                "المورد ج",
+                36.1,
+                61.8
+              ],
+              [
+                "المورد د",
+                33.0,
+                67.4
+              ],
+              [
+                "المورد هـ",
+                35.4,
+                64.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى الموردين إنفاقًا",
+          "type": "bar",
+          "span": 6,
+          "table": "pos",
+          "sql": "SELECT TOP 10 [المورد] AS [المورد], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} GROUP BY [المورد] ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                72.4,
+                68.9,
+                65.1,
+                61.7,
+                58.3
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "المورد",
+          "yKey": "الإنفاق",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الإنفاق حسب منطقة المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [منطقة المورد] AS [منطقة المورد], SUM([الإنفاق]) AS [الإنفاق] FROM {pos} GROUP BY [منطقة المورد] ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "x": [
+              "أوروبا",
+              "آسيا",
+              "الأمريكتان",
+              "أوقيانوسيا"
+            ],
+            "series": [
+              [
+                371.5,
+                268.2,
+                107.9,
+                64.8
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "منطقة المورد",
+          "yKey": "الإنفاق",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الوفورات حسب دولة المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT TOP 12 [دولة المورد] AS [دولة المورد], SUM([الوفورات]) AS [الوفورات] FROM {pos} GROUP BY [دولة المورد] ORDER BY [الوفورات] DESC",
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                7.9,
+                7.1,
+                6.4,
+                5.8,
+                5.2
+              ]
+            ],
+            "unit": "مليون"
+          },
+          "xKey": "دولة المورد",
+          "yKey": "الوفورات",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الإنفاق حسب مستوى المخاطر",
+          "type": "pie",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT [مستوى مخاطر المورد] AS label, SUM([الإنفاق]) AS value FROM {pos} GROUP BY [مستوى مخاطر المورد] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "منخفض",
+              "متوسط",
+              "مرتفع"
+            ],
+            "values": [
+              497.2,
+              256.7,
+              58.5
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب مستوى المخاطر",
+          "type": "bar",
+          "span": 4,
+          "table": "pos",
+          "sql": "SELECT TOP 20 [مستوى مخاطر المورد] AS [مستوى المخاطر], AVG(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN CAST(DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) AS FLOAT) END) AS [متوسط أيام التأخير] FROM {pos} GROUP BY [مستوى مخاطر المورد] ORDER BY [متوسط أيام التأخير] DESC",
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "series": [
+              [
+                4.6,
+                4.1,
+                3.7
+              ]
+            ],
+            "unit": "يوم"
+          },
+          "xKey": "مستوى المخاطر",
+          "yKey": "متوسط أيام التأخير",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "نسبة التأخر في التسليم حسب الفئة",
+          "type": "bar",
+          "span": 8,
+          "table": "pos",
+          "sql": "SELECT TOP 12 [الفئة] AS [الفئة], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة التأخر] FROM {pos} GROUP BY [الفئة] ORDER BY [نسبة التأخر] DESC",
+          "sample": {
+            "x": [
+              "الصيانة",
+              "التسويق",
+              "الأجهزة",
+              "التدريب",
+              "اللوجستيات",
+              "البرمجيات"
+            ],
+            "series": [
+              [
+                37.2,
+                36.4,
+                35.1,
+                34.6,
+                33.8,
+                31.5
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "الفئة",
+          "yKey": "نسبة التأخر",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "الموردون المفضلون مقابل غيرهم",
+          "type": "table",
+          "span": 12,
+          "table": "pos",
+          "sql": "SELECT CASE WHEN [حالة المورد] = N'مفضل' THEN N'مفضل' ELSE N'غير مفضل' END AS [الموردون], SUM([الإنفاق]) AS [الإنفاق], 100.0 * SUM(CASE WHEN [خارج العقود] = N'لا' THEN [الإنفاق] ELSE 0 END) / NULLIF(SUM([الإنفاق]), 0) AS [الإنفاق الملتزم ٪], 100.0 * SUM(CASE WHEN [حالة الفاتورة] = N'متنازع عليها' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [الفواتير المتنازع عليها ٪], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد ٪], AVG([درجة الاستدامة]) AS [درجة الاستدامة], AVG(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN CAST(DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) AS FLOAT) END) AS [متوسط أيام التأخير], AVG(CAST(DATEDIFF(day, [تاريخ أمر الشراء], [تاريخ التسليم الفعلي]) AS FLOAT)) AS [متوسط مدة التوريد] FROM {pos} GROUP BY CASE WHEN [حالة المورد] = N'مفضل' THEN N'مفضل' ELSE N'غير مفضل' END ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموردون",
+                "text"
+              ],
+              [
+                "الإنفاق",
+                "number"
+              ],
+              [
+                "الإنفاق الملتزم ٪",
+                "number"
+              ],
+              [
+                "الفواتير المتنازع عليها ٪",
+                "number"
+              ],
+              [
+                "التسليم في الموعد ٪",
+                "number"
+              ],
+              [
+                "درجة الاستدامة",
+                "number"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "number"
+              ],
+              [
+                "متوسط مدة التوريد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "غير مفضل",
+                "555.6",
+                "86.1",
+                "13.2",
+                "64.9",
+                "61.3",
+                "4.4",
+                "34.8"
+              ],
+              [
+                "مفضل",
+                "256.8",
+                "98.7",
+                "11.9",
+                "62.6",
+                "58.9",
+                "4.0",
+                "33.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "بطاقة أداء الموردين",
+          "type": "table",
+          "span": 12,
+          "table": "pos",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], MAX([دولة المورد]) AS [الدولة], MAX([حالة المورد]) AS [الحالة], MAX([مستوى مخاطر المورد]) AS [المخاطر], SUM([الإنفاق]) AS [الإنفاق], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد ٪], AVG([درجة الاستدامة]) AS [درجة الاستدامة], AVG(CAST(DATEDIFF(day, [تاريخ أمر الشراء], [تاريخ التسليم الفعلي]) AS FLOAT)) AS [مدة التوريد (يوم)] FROM {pos} GROUP BY [المورد] ORDER BY [الإنفاق] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "المخاطر",
+                "text"
+              ],
+              [
+                "الإنفاق",
+                "number"
+              ],
+              [
+                "التسليم في الموعد ٪",
+                "number"
+              ],
+              [
+                "درجة الاستدامة",
+                "number"
+              ],
+              [
+                "مدة التوريد (يوم)",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المورد أ",
+                "الدولة أ",
+                "معتمد",
+                "متوسط",
+                "72.4",
+                "64.8",
+                "61.5",
+                "34.2"
+              ],
+              [
+                "المورد ب",
+                "الدولة ب",
+                "معتمد",
+                "منخفض",
+                "68.9",
+                "67.1",
+                "52.3",
+                "32.8"
+              ],
+              [
+                "المورد ج",
+                "الدولة ج",
+                "مفضل",
+                "منخفض",
+                "65.1",
+                "68.3",
+                "44.7",
+                "35.6"
+              ],
+              [
+                "المورد د",
+                "الدولة د",
+                "مشروط",
+                "مرتفع",
+                "61.7",
+                "60.9",
+                "47.2",
+                "36.9"
+              ],
+              [
+                "المورد هـ",
+                "الدولة هـ",
+                "معتمد",
+                "منخفض",
+                "58.3",
+                "66.2",
+                "83.1",
+                "33.4"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

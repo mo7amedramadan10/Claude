@@ -1,0 +1,1420 @@
+{
+  "id": "db-supply-chain-performance",
+  "category": "supply",
+  "name": "أداء سلسلة الإمداد",
+  "nameEn": "Supply Chain Performance",
+  "description": "متابعة الإيراد وتكلفة البضاعة والربح الإجمالي، والتسليم الكامل في الموعد، ونفاد المخزون ومشكلات الجودة والهدر حسب المورد ومنطقته والفئة، مع أرصدة المستودعات وانتهاء الصلاحية",
+  "descriptionEn": "Track revenue, cost of goods and gross profit, on-time in-full delivery, stockouts, quality issues and waste by supplier, region and category, with warehouse stock and expiry",
+  "similar": [],
+  "tables": [
+    {
+      "key": "orders",
+      "name": "طلبات التوريد",
+      "grain": "صف لكل طلب عميل (من نظام الطلبات والتوزيع)",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "note": "معرّف طلب التوريد الفريد.",
+          "key": true,
+          "concept": "record_id"
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "note": "تاريخ تسجيل الطلب.",
+          "concept": "date"
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "note": "المورد الذي يورّد الطلب.",
+          "concept": "supplier"
+        },
+        {
+          "name": "منطقة المورد",
+          "type": "text",
+          "note": "المنطقة الجغرافية للمورد.",
+          "concept": "region"
+        },
+        {
+          "name": "درجة مخاطر المورد",
+          "type": "number",
+          "note": "درجة مخاطر المورد (0–20) كما يحسبها نظام إدارة الموردين."
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "note": "المستودع الذي خرج منه الطلب."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "note": "فئة المنتج (مشروبات، وجبات خفيفة، ألبان…).",
+          "concept": "product"
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "note": "اسم المنتج أو الصنف."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "note": "شريحة العميل المستلم.",
+          "values": [
+            "سلاسل التجزئة",
+            "المطاعم والفنادق",
+            "متاجر صغيرة",
+            "موزعون",
+            "تجارة إلكترونية"
+          ],
+          "concept": "customer"
+        },
+        {
+          "name": "نوع التخزين",
+          "type": "text",
+          "note": "طريقة تخزين المنتج.",
+          "values": [
+            "عادي",
+            "مبرّد",
+            "مجمّد"
+          ]
+        },
+        {
+          "name": "الكمية المطلوبة",
+          "type": "number",
+          "note": "الكمية التي طلبها العميل."
+        },
+        {
+          "name": "الكمية المسلّمة",
+          "type": "number",
+          "note": "الكمية التي سُلّمت فعليًا."
+        },
+        {
+          "name": "كمية الهدر",
+          "type": "number",
+          "note": "الكمية التالفة أو المهدرة في الطلب."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "note": "قيمة مبيعات الطلب.",
+          "concept": "revenue"
+        },
+        {
+          "name": "تكلفة البضاعة",
+          "type": "number",
+          "note": "تكلفة البضاعة المباعة في الطلب.",
+          "concept": "cost"
+        },
+        {
+          "name": "تاريخ التسليم المتوقع",
+          "type": "date",
+          "note": "تاريخ التسليم المتفق عليه.",
+          "concept": "due_date"
+        },
+        {
+          "name": "تاريخ التسليم الفعلي",
+          "type": "date",
+          "note": "تاريخ التسليم الفعلي."
+        },
+        {
+          "name": "نفاد المخزون",
+          "type": "text",
+          "note": "هل تعذّر تلبية الطلب أو جزء منه لنفاد المخزون.",
+          "values": [
+            "نعم",
+            "لا"
+          ]
+        },
+        {
+          "name": "مشكلة جودة",
+          "type": "text",
+          "note": "هل سُجّلت مشكلة جودة على الطلب.",
+          "values": [
+            "نعم",
+            "لا"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "inventory",
+      "name": "أرصدة المخزون",
+      "grain": "صف لكل منتج في مستودع لكل شهر (من نظام إدارة المستودعات)",
+      "columns": [
+        {
+          "name": "رقم الرصيد",
+          "type": "text",
+          "note": "معرّف سجل الرصيد (منتج في مستودع لشهر).",
+          "key": true,
+          "concept": "record_id"
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "note": "أول يوم في شهر الرصيد.",
+          "concept": "date"
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "note": "اسم المستودع."
+        },
+        {
+          "name": "منطقة المستودع",
+          "type": "text",
+          "note": "المنطقة الجغرافية للمستودع.",
+          "concept": "region"
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "note": "اسم المنتج أو الصنف.",
+          "concept": "product"
+        },
+        {
+          "name": "نوع التخزين",
+          "type": "text",
+          "note": "طريقة تخزين المنتج.",
+          "values": [
+            "عادي",
+            "مبرّد",
+            "مجمّد"
+          ]
+        },
+        {
+          "name": "الرصيد الافتتاحي",
+          "type": "number",
+          "note": "الكمية في بداية الشهر."
+        },
+        {
+          "name": "الكمية المستلمة",
+          "type": "number",
+          "note": "الكمية المستلمة خلال الشهر."
+        },
+        {
+          "name": "الكمية المشحونة",
+          "type": "number",
+          "note": "الكمية المشحونة خلال الشهر."
+        },
+        {
+          "name": "الرصيد الختامي",
+          "type": "number",
+          "note": "الكمية في نهاية الشهر."
+        },
+        {
+          "name": "الكمية منتهية الصلاحية",
+          "type": "number",
+          "note": "الكمية التي انتهت صلاحيتها خلال الشهر."
+        },
+        {
+          "name": "نقطة إعادة الطلب",
+          "type": "number",
+          "note": "الحد الأدنى الذي يستدعي إعادة الطلب كما يضبطه نظام المخزون."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "orders",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "منطقة المورد",
+      "table": "orders",
+      "column": "منطقة المورد"
+    },
+    {
+      "label": "المورد",
+      "table": "orders",
+      "column": "المورد"
+    },
+    {
+      "label": "الفئة",
+      "table": "orders",
+      "column": "الفئة"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "orders",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "المستودع",
+      "table": "orders",
+      "column": "المستودع"
+    },
+    {
+      "label": "شهر الرصيد",
+      "table": "inventory",
+      "column": "الشهر"
+    },
+    {
+      "label": "منطقة المستودع",
+      "table": "inventory",
+      "column": "منطقة المستودع"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة تنفيذية",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الإيراد' AS label, SUM([الإيراد]) AS value FROM {orders}",
+          "sample": {
+            "value": "342.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة البضاعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'تكلفة البضاعة' AS label, SUM([تكلفة البضاعة]) AS value FROM {orders}",
+          "sample": {
+            "value": "221.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الربح الإجمالي' AS label, SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS value FROM {orders}",
+          "sample": {
+            "value": "120.7",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "35.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التسليم الكامل في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'التسليم الكامل في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "92.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة نفاد المخزون",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة نفاد المخزون' AS label, 100.0 * SUM(CASE WHEN [نفاد المخزون] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "3.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة مشكلات الجودة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة مشكلات الجودة' AS label, 100.0 * SUM(CASE WHEN [مشكلة جودة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "2.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الهدر",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة الهدر' AS label, 100.0 * SUM([كمية الهدر]) / NULLIF(SUM([الكمية المسلّمة]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "0.24",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد والتكلفة والربح الإجمالي شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([الإيراد]) AS [الإيراد], SUM([تكلفة البضاعة]) AS [تكلفة البضاعة], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                27.4,
+                26.1,
+                30.2,
+                28.8,
+                29.5,
+                31.0
+              ],
+              [
+                17.8,
+                16.9,
+                19.6,
+                18.7,
+                19.1,
+                20.1
+              ],
+              [
+                9.6,
+                9.2,
+                10.6,
+                10.1,
+                10.4,
+                10.9
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "تكلفة البضاعة",
+              "label": "تكلفة البضاعة"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ]
+        },
+        {
+          "title": "الإيراد حسب منطقة المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [منطقة المورد] AS [منطقة المورد], SUM([الإيراد]) AS [الإيراد] FROM {orders} GROUP BY [منطقة المورد] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "x": [
+              "المنطقة الشمالية",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                142.3,
+                98.6,
+                61.2,
+                40.5
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "منطقة المورد",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "التكلفة والربح الإجمالي حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 12 [الفئة] AS [الفئة], SUM([تكلفة البضاعة]) AS [تكلفة البضاعة], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي] FROM {orders} GROUP BY [الفئة] ORDER BY SUM([الإيراد]) DESC",
+          "sample": {
+            "x": [
+              "المشروبات",
+              "الوجبات الخفيفة",
+              "المجمدات",
+              "الألبان",
+              "المخبوزات"
+            ],
+            "series": [
+              [
+                54.2,
+                49.8,
+                46.1,
+                44.7,
+                27.1
+              ],
+              [
+                31.6,
+                25.9,
+                24.3,
+                23.8,
+                15.1
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "تكلفة البضاعة",
+              "label": "تكلفة البضاعة"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الربح الإجمالي حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 12 CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) AS [الربع], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) ORDER BY MIN([تاريخ الطلب])",
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                29.4,
+                25.2,
+                32.6,
+                33.5
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الربع",
+          "yKey": "الربح الإجمالي",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "ملخص مخاطر مناطق الموردين",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [منطقة المورد] AS [منطقة المورد], COUNT(*) AS [الطلبات], SUM([الإيراد]) AS [الإيراد], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم الكامل في الموعد ٪], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة التأخر ٪], 100.0 * SUM(CASE WHEN [نفاد المخزون] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نفاد المخزون ٪] FROM {orders} GROUP BY [منطقة المورد] ORDER BY [التسليم الكامل في الموعد ٪]",
+          "sample": {
+            "columns": [
+              [
+                "منطقة المورد",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "التسليم الكامل في الموعد ٪",
+                "number"
+              ],
+              [
+                "نسبة التأخر ٪",
+                "number"
+              ],
+              [
+                "نفاد المخزون ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الشرقية",
+                "152",
+                "61,200",
+                "84.7",
+                "15.9",
+                "5.8"
+              ],
+              [
+                "المنطقة الجنوبية",
+                "104",
+                "40,500",
+                "89.2",
+                "10.6",
+                "4.4"
+              ],
+              [
+                "المنطقة الغربية",
+                "281",
+                "98,600",
+                "94.6",
+                "5.1",
+                "3.2"
+              ],
+              [
+                "المنطقة الشمالية",
+                "648",
+                "142,300",
+                "95.1",
+                "4.3",
+                "3.1"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء الموردين",
+      "widgets": [
+        {
+          "title": "التسليم الكامل في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'التسليم الكامل في الموعد' AS label, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "92.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التأخر في التسليم",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة التأخر في التسليم' AS label, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "6.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "1,185"
+          }
+        },
+        {
+          "title": "متوسط درجة مخاطر الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط درجة مخاطر الموردين' AS label, AVG([درجة مخاطر المورد]) AS value FROM {orders}",
+          "sample": {
+            "value": "6.4"
+          }
+        },
+        {
+          "title": "التسليم الكامل في الموعد مقابل نفاد المخزون حسب المورد",
+          "type": "scatter",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [المورد] AS label, 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS x, 100.0 * SUM(CASE WHEN [نفاد المخزون] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS y FROM {orders} GROUP BY [المورد] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "المورد أ",
+                96.8,
+                2.1
+              ],
+              [
+                "المورد ب",
+                94.2,
+                3.4
+              ],
+              [
+                "المورد ج",
+                88.5,
+                5.6
+              ],
+              [
+                "المورد د",
+                91.7,
+                4.2
+              ],
+              [
+                "المورد هـ",
+                82.9,
+                1.8
+              ],
+              [
+                "المورد و",
+                97.4,
+                6.3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التسليم الكامل في الموعد حسب المورد",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد] FROM {orders} GROUP BY [المورد] ORDER BY [التسليم في الموعد] DESC",
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ",
+              "المورد و"
+            ],
+            "series": [
+              [
+                97.4,
+                96.8,
+                94.2,
+                91.7,
+                88.5,
+                82.9
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "المورد",
+          "yKey": "التسليم في الموعد",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "اتجاه التسليم الكامل في الموعد شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم في الموعد] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                93.8,
+                94.6,
+                92.1,
+                93.4,
+                86.2,
+                91.9
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "الشهر",
+          "yKey": "التسليم في الموعد"
+        },
+        {
+          "title": "مصفوفة مخاطر الموردين",
+          "type": "scatter",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [المورد] AS label, SUM([الإيراد]) AS x, AVG([درجة مخاطر المورد]) AS y FROM {orders} GROUP BY [المورد] ORDER BY SUM([الإيراد]) DESC",
+          "sample": {
+            "points": [
+              [
+                "المورد أ",
+                42100,
+                4.8
+              ],
+              [
+                "المورد ب",
+                38600,
+                5.9
+              ],
+              [
+                "المورد ج",
+                61400,
+                11.7
+              ],
+              [
+                "المورد د",
+                33200,
+                7.6
+              ],
+              [
+                "المورد هـ",
+                27800,
+                15.2
+              ],
+              [
+                "المورد و",
+                52900,
+                3.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الطلبات حسب منطقة المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [منطقة المورد] AS [منطقة المورد], COUNT(*) AS [الطلبات] FROM {orders} GROUP BY [منطقة المورد] ORDER BY [الطلبات] DESC",
+          "sample": {
+            "x": [
+              "المنطقة الشمالية",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                648,
+                281,
+                152,
+                104
+              ]
+            ]
+          },
+          "xKey": "منطقة المورد",
+          "yKey": "الطلبات",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الطلبات حسب شريحة العميل",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [شريحة العميل] AS label, COUNT(*) AS value FROM {orders} GROUP BY [شريحة العميل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "سلاسل التجزئة",
+              "المطاعم والفنادق",
+              "متاجر صغيرة",
+              "موزعون",
+              "تجارة إلكترونية"
+            ],
+            "values": [
+              562,
+              231,
+              196,
+              158,
+              38
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الربح الإجمالي حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 12 [الفئة] AS [الفئة], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي] FROM {orders} GROUP BY [الفئة] ORDER BY [الربح الإجمالي] DESC",
+          "sample": {
+            "x": [
+              "المشروبات",
+              "الوجبات الخفيفة",
+              "المجمدات",
+              "الألبان",
+              "المخبوزات"
+            ],
+            "series": [
+              [
+                31.6,
+                25.9,
+                24.3,
+                23.8,
+                15.1
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الفئة",
+          "yKey": "الربح الإجمالي",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "التأخر ومشكلات الجودة حسب نوع التخزين",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [نوع التخزين] AS [نوع التخزين], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة التأخر], 100.0 * SUM(CASE WHEN [مشكلة جودة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة مشكلات الجودة] FROM {orders} GROUP BY [نوع التخزين] ORDER BY [نوع التخزين]",
+          "sample": {
+            "x": [
+              "عادي",
+              "مبرّد",
+              "مجمّد"
+            ],
+            "series": [
+              [
+                6.1,
+                6.8,
+                12.9
+              ],
+              [
+                2.4,
+                3.1,
+                4.6
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "نوع التخزين",
+          "series": [
+            {
+              "key": "نسبة التأخر",
+              "label": "نسبة التأخر"
+            },
+            {
+              "key": "نسبة مشكلات الجودة",
+              "label": "نسبة مشكلات الجودة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "أداء الموردين",
+          "type": "table",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], MAX([منطقة المورد]) AS [المنطقة], COUNT(*) AS [الطلبات], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم الكامل في الموعد ٪], 100.0 * SUM(CASE WHEN [مشكلة جودة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [مشكلات الجودة ٪], AVG([درجة مخاطر المورد]) AS [درجة المخاطر] FROM {orders} GROUP BY [المورد] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح الإجمالي",
+                "number"
+              ],
+              [
+                "التسليم الكامل في الموعد ٪",
+                "number"
+              ],
+              [
+                "مشكلات الجودة ٪",
+                "number"
+              ],
+              [
+                "درجة المخاطر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المورد ج",
+                "المنطقة الشمالية",
+                "201",
+                "61,400",
+                "21,300",
+                "88.5",
+                "3.9",
+                "11.7"
+              ],
+              [
+                "المورد و",
+                "المنطقة الغربية",
+                "174",
+                "52,900",
+                "18,600",
+                "97.4",
+                "1.6",
+                "3.9"
+              ],
+              [
+                "المورد أ",
+                "المنطقة الشمالية",
+                "148",
+                "42,100",
+                "14,900",
+                "96.8",
+                "2.2",
+                "4.8"
+              ],
+              [
+                "المورد ب",
+                "المنطقة الشمالية",
+                "132",
+                "38,600",
+                "13,200",
+                "94.2",
+                "2.7",
+                "5.9"
+              ],
+              [
+                "المورد د",
+                "المنطقة الجنوبية",
+                "109",
+                "33,200",
+                "11,400",
+                "91.7",
+                "3.4",
+                "7.6"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المخزون والمستودعات",
+      "widgets": [
+        {
+          "title": "الرصيد الختامي",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'الرصيد الختامي' AS label, SUM([الرصيد الختامي]) AS value FROM {inventory}",
+          "sample": {
+            "value": "1.38",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية المشحونة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'الكمية المشحونة' AS label, SUM([الكمية المشحونة]) AS value FROM {inventory}",
+          "sample": {
+            "value": "1.92",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الشحن من المتاح",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'نسبة الشحن من المتاح' AS label, 100.0 * SUM([الكمية المشحونة]) / NULLIF(SUM([الرصيد الافتتاحي]) + SUM([الكمية المستلمة]), 0) AS value FROM {inventory}",
+          "sample": {
+            "value": "58.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الكمية منتهية الصلاحية",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'الكمية منتهية الصلاحية' AS label, SUM([الكمية منتهية الصلاحية]) AS value FROM {inventory}",
+          "sample": {
+            "value": "4.27",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة انتهاء الصلاحية",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'نسبة انتهاء الصلاحية' AS label, 100.0 * SUM([الكمية منتهية الصلاحية]) / NULLIF(SUM([الرصيد الافتتاحي]) + SUM([الكمية المستلمة]), 0) AS value FROM {inventory}",
+          "sample": {
+            "value": "0.13",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أرصدة تحت نقطة إعادة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "inventory",
+          "sql": "SELECT N'أرصدة تحت نقطة إعادة الطلب' AS label, COUNT(DISTINCT CASE WHEN [الرصيد الختامي] < [نقطة إعادة الطلب] THEN [رقم الرصيد] END) AS value FROM {inventory}",
+          "sample": {
+            "value": "1,640"
+          }
+        },
+        {
+          "title": "المتاح والمشحون حسب المستودع",
+          "type": "bar",
+          "span": 6,
+          "table": "inventory",
+          "sql": "SELECT TOP 15 [المستودع] AS [المستودع], SUM([الرصيد الافتتاحي]) + SUM([الكمية المستلمة]) AS [المتاح], SUM([الكمية المشحونة]) AS [الكمية المشحونة] FROM {inventory} GROUP BY [المستودع] ORDER BY [المتاح] DESC",
+          "sample": {
+            "x": [
+              "المستودع المركزي",
+              "مستودع الشمال",
+              "مستودع التصدير",
+              "مركز التوزيع الغربي",
+              "مستودع الجنوب"
+            ],
+            "series": [
+              [
+                684.2,
+                671.5,
+                662.8,
+                651.3,
+                629.7
+              ],
+              [
+                402.6,
+                391.8,
+                386.4,
+                378.1,
+                361.1
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "المستودع",
+          "series": [
+            {
+              "key": "المتاح",
+              "label": "المتاح (افتتاحي + مستلم)"
+            },
+            {
+              "key": "الكمية المشحونة",
+              "label": "الكمية المشحونة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "الكمية المشحونة شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "inventory",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [الشهر], 126) AS [الشهر], SUM([الكمية المشحونة]) AS [الكمية المشحونة] FROM {inventory} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(char(7), [الشهر], 126) ORDER BY CONVERT(char(7), [الشهر], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                148.6,
+                152.3,
+                155.1,
+                149.8,
+                158.4,
+                171.2
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "الشهر",
+          "yKey": "الكمية المشحونة",
+          "look": {
+            "orientation": "vertical"
+          }
+        },
+        {
+          "title": "نسبة الرصيد الختامي شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "inventory",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [الشهر], 126) AS [الشهر], 100.0 * SUM([الرصيد الختامي]) / NULLIF(SUM([الرصيد الافتتاحي]) + SUM([الكمية المستلمة]), 0) AS [نسبة الرصيد الختامي] FROM {inventory} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(char(7), [الشهر], 126) ORDER BY CONVERT(char(7), [الشهر], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                40.6,
+                41.9,
+                39.8,
+                42.3,
+                41.1,
+                40.2
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "الشهر",
+          "yKey": "نسبة الرصيد الختامي"
+        },
+        {
+          "title": "نسبة نفاد المخزون شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], 100.0 * SUM(CASE WHEN [نفاد المخزون] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة نفاد المخزون] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                2.9,
+                3.1,
+                3.4,
+                4.6,
+                3.2,
+                5.8
+              ]
+            ],
+            "unit": "٪"
+          },
+          "xKey": "الشهر",
+          "yKey": "نسبة نفاد المخزون"
+        },
+        {
+          "title": "المخزون المتاح حسب نوع التخزين",
+          "type": "bar",
+          "span": 4,
+          "table": "inventory",
+          "sql": "SELECT TOP 20 [نوع التخزين] AS [نوع التخزين], SUM([الرصيد الافتتاحي]) + SUM([الكمية المستلمة]) AS [المتاح] FROM {inventory} GROUP BY [نوع التخزين] ORDER BY [المتاح] DESC",
+          "sample": {
+            "x": [
+              "عادي",
+              "مبرّد",
+              "مجمّد"
+            ],
+            "series": [
+              [
+                2512.5,
+                521.8,
+                265.2
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "xKey": "نوع التخزين",
+          "yKey": "المتاح",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "منتهي الصلاحية حسب منطقة المستودع",
+          "type": "bar",
+          "span": 4,
+          "table": "inventory",
+          "sql": "SELECT TOP 20 [منطقة المستودع] AS [منطقة المستودع], SUM([الكمية منتهية الصلاحية]) AS [الكمية منتهية الصلاحية] FROM {inventory} GROUP BY [منطقة المستودع] ORDER BY [الكمية منتهية الصلاحية] DESC",
+          "sample": {
+            "x": [
+              "المنطقة الشمالية",
+              "المنطقة الشرقية",
+              "المنطقة الغربية"
+            ],
+            "series": [
+              [
+                2310,
+                1050,
+                910
+              ]
+            ]
+          },
+          "xKey": "منطقة المستودع",
+          "yKey": "الكمية منتهية الصلاحية",
+          "look": {
+            "orientation": "horizontal"
+          }
+        },
+        {
+          "title": "مخاطر المستودعات",
+          "type": "table",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المستودع] AS [المستودع], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] <= [تاريخ التسليم المتوقع] AND [الكمية المسلّمة] >= [الكمية المطلوبة] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [التسليم الكامل في الموعد ٪], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) - SUM([تكلفة البضاعة]) AS [الربح الإجمالي], 100.0 * SUM(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ التسليم الفعلي] IS NOT NULL THEN 1 ELSE 0 END), 0) AS [نسبة التأخر ٪], 100.0 * SUM(CASE WHEN [نفاد المخزون] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نفاد المخزون ٪] FROM {orders} GROUP BY [المستودع] ORDER BY [نفاد المخزون ٪] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستودع",
+                "text"
+              ],
+              [
+                "التسليم الكامل في الموعد ٪",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح الإجمالي",
+                "number"
+              ],
+              [
+                "نسبة التأخر ٪",
+                "number"
+              ],
+              [
+                "نفاد المخزون ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "مستودع الشمال",
+                "90.4",
+                "64,800",
+                "22,600",
+                "9.7",
+                "5.3"
+              ],
+              [
+                "المستودع المركزي",
+                "89.7",
+                "71,200",
+                "24,900",
+                "10.2",
+                "4.6"
+              ],
+              [
+                "مستودع الجنوب",
+                "90.9",
+                "31,500",
+                "10,800",
+                "9.1",
+                "4.1"
+              ],
+              [
+                "مركز التوزيع الغربي",
+                "92.1",
+                "61,900",
+                "21,400",
+                "7.8",
+                "3.7"
+              ],
+              [
+                "مستودع التصدير",
+                "95.8",
+                "113,200",
+                "39,600",
+                "4.2",
+                "2.6"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفصيل المخزون حسب المنتج",
+          "type": "table",
+          "span": 12,
+          "table": "inventory",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], SUM([الرصيد الافتتاحي]) AS [الرصيد الافتتاحي], SUM([الكمية المستلمة]) AS [الكمية المستلمة], SUM([الكمية المشحونة]) AS [الكمية المشحونة], SUM([الرصيد الختامي]) AS [الرصيد الختامي], SUM([الكمية منتهية الصلاحية]) AS [منتهي الصلاحية] FROM {inventory} GROUP BY [المنتج] ORDER BY [الكمية المشحونة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الرصيد الافتتاحي",
+                "number"
+              ],
+              [
+                "الكمية المستلمة",
+                "number"
+              ],
+              [
+                "الكمية المشحونة",
+                "number"
+              ],
+              [
+                "الرصيد الختامي",
+                "number"
+              ],
+              [
+                "منتهي الصلاحية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "91,240",
+                "48,310",
+                "81,750",
+                "57,800",
+                "0"
+              ],
+              [
+                "المنتج ب",
+                "86,920",
+                "45,880",
+                "77,140",
+                "55,660",
+                "0"
+              ],
+              [
+                "المنتج ج",
+                "47,130",
+                "27,450",
+                "44,960",
+                "29,620",
+                "0"
+              ],
+              [
+                "المنتج د",
+                "44,580",
+                "26,710",
+                "41,830",
+                "29,460",
+                "210"
+              ],
+              [
+                "المنتج هـ",
+                "38,270",
+                "19,840",
+                "34,690",
+                "23,420",
+                "460"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
