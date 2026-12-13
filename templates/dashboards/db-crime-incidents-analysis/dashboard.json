@@ -1,0 +1,1015 @@
+{
+  "id": "db-crime-incidents-analysis",
+  "category": "gov",
+  "name": "تحليل الجرائم",
+  "nameEn": "Crime Incidents Analysis",
+  "description": "متابعة عدد الجرائم والمحلولة منها ونسبة الحل ومعدل الجريمة لكل 100 ألف نسمة حسب النوع والمنطقة والموسم والشهر واليوم والساعة، مع الأشخاص المرتبطين حسب الدور والجنس والعمر والأصل العرقي",
+  "descriptionEn": "Track crime counts, solved cases, clearance rate and crime rate per 100k residents by type, area, season, month, weekday and hour, with involved persons by role, gender, age and ethnicity",
+  "similar": [],
+  "tables": [
+    {
+      "key": "crimes",
+      "name": "سجل الجرائم",
+      "grain": "جريمة أو حادثة واحدة لكل صف (من نظام البلاغات)",
+      "columns": [
+        {
+          "name": "رقم الجريمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للجريمة أو الحادثة المسجلة."
+        },
+        {
+          "name": "نوع الجريمة",
+          "type": "text",
+          "concept": "category",
+          "note": "تصنيف الجريمة (عنف، سرقة، إتلاف…)."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "الحي أو المنطقة الإدارية التي وقعت فيها الجريمة."
+        },
+        {
+          "name": "النطاق",
+          "type": "text",
+          "note": "النطاق الأوسع الذي تتبع له المنطقة (وسط، شمال، جنوب…)."
+        },
+        {
+          "name": "تاريخ الجريمة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ وقوع الجريمة."
+        },
+        {
+          "name": "ساعة الوقوع",
+          "type": "number",
+          "note": "ساعة وقوع الجريمة من 0 إلى 23."
+        },
+        {
+          "name": "حالة الحل",
+          "type": "text",
+          "values": [
+            "محلولة",
+            "غير محلولة"
+          ],
+          "note": "هل حُلّت القضية."
+        }
+      ]
+    },
+    {
+      "key": "areas",
+      "name": "سكان المناطق",
+      "grain": "منطقة واحدة لكل صف (من الإحصاءات السكانية)",
+      "columns": [
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "key": true,
+          "note": "اسم المنطقة كما في سجل الجرائم."
+        },
+        {
+          "name": "عدد السكان",
+          "type": "number",
+          "note": "عدد سكان المنطقة (من الإحصاءات الرسمية) لحساب معدل الجريمة."
+        }
+      ]
+    },
+    {
+      "key": "persons",
+      "name": "الأشخاص المرتبطون بالجرائم",
+      "grain": "شخص واحد مرتبط بجريمة لكل صف (ضحية أو شاهد أو جانٍ…)",
+      "columns": [
+        {
+          "name": "رقم الشخص",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لشخص مرتبط بجريمة."
+        },
+        {
+          "name": "رقم الجريمة",
+          "type": "text",
+          "note": "رقم الجريمة التي يرتبط بها الشخص."
+        },
+        {
+          "name": "الدور",
+          "type": "text",
+          "values": [
+            "ضحية",
+            "شاهد",
+            "مبلّغ",
+            "شريك",
+            "جانٍ"
+          ],
+          "note": "دور الشخص في الجريمة."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس الشخص."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر الشخص بالسنوات."
+        },
+        {
+          "name": "الأصل العرقي",
+          "type": "text",
+          "note": "الأصل العرقي كما يسجله نظام الشرطة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الجريمة",
+      "table": "crimes",
+      "column": "تاريخ الجريمة"
+    },
+    {
+      "label": "نوع الجريمة",
+      "table": "crimes",
+      "column": "نوع الجريمة"
+    },
+    {
+      "label": "النطاق",
+      "table": "crimes",
+      "column": "النطاق"
+    },
+    {
+      "label": "المنطقة",
+      "table": "crimes",
+      "column": "المنطقة"
+    },
+    {
+      "label": "حالة الحل",
+      "table": "crimes",
+      "column": "حالة الحل"
+    },
+    {
+      "label": "الدور",
+      "table": "persons",
+      "column": "الدور"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "عدد الجرائم",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'عدد الجرائم' AS label, COUNT(DISTINCT [رقم الجريمة]) AS value FROM {crimes}",
+          "sample": {
+            "value": "2,640"
+          }
+        },
+        {
+          "title": "الجرائم المحلولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم المحلولة' AS label, SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS value FROM {crimes}",
+          "sample": {
+            "value": "1,822"
+          }
+        },
+        {
+          "title": "الجرائم غير المحلولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم غير المحلولة' AS label, SUM(CASE WHEN [حالة الحل] = N'غير محلولة' THEN 1 ELSE 0 END) AS value FROM {crimes}",
+          "sample": {
+            "value": "818"
+          }
+        },
+        {
+          "title": "نسبة الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'نسبة الحل' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "69.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الجرائم يوميًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط الجرائم يوميًا' AS label, ROUND(COUNT(*) * 1.0 / NULLIF(DATEDIFF(DAY, MIN([تاريخ الجريمة]), MAX([تاريخ الجريمة])) + 1, 0), 2) AS value FROM {crimes}",
+          "sample": {
+            "value": "3.41"
+          }
+        },
+        {
+          "title": "معدل الجريمة لكل 100 ألف نسمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'معدل الجريمة لكل 100 ألف نسمة' AS label, ROUND(100000.0 * COUNT(*) / NULLIF(MAX(p.[السكان]), 0), 2) AS value FROM {crimes} c CROSS JOIN (SELECT SUM([عدد السكان]) AS [السكان] FROM {areas}) p",
+          "sample": {
+            "value": "6.12"
+          }
+        },
+        {
+          "title": "أكثر 10 أنواع جرائم انتشارًا",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], ROUND(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0), 1) AS [النسبة من الجرائم] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "النسبة من الجرائم",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العنف والجرائم الجنسية",
+              "السلوك المخل بالأمن",
+              "الإخلال بالنظام العام",
+              "الإتلاف والحرق العمد",
+              "جرائم المركبات",
+              "السرقة من المتاجر",
+              "السطو على المنازل",
+              "المخدرات"
+            ],
+            "series": [
+              [
+                36.2,
+                20.4,
+                9.1,
+                7.8,
+                6.6,
+                6.3,
+                4.6,
+                3.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [المنطقة] AS [المنطقة], SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [حالة الحل] = N'غير محلولة' THEN 1 ELSE 0 END) AS [غير محلولة] FROM {crimes} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY COUNT(*) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "غير محلولة",
+              "label": "غير محلولة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المنطقة أ",
+              "المنطقة ب",
+              "المنطقة ج",
+              "المنطقة د",
+              "المنطقة هـ",
+              "المنطقة و"
+            ],
+            "series": [
+              [
+                352,
+                228,
+                205,
+                196,
+                120,
+                108
+              ],
+              [
+                161,
+                102,
+                94,
+                88,
+                52,
+                47
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم شهريًا: السنة الحالية مقابل السابقة",
+          "type": "line",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT MONTH([تاريخ الجريمة]) AS [الشهر], SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy THEN 1 ELSE 0 END) AS [السنة الحالية], SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy - 1 THEN 1 ELSE 0 END) AS [السنة السابقة] FROM {crimes} CROSS JOIN (SELECT MAX(YEAR([تاريخ الجريمة])) AS cy FROM {crimes}) y WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY MONTH([تاريخ الجريمة]) ORDER BY MONTH([تاريخ الجريمة])",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "السنة الحالية",
+              "label": "السنة الحالية"
+            },
+            {
+              "key": "السنة السابقة",
+              "label": "السنة السابقة"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "series": [
+              [
+                104,
+                92,
+                96,
+                88,
+                101,
+                97,
+                108,
+                99,
+                93,
+                87,
+                95,
+                90
+              ],
+              [
+                97,
+                85,
+                102,
+                91,
+                94,
+                89,
+                103,
+                106,
+                98,
+                84,
+                99,
+                93
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب الموسم",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE WHEN MONTH([تاريخ الجريمة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الجريمة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الجريمة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END AS [الموسم], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY CASE WHEN MONTH([تاريخ الجريمة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الجريمة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الجريمة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END, CASE WHEN MONTH([تاريخ الجريمة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الجريمة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الجريمة]) IN (6, 7, 8) THEN 3 ELSE 4 END ORDER BY CASE WHEN MONTH([تاريخ الجريمة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الجريمة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الجريمة]) IN (6, 7, 8) THEN 3 ELSE 4 END",
+          "xKey": "الموسم",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشتاء",
+              "الربيع",
+              "الصيف",
+              "الخريف"
+            ],
+            "series": [
+              [
+                598,
+                642,
+                615,
+                785
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7)",
+          "xKey": "اليوم",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                352,
+                361,
+                348,
+                377,
+                402,
+                421,
+                379
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب ساعة الوقوع",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [ساعة الوقوع] AS [الساعة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [ساعة الوقوع] IS NOT NULL GROUP BY [ساعة الوقوع] ORDER BY [ساعة الوقوع]",
+          "xKey": "الساعة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "3",
+              "6",
+              "9",
+              "12",
+              "15",
+              "18",
+              "21"
+            ],
+            "series": [
+              [
+                148,
+                96,
+                71,
+                88,
+                104,
+                112,
+                131,
+                156
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "الحل والمناطق",
+      "widgets": [
+        {
+          "title": "نسبة الحل حسب نوع الجريمة",
+          "type": "bar",
+          "span": 8,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [نوع الجريمة] AS [نوع الجريمة], ROUND(100.0 * SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [محلولة], ROUND(100.0 * SUM(CASE WHEN [حالة الحل] = N'غير محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [غير محلولة] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "series": [
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "غير محلولة",
+              "label": "غير محلولة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العنف والجرائم الجنسية",
+              "السلوك المخل بالأمن",
+              "الإخلال بالنظام العام",
+              "الإتلاف والحرق العمد",
+              "جرائم المركبات",
+              "السرقة من المتاجر",
+              "السطو على المنازل",
+              "المخدرات"
+            ],
+            "series": [
+              [
+                72,
+                68,
+                71,
+                66,
+                69,
+                73,
+                64,
+                70
+              ],
+              [
+                28,
+                32,
+                29,
+                34,
+                31,
+                27,
+                36,
+                30
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم المحلولة حسب النوع",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [نوع الجريمة] AS [نوع الجريمة], SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS [الجرائم المحلولة] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "الجرائم المحلولة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العنف والجرائم الجنسية",
+              "السلوك المخل بالأمن",
+              "الإخلال بالنظام العام",
+              "الإتلاف والحرق العمد",
+              "جرائم المركبات",
+              "السرقة من المتاجر",
+              "السطو على المنازل",
+              "المخدرات"
+            ],
+            "series": [
+              [
+                688,
+                366,
+                171,
+                136,
+                120,
+                121,
+                78,
+                63
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "معدل الجريمة لكل 100 ألف نسمة حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 c.[المنطقة] AS [المنطقة], ROUND(100000.0 * COUNT(*) / NULLIF(MAX(a.[عدد السكان]), 0), 2) AS [معدل الجريمة] FROM {crimes} c JOIN {areas} a ON a.[المنطقة] = c.[المنطقة] GROUP BY c.[المنطقة] ORDER BY ROUND(100000.0 * COUNT(*) / NULLIF(MAX(a.[عدد السكان]), 0), 2) DESC",
+          "xKey": "المنطقة",
+          "yKey": "معدل الجريمة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة أ",
+              "المنطقة ب",
+              "المنطقة ج",
+              "المنطقة د",
+              "المنطقة هـ",
+              "المنطقة و"
+            ],
+            "series": [
+              [
+                16.4,
+                11.2,
+                9.8,
+                8.7,
+                6.1,
+                5.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب النطاق",
+          "type": "pie",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT [النطاق] AS label, COUNT(*) AS value FROM {crimes} WHERE [النطاق] IS NOT NULL GROUP BY [النطاق] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الوسط",
+              "الجنوب",
+              "الشرق",
+              "الشمال",
+              "الغرب"
+            ],
+            "values": [
+              910,
+              640,
+              470,
+              360,
+              260
+            ]
+          }
+        },
+        {
+          "title": "ملخص المناطق",
+          "type": "table",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 c.[المنطقة] AS [المنطقة], MAX(c.[النطاق]) AS [النطاق], COUNT(*) AS [عدد الجرائم], SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS [المحلولة], ROUND(100.0 * SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل], MAX(a.[عدد السكان]) AS [عدد السكان], ROUND(100000.0 * COUNT(*) / NULLIF(MAX(a.[عدد السكان]), 0), 2) AS [معدل الجريمة لكل 100 ألف] FROM {crimes} c LEFT JOIN {areas} a ON a.[المنطقة] = c.[المنطقة] GROUP BY c.[المنطقة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "النطاق",
+                "text"
+              ],
+              [
+                "عدد الجرائم",
+                "number"
+              ],
+              [
+                "المحلولة",
+                "number"
+              ],
+              [
+                "نسبة الحل",
+                "number"
+              ],
+              [
+                "عدد السكان",
+                "number"
+              ],
+              [
+                "معدل الجريمة لكل 100 ألف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة أ",
+                "الوسط",
+                "513",
+                "352",
+                "68.6",
+                "3,130,000",
+                "16.4"
+              ],
+              [
+                "المنطقة ب",
+                "الوسط",
+                "330",
+                "228",
+                "69.1",
+                "2,950,000",
+                "11.2"
+              ],
+              [
+                "المنطقة ج",
+                "الجنوب",
+                "299",
+                "205",
+                "68.6",
+                "3,050,000",
+                "9.8"
+              ],
+              [
+                "المنطقة د",
+                "الشرق",
+                "284",
+                "196",
+                "69.0",
+                "3,260,000",
+                "8.7"
+              ],
+              [
+                "المنطقة هـ",
+                "الشمال",
+                "172",
+                "120",
+                "69.8",
+                "2,820,000",
+                "6.1"
+              ],
+              [
+                "المنطقة و",
+                "الغرب",
+                "155",
+                "108",
+                "69.7",
+                "2,920,000",
+                "5.3"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأشخاص المرتبطون",
+      "widgets": [
+        {
+          "title": "عدد الأشخاص المرتبطين",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'عدد الأشخاص المرتبطين' AS label, COUNT(DISTINCT [رقم الشخص]) AS value FROM {persons}",
+          "sample": {
+            "value": "7,880"
+          }
+        },
+        {
+          "title": "الإناث",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'الإناث' AS label, SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS value FROM {persons}",
+          "sample": {
+            "value": "2,410"
+          }
+        },
+        {
+          "title": "الذكور",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'الذكور' AS label, SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS value FROM {persons}",
+          "sample": {
+            "value": "5,470"
+          }
+        },
+        {
+          "title": "عدد الجناة",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'عدد الجناة' AS label, SUM(CASE WHEN [الدور] = N'جانٍ' THEN 1 ELSE 0 END) AS value FROM {persons}",
+          "sample": {
+            "value": "3,120"
+          }
+        },
+        {
+          "title": "متوسط عمر الجناة",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'متوسط عمر الجناة' AS label, ROUND(AVG(CASE WHEN [الدور] = N'جانٍ' THEN CAST([العمر] AS FLOAT) END), 1) AS value FROM {persons}",
+          "sample": {
+            "value": "36.8",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط الأشخاص لكل جريمة",
+          "type": "kpi",
+          "span": 2,
+          "table": "persons",
+          "sql": "SELECT N'متوسط الأشخاص لكل جريمة' AS label, ROUND(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT [رقم الجريمة]), 0), 2) AS value FROM {persons}",
+          "sample": {
+            "value": "2.98"
+          }
+        },
+        {
+          "title": "الأشخاص حسب الدور",
+          "type": "bar",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT [الدور] AS [الدور], COUNT(*) AS [عدد الأشخاص] FROM {persons} WHERE [الدور] IS NOT NULL GROUP BY [الدور] ORDER BY COUNT(*) DESC",
+          "xKey": "الدور",
+          "yKey": "عدد الأشخاص",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جانٍ",
+              "ضحية",
+              "مبلّغ",
+              "شريك",
+              "شاهد"
+            ],
+            "series": [
+              [
+                3120,
+                3060,
+                560,
+                590,
+                550
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الأشخاص حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {persons} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى"
+            ],
+            "values": [
+              5470,
+              2410
+            ]
+          }
+        },
+        {
+          "title": "الأشخاص حسب الفئة العمرية",
+          "type": "pie",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT CASE WHEN [العمر] <= 24 THEN N'24 فأقل' WHEN [العمر] <= 30 THEN N'25-30' WHEN [العمر] <= 40 THEN N'31-40' WHEN [العمر] <= 50 THEN N'41-50' WHEN [العمر] <= 60 THEN N'51-60' ELSE N'أكثر من 60' END AS label, COUNT(*) AS value FROM {persons} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] <= 24 THEN N'24 فأقل' WHEN [العمر] <= 30 THEN N'25-30' WHEN [العمر] <= 40 THEN N'31-40' WHEN [العمر] <= 50 THEN N'41-50' WHEN [العمر] <= 60 THEN N'51-60' ELSE N'أكثر من 60' END, CASE WHEN [العمر] <= 24 THEN 1 WHEN [العمر] <= 30 THEN 2 WHEN [العمر] <= 40 THEN 3 WHEN [العمر] <= 50 THEN 4 WHEN [العمر] <= 60 THEN 5 ELSE 6 END ORDER BY CASE WHEN [العمر] <= 24 THEN 1 WHEN [العمر] <= 30 THEN 2 WHEN [العمر] <= 40 THEN 3 WHEN [العمر] <= 50 THEN 4 WHEN [العمر] <= 60 THEN 5 ELSE 6 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "24 فأقل",
+              "25-30",
+              "31-40",
+              "41-50",
+              "51-60",
+              "أكثر من 60"
+            ],
+            "values": [
+              260,
+              1180,
+              1990,
+              2010,
+              1860,
+              580
+            ]
+          }
+        },
+        {
+          "title": "الجناة حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {persons} WHERE [الدور] = N'جانٍ' AND [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى"
+            ],
+            "values": [
+              2290,
+              830
+            ]
+          }
+        },
+        {
+          "title": "الجناة حسب الأصل العرقي",
+          "type": "bar",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT TOP 12 [الأصل العرقي] AS [الأصل العرقي], COUNT(*) AS [عدد الجناة] FROM {persons} WHERE [الدور] = N'جانٍ' AND [الأصل العرقي] IS NOT NULL GROUP BY [الأصل العرقي] ORDER BY COUNT(*) DESC",
+          "xKey": "الأصل العرقي",
+          "yKey": "عدد الجناة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المجموعة 1",
+              "المجموعة 2",
+              "المجموعة 3",
+              "المجموعة 4",
+              "المجموعة 5",
+              "المجموعة 6"
+            ],
+            "series": [
+              [
+                1240,
+                1010,
+                560,
+                210,
+                68,
+                32
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط عمر الجناة حسب الأصل العرقي",
+          "type": "bar",
+          "span": 4,
+          "table": "persons",
+          "sql": "SELECT TOP 12 [الأصل العرقي] AS [الأصل العرقي], ROUND(AVG(CAST([العمر] AS FLOAT)), 1) AS [متوسط العمر] FROM {persons} WHERE [الدور] = N'جانٍ' AND [الأصل العرقي] IS NOT NULL GROUP BY [الأصل العرقي] ORDER BY COUNT(*) DESC",
+          "xKey": "الأصل العرقي",
+          "yKey": "متوسط العمر",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المجموعة 1",
+              "المجموعة 2",
+              "المجموعة 3",
+              "المجموعة 4",
+              "المجموعة 5",
+              "المجموعة 6"
+            ],
+            "series": [
+              [
+                38.4,
+                39.1,
+                37.2,
+                41.6,
+                36.3,
+                44.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب الأصل العرقي للأشخاص",
+          "type": "bar",
+          "span": 12,
+          "table": "persons",
+          "sql": "SELECT TOP 12 [الأصل العرقي] AS [الأصل العرقي], COUNT(DISTINCT [رقم الجريمة]) AS [عدد الجرائم] FROM {persons} WHERE [الأصل العرقي] IS NOT NULL GROUP BY [الأصل العرقي] ORDER BY COUNT(DISTINCT [رقم الجريمة]) DESC",
+          "xKey": "الأصل العرقي",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المجموعة 1",
+              "المجموعة 2",
+              "المجموعة 3",
+              "المجموعة 4",
+              "المجموعة 5",
+              "المجموعة 6"
+            ],
+            "series": [
+              [
+                1720,
+                1530,
+                940,
+                410,
+                160,
+                70
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    }
+  ]
+}

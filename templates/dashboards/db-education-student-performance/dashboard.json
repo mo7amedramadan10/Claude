@@ -1,0 +1,1279 @@
+{
+  "id": "db-education-student-performance",
+  "category": "other",
+  "name": "أداء الطلاب الأكاديمي",
+  "nameEn": "Student Academic Performance",
+  "description": "متابعة متوسط الدرجات والمعدل المرجّح ونسب النجاح والرسوب والدرجات الكاملة حسب المادة ونوع التقييم والمستوى والفصل والجنسية، مع أداء المعلمين وأعلى الطلاب وتوزيع الدرجات",
+  "descriptionEn": "Track average and weighted scores, pass, fail and perfect-score rates by subject, assessment type, grade level, semester and nationality, with teacher performance, top students and score distribution",
+  "similar": [],
+  "tables": [
+    {
+      "key": "scores",
+      "name": "نتائج التقييمات",
+      "grain": "نتيجة تقييم واحد لطالب في مادة لكل صف (من نظام شؤون الطلاب)",
+      "columns": [
+        {
+          "name": "رقم السجل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لنتيجة تقييم واحدة لطالب."
+        },
+        {
+          "name": "رقم الطالب",
+          "type": "text",
+          "note": "معرّف الطالب في نظام شؤون الطلاب."
+        },
+        {
+          "name": "اسم الطالب",
+          "type": "text",
+          "concept": "name",
+          "note": "الاسم الكامل للطالب."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس الطالب."
+        },
+        {
+          "name": "الجنسية",
+          "type": "text",
+          "note": "جنسية الطالب."
+        },
+        {
+          "name": "المستوى الدراسي",
+          "type": "text",
+          "values": [
+            "السنة الأولى",
+            "السنة الثانية",
+            "السنة الثالثة",
+            "السنة الرابعة"
+          ],
+          "note": "الصف أو السنة الدراسية للطالب."
+        },
+        {
+          "name": "المادة",
+          "type": "text",
+          "concept": "product",
+          "note": "المادة الدراسية التي جرى فيها التقييم."
+        },
+        {
+          "name": "نوع المادة",
+          "type": "text",
+          "values": [
+            "أساسية",
+            "اختيارية"
+          ],
+          "note": "تصنيف المادة في الخطة الدراسية."
+        },
+        {
+          "name": "نوع التقييم",
+          "type": "text",
+          "values": [
+            "اختبار قصير",
+            "اختبار تجريبي",
+            "واجب منزلي",
+            "حل مشكلات جماعي",
+            "بحث"
+          ],
+          "note": "نوع أداة التقييم."
+        },
+        {
+          "name": "وزن التقييم",
+          "type": "number",
+          "note": "وزن التقييم في المعدل المرجّح (مثل 10 أو 20)."
+        },
+        {
+          "name": "الفصل الدراسي",
+          "type": "text",
+          "values": [
+            "الخريف",
+            "الربيع",
+            "الصيف"
+          ],
+          "note": "الفصل الذي أُجري فيه التقييم."
+        },
+        {
+          "name": "العام الدراسي",
+          "type": "text",
+          "note": "العام الدراسي مثل 2025/2026."
+        },
+        {
+          "name": "تاريخ التقييم",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إجراء التقييم."
+        },
+        {
+          "name": "الدرجة",
+          "type": "number",
+          "note": "درجة الطالب من 100؛ النجاح عند 50 فأكثر، والدرجة الكاملة 100."
+        },
+        {
+          "name": "المعلم",
+          "type": "text",
+          "concept": "owner",
+          "note": "المعلم المسؤول عن المادة والتقييم."
+        },
+        {
+          "name": "القسم الأكاديمي",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يتبع له المعلم."
+        },
+        {
+          "name": "سنوات خبرة المعلم",
+          "type": "number",
+          "note": "عدد سنوات خبرة المعلم في التدريس."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "العام الدراسي",
+      "table": "scores",
+      "column": "العام الدراسي"
+    },
+    {
+      "label": "المستوى الدراسي",
+      "table": "scores",
+      "column": "المستوى الدراسي"
+    },
+    {
+      "label": "الجنسية",
+      "table": "scores",
+      "column": "الجنسية"
+    },
+    {
+      "label": "الجنس",
+      "table": "scores",
+      "column": "الجنس"
+    },
+    {
+      "label": "المادة",
+      "table": "scores",
+      "column": "المادة"
+    },
+    {
+      "label": "المعلم",
+      "table": "scores",
+      "column": "المعلم"
+    },
+    {
+      "label": "رقم الطالب",
+      "table": "scores",
+      "column": "رقم الطالب"
+    }
+  ],
+  "pages": [
+    {
+      "name": "ملخص الأداء",
+      "widgets": [
+        {
+          "title": "متوسط الدرجة",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'متوسط الدرجة' AS label, ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "71.38"
+          }
+        },
+        {
+          "title": "المتوسط المرجّح",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'المتوسط المرجّح' AS label, ROUND(SUM([الدرجة] * [وزن التقييم]) / NULLIF(SUM([وزن التقييم]), 0), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "72.06"
+          }
+        },
+        {
+          "title": "نسبة النجاح",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'نسبة النجاح' AS label, ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "82.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الدرجات الكاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'نسبة الدرجات الكاملة' AS label, ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 100 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "3.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الطلاب",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'عدد الطلاب' AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {scores}",
+          "sample": {
+            "value": "64"
+          }
+        },
+        {
+          "title": "عدد المعلمين",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'عدد المعلمين' AS label, COUNT(DISTINCT [المعلم]) AS value FROM {scores}",
+          "sample": {
+            "value": "6"
+          }
+        },
+        {
+          "title": "عدد التقييمات",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'عدد التقييمات' AS label, COUNT(DISTINCT [رقم السجل]) AS value FROM {scores}",
+          "sample": {
+            "value": "38,420"
+          }
+        },
+        {
+          "title": "عدد المواد",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'عدد المواد' AS label, COUNT(DISTINCT [المادة]) AS value FROM {scores}",
+          "sample": {
+            "value": "8"
+          }
+        },
+        {
+          "title": "التقييمات حسب التقدير",
+          "type": "pie",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT CASE WHEN [الدرجة] >= 90 THEN N'A' WHEN [الدرجة] >= 80 THEN N'B' WHEN [الدرجة] >= 65 THEN N'C' WHEN [الدرجة] >= 50 THEN N'D' ELSE N'F' END AS label, COUNT(*) AS value FROM {scores} WHERE [الدرجة] IS NOT NULL GROUP BY CASE WHEN [الدرجة] >= 90 THEN N'A' WHEN [الدرجة] >= 80 THEN N'B' WHEN [الدرجة] >= 65 THEN N'C' WHEN [الدرجة] >= 50 THEN N'D' ELSE N'F' END, CASE WHEN [الدرجة] >= 90 THEN 1 WHEN [الدرجة] >= 80 THEN 2 WHEN [الدرجة] >= 65 THEN 3 WHEN [الدرجة] >= 50 THEN 4 ELSE 5 END ORDER BY CASE WHEN [الدرجة] >= 90 THEN 1 WHEN [الدرجة] >= 80 THEN 2 WHEN [الدرجة] >= 65 THEN 3 WHEN [الدرجة] >= 50 THEN 4 ELSE 5 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "F"
+            ],
+            "values": [
+              8450,
+              7290,
+              9610,
+              6300,
+              6770
+            ]
+          }
+        },
+        {
+          "title": "الطلاب حسب المستوى الدراسي",
+          "type": "pie",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT [المستوى الدراسي] AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {scores} WHERE [المستوى الدراسي] IS NOT NULL GROUP BY [المستوى الدراسي] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "السنة الثانية",
+              "السنة الثالثة",
+              "السنة الأولى",
+              "السنة الرابعة"
+            ],
+            "values": [
+              31,
+              21,
+              8,
+              4
+            ]
+          }
+        },
+        {
+          "title": "متوسط الدرجة حسب المادة",
+          "type": "bar",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT TOP 20 [المادة] AS [المادة], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة] FROM {scores} WHERE [المادة] IS NOT NULL GROUP BY [المادة] ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC",
+          "xKey": "المادة",
+          "yKey": "متوسط الدرجة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الرياضيات",
+              "العلوم",
+              "اللغة العربية",
+              "اللغة الإنجليزية",
+              "التاريخ",
+              "الحاسب",
+              "التربية الفنية",
+              "التربية البدنية"
+            ],
+            "series": [
+              [
+                73.6,
+                72.9,
+                72.1,
+                71.4,
+                70.8,
+                70.2,
+                69.7,
+                69.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدرجة ونسبة النجاح حسب الربع",
+          "type": "line",
+          "span": 8,
+          "table": "scores",
+          "sql": "SELECT CONCAT(YEAR([تاريخ التقييم]), N'-ر', DATEPART(QUARTER, [تاريخ التقييم])) AS [الربع], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} WHERE [تاريخ التقييم] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ التقييم]), N'-ر', DATEPART(QUARTER, [تاريخ التقييم])) ORDER BY MIN([تاريخ التقييم])",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "متوسط الدرجة",
+              "label": "متوسط الدرجة"
+            },
+            {
+              "key": "نسبة النجاح",
+              "label": "نسبة النجاح"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4",
+              "2026-ر1",
+              "2026-ر2"
+            ],
+            "series": [
+              [
+                69.8,
+                70.6,
+                71.2,
+                71.9,
+                72.3,
+                71.7
+              ],
+              [
+                79.2,
+                80.5,
+                82.1,
+                83.6,
+                84.0,
+                82.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الدرجات الكاملة حسب المادة",
+          "type": "bar",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT TOP 20 [المادة] AS [المادة], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 100 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة الدرجات الكاملة] FROM {scores} WHERE [المادة] IS NOT NULL GROUP BY [المادة] ORDER BY ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 100 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "المادة",
+          "yKey": "نسبة الدرجات الكاملة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الرياضيات",
+              "العلوم",
+              "اللغة العربية",
+              "اللغة الإنجليزية",
+              "التاريخ",
+              "الحاسب",
+              "التربية الفنية",
+              "التربية البدنية"
+            ],
+            "series": [
+              [
+                4.2,
+                3.8,
+                3.5,
+                3.2,
+                2.9,
+                2.7,
+                2.4,
+                2.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى 5 طلاب",
+          "type": "table",
+          "span": 12,
+          "table": "scores",
+          "sql": "SELECT TOP 5 RANK() OVER (ORDER BY ROUND(SUM([الدرجة] * [وزن التقييم]) / NULLIF(SUM([وزن التقييم]), 0), 2) DESC) AS [الترتيب], [اسم الطالب] AS [الطالب], [رقم الطالب] AS [رقم الطالب], [المستوى الدراسي] AS [المستوى], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة], ROUND(SUM([الدرجة] * [وزن التقييم]) / NULLIF(SUM([وزن التقييم]), 0), 2) AS [المتوسط المرجّح], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} GROUP BY [اسم الطالب], [رقم الطالب], [المستوى الدراسي] ORDER BY ROUND(SUM([الدرجة] * [وزن التقييم]) / NULLIF(SUM([وزن التقييم]), 0), 2) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الترتيب",
+                "number"
+              ],
+              [
+                "الطالب",
+                "text"
+              ],
+              [
+                "رقم الطالب",
+                "text"
+              ],
+              [
+                "المستوى",
+                "text"
+              ],
+              [
+                "متوسط الدرجة",
+                "number"
+              ],
+              [
+                "المتوسط المرجّح",
+                "number"
+              ],
+              [
+                "نسبة النجاح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "1",
+                "سارة أحمد",
+                "ط-1041",
+                "السنة الثانية",
+                "92.4",
+                "92.8",
+                "100"
+              ],
+              [
+                "2",
+                "خالد العتيبي",
+                "ط-1017",
+                "السنة الثالثة",
+                "91.0",
+                "91.3",
+                "100"
+              ],
+              [
+                "3",
+                "نورة سالم",
+                "ط-1058",
+                "السنة الثالثة",
+                "89.7",
+                "90.1",
+                "100"
+              ],
+              [
+                "4",
+                "عمر يوسف",
+                "ط-1032",
+                "السنة الثانية",
+                "88.9",
+                "89.2",
+                "100"
+              ],
+              [
+                "5",
+                "ليلى حسن",
+                "ط-1009",
+                "السنة الأولى",
+                "88.1",
+                "88.6",
+                "98.6"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المواد والتقييمات",
+      "widgets": [
+        {
+          "title": "نسبة الرسوب",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'نسبة الرسوب' AS label, ROUND(100.0 * SUM(CASE WHEN [الدرجة] < 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "17.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط درجة الناجحين",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'متوسط درجة الناجحين' AS label, ROUND(AVG(CASE WHEN [الدرجة] >= 50 THEN CAST([الدرجة] AS FLOAT) END), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "76.9"
+          }
+        },
+        {
+          "title": "متوسط درجة الراسبين",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'متوسط درجة الراسبين' AS label, ROUND(AVG(CASE WHEN [الدرجة] < 50 THEN CAST([الدرجة] AS FLOAT) END), 2) AS value FROM {scores}",
+          "sample": {
+            "value": "38.2"
+          }
+        },
+        {
+          "title": "التقييمات الكاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'التقييمات الكاملة' AS label, SUM(CASE WHEN [الدرجة] >= 100 THEN 1 ELSE 0 END) AS value FROM {scores}",
+          "sample": {
+            "value": "1,190"
+          }
+        },
+        {
+          "title": "نسبة النجاح والرسوب حسب المادة",
+          "type": "bar",
+          "span": 8,
+          "table": "scores",
+          "sql": "SELECT TOP 20 [المادة] AS [المادة], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح], ROUND(100.0 * SUM(CASE WHEN [الدرجة] < 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة الرسوب] FROM {scores} WHERE [المادة] IS NOT NULL GROUP BY [المادة] ORDER BY ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "المادة",
+          "series": [
+            {
+              "key": "نسبة النجاح",
+              "label": "نسبة النجاح"
+            },
+            {
+              "key": "نسبة الرسوب",
+              "label": "نسبة الرسوب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الرياضيات",
+              "العلوم",
+              "اللغة العربية",
+              "اللغة الإنجليزية",
+              "التاريخ",
+              "الحاسب",
+              "التربية الفنية",
+              "التربية البدنية"
+            ],
+            "series": [
+              [
+                85.1,
+                84.3,
+                83.6,
+                82.8,
+                82.0,
+                81.2,
+                80.7,
+                79.5
+              ],
+              [
+                14.9,
+                15.7,
+                16.4,
+                17.2,
+                18.0,
+                18.8,
+                19.3,
+                20.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التقييمات حسب الفصل الدراسي",
+          "type": "pie",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT [الفصل الدراسي] AS label, COUNT(*) AS value FROM {scores} WHERE [الفصل الدراسي] IS NOT NULL GROUP BY [الفصل الدراسي] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الربيع",
+              "الخريف",
+              "الصيف"
+            ],
+            "values": [
+              21900,
+              13880,
+              2640
+            ]
+          }
+        },
+        {
+          "title": "متوسط الدرجة حسب نوع التقييم",
+          "type": "bar",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT TOP 10 [نوع التقييم] AS [نوع التقييم], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة] FROM {scores} WHERE [نوع التقييم] IS NOT NULL GROUP BY [نوع التقييم] ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC",
+          "xKey": "نوع التقييم",
+          "yKey": "متوسط الدرجة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بحث",
+              "حل مشكلات جماعي",
+              "واجب منزلي",
+              "اختبار تجريبي",
+              "اختبار قصير"
+            ],
+            "series": [
+              [
+                74.2,
+                73.1,
+                71.0,
+                70.3,
+                69.6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تقييمات الناجحين حسب فئة الدرجة",
+          "type": "bar",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT [فئة الدرجة], COUNT(*) AS [عدد التقييمات] FROM (SELECT CASE WHEN [الدرجة] >= 90 THEN N'90-100' WHEN [الدرجة] >= 80 THEN N'80-89' WHEN [الدرجة] >= 70 THEN N'70-79' WHEN [الدرجة] >= 60 THEN N'60-69' ELSE N'50-59' END AS [فئة الدرجة] FROM {scores} WHERE [الدرجة] >= 50) b GROUP BY [فئة الدرجة] ORDER BY [فئة الدرجة] DESC",
+          "xKey": "فئة الدرجة",
+          "yKey": "عدد التقييمات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "90-100",
+              "80-89",
+              "70-79",
+              "60-69",
+              "50-59"
+            ],
+            "series": [
+              [
+                2410,
+                5870,
+                9320,
+                8760,
+                5290
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تقييمات الراسبين حسب فئة الدرجة",
+          "type": "bar",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT [فئة الدرجة], COUNT(*) AS [عدد التقييمات] FROM (SELECT CASE WHEN [الدرجة] >= 40 THEN N'40-49' WHEN [الدرجة] >= 30 THEN N'30-39' WHEN [الدرجة] >= 20 THEN N'20-29' ELSE N'أقل من 20' END AS [فئة الدرجة], CASE WHEN [الدرجة] >= 40 THEN 1 WHEN [الدرجة] >= 30 THEN 2 WHEN [الدرجة] >= 20 THEN 3 ELSE 4 END AS [الترتيب] FROM {scores} WHERE [الدرجة] < 50) b GROUP BY [فئة الدرجة], [الترتيب] ORDER BY [الترتيب]",
+          "xKey": "فئة الدرجة",
+          "yKey": "عدد التقييمات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "40-49",
+              "30-39",
+              "20-29",
+              "أقل من 20"
+            ],
+            "series": [
+              [
+                3120,
+                2480,
+                1060,
+                110
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة النجاح حسب الشهر",
+          "type": "line",
+          "span": 8,
+          "table": "scores",
+          "sql": "SELECT FORMAT([تاريخ التقييم], 'yyyy-MM') AS [الشهر], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} WHERE [تاريخ التقييم] IS NOT NULL GROUP BY FORMAT([تاريخ التقييم], 'yyyy-MM') ORDER BY FORMAT([تاريخ التقييم], 'yyyy-MM')",
+          "xKey": "الشهر",
+          "yKey": "نسبة النجاح",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04"
+            ],
+            "series": [
+              [
+                80.4,
+                81.9,
+                82.6,
+                79.8,
+                83.1,
+                83.7,
+                82.2,
+                84.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ملخص أداء المواد",
+          "type": "table",
+          "span": 12,
+          "table": "scores",
+          "sql": "SELECT TOP 15 [المادة] AS [المادة], MAX([نوع المادة]) AS [نوع المادة], COUNT(*) AS [عدد التقييمات], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح], ROUND(AVG(CASE WHEN [الدرجة] >= 50 THEN CAST([الدرجة] AS FLOAT) END), 2) AS [متوسط درجة الناجحين], ROUND(100.0 * SUM(CASE WHEN [الدرجة] < 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة الرسوب], ROUND(AVG(CASE WHEN [الدرجة] < 50 THEN CAST([الدرجة] AS FLOAT) END), 2) AS [متوسط درجة الراسبين] FROM {scores} WHERE [المادة] IS NOT NULL GROUP BY [المادة] ORDER BY ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المادة",
+                "text"
+              ],
+              [
+                "نوع المادة",
+                "text"
+              ],
+              [
+                "عدد التقييمات",
+                "number"
+              ],
+              [
+                "نسبة النجاح",
+                "number"
+              ],
+              [
+                "متوسط درجة الناجحين",
+                "number"
+              ],
+              [
+                "نسبة الرسوب",
+                "number"
+              ],
+              [
+                "متوسط درجة الراسبين",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الرياضيات",
+                "أساسية",
+                "4,810",
+                "85.1",
+                "77.8",
+                "14.9",
+                "38.6"
+              ],
+              [
+                "العلوم",
+                "أساسية",
+                "4,790",
+                "84.3",
+                "77.2",
+                "15.7",
+                "37.9"
+              ],
+              [
+                "اللغة العربية",
+                "أساسية",
+                "4,820",
+                "83.6",
+                "76.9",
+                "16.4",
+                "38.4"
+              ],
+              [
+                "اللغة الإنجليزية",
+                "اختيارية",
+                "4,800",
+                "82.8",
+                "76.5",
+                "17.2",
+                "37.5"
+              ],
+              [
+                "التاريخ",
+                "أساسية",
+                "4,790",
+                "82.0",
+                "76.1",
+                "18.0",
+                "38.8"
+              ],
+              [
+                "الحاسب",
+                "اختيارية",
+                "4,810",
+                "81.2",
+                "75.8",
+                "18.8",
+                "38.1"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الطلاب والمعلمون",
+      "widgets": [
+        {
+          "title": "نسبة الطلاب الذكور",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'نسبة الطلاب الذكور' AS label, ROUND(100.0 * COUNT(DISTINCT CASE WHEN [الجنس] = N'ذكر' THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0), 1) AS value FROM {scores}",
+          "sample": {
+            "value": "56.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الطالبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'نسبة الطالبات' AS label, ROUND(100.0 * COUNT(DISTINCT CASE WHEN [الجنس] = N'أنثى' THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0), 1) AS value FROM {scores}",
+          "sample": {
+            "value": "43.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط خبرة المعلمين",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'متوسط خبرة المعلمين' AS label, ROUND(AVG(CAST([سنوات خبرة المعلم] AS FLOAT)), 1) AS value FROM {scores}",
+          "sample": {
+            "value": "11.4",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "عدد الأقسام الأكاديمية",
+          "type": "kpi",
+          "span": 3,
+          "table": "scores",
+          "sql": "SELECT N'عدد الأقسام الأكاديمية' AS label, COUNT(DISTINCT [القسم الأكاديمي]) AS value FROM {scores}",
+          "sample": {
+            "value": "4"
+          }
+        },
+        {
+          "title": "الطلاب حسب الجنسية",
+          "type": "bar",
+          "span": 8,
+          "table": "scores",
+          "sql": "SELECT TOP 12 [الجنسية] AS [الجنسية], COUNT(DISTINCT [رقم الطالب]) AS [عدد الطلاب] FROM {scores} WHERE [الجنسية] IS NOT NULL GROUP BY [الجنسية] ORDER BY COUNT(DISTINCT [رقم الطالب]) DESC",
+          "xKey": "الجنسية",
+          "yKey": "عدد الطلاب",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سعودي",
+              "مصري",
+              "أردني",
+              "سوداني",
+              "يمني",
+              "سوري",
+              "أخرى"
+            ],
+            "series": [
+              [
+                18,
+                12,
+                9,
+                8,
+                7,
+                6,
+                4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدرجة حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT [الجنس] AS label, ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS value FROM {scores} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "values": [
+              72.4,
+              70.6
+            ]
+          }
+        },
+        {
+          "title": "أداء المعلمين",
+          "type": "table",
+          "span": 8,
+          "table": "scores",
+          "sql": "SELECT TOP 15 RANK() OVER (ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC) AS [الترتيب], [المعلم] AS [المعلم], [القسم الأكاديمي] AS [القسم], MAX([سنوات خبرة المعلم]) AS [سنوات الخبرة], COUNT(*) AS [عدد التقييمات], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} WHERE [المعلم] IS NOT NULL GROUP BY [المعلم], [القسم الأكاديمي] ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الترتيب",
+                "number"
+              ],
+              [
+                "المعلم",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "سنوات الخبرة",
+                "number"
+              ],
+              [
+                "عدد التقييمات",
+                "number"
+              ],
+              [
+                "متوسط الدرجة",
+                "number"
+              ],
+              [
+                "نسبة النجاح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "1",
+                "أ. منى خالد",
+                "العلوم والتقنية",
+                "14",
+                "7,320",
+                "72.6",
+                "84.1"
+              ],
+              [
+                "2",
+                "أ. فهد ناصر",
+                "اللغات",
+                "12",
+                "6,980",
+                "72.1",
+                "83.4"
+              ],
+              [
+                "3",
+                "أ. هند علي",
+                "العلوم الإنسانية",
+                "9",
+                "6,410",
+                "71.5",
+                "82.6"
+              ],
+              [
+                "4",
+                "أ. ماجد سعيد",
+                "العلوم والتقنية",
+                "16",
+                "6,870",
+                "70.9",
+                "81.8"
+              ],
+              [
+                "5",
+                "أ. ريم فيصل",
+                "التربية البدنية",
+                "6",
+                "5,420",
+                "70.2",
+                "80.7"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "خبرة المعلم مقابل المتوسط المرجّح",
+          "type": "scatter",
+          "span": 4,
+          "table": "scores",
+          "sql": "SELECT TOP 20 [المعلم] AS label, MAX([سنوات خبرة المعلم]) AS x, ROUND(SUM([الدرجة] * [وزن التقييم]) / NULLIF(SUM([وزن التقييم]), 0), 2) AS y FROM {scores} WHERE [المعلم] IS NOT NULL GROUP BY [المعلم] ORDER BY [المعلم]",
+          "sample": {
+            "points": [
+              [
+                "أ. منى خالد",
+                14,
+                73.2
+              ],
+              [
+                "أ. فهد ناصر",
+                12,
+                72.5
+              ],
+              [
+                "أ. هند علي",
+                9,
+                71.8
+              ],
+              [
+                "أ. ماجد سعيد",
+                16,
+                71.4
+              ],
+              [
+                "أ. ريم فيصل",
+                6,
+                70.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة النجاح حسب المعلم",
+          "type": "bar",
+          "span": 6,
+          "table": "scores",
+          "sql": "SELECT TOP 15 [المعلم] AS [المعلم], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} WHERE [المعلم] IS NOT NULL GROUP BY [المعلم] ORDER BY ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "المعلم",
+          "yKey": "نسبة النجاح",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أ. منى خالد",
+              "أ. فهد ناصر",
+              "أ. هند علي",
+              "أ. ماجد سعيد",
+              "أ. ريم فيصل"
+            ],
+            "series": [
+              [
+                84.1,
+                83.4,
+                82.6,
+                81.8,
+                80.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التقييمات الناجحة والراسبة شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "scores",
+          "sql": "SELECT FORMAT([تاريخ التقييم], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) AS [ناجح], SUM(CASE WHEN [الدرجة] < 50 THEN 1 ELSE 0 END) AS [راسب] FROM {scores} WHERE [تاريخ التقييم] IS NOT NULL GROUP BY FORMAT([تاريخ التقييم], 'yyyy-MM') ORDER BY FORMAT([تاريخ التقييم], 'yyyy-MM')",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "ناجح",
+              "label": "ناجح"
+            },
+            {
+              "key": "راسب",
+              "label": "راسب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02"
+            ],
+            "series": [
+              [
+                3810,
+                4120,
+                3970,
+                2650,
+                4310,
+                4060
+              ],
+              [
+                920,
+                910,
+                840,
+                670,
+                870,
+                790
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "ملخص أداء الطلاب",
+          "type": "table",
+          "span": 12,
+          "table": "scores",
+          "sql": "SELECT TOP 15 RANK() OVER (ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC) AS [الترتيب], [اسم الطالب] AS [الطالب], [المستوى الدراسي] AS [المستوى], [الجنسية] AS [الجنسية], COUNT(*) AS [عدد التقييمات], SUM(CASE WHEN [الدرجة] >= 100 THEN 1 ELSE 0 END) AS [الدرجات الكاملة], ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) AS [متوسط الدرجة], ROUND(100.0 * SUM(CASE WHEN [الدرجة] >= 50 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة النجاح] FROM {scores} GROUP BY [اسم الطالب], [المستوى الدراسي], [الجنسية] ORDER BY ROUND(AVG(CAST([الدرجة] AS FLOAT)), 2) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الترتيب",
+                "number"
+              ],
+              [
+                "الطالب",
+                "text"
+              ],
+              [
+                "المستوى",
+                "text"
+              ],
+              [
+                "الجنسية",
+                "text"
+              ],
+              [
+                "عدد التقييمات",
+                "number"
+              ],
+              [
+                "الدرجات الكاملة",
+                "number"
+              ],
+              [
+                "متوسط الدرجة",
+                "number"
+              ],
+              [
+                "نسبة النجاح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "1",
+                "سارة أحمد",
+                "السنة الثانية",
+                "سعودي",
+                "612",
+                "41",
+                "92.4",
+                "100"
+              ],
+              [
+                "2",
+                "خالد العتيبي",
+                "السنة الثالثة",
+                "سعودي",
+                "598",
+                "37",
+                "91.0",
+                "100"
+              ],
+              [
+                "3",
+                "نورة سالم",
+                "السنة الثالثة",
+                "أردني",
+                "604",
+                "33",
+                "89.7",
+                "100"
+              ],
+              [
+                "4",
+                "عمر يوسف",
+                "السنة الثانية",
+                "مصري",
+                "590",
+                "30",
+                "88.9",
+                "100"
+              ],
+              [
+                "5",
+                "ليلى حسن",
+                "السنة الأولى",
+                "سوري",
+                "586",
+                "28",
+                "88.1",
+                "98.6"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
