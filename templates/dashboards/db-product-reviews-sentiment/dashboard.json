@@ -1,0 +1,823 @@
+{
+  "id": "db-product-reviews-sentiment",
+  "category": "cx",
+  "name": "مراجعات المنتجات والانطباع",
+  "nameEn": "Product Reviews and Sentiment",
+  "description": "عدد مراجعات المنتجات وتوزيع التقييم ودرجة الانطباع لعنوان المراجعة ونصها، ونسب التوصية والمراجعات المفيدة، والمراجعات حسب فئة المنتج والعلامة التجارية والمصدر والسنة، والتوصية حسب التقييم والانطباع وخيارات اللون",
+  "descriptionEn": "Product review volume, rating distribution and title/text sentiment scores, recommendation and helpfulness rates, reviews by product category, brand, source and year, and recommendation by rating, sentiment and color options",
+  "similar": [],
+  "tables": [
+    {
+      "key": "reviews",
+      "name": "مراجعات المنتجات",
+      "grain": "صف لكل مراجعة منشورة لمنتج",
+      "columns": [
+        {
+          "name": "رقم المراجعة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للمراجعة."
+        },
+        {
+          "name": "تاريخ المراجعة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ نشر المراجعة."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج الذي تخصه المراجعة (سماعات، ملحقات تلفاز…)."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "العلامة التجارية للمنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج."
+        },
+        {
+          "name": "خيارات اللون",
+          "type": "text",
+          "values": [
+            "متعدد الألوان",
+            "لون واحد",
+            "غير محدد"
+          ],
+          "note": "هل يُطرح المنتج بعدة ألوان أم بلون واحد."
+        },
+        {
+          "name": "مصدر المراجعة",
+          "type": "text",
+          "concept": "channel",
+          "note": "الموقع أو المتجر الذي نُشرت فيه المراجعة."
+        },
+        {
+          "name": "التقييم",
+          "type": "number",
+          "concept": "rating",
+          "note": "تقييم المراجِع من 0 إلى 5 نجوم."
+        },
+        {
+          "name": "درجة انطباع العنوان",
+          "type": "number",
+          "note": "درجة تحليل الانطباع لعنوان المراجعة من -1 (سلبي) إلى 1 (إيجابي)، يحسبها نظام التحليل."
+        },
+        {
+          "name": "درجة انطباع النص",
+          "type": "number",
+          "note": "درجة تحليل الانطباع لنص المراجعة من -1 إلى 1، يحسبها نظام التحليل."
+        },
+        {
+          "name": "حالة التوصية",
+          "type": "text",
+          "values": [
+            "يوصي",
+            "لا يوصي",
+            "غير محدد"
+          ],
+          "note": "هل يوصي المراجِع بالمنتج."
+        },
+        {
+          "name": "مراجعة مفيدة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل صوّت قرّاء على المراجعة بأنها مفيدة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "فئة المنتج",
+      "table": "reviews",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "العلامة التجارية",
+      "table": "reviews",
+      "column": "العلامة التجارية"
+    },
+    {
+      "label": "المنتج",
+      "table": "reviews",
+      "column": "المنتج"
+    },
+    {
+      "label": "حالة التوصية",
+      "table": "reviews",
+      "column": "حالة التوصية"
+    },
+    {
+      "label": "مراجعة مفيدة",
+      "table": "reviews",
+      "column": "مراجعة مفيدة"
+    },
+    {
+      "label": "مصدر المراجعة",
+      "table": "reviews",
+      "column": "مصدر المراجعة"
+    },
+    {
+      "label": "تاريخ المراجعة",
+      "table": "reviews",
+      "column": "تاريخ المراجعة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المراجعات",
+      "widgets": [
+        {
+          "title": "عدد المراجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد المراجعات' AS label, COUNT(DISTINCT [رقم المراجعة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "5,846"
+          }
+        },
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CAST([التقييم] AS FLOAT)) AS value FROM {reviews}",
+          "sample": {
+            "value": "4.27"
+          }
+        },
+        {
+          "title": "متوسط انطباع العنوان",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط انطباع العنوان' AS label, AVG([درجة انطباع العنوان]) AS value FROM {reviews}",
+          "sample": {
+            "value": "0.41"
+          }
+        },
+        {
+          "title": "متوسط انطباع النص",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط انطباع النص' AS label, AVG([درجة انطباع النص]) AS value FROM {reviews}",
+          "sample": {
+            "value": "0.55"
+          }
+        },
+        {
+          "title": "نسبة التوصية",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'نسبة التوصية' AS label, SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM {reviews}",
+          "sample": {
+            "value": "71.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المراجعات المفيدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'نسبة المراجعات المفيدة' AS label, SUM(CASE WHEN [مراجعة مفيدة] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM {reviews}",
+          "sample": {
+            "value": "18.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "توزيع التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT [التقييم] AS [التقييم], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [التقييم] ORDER BY [التقييم]",
+          "xKey": "التقييم",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                88,
+                240,
+                193,
+                410,
+                1286,
+                3629
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب المصدر",
+          "type": "pie",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT [مصدر المراجعة] AS label, COUNT(*) AS value FROM {reviews} GROUP BY [مصدر المراجعة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المتجر أ",
+              "المتجر ب",
+              "أخرى"
+            ],
+            "values": [
+              4560,
+              1052,
+              234
+            ]
+          }
+        },
+        {
+          "title": "حالة التوصية",
+          "type": "pie",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT [حالة التوصية] AS label, COUNT(*) AS value FROM {reviews} GROUP BY [حالة التوصية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "يوصي",
+              "لا يوصي",
+              "غير محدد"
+            ],
+            "values": [
+              4197,
+              526,
+              1123
+            ]
+          }
+        },
+        {
+          "title": "المراجعات المفيدة",
+          "type": "pie",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT [مراجعة مفيدة] AS label, COUNT(*) AS value FROM {reviews} GROUP BY [مراجعة مفيدة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "لا",
+              "نعم"
+            ],
+            "values": [
+              4776,
+              1070
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [فئة المنتج] AS [فئة المنتج], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [فئة المنتج] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "فئة المنتج",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "فئة أ",
+              "فئة ب",
+              "فئة ج",
+              "فئة د",
+              "فئة هـ",
+              "فئة و"
+            ],
+            "series": [
+              [
+                2104,
+                1188,
+                966,
+                702,
+                511,
+                375
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب العلامة التجارية",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [العلامة التجارية] AS [العلامة التجارية], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [العلامة التجارية] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "العلامة التجارية",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ"
+            ],
+            "series": [
+              [
+                1420,
+                931,
+                488,
+                402,
+                317
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب السنة",
+          "type": "bar",
+          "span": 12,
+          "table": "reviews",
+          "sql": "SELECT YEAR([تاريخ المراجعة]) AS [السنة], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY YEAR([تاريخ المراجعة]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                96,
+                214,
+                402,
+                688,
+                1176,
+                1904,
+                1366
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "حالة التوصية",
+      "widgets": [
+        {
+          "title": "نسبة التوصية حسب التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT [التقييم] AS [التقييم], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [يوصي], SUM(CASE WHEN [حالة التوصية] = N'لا يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [لا يوصي], SUM(CASE WHEN [حالة التوصية] = N'غير محدد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [غير محدد] FROM {reviews} GROUP BY [التقييم] ORDER BY [التقييم]",
+          "xKey": "التقييم",
+          "series": [
+            {
+              "key": "يوصي",
+              "label": "يوصي"
+            },
+            {
+              "key": "لا يوصي",
+              "label": "لا يوصي"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                4,
+                3,
+                9,
+                32,
+                79,
+                86
+              ],
+              [
+                45,
+                52,
+                47,
+                26,
+                2,
+                1
+              ],
+              [
+                51,
+                45,
+                44,
+                42,
+                19,
+                13
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حالة التوصية حسب خيارات اللون",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT [خيارات اللون] AS [خيارات اللون], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [يوصي], SUM(CASE WHEN [حالة التوصية] = N'لا يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [لا يوصي], SUM(CASE WHEN [حالة التوصية] = N'غير محدد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [غير محدد] FROM {reviews} GROUP BY [خيارات اللون] ORDER BY [خيارات اللون]",
+          "xKey": "خيارات اللون",
+          "series": [
+            {
+              "key": "يوصي",
+              "label": "يوصي"
+            },
+            {
+              "key": "لا يوصي",
+              "label": "لا يوصي"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "متعدد الألوان",
+              "لون واحد",
+              "غير محدد"
+            ],
+            "series": [
+              [
+                87,
+                69,
+                71
+              ],
+              [
+                6,
+                9,
+                4
+              ],
+              [
+                7,
+                22,
+                25
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التوصية حسب انطباع العنوان",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [درجة انطباع العنوان] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع العنوان] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع العنوان] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع العنوان] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع العنوان] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع العنوان] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع العنوان] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع العنوان] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع العنوان] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END AS [النطاق], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [يوصي], SUM(CASE WHEN [حالة التوصية] = N'لا يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [لا يوصي], SUM(CASE WHEN [حالة التوصية] = N'غير محدد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [غير محدد] FROM {reviews} GROUP BY CASE WHEN [درجة انطباع العنوان] < -0.8 THEN 1 WHEN [درجة انطباع العنوان] < -0.6 THEN 2 WHEN [درجة انطباع العنوان] < -0.4 THEN 3 WHEN [درجة انطباع العنوان] < -0.2 THEN 4 WHEN [درجة انطباع العنوان] < 0 THEN 5 WHEN [درجة انطباع العنوان] < 0.2 THEN 6 WHEN [درجة انطباع العنوان] < 0.4 THEN 7 WHEN [درجة انطباع العنوان] < 0.6 THEN 8 WHEN [درجة انطباع العنوان] < 0.8 THEN 9 ELSE 10 END, CASE WHEN [درجة انطباع العنوان] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع العنوان] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع العنوان] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع العنوان] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع العنوان] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع العنوان] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع العنوان] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع العنوان] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع العنوان] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END ORDER BY CASE WHEN [درجة انطباع العنوان] < -0.8 THEN 1 WHEN [درجة انطباع العنوان] < -0.6 THEN 2 WHEN [درجة انطباع العنوان] < -0.4 THEN 3 WHEN [درجة انطباع العنوان] < -0.2 THEN 4 WHEN [درجة انطباع العنوان] < 0 THEN 5 WHEN [درجة انطباع العنوان] < 0.2 THEN 6 WHEN [درجة انطباع العنوان] < 0.4 THEN 7 WHEN [درجة انطباع العنوان] < 0.6 THEN 8 WHEN [درجة انطباع العنوان] < 0.8 THEN 9 ELSE 10 END",
+          "xKey": "النطاق",
+          "series": [
+            {
+              "key": "يوصي",
+              "label": "يوصي"
+            },
+            {
+              "key": "لا يوصي",
+              "label": "لا يوصي"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "-1 إلى -0.8",
+              "-0.8 إلى -0.6",
+              "-0.6 إلى -0.4",
+              "-0.4 إلى -0.2",
+              "-0.2 إلى 0",
+              "0 إلى 0.2",
+              "0.2 إلى 0.4",
+              "0.4 إلى 0.6",
+              "0.6 إلى 0.8",
+              "0.8 إلى 1"
+            ],
+            "series": [
+              [
+                6,
+                10,
+                14,
+                22,
+                31,
+                64,
+                70,
+                78,
+                84,
+                72
+              ],
+              [
+                52,
+                40,
+                36,
+                28,
+                21,
+                9,
+                6,
+                4,
+                3,
+                5
+              ],
+              [
+                42,
+                50,
+                50,
+                50,
+                48,
+                27,
+                24,
+                18,
+                13,
+                23
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد المراجعات حسب انطباع العنوان",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [درجة انطباع العنوان] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع العنوان] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع العنوان] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع العنوان] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع العنوان] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع العنوان] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع العنوان] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع العنوان] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع العنوان] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END AS [النطاق], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY CASE WHEN [درجة انطباع العنوان] < -0.8 THEN 1 WHEN [درجة انطباع العنوان] < -0.6 THEN 2 WHEN [درجة انطباع العنوان] < -0.4 THEN 3 WHEN [درجة انطباع العنوان] < -0.2 THEN 4 WHEN [درجة انطباع العنوان] < 0 THEN 5 WHEN [درجة انطباع العنوان] < 0.2 THEN 6 WHEN [درجة انطباع العنوان] < 0.4 THEN 7 WHEN [درجة انطباع العنوان] < 0.6 THEN 8 WHEN [درجة انطباع العنوان] < 0.8 THEN 9 ELSE 10 END, CASE WHEN [درجة انطباع العنوان] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع العنوان] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع العنوان] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع العنوان] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع العنوان] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع العنوان] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع العنوان] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع العنوان] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع العنوان] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END ORDER BY CASE WHEN [درجة انطباع العنوان] < -0.8 THEN 1 WHEN [درجة انطباع العنوان] < -0.6 THEN 2 WHEN [درجة انطباع العنوان] < -0.4 THEN 3 WHEN [درجة انطباع العنوان] < -0.2 THEN 4 WHEN [درجة انطباع العنوان] < 0 THEN 5 WHEN [درجة انطباع العنوان] < 0.2 THEN 6 WHEN [درجة انطباع العنوان] < 0.4 THEN 7 WHEN [درجة انطباع العنوان] < 0.6 THEN 8 WHEN [درجة انطباع العنوان] < 0.8 THEN 9 ELSE 10 END",
+          "xKey": "النطاق",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "-1 إلى -0.8",
+              "-0.8 إلى -0.6",
+              "-0.6 إلى -0.4",
+              "-0.4 إلى -0.2",
+              "-0.2 إلى 0",
+              "0 إلى 0.2",
+              "0.2 إلى 0.4",
+              "0.4 إلى 0.6",
+              "0.6 إلى 0.8",
+              "0.8 إلى 1"
+            ],
+            "series": [
+              [
+                34,
+                61,
+                118,
+                142,
+                207,
+                1104,
+                612,
+                1488,
+                1861,
+                219
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة التوصية حسب انطباع النص",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [درجة انطباع النص] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع النص] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع النص] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع النص] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع النص] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع النص] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع النص] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع النص] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع النص] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END AS [النطاق], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [يوصي], SUM(CASE WHEN [حالة التوصية] = N'لا يوصي' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [لا يوصي], SUM(CASE WHEN [حالة التوصية] = N'غير محدد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS [غير محدد] FROM {reviews} GROUP BY CASE WHEN [درجة انطباع النص] < -0.8 THEN 1 WHEN [درجة انطباع النص] < -0.6 THEN 2 WHEN [درجة انطباع النص] < -0.4 THEN 3 WHEN [درجة انطباع النص] < -0.2 THEN 4 WHEN [درجة انطباع النص] < 0 THEN 5 WHEN [درجة انطباع النص] < 0.2 THEN 6 WHEN [درجة انطباع النص] < 0.4 THEN 7 WHEN [درجة انطباع النص] < 0.6 THEN 8 WHEN [درجة انطباع النص] < 0.8 THEN 9 ELSE 10 END, CASE WHEN [درجة انطباع النص] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع النص] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع النص] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع النص] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع النص] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع النص] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع النص] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع النص] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع النص] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END ORDER BY CASE WHEN [درجة انطباع النص] < -0.8 THEN 1 WHEN [درجة انطباع النص] < -0.6 THEN 2 WHEN [درجة انطباع النص] < -0.4 THEN 3 WHEN [درجة انطباع النص] < -0.2 THEN 4 WHEN [درجة انطباع النص] < 0 THEN 5 WHEN [درجة انطباع النص] < 0.2 THEN 6 WHEN [درجة انطباع النص] < 0.4 THEN 7 WHEN [درجة انطباع النص] < 0.6 THEN 8 WHEN [درجة انطباع النص] < 0.8 THEN 9 ELSE 10 END",
+          "xKey": "النطاق",
+          "series": [
+            {
+              "key": "يوصي",
+              "label": "يوصي"
+            },
+            {
+              "key": "لا يوصي",
+              "label": "لا يوصي"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "-1 إلى -0.8",
+              "-0.8 إلى -0.6",
+              "-0.6 إلى -0.4",
+              "-0.4 إلى -0.2",
+              "-0.2 إلى 0",
+              "0 إلى 0.2",
+              "0.2 إلى 0.4",
+              "0.4 إلى 0.6",
+              "0.6 إلى 0.8",
+              "0.8 إلى 1"
+            ],
+            "series": [
+              [
+                6,
+                10,
+                14,
+                22,
+                31,
+                64,
+                70,
+                78,
+                84,
+                72
+              ],
+              [
+                52,
+                40,
+                36,
+                28,
+                21,
+                9,
+                6,
+                4,
+                3,
+                5
+              ],
+              [
+                42,
+                50,
+                50,
+                50,
+                48,
+                27,
+                24,
+                18,
+                13,
+                23
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد المراجعات حسب انطباع النص",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [درجة انطباع النص] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع النص] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع النص] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع النص] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع النص] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع النص] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع النص] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع النص] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع النص] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END AS [النطاق], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY CASE WHEN [درجة انطباع النص] < -0.8 THEN 1 WHEN [درجة انطباع النص] < -0.6 THEN 2 WHEN [درجة انطباع النص] < -0.4 THEN 3 WHEN [درجة انطباع النص] < -0.2 THEN 4 WHEN [درجة انطباع النص] < 0 THEN 5 WHEN [درجة انطباع النص] < 0.2 THEN 6 WHEN [درجة انطباع النص] < 0.4 THEN 7 WHEN [درجة انطباع النص] < 0.6 THEN 8 WHEN [درجة انطباع النص] < 0.8 THEN 9 ELSE 10 END, CASE WHEN [درجة انطباع النص] < -0.8 THEN N'-1 إلى -0.8' WHEN [درجة انطباع النص] < -0.6 THEN N'-0.8 إلى -0.6' WHEN [درجة انطباع النص] < -0.4 THEN N'-0.6 إلى -0.4' WHEN [درجة انطباع النص] < -0.2 THEN N'-0.4 إلى -0.2' WHEN [درجة انطباع النص] < 0 THEN N'-0.2 إلى 0' WHEN [درجة انطباع النص] < 0.2 THEN N'0 إلى 0.2' WHEN [درجة انطباع النص] < 0.4 THEN N'0.2 إلى 0.4' WHEN [درجة انطباع النص] < 0.6 THEN N'0.4 إلى 0.6' WHEN [درجة انطباع النص] < 0.8 THEN N'0.6 إلى 0.8' ELSE N'0.8 إلى 1' END ORDER BY CASE WHEN [درجة انطباع النص] < -0.8 THEN 1 WHEN [درجة انطباع النص] < -0.6 THEN 2 WHEN [درجة انطباع النص] < -0.4 THEN 3 WHEN [درجة انطباع النص] < -0.2 THEN 4 WHEN [درجة انطباع النص] < 0 THEN 5 WHEN [درجة انطباع النص] < 0.2 THEN 6 WHEN [درجة انطباع النص] < 0.4 THEN 7 WHEN [درجة انطباع النص] < 0.6 THEN 8 WHEN [درجة انطباع النص] < 0.8 THEN 9 ELSE 10 END",
+          "xKey": "النطاق",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "-1 إلى -0.8",
+              "-0.8 إلى -0.6",
+              "-0.6 إلى -0.4",
+              "-0.4 إلى -0.2",
+              "-0.2 إلى 0",
+              "0 إلى 0.2",
+              "0.2 إلى 0.4",
+              "0.4 إلى 0.6",
+              "0.6 إلى 0.8",
+              "0.8 إلى 1"
+            ],
+            "series": [
+              [
+                12,
+                28,
+                64,
+                96,
+                151,
+                736,
+                880,
+                1402,
+                1977,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ترتيب العلامات التجارية",
+          "type": "table",
+          "span": 12,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [العلامة التجارية] AS [العلامة التجارية], AVG(CAST([التقييم] AS FLOAT)) AS [متوسط التقييم], AVG([درجة انطباع العنوان]) AS [انطباع العنوان], AVG([درجة انطباع النص]) AS [انطباع النص], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [العلامة التجارية] ORDER BY [عدد المراجعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "العلامة التجارية",
+                "text"
+              ],
+              [
+                "متوسط التقييم",
+                "number"
+              ],
+              [
+                "انطباع العنوان",
+                "number"
+              ],
+              [
+                "انطباع النص",
+                "number"
+              ],
+              [
+                "عدد المراجعات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العلامة أ",
+                "4.12",
+                "0.36",
+                "0.49",
+                "1,420"
+              ],
+              [
+                "العلامة ب",
+                "4.38",
+                "0.45",
+                "0.61",
+                "931"
+              ],
+              [
+                "العلامة ج",
+                "4.41",
+                "0.47",
+                "0.58",
+                "488"
+              ],
+              [
+                "العلامة د",
+                "3.96",
+                "0.31",
+                "0.44",
+                "402"
+              ],
+              [
+                "العلامة هـ",
+                "4.27",
+                "0.40",
+                "0.53",
+                "317"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

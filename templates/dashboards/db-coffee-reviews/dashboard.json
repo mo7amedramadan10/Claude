@@ -1,0 +1,881 @@
+{
+  "id": "db-coffee-reviews",
+  "category": "cx",
+  "name": "تقييمات القهوة",
+  "nameEn": "Coffee Reviews",
+  "description": "عدد مراجعات القهوة وأنواعها ومحامصها ومتوسط التقييم وسعر 100 غرام، والمراجعات حسب القهوة ونوع التحميص وبلد المنشأ وموقع المحمصة ونطاق السعر وفئة التقييم والسنة والرائحة، وأغلى الأنواع وأرخصها ومتوسط التقييم حسب السعر",
+  "descriptionEn": "Coffee review count, coffees, roasters, average rating and price per 100g, reviews by coffee, roast type, origin, roaster location, price range, rating group, year and aroma, most and least expensive coffees and rating by price",
+  "similar": [],
+  "tables": [
+    {
+      "key": "reviews",
+      "name": "مراجعات القهوة",
+      "grain": "صف لكل مراجعة لنوع قهوة",
+      "columns": [
+        {
+          "name": "رقم المراجعة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لمراجعة القهوة."
+        },
+        {
+          "name": "تاريخ المراجعة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ نشر المراجعة."
+        },
+        {
+          "name": "اسم القهوة",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم القهوة أو الخلطة كما تعرضها المحمصة."
+        },
+        {
+          "name": "المحمصة",
+          "type": "text",
+          "concept": "brand",
+          "note": "المحمصة التي أنتجت القهوة."
+        },
+        {
+          "name": "نوع التحميص",
+          "type": "text",
+          "values": [
+            "فاتح",
+            "فاتح متوسط",
+            "متوسط",
+            "متوسط داكن",
+            "داكن",
+            "غير محدد"
+          ],
+          "note": "درجة تحميص البن."
+        },
+        {
+          "name": "بلد المنشأ",
+          "type": "text",
+          "concept": "country",
+          "note": "البلد الذي زُرع فيه البن."
+        },
+        {
+          "name": "موقع المحمصة",
+          "type": "text",
+          "concept": "region",
+          "note": "البلد الذي تقع فيه المحمصة."
+        },
+        {
+          "name": "التقييم",
+          "type": "number",
+          "concept": "rating",
+          "note": "درجة المراجعة من 100."
+        },
+        {
+          "name": "سعر 100 غرام",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر 100 غرام من القهوة بالدولار."
+        },
+        {
+          "name": "الرائحة",
+          "type": "text",
+          "note": "وصف الرائحة الغالبة كما ذكره المراجِع (شوكولاتة، زهور، حمضيات…)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "نوع التحميص",
+      "table": "reviews",
+      "column": "نوع التحميص"
+    },
+    {
+      "label": "المحمصة",
+      "table": "reviews",
+      "column": "المحمصة"
+    },
+    {
+      "label": "بلد المنشأ",
+      "table": "reviews",
+      "column": "بلد المنشأ"
+    },
+    {
+      "label": "موقع المحمصة",
+      "table": "reviews",
+      "column": "موقع المحمصة"
+    },
+    {
+      "label": "تاريخ المراجعة",
+      "table": "reviews",
+      "column": "تاريخ المراجعة"
+    },
+    {
+      "label": "التقييم",
+      "table": "reviews",
+      "column": "التقييم"
+    },
+    {
+      "label": "سعر 100 غرام",
+      "table": "reviews",
+      "column": "سعر 100 غرام"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المراجعات",
+      "widgets": [
+        {
+          "title": "إجمالي المراجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'إجمالي المراجعات' AS label, COUNT(DISTINCT [رقم المراجعة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "1,128"
+          }
+        },
+        {
+          "title": "عدد أنواع القهوة",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد أنواع القهوة' AS label, COUNT(DISTINCT [اسم القهوة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "1,036"
+          }
+        },
+        {
+          "title": "عدد المحامص",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد المحامص' AS label, COUNT(DISTINCT [المحمصة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "268"
+          }
+        },
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CAST([التقييم] AS FLOAT)) AS value FROM {reviews}",
+          "sample": {
+            "value": "92.7"
+          }
+        },
+        {
+          "title": "متوسط سعر 100 غرام",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط سعر 100 غرام' AS label, AVG([سعر 100 غرام]) AS value FROM {reviews}",
+          "sample": {
+            "value": "9.84",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "المراجعات حسب القهوة ونوع التحميص",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [اسم القهوة] AS [اسم القهوة], SUM(CASE WHEN [نوع التحميص] = N'فاتح' THEN 1 ELSE 0 END) AS [فاتح], SUM(CASE WHEN [نوع التحميص] = N'فاتح متوسط' THEN 1 ELSE 0 END) AS [فاتح متوسط], SUM(CASE WHEN [نوع التحميص] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [نوع التحميص] = N'متوسط داكن' THEN 1 ELSE 0 END) AS [متوسط داكن], SUM(CASE WHEN [نوع التحميص] = N'داكن' THEN 1 ELSE 0 END) AS [داكن], SUM(CASE WHEN [نوع التحميص] = N'غير محدد' THEN 1 ELSE 0 END) AS [غير محدد] FROM {reviews} GROUP BY [اسم القهوة] ORDER BY COUNT(*) DESC",
+          "xKey": "اسم القهوة",
+          "series": [
+            {
+              "key": "فاتح",
+              "label": "فاتح"
+            },
+            {
+              "key": "فاتح متوسط",
+              "label": "فاتح متوسط"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "متوسط داكن",
+              "label": "متوسط داكن"
+            },
+            {
+              "key": "داكن",
+              "label": "داكن"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "القهوة أ",
+              "القهوة ب",
+              "القهوة ج",
+              "القهوة د",
+              "القهوة هـ"
+            ],
+            "series": [
+              [
+                2,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0,
+                2,
+                1
+              ],
+              [
+                0,
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب السنة ونوع التحميص",
+          "type": "line",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT YEAR([تاريخ المراجعة]) AS [السنة], SUM(CASE WHEN [نوع التحميص] = N'فاتح' THEN 1 ELSE 0 END) AS [فاتح], SUM(CASE WHEN [نوع التحميص] = N'فاتح متوسط' THEN 1 ELSE 0 END) AS [فاتح متوسط], SUM(CASE WHEN [نوع التحميص] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [نوع التحميص] = N'متوسط داكن' THEN 1 ELSE 0 END) AS [متوسط داكن], SUM(CASE WHEN [نوع التحميص] = N'داكن' THEN 1 ELSE 0 END) AS [داكن], SUM(CASE WHEN [نوع التحميص] = N'غير محدد' THEN 1 ELSE 0 END) AS [غير محدد] FROM {reviews} GROUP BY YEAR([تاريخ المراجعة]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "فاتح",
+              "label": "فاتح"
+            },
+            {
+              "key": "فاتح متوسط",
+              "label": "فاتح متوسط"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "متوسط داكن",
+              "label": "متوسط داكن"
+            },
+            {
+              "key": "داكن",
+              "label": "داكن"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                4,
+                9,
+                12,
+                18,
+                21,
+                16
+              ],
+              [
+                78,
+                96,
+                110,
+                141,
+                170,
+                229
+              ],
+              [
+                12,
+                19,
+                24,
+                31,
+                40,
+                36
+              ],
+              [
+                3,
+                5,
+                6,
+                9,
+                11,
+                8
+              ],
+              [
+                1,
+                1,
+                2,
+                2,
+                3,
+                2
+              ],
+              [
+                0,
+                1,
+                1,
+                2,
+                3,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب بلد المنشأ",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [بلد المنشأ] AS [بلد المنشأ], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [بلد المنشأ] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "بلد المنشأ",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "البلد أ",
+              "البلد ب",
+              "البلد ج",
+              "البلد د",
+              "البلد هـ",
+              "البلد و"
+            ],
+            "series": [
+              [
+                412,
+                276,
+                148,
+                121,
+                94,
+                77
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب موقع المحمصة",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [موقع المحمصة] AS [موقع المحمصة], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [موقع المحمصة] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "موقع المحمصة",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "البلد أ",
+              "البلد ب",
+              "البلد ج",
+              "البلد د"
+            ],
+            "series": [
+              [
+                684,
+                251,
+                128,
+                65
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب نطاق السعر",
+          "type": "bar",
+          "span": 4,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [سعر 100 غرام] < 5 THEN N'أقل من 5 دولار' WHEN [سعر 100 غرام] <= 10 THEN N'5–10 دولار' ELSE N'أكثر من 10 دولار' END AS [نطاق السعر], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY CASE WHEN [سعر 100 غرام] < 5 THEN 1 WHEN [سعر 100 غرام] <= 10 THEN 2 ELSE 3 END, CASE WHEN [سعر 100 غرام] < 5 THEN N'أقل من 5 دولار' WHEN [سعر 100 غرام] <= 10 THEN N'5–10 دولار' ELSE N'أكثر من 10 دولار' END ORDER BY CASE WHEN [سعر 100 غرام] < 5 THEN 1 WHEN [سعر 100 غرام] <= 10 THEN 2 ELSE 3 END",
+          "xKey": "نطاق السعر",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من 5 دولار",
+              "5–10 دولار",
+              "أكثر من 10 دولار"
+            ],
+            "series": [
+              [
+                268,
+                566,
+                294
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب فئة التقييم",
+          "type": "bar",
+          "span": 4,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [التقييم] > 90 THEN N'أعلى من 90' ELSE N'90 فأقل' END AS [فئة التقييم], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY CASE WHEN [التقييم] > 90 THEN N'أعلى من 90' ELSE N'90 فأقل' END ORDER BY [فئة التقييم]",
+          "xKey": "فئة التقييم",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "90 فأقل",
+              "أعلى من 90"
+            ],
+            "series": [
+              [
+                41,
+                1087
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب الرائحة",
+          "type": "bar",
+          "span": 4,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [الرائحة] AS [الرائحة], COUNT(*) AS [عدد المراجعات] FROM {reviews} GROUP BY [الرائحة] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "الرائحة",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "شوكولاتة",
+              "زهور",
+              "حمضيات",
+              "كراميل",
+              "توت"
+            ],
+            "series": [
+              [
+                214,
+                176,
+                148,
+                121,
+                96
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسعار",
+      "widgets": [
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CAST([التقييم] AS FLOAT)) AS value FROM {reviews}",
+          "sample": {
+            "value": "92.7"
+          }
+        },
+        {
+          "title": "متوسط سعر 100 غرام",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'متوسط سعر 100 غرام' AS label, AVG([سعر 100 غرام]) AS value FROM {reviews}",
+          "sample": {
+            "value": "9.84",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "أعلى سعر 100 غرام",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'أعلى سعر 100 غرام' AS label, MAX([سعر 100 غرام]) AS value FROM {reviews}",
+          "sample": {
+            "value": "118.40",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "أقل سعر 100 غرام",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'أقل سعر 100 غرام' AS label, MIN([سعر 100 غرام]) AS value FROM {reviews}",
+          "sample": {
+            "value": "0.86",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب السنة ونوع التحميص",
+          "type": "line",
+          "span": 12,
+          "table": "reviews",
+          "sql": "SELECT YEAR([تاريخ المراجعة]) AS [السنة], AVG(CASE WHEN [نوع التحميص] = N'فاتح' THEN [سعر 100 غرام] END) AS [فاتح], AVG(CASE WHEN [نوع التحميص] = N'فاتح متوسط' THEN [سعر 100 غرام] END) AS [فاتح متوسط], AVG(CASE WHEN [نوع التحميص] = N'متوسط' THEN [سعر 100 غرام] END) AS [متوسط], AVG(CASE WHEN [نوع التحميص] = N'متوسط داكن' THEN [سعر 100 غرام] END) AS [متوسط داكن], AVG(CASE WHEN [نوع التحميص] = N'داكن' THEN [سعر 100 غرام] END) AS [داكن], AVG(CASE WHEN [نوع التحميص] = N'غير محدد' THEN [سعر 100 غرام] END) AS [غير محدد] FROM {reviews} GROUP BY YEAR([تاريخ المراجعة]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "فاتح",
+              "label": "فاتح"
+            },
+            {
+              "key": "فاتح متوسط",
+              "label": "فاتح متوسط"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "متوسط داكن",
+              "label": "متوسط داكن"
+            },
+            {
+              "key": "داكن",
+              "label": "داكن"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                11.2,
+                12.6,
+                10.8,
+                13.4,
+                12.1,
+                14.0
+              ],
+              [
+                8.4,
+                9.1,
+                8.8,
+                9.7,
+                10.2,
+                10.9
+              ],
+              [
+                7.6,
+                7.9,
+                8.3,
+                8.1,
+                8.8,
+                9.2
+              ],
+              [
+                6.9,
+                7.2,
+                7.0,
+                7.8,
+                8.1,
+                8.4
+              ],
+              [
+                5.8,
+                6.1,
+                6.4,
+                6.2,
+                6.9,
+                7.1
+              ],
+              [
+                9.4,
+                12.0,
+                10.5,
+                11.8,
+                13.0,
+                12.6
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "أغلى أنواع القهوة",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [اسم القهوة] AS [اسم القهوة], MAX([سعر 100 غرام]) AS [سعر 100 غرام] FROM {reviews} GROUP BY [اسم القهوة] ORDER BY [سعر 100 غرام] DESC",
+          "xKey": "اسم القهوة",
+          "yKey": "سعر 100 غرام",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "القهوة أ",
+              "القهوة ب",
+              "القهوة ج",
+              "القهوة د",
+              "القهوة هـ"
+            ],
+            "series": [
+              [
+                118.4,
+                109.2,
+                97.6,
+                88.3,
+                74.9
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "أرخص أنواع القهوة",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [اسم القهوة] AS [اسم القهوة], MIN([سعر 100 غرام]) AS [سعر 100 غرام] FROM {reviews} WHERE [سعر 100 غرام] > 0 GROUP BY [اسم القهوة] ORDER BY [سعر 100 غرام]",
+          "xKey": "اسم القهوة",
+          "yKey": "سعر 100 غرام",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "القهوة و",
+              "القهوة ز",
+              "القهوة ح",
+              "القهوة ط",
+              "القهوة ي"
+            ],
+            "series": [
+              [
+                0.86,
+                1.12,
+                1.25,
+                1.38,
+                1.41
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب بلد المنشأ",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [بلد المنشأ] AS [بلد المنشأ], AVG([سعر 100 غرام]) AS [متوسط السعر] FROM {reviews} GROUP BY [بلد المنشأ] ORDER BY [متوسط السعر] DESC",
+          "xKey": "بلد المنشأ",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "البلد ب",
+              "البلد هـ",
+              "البلد أ",
+              "البلد د",
+              "البلد ج"
+            ],
+            "series": [
+              [
+                21.7,
+                14.2,
+                9.6,
+                7.8,
+                6.4
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب موقع المحمصة",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [موقع المحمصة] AS [موقع المحمصة], AVG([سعر 100 غرام]) AS [متوسط السعر] FROM {reviews} GROUP BY [موقع المحمصة] ORDER BY [متوسط السعر] DESC",
+          "xKey": "موقع المحمصة",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "البلد ج",
+              "البلد ب",
+              "البلد أ",
+              "البلد د"
+            ],
+            "series": [
+              [
+                36.5,
+                12.8,
+                7.9,
+                5.2
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب نطاق السعر ونوع التحميص",
+          "type": "table",
+          "span": 8,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [سعر 100 غرام] < 10 THEN N'أقل من 10' WHEN [سعر 100 غرام] < 20 THEN N'10–20' WHEN [سعر 100 غرام] < 30 THEN N'20–30' WHEN [سعر 100 غرام] < 40 THEN N'30–40' WHEN [سعر 100 غرام] < 50 THEN N'40–50' WHEN [سعر 100 غرام] < 60 THEN N'50–60' WHEN [سعر 100 غرام] < 70 THEN N'60–70' WHEN [سعر 100 غرام] < 80 THEN N'70–80' WHEN [سعر 100 غرام] < 90 THEN N'80–90' WHEN [سعر 100 غرام] < 100 THEN N'90–100' ELSE N'أكثر من 100' END AS [نطاق سعر 100 غرام], AVG(CASE WHEN [نوع التحميص] = N'فاتح' THEN [التقييم] END) AS [فاتح], AVG(CASE WHEN [نوع التحميص] = N'فاتح متوسط' THEN [التقييم] END) AS [فاتح متوسط], AVG(CASE WHEN [نوع التحميص] = N'متوسط' THEN [التقييم] END) AS [متوسط], AVG(CASE WHEN [نوع التحميص] = N'متوسط داكن' THEN [التقييم] END) AS [متوسط داكن], AVG(CASE WHEN [نوع التحميص] = N'داكن' THEN [التقييم] END) AS [داكن], AVG(CASE WHEN [نوع التحميص] = N'غير محدد' THEN [التقييم] END) AS [غير محدد] FROM {reviews} GROUP BY CASE WHEN [سعر 100 غرام] < 10 THEN 1 WHEN [سعر 100 غرام] < 20 THEN 2 WHEN [سعر 100 غرام] < 30 THEN 3 WHEN [سعر 100 غرام] < 40 THEN 4 WHEN [سعر 100 غرام] < 50 THEN 5 WHEN [سعر 100 غرام] < 60 THEN 6 WHEN [سعر 100 غرام] < 70 THEN 7 WHEN [سعر 100 غرام] < 80 THEN 8 WHEN [سعر 100 غرام] < 90 THEN 9 WHEN [سعر 100 غرام] < 100 THEN 10 ELSE 11 END, CASE WHEN [سعر 100 غرام] < 10 THEN N'أقل من 10' WHEN [سعر 100 غرام] < 20 THEN N'10–20' WHEN [سعر 100 غرام] < 30 THEN N'20–30' WHEN [سعر 100 غرام] < 40 THEN N'30–40' WHEN [سعر 100 غرام] < 50 THEN N'40–50' WHEN [سعر 100 غرام] < 60 THEN N'50–60' WHEN [سعر 100 غرام] < 70 THEN N'60–70' WHEN [سعر 100 غرام] < 80 THEN N'70–80' WHEN [سعر 100 غرام] < 90 THEN N'80–90' WHEN [سعر 100 غرام] < 100 THEN N'90–100' ELSE N'أكثر من 100' END ORDER BY CASE WHEN [سعر 100 غرام] < 10 THEN 1 WHEN [سعر 100 غرام] < 20 THEN 2 WHEN [سعر 100 غرام] < 30 THEN 3 WHEN [سعر 100 غرام] < 40 THEN 4 WHEN [سعر 100 غرام] < 50 THEN 5 WHEN [سعر 100 غرام] < 60 THEN 6 WHEN [سعر 100 غرام] < 70 THEN 7 WHEN [سعر 100 غرام] < 80 THEN 8 WHEN [سعر 100 غرام] < 90 THEN 9 WHEN [سعر 100 غرام] < 100 THEN 10 ELSE 11 END DESC",
+          "sample": {
+            "columns": [
+              [
+                "نطاق سعر 100 غرام",
+                "text"
+              ],
+              [
+                "فاتح",
+                "number"
+              ],
+              [
+                "فاتح متوسط",
+                "number"
+              ],
+              [
+                "متوسط",
+                "number"
+              ],
+              [
+                "متوسط داكن",
+                "number"
+              ],
+              [
+                "داكن",
+                "number"
+              ],
+              [
+                "غير محدد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أكثر من 100",
+                "95",
+                "",
+                "",
+                "94",
+                "",
+                ""
+              ],
+              [
+                "40–50",
+                "94",
+                "93",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "20–30",
+                "93",
+                "94",
+                "91",
+                "",
+                "",
+                ""
+              ],
+              [
+                "10–20",
+                "93",
+                "93",
+                "92",
+                "90",
+                "",
+                ""
+              ],
+              [
+                "أقل من 10",
+                "92",
+                "92",
+                "91",
+                "92",
+                "89",
+                "93"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط السعر حسب فئة التقييم",
+          "type": "bar",
+          "span": 4,
+          "table": "reviews",
+          "sql": "SELECT CASE WHEN [التقييم] > 90 THEN N'أعلى من 90' ELSE N'90 فأقل' END AS [فئة التقييم], AVG([سعر 100 غرام]) AS [متوسط السعر] FROM {reviews} GROUP BY CASE WHEN [التقييم] > 90 THEN N'أعلى من 90' ELSE N'90 فأقل' END ORDER BY [فئة التقييم]",
+          "xKey": "فئة التقييم",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "90 فأقل",
+              "أعلى من 90"
+            ],
+            "series": [
+              [
+                4.1,
+                10.0
+              ]
+            ],
+            "unit": "دولار"
+          }
+        }
+      ]
+    }
+  ]
+}
