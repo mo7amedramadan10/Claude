@@ -1,0 +1,382 @@
+{
+  "id": "db-hr-workload-hours",
+  "category": "hr",
+  "name": "عبء العمل وساعات الموظفين",
+  "nameEn": "HR Workload & Employee Hours",
+  "description": "متابعة الساعات المخططة والفعلية وساعات الإجازة والمرض ونسبة عبء العمل حسب القسم والموظف وشهريًا، وتوزيع الموظفين على فئات عبء العمل",
+  "descriptionEn": "Track planned and actual work hours, vacation and sick hours and workload percentage by department, employee and month, with employees grouped by workload band",
+  "similar": [],
+  "tables": [
+    {
+      "key": "timesheet",
+      "name": "سجل ساعات العمل",
+      "grain": "صف لكل موظف في كل يوم عمل (من نظام الحضور وتسجيل الساعات)",
+      "columns": [
+        {
+          "name": "الموظف",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم الموظف أو رقمه."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يتبع له الموظف."
+        },
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "يوم العمل."
+        },
+        {
+          "name": "الساعات المخططة",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المخططة للموظف في اليوم وفق جدول الدوام."
+        },
+        {
+          "name": "ساعات العمل الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل المسجلة فعليًا."
+        },
+        {
+          "name": "ساعات الإجازة",
+          "type": "number",
+          "note": "ساعات الإجازة المأخوذة في اليوم."
+        },
+        {
+          "name": "ساعات المرض",
+          "type": "number",
+          "note": "ساعات الإجازة المرضية في اليوم."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "timesheet",
+      "column": "القسم"
+    },
+    {
+      "label": "الموظف",
+      "table": "timesheet",
+      "column": "الموظف"
+    },
+    {
+      "label": "التاريخ",
+      "table": "timesheet",
+      "column": "التاريخ"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على عبء العمل",
+      "widgets": [
+        {
+          "title": "نسبة عبء العمل",
+          "type": "kpi",
+          "span": 3,
+          "table": "timesheet",
+          "sql": "SELECT N'نسبة عبء العمل' AS label, ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) AS value FROM {timesheet}",
+          "sample": {
+            "value": "80.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الساعات المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "timesheet",
+          "sql": "SELECT N'الساعات المخططة' AS label, SUM([الساعات المخططة]) AS value FROM {timesheet}",
+          "sample": {
+            "value": "15,840"
+          }
+        },
+        {
+          "title": "ساعات العمل الفعلية",
+          "type": "kpi",
+          "span": 2,
+          "table": "timesheet",
+          "sql": "SELECT N'ساعات العمل الفعلية' AS label, SUM([ساعات العمل الفعلية]) AS value FROM {timesheet}",
+          "sample": {
+            "value": "12,672"
+          }
+        },
+        {
+          "title": "ساعات الإجازة",
+          "type": "kpi",
+          "span": 2,
+          "table": "timesheet",
+          "sql": "SELECT N'ساعات الإجازة' AS label, SUM([ساعات الإجازة]) AS value FROM {timesheet}",
+          "sample": {
+            "value": "2,460"
+          }
+        },
+        {
+          "title": "ساعات المرض",
+          "type": "kpi",
+          "span": 2,
+          "table": "timesheet",
+          "sql": "SELECT N'ساعات المرض' AS label, SUM([ساعات المرض]) AS value FROM {timesheet}",
+          "sample": {
+            "value": "148"
+          }
+        },
+        {
+          "title": "نسبة عبء العمل الشهرية",
+          "type": "bar",
+          "span": 6,
+          "table": "timesheet",
+          "sql": "SELECT FORMAT([التاريخ], 'yyyy-MM') AS [الشهر], ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) AS [نسبة عبء العمل] FROM {timesheet} WHERE [التاريخ] IS NOT NULL GROUP BY FORMAT([التاريخ], 'yyyy-MM') ORDER BY FORMAT([التاريخ], 'yyyy-MM')",
+          "xKey": "الشهر",
+          "yKey": "نسبة عبء العمل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04"
+            ],
+            "series": [
+              [
+                78.4,
+                80.9,
+                82.6,
+                78.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ساعات العمل الفعلية حسب القسم",
+          "type": "pie",
+          "span": 6,
+          "table": "timesheet",
+          "sql": "SELECT TOP 8 [القسم] AS label, SUM([ساعات العمل الفعلية]) AS value FROM {timesheet} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "إدارة الحسابات",
+              "التسويق",
+              "ضمان الجودة",
+              "الإدارة التنفيذية",
+              "خدمة العملاء",
+              "أقسام أخرى"
+            ],
+            "values": [
+              3010,
+              2085,
+              1440,
+              1210,
+              1105,
+              3822
+            ]
+          }
+        },
+        {
+          "title": "نسبة عبء العمل حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "timesheet",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) AS [نسبة عبء العمل] FROM {timesheet} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) DESC",
+          "xKey": "القسم",
+          "yKey": "نسبة عبء العمل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ضمان الجودة",
+              "إدارة الحسابات",
+              "التسويق",
+              "خدمة العملاء",
+              "الإدارة التنفيذية",
+              "تقنية المعلومات"
+            ],
+            "series": [
+              [
+                91.3,
+                86.2,
+                82.4,
+                78.9,
+                74.6,
+                70.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الساعات المخططة مقابل الفعلية حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "timesheet",
+          "sql": "SELECT TOP 12 [القسم] AS [القسم], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([ساعات العمل الفعلية]) AS [ساعات العمل الفعلية] FROM {timesheet} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY SUM([الساعات المخططة]) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الساعات المخططة",
+              "label": "الساعات المخططة"
+            },
+            {
+              "key": "ساعات العمل الفعلية",
+              "label": "ساعات العمل الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إدارة الحسابات",
+              "التسويق",
+              "ضمان الجودة",
+              "الإدارة التنفيذية",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                3492,
+                2530,
+                1577,
+                1622,
+                1400
+              ],
+              [
+                3010,
+                2085,
+                1440,
+                1210,
+                1105
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "عبء العمل حسب الموظف",
+          "type": "progress-table",
+          "span": 8,
+          "table": "timesheet",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], [الموظف] AS [الموظف], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([ساعات العمل الفعلية]) AS [ساعات العمل الفعلية], SUM([ساعات الإجازة]) AS [ساعات الإجازة], SUM([ساعات المرض]) AS [ساعات المرض], ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) AS [نسبة عبء العمل] FROM {timesheet} WHERE [الموظف] IS NOT NULL GROUP BY [القسم], [الموظف] ORDER BY ROUND(100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0), 1) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "الساعات المخططة",
+                "number"
+              ],
+              [
+                "ساعات العمل الفعلية",
+                "number"
+              ],
+              [
+                "نسبة عبء العمل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "ضمان الجودة",
+                "سارة أحمد",
+                "336",
+                "402",
+                "119.6"
+              ],
+              [
+                "إدارة الحسابات",
+                "خالد عمر",
+                "344",
+                "381",
+                "110.8"
+              ],
+              [
+                "التسويق",
+                "منى علي",
+                "328",
+                "341",
+                "104.0"
+              ],
+              [
+                "خدمة العملاء",
+                "يوسف سالم",
+                "320",
+                "298",
+                "93.1"
+              ],
+              [
+                "الإدارة التنفيذية",
+                "ليلى حسن",
+                "312",
+                "254",
+                "81.4"
+              ],
+              [
+                "تقنية المعلومات",
+                "عمر فهد",
+                "336",
+                "221",
+                "65.8"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب فئة عبء العمل",
+          "type": "bar",
+          "span": 4,
+          "table": "timesheet",
+          "sql": "SELECT CASE WHEN w >= 116 THEN N'116٪ فأكثر' WHEN w >= 106 THEN N'106-115٪' WHEN w >= 96 THEN N'96-105٪' WHEN w >= 86 THEN N'86-95٪' WHEN w > 70 THEN N'71-85٪' ELSE N'70٪ فأقل' END AS [فئة عبء العمل], COUNT(*) AS [عدد الموظفين] FROM (SELECT [الموظف], 100.0 * SUM([ساعات العمل الفعلية]) / NULLIF(SUM([الساعات المخططة]), 0) AS w FROM {timesheet} WHERE [الموظف] IS NOT NULL GROUP BY [الموظف]) t GROUP BY CASE WHEN w >= 116 THEN N'116٪ فأكثر' WHEN w >= 106 THEN N'106-115٪' WHEN w >= 96 THEN N'96-105٪' WHEN w >= 86 THEN N'86-95٪' WHEN w > 70 THEN N'71-85٪' ELSE N'70٪ فأقل' END ORDER BY MAX(COALESCE(w, 0)) DESC",
+          "xKey": "فئة عبء العمل",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "116٪ فأكثر",
+              "106-115٪",
+              "96-105٪",
+              "86-95٪",
+              "71-85٪",
+              "70٪ فأقل"
+            ],
+            "series": [
+              [
+                3,
+                4,
+                9,
+                14,
+                12,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    }
+  ]
+}
