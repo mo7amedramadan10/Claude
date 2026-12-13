@@ -1,0 +1,1346 @@
+{
+  "id": "db-ecommerce-customer-acquisition",
+  "category": "retail",
+  "name": "اكتساب العملاء وتنفيذ الطلبات في المتجر الإلكتروني",
+  "nameEn": "E-commerce Customer Acquisition & Fulfillment",
+  "description": "العملاء حسب الشريحة وقناة الاكتساب والفئة وأفواج الاكتساب، والطلبات وإجمالي وصافي المبيعات ومتوسط قيمة الطلب، وتنفيذ الطلب والمبيعات الضائعة والتسليم في الموعد والإرجاع",
+  "descriptionEn": "Customers by segment, acquisition channel, category and cohort; orders, gross and net sales, AOV; fulfillment, lost sales, on-time delivery and returns",
+  "similar": [
+    "db-ecommerce-sales-profit"
+  ],
+  "tables": [
+    {
+      "key": "order_lines",
+      "name": "بنود الطلبات",
+      "grain": "بند واحد (منتج) في طلب لكل صف، من نظام المتجر الإلكتروني",
+      "columns": [
+        {
+          "name": "رقم البند",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لبند الطلب."
+        },
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "order_id",
+          "note": "رقم الطلب (يتكرر لبنود الطلب الواحد)."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل."
+        },
+        {
+          "name": "تاريخ اكتساب العميل",
+          "type": "date",
+          "note": "تاريخ أول طلب للعميل أو تسجيله (يحدد فوج الاكتساب)."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "concept": "segment",
+          "values": [
+            "جديد",
+            "نامٍ",
+            "وفيّ",
+            "معرّض للفقد",
+            "باحث عن العروض",
+            "مميّز"
+          ],
+          "note": "شريحة العميل في نظام التسويق."
+        },
+        {
+          "name": "قناة الاكتساب",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "إعلانات التواصل الاجتماعي",
+            "البحث المجاني",
+            "إعلانات البحث",
+            "البريد وإدارة العلاقات",
+            "التسويق بالعمولة",
+            "مباشر"
+          ],
+          "note": "القناة التي جاء منها العميل أول مرة."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "الكمية المطلوبة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "الوحدات التي طلبها العميل."
+        },
+        {
+          "name": "الكمية المنفذة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "الوحدات التي شُحنت فعلًا."
+        },
+        {
+          "name": "الكمية المرتجعة",
+          "type": "number",
+          "note": "الوحدات التي أعادها العميل."
+        },
+        {
+          "name": "سعر الوحدة",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر بيع الوحدة."
+        },
+        {
+          "name": "إجمالي المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة البند قبل الخصم."
+        },
+        {
+          "name": "صافي المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة البند بعد الخصم."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البند المتغيرة (البضاعة والشحن والعمولة)."
+        },
+        {
+          "name": "حالة المخزون",
+          "type": "text",
+          "values": [
+            "متوفر",
+            "مخزون منخفض",
+            "متوفر جزئيًا",
+            "غير متوفر"
+          ],
+          "note": "حالة توفر المنتج عند الطلب."
+        },
+        {
+          "name": "نموذج التنفيذ",
+          "type": "text",
+          "values": [
+            "سوق إلكتروني",
+            "طرف ثالث",
+            "شبكة ذاتية"
+          ],
+          "note": "جهة تنفيذ الطلب وشحنه."
+        },
+        {
+          "name": "أيام التسليم الموعودة",
+          "type": "number",
+          "note": "عدد أيام التسليم الموعودة للعميل."
+        },
+        {
+          "name": "أيام التسليم الفعلية",
+          "type": "number",
+          "note": "عدد الأيام الفعلية حتى التسليم."
+        },
+        {
+          "name": "تاريخ التسليم",
+          "type": "date",
+          "note": "تاريخ تسليم الطلب للعميل."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "order_lines",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "قناة الاكتساب",
+      "table": "order_lines",
+      "column": "قناة الاكتساب"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "order_lines",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "الفئة",
+      "table": "order_lines",
+      "column": "الفئة"
+    },
+    {
+      "label": "نموذج التنفيذ",
+      "table": "order_lines",
+      "column": "نموذج التنفيذ"
+    },
+    {
+      "label": "حالة المخزون",
+      "table": "order_lines",
+      "column": "حالة المخزون"
+    }
+  ],
+  "pages": [
+    {
+      "name": "العملاء والمبيعات",
+      "widgets": [
+        {
+          "title": "العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "2,640"
+          }
+        },
+        {
+          "title": "الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "6,910"
+          }
+        },
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([إجمالي المبيعات]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "912.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "صافي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'صافي المبيعات' AS label, SUM([صافي المبيعات]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "748.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([صافي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {order_lines}",
+          "sample": {
+            "value": "108.3",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الطلبات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الطلبات لكل عميل' AS label, 1.0 * COUNT(DISTINCT [رقم الطلب]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {order_lines}",
+          "sample": {
+            "value": "2.6"
+          }
+        },
+        {
+          "title": "العملاء حسب شهر الاكتساب",
+          "type": "bar",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ اكتساب العميل], 126) AS [شهر الاكتساب], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {order_lines} WHERE [تاريخ اكتساب العميل] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ اكتساب العميل], 126) ORDER BY [شهر الاكتساب]",
+          "xKey": "شهر الاكتساب",
+          "series": [
+            {
+              "key": "العملاء",
+              "label": "العملاء"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                86,
+                94,
+                101,
+                79,
+                92,
+                88,
+                76,
+                81,
+                97,
+                83,
+                128,
+                131
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          }
+        },
+        {
+          "title": "العملاء النشطون شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], COUNT(DISTINCT [رقم العميل]) AS [العملاء النشطون] FROM {order_lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "العملاء النشطون",
+              "label": "العملاء النشطون"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                214,
+                226,
+                241,
+                233,
+                258,
+                262,
+                249,
+                271,
+                284,
+                276,
+                318,
+                331
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العملاء حسب الشريحة",
+          "type": "bar",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT [شريحة العميل], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {order_lines} GROUP BY [شريحة العميل] ORDER BY [العملاء] DESC",
+          "xKey": "شريحة العميل",
+          "series": [
+            {
+              "key": "العملاء",
+              "label": "العملاء"
+            }
+          ],
+          "sample": {
+            "x": [
+              "جديد",
+              "نامٍ",
+              "وفيّ",
+              "معرّض للفقد",
+              "باحث عن العروض",
+              "مميّز"
+            ],
+            "series": [
+              [
+                742,
+                611,
+                452,
+                368,
+                289,
+                178
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        },
+        {
+          "title": "العملاء حسب قناة الاكتساب",
+          "type": "bar",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT [قناة الاكتساب], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {order_lines} GROUP BY [قناة الاكتساب] ORDER BY [العملاء] DESC",
+          "xKey": "قناة الاكتساب",
+          "series": [
+            {
+              "key": "العملاء",
+              "label": "العملاء"
+            }
+          ],
+          "sample": {
+            "x": [
+              "إعلانات التواصل الاجتماعي",
+              "البحث المجاني",
+              "إعلانات البحث",
+              "البريد وإدارة العلاقات",
+              "التسويق بالعمولة",
+              "مباشر"
+            ],
+            "series": [
+              [
+                634,
+                571,
+                489,
+                402,
+                297,
+                247
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        },
+        {
+          "title": "العملاء حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT TOP 12 [الفئة], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {order_lines} GROUP BY [الفئة] ORDER BY [العملاء] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "العملاء",
+              "label": "العملاء"
+            }
+          ],
+          "sample": {
+            "x": [
+              "الإلكترونيات",
+              "الأزياء",
+              "التجميل",
+              "المنزل والمعيشة",
+              "الرياضة والهواء الطلق"
+            ],
+            "series": [
+              [
+                1540,
+                1310,
+                1290,
+                1240,
+                1060
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        },
+        {
+          "title": "إجمالي وصافي المبيعات شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([إجمالي المبيعات]) AS [إجمالي المبيعات], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {order_lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "إجمالي المبيعات",
+              "label": "إجمالي المبيعات"
+            },
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                68,
+                64,
+                73,
+                70,
+                77,
+                79,
+                74,
+                80,
+                82,
+                78,
+                90,
+                97
+              ],
+              [
+                56,
+                53,
+                60,
+                57,
+                63,
+                65,
+                61,
+                66,
+                67,
+                64,
+                74,
+                80
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء قنوات الاكتساب",
+          "type": "table",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT [قناة الاكتساب] AS [القناة], COUNT(DISTINCT [رقم العميل]) AS [العملاء], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([صافي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS [متوسط قيمة الطلب] FROM {order_lines} GROUP BY [قناة الاكتساب] ORDER BY [صافي المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "صافي المبيعات",
+                "number"
+              ],
+              [
+                "متوسط قيمة الطلب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "إعلانات التواصل الاجتماعي",
+                "634",
+                "1,690",
+                "181,400",
+                "107.3"
+              ],
+              [
+                "البحث المجاني",
+                "571",
+                "1,520",
+                "166,900",
+                "109.8"
+              ],
+              [
+                "إعلانات البحث",
+                "489",
+                "1,270",
+                "137,200",
+                "108.0"
+              ],
+              [
+                "البريد وإدارة العلاقات",
+                "402",
+                "1,080",
+                "118,600",
+                "109.8"
+              ],
+              [
+                "التسويق بالعمولة",
+                "297",
+                "740",
+                "79,300",
+                "107.2"
+              ],
+              [
+                "مباشر",
+                "247",
+                "610",
+                "64,900",
+                "106.4"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الطلب والتوفر",
+      "widgets": [
+        {
+          "title": "الكمية المطلوبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الكمية المطلوبة' AS label, SUM([الكمية المطلوبة]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "12,870"
+          }
+        },
+        {
+          "title": "الكمية المنفذة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الكمية المنفذة' AS label, SUM([الكمية المنفذة]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "12,210"
+          }
+        },
+        {
+          "title": "الكمية غير المنفذة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الكمية غير المنفذة' AS label, SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0))) AS value FROM {order_lines}",
+          "sample": {
+            "value": "660"
+          }
+        },
+        {
+          "title": "قيمة المبيعات الضائعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'قيمة المبيعات الضائعة' AS label, SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0)) * [سعر الوحدة]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "41.8",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة التنفيذ",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'نسبة التنفيذ' AS label, 100.0 * SUM([الكمية المنفذة]) / NULLIF(SUM([الكمية المطلوبة]), 0) AS value FROM {order_lines}",
+          "sample": {
+            "value": 94.9,
+            "target": 97
+          }
+        },
+        {
+          "title": "الكمية المطلوبة والمنفذة شهريًا",
+          "type": "bar",
+          "span": 9,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([الكمية المطلوبة]) AS [الكمية المطلوبة], SUM([الكمية المنفذة]) AS [الكمية المنفذة] FROM {order_lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الكمية المطلوبة",
+              "label": "الكمية المطلوبة"
+            },
+            {
+              "key": "الكمية المنفذة",
+              "label": "الكمية المنفذة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                930,
+                910,
+                1040,
+                990,
+                1110,
+                1060,
+                1150,
+                1090,
+                1120,
+                1070,
+                1130,
+                1270
+              ],
+              [
+                884,
+                866,
+                987,
+                942,
+                1053,
+                1006,
+                1092,
+                1035,
+                1063,
+                1015,
+                1072,
+                1205
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          }
+        },
+        {
+          "title": "قيمة المبيعات الضائعة حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 12 [الفئة], SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0)) * [سعر الوحدة]) AS [المبيعات الضائعة] FROM {order_lines} GROUP BY [الفئة] ORDER BY [المبيعات الضائعة] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "المبيعات الضائعة",
+              "label": "المبيعات الضائعة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "الإلكترونيات",
+              "الأزياء",
+              "التجميل",
+              "المنزل والمعيشة",
+              "الرياضة والهواء الطلق"
+            ],
+            "series": [
+              [
+                21.4,
+                6.3,
+                5.7,
+                4.4,
+                4.0
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          }
+        },
+        {
+          "title": "قيمة المبيعات الضائعة حسب حالة المخزون",
+          "type": "bar",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT [حالة المخزون], SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0)) * [سعر الوحدة]) AS [المبيعات الضائعة] FROM {order_lines} GROUP BY [حالة المخزون] ORDER BY [المبيعات الضائعة] DESC",
+          "xKey": "حالة المخزون",
+          "series": [
+            {
+              "key": "المبيعات الضائعة",
+              "label": "المبيعات الضائعة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "غير متوفر",
+              "متوفر جزئيًا",
+              "مخزون منخفض",
+              "متوفر"
+            ],
+            "series": [
+              [
+                33.9,
+                7.9,
+                0,
+                0
+              ]
+            ],
+            "unit": "ألف"
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        },
+        {
+          "title": "أداء نماذج التنفيذ",
+          "type": "table",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT [نموذج التنفيذ], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], AVG([أيام التسليم الفعلية]) AS [متوسط أيام التسليم الفعلية], 100.0 * AVG(CASE WHEN [أيام التسليم الفعلية] <= [أيام التسليم الموعودة] THEN 1.0 ELSE 0 END) AS [التسليم في الموعد ٪], 100.0 * SUM([الكمية المرتجعة]) / NULLIF(SUM([الكمية المنفذة]), 0) AS [نسبة الإرجاع ٪] FROM {order_lines} GROUP BY [نموذج التنفيذ] ORDER BY [الطلبات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "نموذج التنفيذ",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "متوسط أيام التسليم الفعلية",
+                "number"
+              ],
+              [
+                "التسليم في الموعد ٪",
+                "number"
+              ],
+              [
+                "نسبة الإرجاع ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سوق إلكتروني",
+                "2,690",
+                "4.8",
+                "89.4",
+                "11.7"
+              ],
+              [
+                "طرف ثالث",
+                "2,240",
+                "3.2",
+                "87.6",
+                "10.6"
+              ],
+              [
+                "شبكة ذاتية",
+                "1,980",
+                "2.7",
+                "95.1",
+                "8.8"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الطلب حسب حالة المخزون",
+          "type": "table",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT [حالة المخزون], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([الكمية المطلوبة]) AS [الكمية المطلوبة], SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0))) AS [الكمية غير المنفذة], COUNT([رقم البند]) AS [عدد البنود] FROM {order_lines} GROUP BY [حالة المخزون] ORDER BY [الطلبات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "حالة المخزون",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الكمية المطلوبة",
+                "number"
+              ],
+              [
+                "الكمية غير المنفذة",
+                "number"
+              ],
+              [
+                "عدد البنود",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "متوفر",
+                "6,060",
+                "10,980",
+                "0",
+                "8,240"
+              ],
+              [
+                "مخزون منخفض",
+                "530",
+                "1,210",
+                "0",
+                "720"
+              ],
+              [
+                "غير متوفر",
+                "270",
+                "540",
+                "540",
+                "360"
+              ],
+              [
+                "متوفر جزئيًا",
+                "50",
+                "140",
+                "120",
+                "70"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الكمية غير المنفذة حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 12 [الفئة], SUM((ISNULL([الكمية المطلوبة], 0) - ISNULL([الكمية المنفذة], 0))) AS [الكمية غير المنفذة] FROM {order_lines} GROUP BY [الفئة] ORDER BY [الكمية غير المنفذة] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "الكمية غير المنفذة",
+              "label": "الكمية غير المنفذة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "الإلكترونيات",
+              "الأزياء",
+              "التجميل",
+              "المنزل والمعيشة",
+              "الرياضة والهواء الطلق"
+            ],
+            "series": [
+              [
+                236,
+                142,
+                107,
+                94,
+                81
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "تجربة العملاء",
+      "widgets": [
+        {
+          "title": "هامش المساهمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'هامش المساهمة' AS label, SUM((ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0))) AS value FROM {order_lines}",
+          "sample": {
+            "value": "141.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التسليم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'التسليم في الموعد' AS label, 100.0 * AVG(CASE WHEN [أيام التسليم الفعلية] <= [أيام التسليم الموعودة] THEN 1.0 ELSE 0 END) AS value FROM {order_lines}",
+          "sample": {
+            "value": "90.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الوحدات المرتجعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'الوحدات المرتجعة' AS label, SUM([الكمية المرتجعة]) AS value FROM {order_lines}",
+          "sample": {
+            "value": "1,240"
+          }
+        },
+        {
+          "title": "نسبة الإرجاع",
+          "type": "kpi",
+          "span": 3,
+          "table": "order_lines",
+          "sql": "SELECT N'نسبة الإرجاع' AS label, 100.0 * SUM([الكمية المرتجعة]) / NULLIF(SUM([الكمية المنفذة]), 0) AS value FROM {order_lines}",
+          "sample": {
+            "value": "10.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أيام التسليم الموعودة والفعلية شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ التسليم], 126) AS [شهر التسليم], AVG([أيام التسليم الموعودة]) AS [الأيام الموعودة], AVG([أيام التسليم الفعلية]) AS [الأيام الفعلية] FROM {order_lines} WHERE [تاريخ التسليم] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ التسليم], 126) ORDER BY [شهر التسليم]",
+          "xKey": "شهر التسليم",
+          "series": [
+            {
+              "key": "الأيام الموعودة",
+              "label": "الأيام الموعودة"
+            },
+            {
+              "key": "الأيام الفعلية",
+              "label": "الأيام الفعلية"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                4.1,
+                4.0,
+                4.2,
+                4.1,
+                4.3,
+                4.2,
+                4.0,
+                4.4,
+                4.2,
+                4.1,
+                4.5,
+                4.6
+              ],
+              [
+                3.7,
+                3.8,
+                3.9,
+                3.8,
+                4.0,
+                3.9,
+                3.6,
+                4.1,
+                3.9,
+                3.8,
+                4.3,
+                4.5
+              ]
+            ],
+            "unit": "يوم"
+          },
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          }
+        },
+        {
+          "title": "نسبة الإرجاع حسب شهر التسليم",
+          "type": "line",
+          "span": 6,
+          "table": "order_lines",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [تاريخ التسليم], 126) AS [شهر التسليم], 100.0 * SUM([الكمية المرتجعة]) / NULLIF(SUM([الكمية المنفذة]), 0) AS [نسبة الإرجاع ٪] FROM {order_lines} WHERE [تاريخ التسليم] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ التسليم], 126) ORDER BY [شهر التسليم]",
+          "xKey": "شهر التسليم",
+          "series": [
+            {
+              "key": "نسبة الإرجاع ٪",
+              "label": "نسبة الإرجاع ٪"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                9.4,
+                9.8,
+                10.1,
+                9.7,
+                10.4,
+                10.6,
+                9.9,
+                10.3,
+                10.8,
+                10.2,
+                10.9,
+                11.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الإرجاع حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT TOP 12 [الفئة], 100.0 * SUM([الكمية المرتجعة]) / NULLIF(SUM([الكمية المنفذة]), 0) AS [نسبة الإرجاع ٪] FROM {order_lines} GROUP BY [الفئة] ORDER BY [نسبة الإرجاع ٪] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "نسبة الإرجاع ٪",
+              "label": "نسبة الإرجاع ٪"
+            }
+          ],
+          "sample": {
+            "x": [
+              "الأزياء",
+              "الرياضة والهواء الطلق",
+              "المنزل والمعيشة",
+              "الإلكترونيات",
+              "التجميل"
+            ],
+            "series": [
+              [
+                21.6,
+                8.4,
+                7.7,
+                6.2,
+                3.4
+              ]
+            ],
+            "unit": "٪"
+          },
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          }
+        },
+        {
+          "title": "الوحدات المرتجعة حسب نموذج التنفيذ",
+          "type": "pie",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT [نموذج التنفيذ] AS label, SUM([الكمية المرتجعة]) AS value FROM {order_lines} GROUP BY [نموذج التنفيذ] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "سوق إلكتروني",
+              "طرف ثالث",
+              "شبكة ذاتية"
+            ],
+            "values": [
+              490,
+              410,
+              340
+            ]
+          }
+        },
+        {
+          "title": "الطلبات حسب عمر العميل بالأشهر",
+          "type": "bar",
+          "span": 4,
+          "table": "order_lines",
+          "sql": "SELECT TOP 13 DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) AS [عمر العميل بالأشهر], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {order_lines} WHERE [تاريخ اكتساب العميل] IS NOT NULL AND [تاريخ الطلب] >= [تاريخ اكتساب العميل] GROUP BY DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) ORDER BY [عمر العميل بالأشهر]",
+          "xKey": "عمر العميل بالأشهر",
+          "series": [
+            {
+              "key": "الطلبات",
+              "label": "الطلبات"
+            }
+          ],
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "series": [
+              [
+                2640,
+                210,
+                330,
+                360,
+                350,
+                320,
+                290,
+                270,
+                240,
+                210,
+                180,
+                150,
+                120
+              ]
+            ],
+            "unit": ""
+          },
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          }
+        },
+        {
+          "title": "هامش المساهمة حسب فوج الاكتساب",
+          "type": "table",
+          "span": 12,
+          "table": "order_lines",
+          "sql": "SELECT TOP 15 CONVERT(char(7), [تاريخ اكتساب العميل], 126) AS [شهر الاكتساب], COUNT(DISTINCT [رقم العميل]) AS [العملاء], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 0 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 0], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 1 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 1], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 2 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 2], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 3 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 3], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 4 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 4], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 5 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 5], SUM(CASE WHEN DATEDIFF(month, [تاريخ اكتساب العميل], [تاريخ الطلب]) = 6 THEN (ISNULL([صافي المبيعات], 0) - ISNULL([التكلفة], 0)) END) AS [الشهر 6] FROM {order_lines} WHERE [تاريخ اكتساب العميل] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ اكتساب العميل], 126) ORDER BY [شهر الاكتساب]",
+          "sample": {
+            "columns": [
+              [
+                "شهر الاكتساب",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "الشهر 0",
+                "number"
+              ],
+              [
+                "الشهر 1",
+                "number"
+              ],
+              [
+                "الشهر 2",
+                "number"
+              ],
+              [
+                "الشهر 3",
+                "number"
+              ],
+              [
+                "الشهر 4",
+                "number"
+              ],
+              [
+                "الشهر 5",
+                "number"
+              ],
+              [
+                "الشهر 6",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2025-01",
+                "86",
+                "1,640",
+                "310",
+                "420",
+                "380",
+                "350",
+                "330",
+                "290"
+              ],
+              [
+                "2025-02",
+                "94",
+                "1,780",
+                "290",
+                "450",
+                "410",
+                "370",
+                "340",
+                "300"
+              ],
+              [
+                "2025-03",
+                "101",
+                "1,910",
+                "350",
+                "470",
+                "430",
+                "400",
+                "360",
+                "320"
+              ],
+              [
+                "2025-04",
+                "79",
+                "1,480",
+                "260",
+                "360",
+                "330",
+                "310",
+                "280",
+                "250"
+              ],
+              [
+                "2025-05",
+                "92",
+                "1,720",
+                "300",
+                "430",
+                "400",
+                "370",
+                "330",
+                "290"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
