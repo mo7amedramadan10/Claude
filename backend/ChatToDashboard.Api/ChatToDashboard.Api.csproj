@@ -52,7 +52,14 @@
 
   <ItemGroup>
     <Content Update="Templates\Contracts\*.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Update="Templates\Dashboards\**\dashboard.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Remove="Templates\Dashboards\REPORT.md" />
+  </ItemGroup>
+
+  <!-- نماذج لوحات المتابعة كمجلدات: تبقى في templates/dashboards بجذر المستودع (مسار تسليم الثريد المستقلة)
+       وتُنسخ إلى Templates/Dashboards في ناتج البناء. في Docker تُنسخ إلى /templates/dashboards (انظر Dockerfile). -->
+  <PropertyGroup>
+    <DashboardTemplatesDir>$(MSBuildProjectDirectory)/../../templates/dashboards</DashboardTemplatesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(DashboardTemplatesDir)/**/dashboard.json" Link="Templates/Dashboards/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

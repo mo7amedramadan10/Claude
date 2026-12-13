@@ -4,6 +4,8 @@ WORKDIR /src
 COPY backend/ChatToDashboard.Api/ChatToDashboard.Api.csproj ChatToDashboard.Api/
 RUN dotnet restore ChatToDashboard.Api/ChatToDashboard.Api.csproj
 COPY backend/ChatToDashboard.Api/ ChatToDashboard.Api/
+# نماذج لوحات المتابعة كمجلدات: الـ csproj يقرؤها من ../../templates/dashboards نسبةً إلى مجلد المشروع (/src/ChatToDashboard.Api)
+COPY templates/dashboards/ /templates/dashboards/
 # ChatToDashboard.Api.csproj embeds IntegrationConnector's source as resources (for
 # ConnectorPackager to zip up at download time) without building it as a project — it must
 # still be present as a sibling directory for that embed to resolve.
