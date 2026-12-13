@@ -1,0 +1,1186 @@
+{
+  "id": "db-customer-satisfaction-drivers",
+  "category": "cx",
+  "name": "رضا العملاء وولاؤهم ومحركاتهما",
+  "nameEn": "Customer Satisfaction, Loyalty & Drivers",
+  "description": "متابعة متوسط رضا العملاء وتوزيع درجاته ونسبة التواصل مع الدعم، وأثر عوامل الرضا كالجودة والتغليف والسعر وسرعة التوصيل، ومستويات الولاء والعملاء الجدد والمتكررين حسب العمر والجنس والشريحة والموقع",
+  "descriptionEn": "Track average customer satisfaction, score distribution and support contact rate, the impact of satisfaction drivers such as quality, packaging, price and delivery speed, and loyalty levels and new versus repeat customers by age, gender, segment and location",
+  "similar": [],
+  "tables": [
+    {
+      "key": "customers",
+      "name": "استبيان رضا العملاء",
+      "grain": "صف لكل عميل شارك في استبيان الرضا (من نظام الاستبيانات أو إدارة العملاء)",
+      "columns": [
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "key": true,
+          "note": "معرّف العميل في نظام إدارة العملاء أو الاستبيان."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر العميل بالسنوات (تُشتق منه الفئة العمرية)."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس العميل."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة العميل."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية للعميل."
+        },
+        {
+          "name": "درجة الرضا",
+          "type": "number",
+          "concept": "rating",
+          "note": "درجة رضا العميل في الاستبيان من 1 إلى 10."
+        },
+        {
+          "name": "مستوى الرضا",
+          "type": "text",
+          "values": [
+            "راضٍ جدًا",
+            "راضٍ",
+            "محايد",
+            "غير راضٍ"
+          ],
+          "note": "تصنيف الرضا كما يسجله الاستبيان."
+        },
+        {
+          "name": "عامل الرضا الأبرز",
+          "type": "text",
+          "note": "العامل الذي ذكره العميل مؤثرًا في رضاه (الجودة، التغليف، السعر، سرعة التوصيل، خدمة العملاء…)."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "concept": "segment",
+          "note": "شريحة العميل التسويقية (عميل أساسي، متسوق عرضي…)."
+        },
+        {
+          "name": "مستوى الولاء",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "مستوى ولاء العميل حسب برنامج الولاء أو تصنيف النظام."
+        },
+        {
+          "name": "سجل الشراء",
+          "type": "text",
+          "values": [
+            "متكرر",
+            "لمرة واحدة"
+          ],
+          "note": "هل اشترى العميل أكثر من مرة."
+        },
+        {
+          "name": "تواصل مع الدعم",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تواصل العميل مع خدمة العملاء خلال فترة القياس."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "المنطقة",
+      "table": "customers",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المدينة",
+      "table": "customers",
+      "column": "المدينة"
+    },
+    {
+      "label": "الجنس",
+      "table": "customers",
+      "column": "الجنس"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "customers",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "مستوى الولاء",
+      "table": "customers",
+      "column": "مستوى الولاء"
+    },
+    {
+      "label": "سجل الشراء",
+      "table": "customers",
+      "column": "سجل الشراء"
+    },
+    {
+      "label": "تواصل مع الدعم",
+      "table": "customers",
+      "column": "تواصل مع الدعم"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على الرضا",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {customers}",
+          "sample": {
+            "value": "140"
+          }
+        },
+        {
+          "title": "متوسط درجة الرضا",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط درجة الرضا' AS label, AVG([درجة الرضا]) AS value FROM {customers}",
+          "sample": {
+            "value": "5.98",
+            "unit": "من 10"
+          }
+        },
+        {
+          "title": "نسبة التواصل مع الدعم",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'نسبة التواصل مع الدعم' AS label, 100.0 * SUM(CASE WHEN [تواصل مع الدعم] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {customers}",
+          "sample": {
+            "value": "41.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الرضا المرتفع (8 فأكثر)",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'نسبة الرضا المرتفع (8 فأكثر)' AS label, 100.0 * SUM(CASE WHEN [درجة الرضا] >= 8 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS value FROM {customers}",
+          "sample": {
+            "value": "35.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "توزيع درجات الرضا",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT CAST([درجة الرضا] AS INT) AS [درجة الرضا], COUNT(*) AS [العملاء] FROM {customers} WHERE [درجة الرضا] IS NOT NULL GROUP BY CAST([درجة الرضا] AS INT) ORDER BY CAST([درجة الرضا] AS INT)",
+          "xKey": "درجة الرضا",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10"
+            ],
+            "series": [
+              [
+                9,
+                11,
+                12,
+                13,
+                15,
+                16,
+                14,
+                18,
+                15,
+                17
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب عامل الرضا",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [عامل الرضا الأبرز] AS [عامل الرضا], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [عامل الرضا الأبرز] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "عامل الرضا",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الجودة",
+              "التغليف",
+              "تنوع المنتجات",
+              "خدمة العملاء",
+              "سرعة التوصيل",
+              "سمعة العلامة",
+              "توفر الدعم",
+              "السعر",
+              "المزايا",
+              "سهولة الاستخدام"
+            ],
+            "series": [
+              [
+                7.2,
+                6.8,
+                6.3,
+                6.0,
+                5.7,
+                5.5,
+                5.2,
+                4.9,
+                4.6,
+                4.3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END AS [الفئة العمرية], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END ORDER BY MIN(CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END)",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-60",
+              "أكثر من 60"
+            ],
+            "series": [
+              [
+                5.6,
+                6.3,
+                5.7,
+                6.2,
+                5.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [الجنس] AS [الجنس], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [الجنس] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "الجنس",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "series": [
+              [
+                6.05,
+                5.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب شريحة العميل",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [شريحة العميل] AS [شريحة العميل], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [شريحة العميل] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "متسوق عرضي",
+              "عميل أساسي"
+            ],
+            "series": [
+              [
+                6.2,
+                5.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب مستوى الرضا والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT [مستوى الرضا], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر] FROM {customers} GROUP BY [مستوى الرضا] ORDER BY CASE [مستوى الرضا] WHEN N'راضٍ جدًا' THEN 1 WHEN N'راضٍ' THEN 2 WHEN N'محايد' THEN 3 ELSE 4 END",
+          "xKey": "مستوى الرضا",
+          "series": [
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "راضٍ جدًا",
+              "راضٍ",
+              "محايد",
+              "غير راضٍ"
+            ],
+            "series": [
+              [
+                18,
+                14,
+                23,
+                19
+              ],
+              [
+                15,
+                12,
+                21,
+                18
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [المدينة] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "المدينة",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح"
+            ],
+            "series": [
+              [
+                6.7,
+                6.5,
+                6.3,
+                6.1,
+                5.9,
+                5.7,
+                5.4,
+                4.8
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الولاء وسلوك الشراء",
+      "widgets": [
+        {
+          "title": "عملاء الولاء المرتفع",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'عملاء الولاء المرتفع' AS label, SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS value FROM {customers}",
+          "sample": {
+            "value": "44"
+          }
+        },
+        {
+          "title": "عملاء الولاء المتوسط",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'عملاء الولاء المتوسط' AS label, SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS value FROM {customers}",
+          "sample": {
+            "value": "49"
+          }
+        },
+        {
+          "title": "عملاء الولاء المنخفض",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'عملاء الولاء المنخفض' AS label, SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS value FROM {customers}",
+          "sample": {
+            "value": "47"
+          }
+        },
+        {
+          "title": "نسبة العملاء المتكررين",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'نسبة العملاء المتكررين' AS label, 100.0 * SUM(CASE WHEN [سجل الشراء] = N'متكرر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {customers}",
+          "sample": {
+            "value": "54.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء الجدد مقابل المتكررين",
+          "type": "pie",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [سجل الشراء] AS label, COUNT(*) AS value FROM {customers} GROUP BY [سجل الشراء]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متكرر",
+              "لمرة واحدة"
+            ],
+            "values": [
+              76,
+              64
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب مستوى الولاء",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [مستوى الولاء] AS [مستوى الولاء], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [مستوى الولاء] ORDER BY MIN(CASE [مستوى الولاء] WHEN N'مرتفع' THEN 1 WHEN N'متوسط' THEN 2 ELSE 3 END)",
+          "xKey": "مستوى الولاء",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "series": [
+              [
+                6.4,
+                5.3,
+                6.2
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب سجل الشراء",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [سجل الشراء] AS [سجل الشراء], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [سجل الشراء] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "سجل الشراء",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "متكرر",
+              "لمرة واحدة"
+            ],
+            "series": [
+              [
+                6.2,
+                5.7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب التواصل مع الدعم",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT [تواصل مع الدعم] AS [التواصل مع الدعم], AVG([درجة الرضا]) AS [متوسط الرضا] FROM {customers} GROUP BY [تواصل مع الدعم] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "التواصل مع الدعم",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "لا",
+              "نعم"
+            ],
+            "series": [
+              [
+                6.1,
+                5.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مستوى الولاء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 8,
+          "table": "customers",
+          "sql": "SELECT CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END AS [الفئة العمرية], SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {customers} GROUP BY CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END, CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END ORDER BY CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-60",
+              "أكثر من 60"
+            ],
+            "series": [
+              [
+                4,
+                10,
+                12,
+                13,
+                5
+              ],
+              [
+                5,
+                11,
+                12,
+                16,
+                5
+              ],
+              [
+                5,
+                10,
+                12,
+                15,
+                5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مستوى الولاء حسب عامل الرضا",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [عامل الرضا الأبرز] AS [عامل الرضا], SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {customers} GROUP BY [عامل الرضا الأبرز] ORDER BY COUNT(*) DESC",
+          "xKey": "عامل الرضا",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "التغليف",
+              "الجودة",
+              "سرعة التوصيل",
+              "خدمة العملاء",
+              "سمعة العلامة",
+              "تنوع المنتجات",
+              "السعر",
+              "سهولة الاستخدام"
+            ],
+            "series": [
+              [
+                7,
+                6,
+                4,
+                5,
+                3,
+                4,
+                4,
+                3
+              ],
+              [
+                6,
+                5,
+                6,
+                4,
+                6,
+                4,
+                4,
+                5
+              ],
+              [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مستوى الولاء حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [المنطقة], SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {customers} GROUP BY [المنطقة] ORDER BY COUNT(*) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الشمالية"
+            ],
+            "series": [
+              [
+                14,
+                12,
+                11,
+                7
+              ],
+              [
+                15,
+                14,
+                12,
+                8
+              ],
+              [
+                13,
+                13,
+                12,
+                9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب الشريحة ومستوى الولاء",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT [شريحة العميل], SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {customers} GROUP BY [شريحة العميل] ORDER BY COUNT(*) DESC",
+          "xKey": "شريحة العميل",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "متسوق عرضي",
+              "عميل أساسي"
+            ],
+            "series": [
+              [
+                23,
+                21
+              ],
+              [
+                26,
+                23
+              ],
+              [
+                25,
+                22
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حجم العملاء مقابل متوسط الرضا حسب المنطقة",
+          "type": "scatter",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT [المنطقة] AS label, COUNT(*) AS x, AVG([درجة الرضا]) AS y FROM {customers} GROUP BY [المنطقة]",
+          "sample": {
+            "points": [
+              [
+                "المنطقة الوسطى",
+                42,
+                5.8
+              ],
+              [
+                "المنطقة الغربية",
+                39,
+                6.1
+              ],
+              [
+                "المنطقة الشرقية",
+                35,
+                6.4
+              ],
+              [
+                "المنطقة الشمالية",
+                24,
+                5.6
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الديموغرافيا والتفاصيل",
+      "widgets": [
+        {
+          "title": "العملاء حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر] FROM {customers} GROUP BY CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END, CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END ORDER BY CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-60",
+              "أكثر من 60"
+            ],
+            "series": [
+              [
+                8,
+                17,
+                19,
+                22,
+                8
+              ],
+              [
+                6,
+                14,
+                17,
+                22,
+                7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب الجنس",
+          "type": "pie",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {customers} GROUP BY [الجنس]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "values": [
+              74,
+              66
+            ]
+          }
+        },
+        {
+          "title": "توزيع مستويات الولاء",
+          "type": "pie",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT [مستوى الولاء] AS label, COUNT(*) AS value FROM {customers} GROUP BY [مستوى الولاء] ORDER BY MIN(CASE [مستوى الولاء] WHEN N'مرتفع' THEN 1 WHEN N'متوسط' THEN 2 ELSE 3 END)",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "values": [
+              44,
+              49,
+              47
+            ]
+          }
+        },
+        {
+          "title": "متوسط عوامل الرضا حسب الفئة العمرية",
+          "type": "table",
+          "span": 12,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [عامل الرضا الأبرز] AS [عامل الرضا], AVG(CASE WHEN CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END = 1 THEN [درجة الرضا] END) AS [18-25], AVG(CASE WHEN CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END = 2 THEN [درجة الرضا] END) AS [26-35], AVG(CASE WHEN CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END = 3 THEN [درجة الرضا] END) AS [36-45], AVG(CASE WHEN CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END = 4 THEN [درجة الرضا] END) AS [46-60], AVG(CASE WHEN CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END = 5 THEN [درجة الرضا] END) AS [أكثر من 60] FROM {customers} GROUP BY [عامل الرضا الأبرز] ORDER BY [عامل الرضا الأبرز]",
+          "sample": {
+            "columns": [
+              [
+                "عامل الرضا",
+                "text"
+              ],
+              [
+                "18-25",
+                "number"
+              ],
+              [
+                "26-35",
+                "number"
+              ],
+              [
+                "36-45",
+                "number"
+              ],
+              [
+                "46-60",
+                "number"
+              ],
+              [
+                "أكثر من 60",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التغليف",
+                "6.5",
+                "7.2",
+                "6.9",
+                "6.6",
+                "7.0"
+              ],
+              [
+                "الجودة",
+                "7.0",
+                "7.4",
+                "7.1",
+                "7.3",
+                "6.8"
+              ],
+              [
+                "السعر",
+                "4.6",
+                "5.1",
+                "4.8",
+                "5.0",
+                "4.9"
+              ],
+              [
+                "خدمة العملاء",
+                "5.8",
+                "6.2",
+                "6.1",
+                "5.9",
+                "6.0"
+              ],
+              [
+                "سرعة التوصيل",
+                "5.4",
+                "5.9",
+                "5.6",
+                "5.8",
+                "5.7"
+              ],
+              [
+                "سمعة العلامة",
+                "5.2",
+                "5.7",
+                "5.4",
+                "5.6",
+                "5.5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء غير الراضين حسب عامل الرضا",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [عامل الرضا الأبرز] AS [عامل الرضا], COUNT(*) AS [العملاء غير الراضين] FROM {customers} WHERE [مستوى الرضا] = N'غير راضٍ' GROUP BY [عامل الرضا الأبرز] ORDER BY [العملاء غير الراضين] DESC",
+          "xKey": "عامل الرضا",
+          "yKey": "العملاء غير الراضين",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سهولة الاستخدام",
+              "المزايا",
+              "السعر",
+              "توفر الدعم",
+              "سمعة العلامة",
+              "سرعة التوصيل",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                7,
+                6,
+                6,
+                5,
+                5,
+                4,
+                4
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء الجدد حسب درجة الرضا",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT CAST([درجة الرضا] AS INT) AS [درجة الرضا], COUNT(*) AS [العملاء الجدد] FROM {customers} WHERE [سجل الشراء] = N'لمرة واحدة' AND [درجة الرضا] IS NOT NULL GROUP BY CAST([درجة الرضا] AS INT) ORDER BY CAST([درجة الرضا] AS INT)",
+          "xKey": "درجة الرضا",
+          "yKey": "العملاء الجدد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10"
+            ],
+            "series": [
+              [
+                5,
+                6,
+                6,
+                7,
+                8,
+                8,
+                6,
+                7,
+                5,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل العملاء حسب المدينة والفئة العمرية",
+          "type": "table",
+          "span": 12,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END AS [الفئة العمرية], SUM(CASE WHEN [مستوى الولاء] = N'مرتفع' THEN 1 ELSE 0 END) AS [ولاء مرتفع], SUM(CASE WHEN [مستوى الولاء] = N'متوسط' THEN 1 ELSE 0 END) AS [ولاء متوسط], SUM(CASE WHEN [مستوى الولاء] = N'منخفض' THEN 1 ELSE 0 END) AS [ولاء منخفض], COUNT(*) AS [إجمالي العملاء], 100.0 * SUM(CASE WHEN [سجل الشراء] = N'متكرر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المتكررين ٪], AVG([درجة الرضا]) AS [متوسط الرضا], 100.0 * SUM(CASE WHEN [درجة الرضا] >= 8 THEN 1 ELSE 0 END) / NULLIF(COUNT([درجة الرضا]), 0) AS [نسبة الرضا المرتفع ٪] FROM {customers} GROUP BY [المدينة], CASE WHEN [العمر] < 26 THEN N'18-25' WHEN [العمر] < 36 THEN N'26-35' WHEN [العمر] < 46 THEN N'36-45' WHEN [العمر] < 61 THEN N'46-60' ELSE N'أكثر من 60' END, CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END ORDER BY [المدينة], CASE WHEN [العمر] < 26 THEN 1 WHEN [العمر] < 36 THEN 2 WHEN [العمر] < 46 THEN 3 WHEN [العمر] < 61 THEN 4 ELSE 5 END",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "الفئة العمرية",
+                "text"
+              ],
+              [
+                "ولاء مرتفع",
+                "number"
+              ],
+              [
+                "ولاء متوسط",
+                "number"
+              ],
+              [
+                "ولاء منخفض",
+                "number"
+              ],
+              [
+                "إجمالي العملاء",
+                "number"
+              ],
+              [
+                "نسبة المتكررين ٪",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "26-35",
+                "2",
+                "1",
+                "1",
+                "4",
+                "75.0",
+                "6.8"
+              ],
+              [
+                "المدينة أ",
+                "46-60",
+                "1",
+                "2",
+                "2",
+                "5",
+                "60.0",
+                "6.2"
+              ],
+              [
+                "المدينة ب",
+                "18-25",
+                "1",
+                "1",
+                "0",
+                "2",
+                "50.0",
+                "5.5"
+              ],
+              [
+                "المدينة ب",
+                "36-45",
+                "2",
+                "1",
+                "2",
+                "5",
+                "40.0",
+                "6.4"
+              ],
+              [
+                "المدينة ج",
+                "26-35",
+                "1",
+                "2",
+                "1",
+                "4",
+                "50.0",
+                "5.9"
+              ],
+              [
+                "المدينة ج",
+                "46-60",
+                "2",
+                "2",
+                "1",
+                "5",
+                "80.0",
+                "6.6"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
