@@ -1,0 +1,1345 @@
+{
+  "id": "db-christmas-sales-trends",
+  "category": "retail",
+  "name": "مبيعات موسم الميلاد واتجاهاتها",
+  "nameEn": "Christmas Season Sales & Trends",
+  "description": "إجمالي المبيعات والمعاملات والكمية والخصومات والمرتجعات حسب السنة والشهر والساعة ويوم الأسبوع، والمبيعات حسب المناسبة (الجمعة السوداء، سوق الميلاد) والعروض الترويجية وتغليف الهدايا والفئة وطريقة الدفع والمتجر مقابل الإنترنت والمقاطعة والمتجر",
+  "descriptionEn": "Total sales, transactions, quantity, discounts and returns by year, month, hour and weekday, with sales by seasonal event (Black Friday, Christmas market), promotions, gift wrapping, category, payment type, online vs in-store, province and store",
+  "similar": [
+    "db-christmas-customer-behavior"
+  ],
+  "tables": [
+    {
+      "key": "tx",
+      "name": "معاملات موسم الميلاد",
+      "grain": "معاملة بيع واحدة لكل صف (من نظام نقاط البيع والمتجر الإلكتروني)",
+      "columns": [
+        {
+          "name": "رقم المعاملة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المعاملة في نظام نقاط البيع أو المتجر الإلكتروني."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل صاحب المعاملة."
+        },
+        {
+          "name": "تاريخ المعاملة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تنفيذ المعاملة."
+        },
+        {
+          "name": "ساعة المعاملة",
+          "type": "number",
+          "note": "ساعة تنفيذ المعاملة من 0 إلى 23."
+        },
+        {
+          "name": "المقاطعة",
+          "type": "text",
+          "concept": "region",
+          "note": "المقاطعة أو المنطقة التي تمت فيها المعاملة."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "note": "مدينة المتجر أو عنوان التسليم."
+        },
+        {
+          "name": "رقم المتجر",
+          "type": "text",
+          "note": "المتجر الفعلي الذي تمت فيه المعاملة (المعاملات الإلكترونية برقم مخصص)."
+        },
+        {
+          "name": "طلب عبر الإنترنت",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل الطلب عبر الإنترنت أم من المتجر."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "product",
+          "values": [
+            "ألعاب",
+            "إلكترونيات",
+            "ملابس",
+            "زينة",
+            "أطعمة"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج المباع."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات في المعاملة."
+        },
+        {
+          "name": "إجمالي السعر",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المعاملة قبل الخصم (الكمية × سعر الوحدة)."
+        },
+        {
+          "name": "قيمة الخصم",
+          "type": "number",
+          "note": "قيمة الخصم الممنوح على المعاملة."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "values": [
+            "نقدًا",
+            "بطاقة ائتمان",
+            "بطاقة خصم",
+            "دفع إلكتروني"
+          ],
+          "note": "وسيلة الدفع."
+        },
+        {
+          "name": "عرض ترويجي مطبق",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل طُبّق عرض ترويجي على المعاملة."
+        },
+        {
+          "name": "تغليف هدية",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل طلب العميل تغليف المنتج كهدية."
+        },
+        {
+          "name": "المناسبة",
+          "type": "text",
+          "values": [
+            "الجمعة السوداء",
+            "سوق الميلاد",
+            "بدون مناسبة"
+          ],
+          "note": "المناسبة الموسمية التي تمت خلالها المعاملة."
+        },
+        {
+          "name": "رضا العميل",
+          "type": "number",
+          "note": "تقييم العميل للتجربة من 1 إلى 5."
+        },
+        {
+          "name": "مرتجع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرجع المنتج."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "tx",
+      "column": "تاريخ المعاملة"
+    },
+    {
+      "label": "المقاطعة",
+      "table": "tx",
+      "column": "المقاطعة"
+    },
+    {
+      "label": "المناسبة",
+      "table": "tx",
+      "column": "المناسبة"
+    },
+    {
+      "label": "الفئة",
+      "table": "tx",
+      "column": "الفئة"
+    },
+    {
+      "label": "طلب عبر الإنترنت",
+      "table": "tx",
+      "column": "طلب عبر الإنترنت"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "tx",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "عرض ترويجي مطبق",
+      "table": "tx",
+      "column": "عرض ترويجي مطبق"
+    },
+    {
+      "label": "مرتجع",
+      "table": "tx",
+      "column": "مرتجع"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([إجمالي السعر]) AS value FROM {tx}",
+          "sample": {
+            "value": "2.14",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات بعد الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'صافي المبيعات بعد الخصم' AS label, SUM([إجمالي السعر] - ISNULL([قيمة الخصم], 0)) AS value FROM {tx}",
+          "sample": {
+            "value": "2.05",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'عدد المعاملات' AS label, COUNT(DISTINCT [رقم المعاملة]) AS value FROM {tx}",
+          "sample": {
+            "value": "12,840"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {tx}",
+          "sample": {
+            "value": "38,620"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM([إجمالي السعر]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "166.7"
+          }
+        },
+        {
+          "title": "إجمالي الخصومات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'إجمالي الخصومات' AS label, SUM([قيمة الخصم]) AS value FROM {tx}",
+          "sample": {
+            "value": "88.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'قيمة المرتجعات' AS label, SUM(CASE WHEN [مرتجع] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS value FROM {tx}",
+          "sample": {
+            "value": "0.91",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة المرتجعات' AS label, 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "42.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT YEAR([تاريخ المعاملة]) AS [السنة], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "yKey": "المبيعات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                331,
+                352,
+                347,
+                365,
+                371,
+                374
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب المناسبة",
+          "type": "pie",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [المناسبة] AS label, SUM([إجمالي السعر]) AS value FROM {tx} WHERE [المناسبة] IS NOT NULL GROUP BY [المناسبة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الجمعة السوداء",
+              "سوق الميلاد",
+              "بدون مناسبة"
+            ],
+            "values": [
+              0.86,
+              0.66,
+              0.62
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب السنة والمناسبة",
+          "type": "bar",
+          "span": 8,
+          "table": "tx",
+          "sql": "SELECT YEAR([تاريخ المعاملة]) AS [السنة], SUM(CASE WHEN [المناسبة] = N'الجمعة السوداء' THEN [إجمالي السعر] ELSE 0 END) AS [الجمعة السوداء], SUM(CASE WHEN [المناسبة] = N'سوق الميلاد' THEN [إجمالي السعر] ELSE 0 END) AS [سوق الميلاد], SUM(CASE WHEN [المناسبة] = N'بدون مناسبة' THEN [إجمالي السعر] ELSE 0 END) AS [بدون مناسبة] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الجمعة السوداء",
+              "label": "الجمعة السوداء"
+            },
+            {
+              "key": "سوق الميلاد",
+              "label": "سوق الميلاد"
+            },
+            {
+              "key": "بدون مناسبة",
+              "label": "بدون مناسبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                138,
+                146,
+                142,
+                147,
+                145,
+                148
+              ],
+              [
+                97,
+                104,
+                102,
+                112,
+                117,
+                114
+              ],
+              [
+                96,
+                102,
+                103,
+                106,
+                109,
+                112
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب الشهر",
+          "type": "bar",
+          "span": 8,
+          "table": "tx",
+          "sql": "SELECT CASE MONTH([تاريخ المعاملة]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END AS [الشهر], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY MONTH([تاريخ المعاملة]) ORDER BY MONTH([تاريخ المعاملة])",
+          "xKey": "الشهر",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                68,
+                74,
+                66,
+                79,
+                61,
+                59,
+                70,
+                69,
+                67,
+                72,
+                692,
+                763
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} GROUP BY [الفئة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "الفئة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "إلكترونيات",
+              "أطعمة",
+              "زينة",
+              "ملابس"
+            ],
+            "series": [
+              [
+                446,
+                438,
+                424,
+                418,
+                414
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "مبيعات المتجر والإنترنت حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT YEAR([تاريخ المعاملة]) AS [السنة], SUM(CASE WHEN [طلب عبر الإنترنت] = N'لا' THEN [إجمالي السعر] ELSE 0 END) AS [المتجر], SUM(CASE WHEN [طلب عبر الإنترنت] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS [الإنترنت] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "المتجر",
+              "label": "المتجر"
+            },
+            {
+              "key": "الإنترنت",
+              "label": "الإنترنت"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                188,
+                176,
+                170,
+                168,
+                154,
+                141
+              ],
+              [
+                143,
+                176,
+                177,
+                197,
+                217,
+                233
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة المرتجعات حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT YEAR([تاريخ المعاملة]) AS [السنة], SUM(CASE WHEN [مرتجع] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS [قيمة المرتجعات] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "yKey": "قيمة المرتجعات",
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                142,
+                151,
+                146,
+                155,
+                157,
+                159
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المناسبات والعروض",
+      "widgets": [
+        {
+          "title": "مبيعات الجمعة السوداء",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'مبيعات الجمعة السوداء' AS label, SUM(CASE WHEN [المناسبة] = N'الجمعة السوداء' THEN [إجمالي السعر] ELSE 0 END) AS value FROM {tx}",
+          "sample": {
+            "value": "0.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مبيعات سوق الميلاد",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'مبيعات سوق الميلاد' AS label, SUM(CASE WHEN [المناسبة] = N'سوق الميلاد' THEN [إجمالي السعر] ELSE 0 END) AS value FROM {tx}",
+          "sample": {
+            "value": "0.66",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المعاملات بعرض ترويجي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة المعاملات بعرض ترويجي' AS label, 100.0 * SUM(CASE WHEN [عرض ترويجي مطبق] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "47.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الطلبات بتغليف هدية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة الطلبات بتغليف هدية' AS label, 100.0 * SUM(CASE WHEN [تغليف هدية] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "53.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات حسب المناسبة وتطبيق العرض",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT [المناسبة] AS [المناسبة], SUM(CASE WHEN [عرض ترويجي مطبق] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS [بعرض ترويجي], SUM(CASE WHEN [عرض ترويجي مطبق] = N'لا' THEN [إجمالي السعر] ELSE 0 END) AS [بدون عرض] FROM {tx} WHERE [المناسبة] IS NOT NULL GROUP BY [المناسبة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "المناسبة",
+          "series": [
+            {
+              "key": "بعرض ترويجي",
+              "label": "بعرض ترويجي"
+            },
+            {
+              "key": "بدون عرض",
+              "label": "بدون عرض"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الجمعة السوداء",
+              "سوق الميلاد",
+              "بدون مناسبة"
+            ],
+            "series": [
+              [
+                0.43,
+                0.31,
+                0.3
+              ],
+              [
+                0.43,
+                0.35,
+                0.32
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات بعرض ترويجي وبدونه حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT YEAR([تاريخ المعاملة]) AS [السنة], SUM(CASE WHEN [عرض ترويجي مطبق] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS [بعرض ترويجي], SUM(CASE WHEN [عرض ترويجي مطبق] = N'لا' THEN [إجمالي السعر] ELSE 0 END) AS [بدون عرض] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "بعرض ترويجي",
+              "label": "بعرض ترويجي"
+            },
+            {
+              "key": "بدون عرض",
+              "label": "بدون عرض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                158,
+                171,
+                166,
+                176,
+                179,
+                180
+              ],
+              [
+                173,
+                181,
+                181,
+                189,
+                192,
+                194
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الخصومات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([قيمة الخصم]) AS [الخصومات] FROM {tx} GROUP BY [الفئة] ORDER BY SUM([قيمة الخصم]) DESC",
+          "xKey": "الفئة",
+          "yKey": "الخصومات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إلكترونيات",
+              "ألعاب",
+              "زينة",
+              "أطعمة",
+              "ملابس"
+            ],
+            "series": [
+              [
+                18.9,
+                18.1,
+                17.4,
+                17.2,
+                16.8
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب طريقة الدفع",
+          "type": "pie",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الدفع] AS label, SUM([إجمالي السعر]) AS value FROM {tx} WHERE [طريقة الدفع] IS NOT NULL GROUP BY [طريقة الدفع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة ائتمان",
+              "نقدًا",
+              "دفع إلكتروني",
+              "بطاقة خصم"
+            ],
+            "values": [
+              0.56,
+              0.54,
+              0.53,
+              0.51
+            ]
+          }
+        },
+        {
+          "title": "المعاملات حسب طريقة الدفع وتغليف الهدية",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الدفع] AS [طريقة الدفع], SUM(CASE WHEN [تغليف هدية] = N'نعم' THEN 1 ELSE 0 END) AS [بتغليف هدية], SUM(CASE WHEN [تغليف هدية] = N'لا' THEN 1 ELSE 0 END) AS [بدون تغليف] FROM {tx} WHERE [طريقة الدفع] IS NOT NULL GROUP BY [طريقة الدفع] ORDER BY COUNT(*) DESC",
+          "xKey": "طريقة الدفع",
+          "series": [
+            {
+              "key": "بتغليف هدية",
+              "label": "بتغليف هدية"
+            },
+            {
+              "key": "بدون تغليف",
+              "label": "بدون تغليف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة ائتمان",
+              "نقدًا",
+              "دفع إلكتروني",
+              "بطاقة خصم"
+            ],
+            "series": [
+              [
+                1740,
+                1715,
+                1690,
+                1690
+              ],
+              [
+                1540,
+                1510,
+                1490,
+                1465
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نمو مبيعات سوق الميلاد سنويًا",
+          "type": "table",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT [السنة], [المبيعات], [الكمية], [المعاملات], 100.0 * ([المبيعات] - LAG([المبيعات]) OVER (ORDER BY [السنة])) / NULLIF(LAG([المبيعات]) OVER (ORDER BY [السنة]), 0) AS [نمو المبيعات ٪], 100.0 * ([الكمية] - LAG([الكمية]) OVER (ORDER BY [السنة])) / NULLIF(LAG([الكمية]) OVER (ORDER BY [السنة]), 0) AS [نمو الكمية ٪] FROM (SELECT TOP 15 YEAR([تاريخ المعاملة]) AS [السنة], SUM([إجمالي السعر]) AS [المبيعات], SUM([الكمية]) AS [الكمية], COUNT(DISTINCT [رقم المعاملة]) AS [المعاملات] FROM {tx} WHERE [المناسبة] = N'سوق الميلاد' AND [تاريخ المعاملة] IS NOT NULL GROUP BY YEAR([تاريخ المعاملة]) ORDER BY YEAR([تاريخ المعاملة])) s ORDER BY [السنة]",
+          "sample": {
+            "columns": [
+              [
+                "السنة",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "نمو المبيعات ٪",
+                "number"
+              ],
+              [
+                "نمو الكمية ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2020",
+                "97,400",
+                "1,820",
+                "610",
+                "—",
+                "—"
+              ],
+              [
+                "2021",
+                "104,100",
+                "1,930",
+                "648",
+                "6.9",
+                "6.0"
+              ],
+              [
+                "2022",
+                "102,300",
+                "1,890",
+                "631",
+                "-1.7",
+                "-2.1"
+              ],
+              [
+                "2023",
+                "111,800",
+                "2,040",
+                "689",
+                "9.3",
+                "7.9"
+              ],
+              [
+                "2024",
+                "117,200",
+                "2,130",
+                "714",
+                "4.8",
+                "4.4"
+              ],
+              [
+                "2025",
+                "114,300",
+                "2,090",
+                "702",
+                "-2.5",
+                "-1.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الوقت والمواقع",
+      "widgets": [
+        {
+          "title": "المعاملات حسب الساعة",
+          "type": "line",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT [ساعة المعاملة] AS [الساعة], COUNT(*) AS [المعاملات] FROM {tx} WHERE [ساعة المعاملة] IS NOT NULL GROUP BY [ساعة المعاملة] ORDER BY [ساعة المعاملة]",
+          "xKey": "الساعة",
+          "yKey": "المعاملات",
+          "sample": {
+            "x": [
+              "0",
+              "3",
+              "6",
+              "9",
+              "12",
+              "15",
+              "18",
+              "21"
+            ],
+            "series": [
+              [
+                512,
+                498,
+                540,
+                561,
+                533,
+                577,
+                602,
+                549
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المبيعات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT CASE DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY CASE DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 ORDER BY DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7",
+          "xKey": "اليوم",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                292,
+                301,
+                309,
+                297,
+                321,
+                318,
+                302
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب المقاطعة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [المقاطعة] AS [المقاطعة], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [المقاطعة] IS NOT NULL GROUP BY [المقاطعة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "المقاطعة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الوسطى",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية",
+              "المنطقة الساحلية"
+            ],
+            "series": [
+              [
+                398,
+                377,
+                361,
+                352,
+                334,
+                318
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى المتاجر مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT TOP 10 [رقم المتجر] AS [المتجر], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [رقم المتجر] IS NOT NULL AND [طلب عبر الإنترنت] = N'لا' GROUP BY [رقم المتجر] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "المتجر",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المتجر 12",
+              "المتجر 45",
+              "المتجر 07",
+              "المتجر 31",
+              "المتجر 22"
+            ],
+            "series": [
+              [
+                13.8,
+                13.5,
+                13.1,
+                12.9,
+                12.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "المدينة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و"
+            ],
+            "series": [
+              [
+                118,
+                112,
+                109,
+                104,
+                101,
+                97
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أكثر المنتجات مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], SUM([إجمالي السعر]) AS [المبيعات] FROM {tx} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "المنتج",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                88,
+                84,
+                81,
+                79,
+                76
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المعاملات حسب يوم الأسبوع وفترة اليوم",
+          "type": "table",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT TOP 15 CASE DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN [ساعة المعاملة] >= 0 AND [ساعة المعاملة] < 6 THEN 1 ELSE 0 END) AS [ليلًا (0-5)], SUM(CASE WHEN [ساعة المعاملة] >= 6 AND [ساعة المعاملة] < 12 THEN 1 ELSE 0 END) AS [صباحًا (6-11)], SUM(CASE WHEN [ساعة المعاملة] >= 12 AND [ساعة المعاملة] < 18 THEN 1 ELSE 0 END) AS [ظهرًا (12-17)], SUM(CASE WHEN [ساعة المعاملة] >= 18 AND [ساعة المعاملة] < 24 THEN 1 ELSE 0 END) AS [مساءً (18-23)], COUNT(*) AS [الإجمالي] FROM {tx} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY CASE DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7 ORDER BY DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7",
+          "sample": {
+            "columns": [
+              [
+                "اليوم",
+                "text"
+              ],
+              [
+                "ليلًا (0-5)",
+                "number"
+              ],
+              [
+                "صباحًا (6-11)",
+                "number"
+              ],
+              [
+                "ظهرًا (12-17)",
+                "number"
+              ],
+              [
+                "مساءً (18-23)",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الاثنين",
+                "428",
+                "446",
+                "451",
+                "463",
+                "1,788"
+              ],
+              [
+                "الثلاثاء",
+                "437",
+                "452",
+                "440",
+                "470",
+                "1,799"
+              ],
+              [
+                "الأربعاء",
+                "451",
+                "439",
+                "466",
+                "478",
+                "1,834"
+              ],
+              [
+                "الخميس",
+                "419",
+                "455",
+                "448",
+                "459",
+                "1,781"
+              ],
+              [
+                "الجمعة",
+                "462",
+                "471",
+                "470",
+                "494",
+                "1,897"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الفئات",
+          "type": "table",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], SUM([إجمالي السعر]) AS [المبيعات], COUNT(DISTINCT [رقم المعاملة]) AS [المعاملات], SUM([الكمية]) AS [الكمية], SUM([إجمالي السعر]) / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS [متوسط قيمة المعاملة], 100.0 * SUM([قيمة الخصم]) / NULLIF(SUM([إجمالي السعر]), 0) AS [نسبة الخصم ٪], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا], 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المرتجعات ٪] FROM {tx} GROUP BY [الفئة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "متوسط قيمة المعاملة",
+                "number"
+              ],
+              [
+                "نسبة الخصم ٪",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "نسبة المرتجعات ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "ألعاب",
+                "446,200",
+                "2,640",
+                "7,980",
+                "169.0",
+                "4.1",
+                "3.4",
+                "43.8"
+              ],
+              [
+                "إلكترونيات",
+                "438,100",
+                "2,590",
+                "7,810",
+                "169.2",
+                "4.3",
+                "3.5",
+                "42.1"
+              ],
+              [
+                "أطعمة",
+                "424,300",
+                "2,570",
+                "7,720",
+                "165.1",
+                "4.0",
+                "3.3",
+                "41.7"
+              ],
+              [
+                "زينة",
+                "418,000",
+                "2,530",
+                "7,600",
+                "165.2",
+                "4.2",
+                "3.4",
+                "42.9"
+              ],
+              [
+                "ملابس",
+                "413,700",
+                "2,510",
+                "7,510",
+                "164.8",
+                "4.1",
+                "3.5",
+                "42.5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء المقاطعات",
+          "type": "table",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [المقاطعة] AS [المقاطعة], COUNT(DISTINCT [رقم العميل]) AS [العملاء], COUNT(DISTINCT [رقم المعاملة]) AS [المعاملات], SUM([إجمالي السعر]) AS [المبيعات], SUM(CASE WHEN [مرتجع] = N'نعم' THEN [إجمالي السعر] ELSE 0 END) AS [قيمة المرتجعات], 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المرتجعات ٪] FROM {tx} WHERE [المقاطعة] IS NOT NULL GROUP BY [المقاطعة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المقاطعة",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "قيمة المرتجعات",
+                "number"
+              ],
+              [
+                "نسبة المرتجعات ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الشرقية",
+                "412",
+                "2,380",
+                "398,400",
+                "171,900",
+                "43.1"
+              ],
+              [
+                "المنطقة الغربية",
+                "398",
+                "2,260",
+                "377,100",
+                "159,300",
+                "42.2"
+              ],
+              [
+                "المنطقة الوسطى",
+                "386",
+                "2,170",
+                "361,000",
+                "153,400",
+                "42.4"
+              ],
+              [
+                "المنطقة الشمالية",
+                "379",
+                "2,120",
+                "352,200",
+                "148,000",
+                "41.9"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
