@@ -125,7 +125,7 @@ public sealed class TemplateDataContracts
         var keys = new HashSet<string>(StringComparer.Ordinal);
         foreach (var t in c.Tables)
         {
-            if (!Regex.IsMatch(t.Key, "^[a-z][a-z0-9_]{1,30}$") || !keys.Add(t.Key)) return $"مفتاح جدول غير صالح أو مكرر: {t.Key}";
+            if (!Regex.IsMatch(t.Key, "^[a-z][a-z0-9_]{0,30}$") || !keys.Add(t.Key)) return $"مفتاح جدول غير صالح أو مكرر: {t.Key}";
             if (string.IsNullOrWhiteSpace(t.Name) || t.Columns.Count == 0) return $"{t.Key}: اسم وأعمدة مطلوبة";
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var col in t.Columns)

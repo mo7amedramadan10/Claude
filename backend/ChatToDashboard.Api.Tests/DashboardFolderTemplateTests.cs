@@ -5,7 +5,7 @@ using Xunit;
 
 namespace ChatToDashboard.Api.Tests;
 
-/// <summary>محمِّل نماذج «لوحات المتابعة» المسلَّمة مجلداتٍ (Templates/Dashboards/&lt;id&gt;/dashboard.json): كل المجلدات الحقيقية
+/// <summary>محمِّل نماذج «لوحات المتابعة» المسلَّمة مجلداتٍ (templates/dashboards/&lt;id&gt;/dashboard.json بجذر المستودع): كل المجلدات الحقيقية
 /// مقبولة، تدخل الكتالوج بصفحاتها وعناصرها، ولها عقد صفحة بيانات ومدخل معاينة يرسمه محرّك المعرض؛ والملفات المخالفة تُرفض بسببها.</summary>
 public class DashboardFolderTemplateTests
 {
@@ -13,7 +13,7 @@ public class DashboardFolderTemplateTests
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "ChatToDashboard.Api", "wwwroot"))) dir = dir.Parent;
-        return Path.Combine(dir!.FullName, "ChatToDashboard.Api", "Templates", "Dashboards");
+        return Path.Combine(dir!.Parent!.FullName, "templates", "dashboards");
     }
 
     [Fact]

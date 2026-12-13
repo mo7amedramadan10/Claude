@@ -3609,17 +3609,19 @@ naming policy تلقائية في السيريلايزر.
 ## مواصفة تسليم نماذج «لوحات المتابعة» من الصور (2026-12-13)
 
 - المستخدم عنده ~3000 لوحة متابعة كصور (عدة صور لكل لوحة) ستُحضَّر في ثريد أخرى. العقد: `docs/dashboard-template-spec.md` — مجلد لكل لوحة
-  `backend/ChatToDashboard.Api/Templates/Dashboards/<db-…>/dashboard.json` (بطاقة الكتالوج + جداول صفحة البيانات + فلاتر + صفحات وعناصر بجمل T-SQL بصيغة `Templates/Contracts`
+  `templates/dashboards/<db-…>/dashboard.json` (بطاقة الكتالوج + جداول صفحة البيانات + فلاتر + صفحات وعناصر بجمل T-SQL بصيغة `Templates/Contracts`
   + `sample` بأرقام توضيحية للمعاينة). **لا أرقام ولا أسماء من الصور.** مدقّق بنيوي بلا قاعدة بيانات `tools/dashboard-templates/validate.py`، ومثال
   مرجعي يمر عليه `tools/dashboard-templates/example/db-project-analytics/`.
-- **المحمِّل ✅ والدفعة الأولى (14 لوحة) مدموجة** (2026-12-13): المجلدات في `backend/ChatToDashboard.Api/Templates/Dashboards/` (لا في جذر
-  المستودع — الـ Dockerfile ينسخ مشروع API وحده؛ الـ csproj ينسخ `dashboard.json` إلى الناتج). `Templates/DashboardFolderTemplates.cs` يقرأها عند
+- **المحمِّل ✅ والدفعتان الأوليان (36 لوحة) مدموجتان** (2026-12-13): المجلدات تبقى في `templates/dashboards/` بجذر المستودع — مسار تسليم الثريد
+  المستقلة كما هو (قرار المستخدم: لا تغيير عليها؛ ما يلزم يُعدَّل هنا)، فالدمج من `dashboards/batch-1` بلا تعارض. الـ csproj يضمّها `Content` بـ`Link`
+  إلى `Templates/Dashboards/` في ناتج البناء والنشر (`DashboardTemplatesDir`)، والـ Dockerfile ينسخها إلى `/templates/dashboards/`). `Templates/DashboardFolderTemplates.cs` يقرأها عند
   أول استخدام: يتحقق (المعرّف = اسم المجلد بصيغة `db-…`، التصنيف والأنواع، عناوين فريدة في الصفحة، ثم `TemplateDataContracts.Validate`)، والمرفوض
   يُكتب في السجل بسببه («Dashboard folder templates: n loaded, m rejected»). كل لوحة تصير بندًا في `BuiltinTemplates.Dashboards` (بعد المكتوبة في
   الكود، والمعرّف المكرر يُتجاهل) بموجز مولَّد، وعقدًا في `TemplateDataContracts` — فيعمل «استخدم هذا النموذج» عبر صفحة البيانات
   (`build-from-template`) كأي نموذج له عقد. **المعاينة التوضيحية تُحمَّل عند الطلب**: الكتالوج يعيد `preview: true`، و`GET /api/templates/{id}/preview`
   يحوّل `sample` إلى بند بصيغة `dash-library.js` (`PreviewEntry`/`PreviewWidget`: kpi، bars/hbars، grouped/stacked، line/area، donut، funnel، ring،
   scatter، table؛ فلاتر نصية من القيم المعتمدة أو عيّنات العناصر؛ بلا SQL)، و`openDashGalDemo` يجلبه مرة ويضيفه إلى `JEEM_DASH_LIBRARY`.
-  اختبارات `DashboardFolderTemplateTests` 517/517؛ Playwright للمعاينة الـ14 (1400، 390، الإنجليزية) بلا أخطاء ولا تمرير أفقي. الكتالوج 259 (حُدِّث
+  اختبارات `DashboardFolderTemplateTests` 517/517؛ Playwright للمعاينة الـ14 (1400، 390، الإنجليزية) بلا أخطاء ولا تمرير أفقي. الكتالوج 281 (حُدِّث
   في `home.html`). **لم يُجرَّب**: الإقلاع الحقيقي على SQL Server والبناء من نموذج مجلد بملف حقيقي (الجمل نفّذتها الثريد الأخرى على SQL Server).
-  باقٍ: مقارنة الدفعات القادمة بالكتالوج لإسقاط المكرر (تفعلها الثريد الأخرى في `REPORT.md`).
+  باقٍ: مقارنة الدفعات القادمة بالكتالوج لإسقاط المكرر (تفعلها الثريد الأخرى في `REPORT.md`). ما خُفِّف هنا لتسليمها: مفتاح جدول من حرف واحد
+  مقبول (`{0,30}`)، واختبار «كل عمود مستخدم» لا يسري على نماذج المجلدات (العمود غير المستخدم تُسقطه صفحة البيانات).

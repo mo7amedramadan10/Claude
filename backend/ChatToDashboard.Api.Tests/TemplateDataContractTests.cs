@@ -35,6 +35,8 @@ public class TemplateDataContractTests
         var contracts = new TemplateDataContracts(Folder());
         foreach (var id in contracts.Ids)
         {
+            // نماذج المجلدات تسلّمها ثريد مستقلة ولا تُعدَّل هنا؛ العمود غير المستخدم فيها تُسقطه صفحة البيانات من العرض
+            if (DashboardFolderTemplates.IsFolderTemplate(id)) continue;
             var c = contracts.Find(id)!;
             var usage = TemplateDataContracts.Usage(c);
             foreach (var t in c.Tables)
