@@ -1,0 +1,1529 @@
+{
+  "id": "db-retail-superstore-sales-profit",
+  "category": "retail",
+  "name": "مبيعات التجزئة وأرباحها والتوصيل والمرتجعات",
+  "nameEn": "Retail Sales, Profit, Delivery and Returns",
+  "description": "مبيعات متجر تجزئة متعدد الفئات وأرباحه وطلباته مقارنة بالسنة السابقة، مع متوسط أيام التوصيل ونسبة الإرجاع حسب طريقة الشحن والفئة والشريحة ومندوب المبيعات، والأداء حسب المنطقة والولاية والمدينة والعملاء",
+  "descriptionEn": "Multi-category retail sales, profit and orders versus the prior year, with average delivery days and return rate by ship mode, category, segment and salesperson, and performance by region, state, city and customer",
+  "similar": [],
+  "tables": [
+    {
+      "key": "lines",
+      "name": "بنود الطلبات",
+      "grain": "صف لكل منتج في طلب (من نظام المبيعات والتوزيع)",
+      "columns": [
+        {
+          "name": "رقم البند",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف بند الطلب (صف لكل منتج في الطلب)."
+        },
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "note": "رقم الطلب (يتكرر لكل بنوده)."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "تاريخ الشحن",
+          "type": "date",
+          "note": "تاريخ شحن الطلب؛ أيام التوصيل = الفرق عن تاريخ الطلب."
+        },
+        {
+          "name": "طريقة الشحن",
+          "type": "text",
+          "values": [
+            "قياسي",
+            "الدرجة الثانية",
+            "الدرجة الأولى",
+            "نفس اليوم"
+          ],
+          "note": "فئة خدمة الشحن."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل أو رقمه."
+        },
+        {
+          "name": "الشريحة",
+          "type": "text",
+          "values": [
+            "مستهلك",
+            "شركات",
+            "مكتب منزلي"
+          ],
+          "note": "شريحة العميل."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "الغرب",
+            "الشرق",
+            "الوسط",
+            "الجنوب"
+          ],
+          "note": "منطقة البيع."
+        },
+        {
+          "name": "الولاية",
+          "type": "text",
+          "note": "الولاية أو المحافظة."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة العميل."
+        },
+        {
+          "name": "مندوب المبيعات",
+          "type": "text",
+          "concept": "owner",
+          "note": "مندوب المبيعات المسؤول عن المنطقة."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "تقنية",
+            "أثاث",
+            "مستلزمات مكتبية"
+          ],
+          "note": "فئة المنتج الرئيسية."
+        },
+        {
+          "name": "الفئة الفرعية",
+          "type": "text",
+          "note": "الفئة الفرعية للمنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات في البند."
+        },
+        {
+          "name": "المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة البند بعد الخصم."
+        },
+        {
+          "name": "نسبة الخصم",
+          "type": "number",
+          "note": "نسبة الخصم على البند (من 0 إلى 1)."
+        },
+        {
+          "name": "الربح",
+          "type": "number",
+          "concept": "profit",
+          "note": "ربح البند (قد يكون سالبًا)."
+        },
+        {
+          "name": "مرتجع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرجع الطلب."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "lines",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "المنطقة",
+      "table": "lines",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الولاية",
+      "table": "lines",
+      "column": "الولاية"
+    },
+    {
+      "label": "الفئة",
+      "table": "lines",
+      "column": "الفئة"
+    },
+    {
+      "label": "الشريحة",
+      "table": "lines",
+      "column": "الشريحة"
+    },
+    {
+      "label": "طريقة الشحن",
+      "table": "lines",
+      "column": "طريقة الشحن"
+    },
+    {
+      "label": "مندوب المبيعات",
+      "table": "lines",
+      "column": "مندوب المبيعات"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة مقابل السنة السابقة",
+      "widgets": [
+        {
+          "title": "مبيعات آخر سنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'مبيعات آخر سنة' AS label, SUM([المبيعات]) AS value FROM {lines} WHERE YEAR([تاريخ الطلب]) = (SELECT MAX(YEAR([تاريخ الطلب])) FROM {lines})",
+          "sample": {
+            "value": "684.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نمو المبيعات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نمو المبيعات عن السنة السابقة' AS label, ROUND(100.0 * (SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [المبيعات] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [المبيعات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [المبيعات] ELSE 0 END), 0), 1) AS value FROM {lines} o CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {lines}) y",
+          "sample": {
+            "value": "19.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ربح آخر سنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'ربح آخر سنة' AS label, SUM([الربح]) AS value FROM {lines} WHERE YEAR([تاريخ الطلب]) = (SELECT MAX(YEAR([تاريخ الطلب])) FROM {lines})",
+          "sample": {
+            "value": "88.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نمو الربح عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نمو الربح عن السنة السابقة' AS label, ROUND(100.0 * (SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [الربح] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [الربح] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [الربح] ELSE 0 END), 0), 1) AS value FROM {lines} o CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {lines}) y",
+          "sample": {
+            "value": "14.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "طلبات آخر سنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'طلبات آخر سنة' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {lines} WHERE YEAR([تاريخ الطلب]) = (SELECT MAX(YEAR([تاريخ الطلب])) FROM {lines})",
+          "sample": {
+            "value": "2,940"
+          }
+        },
+        {
+          "title": "نمو الطلبات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نمو الطلبات عن السنة السابقة' AS label, ROUND(100.0 * (COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [رقم الطلب] END) - COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [رقم الطلب] END)) / NULLIF(COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [رقم الطلب] END), 0), 1) AS value FROM {lines} o CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {lines}) y",
+          "sample": {
+            "value": "22.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلبات المرتجعة آخر سنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الطلبات المرتجعة آخر سنة' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {lines} WHERE YEAR([تاريخ الطلب]) = (SELECT MAX(YEAR([تاريخ الطلب])) FROM {lines}) AND [مرتجع] = N'نعم'",
+          "sample": {
+            "value": "203"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * SUM([الربح]) / NULLIF(SUM([المبيعات]), 0) AS value FROM {lines}",
+          "sample": {
+            "value": "12.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات الشهرية: آخر سنة مقابل السابقة",
+          "type": "bar",
+          "span": 8,
+          "table": "lines",
+          "sql": "SELECT CASE MONTH([تاريخ الطلب]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END AS [الشهر], SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [المبيعات] ELSE 0 END) AS [آخر سنة], SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [المبيعات] ELSE 0 END) AS [السنة السابقة] FROM {lines} o CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {lines}) y WHERE YEAR([تاريخ الطلب]) >= y.ly - 1 GROUP BY MONTH([تاريخ الطلب]) ORDER BY MONTH([تاريخ الطلب])",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "آخر سنة",
+              "label": "آخر سنة"
+            },
+            {
+              "key": "السنة السابقة",
+              "label": "السنة السابقة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                44.8,
+                38.1,
+                59.6,
+                48.2,
+                52.7,
+                51.3,
+                55.4,
+                57.8,
+                78.9,
+                62.5,
+                72.6,
+                62.3
+              ],
+              [
+                38.2,
+                31.9,
+                50.4,
+                41.7,
+                44.6,
+                43.2,
+                46.1,
+                48.4,
+                66.3,
+                52.2,
+                60.8,
+                48.0
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب الشريحة",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [الشريحة] AS label, SUM([المبيعات]) AS value FROM {lines} GROUP BY [الشريحة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مستهلك",
+              "شركات",
+              "مكتب منزلي"
+            ],
+            "values": [
+              1041.6,
+              623.8,
+              394.6
+            ]
+          }
+        },
+        {
+          "title": "المبيعات والربح سنويًا",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT CAST(YEAR([تاريخ الطلب]) AS nvarchar(4)) AS [السنة], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                402.5,
+                401.5,
+                571.8,
+                684.2
+              ],
+              [
+                47.1,
+                52.7,
+                77.3,
+                88.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء المناطق",
+          "type": "table",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [المنطقة], SUM([المبيعات]) AS [المبيعات], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) AS [الطلبات المرتجعة], SUM([الربح]) AS [الربح], ROUND(100.0 * SUM([الربح]) / NULLIF(SUM([المبيعات]), 0), 1) AS [هامش الربح ٪] FROM {lines} GROUP BY [المنطقة] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الطلبات المرتجعة",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الغرب",
+                "658,300",
+                "2,861",
+                "214",
+                "92,170",
+                "14.0"
+              ],
+              [
+                "الشرق",
+                "604,900",
+                "2,553",
+                "168",
+                "81,660",
+                "13.5"
+              ],
+              [
+                "الوسط",
+                "452,100",
+                "2,094",
+                "131",
+                "45,210",
+                "10.0"
+              ],
+              [
+                "الجنوب",
+                "344,700",
+                "1,452",
+                "79",
+                "46,560",
+                "13.5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نمو المبيعات لأعلى 5 فئات فرعية",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 5 [الفئة الفرعية], ROUND(100.0 * (SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [المبيعات] ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [المبيعات] ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly - 1 THEN [المبيعات] ELSE 0 END), 0), 1) AS [النمو ٪] FROM {lines} o CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {lines}) y GROUP BY [الفئة الفرعية] ORDER BY SUM(CASE WHEN YEAR([تاريخ الطلب]) = y.ly THEN [المبيعات] ELSE 0 END) DESC",
+          "xKey": "الفئة الفرعية",
+          "yKey": "النمو ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفئة الفرعية أ",
+              "الفئة الفرعية ب",
+              "الفئة الفرعية ج",
+              "الفئة الفرعية د",
+              "الفئة الفرعية هـ"
+            ],
+            "series": [
+              [
+                23.4,
+                9.8,
+                27.1,
+                13.2,
+                18.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "التوصيل والمرتجعات",
+      "widgets": [
+        {
+          "title": "متوسط أيام التوصيل",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط أيام التوصيل' AS label, AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)) AS value FROM {lines}",
+          "sample": {
+            "value": "3.9",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الإرجاع",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة الإرجاع' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {lines}",
+          "sample": {
+            "value": "6.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات المفقودة بالإرجاع",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'المبيعات المفقودة بالإرجاع' AS label, SUM(CASE WHEN [مرتجع] = N'نعم' THEN [المبيعات] ELSE 0 END) AS value FROM {lines}",
+          "sample": {
+            "value": "131.8",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط نسبة الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط نسبة الخصم' AS label, 100.0 * AVG(CAST([نسبة الخصم] AS float)) AS value FROM {lines}",
+          "sample": {
+            "value": "15.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التوصيل حسب طريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [طريقة الشحن], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 1) AS [متوسط أيام التوصيل] FROM {lines} GROUP BY [طريقة الشحن] ORDER BY [متوسط أيام التوصيل] DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "متوسط أيام التوصيل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "قياسي",
+              "الدرجة الثانية",
+              "الدرجة الأولى",
+              "نفس اليوم"
+            ],
+            "series": [
+              [
+                4.9,
+                3.2,
+                2.1,
+                0.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الإرجاع حسب طريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [طريقة الشحن], ROUND(100.0 * COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 1) AS [نسبة الإرجاع ٪] FROM {lines} GROUP BY [طريقة الشحن] ORDER BY [نسبة الإرجاع ٪] DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "نسبة الإرجاع ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "نفس اليوم",
+              "الدرجة الأولى",
+              "قياسي",
+              "الدرجة الثانية"
+            ],
+            "series": [
+              [
+                9.4,
+                8.1,
+                6.2,
+                5.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلبات حسب طريقة الشحن",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [طريقة الشحن] AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {lines} GROUP BY [طريقة الشحن] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "قياسي",
+              "الدرجة الثانية",
+              "الدرجة الأولى",
+              "نفس اليوم"
+            ],
+            "values": [
+              5160,
+              1690,
+              1430,
+              680
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام التوصيل حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [الفئة], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 1) AS [متوسط أيام التوصيل] FROM {lines} GROUP BY [الفئة] ORDER BY [متوسط أيام التوصيل] DESC",
+          "xKey": "الفئة",
+          "yKey": "متوسط أيام التوصيل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مستلزمات مكتبية",
+              "أثاث",
+              "تقنية"
+            ],
+            "series": [
+              [
+                4.0,
+                3.9,
+                3.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط أيام التوصيل حسب الشريحة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [الشريحة], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 1) AS [متوسط أيام التوصيل] FROM {lines} GROUP BY [الشريحة] ORDER BY [متوسط أيام التوصيل] DESC",
+          "xKey": "الشريحة",
+          "yKey": "متوسط أيام التوصيل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "شركات",
+              "مستهلك",
+              "مكتب منزلي"
+            ],
+            "series": [
+              [
+                4.0,
+                3.9,
+                3.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الإرجاع حسب مندوب المبيعات",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [مندوب المبيعات], ROUND(100.0 * COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 1) AS [نسبة الإرجاع ٪] FROM {lines} GROUP BY [مندوب المبيعات] ORDER BY [نسبة الإرجاع ٪] DESC",
+          "xKey": "مندوب المبيعات",
+          "yKey": "نسبة الإرجاع ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المندوب أ",
+              "المندوب ب",
+              "المندوب ج",
+              "المندوب د"
+            ],
+            "series": [
+              [
+                12.3,
+                5.8,
+                4.9,
+                3.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التوصيل الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 2) AS [متوسط أيام التوصيل] FROM {lines} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "xKey": "الشهر",
+          "yKey": "متوسط أيام التوصيل",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                3.8,
+                4.1,
+                3.9,
+                3.7,
+                4.0,
+                3.9,
+                3.8,
+                4.2,
+                3.9,
+                3.7,
+                4.0,
+                3.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الخصم مقابل نسبة الإرجاع حسب الفئة الفرعية",
+          "type": "scatter",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [الفئة الفرعية] AS label, ROUND(100.0 * AVG(CAST([نسبة الخصم] AS float)), 1) AS x, ROUND(100.0 * COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 1) AS y FROM {lines} GROUP BY [الفئة الفرعية]",
+          "sample": {
+            "points": [
+              [
+                "الفئة الفرعية أ",
+                8.2,
+                4.9
+              ],
+              [
+                "الفئة الفرعية ب",
+                14.6,
+                6.3
+              ],
+              [
+                "الفئة الفرعية ج",
+                21.4,
+                7.8
+              ],
+              [
+                "الفئة الفرعية د",
+                29.7,
+                9.1
+              ],
+              [
+                "الفئة الفرعية هـ",
+                11.3,
+                5.4
+              ],
+              [
+                "الفئة الفرعية و",
+                36.2,
+                10.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أبطأ 10 منتجات في التوصيل",
+          "type": "table",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 10 [المنتج], MAX([الفئة الفرعية]) AS [الفئة الفرعية], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 1) AS [متوسط أيام التوصيل], SUM([الكمية]) AS [الكمية], ROUND(100.0 * SUM([الربح]) / NULLIF(SUM([المبيعات]), 0), 1) AS [هامش الربح ٪] FROM {lines} GROUP BY [المنتج] ORDER BY [متوسط أيام التوصيل] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة الفرعية",
+                "text"
+              ],
+              [
+                "متوسط أيام التوصيل",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "الفئة الفرعية ج",
+                "7.0",
+                "6",
+                "18.4"
+              ],
+              [
+                "المنتج ب",
+                "الفئة الفرعية أ",
+                "7.0",
+                "3",
+                "9.6"
+              ],
+              [
+                "المنتج ج",
+                "الفئة الفرعية هـ",
+                "6.5",
+                "8",
+                "22.1"
+              ],
+              [
+                "المنتج د",
+                "الفئة الفرعية ب",
+                "6.3",
+                "5",
+                "-4.3"
+              ],
+              [
+                "المنتج هـ",
+                "الفئة الفرعية د",
+                "6.0",
+                "11",
+                "15.7"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر المنتجات إرجاعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 10 [المنتج], SUM(CASE WHEN [مرتجع] = N'نعم' THEN [الكمية] ELSE 0 END) AS [الكمية المرتجعة] FROM {lines} GROUP BY [المنتج] ORDER BY [الكمية المرتجعة] DESC",
+          "xKey": "المنتج",
+          "yKey": "الكمية المرتجعة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج و",
+              "المنتج ز",
+              "المنتج ح",
+              "المنتج ط",
+              "المنتج ي"
+            ],
+            "series": [
+              [
+                19,
+                17,
+                16,
+                14,
+                13
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "المناطق والمندوبون والعملاء",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {lines}",
+          "sample": {
+            "value": "712"
+          }
+        },
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [المنتج]) AS value FROM {lines}",
+          "sample": {
+            "value": "1,640"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {lines}",
+          "sample": {
+            "value": "34,620"
+          }
+        },
+        {
+          "title": "متوسط البنود لكل طلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'متوسط البنود لكل طلب' AS label, 1.0 * COUNT([رقم البند]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {lines}",
+          "sample": {
+            "value": "1.9"
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب أعلى 10 ولايات",
+          "type": "bar",
+          "span": 8,
+          "table": "lines",
+          "sql": "SELECT TOP 10 [الولاية], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [الولاية] ORDER BY [المبيعات] DESC",
+          "xKey": "الولاية",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الولاية أ",
+              "الولاية ب",
+              "الولاية ج",
+              "الولاية د",
+              "الولاية هـ",
+              "الولاية و",
+              "الولاية ز",
+              "الولاية ح"
+            ],
+            "series": [
+              [
+                412.6,
+                284.3,
+                156.2,
+                128.7,
+                104.9,
+                82.6,
+                76.4,
+                71.8
+              ],
+              [
+                69.8,
+                67.1,
+                -22.4,
+                31.2,
+                -13.6,
+                10.8,
+                -11.9,
+                8.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب المنطقة وطريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [المنطقة], SUM(CASE WHEN [طريقة الشحن] = N'قياسي' THEN [المبيعات] ELSE 0 END) AS [قياسي], SUM(CASE WHEN [طريقة الشحن] = N'الدرجة الثانية' THEN [المبيعات] ELSE 0 END) AS [الدرجة الثانية], SUM(CASE WHEN [طريقة الشحن] = N'الدرجة الأولى' THEN [المبيعات] ELSE 0 END) AS [الدرجة الأولى], SUM(CASE WHEN [طريقة الشحن] = N'نفس اليوم' THEN [المبيعات] ELSE 0 END) AS [نفس اليوم] FROM {lines} GROUP BY [المنطقة] ORDER BY SUM([المبيعات]) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "قياسي",
+              "label": "قياسي"
+            },
+            {
+              "key": "الدرجة الثانية",
+              "label": "الدرجة الثانية"
+            },
+            {
+              "key": "الدرجة الأولى",
+              "label": "الدرجة الأولى"
+            },
+            {
+              "key": "نفس اليوم",
+              "label": "نفس اليوم"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الغرب",
+              "الشرق",
+              "الوسط",
+              "الجنوب"
+            ],
+            "series": [
+              [
+                389.2,
+                357.6,
+                267.3,
+                203.8
+              ],
+              [
+                128.4,
+                118.0,
+                88.2,
+                67.3
+              ],
+              [
+                101.2,
+                93.0,
+                69.6,
+                53.0
+              ],
+              [
+                39.5,
+                36.3,
+                27.0,
+                20.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى 10 مدن حسب المبيعات",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 10 [المدينة], SUM([المبيعات]) AS [المبيعات] FROM {lines} GROUP BY [المدينة] ORDER BY [المبيعات] DESC",
+          "xKey": "المدينة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح",
+              "المدينة ط",
+              "المدينة ي"
+            ],
+            "series": [
+              [
+                231.4,
+                162.8,
+                108.3,
+                64.2,
+                58.6,
+                51.9,
+                47.3,
+                44.1,
+                39.8,
+                36.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب مندوب المبيعات",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT [مندوب المبيعات], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [مندوب المبيعات] ORDER BY [المبيعات] DESC",
+          "xKey": "مندوب المبيعات",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المندوب أ",
+              "المندوب ب",
+              "المندوب ج",
+              "المندوب د"
+            ],
+            "series": [
+              [
+                658.3,
+                604.9,
+                452.1,
+                344.7
+              ],
+              [
+                92.2,
+                81.7,
+                45.2,
+                46.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح حسب الفئة الفرعية",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 [الفئة الفرعية], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [الفئة الفرعية] ORDER BY [الربح] DESC",
+          "xKey": "الفئة الفرعية",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفئة الفرعية أ",
+              "الفئة الفرعية ب",
+              "الفئة الفرعية ج",
+              "الفئة الفرعية د",
+              "الفئة الفرعية هـ",
+              "الفئة الفرعية و",
+              "الفئة الفرعية ز",
+              "الفئة الفرعية ح"
+            ],
+            "series": [
+              [
+                52.4,
+                48.7,
+                41.3,
+                30.6,
+                22.8,
+                12.1,
+                -6.4,
+                -14.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء الولايات",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 [الولاية], MAX([المنطقة]) AS [المنطقة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([الكمية]) AS [الكمية], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الطلب], [تاريخ الشحن]) AS float)), 1) AS [متوسط أيام التوصيل], ROUND(100.0 * COUNT(DISTINCT CASE WHEN [مرتجع] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 1) AS [نسبة الإرجاع ٪] FROM {lines} GROUP BY [الولاية] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الولاية",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "متوسط أيام التوصيل",
+                "number"
+              ],
+              [
+                "نسبة الإرجاع ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الولاية أ",
+                "الغرب",
+                "1,031",
+                "7,412",
+                "412,600",
+                "69,800",
+                "3.9",
+                "8.4"
+              ],
+              [
+                "الولاية ب",
+                "الشرق",
+                "912",
+                "4,108",
+                "284,300",
+                "67,100",
+                "3.8",
+                "6.1"
+              ],
+              [
+                "الولاية ج",
+                "الوسط",
+                "468",
+                "1,796",
+                "156,200",
+                "-22,400",
+                "4.0",
+                "5.2"
+              ],
+              [
+                "الولاية د",
+                "الغرب",
+                "241",
+                "1,812",
+                "128,700",
+                "31,200",
+                "3.7",
+                "9.0"
+              ],
+              [
+                "الولاية هـ",
+                "الشرق",
+                "264",
+                "1,006",
+                "104,900",
+                "-13,600",
+                "4.1",
+                "4.6"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى 5 عملاء ربحًا",
+          "type": "table",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 5 [العميل], MAX([الشريحة]) AS [الشريحة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [العميل] ORDER BY [الربح] DESC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الشريحة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل أ",
+                "مستهلك",
+                "9",
+                "17,240",
+                "7,830"
+              ],
+              [
+                "العميل ب",
+                "مكتب منزلي",
+                "6",
+                "13,960",
+                "6,140"
+              ],
+              [
+                "العميل ج",
+                "مستهلك",
+                "11",
+                "12,580",
+                "5,270"
+              ],
+              [
+                "العميل د",
+                "شركات",
+                "7",
+                "11,320",
+                "4,960"
+              ],
+              [
+                "العميل هـ",
+                "مستهلك",
+                "8",
+                "13,410",
+                "4,420"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أقل 5 عملاء ربحًا",
+          "type": "table",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 5 [العميل], MAX([الشريحة]) AS [الشريحة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [العميل] ORDER BY [الربح] ASC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الشريحة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل و",
+                "شركات",
+                "5",
+                "9,840",
+                "-5,920"
+              ],
+              [
+                "العميل ز",
+                "مستهلك",
+                "4",
+                "6,210",
+                "-2,470"
+              ],
+              [
+                "العميل ح",
+                "مستهلك",
+                "6",
+                "7,380",
+                "-1,960"
+              ],
+              [
+                "العميل ط",
+                "مكتب منزلي",
+                "3",
+                "4,150",
+                "-1,410"
+              ],
+              [
+                "العميل ي",
+                "شركات",
+                "4",
+                "5,020",
+                "-1,080"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الربح مقابل الطلبات حسب الفئة الفرعية",
+          "type": "scatter",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [الفئة الفرعية] AS label, COUNT(DISTINCT [رقم الطلب]) AS x, SUM([الربح]) AS y FROM {lines} GROUP BY [الفئة الفرعية]",
+          "sample": {
+            "points": [
+              [
+                "الفئة الفرعية أ",
+                1280,
+                52400
+              ],
+              [
+                "الفئة الفرعية ب",
+                860,
+                48700
+              ],
+              [
+                "الفئة الفرعية ج",
+                1190,
+                41300
+              ],
+              [
+                "الفئة الفرعية د",
+                740,
+                30600
+              ],
+              [
+                "الفئة الفرعية ز",
+                310,
+                -6400
+              ],
+              [
+                "الفئة الفرعية ح",
+                420,
+                -14900
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT [الفئة], SUM([المبيعات]) AS [المبيعات], SUM([الربح]) AS [الربح] FROM {lines} GROUP BY [الفئة] ORDER BY [المبيعات] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "تقنية",
+              "أثاث",
+              "مستلزمات مكتبية"
+            ],
+            "series": [
+              [
+                748.9,
+                673.6,
+                637.5
+              ],
+              [
+                132.4,
+                17.6,
+                115.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    }
+  ]
+}
