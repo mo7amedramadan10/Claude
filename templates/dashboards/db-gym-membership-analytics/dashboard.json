@@ -1,0 +1,1122 @@
+{
+  "id": "db-gym-membership-analytics",
+  "category": "other",
+  "name": "العضويات وإيراد النوادي الرياضية",
+  "nameEn": "Gym Membership and Revenue Analytics",
+  "description": "متابعة إيراد النادي الرياضي وأعضائه ورضاهم واحتفاظهم واستخدام المرافق والحضور حسب نوع العضوية والاشتراك والخصم والعمر والفرع",
+  "descriptionEn": "Track gym revenue, members, satisfaction, retention, amenity usage and attendance by membership, subscription, discount, age group and branch",
+  "similar": [],
+  "tables": [
+    {
+      "key": "members",
+      "name": "اشتراكات الأعضاء",
+      "grain": "صف لكل اشتراك عضو (من نظام إدارة النادي)",
+      "columns": [
+        {
+          "name": "رقم العضو",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لاشتراك العضو."
+        },
+        {
+          "name": "تاريخ الاشتراك",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ بدء الاشتراك الحالي."
+        },
+        {
+          "name": "الفرع",
+          "type": "text",
+          "concept": "region",
+          "note": "فرع النادي الرئيسي للعضو."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "آخر",
+            "يفضّل عدم الذكر"
+          ],
+          "note": "جنس العضو."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر العضو بالسنوات."
+        },
+        {
+          "name": "نوع العضوية",
+          "type": "text",
+          "values": [
+            "أساسية",
+            "قياسية",
+            "مميزة",
+            "النخبة"
+          ],
+          "concept": "product",
+          "note": "فئة العضوية."
+        },
+        {
+          "name": "نوع الاشتراك",
+          "type": "text",
+          "values": [
+            "شهري",
+            "ربع سنوي",
+            "سنوي مبكر"
+          ],
+          "note": "دورية الدفع للاشتراك."
+        },
+        {
+          "name": "نوع الخصم",
+          "type": "text",
+          "values": [
+            "بدون",
+            "ترويجي",
+            "طالب",
+            "ولاء"
+          ],
+          "note": "الخصم المطبّق على الاشتراك."
+        },
+        {
+          "name": "السعر قبل الخصم",
+          "type": "number",
+          "note": "سعر الاشتراك قبل الخصم بعملة البيانات."
+        },
+        {
+          "name": "نسبة الخصم",
+          "type": "number",
+          "note": "نسبة الخصم المطبّقة (0–100)."
+        },
+        {
+          "name": "السعر النهائي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "المبلغ المدفوع بعد الخصم (الإيراد)."
+        },
+        {
+          "name": "حالة العضوية",
+          "type": "text",
+          "values": [
+            "نشط",
+            "غير نشط"
+          ],
+          "note": "هل العضوية فعّالة حاليًا."
+        },
+        {
+          "name": "راضٍ عن الخدمة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "إجابة العضو في استبيان الرضا."
+        },
+        {
+          "name": "ساعات التدريب الشخصي",
+          "type": "number",
+          "note": "ساعات التدريب الشخصي المسجّلة للعضو."
+        },
+        {
+          "name": "مدة الزيارة (دقيقة)",
+          "type": "number",
+          "note": "مدة آخر زيارة من الدخول إلى الخروج بالدقائق."
+        },
+        {
+          "name": "متوسط الزيارات الأسبوعية",
+          "type": "number",
+          "note": "متوسط عدد زيارات العضو في الأسبوع."
+        },
+        {
+          "name": "يوم الزيارة المعتاد",
+          "type": "text",
+          "values": [
+            "السبت",
+            "الأحد",
+            "الاثنين",
+            "الثلاثاء",
+            "الأربعاء",
+            "الخميس",
+            "الجمعة"
+          ],
+          "note": "اليوم الذي يكثر فيه حضور العضو."
+        },
+        {
+          "name": "عدد الخدمات",
+          "type": "number",
+          "note": "عدد الخدمات الإضافية المشمولة في الاشتراك."
+        },
+        {
+          "name": "مستمر بعد 30 يومًا",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل بقي العضو نشطًا بعد 30 يومًا من الاشتراك."
+        },
+        {
+          "name": "حصص جماعية",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل يستخدم العضو ميزة «حضور الحصص الجماعية»."
+        },
+        {
+          "name": "وصول لعدة فروع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل يستخدم العضو ميزة «الوصول لعدة فروع»."
+        },
+        {
+          "name": "تدريب شخصي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل يستخدم العضو ميزة «التدريب الشخصي»."
+        },
+        {
+          "name": "استخدام المشروبات",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل يستخدم العضو ميزة «المشروبات»."
+        },
+        {
+          "name": "استخدام الساونا",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل يستخدم العضو ميزة «الساونا»."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الاشتراك",
+      "table": "members",
+      "column": "تاريخ الاشتراك"
+    },
+    {
+      "label": "الفرع",
+      "table": "members",
+      "column": "الفرع"
+    },
+    {
+      "label": "الجنس",
+      "table": "members",
+      "column": "الجنس"
+    },
+    {
+      "label": "نوع الخصم",
+      "table": "members",
+      "column": "نوع الخصم"
+    },
+    {
+      "label": "نوع العضوية",
+      "table": "members",
+      "column": "نوع العضوية"
+    },
+    {
+      "label": "عدد الخدمات",
+      "table": "members",
+      "column": "عدد الخدمات"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'الإيراد' AS label, SUM([السعر النهائي]) AS value FROM {members}",
+          "sample": {
+            "value": "58,420",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الإيراد قبل الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'الإيراد قبل الخصم' AS label, SUM([السعر قبل الخصم]) AS value FROM {members}",
+          "sample": {
+            "value": "62,950",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "إجمالي الأعضاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'إجمالي الأعضاء' AS label, COUNT([رقم العضو]) AS value FROM {members}",
+          "sample": {
+            "value": "1,840"
+          }
+        },
+        {
+          "title": "الأعضاء النشطون",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'الأعضاء النشطون' AS label, SUM(CASE WHEN [حالة العضوية] = N'نشط' THEN 1 ELSE 0 END) AS value FROM {members}",
+          "sample": {
+            "value": "812"
+          }
+        },
+        {
+          "title": "نسبة الرضا",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة الرضا' AS label, ROUND(100.0 * SUM(CASE WHEN [راضٍ عن الخدمة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "81.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ساعات التدريب الشخصي",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'ساعات التدريب الشخصي' AS label, SUM([ساعات التدريب الشخصي]) AS value FROM {members}",
+          "sample": {
+            "value": "4,215",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل عضو",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'متوسط الإيراد لكل عضو' AS label, ROUND(SUM([السعر النهائي]) * 1.0 / NULLIF(COUNT([رقم العضو]), 0), 2) AS value FROM {members}",
+          "sample": {
+            "value": "31.75",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "معدل الاحتفاظ بعد 30 يومًا",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'معدل الاحتفاظ بعد 30 يومًا' AS label, ROUND(100.0 * SUM(CASE WHEN [مستمر بعد 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": 47.6
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع العضوية",
+          "type": "bar",
+          "span": 4,
+          "table": "members",
+          "sql": "SELECT [نوع العضوية] AS [نوع العضوية], SUM([السعر النهائي]) AS [الإيراد] FROM {members} GROUP BY [نوع العضوية] ORDER BY [الإيراد] DESC",
+          "xKey": "نوع العضوية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مميزة",
+              "قياسية",
+              "النخبة",
+              "أساسية"
+            ],
+            "series": [
+              [
+                28940,
+                13180,
+                10560,
+                5740
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الإيراد حسب السنة ونوع العضوية",
+          "type": "bar",
+          "span": 8,
+          "table": "members",
+          "sql": "SELECT CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4)) AS [السنة], SUM(CASE WHEN [نوع العضوية] = N'أساسية' THEN [السعر النهائي] ELSE 0 END) AS [أساسية], SUM(CASE WHEN [نوع العضوية] = N'قياسية' THEN [السعر النهائي] ELSE 0 END) AS [قياسية], SUM(CASE WHEN [نوع العضوية] = N'مميزة' THEN [السعر النهائي] ELSE 0 END) AS [مميزة], SUM(CASE WHEN [نوع العضوية] = N'النخبة' THEN [السعر النهائي] ELSE 0 END) AS [النخبة] FROM {members} GROUP BY CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4)) ORDER BY CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "أساسية",
+              "label": "أساسية"
+            },
+            {
+              "key": "قياسية",
+              "label": "قياسية"
+            },
+            {
+              "key": "مميزة",
+              "label": "مميزة"
+            },
+            {
+              "key": "النخبة",
+              "label": "النخبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                1150,
+                1960,
+                1710,
+                920
+              ],
+              [
+                2810,
+                4120,
+                3860,
+                2390
+              ],
+              [
+                6420,
+                9150,
+                8210,
+                5160
+              ],
+              [
+                2380,
+                3420,
+                3050,
+                1710
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الإيراد حسب الشهر",
+          "type": "line",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الاشتراك], 126) AS [الشهر], SUM([السعر النهائي]) AS [الإيراد] FROM {members} GROUP BY CONVERT(char(7), [تاريخ الاشتراك], 126) ORDER BY CONVERT(char(7), [تاريخ الاشتراك], 126)",
+          "xKey": "الشهر",
+          "yKey": "الإيراد",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                800,
+                720,
+                840,
+                890,
+                870,
+                945,
+                915,
+                865,
+                815,
+                795,
+                845,
+                880
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الأعضاء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT CASE WHEN [العمر] < 18 THEN N'أقل من 18' WHEN [العمر] < 25 THEN N'18-24' WHEN [العمر] < 35 THEN N'25-34' WHEN [العمر] < 45 THEN N'35-44' ELSE N'45 فأكثر' END AS [الفئة العمرية], COUNT([رقم العضو]) AS [الأعضاء] FROM {members} GROUP BY CASE WHEN [العمر] < 18 THEN N'أقل من 18' WHEN [العمر] < 25 THEN N'18-24' WHEN [العمر] < 35 THEN N'25-34' WHEN [العمر] < 45 THEN N'35-44' ELSE N'45 فأكثر' END ORDER BY MIN([العمر])",
+          "xKey": "الفئة العمرية",
+          "yKey": "الأعضاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من 18",
+              "18-24",
+              "25-34",
+              "35-44",
+              "45 فأكثر"
+            ],
+            "series": [
+              [
+                252,
+                368,
+                507,
+                398,
+                315
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المرافق والحضور",
+      "widgets": [
+        {
+          "title": "نسبة حضور الحصص الجماعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة حضور الحصص الجماعية' AS label, ROUND(100.0 * SUM(CASE WHEN [حصص جماعية] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "48.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الوصول لعدة فروع",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة الوصول لعدة فروع' AS label, ROUND(100.0 * SUM(CASE WHEN [وصول لعدة فروع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "54.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التدريب الشخصي",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة التدريب الشخصي' AS label, ROUND(100.0 * SUM(CASE WHEN [تدريب شخصي] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "51.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المشروبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة المشروبات' AS label, ROUND(100.0 * SUM(CASE WHEN [استخدام المشروبات] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "49.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الساونا",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'نسبة الساونا' AS label, ROUND(100.0 * SUM(CASE WHEN [استخدام الساونا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": "46.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الزيارات الأسبوعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'متوسط الزيارات الأسبوعية' AS label, ROUND(AVG(CAST([متوسط الزيارات الأسبوعية] AS float)), 2) AS value FROM {members}",
+          "sample": {
+            "value": "2.71",
+            "unit": "زيارة"
+          }
+        },
+        {
+          "title": "متوسط مدة الزيارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'متوسط مدة الزيارة' AS label, ROUND(AVG(CAST([مدة الزيارة (دقيقة)] AS float)), 0) AS value FROM {members}",
+          "sample": {
+            "value": "104",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "متوسط نسبة الخصم",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'متوسط نسبة الخصم' AS label, ROUND(AVG(CAST([نسبة الخصم] AS float)), 1) AS value FROM {members}",
+          "sample": {
+            "value": "7.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الحضور حسب يوم الأسبوع",
+          "type": "pie",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT [يوم الزيارة المعتاد] AS label, COUNT([رقم العضو]) AS value FROM {members} GROUP BY [يوم الزيارة المعتاد] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "السبت",
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة"
+            ],
+            "values": [
+              268,
+              277,
+              251,
+              262,
+              274,
+              259,
+              249
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "توزيع الأعضاء حسب نوع الخصم",
+          "type": "bar",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT [نوع الخصم] AS [نوع الخصم], ROUND(100.0 * COUNT([رقم العضو]) / NULLIF(SUM(COUNT([رقم العضو])) OVER (), 0), 1) AS [نسبة الأعضاء] FROM {members} GROUP BY [نوع الخصم] ORDER BY [نسبة الأعضاء] DESC",
+          "xKey": "نوع الخصم",
+          "yKey": "نسبة الأعضاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بدون",
+              "ترويجي",
+              "طالب",
+              "ولاء"
+            ],
+            "series": [
+              [
+                39.8,
+                20.6,
+                20.1,
+                19.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "سجل الأعضاء",
+          "type": "table",
+          "span": 12,
+          "table": "members",
+          "sql": "SELECT TOP 15 [رقم العضو] AS [رقم العضو], [الجنس] AS [الجنس], [العمر] AS [العمر], [نوع العضوية] AS [العضوية], [مدة الزيارة (دقيقة)] AS [مدة الزيارة (دقيقة)], [نوع الخصم] AS [نوع الخصم], [السعر قبل الخصم] AS [السعر قبل الخصم], [نسبة الخصم] AS [نسبة الخصم ٪], [السعر النهائي] AS [السعر النهائي], [نوع الاشتراك] AS [الاشتراك] FROM {members} ORDER BY [تاريخ الاشتراك] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم العضو",
+                "text"
+              ],
+              [
+                "الجنس",
+                "text"
+              ],
+              [
+                "العمر",
+                "number"
+              ],
+              [
+                "العضوية",
+                "text"
+              ],
+              [
+                "مدة الزيارة (دقيقة)",
+                "number"
+              ],
+              [
+                "نوع الخصم",
+                "text"
+              ],
+              [
+                "السعر قبل الخصم",
+                "number"
+              ],
+              [
+                "نسبة الخصم ٪",
+                "number"
+              ],
+              [
+                "السعر النهائي",
+                "number"
+              ],
+              [
+                "الاشتراك",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "M-1041",
+                "ذكر",
+                "34",
+                "مميزة",
+                "96",
+                "ترويجي",
+                "45.00",
+                "8",
+                "41.40",
+                "شهري"
+              ],
+              [
+                "M-1040",
+                "أنثى",
+                "27",
+                "قياسية",
+                "72",
+                "بدون",
+                "25.00",
+                "0",
+                "25.00",
+                "شهري"
+              ],
+              [
+                "M-1039",
+                "ذكر",
+                "41",
+                "النخبة",
+                "134",
+                "ولاء",
+                "60.00",
+                "12",
+                "52.80",
+                "ربع سنوي"
+              ],
+              [
+                "M-1038",
+                "أنثى",
+                "19",
+                "أساسية",
+                "58",
+                "طالب",
+                "15.00",
+                "15",
+                "12.75",
+                "شهري"
+              ],
+              [
+                "M-1037",
+                "يفضّل عدم الذكر",
+                "52",
+                "مميزة",
+                "121",
+                "بدون",
+                "45.00",
+                "0",
+                "45.00",
+                "سنوي مبكر"
+              ],
+              [
+                "M-1036",
+                "ذكر",
+                "23",
+                "قياسية",
+                "88",
+                "طالب",
+                "25.00",
+                "15",
+                "21.25",
+                "شهري"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأداء والاحتفاظ",
+      "widgets": [
+        {
+          "title": "إجمالي الأعضاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'إجمالي الأعضاء' AS label, COUNT([رقم العضو]) AS value FROM {members}",
+          "sample": {
+            "value": "1,840"
+          }
+        },
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'الإيراد' AS label, SUM([السعر النهائي]) AS value FROM {members}",
+          "sample": {
+            "value": "58,420",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل عضو",
+          "type": "kpi",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'متوسط الإيراد لكل عضو' AS label, ROUND(SUM([السعر النهائي]) * 1.0 / NULLIF(COUNT([رقم العضو]), 0), 2) AS value FROM {members}",
+          "sample": {
+            "value": "31.75",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "معدل الاحتفاظ بعد 30 يومًا",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "members",
+          "sql": "SELECT N'معدل الاحتفاظ بعد 30 يومًا' AS label, ROUND(100.0 * SUM(CASE WHEN [مستمر بعد 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS value FROM {members}",
+          "sample": {
+            "value": 47.6
+          }
+        },
+        {
+          "title": "متوسط الزيارات الأسبوعية حسب نوع العضوية",
+          "type": "bar",
+          "span": 4,
+          "table": "members",
+          "sql": "SELECT [نوع العضوية] AS [نوع العضوية], ROUND(AVG(CAST([متوسط الزيارات الأسبوعية] AS float)), 2) AS [متوسط الزيارات الأسبوعية] FROM {members} GROUP BY [نوع العضوية] ORDER BY [متوسط الزيارات الأسبوعية] DESC",
+          "xKey": "نوع العضوية",
+          "yKey": "متوسط الزيارات الأسبوعية",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "النخبة",
+              "مميزة",
+              "قياسية",
+              "أساسية"
+            ],
+            "series": [
+              [
+                2.94,
+                2.78,
+                2.66,
+                2.52
+              ]
+            ]
+          }
+        },
+        {
+          "title": "معدل الاحتفاظ حسب نوع العضوية",
+          "type": "bar",
+          "span": 4,
+          "table": "members",
+          "sql": "SELECT [نوع العضوية] AS [نوع العضوية], ROUND(100.0 * SUM(CASE WHEN [مستمر بعد 30 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العضو]), 0), 1) AS [معدل الاحتفاظ] FROM {members} GROUP BY [نوع العضوية] ORDER BY [معدل الاحتفاظ] DESC",
+          "xKey": "نوع العضوية",
+          "yKey": "معدل الاحتفاظ",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مميزة",
+              "النخبة",
+              "قياسية",
+              "أساسية"
+            ],
+            "series": [
+              [
+                50.9,
+                49.2,
+                46.3,
+                43.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع الاشتراك",
+          "type": "bar",
+          "span": 4,
+          "table": "members",
+          "sql": "SELECT [نوع الاشتراك] AS [نوع الاشتراك], SUM([السعر النهائي]) AS [الإيراد] FROM {members} GROUP BY [نوع الاشتراك] ORDER BY [الإيراد] DESC",
+          "xKey": "نوع الاشتراك",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شهري",
+              "ربع سنوي",
+              "سنوي مبكر"
+            ],
+            "series": [
+              [
+                38120,
+                15060,
+                5240
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الأعضاء حسب نوع الاشتراك",
+          "type": "bar",
+          "span": 4,
+          "table": "members",
+          "sql": "SELECT [نوع الاشتراك] AS [نوع الاشتراك], COUNT([رقم العضو]) AS [الأعضاء] FROM {members} GROUP BY [نوع الاشتراك] ORDER BY [الأعضاء] DESC",
+          "xKey": "نوع الاشتراك",
+          "yKey": "الأعضاء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شهري",
+              "ربع سنوي",
+              "سنوي مبكر"
+            ],
+            "series": [
+              [
+                1206,
+                452,
+                182
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الزيارات الأسبوعية حسب الفئة العمرية ونوع العضوية",
+          "type": "bar",
+          "span": 8,
+          "table": "members",
+          "sql": "SELECT CASE WHEN [العمر] < 18 THEN N'أقل من 18' WHEN [العمر] < 25 THEN N'18-24' WHEN [العمر] < 35 THEN N'25-34' WHEN [العمر] < 45 THEN N'35-44' ELSE N'45 فأكثر' END AS [الفئة العمرية], ROUND(AVG(CASE WHEN [نوع العضوية] = N'أساسية' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [أساسية], ROUND(AVG(CASE WHEN [نوع العضوية] = N'قياسية' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [قياسية], ROUND(AVG(CASE WHEN [نوع العضوية] = N'مميزة' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [مميزة], ROUND(AVG(CASE WHEN [نوع العضوية] = N'النخبة' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [النخبة] FROM {members} GROUP BY CASE WHEN [العمر] < 18 THEN N'أقل من 18' WHEN [العمر] < 25 THEN N'18-24' WHEN [العمر] < 35 THEN N'25-34' WHEN [العمر] < 45 THEN N'35-44' ELSE N'45 فأكثر' END ORDER BY MIN([العمر])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "أساسية",
+              "label": "أساسية"
+            },
+            {
+              "key": "قياسية",
+              "label": "قياسية"
+            },
+            {
+              "key": "مميزة",
+              "label": "مميزة"
+            },
+            {
+              "key": "النخبة",
+              "label": "النخبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 18",
+              "18-24",
+              "25-34",
+              "35-44",
+              "45 فأكثر"
+            ],
+            "series": [
+              [
+                2.41,
+                2.48,
+                2.57,
+                2.62,
+                2.55
+              ],
+              [
+                2.61,
+                2.7,
+                2.82,
+                2.69,
+                2.64
+              ],
+              [
+                2.66,
+                2.88,
+                2.93,
+                2.71,
+                2.77
+              ],
+              [
+                2.82,
+                2.97,
+                3.04,
+                2.86,
+                2.91
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الزيارات الأسبوعية حسب السنة ونوع الاشتراك",
+          "type": "line",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4)) AS [السنة], ROUND(AVG(CASE WHEN [نوع الاشتراك] = N'شهري' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [شهري], ROUND(AVG(CASE WHEN [نوع الاشتراك] = N'ربع سنوي' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [ربع سنوي], ROUND(AVG(CASE WHEN [نوع الاشتراك] = N'سنوي مبكر' THEN CAST([متوسط الزيارات الأسبوعية] AS float) END), 2) AS [سنوي مبكر] FROM {members} GROUP BY CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4)) ORDER BY CAST(YEAR([تاريخ الاشتراك]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "شهري",
+              "label": "شهري"
+            },
+            {
+              "key": "ربع سنوي",
+              "label": "ربع سنوي"
+            },
+            {
+              "key": "سنوي مبكر",
+              "label": "سنوي مبكر"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                2.86,
+                2.81,
+                2.74,
+                2.69
+              ],
+              [
+                2.71,
+                2.68,
+                2.63,
+                2.58
+              ],
+              [
+                2.92,
+                2.88,
+                2.83,
+                2.77
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الزيارات الأسبوعية حسب الفرع",
+          "type": "bar",
+          "span": 6,
+          "table": "members",
+          "sql": "SELECT TOP 10 [الفرع] AS [الفرع], ROUND(AVG(CAST([متوسط الزيارات الأسبوعية] AS float)), 2) AS [متوسط الزيارات الأسبوعية] FROM {members} GROUP BY [الفرع] ORDER BY [متوسط الزيارات الأسبوعية] DESC",
+          "xKey": "الفرع",
+          "yKey": "متوسط الزيارات الأسبوعية",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفرع الشمالي",
+              "الفرع الغربي",
+              "الفرع المركزي",
+              "الفرع الشرقي",
+              "الفرع الجنوبي"
+            ],
+            "series": [
+              [
+                2.96,
+                2.84,
+                2.73,
+                2.61,
+                2.49
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الأعضاء الجدد حسب الشهر",
+          "type": "line",
+          "span": 12,
+          "table": "members",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الاشتراك], 126) AS [الشهر], COUNT([رقم العضو]) AS [الأعضاء الجدد] FROM {members} GROUP BY CONVERT(char(7), [تاريخ الاشتراك], 126) ORDER BY CONVERT(char(7), [تاريخ الاشتراك], 126)",
+          "xKey": "الشهر",
+          "yKey": "الأعضاء الجدد",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                41,
+                37,
+                44,
+                46,
+                45,
+                49,
+                47,
+                44,
+                42,
+                41,
+                43,
+                46
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
