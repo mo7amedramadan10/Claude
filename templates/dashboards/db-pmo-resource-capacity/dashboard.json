@@ -863,7 +863,7 @@
           "table": "projects",
           "sql": "SELECT N'متوسط مؤشر أداء التكلفة' AS label, AVG(p.[مؤشر أداء التكلفة]) AS value FROM {projects} p",
           "sample": {
-            "value": "0.95"
+            "value": "0.96"
           }
         },
         {

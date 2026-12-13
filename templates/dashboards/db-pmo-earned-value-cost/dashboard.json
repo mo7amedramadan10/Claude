@@ -217,7 +217,7 @@
           "table": "projects",
           "sql": "SELECT N'الميزانية الأساسية (BAC)' AS label, SUM([الميزانية الأساسية]) AS value FROM {projects}",
           "sample": {
-            "value": "86.4",
+            "value": "78.2",
             "unit": "مليون"
           }
         },
@@ -283,7 +283,7 @@
           "table": "projects",
           "sql": "SELECT N'مؤشر أداء التكلفة (CPI)' AS label, SUM([القيمة المكتسبة حتى تاريخه]) / NULLIF(SUM([التكلفة الفعلية حتى تاريخه]), 0) AS value FROM {projects}",
           "sample": {
-            "value": "0.92"
+            "value": "0.89"
           }
         },
         {
@@ -293,7 +293,7 @@
           "table": "projects",
           "sql": "SELECT N'مؤشر أداء الجدول (SPI)' AS label, SUM([القيمة المكتسبة حتى تاريخه]) / NULLIF(SUM([القيمة المخططة حتى تاريخه]), 0) AS value FROM {projects}",
           "sample": {
-            "value": "0.94"
+            "value": "0.97"
           }
         },
         {

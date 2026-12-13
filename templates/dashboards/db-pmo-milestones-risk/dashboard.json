@@ -298,7 +298,7 @@
           "table": "projects",
           "sql": "SELECT N'المشاريع النشطة' AS label, COUNT(*) AS value FROM {projects} p WHERE p.[حالة المشروع] = N'نشط'",
           "sample": {
-            "value": "58"
+            "value": "61"
           }
         },
         {
@@ -328,7 +328,7 @@
           "table": "projects",
           "sql": "SELECT N'متوسط مؤشر أداء التكلفة' AS label, AVG(s.[مؤشر أداء التكلفة]) AS value FROM {projects} p JOIN {snapshots} s ON s.[رقم المشروع] = p.[رقم المشروع] WHERE s.[الشهر] = (SELECT MAX([الشهر]) FROM {snapshots})",
           "sample": {
-            "value": "0.94"
+            "value": "0.97"
           }
         },
         {

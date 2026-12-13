@@ -308,7 +308,7 @@
           "table": "projects",
           "sql": "SELECT N'المشاريع النشطة' AS label, COUNT(*) AS value FROM {projects} WHERE [حالة المشروع] = N'نشط'",
           "sample": {
-            "value": "55"
+            "value": "57"
           }
         },
         {
@@ -338,7 +338,7 @@
           "table": "projects",
           "sql": "SELECT N'مؤشر أداء التكلفة (CPI)' AS label, AVG([CPI]) AS value FROM {projects} WHERE [حالة المشروع] = N'نشط'",
           "sample": {
-            "value": "0.91"
+            "value": "0.93"
           }
         },
         {

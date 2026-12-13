@@ -298,7 +298,7 @@
           "table": "projects",
           "sql": "SELECT N'المشاريع النشطة' AS label, COUNT(*) AS value FROM {projects} p WHERE p.[حالة المشروع] = N'نشط'",
           "sample": {
-            "value": "55"
+            "value": "57"
           }
         },
         {

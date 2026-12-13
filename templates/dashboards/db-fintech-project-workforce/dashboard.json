@@ -1,0 +1,1327 @@
+{
+  "id": "db-fintech-project-workforce",
+  "category": "hr",
+  "name": "هيكل القوى العاملة وتكلفتها في مشاريع التقنية المالية",
+  "nameEn": "FinTech Project Workforce Structure & Cost",
+  "description": "توزيع الموظفين حسب القسم والخبرة والدولة، ومعدلات الساعة وتكلفة العمالة، والساعات المخططة والفعلية وإنتاجية الموظفين في المهام",
+  "descriptionEn": "Workforce distribution by department, experience and country, hourly rates and labour cost, planned vs actual hours and employee task productivity",
+  "similar": [
+    "db-fintech-project-delivery",
+    "db-fintech-project-budget"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (من نظام الموارد البشرية)",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الموظف."
+        },
+        {
+          "name": "اسم الموظف",
+          "type": "text",
+          "concept": "name",
+          "note": "الاسم الكامل للموظف."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يعمل فيه الموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "الدور أو المسمى الوظيفي."
+        },
+        {
+          "name": "مستوى الخبرة",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "خبير"
+          ],
+          "note": "مستوى خبرة الموظف."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة عمل الموظف."
+        },
+        {
+          "name": "معدل الساعة",
+          "type": "number",
+          "note": "تكلفة ساعة العمل للموظف بعملة البيانات."
+        }
+      ]
+    },
+    {
+      "key": "tasks",
+      "name": "المهام",
+      "grain": "صف لكل مهمة مسندة إلى موظف",
+      "columns": [
+        {
+          "name": "رقم المهمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المهمة."
+        },
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "note": "رقم الموظف المسند إليه المهمة (يربطها بجدول الموظفين)."
+        },
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع الذي تتبع له المهمة."
+        },
+        {
+          "name": "اسم المهمة",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم المهمة أو فئتها."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية المهمة."
+        },
+        {
+          "name": "حالة المهمة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتملة",
+            "قيد التنفيذ",
+            "لم تبدأ"
+          ],
+          "note": "حالة تنفيذ المهمة."
+        },
+        {
+          "name": "تاريخ استحقاق المهمة",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ الانتهاء المخطط للمهمة."
+        },
+        {
+          "name": "تاريخ إنجاز المهمة",
+          "type": "date",
+          "note": "تاريخ انتهاء المهمة فعليًا (فارغ إن لم تنتهِ)."
+        },
+        {
+          "name": "الساعات المخططة",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المقدّرة للمهمة."
+        },
+        {
+          "name": "الساعات الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المسجّلة فعليًا."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "مستوى الخبرة",
+      "table": "employees",
+      "column": "مستوى الخبرة"
+    },
+    {
+      "label": "المسمى الوظيفي",
+      "table": "employees",
+      "column": "المسمى الوظيفي"
+    },
+    {
+      "label": "الدولة",
+      "table": "employees",
+      "column": "الدولة"
+    },
+    {
+      "label": "معدل الساعة",
+      "table": "employees",
+      "column": "معدل الساعة"
+    },
+    {
+      "label": "حالة المهمة",
+      "table": "tasks",
+      "column": "حالة المهمة"
+    },
+    {
+      "label": "أولوية المهمة",
+      "table": "tasks",
+      "column": "الأولوية"
+    },
+    {
+      "label": "تاريخ استحقاق المهمة",
+      "table": "tasks",
+      "column": "تاريخ استحقاق المهمة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "هيكل القوى العاملة",
+      "widgets": [
+        {
+          "title": "إجمالي الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'إجمالي الموظفين' AS label, COUNT(*) AS value FROM {employees}",
+          "sample": {
+            "value": "96"
+          }
+        },
+        {
+          "title": "متوسط معدل الساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط معدل الساعة' AS label, AVG([معدل الساعة]) AS value FROM {employees}",
+          "sample": {
+            "value": "56.2"
+          }
+        },
+        {
+          "title": "عدد الأقسام",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد الأقسام' AS label, COUNT(DISTINCT [القسم]) AS value FROM {employees}",
+          "sample": {
+            "value": "7"
+          }
+        },
+        {
+          "title": "عدد المسميات الوظيفية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد المسميات الوظيفية' AS label, COUNT(DISTINCT [المسمى الوظيفي]) AS value FROM {employees}",
+          "sample": {
+            "value": "19"
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [عدد الموظفين] DESC",
+          "xKey": "القسم",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                26,
+                17,
+                15,
+                13,
+                12,
+                8,
+                5
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الموظفون حسب مستوى الخبرة",
+          "type": "pie",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [مستوى الخبرة] AS label, COUNT(*) AS value FROM {employees} WHERE [مستوى الخبرة] IS NOT NULL GROUP BY [مستوى الخبرة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "خبير",
+              "مبتدئ"
+            ],
+            "values": [
+              48,
+              31,
+              17
+            ]
+          }
+        },
+        {
+          "title": "متوسط معدل الساعة حسب مستوى الخبرة",
+          "type": "bar",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [مستوى الخبرة] AS [مستوى الخبرة], AVG([معدل الساعة]) AS [متوسط معدل الساعة] FROM {employees} WHERE [مستوى الخبرة] IS NOT NULL GROUP BY [مستوى الخبرة] ORDER BY [متوسط معدل الساعة] DESC",
+          "xKey": "مستوى الخبرة",
+          "yKey": "متوسط معدل الساعة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "خبير",
+              "متوسط",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                78.4,
+                49.6,
+                30.5
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط معدل الساعة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], AVG([معدل الساعة]) AS [متوسط معدل الساعة] FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [متوسط معدل الساعة] DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط معدل الساعة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                63.2,
+                61.8,
+                58.4,
+                52.7,
+                51.3,
+                50.6,
+                49.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المسميات الوظيفية معدلًا للساعة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 5 [المسمى الوظيفي] AS [المسمى الوظيفي], AVG([معدل الساعة]) AS [متوسط معدل الساعة] FROM {employees} WHERE [المسمى الوظيفي] IS NOT NULL GROUP BY [المسمى الوظيفي] ORDER BY [متوسط معدل الساعة] DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "متوسط معدل الساعة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عالم بيانات",
+              "مهندس عمليات التطوير",
+              "محلل أعمال",
+              "مدير مشروع",
+              "مالك منتج"
+            ],
+            "series": [
+              [
+                76.0,
+                69.5,
+                64.8,
+                63.1,
+                61.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "عدد الموظفين حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [الدولة] AS [الدولة], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [عدد الموظفين] DESC",
+          "xKey": "الدولة",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                22,
+                19,
+                17,
+                15,
+                13,
+                10
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الموظفون حسب القسم ومستوى الخبرة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], SUM(CASE WHEN [مستوى الخبرة] = N'مبتدئ' THEN 1 ELSE 0 END) AS [مبتدئ], SUM(CASE WHEN [مستوى الخبرة] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى الخبرة] = N'خبير' THEN 1 ELSE 0 END) AS [خبير] FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "مبتدئ",
+              "label": "مبتدئ"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "خبير",
+              "label": "خبير"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                5,
+                3,
+                3,
+                2,
+                2,
+                1,
+                1
+              ],
+              [
+                13,
+                8,
+                7,
+                7,
+                6,
+                4,
+                3
+              ],
+              [
+                8,
+                6,
+                5,
+                4,
+                4,
+                3,
+                1
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "تكلفة الموظفين",
+      "widgets": [
+        {
+          "title": "إجمالي تكلفة العمالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'إجمالي تكلفة العمالة' AS label, SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف]",
+          "sample": {
+            "value": "2.05",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط التكلفة لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط التكلفة لكل موظف' AS label, SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) / NULLIF(COUNT(DISTINCT e.[رقم الموظف]), 0) AS value FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف]",
+          "sample": {
+            "value": "21.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط الساعات لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط الساعات لكل موظف' AS label, SUM(t.[الساعات الفعلية]) / NULLIF(COUNT(DISTINCT e.[رقم الموظف]), 0) AS value FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف]",
+          "sample": {
+            "value": "383",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط معدل الساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط معدل الساعة' AS label, AVG([معدل الساعة]) AS value FROM {employees}",
+          "sample": {
+            "value": "56.2"
+          }
+        },
+        {
+          "title": "تكلفة العمالة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(e.[القسم], N'غير محدد') AS [القسم], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد') ORDER BY [تكلفة العمالة] DESC",
+          "xKey": "القسم",
+          "yKey": "تكلفة العمالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                520,
+                360,
+                330,
+                290,
+                250,
+                180,
+                120
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الموظف حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(e.[القسم], N'غير محدد') AS [القسم], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) / NULLIF(COUNT(DISTINCT e.[رقم الموظف]), 0) AS [متوسط تكلفة الموظف] FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد') ORDER BY [متوسط تكلفة الموظف] DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط تكلفة الموظف",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المالية",
+              "البيانات والتحليلات",
+              "الامتثال والمخاطر",
+              "دعم العملاء",
+              "التسويق",
+              "إدارة المنتجات",
+              "الهندسة"
+            ],
+            "series": [
+              [
+                29.8,
+                28.5,
+                27.6,
+                24.1,
+                22.0,
+                19.4,
+                15.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة حسب القسم ومستوى الخبرة",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(e.[القسم], N'غير محدد') AS [القسم], SUM(CASE WHEN e.[مستوى الخبرة] = N'مبتدئ' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [مبتدئ], SUM(CASE WHEN e.[مستوى الخبرة] = N'متوسط' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [متوسط], SUM(CASE WHEN e.[مستوى الخبرة] = N'خبير' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [خبير] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد') ORDER BY SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "مبتدئ",
+              "label": "مبتدئ"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "خبير",
+              "label": "خبير"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                50,
+                35,
+                30,
+                25,
+                20,
+                15,
+                10
+              ],
+              [
+                230,
+                160,
+                150,
+                130,
+                110,
+                80,
+                55
+              ],
+              [
+                240,
+                165,
+                150,
+                135,
+                120,
+                85,
+                55
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى 10 موظفين تكلفة",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 10 COALESCE(e.[اسم الموظف], t.[رقم الموظف]) AS [الموظف], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[اسم الموظف], t.[رقم الموظف]) ORDER BY [تكلفة العمالة] DESC",
+          "xKey": "الموظف",
+          "yKey": "تكلفة العمالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد يوسف",
+              "منى علي",
+              "عمر حسن",
+              "ليلى سعيد"
+            ],
+            "series": [
+              [
+                148,
+                121,
+                96,
+                88,
+                74
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط معدل الساعة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [الدولة] AS [الدولة], AVG([معدل الساعة]) AS [متوسط معدل الساعة] FROM {employees} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [متوسط معدل الساعة] DESC",
+          "xKey": "الدولة",
+          "yKey": "متوسط معدل الساعة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                71,
+                64,
+                59,
+                55,
+                51,
+                47
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "معدل الساعة مقابل إجمالي الساعات حسب القسم",
+          "type": "scatter",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT COALESCE(e.[القسم], N'غير محدد') AS label, SUM(t.[الساعات الفعلية]) AS x, AVG(e.[معدل الساعة]) AS y FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد')",
+          "sample": {
+            "points": [
+              [
+                "الهندسة",
+                7800,
+                57.1
+              ],
+              [
+                "إدارة المنتجات",
+                5200,
+                64.2
+              ],
+              [
+                "البيانات والتحليلات",
+                6100,
+                62.0
+              ],
+              [
+                "المالية",
+                4300,
+                50.8
+              ],
+              [
+                "التسويق",
+                5000,
+                51.5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تكلفة الموظفين حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "tasks",
+          "sql": "SELECT TOP 15 COALESCE(e.[الدولة], N'غير محدد') AS [الدولة], COUNT(DISTINCT e.[رقم الموظف]) AS [الموظفون], COUNT(t.[رقم المهمة]) AS [المهام], COUNT(DISTINCT t.[رقم المشروع]) AS [المشاريع], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة], AVG(e.[معدل الساعة]) AS [متوسط معدل الساعة] FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف] GROUP BY COALESCE(e.[الدولة], N'غير محدد') ORDER BY [تكلفة العمالة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الموظفون",
+                "number"
+              ],
+              [
+                "المهام",
+                "number"
+              ],
+              [
+                "المشاريع",
+                "number"
+              ],
+              [
+                "تكلفة العمالة",
+                "number"
+              ],
+              [
+                "متوسط معدل الساعة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "22",
+                "121",
+                "19",
+                "462,000",
+                "56.8"
+              ],
+              [
+                "الدولة ب",
+                "19",
+                "108",
+                "17",
+                "401,000",
+                "58.3"
+              ],
+              [
+                "الدولة ج",
+                "17",
+                "96",
+                "15",
+                "354,000",
+                "54.1"
+              ],
+              [
+                "الدولة د",
+                "15",
+                "84",
+                "14",
+                "318,000",
+                "55.0"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الساعات والإنتاجية",
+      "widgets": [
+        {
+          "title": "الساعات المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'الساعات المخططة' AS label, SUM([الساعات المخططة]) AS value FROM {tasks}",
+          "sample": {
+            "value": "57,600"
+          }
+        },
+        {
+          "title": "الساعات الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'الساعات الفعلية' AS label, SUM([الساعات الفعلية]) AS value FROM {tasks}",
+          "sample": {
+            "value": "36,800"
+          }
+        },
+        {
+          "title": "انحراف الساعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'انحراف الساعات' AS label, 100.0 * (SUM([الساعات الفعلية]) - SUM([الساعات المخططة])) / NULLIF(SUM([الساعات المخططة]), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "-36.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "كفاءة المهام",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'كفاءة المهام' AS label, 100.0 * SUM([الساعات المخططة]) / NULLIF(SUM([الساعات الفعلية]), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "156.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة إنجاز المهام",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'نسبة إنجاز المهام' AS label, SUM(CASE WHEN [حالة المهمة] = N'مكتملة' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "38.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط المهام لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط المهام لكل موظف' AS label, COUNT(t.[رقم المهمة]) * 1.0 / NULLIF(COUNT(DISTINCT e.[رقم الموظف]), 0) AS value FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف]",
+          "sample": {
+            "value": "5.6"
+          }
+        },
+        {
+          "title": "المهام المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'المهام المتأخرة' AS label, SUM(CASE WHEN [تاريخ إنجاز المهمة] > [تاريخ استحقاق المهمة] OR ([تاريخ إنجاز المهمة] IS NULL AND [تاريخ استحقاق المهمة] < CAST(GETDATE() AS DATE)) THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "22.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الساعات الفعلية للمهمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط الساعات الفعلية للمهمة' AS label, AVG([الساعات الفعلية]) AS value FROM {tasks}",
+          "sample": {
+            "value": "68.1",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "الساعات المخططة والفعلية حسب مستوى الخبرة",
+          "type": "bar",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT COALESCE(e.[مستوى الخبرة], N'غير محدد') AS [مستوى الخبرة], SUM(t.[الساعات المخططة]) AS [الساعات المخططة], SUM(t.[الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[مستوى الخبرة], N'غير محدد') ORDER BY [الساعات المخططة] DESC",
+          "xKey": "مستوى الخبرة",
+          "series": [
+            {
+              "key": "الساعات المخططة",
+              "label": "الساعات المخططة"
+            },
+            {
+              "key": "الساعات الفعلية",
+              "label": "الساعات الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "خبير",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                28800,
+                18700,
+                10100
+              ],
+              [
+                18400,
+                11900,
+                6500
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الساعات المخططة والفعلية حسب الأولوية",
+          "type": "bar",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT [الأولوية] AS [الأولوية], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY [الساعات المخططة] DESC",
+          "xKey": "الأولوية",
+          "series": [
+            {
+              "key": "الساعات المخططة",
+              "label": "الساعات المخططة"
+            },
+            {
+              "key": "الساعات الفعلية",
+              "label": "الساعات الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                30600,
+                17600,
+                9400
+              ],
+              [
+                19500,
+                11600,
+                5700
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الساعات الفعلية حسب حالة المهمة",
+          "type": "pie",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT [حالة المهمة] AS label, SUM([الساعات الفعلية]) AS value FROM {tasks} WHERE [حالة المهمة] IS NOT NULL GROUP BY [حالة المهمة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مكتملة",
+              "قيد التنفيذ"
+            ],
+            "values": [
+              22900,
+              13900
+            ]
+          }
+        },
+        {
+          "title": "متوسط الساعات المخططة والفعلية للمهمة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(e.[القسم], N'غير محدد') AS [القسم], AVG(t.[الساعات المخططة]) AS [متوسط الساعات المخططة], AVG(t.[الساعات الفعلية]) AS [متوسط الساعات الفعلية] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد') ORDER BY [متوسط الساعات المخططة] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "متوسط الساعات المخططة",
+              "label": "متوسط الساعات المخططة"
+            },
+            {
+              "key": "متوسط الساعات الفعلية",
+              "label": "متوسط الساعات الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                118,
+                112,
+                109,
+                106,
+                104,
+                98,
+                92
+              ],
+              [
+                90,
+                84,
+                66,
+                60,
+                86,
+                52,
+                56
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة المهام المتأخرة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(e.[القسم], N'غير محدد') AS [القسم], SUM(CASE WHEN t.[تاريخ إنجاز المهمة] > t.[تاريخ استحقاق المهمة] OR (t.[تاريخ إنجاز المهمة] IS NULL AND t.[تاريخ استحقاق المهمة] < CAST(GETDATE() AS DATE)) THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [المهام المتأخرة ٪] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[القسم], N'غير محدد') ORDER BY [المهام المتأخرة ٪] DESC",
+          "xKey": "القسم",
+          "yKey": "المهام المتأخرة ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "الامتثال والمخاطر",
+              "دعم العملاء",
+              "التسويق",
+              "المالية",
+              "الهندسة"
+            ],
+            "series": [
+              [
+                34.1,
+                28.0,
+                24.5,
+                21.2,
+                19.8,
+                13.0,
+                9.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المهام حسب مستوى الخبرة والحالة",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT COALESCE(e.[مستوى الخبرة], N'غير محدد') AS [مستوى الخبرة], SUM(CASE WHEN t.[حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END) AS [مكتملة], SUM(CASE WHEN t.[حالة المهمة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN t.[حالة المهمة] = N'لم تبدأ' THEN 1 ELSE 0 END) AS [لم تبدأ] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] GROUP BY COALESCE(e.[مستوى الخبرة], N'غير محدد') ORDER BY COUNT(*) DESC",
+          "xKey": "مستوى الخبرة",
+          "series": [
+            {
+              "key": "مكتملة",
+              "label": "مكتملة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "لم تبدأ",
+              "label": "لم تبدأ"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "خبير",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                78,
+                96,
+                31
+              ],
+              [
+                92,
+                104,
+                44
+              ],
+              [
+                35,
+                40,
+                20
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المهام ساعات عمل",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 10 [اسم المهمة] AS [المهمة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} WHERE [اسم المهمة] IS NOT NULL GROUP BY [اسم المهمة] ORDER BY [الساعات الفعلية] DESC",
+          "xKey": "المهمة",
+          "yKey": "الساعات الفعلية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "تكامل التطبيق",
+              "المراجعة الأمنية",
+              "إعداد التكامل المستمر",
+              "توثيق الامتثال",
+              "اختبار الوحدات"
+            ],
+            "series": [
+              [
+                740,
+                690,
+                580,
+                530,
+                505
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أداء الموظفين",
+          "type": "table",
+          "span": 12,
+          "table": "tasks",
+          "sql": "SELECT TOP 15 e.[اسم الموظف] AS [الموظف], e.[القسم] AS [القسم], e.[المسمى الوظيفي] AS [المسمى الوظيفي], e.[مستوى الخبرة] AS [مستوى الخبرة], COUNT(DISTINCT t.[رقم المشروع]) AS [المشاريع], COUNT(t.[رقم المهمة]) AS [المهام], SUM(CASE WHEN t.[حالة المهمة] = N'مكتملة' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [الإنجاز ٪], SUM(t.[الساعات المخططة]) AS [الساعات المخططة], SUM(t.[الساعات الفعلية]) AS [الساعات الفعلية], 100.0 * SUM(t.[الساعات المخططة]) / NULLIF(SUM(t.[الساعات الفعلية]), 0) AS [الكفاءة ٪], e.[معدل الساعة] AS [معدل الساعة], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة] FROM {employees} e LEFT JOIN {tasks} t ON t.[رقم الموظف] = e.[رقم الموظف] GROUP BY e.[رقم الموظف], e.[اسم الموظف], e.[القسم], e.[المسمى الوظيفي], e.[مستوى الخبرة], e.[معدل الساعة] ORDER BY [تكلفة العمالة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "المسمى الوظيفي",
+                "text"
+              ],
+              [
+                "مستوى الخبرة",
+                "text"
+              ],
+              [
+                "المشاريع",
+                "number"
+              ],
+              [
+                "المهام",
+                "number"
+              ],
+              [
+                "الإنجاز ٪",
+                "number"
+              ],
+              [
+                "الساعات المخططة",
+                "number"
+              ],
+              [
+                "الساعات الفعلية",
+                "number"
+              ],
+              [
+                "الكفاءة ٪",
+                "number"
+              ],
+              [
+                "معدل الساعة",
+                "number"
+              ],
+              [
+                "تكلفة العمالة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "البيانات والتحليلات",
+                "عالم بيانات",
+                "خبير",
+                "6",
+                "11",
+                "45.5",
+                "1,980",
+                "1,520",
+                "130.3",
+                "92",
+                "139,840"
+              ],
+              [
+                "خالد يوسف",
+                "المالية",
+                "محلل أعمال",
+                "خبير",
+                "5",
+                "9",
+                "33.3",
+                "1,640",
+                "1,350",
+                "121.5",
+                "88",
+                "118,800"
+              ],
+              [
+                "منى علي",
+                "الهندسة",
+                "مهندس برمجيات",
+                "متوسط",
+                "7",
+                "12",
+                "50.0",
+                "1,720",
+                "1,190",
+                "144.5",
+                "61",
+                "72,590"
+              ],
+              [
+                "عمر حسن",
+                "التسويق",
+                "أخصائي تسويق",
+                "مبتدئ",
+                "3",
+                "5",
+                "60.0",
+                "610",
+                "520",
+                "117.3",
+                "34",
+                "17,680"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1178 @@
+{
+  "id": "db-fintech-project-budget",
+  "category": "finance",
+  "name": "التحليل المالي لمشاريع التقنية المالية",
+  "nameEn": "FinTech Project Financial Analysis",
+  "description": "مقارنة الميزانيات المخططة بالفعلية وانحرافها حسب المنتج والقسم والربع ومستوى المخاطر ومرحلة المشروع، مع تكلفة العمالة من ساعات المهام",
+  "descriptionEn": "Compare planned and actual budgets and their variance by product, department, quarter, risk level and project phase, with labour cost from task hours",
+  "similar": [
+    "db-fintech-project-delivery",
+    "db-fintech-project-workforce"
+  ],
+  "tables": [
+    {
+      "key": "projects",
+      "name": "المشاريع",
+      "grain": "صف لكل مشروع (من نظام إدارة المحفظة)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المشروع."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج الذي يطوّره المشروع."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم المسؤول عن المشروع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة تنفيذ المشروع."
+        },
+        {
+          "name": "حالة المشروع",
+          "type": "text",
+          "values": [
+            "مكتمل",
+            "قيد التنفيذ",
+            "متأخر",
+            "لم يبدأ"
+          ],
+          "note": "حالة المشروع الحالية."
+        },
+        {
+          "name": "مستوى المخاطر",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "مستوى مخاطر المشروع."
+        },
+        {
+          "name": "نسبة الإنجاز",
+          "type": "number",
+          "note": "نسبة إنجاز المشروع من 0 إلى 100."
+        },
+        {
+          "name": "تاريخ البدء المخطط",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ البدء في خط الأساس (يُنسب إليه الإنفاق زمنيًا)."
+        },
+        {
+          "name": "الميزانية المخططة",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية المعتمدة للمشروع."
+        },
+        {
+          "name": "الميزانية الفعلية",
+          "type": "number",
+          "concept": "cost",
+          "note": "المصروف الفعلي على المشروع."
+        }
+      ]
+    },
+    {
+      "key": "tasks",
+      "name": "المهام",
+      "grain": "صف لكل مهمة في مشروع",
+      "columns": [
+        {
+          "name": "رقم المهمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المهمة."
+        },
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع الذي تتبع له المهمة."
+        },
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "note": "رقم الموظف المسند إليه المهمة (يربطها بجدول الموظفين)."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية المهمة."
+        },
+        {
+          "name": "حالة المهمة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتملة",
+            "قيد التنفيذ",
+            "لم تبدأ"
+          ],
+          "note": "حالة تنفيذ المهمة."
+        },
+        {
+          "name": "الساعات المخططة",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المقدّرة للمهمة."
+        },
+        {
+          "name": "الساعات الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المسجّلة فعليًا."
+        }
+      ]
+    },
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الموظف."
+        },
+        {
+          "name": "مستوى الخبرة",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "خبير"
+          ],
+          "note": "مستوى خبرة الموظف."
+        },
+        {
+          "name": "معدل الساعة",
+          "type": "number",
+          "note": "تكلفة ساعة العمل للموظف بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "projects",
+      "column": "القسم"
+    },
+    {
+      "label": "الدولة",
+      "table": "projects",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنتج",
+      "table": "projects",
+      "column": "المنتج"
+    },
+    {
+      "label": "مستوى المخاطر",
+      "table": "projects",
+      "column": "مستوى المخاطر"
+    },
+    {
+      "label": "حالة المشروع",
+      "table": "projects",
+      "column": "حالة المشروع"
+    },
+    {
+      "label": "تاريخ البدء المخطط",
+      "table": "projects",
+      "column": "تاريخ البدء المخطط"
+    },
+    {
+      "label": "مستوى الخبرة",
+      "table": "employees",
+      "column": "مستوى الخبرة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على الميزانية",
+      "widgets": [
+        {
+          "title": "الميزانية المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {projects}",
+          "sample": {
+            "value": "82.7",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {projects}",
+          "sample": {
+            "value": "47.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'انحراف الميزانية' AS label, SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS value FROM {projects}",
+          "sample": {
+            "value": "-37.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة انحراف الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'نسبة انحراف الميزانية' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {projects}",
+          "sample": {
+            "value": "-44.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع ضمن الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع ضمن الميزانية' AS label, SUM(CASE WHEN [الميزانية الفعلية] <= [الميزانية المخططة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {projects}",
+          "sample": {
+            "value": "86.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع المتجاوزة للميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع المتجاوزة للميزانية' AS label, SUM(CASE WHEN [الميزانية الفعلية] > [الميزانية المخططة] THEN 1 ELSE 0 END) AS value FROM {projects}",
+          "sample": {
+            "value": "8"
+          }
+        },
+        {
+          "title": "متوسط الميزانية الفعلية للمشروع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط الميزانية الفعلية للمشروع' AS label, AVG([الميزانية الفعلية]) AS value FROM {projects}",
+          "sample": {
+            "value": "788",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'تكلفة العمالة الفعلية' AS label, SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "2.05",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة مقابل الفعلية حسب القسم",
+          "type": "bar",
+          "span": 8,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {projects} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [الميزانية المخططة] DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الميزانية المخططة",
+              "label": "الميزانية المخططة"
+            },
+            {
+              "key": "الميزانية الفعلية",
+              "label": "الميزانية الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                16.8,
+                14.1,
+                13.2,
+                12.0,
+                11.3,
+                9.6,
+                7.5
+              ],
+              [
+                9.1,
+                8.4,
+                7.6,
+                6.9,
+                6.2,
+                5.1,
+                4.0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية الفعلية حسب حالة المشروع",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT [حالة المشروع] AS [الحالة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {projects} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY [الميزانية الفعلية] DESC",
+          "xKey": "الحالة",
+          "yKey": "الميزانية الفعلية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "قيد التنفيذ",
+              "مكتمل",
+              "متأخر",
+              "لم يبدأ"
+            ],
+            "series": [
+              [
+                28.4,
+                11.2,
+                7.7,
+                0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT CONCAT(YEAR([تاريخ البدء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ البدء المخطط])) AS [الربع], SUM([الميزانية المخططة]) AS [الميزانية المخططة] FROM {projects} WHERE [تاريخ البدء المخطط] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ البدء المخطط]), N'-ر', DATEPART(QUARTER, [تاريخ البدء المخطط])) ORDER BY [الربع]",
+          "xKey": "الربع",
+          "yKey": "الميزانية المخططة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                6.2,
+                9.8,
+                18.4,
+                15.1,
+                21.7,
+                13.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة والفعلية شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ البدء المخطط], 126) AS [الشهر], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {projects} WHERE [تاريخ البدء المخطط] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ البدء المخطط], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الميزانية المخططة",
+              "label": "الميزانية المخططة"
+            },
+            {
+              "key": "الميزانية الفعلية",
+              "label": "الميزانية الفعلية"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                5.4,
+                7.9,
+                5.1,
+                6.6,
+                4.2,
+                4.3
+              ],
+              [
+                3.1,
+                4.0,
+                2.9,
+                3.6,
+                2.4,
+                2.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة والفعلية حسب المنتج",
+          "type": "bar",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {projects} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [الميزانية المخططة] DESC",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "الميزانية المخططة",
+              "label": "الميزانية المخططة"
+            },
+            {
+              "key": "الميزانية الفعلية",
+              "label": "الميزانية الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                6.1,
+                5.4,
+                4.9,
+                4.2,
+                3.8
+              ],
+              [
+                3.0,
+                3.3,
+                2.2,
+                2.6,
+                1.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الانحراف والمخاطر",
+      "widgets": [
+        {
+          "title": "الميزانية المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'الميزانية المخططة' AS label, SUM([الميزانية المخططة]) AS value FROM {projects}",
+          "sample": {
+            "value": "82.7",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'الميزانية الفعلية' AS label, SUM([الميزانية الفعلية]) AS value FROM {projects}",
+          "sample": {
+            "value": "47.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'انحراف الميزانية' AS label, SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS value FROM {projects}",
+          "sample": {
+            "value": "-37.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة انحراف الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'نسبة انحراف الميزانية' AS label, 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS value FROM {projects}",
+          "sample": {
+            "value": "-44.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى المنتجات انحرافًا عن الميزانية",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة]) AS [انحراف الميزانية] FROM {projects} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [انحراف الميزانية] ASC",
+          "xKey": "المنتج",
+          "yKey": "انحراف الميزانية",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                -3.1,
+                -2.7,
+                -2.2,
+                -1.6,
+                -0.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة انحراف الميزانية حسب مستوى المخاطر",
+          "type": "bar",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT [مستوى المخاطر] AS [مستوى المخاطر], 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS [نسبة الانحراف] FROM {projects} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY [نسبة الانحراف]",
+          "xKey": "مستوى المخاطر",
+          "yKey": "نسبة الانحراف",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "series": [
+              [
+                -51.3,
+                -44.8,
+                -36.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة انحراف الميزانية حسب مرحلة المشروع",
+          "type": "bar",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT CASE WHEN [نسبة الإنجاز] < 34 THEN N'مبكرة' WHEN [نسبة الإنجاز] < 67 THEN N'متوسطة' ELSE N'متقدمة' END AS [المرحلة], 100.0 * (SUM([الميزانية الفعلية]) - SUM([الميزانية المخططة])) / NULLIF(SUM([الميزانية المخططة]), 0) AS [نسبة الانحراف] FROM {projects} WHERE [نسبة الإنجاز] IS NOT NULL GROUP BY CASE WHEN [نسبة الإنجاز] < 34 THEN N'مبكرة' WHEN [نسبة الإنجاز] < 67 THEN N'متوسطة' ELSE N'متقدمة' END ORDER BY MIN([نسبة الإنجاز])",
+          "xKey": "المرحلة",
+          "yKey": "نسبة الانحراف",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مبكرة",
+              "متوسطة",
+              "متقدمة"
+            ],
+            "series": [
+              [
+                -82.5,
+                -47.0,
+                -12.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الميزانية المخططة مقابل الفعلية حسب مستوى المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT [مستوى المخاطر] AS [مستوى المخاطر], SUM([الميزانية المخططة]) AS [الميزانية المخططة], SUM([الميزانية الفعلية]) AS [الميزانية الفعلية] FROM {projects} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY [الميزانية المخططة] DESC",
+          "xKey": "مستوى المخاطر",
+          "series": [
+            {
+              "key": "الميزانية المخططة",
+              "label": "الميزانية المخططة"
+            },
+            {
+              "key": "الميزانية الفعلية",
+              "label": "الميزانية الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "منخفض",
+              "مرتفع"
+            ],
+            "series": [
+              [
+                40.6,
+                23.1,
+                20.8
+              ],
+              [
+                22.4,
+                14.7,
+                10.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الميزانية مقابل نسبة الإنجاز",
+          "type": "scatter",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 100 [رقم المشروع] AS label, [نسبة الإنجاز] AS x, 100.0 * ([الميزانية الفعلية] - [الميزانية المخططة]) / NULLIF([الميزانية المخططة], 0) AS y FROM {projects} WHERE [نسبة الإنجاز] IS NOT NULL ORDER BY [الميزانية المخططة] DESC",
+          "sample": {
+            "points": [
+              [
+                "PR-008",
+                72,
+                -41.0
+              ],
+              [
+                "PR-014",
+                100,
+                -12.4
+              ],
+              [
+                "PR-031",
+                88,
+                -28.6
+              ],
+              [
+                "PR-045",
+                54,
+                -36.2
+              ],
+              [
+                "PR-050",
+                15,
+                -88.0
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوفورات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [الدولة] AS [الدولة], SUM([الميزانية المخططة]) - SUM([الميزانية الفعلية]) AS [الوفورات] FROM {projects} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [الوفورات] DESC",
+          "xKey": "الدولة",
+          "yKey": "الوفورات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                8.4,
+                7.1,
+                6.5,
+                5.9,
+                5.0,
+                4.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى المشاريع وفرًا",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 10 [رقم المشروع] AS [المشروع], [الميزانية المخططة] - [الميزانية الفعلية] AS [الوفورات] FROM {projects} ORDER BY [الوفورات] DESC",
+          "xKey": "المشروع",
+          "yKey": "الوفورات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "PR-043",
+              "PR-058",
+              "PR-071",
+              "PR-012",
+              "PR-027"
+            ],
+            "series": [
+              [
+                2.4,
+                2.1,
+                1.8,
+                1.5,
+                1.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "ميزانية المشاريع",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 [رقم المشروع] AS [رقم المشروع], [المنتج] AS [المنتج], [القسم] AS [القسم], [مستوى المخاطر] AS [مستوى المخاطر], [حالة المشروع] AS [الحالة], [نسبة الإنجاز] AS [نسبة الإنجاز], [الميزانية المخططة] AS [الميزانية المخططة], [الميزانية الفعلية] AS [الميزانية الفعلية], [الميزانية الفعلية] - [الميزانية المخططة] AS [الانحراف], 100.0 * [الميزانية الفعلية] / NULLIF([الميزانية المخططة], 0) AS [نسبة الاستخدام ٪] FROM {projects} ORDER BY [الميزانية الفعلية] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المشروع",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "مستوى المخاطر",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "نسبة الإنجاز",
+                "number"
+              ],
+              [
+                "الميزانية المخططة",
+                "number"
+              ],
+              [
+                "الميزانية الفعلية",
+                "number"
+              ],
+              [
+                "الانحراف",
+                "number"
+              ],
+              [
+                "نسبة الاستخدام ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "PR-027",
+                "المنتج أ",
+                "الهندسة",
+                "متوسط",
+                "قيد التنفيذ",
+                "90",
+                "2,350,000",
+                "2,080,000",
+                "-270,000",
+                "88.5"
+              ],
+              [
+                "PR-003",
+                "المنتج ب",
+                "المالية",
+                "منخفض",
+                "مكتمل",
+                "100",
+                "1,940,000",
+                "1,980,000",
+                "40,000",
+                "102.1"
+              ],
+              [
+                "PR-066",
+                "المنتج ج",
+                "التسويق",
+                "متوسط",
+                "مكتمل",
+                "100",
+                "1,800,000",
+                "1,950,000",
+                "150,000",
+                "108.3"
+              ],
+              [
+                "PR-013",
+                "المنتج د",
+                "دعم العملاء",
+                "مرتفع",
+                "متأخر",
+                "56",
+                "2,100,000",
+                "1,320,000",
+                "-780,000",
+                "62.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تكلفة العمالة",
+      "widgets": [
+        {
+          "title": "تكلفة العمالة الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'تكلفة العمالة الفعلية' AS label, SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "2.05",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة العمالة المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'تكلفة العمالة المخططة' AS label, SUM(t.[الساعات المخططة] * e.[معدل الساعة]) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "3.12",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف تكلفة العمالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'انحراف تكلفة العمالة' AS label, 100.0 * (SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) - SUM(t.[الساعات المخططة] * e.[معدل الساعة])) / NULLIF(SUM(t.[الساعات المخططة] * e.[معدل الساعة]), 0) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "-34.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط تكلفة العمالة للمشروع",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط تكلفة العمالة للمشروع' AS label, SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) / NULLIF(COUNT(DISTINCT t.[رقم المشروع]), 0) AS value FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "34.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(p.[القسم], N'غير محدد') AS [القسم], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(p.[القسم], N'غير محدد') ORDER BY [تكلفة العمالة] DESC",
+          "xKey": "القسم",
+          "yKey": "تكلفة العمالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                410,
+                350,
+                320,
+                290,
+                270,
+                240,
+                170
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة حسب حالة المهمة والأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT t.[حالة المهمة] AS [الحالة], SUM(CASE WHEN t.[الأولوية] = N'عالية' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [عالية], SUM(CASE WHEN t.[الأولوية] = N'متوسطة' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [متوسطة], SUM(CASE WHEN t.[الأولوية] = N'منخفضة' THEN t.[الساعات الفعلية] * e.[معدل الساعة] ELSE 0 END) AS [منخفضة] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] WHERE t.[حالة المهمة] IS NOT NULL GROUP BY t.[حالة المهمة] ORDER BY [عالية] DESC",
+          "xKey": "الحالة",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مكتملة",
+              "قيد التنفيذ"
+            ],
+            "series": [
+              [
+                340,
+                250
+              ],
+              [
+                580,
+                300
+              ],
+              [
+                130,
+                450
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى المنتجات تكلفة عمالة",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 10 COALESCE(p.[المنتج], N'غير محدد') AS [المنتج], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(p.[المنتج], N'غير محدد') ORDER BY [تكلفة العمالة] DESC",
+          "xKey": "المنتج",
+          "yKey": "تكلفة العمالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                165,
+                140,
+                128,
+                121,
+                110
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة المخططة والفعلية حسب مستوى الخبرة",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT COALESCE(e.[مستوى الخبرة], N'غير محدد') AS [مستوى الخبرة], SUM(t.[الساعات المخططة] * e.[معدل الساعة]) AS [المخططة], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [الفعلية] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(e.[مستوى الخبرة], N'غير محدد') ORDER BY [المخططة] DESC",
+          "xKey": "مستوى الخبرة",
+          "series": [
+            {
+              "key": "المخططة",
+              "label": "المخططة"
+            },
+            {
+              "key": "الفعلية",
+              "label": "الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "خبير",
+              "متوسط",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                1520,
+                1180,
+                420
+              ],
+              [
+                980,
+                800,
+                270
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة العمالة حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "tasks",
+          "sql": "SELECT TOP 15 COALESCE(p.[الدولة], N'غير محدد') AS [الدولة], COUNT(DISTINCT t.[رقم الموظف]) AS [الموظفون], COUNT(t.[رقم المهمة]) AS [المهام], COUNT(DISTINCT t.[رقم المشروع]) AS [المشاريع], SUM(t.[الساعات الفعلية] * e.[معدل الساعة]) AS [تكلفة العمالة], AVG(p.[نسبة الإنجاز]) AS [متوسط الإنجاز] FROM {tasks} t LEFT JOIN {employees} e ON e.[رقم الموظف] = t.[رقم الموظف] LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(p.[الدولة], N'غير محدد') ORDER BY [تكلفة العمالة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الموظفون",
+                "number"
+              ],
+              [
+                "المهام",
+                "number"
+              ],
+              [
+                "المشاريع",
+                "number"
+              ],
+              [
+                "تكلفة العمالة",
+                "number"
+              ],
+              [
+                "متوسط الإنجاز",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "14",
+                "118",
+                "13",
+                "452,000",
+                "54.1"
+              ],
+              [
+                "الدولة ب",
+                "12",
+                "101",
+                "11",
+                "398,000",
+                "52.8"
+              ],
+              [
+                "الدولة ج",
+                "11",
+                "96",
+                "10",
+                "361,000",
+                "57.2"
+              ],
+              [
+                "الدولة د",
+                "9",
+                "84",
+                "9",
+                "322,000",
+                "49.6"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

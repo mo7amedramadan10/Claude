@@ -188,7 +188,7 @@
           "table": "releases",
           "sql": "SELECT N'حوادث الإنتاج لكل إصدار' AS label, 1.0 * COUNT(i.[رقم الحادثة]) / NULLIF(COUNT(DISTINCT r.[رقم الإصدار]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
           "sample": {
-            "value": "0.34"
+            "value": "0.38"
           }
         },
         {
@@ -545,7 +545,7 @@
           "table": "releases",
           "sql": "SELECT N'متوسط تكلفة الحادثة' AS label, 1.0 * SUM(i.[تكلفة التوقف]) / NULLIF(COUNT(i.[رقم الحادثة]), 0) AS value FROM {releases} r LEFT JOIN {incidents} i ON i.[رقم الإصدار] = r.[رقم الإصدار]",
           "sample": {
-            "value": "13.4",
+            "value": "11.8",
             "unit": "ألف"
           }
         },

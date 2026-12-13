@@ -1,0 +1,1979 @@
+{
+  "id": "db-fintech-project-delivery",
+  "category": "projects",
+  "name": "تسليم مشاريع التقنية المالية وحالتها",
+  "nameEn": "FinTech Project Delivery & Status",
+  "description": "متابعة حالة المشاريع ونسبة إنجازها والتزام المهام والمعالم بمواعيدها حسب القسم والدولة والمنتج ومدير المشروع ومستوى المخاطر",
+  "descriptionEn": "Track project status, completion and on-time delivery of tasks and milestones by department, country, product, manager and risk level",
+  "similar": [
+    "db-fintech-project-budget",
+    "db-fintech-project-workforce"
+  ],
+  "tables": [
+    {
+      "key": "projects",
+      "name": "المشاريع",
+      "grain": "صف لكل مشروع (من نظام إدارة المحفظة)",
+      "columns": [
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المشروع."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج الذي يطوّره المشروع."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم المسؤول عن المشروع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة تنفيذ المشروع."
+        },
+        {
+          "name": "مدير المشروع",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم مدير المشروع أو رقمه الوظيفي."
+        },
+        {
+          "name": "حالة المشروع",
+          "type": "text",
+          "values": [
+            "مكتمل",
+            "قيد التنفيذ",
+            "متأخر",
+            "لم يبدأ"
+          ],
+          "note": "حالة المشروع الحالية."
+        },
+        {
+          "name": "مستوى المخاطر",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "مستوى مخاطر المشروع."
+        },
+        {
+          "name": "نسبة الإنجاز",
+          "type": "number",
+          "note": "نسبة إنجاز المشروع من 0 إلى 100 كما يسجلها نظام المصدر."
+        },
+        {
+          "name": "تاريخ البدء المخطط",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ البدء في خط الأساس."
+        },
+        {
+          "name": "تاريخ الانتهاء المخطط",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ الانتهاء في خط الأساس."
+        },
+        {
+          "name": "تاريخ البدء الفعلي",
+          "type": "date",
+          "note": "تاريخ البدء الفعلي."
+        },
+        {
+          "name": "تاريخ الانتهاء الفعلي",
+          "type": "date",
+          "note": "تاريخ الانتهاء الفعلي (فارغ إن لم ينتهِ)."
+        },
+        {
+          "name": "الميزانية المخططة",
+          "type": "number",
+          "concept": "budget",
+          "note": "الميزانية المعتمدة للمشروع."
+        },
+        {
+          "name": "الميزانية الفعلية",
+          "type": "number",
+          "concept": "cost",
+          "note": "المصروف الفعلي على المشروع."
+        }
+      ]
+    },
+    {
+      "key": "tasks",
+      "name": "المهام",
+      "grain": "صف لكل مهمة في مشروع",
+      "columns": [
+        {
+          "name": "رقم المهمة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المهمة."
+        },
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع الذي تتبع له المهمة (يربطها بجدول المشاريع)."
+        },
+        {
+          "name": "اسم المهمة",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم المهمة."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية المهمة."
+        },
+        {
+          "name": "حالة المهمة",
+          "type": "text",
+          "concept": "task_status",
+          "values": [
+            "مكتملة",
+            "قيد التنفيذ",
+            "لم تبدأ"
+          ],
+          "note": "حالة تنفيذ المهمة."
+        },
+        {
+          "name": "تاريخ استحقاق المهمة",
+          "type": "date",
+          "note": "تاريخ الانتهاء المخطط للمهمة."
+        },
+        {
+          "name": "تاريخ إنجاز المهمة",
+          "type": "date",
+          "note": "تاريخ انتهاء المهمة فعليًا (فارغ إن لم تنتهِ)."
+        },
+        {
+          "name": "الساعات المخططة",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المقدّرة للمهمة."
+        },
+        {
+          "name": "الساعات الفعلية",
+          "type": "number",
+          "concept": "hours",
+          "note": "الساعات المسجّلة فعليًا."
+        }
+      ]
+    },
+    {
+      "key": "milestones",
+      "name": "المعالم",
+      "grain": "صف لكل معلم رئيسي في مشروع",
+      "columns": [
+        {
+          "name": "رقم المعلم",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المعلم."
+        },
+        {
+          "name": "رقم المشروع",
+          "type": "text",
+          "note": "رقم المشروع (يربطه بجدول المشاريع)."
+        },
+        {
+          "name": "اسم المعلم",
+          "type": "text",
+          "values": [
+            "المتطلبات والنطاق",
+            "جاهزية النسخة الأولى",
+            "الموافقة التنظيمية",
+            "الإطلاق العام"
+          ],
+          "note": "المعلم الرئيسي في دورة حياة المشروع."
+        },
+        {
+          "name": "حالة المعلم",
+          "type": "text",
+          "values": [
+            "مكتمل",
+            "في المسار",
+            "متأخر"
+          ],
+          "note": "حالة المعلم."
+        },
+        {
+          "name": "تاريخ استحقاق المعلم",
+          "type": "date",
+          "note": "تاريخ الإنجاز المخطط للمعلم."
+        },
+        {
+          "name": "تاريخ إنجاز المعلم",
+          "type": "date",
+          "note": "تاريخ الإنجاز الفعلي للمعلم."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "projects",
+      "column": "القسم"
+    },
+    {
+      "label": "الدولة",
+      "table": "projects",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنتج",
+      "table": "projects",
+      "column": "المنتج"
+    },
+    {
+      "label": "مدير المشروع",
+      "table": "projects",
+      "column": "مدير المشروع"
+    },
+    {
+      "label": "مستوى المخاطر",
+      "table": "projects",
+      "column": "مستوى المخاطر"
+    },
+    {
+      "label": "حالة المشروع",
+      "table": "projects",
+      "column": "حالة المشروع"
+    },
+    {
+      "label": "تاريخ البدء المخطط",
+      "table": "projects",
+      "column": "تاريخ البدء المخطط"
+    },
+    {
+      "label": "أولوية المهمة",
+      "table": "tasks",
+      "column": "الأولوية"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المحفظة",
+      "widgets": [
+        {
+          "title": "إجمالي المشاريع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'إجمالي المشاريع' AS label, COUNT(*) AS value FROM {projects}",
+          "sample": {
+            "value": "60"
+          }
+        },
+        {
+          "title": "متوسط نسبة الإنجاز",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط نسبة الإنجاز' AS label, AVG([نسبة الإنجاز]) AS value FROM {projects}",
+          "sample": {
+            "value": "52.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع قيد التنفيذ",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع قيد التنفيذ' AS label, COUNT(*) AS value FROM {projects} WHERE [حالة المشروع] = N'قيد التنفيذ'",
+          "sample": {
+            "value": "36"
+          }
+        },
+        {
+          "title": "المشاريع المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع المتأخرة' AS label, COUNT(*) AS value FROM {projects} WHERE [حالة المشروع] = N'متأخر'",
+          "sample": {
+            "value": "8"
+          }
+        },
+        {
+          "title": "المشاريع المكتملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع المكتملة' AS label, COUNT(*) AS value FROM {projects} WHERE [حالة المشروع] = N'مكتمل'",
+          "sample": {
+            "value": "9"
+          }
+        },
+        {
+          "title": "المشاريع ضمن الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'المشاريع ضمن الميزانية' AS label, SUM(CASE WHEN [الميزانية الفعلية] <= [الميزانية المخططة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {projects}",
+          "sample": {
+            "value": "86.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المعالم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "milestones",
+          "sql": "SELECT N'نسبة المعالم في الموعد' AS label, SUM(CASE WHEN m.[تاريخ إنجاز المعلم] <= m.[تاريخ استحقاق المعلم] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(m.[رقم المعلم]), 0) AS value FROM {milestones} m LEFT JOIN {projects} p ON p.[رقم المشروع] = m.[رقم المشروع]",
+          "sample": {
+            "value": "34.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المهام في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'نسبة المهام في الموعد' AS label, SUM(CASE WHEN t.[تاريخ إنجاز المهمة] <= t.[تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS value FROM {tasks} t LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "21.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT [حالة المشروع] AS label, COUNT(*) AS value FROM {projects} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "قيد التنفيذ",
+              "مكتمل",
+              "متأخر",
+              "لم يبدأ"
+            ],
+            "values": [
+              36,
+              9,
+              8,
+              7
+            ]
+          }
+        },
+        {
+          "title": "المشاريع حسب مستوى المخاطر",
+          "type": "pie",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT [مستوى المخاطر] AS label, COUNT(*) AS value FROM {projects} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "منخفض",
+              "مرتفع"
+            ],
+            "values": [
+              29,
+              17,
+              14
+            ]
+          }
+        },
+        {
+          "title": "متوسط نسبة الإنجاز حسب مستوى المخاطر",
+          "type": "bar",
+          "span": 4,
+          "table": "projects",
+          "sql": "SELECT [مستوى المخاطر] AS [مستوى المخاطر], AVG([نسبة الإنجاز]) AS [متوسط الإنجاز] FROM {projects} WHERE [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY [متوسط الإنجاز] DESC",
+          "xKey": "مستوى المخاطر",
+          "yKey": "متوسط الإنجاز",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "منخفض",
+              "مرتفع",
+              "متوسط"
+            ],
+            "series": [
+              [
+                63.8,
+                51.2,
+                46.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع حسب الحالة ومستوى المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT [حالة المشروع] AS [الحالة], SUM(CASE WHEN [مستوى المخاطر] = N'مرتفع' THEN 1 ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى المخاطر] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى المخاطر] = N'منخفض' THEN 1 ELSE 0 END) AS [منخفض] FROM {projects} WHERE [حالة المشروع] IS NOT NULL GROUP BY [حالة المشروع] ORDER BY COUNT(*) DESC",
+          "xKey": "الحالة",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "قيد التنفيذ",
+              "مكتمل",
+              "متأخر",
+              "لم يبدأ"
+            ],
+            "series": [
+              [
+                8,
+                2,
+                3,
+                1
+              ],
+              [
+                18,
+                4,
+                3,
+                4
+              ],
+              [
+                10,
+                3,
+                2,
+                2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المشاريع حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [الدولة] AS [الدولة], COUNT(*) AS [عدد المشاريع] FROM {projects} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [عدد المشاريع] DESC",
+          "xKey": "الدولة",
+          "yKey": "عدد المشاريع",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                14,
+                12,
+                11,
+                9,
+                8,
+                6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المشاريع المبدوءة شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ البدء المخطط], 126) AS [الشهر], COUNT(*) AS [عدد المشاريع] FROM {projects} WHERE [تاريخ البدء المخطط] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ البدء المخطط], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "عدد المشاريع",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                4,
+                6,
+                3,
+                8,
+                5,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "ملخص أداء المشاريع وتسليمها",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[رقم المشروع] AS [رقم المشروع], p.[المنتج] AS [المنتج], p.[القسم] AS [القسم], p.[حالة المشروع] AS [الحالة], p.[مستوى المخاطر] AS [مستوى المخاطر], p.[نسبة الإنجاز] AS [نسبة الإنجاز], 100.0 * (p.[الميزانية الفعلية] - p.[الميزانية المخططة]) / NULLIF(p.[الميزانية المخططة], 0) AS [انحراف الميزانية ٪], (SELECT SUM(CASE WHEN m.[تاريخ إنجاز المعلم] <= m.[تاريخ استحقاق المعلم] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) FROM {milestones} m WHERE m.[رقم المشروع] = p.[رقم المشروع]) AS [المعالم في الموعد ٪], (SELECT SUM(CASE WHEN t.[تاريخ إنجاز المهمة] <= t.[تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) FROM {tasks} t WHERE t.[رقم المشروع] = p.[رقم المشروع]) AS [المهام في الموعد ٪] FROM {projects} p ORDER BY p.[نسبة الإنجاز] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المشروع",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "مستوى المخاطر",
+                "text"
+              ],
+              [
+                "نسبة الإنجاز",
+                "number"
+              ],
+              [
+                "انحراف الميزانية ٪",
+                "number"
+              ],
+              [
+                "المعالم في الموعد ٪",
+                "number"
+              ],
+              [
+                "المهام في الموعد ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "PR-014",
+                "المنتج أ",
+                "الهندسة",
+                "مكتمل",
+                "منخفض",
+                "100",
+                "-12.4",
+                "75",
+                "50"
+              ],
+              [
+                "PR-022",
+                "المنتج ج",
+                "المالية",
+                "مكتمل",
+                "منخفض",
+                "100",
+                "3.1",
+                "50",
+                "40"
+              ],
+              [
+                "PR-031",
+                "المنتج ب",
+                "التسويق",
+                "قيد التنفيذ",
+                "متوسط",
+                "88",
+                "-28.6",
+                "50",
+                "33"
+              ],
+              [
+                "PR-008",
+                "المنتج د",
+                "الهندسة",
+                "قيد التنفيذ",
+                "مرتفع",
+                "72",
+                "-41.0",
+                "25",
+                "20"
+              ],
+              [
+                "PR-045",
+                "المنتج هـ",
+                "دعم العملاء",
+                "متأخر",
+                "مرتفع",
+                "54",
+                "-36.2",
+                "0",
+                "12"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأقسام والمديرون والمنتجات",
+      "widgets": [
+        {
+          "title": "إجمالي المشاريع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'إجمالي المشاريع' AS label, COUNT(*) AS value FROM {projects}",
+          "sample": {
+            "value": "60"
+          }
+        },
+        {
+          "title": "متوسط نسبة الإنجاز",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'متوسط نسبة الإنجاز' AS label, AVG([نسبة الإنجاز]) AS value FROM {projects}",
+          "sample": {
+            "value": "52.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد مديري المشاريع",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'عدد مديري المشاريع' AS label, COUNT(DISTINCT [مدير المشروع]) AS value FROM {projects}",
+          "sample": {
+            "value": "19"
+          }
+        },
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "projects",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [المنتج]) AS value FROM {projects}",
+          "sample": {
+            "value": "20"
+          }
+        },
+        {
+          "title": "عدد المشاريع حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], COUNT(*) AS [عدد المشاريع] FROM {projects} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [عدد المشاريع] DESC",
+          "xKey": "القسم",
+          "yKey": "عدد المشاريع",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                12,
+                10,
+                9,
+                8,
+                8,
+                7,
+                6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط نسبة الإنجاز حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], AVG([نسبة الإنجاز]) AS [متوسط الإنجاز] FROM {projects} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [متوسط الإنجاز] DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط الإنجاز",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                66.1,
+                61.4,
+                57.0,
+                52.3,
+                48.9,
+                44.2,
+                40.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المعالم في الموعد حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT TOP 20 COALESCE(p.[القسم], N'غير محدد') AS [القسم], SUM(CASE WHEN m.[تاريخ إنجاز المعلم] <= m.[تاريخ استحقاق المعلم] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(m.[رقم المعلم]), 0) AS [المعالم في الموعد ٪] FROM {milestones} m LEFT JOIN {projects} p ON p.[رقم المشروع] = m.[رقم المشروع] GROUP BY COALESCE(p.[القسم], N'غير محدد') ORDER BY [المعالم في الموعد ٪] DESC",
+          "xKey": "القسم",
+          "yKey": "المعالم في الموعد ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                48,
+                42,
+                39,
+                35,
+                30,
+                27,
+                22
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المهام في الموعد حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(p.[القسم], N'غير محدد') AS [القسم], SUM(CASE WHEN t.[تاريخ إنجاز المهمة] <= t.[تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [المهام في الموعد ٪] FROM {tasks} t LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(p.[القسم], N'غير محدد') ORDER BY [المهام في الموعد ٪] DESC",
+          "xKey": "القسم",
+          "yKey": "المهام في الموعد ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                31,
+                27,
+                24,
+                21,
+                19,
+                16,
+                12
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المعالم في الموعد حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT TOP 20 COALESCE(p.[الدولة], N'غير محدد') AS [الدولة], SUM(CASE WHEN m.[تاريخ إنجاز المعلم] <= m.[تاريخ استحقاق المعلم] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(m.[رقم المعلم]), 0) AS [المعالم في الموعد ٪] FROM {milestones} m LEFT JOIN {projects} p ON p.[رقم المشروع] = m.[رقم المشروع] GROUP BY COALESCE(p.[الدولة], N'غير محدد') ORDER BY [المعالم في الموعد ٪] DESC",
+          "xKey": "الدولة",
+          "yKey": "المعالم في الموعد ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                52,
+                44,
+                38,
+                33,
+                27,
+                21
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المشاريع حسب الحالة لكل قسم",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], SUM(CASE WHEN [حالة المشروع] = N'مكتمل' THEN 1 ELSE 0 END) AS [مكتمل], SUM(CASE WHEN [حالة المشروع] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN [حالة المشروع] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخر], SUM(CASE WHEN [حالة المشروع] = N'لم يبدأ' THEN 1 ELSE 0 END) AS [لم يبدأ] FROM {projects} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "مكتمل",
+              "label": "مكتمل"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "متأخر",
+              "label": "متأخر"
+            },
+            {
+              "key": "لم يبدأ",
+              "label": "لم يبدأ"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                7,
+                6,
+                6,
+                5,
+                5,
+                4,
+                3
+              ],
+              [
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط نسبة الإنجاز حسب مدير المشروع",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 15 [مدير المشروع] AS [مدير المشروع], AVG([نسبة الإنجاز]) AS [متوسط الإنجاز] FROM {projects} WHERE [مدير المشروع] IS NOT NULL GROUP BY [مدير المشروع] ORDER BY [متوسط الإنجاز] DESC",
+          "xKey": "مدير المشروع",
+          "yKey": "متوسط الإنجاز",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد يوسف",
+              "منى علي",
+              "عمر حسن",
+              "ليلى سعيد",
+              "فهد ناصر"
+            ],
+            "series": [
+              [
+                78.5,
+                71.0,
+                66.3,
+                59.8,
+                52.4,
+                47.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متتبع المنتجات",
+          "type": "table",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[المنتج] AS [المنتج], COUNT(DISTINCT p.[رقم المشروع]) AS [المشاريع], AVG(p.[نسبة الإنجاز]) AS [متوسط الإنجاز], COUNT(DISTINCT p.[مدير المشروع]) AS [مديرو المشاريع], (SELECT COUNT(*) FROM {tasks} t JOIN {projects} p2 ON p2.[رقم المشروع] = t.[رقم المشروع] WHERE p2.[المنتج] = p.[المنتج]) AS [المهام] FROM {projects} p WHERE p.[المنتج] IS NOT NULL GROUP BY p.[المنتج] ORDER BY [المهام] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "المشاريع",
+                "number"
+              ],
+              [
+                "متوسط الإنجاز",
+                "number"
+              ],
+              [
+                "مديرو المشاريع",
+                "number"
+              ],
+              [
+                "المهام",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "3",
+                "62.3",
+                "3",
+                "34"
+              ],
+              [
+                "المنتج ب",
+                "3",
+                "41.7",
+                "2",
+                "31"
+              ],
+              [
+                "المنتج ج",
+                "3",
+                "55.0",
+                "3",
+                "29"
+              ],
+              [
+                "المنتج د",
+                "2",
+                "28.5",
+                "2",
+                "27"
+              ],
+              [
+                "المنتج هـ",
+                "3",
+                "49.6",
+                "3",
+                "26"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متتبع الأقسام",
+          "type": "table",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 15 p.[القسم] AS [القسم], COUNT(DISTINCT p.[رقم المشروع]) AS [المشاريع], COUNT(t.[رقم المهمة]) AS [المهام], 100.0 * (SUM(t.[الساعات الفعلية]) - SUM(t.[الساعات المخططة])) / NULLIF(SUM(t.[الساعات المخططة]), 0) AS [انحراف الساعات ٪], SUM(CASE WHEN t.[حالة المهمة] = N'لم تبدأ' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [المهام التي لم تبدأ ٪], SUM(CASE WHEN t.[حالة المهمة] = N'قيد التنفيذ' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [المهام قيد التنفيذ ٪], SUM(CASE WHEN t.[حالة المهمة] = N'مكتملة' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS [المهام المكتملة ٪] FROM {projects} p LEFT JOIN {tasks} t ON t.[رقم المشروع] = p.[رقم المشروع] WHERE p.[القسم] IS NOT NULL GROUP BY p.[القسم] ORDER BY [المشاريع] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "المشاريع",
+                "number"
+              ],
+              [
+                "المهام",
+                "number"
+              ],
+              [
+                "انحراف الساعات ٪",
+                "number"
+              ],
+              [
+                "المهام التي لم تبدأ ٪",
+                "number"
+              ],
+              [
+                "المهام قيد التنفيذ ٪",
+                "number"
+              ],
+              [
+                "المهام المكتملة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الهندسة",
+                "12",
+                "104",
+                "-38.2",
+                "18.3",
+                "44.2",
+                "37.5"
+              ],
+              [
+                "إدارة المنتجات",
+                "10",
+                "92",
+                "-31.0",
+                "15.2",
+                "47.8",
+                "37.0"
+              ],
+              [
+                "البيانات والتحليلات",
+                "9",
+                "83",
+                "-22.4",
+                "12.0",
+                "40.9",
+                "47.1"
+              ],
+              [
+                "المالية",
+                "6",
+                "58",
+                "-35.6",
+                "20.7",
+                "41.4",
+                "37.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء المهام",
+      "widgets": [
+        {
+          "title": "إجمالي المهام",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'إجمالي المهام' AS label, COUNT(*) AS value FROM {tasks}",
+          "sample": {
+            "value": "540"
+          }
+        },
+        {
+          "title": "المهام المكتملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'المهام المكتملة' AS label, COUNT(*) AS value FROM {tasks} WHERE [حالة المهمة] = N'مكتملة'",
+          "sample": {
+            "value": "205"
+          }
+        },
+        {
+          "title": "نسبة المهام في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'نسبة المهام في الموعد' AS label, SUM(CASE WHEN t.[تاريخ إنجاز المهمة] <= t.[تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(t.[رقم المهمة]), 0) AS value FROM {tasks} t LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "21.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام تأخر المهام",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط أيام تأخر المهام' AS label, AVG(CAST(CASE WHEN t.[تاريخ إنجاز المهمة] > t.[تاريخ استحقاق المهمة] THEN DATEDIFF(DAY, t.[تاريخ استحقاق المهمة], t.[تاريخ إنجاز المهمة]) END AS FLOAT)) AS value FROM {tasks} t LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع]",
+          "sample": {
+            "value": "18.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المهام عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'المهام عالية الأولوية' AS label, SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "27.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المهام المتجاوزة للساعات المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'المهام المتجاوزة للساعات المخططة' AS label, SUM(CASE WHEN [الساعات الفعلية] > [الساعات المخططة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "19.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الساعات الفعلية للمهمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'متوسط الساعات الفعلية للمهمة' AS label, AVG([الساعات الفعلية]) AS value FROM {tasks}",
+          "sample": {
+            "value": "68.2",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "كفاءة المهام",
+          "type": "kpi",
+          "span": 3,
+          "table": "tasks",
+          "sql": "SELECT N'كفاءة المهام' AS label, 100.0 * SUM([الساعات المخططة]) / NULLIF(SUM([الساعات الفعلية]), 0) AS value FROM {tasks}",
+          "sample": {
+            "value": "148.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المهام حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT [حالة المهمة] AS label, COUNT(*) AS value FROM {tasks} WHERE [حالة المهمة] IS NOT NULL GROUP BY [حالة المهمة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "قيد التنفيذ",
+              "مكتملة",
+              "لم تبدأ"
+            ],
+            "values": [
+              240,
+              205,
+              95
+            ]
+          }
+        },
+        {
+          "title": "المهام حسب الحالة والأولوية",
+          "type": "bar",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT [حالة المهمة] AS [الحالة], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {tasks} WHERE [حالة المهمة] IS NOT NULL GROUP BY [حالة المهمة] ORDER BY COUNT(*) DESC",
+          "xKey": "الحالة",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "قيد التنفيذ",
+              "مكتملة",
+              "لم تبدأ"
+            ],
+            "series": [
+              [
+                66,
+                56,
+                26
+              ],
+              [
+                130,
+                112,
+                52
+              ],
+              [
+                44,
+                37,
+                17
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أداء المهام حسب الأولوية",
+          "type": "bar",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT [الأولوية] AS [الأولوية], SUM(CASE WHEN [تاريخ إنجاز المهمة] > [تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS [أُنجزت متأخرة ٪], SUM(CASE WHEN [تاريخ إنجاز المهمة] <= [تاريخ استحقاق المهمة] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS [في الموعد ٪], SUM(CASE WHEN [حالة المهمة] = N'قيد التنفيذ' THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(*), 0) AS [قيد التنفيذ ٪] FROM {tasks} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY COUNT(*) DESC",
+          "xKey": "الأولوية",
+          "series": [
+            {
+              "key": "أُنجزت متأخرة ٪",
+              "label": "أُنجزت متأخرة ٪"
+            },
+            {
+              "key": "في الموعد ٪",
+              "label": "في الموعد ٪"
+            },
+            {
+              "key": "قيد التنفيذ ٪",
+              "label": "قيد التنفيذ ٪"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                20.5,
+                18.0,
+                16.1
+              ],
+              [
+                21.0,
+                23.4,
+                19.9
+              ],
+              [
+                44.6,
+                42.2,
+                46.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب الأولوية",
+          "type": "bar",
+          "span": 4,
+          "table": "tasks",
+          "sql": "SELECT t.[الأولوية] AS [الأولوية], AVG(CAST(CASE WHEN t.[تاريخ إنجاز المهمة] > t.[تاريخ استحقاق المهمة] THEN DATEDIFF(DAY, t.[تاريخ استحقاق المهمة], t.[تاريخ إنجاز المهمة]) END AS FLOAT)) AS [متوسط أيام التأخير] FROM {tasks} t WHERE t.[الأولوية] IS NOT NULL GROUP BY t.[الأولوية] ORDER BY [متوسط أيام التأخير] DESC",
+          "xKey": "الأولوية",
+          "yKey": "متوسط أيام التأخير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                22.4,
+                17.9,
+                11.3
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المهام حسب الحالة لكل قسم",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT TOP 20 COALESCE(p.[القسم], N'غير محدد') AS [القسم], SUM(CASE WHEN t.[حالة المهمة] = N'مكتملة' THEN 1 ELSE 0 END) AS [مكتملة], SUM(CASE WHEN t.[حالة المهمة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN t.[حالة المهمة] = N'لم تبدأ' THEN 1 ELSE 0 END) AS [لم تبدأ] FROM {tasks} t LEFT JOIN {projects} p ON p.[رقم المشروع] = t.[رقم المشروع] GROUP BY COALESCE(p.[القسم], N'غير محدد') ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "مكتملة",
+              "label": "مكتملة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "لم تبدأ",
+              "label": "لم تبدأ"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "إدارة المنتجات",
+              "البيانات والتحليلات",
+              "دعم العملاء",
+              "التسويق",
+              "الامتثال والمخاطر",
+              "المالية"
+            ],
+            "series": [
+              [
+                39,
+                34,
+                39,
+                30,
+                24,
+                22,
+                17
+              ],
+              [
+                46,
+                44,
+                34,
+                36,
+                31,
+                28,
+                21
+              ],
+              [
+                19,
+                14,
+                10,
+                12,
+                14,
+                9,
+                17
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الساعات المخططة والفعلية حسب الأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tasks",
+          "sql": "SELECT [الأولوية] AS [الأولوية], SUM([الساعات المخططة]) AS [الساعات المخططة], SUM([الساعات الفعلية]) AS [الساعات الفعلية] FROM {tasks} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY [الساعات المخططة] DESC",
+          "xKey": "الأولوية",
+          "series": [
+            {
+              "key": "الساعات المخططة",
+              "label": "الساعات المخططة"
+            },
+            {
+              "key": "الساعات الفعلية",
+              "label": "الساعات الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة"
+            ],
+            "series": [
+              [
+                30600,
+                17600,
+                9400
+              ],
+              [
+                20100,
+                11700,
+                5000
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "ملخص أداء المهام",
+          "type": "table",
+          "span": 12,
+          "table": "tasks",
+          "sql": "SELECT TOP 15 t.[رقم المهمة] AS [رقم المهمة], t.[اسم المهمة] AS [المهمة], t.[رقم المشروع] AS [رقم المشروع], t.[الأولوية] AS [الأولوية], t.[حالة المهمة] AS [الحالة], t.[الساعات المخططة] AS [الساعات المخططة], t.[الساعات الفعلية] AS [الساعات الفعلية], 100.0 * (t.[الساعات الفعلية] - t.[الساعات المخططة]) / NULLIF(t.[الساعات المخططة], 0) AS [انحراف الساعات ٪], 100.0 * t.[الساعات المخططة] / NULLIF(t.[الساعات الفعلية], 0) AS [كفاءة المهمة ٪] FROM {tasks} t ORDER BY [انحراف الساعات ٪] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المهمة",
+                "text"
+              ],
+              [
+                "المهمة",
+                "text"
+              ],
+              [
+                "رقم المشروع",
+                "text"
+              ],
+              [
+                "الأولوية",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "الساعات المخططة",
+                "number"
+              ],
+              [
+                "الساعات الفعلية",
+                "number"
+              ],
+              [
+                "انحراف الساعات ٪",
+                "number"
+              ],
+              [
+                "كفاءة المهمة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "T-0112",
+                "اختبار القبول",
+                "PR-008",
+                "عالية",
+                "مكتملة",
+                "120",
+                "168",
+                "40.0",
+                "71.4"
+              ],
+              [
+                "T-0045",
+                "تطوير الواجهة البرمجية",
+                "PR-031",
+                "متوسطة",
+                "قيد التنفيذ",
+                "90",
+                "112",
+                "24.4",
+                "80.4"
+              ],
+              [
+                "T-0230",
+                "ترحيل البيانات",
+                "PR-014",
+                "عالية",
+                "مكتملة",
+                "150",
+                "171",
+                "14.0",
+                "87.7"
+              ],
+              [
+                "T-0301",
+                "مراجعة أمنية",
+                "PR-022",
+                "منخفضة",
+                "قيد التنفيذ",
+                "60",
+                "38",
+                "-36.7",
+                "157.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المعالم والجدول الزمني",
+      "widgets": [
+        {
+          "title": "إجمالي المعالم",
+          "type": "kpi",
+          "span": 3,
+          "table": "milestones",
+          "sql": "SELECT N'إجمالي المعالم' AS label, COUNT(*) AS value FROM {milestones}",
+          "sample": {
+            "value": "240"
+          }
+        },
+        {
+          "title": "المعالم المكتملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "milestones",
+          "sql": "SELECT N'المعالم المكتملة' AS label, COUNT(*) AS value FROM {milestones} WHERE [حالة المعلم] = N'مكتمل'",
+          "sample": {
+            "value": "104"
+          }
+        },
+        {
+          "title": "المعالم المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "milestones",
+          "sql": "SELECT N'المعالم المتأخرة' AS label, COUNT(*) AS value FROM {milestones} WHERE [حالة المعلم] = N'متأخر'",
+          "sample": {
+            "value": "38"
+          }
+        },
+        {
+          "title": "متوسط أيام تأخر المعالم",
+          "type": "kpi",
+          "span": 3,
+          "table": "milestones",
+          "sql": "SELECT N'متوسط أيام تأخر المعالم' AS label, AVG(CAST(CASE WHEN m.[تاريخ إنجاز المعلم] > m.[تاريخ استحقاق المعلم] THEN DATEDIFF(DAY, m.[تاريخ استحقاق المعلم], m.[تاريخ إنجاز المعلم]) END AS FLOAT)) AS value FROM {milestones} m LEFT JOIN {projects} p ON p.[رقم المشروع] = m.[رقم المشروع]",
+          "sample": {
+            "value": "7.2",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المعالم حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "milestones",
+          "sql": "SELECT [حالة المعلم] AS label, COUNT(*) AS value FROM {milestones} WHERE [حالة المعلم] IS NOT NULL GROUP BY [حالة المعلم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مكتمل",
+              "في المسار",
+              "متأخر"
+            ],
+            "values": [
+              104,
+              98,
+              38
+            ]
+          }
+        },
+        {
+          "title": "حالة المعالم حسب المعلم",
+          "type": "bar",
+          "span": 8,
+          "table": "milestones",
+          "sql": "SELECT [اسم المعلم] AS [المعلم], SUM(CASE WHEN [حالة المعلم] = N'مكتمل' THEN 1 ELSE 0 END) AS [مكتمل], SUM(CASE WHEN [حالة المعلم] = N'في المسار' THEN 1 ELSE 0 END) AS [في المسار], SUM(CASE WHEN [حالة المعلم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخر] FROM {milestones} WHERE [اسم المعلم] IS NOT NULL GROUP BY [اسم المعلم] ORDER BY [اسم المعلم]",
+          "xKey": "المعلم",
+          "series": [
+            {
+              "key": "مكتمل",
+              "label": "مكتمل"
+            },
+            {
+              "key": "في المسار",
+              "label": "في المسار"
+            },
+            {
+              "key": "متأخر",
+              "label": "متأخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المتطلبات والنطاق",
+              "جاهزية النسخة الأولى",
+              "الموافقة التنظيمية",
+              "الإطلاق العام"
+            ],
+            "series": [
+              [
+                30,
+                27,
+                24,
+                23
+              ],
+              [
+                21,
+                24,
+                25,
+                28
+              ],
+              [
+                9,
+                9,
+                11,
+                9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أيام التأخير حسب المعلم",
+          "type": "bar",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT m.[اسم المعلم] AS [المعلم], SUM(CASE WHEN m.[تاريخ إنجاز المعلم] > m.[تاريخ استحقاق المعلم] THEN DATEDIFF(DAY, m.[تاريخ استحقاق المعلم], m.[تاريخ إنجاز المعلم]) END) AS [أيام التأخير] FROM {milestones} m WHERE m.[اسم المعلم] IS NOT NULL GROUP BY m.[اسم المعلم] ORDER BY [أيام التأخير] DESC",
+          "xKey": "المعلم",
+          "yKey": "أيام التأخير",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الموافقة التنظيمية",
+              "المتطلبات والنطاق",
+              "جاهزية النسخة الأولى",
+              "الإطلاق العام"
+            ],
+            "series": [
+              [
+                420,
+                365,
+                330,
+                140
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "حالة المعالم حسب مستوى المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT COALESCE(p.[مستوى المخاطر], N'غير محدد') AS [مستوى المخاطر], SUM(CASE WHEN m.[حالة المعلم] = N'مكتمل' THEN 1 ELSE 0 END) AS [مكتمل], SUM(CASE WHEN m.[حالة المعلم] = N'في المسار' THEN 1 ELSE 0 END) AS [في المسار], SUM(CASE WHEN m.[حالة المعلم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخر] FROM {milestones} m LEFT JOIN {projects} p ON p.[رقم المشروع] = m.[رقم المشروع] GROUP BY COALESCE(p.[مستوى المخاطر], N'غير محدد') ORDER BY COUNT(*) DESC",
+          "xKey": "مستوى المخاطر",
+          "series": [
+            {
+              "key": "مكتمل",
+              "label": "مكتمل"
+            },
+            {
+              "key": "في المسار",
+              "label": "في المسار"
+            },
+            {
+              "key": "متأخر",
+              "label": "متأخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "منخفض",
+              "مرتفع"
+            ],
+            "series": [
+              [
+                50,
+                30,
+                24
+              ],
+              [
+                46,
+                32,
+                20
+              ],
+              [
+                20,
+                6,
+                12
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعالم المكتملة شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ إنجاز المعلم], 126) AS [الشهر], COUNT(*) AS [المعالم المكتملة] FROM {milestones} WHERE [حالة المعلم] = N'مكتمل' AND [تاريخ إنجاز المعلم] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ إنجاز المعلم], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المعالم المكتملة",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                6,
+                9,
+                11,
+                8,
+                13,
+                10
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة المعالم في الموعد شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "milestones",
+          "sql": "SELECT CONVERT(CHAR(7), m.[تاريخ استحقاق المعلم], 126) AS [الشهر], SUM(CASE WHEN m.[تاريخ إنجاز المعلم] <= m.[تاريخ استحقاق المعلم] THEN 1.0 ELSE 0 END) * 100 / NULLIF(COUNT(m.[رقم المعلم]), 0) AS [المعالم في الموعد ٪] FROM {milestones} m WHERE m.[تاريخ استحقاق المعلم] IS NOT NULL GROUP BY CONVERT(CHAR(7), m.[تاريخ استحقاق المعلم], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المعالم في الموعد ٪",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                62,
+                41,
+                28,
+                55,
+                47,
+                30
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المدة المخططة والفعلية لأطول المشاريع",
+          "type": "bar",
+          "span": 6,
+          "table": "projects",
+          "sql": "SELECT TOP 10 [رقم المشروع] AS [المشروع], DATEDIFF(DAY, [تاريخ البدء المخطط], [تاريخ الانتهاء المخطط]) AS [المدة المخططة], DATEDIFF(DAY, [تاريخ البدء الفعلي], COALESCE([تاريخ الانتهاء الفعلي], CAST(GETDATE() AS DATE))) AS [المدة الفعلية] FROM {projects} WHERE [تاريخ البدء الفعلي] IS NOT NULL ORDER BY [المدة الفعلية] DESC",
+          "xKey": "المشروع",
+          "series": [
+            {
+              "key": "المدة المخططة",
+              "label": "المدة المخططة"
+            },
+            {
+              "key": "المدة الفعلية",
+              "label": "المدة الفعلية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "PR-012",
+              "PR-027",
+              "PR-040",
+              "PR-005",
+              "PR-033"
+            ],
+            "series": [
+              [
+                290,
+                305,
+                280,
+                260,
+                250
+              ],
+              [
+                480,
+                450,
+                410,
+                390,
+                360
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الجدول الزمني للمشاريع",
+          "type": "table",
+          "span": 12,
+          "table": "projects",
+          "sql": "SELECT TOP 15 [رقم المشروع] AS [رقم المشروع], [المنتج] AS [المنتج], [حالة المشروع] AS [الحالة], CONVERT(NVARCHAR(10), [تاريخ البدء المخطط], 23) AS [البدء المخطط], CONVERT(NVARCHAR(10), [تاريخ الانتهاء المخطط], 23) AS [الانتهاء المخطط], CONVERT(NVARCHAR(10), [تاريخ البدء الفعلي], 23) AS [البدء الفعلي], CONVERT(NVARCHAR(10), [تاريخ الانتهاء الفعلي], 23) AS [الانتهاء الفعلي], DATEDIFF(DAY, [تاريخ الانتهاء المخطط], COALESCE([تاريخ الانتهاء الفعلي], CAST(GETDATE() AS DATE))) AS [التأخير بالأيام] FROM {projects} ORDER BY [التأخير بالأيام] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المشروع",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "البدء المخطط",
+                "text"
+              ],
+              [
+                "الانتهاء المخطط",
+                "text"
+              ],
+              [
+                "البدء الفعلي",
+                "text"
+              ],
+              [
+                "الانتهاء الفعلي",
+                "text"
+              ],
+              [
+                "التأخير بالأيام",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "PR-045",
+                "المنتج هـ",
+                "متأخر",
+                "2024-05-10",
+                "2024-12-20",
+                "2024-05-18",
+                "",
+                "190"
+              ],
+              [
+                "PR-008",
+                "المنتج د",
+                "قيد التنفيذ",
+                "2025-01-12",
+                "2025-09-30",
+                "2025-01-20",
+                "",
+                "45"
+              ],
+              [
+                "PR-014",
+                "المنتج أ",
+                "مكتمل",
+                "2024-06-01",
+                "2025-02-28",
+                "2024-06-03",
+                "2025-02-20",
+                "-8"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

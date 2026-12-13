@@ -147,7 +147,7 @@
           "table": "emails",
           "sql": "SELECT N'نسبة الفتح' AS label, 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
           "sample": {
-            "value": "90.6",
+            "value": "87.3",
             "unit": "٪"
           }
         },
