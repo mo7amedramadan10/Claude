@@ -1,0 +1,1386 @@
+{
+  "id": "db-store-workforce-attrition",
+  "category": "hr",
+  "name": "القوى العاملة والاستقالات في شبكة المتاجر",
+  "nameEn": "Retail Store Workforce & Attrition",
+  "description": "الموظفون النشطون والمغادرون ومعدل الدوران وكتلة الرواتب في شبكة متاجر، موزعة حسب القسم والمستوى الوظيفي ونوع التوظيف والمتجر والعمر والأقدمية، مع اتجاه التعيين والمغادرة",
+  "descriptionEn": "Active and departed employees, turnover rate and payroll across a store network, by department, job level, employment type, store, age and tenure, with hiring and exit trends",
+  "similar": [
+    "db-employee-performance-engagement",
+    "db-store-sales-workforce-outcomes"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "موظفو المتاجر",
+      "grain": "صف لكل موظف (حالي أو سابق) من نظام الموارد البشرية",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف الموظف في نظام الموارد البشرية."
+        },
+        {
+          "name": "اسم الموظف",
+          "type": "text",
+          "concept": "name",
+          "note": "الاسم الكامل للموظف."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس الموظف."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر الموظف بالسنوات."
+        },
+        {
+          "name": "المؤهل التعليمي",
+          "type": "text",
+          "values": [
+            "ثانوية",
+            "دبلوم",
+            "بكالوريوس",
+            "ماجستير",
+            "دكتوراه"
+          ],
+          "note": "أعلى مؤهل دراسي للموظف."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يعمل فيه الموظف (عمليات المتجر، المنتجات الطازجة، المالية…)."
+        },
+        {
+          "name": "المستوى الوظيفي",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "مساعد",
+            "مساعد أول",
+            "مشرف",
+            "مدير",
+            "مدير أول",
+            "تنفيذي"
+          ],
+          "note": "الدرجة الوظيفية للموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "مسمى وظيفة الموظف (أمين صندوق، مندوب مبيعات، أمين مخزن…)."
+        },
+        {
+          "name": "نوع التوظيف",
+          "type": "text",
+          "values": [
+            "دوام كامل",
+            "دوام جزئي",
+            "موسمي",
+            "متعاقد"
+          ],
+          "note": "نوع عقد التوظيف."
+        },
+        {
+          "name": "اسم المدير",
+          "type": "text",
+          "concept": "owner",
+          "note": "المدير المباشر للموظف."
+        },
+        {
+          "name": "اسم المتجر",
+          "type": "text",
+          "note": "اسم المتجر."
+        },
+        {
+          "name": "نوع المتجر",
+          "type": "text",
+          "values": [
+            "متجر سريع",
+            "متجر عادي",
+            "متجر ضخم"
+          ],
+          "note": "فئة المتجر حسب الحجم والشكل."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة المتجر."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "values": [
+            "الوسطى",
+            "الغربية",
+            "الشرقية",
+            "الجنوبية"
+          ],
+          "note": "المنطقة الجغرافية للمتجر."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "نشط",
+            "غادر"
+          ],
+          "note": "نشط إن كان على رأس العمل، وغادر إن انتهت خدمته."
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "note": "تاريخ مباشرة الموظف للعمل."
+        },
+        {
+          "name": "تاريخ الخروج",
+          "type": "date",
+          "note": "تاريخ انتهاء الخدمة (فارغ للموظف النشط)."
+        },
+        {
+          "name": "الراتب الأساسي السنوي",
+          "type": "number",
+          "concept": "salary",
+          "note": "الراتب الأساسي السنوي بالريال."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "المستوى الوظيفي",
+      "table": "employees",
+      "column": "المستوى الوظيفي"
+    },
+    {
+      "label": "نوع التوظيف",
+      "table": "employees",
+      "column": "نوع التوظيف"
+    },
+    {
+      "label": "اسم المدير",
+      "table": "employees",
+      "column": "اسم المدير"
+    },
+    {
+      "label": "اسم المتجر",
+      "table": "employees",
+      "column": "اسم المتجر"
+    },
+    {
+      "label": "نوع المتجر",
+      "table": "employees",
+      "column": "نوع المتجر"
+    },
+    {
+      "label": "المدينة",
+      "table": "employees",
+      "column": "المدينة"
+    },
+    {
+      "label": "تاريخ التعيين",
+      "table": "employees",
+      "column": "تاريخ التعيين"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على القوى العاملة",
+      "widgets": [
+        {
+          "title": "إجمالي الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'إجمالي الموظفين' AS label, COUNT(*) AS value FROM {employees}",
+          "sample": {
+            "value": "4,820"
+          }
+        },
+        {
+          "title": "الموظفون النشطون",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الموظفون النشطون' AS label, SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS value FROM {employees}",
+          "sample": {
+            "value": "3,905"
+          }
+        },
+        {
+          "title": "الموظفون المغادرون",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الموظفون المغادرون' AS label, SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) AS value FROM {employees}",
+          "sample": {
+            "value": "915"
+          }
+        },
+        {
+          "title": "معدل الدوران",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الدوران' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "19.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الراتب السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الراتب السنوي' AS label, AVG([الراتب الأساسي السنوي]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "46,800",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "إجمالي كتلة الرواتب",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'إجمالي كتلة الرواتب' AS label, SUM([الراتب الأساسي السنوي]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "182.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط الأقدمية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الأقدمية' AS label, CAST(AVG(DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25) AS DECIMAL(10,1)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "4.6",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط العمر",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط العمر' AS label, CAST(AVG(1.0 * [العمر]) AS DECIMAL(10,1)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "33.4",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "النشطون والمغادرون حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم], SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS [النشطون], SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) AS [المغادرون] FROM {employees} GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "النشطون",
+              "label": "النشطون"
+            },
+            {
+              "key": "المغادرون",
+              "label": "المغادرون"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                1560,
+                760,
+                590,
+                470,
+                140,
+                120,
+                110,
+                85,
+                70
+              ],
+              [
+                360,
+                190,
+                140,
+                110,
+                30,
+                26,
+                24,
+                19,
+                16
+              ]
+            ]
+          }
+        },
+        {
+          "title": "النشطون والمغادرون حسب المستوى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT [المستوى الوظيفي], SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS [النشطون], SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) AS [المغادرون] FROM {employees} GROUP BY [المستوى الوظيفي], CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END ORDER BY CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END",
+          "xKey": "المستوى الوظيفي",
+          "series": [
+            {
+              "key": "النشطون",
+              "label": "النشطون"
+            },
+            {
+              "key": "المغادرون",
+              "label": "المغادرون"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "مساعد",
+              "مساعد أول",
+              "مشرف",
+              "مدير",
+              "مدير أول",
+              "تنفيذي"
+            ],
+            "series": [
+              [
+                1950,
+                1250,
+                470,
+                160,
+                50,
+                18,
+                7
+              ],
+              [
+                520,
+                290,
+                80,
+                18,
+                5,
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب نوع التوظيف",
+          "type": "pie",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [نوع التوظيف] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [نوع التوظيف] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "دوام كامل",
+              "دوام جزئي",
+              "موسمي",
+              "متعاقد"
+            ],
+            "values": [
+              2760,
+              880,
+              205,
+              60
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب الجنس",
+          "type": "pie",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الجنس]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى"
+            ],
+            "values": [
+              2810,
+              1095
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب المؤهل التعليمي",
+          "type": "pie",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [المؤهل التعليمي] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المؤهل التعليمي] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ثانوية",
+              "بكالوريوس",
+              "دبلوم",
+              "ماجستير",
+              "دكتوراه"
+            ],
+            "values": [
+              1370,
+              1220,
+              760,
+              470,
+              85
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب نوع المتجر",
+          "type": "pie",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT [نوع المتجر] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [نوع المتجر] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متجر عادي",
+              "متجر ضخم",
+              "متجر سريع"
+            ],
+            "values": [
+              2130,
+              1290,
+              485
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاستقالات ومعدل الدوران",
+      "widgets": [
+        {
+          "title": "معدل الدوران",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الدوران' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "19.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاحتفاظ",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاحتفاظ' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "81.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المغادرون خلال آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'المغادرون خلال آخر 12 شهرًا' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [تاريخ الخروج] >= DATEADD(MONTH, -12, (SELECT MAX([تاريخ الخروج]) FROM {employees}))",
+          "sample": {
+            "value": "286"
+          }
+        },
+        {
+          "title": "متوسط أقدمية المغادرين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط أقدمية المغادرين' AS label, CAST(AVG(DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25) AS DECIMAL(10,1)) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sample": {
+            "value": "2.9",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "التعيينات والمغادرات حسب السنة",
+          "type": "bar",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT [السنة], SUM([تعيين]) AS [التعيينات], SUM([مغادرة]) AS [المغادرات] FROM (SELECT YEAR([تاريخ التعيين]) AS [السنة], 1 AS [تعيين], 0 AS [مغادرة] FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL UNION ALL SELECT YEAR([تاريخ الخروج]), 0, 1 FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [تاريخ الخروج] IS NOT NULL) x WHERE [السنة] >= (SELECT MAX(YEAR([تاريخ التعيين])) - 9 FROM {employees}) GROUP BY [السنة] ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "التعيينات",
+              "label": "التعيينات"
+            },
+            {
+              "key": "المغادرات",
+              "label": "المغادرات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025",
+              "2026"
+            ],
+            "series": [
+              [
+                120,
+                180,
+                240,
+                330,
+                470,
+                620,
+                780,
+                860,
+                710,
+                510
+              ],
+              [
+                20,
+                35,
+                48,
+                70,
+                95,
+                120,
+                150,
+                170,
+                140,
+                67
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المغادرات الشهرية",
+          "type": "line",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [الشهر], [المغادرات] FROM (SELECT TOP 12 LEFT(CONVERT(VARCHAR(10), [تاريخ الخروج], 23), 7) AS [الشهر], COUNT(*) AS [المغادرات] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [تاريخ الخروج] IS NOT NULL GROUP BY LEFT(CONVERT(VARCHAR(10), [تاريخ الخروج], 23), 7) ORDER BY LEFT(CONVERT(VARCHAR(10), [تاريخ الخروج], 23), 7) DESC) x ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المغادرات",
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                21,
+                24,
+                19,
+                26,
+                23,
+                30,
+                18,
+                22,
+                25,
+                27,
+                24,
+                27
+              ]
+            ]
+          }
+        },
+        {
+          "title": "معدل الدوران حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY [القسم] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) DESC",
+          "xKey": "القسم",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                20.0,
+                21.4,
+                19.2,
+                19.0,
+                18.4,
+                17.8,
+                17.9,
+                18.3,
+                18.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الدوران حسب فئة الراتب",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN N'أقل من 40 ألف' WHEN [الراتب الأساسي السنوي] < 80000 THEN N'40–80 ألفًا' ELSE N'أكثر من 80 ألفًا' END AS [فئة الراتب], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN N'أقل من 40 ألف' WHEN [الراتب الأساسي السنوي] < 80000 THEN N'40–80 ألفًا' ELSE N'أكثر من 80 ألفًا' END, CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN 1 WHEN [الراتب الأساسي السنوي] < 80000 THEN 2 ELSE 3 END ORDER BY CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN 1 WHEN [الراتب الأساسي السنوي] < 80000 THEN 2 ELSE 3 END",
+          "xKey": "فئة الراتب",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 40 ألف",
+              "40–80 ألفًا",
+              "أكثر من 80 ألفًا"
+            ],
+            "series": [
+              [
+                24.6,
+                15.2,
+                8.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الدوران حسب الأقدمية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 3 THEN N'أقل من 3 سنوات' WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 6 THEN N'3–5 سنوات' WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 10 THEN N'6–9 سنوات' ELSE N'10 سنوات فأكثر' END AS [الأقدمية], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 3 THEN N'أقل من 3 سنوات' WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 6 THEN N'3–5 سنوات' WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 10 THEN N'6–9 سنوات' ELSE N'10 سنوات فأكثر' END, CASE WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 6 THEN 2 WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 10 THEN 3 ELSE 4 END ORDER BY CASE WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 6 THEN 2 WHEN DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25 < 10 THEN 3 ELSE 4 END",
+          "xKey": "الأقدمية",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 3 سنوات",
+              "3–5 سنوات",
+              "6–9 سنوات",
+              "10 سنوات فأكثر"
+            ],
+            "series": [
+              [
+                27.3,
+                12.4,
+                6.8,
+                2.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الدوران حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [العمر] < 25 THEN N'أقل من 25' WHEN [العمر] < 35 THEN N'25–34' WHEN [العمر] < 45 THEN N'35–44' WHEN [العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END AS [الفئة العمرية], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY CASE WHEN [العمر] < 25 THEN N'أقل من 25' WHEN [العمر] < 35 THEN N'25–34' WHEN [العمر] < 45 THEN N'35–44' WHEN [العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END, CASE WHEN [العمر] < 25 THEN 1 WHEN [العمر] < 35 THEN 2 WHEN [العمر] < 45 THEN 3 WHEN [العمر] < 55 THEN 4 ELSE 5 END ORDER BY CASE WHEN [العمر] < 25 THEN 1 WHEN [العمر] < 35 THEN 2 WHEN [العمر] < 45 THEN 3 WHEN [العمر] < 55 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55 فأكثر"
+            ],
+            "series": [
+              [
+                23.8,
+                19.6,
+                16.1,
+                12.9,
+                10.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المديرون الأعلى في دوران الفريق",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [اسم المدير], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY [اسم المدير] HAVING COUNT(*) >= 10 ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) DESC",
+          "xKey": "اسم المدير",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "خالد العتيبي",
+              "منى الحربي",
+              "سامي القحطاني",
+              "ريم الشهري",
+              "فهد الدوسري",
+              "نورة الزهراني",
+              "عمر المطيري",
+              "هيفاء السبيعي",
+              "ماجد الغامدي",
+              "لمى العنزي"
+            ],
+            "series": [
+              [
+                29.1,
+                27.8,
+                26.5,
+                25.9,
+                25.2,
+                24.7,
+                24.1,
+                23.6,
+                23.2,
+                22.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المغادرون حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [المسمى الوظيفي], COUNT(*) AS [المغادرون] FROM {employees} WHERE [حالة الموظف] = N'غادر' GROUP BY [المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "المغادرون",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمين صندوق",
+              "مندوب مبيعات",
+              "أمين مخزن",
+              "مساعد خضار وفاكهة",
+              "عامل مستودع",
+              "عامل تحضير أطعمة",
+              "موظف خضار وفاكهة",
+              "جزّار"
+            ],
+            "series": [
+              [
+                196,
+                118,
+                104,
+                82,
+                66,
+                58,
+                46,
+                38
+              ]
+            ]
+          }
+        },
+        {
+          "title": "معدل الدوران حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [المدينة], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) AS [معدل الدوران] FROM {employees} GROUP BY [المدينة] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(10,1)) DESC",
+          "xKey": "المدينة",
+          "yKey": "معدل الدوران",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الرياض",
+              "جدة",
+              "الدمام",
+              "مكة المكرمة",
+              "المدينة المنورة",
+              "الخبر",
+              "أبها",
+              "تبوك"
+            ],
+            "series": [
+              [
+                21.2,
+                20.4,
+                19.8,
+                19.1,
+                18.6,
+                18.0,
+                17.3,
+                16.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المغادرون حسب نوع التوظيف",
+          "type": "pie",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT [نوع التوظيف] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' GROUP BY [نوع التوظيف] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "دوام كامل",
+              "دوام جزئي",
+              "موسمي",
+              "متعاقد"
+            ],
+            "values": [
+              590,
+              240,
+              62,
+              23
+            ]
+          }
+        },
+        {
+          "title": "أحدث المغادرين",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [رقم الموظف] AS [رقم الموظف], [اسم الموظف] AS [الموظف], [القسم] AS [القسم], [المستوى الوظيفي] AS [المستوى], [اسم المتجر] AS [المتجر], [تاريخ الخروج] AS [تاريخ الخروج], [الراتب الأساسي السنوي] AS [الراتب السنوي] FROM {employees} WHERE [حالة الموظف] = N'غادر' ORDER BY [تاريخ الخروج] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الموظف",
+                "text"
+              ],
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "المستوى",
+                "text"
+              ],
+              [
+                "المتجر",
+                "text"
+              ],
+              [
+                "تاريخ الخروج",
+                "date"
+              ],
+              [
+                "الراتب السنوي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "E-10482",
+                "سارة أحمد",
+                "عمليات المتجر",
+                "مبتدئ",
+                "المتجر 12",
+                "2026-06-28",
+                "31,400"
+              ],
+              [
+                "E-09317",
+                "محمد علي",
+                "المستودعات والخدمات اللوجستية",
+                "مساعد",
+                "المتجر 7",
+                "2026-06-25",
+                "38,900"
+              ],
+              [
+                "E-11054",
+                "ليلى حسن",
+                "المنتجات الطازجة",
+                "مبتدئ",
+                "المتجر 31",
+                "2026-06-21",
+                "29,800"
+              ],
+              [
+                "E-08776",
+                "يوسف خالد",
+                "اللحوم والمخبوزات",
+                "مساعد أول",
+                "المتجر 4",
+                "2026-06-19",
+                "52,300"
+              ],
+              [
+                "E-10239",
+                "هند سعيد",
+                "خدمة العملاء",
+                "مساعد",
+                "المتجر 18",
+                "2026-06-14",
+                "41,700"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الرواتب والتوزيع",
+      "widgets": [
+        {
+          "title": "عدد المتاجر",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد المتاجر' AS label, COUNT(DISTINCT [اسم المتجر]) AS value FROM {employees}",
+          "sample": {
+            "value": "96"
+          }
+        },
+        {
+          "title": "عدد المدن",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد المدن' AS label, COUNT(DISTINCT [المدينة]) AS value FROM {employees}",
+          "sample": {
+            "value": "18"
+          }
+        },
+        {
+          "title": "متوسط الراتب السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الراتب السنوي' AS label, AVG([الراتب الأساسي السنوي]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "46,800",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "إجمالي كتلة الرواتب",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'إجمالي كتلة الرواتب' AS label, SUM([الراتب الأساسي السنوي]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "182.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط الراتب حسب المستوى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT [المستوى الوظيفي], AVG([الراتب الأساسي السنوي]) AS [متوسط الراتب] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المستوى الوظيفي], CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END ORDER BY CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END",
+          "xKey": "المستوى الوظيفي",
+          "yKey": "متوسط الراتب",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "مساعد",
+              "مساعد أول",
+              "مشرف",
+              "مدير",
+              "مدير أول",
+              "تنفيذي"
+            ],
+            "series": [
+              [
+                34200,
+                43600,
+                55900,
+                71300,
+                104800,
+                148500,
+                196000
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الرواتب حسب المستوى الوظيفي",
+          "type": "table",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT [المستوى الوظيفي] AS [المستوى الوظيفي], COUNT(*) AS [الموظفون النشطون], AVG([الراتب الأساسي السنوي]) AS [متوسط الراتب], MIN([الراتب الأساسي السنوي]) AS [أدنى راتب], MAX([الراتب الأساسي السنوي]) AS [أعلى راتب] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المستوى الوظيفي], CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END ORDER BY CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END",
+          "sample": {
+            "columns": [
+              [
+                "المستوى الوظيفي",
+                "text"
+              ],
+              [
+                "الموظفون النشطون",
+                "number"
+              ],
+              [
+                "متوسط الراتب",
+                "number"
+              ],
+              [
+                "أدنى راتب",
+                "number"
+              ],
+              [
+                "أعلى راتب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "مبتدئ",
+                "1,950",
+                "34,200",
+                "21,204",
+                "49,590"
+              ],
+              [
+                "مساعد",
+                "1,250",
+                "43,600",
+                "27,032",
+                "63,220"
+              ],
+              [
+                "مساعد أول",
+                "470",
+                "55,900",
+                "34,658",
+                "81,055"
+              ],
+              [
+                "مشرف",
+                "160",
+                "71,300",
+                "44,206",
+                "103,385"
+              ],
+              [
+                "مدير",
+                "50",
+                "104,800",
+                "64,976",
+                "151,960"
+              ],
+              [
+                "مدير أول",
+                "18",
+                "148,500",
+                "92,070",
+                "215,325"
+              ],
+              [
+                "تنفيذي",
+                "7",
+                "196,000",
+                "121,520",
+                "284,200"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "كتلة الرواتب حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم], SUM([الراتب الأساسي السنوي]) / 1000000.0 AS [كتلة الرواتب] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [القسم] ORDER BY SUM([الراتب الأساسي السنوي]) DESC",
+          "xKey": "القسم",
+          "yKey": "كتلة الرواتب",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                70.4,
+                34.1,
+                26.8,
+                21.5,
+                7.9,
+                7.2,
+                6.6,
+                4.8,
+                3.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "النشطون حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [العمر] < 25 THEN N'أقل من 25' WHEN [العمر] < 35 THEN N'25–34' WHEN [العمر] < 45 THEN N'35–44' WHEN [العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكور], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [إناث] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY CASE WHEN [العمر] < 25 THEN N'أقل من 25' WHEN [العمر] < 35 THEN N'25–34' WHEN [العمر] < 45 THEN N'35–44' WHEN [العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END, CASE WHEN [العمر] < 25 THEN 1 WHEN [العمر] < 35 THEN 2 WHEN [العمر] < 45 THEN 3 WHEN [العمر] < 55 THEN 4 ELSE 5 END ORDER BY CASE WHEN [العمر] < 25 THEN 1 WHEN [العمر] < 35 THEN 2 WHEN [العمر] < 45 THEN 3 WHEN [العمر] < 55 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكور",
+              "label": "ذكور"
+            },
+            {
+              "key": "إناث",
+              "label": "إناث"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55 فأكثر"
+            ],
+            "series": [
+              [
+                520,
+                1310,
+                690,
+                240,
+                50
+              ],
+              [
+                230,
+                520,
+                250,
+                80,
+                15
+              ]
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب المنطقة",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [المنطقة], COUNT(*) AS [الموظفون النشطون] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المنطقة] ORDER BY COUNT(*) DESC",
+          "xKey": "المنطقة",
+          "yKey": "الموظفون النشطون",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الوسطى",
+              "الغربية",
+              "الشرقية",
+              "الجنوبية"
+            ],
+            "series": [
+              [
+                1380,
+                1120,
+                860,
+                545
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر المتاجر عددًا من الموظفين",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [اسم المتجر], COUNT(*) AS [الموظفون النشطون] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [اسم المتجر] ORDER BY COUNT(*) DESC",
+          "xKey": "اسم المتجر",
+          "yKey": "الموظفون النشطون",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المتجر أ",
+              "المتجر ب",
+              "المتجر ج",
+              "المتجر د",
+              "المتجر ه",
+              "المتجر و",
+              "المتجر ز",
+              "المتجر ح",
+              "المتجر ط",
+              "المتجر ي"
+            ],
+            "series": [
+              [
+                64,
+                62,
+                61,
+                59,
+                58,
+                57,
+                57,
+                56,
+                55,
+                55
+              ]
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب فئة الراتب",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN N'أقل من 40 ألف' WHEN [الراتب الأساسي السنوي] < 80000 THEN N'40–80 ألفًا' ELSE N'أكثر من 80 ألفًا' END AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN N'أقل من 40 ألف' WHEN [الراتب الأساسي السنوي] < 80000 THEN N'40–80 ألفًا' ELSE N'أكثر من 80 ألفًا' END, CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN 1 WHEN [الراتب الأساسي السنوي] < 80000 THEN 2 ELSE 3 END ORDER BY CASE WHEN [الراتب الأساسي السنوي] < 40000 THEN 1 WHEN [الراتب الأساسي السنوي] < 80000 THEN 2 ELSE 3 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 40 ألف",
+              "40–80 ألفًا",
+              "أكثر من 80 ألفًا"
+            ],
+            "values": [
+              1560,
+              2190,
+              155
+            ]
+          }
+        },
+        {
+          "title": "متوسط الأقدمية حسب المستوى الوظيفي",
+          "type": "bar",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT [المستوى الوظيفي], CAST(AVG(DATEDIFF(DAY, [تاريخ التعيين], COALESCE([تاريخ الخروج], CAST(GETDATE() AS DATE))) / 365.25) AS DECIMAL(10,1)) AS [متوسط الأقدمية] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المستوى الوظيفي], CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END ORDER BY CASE [المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END",
+          "xKey": "المستوى الوظيفي",
+          "yKey": "متوسط الأقدمية",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "مساعد",
+              "مساعد أول",
+              "مشرف",
+              "مدير",
+              "مدير أول",
+              "تنفيذي"
+            ],
+            "series": [
+              [
+                3.6,
+                4.8,
+                5.9,
+                6.7,
+                7.4,
+                8.1,
+                8.8
+              ]
+            ],
+            "unit": "سنة"
+          }
+        }
+      ]
+    }
+  ]
+}

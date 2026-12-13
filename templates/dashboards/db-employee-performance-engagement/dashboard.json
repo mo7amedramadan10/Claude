@@ -1,0 +1,1305 @@
+{
+  "id": "db-employee-performance-engagement",
+  "category": "hr",
+  "name": "أداء الموظفين وإنتاجيتهم ومشاركتهم",
+  "nameEn": "Employee Performance, Productivity & Engagement",
+  "description": "متوسط تقييم الأداء ورضا الموظفين ومؤشر المشاركة وتقييم المدير والإنتاجية وساعات التدريب والعمل الإضافي ونسبة الترقية حسب القسم والمستوى والمدير، مع اتجاه شهري وأثر التدريب والموظفين المعرضين لخطر المغادرة",
+  "descriptionEn": "Average performance rating, employee satisfaction, engagement, manager evaluation, productivity, training and overtime hours and promotion rate by department, level and manager, with monthly trends, training impact and at-risk employees",
+  "similar": [
+    "db-store-workforce-attrition",
+    "db-store-sales-workforce-outcomes"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "الموظفون",
+      "grain": "صف لكل موظف (حالي أو سابق) من نظام الموارد البشرية",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف الموظف في نظام الموارد البشرية."
+        },
+        {
+          "name": "اسم الموظف",
+          "type": "text",
+          "concept": "name",
+          "note": "الاسم الكامل للموظف."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر الموظف بالسنوات."
+        },
+        {
+          "name": "المؤهل التعليمي",
+          "type": "text",
+          "values": [
+            "ثانوية",
+            "دبلوم",
+            "بكالوريوس",
+            "ماجستير",
+            "دكتوراه"
+          ],
+          "note": "أعلى مؤهل دراسي للموظف."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يعمل فيه الموظف (عمليات المتجر، المنتجات الطازجة، المالية…)."
+        },
+        {
+          "name": "المستوى الوظيفي",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "مساعد",
+            "مساعد أول",
+            "مشرف",
+            "مدير",
+            "مدير أول",
+            "تنفيذي"
+          ],
+          "note": "الدرجة الوظيفية للموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "مسمى وظيفة الموظف (أمين صندوق، مندوب مبيعات، أمين مخزن…)."
+        },
+        {
+          "name": "اسم المدير",
+          "type": "text",
+          "concept": "owner",
+          "note": "المدير المباشر للموظف."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "نشط",
+            "غادر"
+          ],
+          "note": "نشط إن كان على رأس العمل، وغادر إن انتهت خدمته."
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "note": "تاريخ مباشرة الموظف للعمل."
+        }
+      ]
+    },
+    {
+      "key": "perf",
+      "name": "سجل الأداء الشهري",
+      "grain": "صف لكل موظف لكل شهر (تقييم الأداء والاستبيان والتدريب والحضور)",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "note": "رقم الموظف نفسه في جدول الموظفين (يربط السجل بالموظف)."
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم من شهر التقييم."
+        },
+        {
+          "name": "تقييم الأداء",
+          "type": "number",
+          "note": "تقييم أداء الموظف في الشهر من 1 إلى 5."
+        },
+        {
+          "name": "رضا الموظف",
+          "type": "number",
+          "note": "درجة رضا الموظف من استبيان الشهر من 1 إلى 10."
+        },
+        {
+          "name": "مؤشر المشاركة",
+          "type": "number",
+          "note": "مؤشر مشاركة الموظف من 1 إلى 10."
+        },
+        {
+          "name": "تقييم المدير",
+          "type": "number",
+          "note": "تقييم المدير المباشر للموظف من 1 إلى 5."
+        },
+        {
+          "name": "مؤشر الإنتاجية",
+          "type": "number",
+          "note": "مؤشر إنتاجية الموظف كما يحسبه نظام المصدر (1 = المعدل المتوقع)."
+        },
+        {
+          "name": "ساعات التدريب",
+          "type": "number",
+          "note": "ساعات التدريب التي حضرها الموظف في الشهر."
+        },
+        {
+          "name": "ساعات العمل الإضافي",
+          "type": "number",
+          "note": "ساعات العمل الإضافي في الشهر."
+        },
+        {
+          "name": "أيام الغياب",
+          "type": "number",
+          "note": "أيام الغياب في الشهر."
+        },
+        {
+          "name": "ترقية",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل رُقّي الموظف في هذا الشهر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الشهر",
+      "table": "perf",
+      "column": "الشهر"
+    },
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "المستوى الوظيفي",
+      "table": "employees",
+      "column": "المستوى الوظيفي"
+    },
+    {
+      "label": "المسمى الوظيفي",
+      "table": "employees",
+      "column": "المسمى الوظيفي"
+    },
+    {
+      "label": "اسم المدير",
+      "table": "employees",
+      "column": "اسم المدير"
+    },
+    {
+      "label": "المؤهل التعليمي",
+      "table": "employees",
+      "column": "المؤهل التعليمي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الأداء والمشاركة",
+      "widgets": [
+        {
+          "title": "متوسط تقييم الأداء",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط تقييم الأداء' AS label, CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS value FROM {perf} p",
+          "sample": {
+            "value": "3.82",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "متوسط رضا الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط رضا الموظفين' AS label, CAST(AVG(1.0 * p.[رضا الموظف]) AS DECIMAL(10,2)) AS value FROM {perf} p",
+          "sample": {
+            "value": "7.36",
+            "unit": "من 10"
+          }
+        },
+        {
+          "title": "متوسط مؤشر المشاركة",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط مؤشر المشاركة' AS label, CAST(AVG(1.0 * p.[مؤشر المشاركة]) AS DECIMAL(10,2)) AS value FROM {perf} p",
+          "sample": {
+            "value": "7.18",
+            "unit": "من 10"
+          }
+        },
+        {
+          "title": "متوسط تقييم المدير",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط تقييم المدير' AS label, CAST(AVG(1.0 * p.[تقييم المدير]) AS DECIMAL(10,2)) AS value FROM {perf} p",
+          "sample": {
+            "value": "3.64",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "متوسط مؤشر الإنتاجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط مؤشر الإنتاجية' AS label, CAST(AVG(1.0 * p.[مؤشر الإنتاجية]) AS DECIMAL(10,2)) AS value FROM {perf} p",
+          "sample": {
+            "value": "1.27"
+          }
+        },
+        {
+          "title": "متوسط ساعات التدريب الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط ساعات التدريب الشهرية' AS label, CAST(AVG(1.0 * p.[ساعات التدريب]) AS DECIMAL(10,1)) AS value FROM {perf} p",
+          "sample": {
+            "value": "3.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط ساعات العمل الإضافي",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط ساعات العمل الإضافي' AS label, CAST(AVG(1.0 * p.[ساعات العمل الإضافي]) AS DECIMAL(10,1)) AS value FROM {perf} p",
+          "sample": {
+            "value": "7.6",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "نسبة الترقية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'نسبة الترقية' AS label, CAST(100.0 * COUNT(DISTINCT CASE WHEN p.[ترقية] = N'نعم' THEN p.[رقم الموظف] END) / NULLIF(COUNT(DISTINCT p.[رقم الموظف]), 0) AS DECIMAL(10,1)) AS value FROM {perf} p",
+          "sample": {
+            "value": "5.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط تقييم الأداء شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT [الشهر], [متوسط الأداء] FROM (SELECT TOP 12 LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) AS [الشهر], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء] FROM {perf} p WHERE p.[الشهر] IS NOT NULL GROUP BY LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) ORDER BY LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) DESC) x ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "متوسط الأداء",
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                3.74,
+                3.71,
+                3.69,
+                3.72,
+                3.78,
+                3.85,
+                3.79,
+                3.76,
+                3.8,
+                3.83,
+                3.86,
+                3.91
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرضا والمشاركة شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT [الشهر], [الرضا], [المشاركة] FROM (SELECT TOP 12 LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) AS [الشهر], CAST(AVG(1.0 * p.[رضا الموظف]) AS DECIMAL(10,2)) AS [الرضا], CAST(AVG(1.0 * p.[مؤشر المشاركة]) AS DECIMAL(10,2)) AS [المشاركة] FROM {perf} p WHERE p.[الشهر] IS NOT NULL GROUP BY LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) ORDER BY LEFT(CONVERT(VARCHAR(10), p.[الشهر], 23), 7) DESC) x ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الرضا",
+              "label": "الرضا"
+            },
+            {
+              "key": "المشاركة",
+              "label": "المشاركة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                7.21,
+                7.18,
+                7.25,
+                7.3,
+                7.34,
+                7.42,
+                7.31,
+                7.29,
+                7.36,
+                7.4,
+                7.44,
+                7.49
+              ],
+              [
+                7.05,
+                7.02,
+                7.1,
+                7.14,
+                7.18,
+                7.26,
+                7.15,
+                7.12,
+                7.2,
+                7.23,
+                7.27,
+                7.33
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع الموظفين حسب فئة الأداء",
+          "type": "pie",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT [label], COUNT(*) AS value FROM (SELECT p.[رقم الموظف], CASE WHEN AVG(1.0 * p.[تقييم الأداء]) < 3 THEN N'يحتاج إلى تحسين' WHEN AVG(1.0 * p.[تقييم الأداء]) < 4 THEN N'يلبي التوقعات' ELSE N'يتجاوز التوقعات' END AS [label] FROM {perf} p GROUP BY p.[رقم الموظف]) x GROUP BY [label]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "يتجاوز التوقعات",
+              "يلبي التوقعات",
+              "يحتاج إلى تحسين"
+            ],
+            "values": [
+              1620,
+              2140,
+              145
+            ]
+          }
+        },
+        {
+          "title": "توزيع الموظفين حسب مستوى الرضا",
+          "type": "pie",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT [label], COUNT(*) AS value FROM (SELECT p.[رقم الموظف], CASE WHEN AVG(1.0 * p.[رضا الموظف]) < 5 THEN N'منخفض (أقل من 5)' WHEN AVG(1.0 * p.[رضا الموظف]) < 7 THEN N'متوسط (5–7)' WHEN AVG(1.0 * p.[رضا الموظف]) < 9 THEN N'مرتفع (7–9)' ELSE N'مرتفع جدًا (9 فأكثر)' END AS [label] FROM {perf} p GROUP BY p.[رقم الموظف]) x GROUP BY [label]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مرتفع (7–9)",
+              "متوسط (5–7)",
+              "مرتفع جدًا (9 فأكثر)",
+              "منخفض (أقل من 5)"
+            ],
+            "values": [
+              1930,
+              1360,
+              505,
+              110
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "حسب القسم والمستوى",
+      "widgets": [
+        {
+          "title": "متوسط الأداء حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[القسم], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[القسم] ORDER BY AVG(1.0 * p.[تقييم الأداء]) DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                3.88,
+                3.86,
+                3.84,
+                3.83,
+                3.82,
+                3.81,
+                3.8,
+                3.79,
+                3.77
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "الرضا والمشاركة حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[القسم], CAST(AVG(1.0 * p.[رضا الموظف]) AS DECIMAL(10,2)) AS [الرضا], CAST(AVG(1.0 * p.[مؤشر المشاركة]) AS DECIMAL(10,2)) AS [المشاركة] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[القسم] ORDER BY AVG(1.0 * p.[رضا الموظف]) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الرضا",
+              "label": "الرضا"
+            },
+            {
+              "key": "المشاركة",
+              "label": "المشاركة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                7.46,
+                7.41,
+                7.39,
+                7.38,
+                7.36,
+                7.34,
+                7.33,
+                7.31,
+                7.24
+              ],
+              [
+                7.28,
+                7.22,
+                7.21,
+                7.19,
+                7.18,
+                7.16,
+                7.15,
+                7.13,
+                7.06
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط تقييم المدير حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[القسم], CAST(AVG(1.0 * p.[تقييم المدير]) AS DECIMAL(10,2)) AS [تقييم المدير] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[القسم] ORDER BY AVG(1.0 * p.[تقييم المدير]) DESC",
+          "xKey": "القسم",
+          "yKey": "تقييم المدير",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                3.71,
+                3.69,
+                3.67,
+                3.66,
+                3.64,
+                3.63,
+                3.62,
+                3.6,
+                3.58
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "مؤشر الإنتاجية حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 10 e.[المسمى الوظيفي], CAST(AVG(1.0 * p.[مؤشر الإنتاجية]) AS DECIMAL(10,2)) AS [مؤشر الإنتاجية] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[المسمى الوظيفي] ORDER BY AVG(1.0 * p.[مؤشر الإنتاجية]) DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "مؤشر الإنتاجية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مدير الأغذية الطازجة",
+              "نائب الرئيس",
+              "مدير قسم الأطعمة الجاهزة",
+              "مدير اللحوم والمخبوزات",
+              "مشرف خدمة العملاء",
+              "مشرف التسويق",
+              "مدير متجر",
+              "مدير مالي"
+            ],
+            "series": [
+              [
+                1.64,
+                1.58,
+                1.53,
+                1.47,
+                1.44,
+                1.42,
+                1.4,
+                1.38
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT CASE WHEN e.[العمر] < 25 THEN N'أقل من 25' WHEN e.[العمر] < 35 THEN N'25–34' WHEN e.[العمر] < 45 THEN N'35–44' WHEN e.[العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END AS [الفئة العمرية], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY CASE WHEN e.[العمر] < 25 THEN N'أقل من 25' WHEN e.[العمر] < 35 THEN N'25–34' WHEN e.[العمر] < 45 THEN N'35–44' WHEN e.[العمر] < 55 THEN N'45–54' ELSE N'55 فأكثر' END, CASE WHEN e.[العمر] < 25 THEN 1 WHEN e.[العمر] < 35 THEN 2 WHEN e.[العمر] < 45 THEN 3 WHEN e.[العمر] < 55 THEN 4 ELSE 5 END ORDER BY CASE WHEN e.[العمر] < 25 THEN 1 WHEN e.[العمر] < 35 THEN 2 WHEN e.[العمر] < 45 THEN 3 WHEN e.[العمر] < 55 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55 فأكثر"
+            ],
+            "series": [
+              [
+                3.78,
+                3.81,
+                3.83,
+                3.86,
+                3.8
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب سنوات الخدمة",
+          "type": "bar",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 2 THEN N'أقل من سنتين' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 4 THEN N'2–3 سنوات' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 7 THEN N'4–6 سنوات' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 10 THEN N'7–9 سنوات' ELSE N'10 سنوات فأكثر' END AS [سنوات الخدمة], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY CASE WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 2 THEN N'أقل من سنتين' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 4 THEN N'2–3 سنوات' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 7 THEN N'4–6 سنوات' WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 10 THEN N'7–9 سنوات' ELSE N'10 سنوات فأكثر' END, CASE WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 2 THEN 1 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 7 THEN 3 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 10 THEN 4 ELSE 5 END ORDER BY CASE WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 2 THEN 1 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 7 THEN 3 WHEN DATEDIFF(DAY, e.[تاريخ التعيين], p.[الشهر]) / 365.25 < 10 THEN 4 ELSE 5 END",
+          "xKey": "سنوات الخدمة",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من سنتين",
+              "2–3 سنوات",
+              "4–6 سنوات",
+              "7–9 سنوات",
+              "10 سنوات فأكثر"
+            ],
+            "series": [
+              [
+                3.7,
+                3.78,
+                3.82,
+                3.84,
+                3.88
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "ساعات العمل الإضافي حسب المستوى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT e.[المستوى الوظيفي], CAST(AVG(1.0 * p.[ساعات العمل الإضافي]) AS DECIMAL(10,1)) AS [ساعات العمل الإضافي] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[المستوى الوظيفي], CASE e.[المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END ORDER BY CASE e.[المستوى الوظيفي] WHEN N'مبتدئ' THEN 1 WHEN N'مساعد' THEN 2 WHEN N'مساعد أول' THEN 3 WHEN N'مشرف' THEN 4 WHEN N'مدير' THEN 5 WHEN N'مدير أول' THEN 6 WHEN N'تنفيذي' THEN 7 ELSE 9 END",
+          "xKey": "المستوى الوظيفي",
+          "yKey": "ساعات العمل الإضافي",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "مساعد",
+              "مساعد أول",
+              "مشرف",
+              "مدير",
+              "مدير أول",
+              "تنفيذي"
+            ],
+            "series": [
+              [
+                6.9,
+                7.4,
+                7.8,
+                8.3,
+                8.9,
+                9.4,
+                9.8
+              ]
+            ],
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "أيام الغياب حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[القسم], SUM(p.[أيام الغياب]) AS [أيام الغياب] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[القسم] ORDER BY SUM(p.[أيام الغياب]) DESC",
+          "xKey": "القسم",
+          "yKey": "أيام الغياب",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                41200,
+                20500,
+                15800,
+                12600,
+                3700,
+                3200,
+                2900,
+                2300,
+                1900
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء المسميات الوظيفية وإنتاجيتها",
+          "type": "table",
+          "span": 12,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[المسمى الوظيفي] AS [المسمى الوظيفي], COUNT(DISTINCT p.[رقم الموظف]) AS [الموظفون], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء], CAST(AVG(1.0 * p.[مؤشر الإنتاجية]) AS DECIMAL(10,2)) AS [مؤشر الإنتاجية], CAST(AVG(1.0 * p.[رضا الموظف]) AS DECIMAL(10,2)) AS [الرضا], CAST(AVG(1.0 * p.[ساعات التدريب]) AS DECIMAL(10,1)) AS [ساعات التدريب] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[المسمى الوظيفي] ORDER BY AVG(1.0 * p.[مؤشر الإنتاجية]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسمى الوظيفي",
+                "text"
+              ],
+              [
+                "الموظفون",
+                "number"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ],
+              [
+                "مؤشر الإنتاجية",
+                "number"
+              ],
+              [
+                "الرضا",
+                "number"
+              ],
+              [
+                "ساعات التدريب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "مدير الأغذية الطازجة",
+                "9",
+                "4.06",
+                "1.64",
+                "7.52",
+                "3.9"
+              ],
+              [
+                "نائب الرئيس",
+                "3",
+                "3.98",
+                "1.58",
+                "7.61",
+                "2.8"
+              ],
+              [
+                "مدير قسم الأطعمة الجاهزة",
+                "12",
+                "3.94",
+                "1.53",
+                "7.40",
+                "3.6"
+              ],
+              [
+                "أمين صندوق",
+                "1,284",
+                "3.79",
+                "1.21",
+                "7.31",
+                "3.2"
+              ],
+              [
+                "مندوب مبيعات",
+                "806",
+                "3.81",
+                "1.24",
+                "7.35",
+                "3.4"
+              ],
+              [
+                "أمين مخزن",
+                "612",
+                "3.77",
+                "1.19",
+                "7.28",
+                "3.1"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المديرون والتدريب والمخاطر",
+      "widgets": [
+        {
+          "title": "عدد المعرضين لخطر المغادرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'عدد المعرضين لخطر المغادرة' AS label, COUNT(*) AS value FROM (SELECT p.[رقم الموظف], AVG(1.0 * p.[تقييم الأداء]) AS [الأداء], AVG(1.0 * p.[رضا الموظف]) AS [الرضا], AVG(1.0 * p.[مؤشر المشاركة]) AS [المشاركة], MAX(CASE WHEN p.[ترقية] = N'نعم' THEN 1 ELSE 0 END) AS [رُقّي] FROM {perf} p GROUP BY p.[رقم الموظف]) a JOIN {employees} e ON e.[رقم الموظف] = a.[رقم الموظف] WHERE e.[حالة الموظف] = N'نشط' AND a.[الرضا] < 5 AND a.[الأداء] < 3.5",
+          "sample": {
+            "value": "118"
+          }
+        },
+        {
+          "title": "عدد المرشحين للترقية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'عدد المرشحين للترقية' AS label, COUNT(*) AS value FROM (SELECT p.[رقم الموظف], AVG(1.0 * p.[تقييم الأداء]) AS [الأداء], AVG(1.0 * p.[رضا الموظف]) AS [الرضا], AVG(1.0 * p.[مؤشر المشاركة]) AS [المشاركة], MAX(CASE WHEN p.[ترقية] = N'نعم' THEN 1 ELSE 0 END) AS [رُقّي] FROM {perf} p GROUP BY p.[رقم الموظف]) a JOIN {employees} e ON e.[رقم الموظف] = a.[رقم الموظف] WHERE e.[حالة الموظف] = N'نشط' AND a.[الأداء] >= 4.3 AND a.[الرضا] >= 8 AND a.[رُقّي] = 0",
+          "sample": {
+            "value": "264"
+          }
+        },
+        {
+          "title": "نسبة الترقية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'نسبة الترقية' AS label, CAST(100.0 * COUNT(DISTINCT CASE WHEN p.[ترقية] = N'نعم' THEN p.[رقم الموظف] END) / NULLIF(COUNT(DISTINCT p.[رقم الموظف]), 0) AS DECIMAL(10,1)) AS value FROM {perf} p",
+          "sample": {
+            "value": "5.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط ساعات التدريب الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT N'متوسط ساعات التدريب الشهرية' AS label, CAST(AVG(1.0 * p.[ساعات التدريب]) AS DECIMAL(10,1)) AS value FROM {perf} p",
+          "sample": {
+            "value": "3.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "أفضل 10 مديرين حسب أداء الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 10 e.[اسم المدير], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [أداء الفريق] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[اسم المدير] HAVING COUNT(DISTINCT p.[رقم الموظف]) >= 5 ORDER BY AVG(1.0 * p.[تقييم الأداء]) DESC",
+          "xKey": "اسم المدير",
+          "yKey": "أداء الفريق",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "خالد العتيبي",
+              "منى الحربي",
+              "سامي القحطاني",
+              "ريم الشهري",
+              "فهد الدوسري",
+              "نورة الزهراني",
+              "عمر المطيري",
+              "هيفاء السبيعي",
+              "ماجد الغامدي",
+              "لمى العنزي"
+            ],
+            "series": [
+              [
+                3.96,
+                3.94,
+                3.93,
+                3.92,
+                3.91,
+                3.9,
+                3.9,
+                3.89,
+                3.88,
+                3.88
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "فرق المديرين: الأداء والمشاركة والدوران",
+          "type": "table",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 10 e.[اسم المدير] AS [المدير], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [أداء الفريق], CAST(AVG(1.0 * p.[مؤشر المشاركة]) AS DECIMAL(10,2)) AS [مشاركة الفريق], COUNT(DISTINCT CASE WHEN e.[حالة الموظف] = N'نشط' THEN e.[رقم الموظف] END) AS [النشطون], CAST(100.0 * COUNT(DISTINCT CASE WHEN e.[حالة الموظف] = N'غادر' THEN e.[رقم الموظف] END) / NULLIF(COUNT(DISTINCT e.[رقم الموظف]), 0) AS DECIMAL(10,1)) AS [معدل الدوران ٪] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[اسم المدير] ORDER BY AVG(1.0 * p.[تقييم الأداء]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدير",
+                "text"
+              ],
+              [
+                "أداء الفريق",
+                "number"
+              ],
+              [
+                "مشاركة الفريق",
+                "number"
+              ],
+              [
+                "النشطون",
+                "number"
+              ],
+              [
+                "معدل الدوران ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "خالد العتيبي",
+                "3.96",
+                "7.38",
+                "98",
+                "5.1"
+              ],
+              [
+                "منى الحربي",
+                "3.95",
+                "7.36",
+                "101",
+                "5.5"
+              ],
+              [
+                "سامي القحطاني",
+                "3.94",
+                "7.34",
+                "104",
+                "5.9"
+              ],
+              [
+                "ريم الشهري",
+                "3.93",
+                "7.32",
+                "107",
+                "6.3"
+              ],
+              [
+                "فهد الدوسري",
+                "3.92",
+                "7.30",
+                "110",
+                "6.7"
+              ],
+              [
+                "نورة الزهراني",
+                "3.91",
+                "7.28",
+                "113",
+                "7.1"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التدريب مقابل الأداء حسب المسمى الوظيفي",
+          "type": "scatter",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 20 e.[المسمى الوظيفي] AS label, CAST(AVG(1.0 * p.[ساعات التدريب]) AS DECIMAL(10,1)) AS x, CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS y FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "أمين صندوق",
+                3.1,
+                3.76
+              ],
+              [
+                "مندوب مبيعات",
+                3.4,
+                3.81
+              ],
+              [
+                "أمين مخزن",
+                2.9,
+                3.74
+              ],
+              [
+                "عامل مستودع",
+                2.6,
+                3.71
+              ],
+              [
+                "مساعد خضار وفاكهة",
+                3.3,
+                3.79
+              ],
+              [
+                "جزّار",
+                3.7,
+                3.84
+              ],
+              [
+                "مشرف متجر",
+                4.6,
+                3.92
+              ],
+              [
+                "مدير متجر",
+                5.2,
+                3.97
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب ساعات التدريب الشهرية",
+          "type": "bar",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT CASE WHEN p.[ساعات التدريب] = 0 THEN N'بلا تدريب' WHEN p.[ساعات التدريب] < 3 THEN N'1–2 ساعة' WHEN p.[ساعات التدريب] < 6 THEN N'3–5 ساعات' ELSE N'6 ساعات فأكثر' END AS [ساعات التدريب], CAST(AVG(1.0 * p.[تقييم الأداء]) AS DECIMAL(10,2)) AS [متوسط الأداء] FROM {perf} p GROUP BY CASE WHEN p.[ساعات التدريب] = 0 THEN N'بلا تدريب' WHEN p.[ساعات التدريب] < 3 THEN N'1–2 ساعة' WHEN p.[ساعات التدريب] < 6 THEN N'3–5 ساعات' ELSE N'6 ساعات فأكثر' END, CASE WHEN p.[ساعات التدريب] = 0 THEN 1 WHEN p.[ساعات التدريب] < 3 THEN 2 WHEN p.[ساعات التدريب] < 6 THEN 3 ELSE 4 END ORDER BY CASE WHEN p.[ساعات التدريب] = 0 THEN 1 WHEN p.[ساعات التدريب] < 3 THEN 2 WHEN p.[ساعات التدريب] < 6 THEN 3 ELSE 4 END",
+          "xKey": "ساعات التدريب",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بلا تدريب",
+              "1–2 ساعة",
+              "3–5 ساعات",
+              "6 ساعات فأكثر"
+            ],
+            "series": [
+              [
+                3.58,
+                3.74,
+                3.86,
+                3.97
+              ]
+            ],
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "المشاركة في التدريب",
+          "type": "pie",
+          "span": 3,
+          "table": "perf",
+          "sql": "SELECT [label], COUNT(*) AS value FROM (SELECT p.[رقم الموظف], CASE WHEN SUM(p.[ساعات التدريب]) > 0 THEN N'تلقى تدريبًا' ELSE N'لم يتلقَّ تدريبًا' END AS [label] FROM {perf} p GROUP BY p.[رقم الموظف]) x GROUP BY [label]",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "تلقى تدريبًا",
+              "لم يتلقَّ تدريبًا"
+            ],
+            "values": [
+              3480,
+              425
+            ]
+          }
+        },
+        {
+          "title": "نسبة الترقية حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[القسم], CAST(100.0 * COUNT(DISTINCT CASE WHEN p.[ترقية] = N'نعم' THEN p.[رقم الموظف] END) / NULLIF(COUNT(DISTINCT p.[رقم الموظف]), 0) AS DECIMAL(10,1)) AS [نسبة الترقية] FROM {perf} p JOIN {employees} e ON e.[رقم الموظف] = p.[رقم الموظف] GROUP BY e.[القسم] ORDER BY 2 DESC",
+          "xKey": "القسم",
+          "yKey": "نسبة الترقية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عمليات المتجر",
+              "المستودعات والخدمات اللوجستية",
+              "المنتجات الطازجة",
+              "اللحوم والمخبوزات",
+              "الموارد البشرية",
+              "المالية",
+              "تقنية المعلومات",
+              "التسويق",
+              "خدمة العملاء"
+            ],
+            "series": [
+              [
+                6.4,
+                6.1,
+                5.8,
+                5.5,
+                5.3,
+                5.0,
+                4.8,
+                4.6,
+                4.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الأقل رضا وأداءً بين النشطين (خطر المغادرة)",
+          "type": "table",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[رقم الموظف] AS [رقم الموظف], e.[اسم الموظف] AS [الموظف], e.[القسم] AS [القسم], e.[اسم المدير] AS [المدير], CAST(a.[الرضا] AS DECIMAL(10,2)) AS [متوسط الرضا], CAST(a.[الأداء] AS DECIMAL(10,2)) AS [متوسط الأداء] FROM (SELECT p.[رقم الموظف], AVG(1.0 * p.[تقييم الأداء]) AS [الأداء], AVG(1.0 * p.[رضا الموظف]) AS [الرضا], AVG(1.0 * p.[مؤشر المشاركة]) AS [المشاركة], MAX(CASE WHEN p.[ترقية] = N'نعم' THEN 1 ELSE 0 END) AS [رُقّي] FROM {perf} p GROUP BY p.[رقم الموظف]) a JOIN {employees} e ON e.[رقم الموظف] = a.[رقم الموظف] WHERE e.[حالة الموظف] = N'نشط' ORDER BY a.[الرضا], a.[الأداء]",
+          "sample": {
+            "columns": [
+              [
+                "رقم الموظف",
+                "text"
+              ],
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "المدير",
+                "text"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "E-20517",
+                "سارة أحمد",
+                "عمليات المتجر",
+                "خالد العتيبي",
+                "3.40",
+                "3.12"
+              ],
+              [
+                "E-18842",
+                "محمد علي",
+                "المنتجات الطازجة",
+                "منى الحربي",
+                "3.60",
+                "3.28"
+              ],
+              [
+                "E-21109",
+                "ليلى حسن",
+                "المستودعات والخدمات اللوجستية",
+                "سامي القحطاني",
+                "3.80",
+                "3.05"
+              ],
+              [
+                "E-17463",
+                "يوسف خالد",
+                "عمليات المتجر",
+                "ريم الشهري",
+                "4.10",
+                "3.33"
+              ],
+              [
+                "E-19925",
+                "هند سعيد",
+                "الموارد البشرية",
+                "فهد الدوسري",
+                "4.30",
+                "3.41"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المرشحون للترقية",
+          "type": "table",
+          "span": 6,
+          "table": "perf",
+          "sql": "SELECT TOP 15 e.[رقم الموظف] AS [رقم الموظف], e.[اسم الموظف] AS [الموظف], e.[المستوى الوظيفي] AS [المستوى], e.[القسم] AS [القسم], CAST(a.[الأداء] AS DECIMAL(10,2)) AS [متوسط الأداء], CAST(a.[الرضا] AS DECIMAL(10,2)) AS [متوسط الرضا] FROM (SELECT p.[رقم الموظف], AVG(1.0 * p.[تقييم الأداء]) AS [الأداء], AVG(1.0 * p.[رضا الموظف]) AS [الرضا], AVG(1.0 * p.[مؤشر المشاركة]) AS [المشاركة], MAX(CASE WHEN p.[ترقية] = N'نعم' THEN 1 ELSE 0 END) AS [رُقّي] FROM {perf} p GROUP BY p.[رقم الموظف]) a JOIN {employees} e ON e.[رقم الموظف] = a.[رقم الموظف] WHERE e.[حالة الموظف] = N'نشط' AND a.[الأداء] >= 4.3 AND a.[الرضا] >= 8 AND a.[رُقّي] = 0 ORDER BY a.[الأداء] DESC, a.[الرضا] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الموظف",
+                "text"
+              ],
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "المستوى",
+                "text"
+              ],
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "E-16208",
+                "نورة صالح",
+                "مساعد",
+                "عمليات المتجر",
+                "4.71",
+                "8.90"
+              ],
+              [
+                "E-19351",
+                "أحمد سالم",
+                "مبتدئ",
+                "المنتجات الطازجة",
+                "4.66",
+                "8.70"
+              ],
+              [
+                "E-15872",
+                "دانة فيصل",
+                "مساعد أول",
+                "المالية",
+                "4.62",
+                "8.60"
+              ],
+              [
+                "E-20044",
+                "بدر ناصر",
+                "مساعد",
+                "خدمة العملاء",
+                "4.58",
+                "8.80"
+              ],
+              [
+                "E-18126",
+                "غادة عمر",
+                "مبتدئ",
+                "اللحوم والمخبوزات",
+                "4.55",
+                "8.50"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
