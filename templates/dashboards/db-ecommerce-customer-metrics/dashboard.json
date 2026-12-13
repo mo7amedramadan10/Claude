@@ -1,0 +1,748 @@
+{
+  "id": "db-ecommerce-customer-metrics",
+  "category": "retail",
+  "name": "المقاييس المالية والتسويقية والتشغيلية للمتجر الإلكتروني",
+  "nameEn": "E-commerce Financial, Marketing & Operational Metrics",
+  "description": "الإيرادات واتجاهها السنوي، ورضا العملاء حسب الفئة وطريقة الطلب، وحصص طرق الدفع، وطرق الشحن حسب عمر العميل ورضاه",
+  "descriptionEn": "Revenue and yearly trend, customer satisfaction by category and order channel, payment method shares, and shipping methods by customer age and satisfaction",
+  "similar": [],
+  "tables": [
+    {
+      "key": "orders",
+      "name": "سجل الطلبات",
+      "grain": "طلب واحد لكل صف (من نظام المتجر الإلكتروني)",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الطلب."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "ملابس",
+            "إلكترونيات",
+            "أغذية",
+            "ألعاب",
+            "ديكورات"
+          ],
+          "note": "فئة المنتج المطلوب."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "values": [
+            "بطاقة خصم",
+            "نقدًا",
+            "دفع إلكتروني",
+            "بطاقة ائتمان"
+          ],
+          "note": "وسيلة الدفع المستخدمة."
+        },
+        {
+          "name": "طريقة الشحن",
+          "type": "text",
+          "values": [
+            "سريع",
+            "استلام من المتجر",
+            "ليلي",
+            "عادي"
+          ],
+          "note": "طريقة توصيل الطلب."
+        },
+        {
+          "name": "طلب عبر الإنترنت",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تم الطلب عبر المتجر الإلكتروني أم من الفرع."
+        },
+        {
+          "name": "رضا العميل",
+          "type": "number",
+          "note": "تقييم العميل للطلب من 1 إلى 5."
+        },
+        {
+          "name": "عمر العميل",
+          "type": "number",
+          "note": "عمر العميل بالسنوات."
+        },
+        {
+          "name": "إجمالي السعر",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الطلب بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "orders",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "الفئة",
+      "table": "orders",
+      "column": "الفئة"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "orders",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "طريقة الشحن",
+      "table": "orders",
+      "column": "طريقة الشحن"
+    },
+    {
+      "label": "طلب عبر الإنترنت",
+      "table": "orders",
+      "column": "طلب عبر الإنترنت"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المقاييس المالية",
+      "widgets": [
+        {
+          "title": "إجمالي الإيرادات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي الإيرادات' AS label, SUM([إجمالي السعر]) AS value FROM {orders}",
+          "sample": {
+            "value": "1.48",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "5,920"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([إجمالي السعر]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "250"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG(1.0 * [رضا العميل]) AS value FROM {orders}",
+          "sample": {
+            "value": "3.1",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "الإيرادات السنوية",
+          "type": "line",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 CAST(YEAR([تاريخ الطلب]) AS NVARCHAR(4)) AS [السنة], SUM([إجمالي السعر]) AS [الإيرادات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب])",
+          "xKey": "السنة",
+          "yKey": "الإيرادات",
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                251,
+                239,
+                244,
+                248,
+                238,
+                260
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نمو الإيرادات السنوي",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT y.[السنة], 100.0 * (y.[الإيرادات] - y.[السابقة]) / NULLIF(y.[السابقة], 0) AS [نسبة النمو] FROM (SELECT TOP 15 CAST(YEAR([تاريخ الطلب]) AS NVARCHAR(4)) AS [السنة], SUM([إجمالي السعر]) AS [الإيرادات], LAG(SUM([إجمالي السعر])) OVER (ORDER BY YEAR([تاريخ الطلب])) AS [السابقة] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب])) y ORDER BY y.[السنة]",
+          "xKey": "السنة",
+          "yKey": "نسبة النمو",
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                0,
+                -4.8,
+                2.1,
+                1.6,
+                -4.0,
+                9.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حصة الإيرادات حسب طريقة الدفع",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [طريقة الدفع] AS label, SUM([إجمالي السعر]) AS value FROM {orders} WHERE [طريقة الدفع] IS NOT NULL GROUP BY [طريقة الدفع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة خصم",
+              "نقدًا",
+              "دفع إلكتروني",
+              "بطاقة ائتمان"
+            ],
+            "values": [
+              362,
+              376,
+              367,
+              375
+            ]
+          }
+        },
+        {
+          "title": "الإيرادات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([إجمالي السعر]) AS [الإيرادات] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "الفئة",
+          "yKey": "الإيرادات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "إلكترونيات",
+              "ديكورات",
+              "ألعاب",
+              "أغذية",
+              "ملابس"
+            ],
+            "series": [
+              [
+                305,
+                298,
+                297,
+                292,
+                288
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيرادات حسب طريقة الدفع والفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [طريقة الدفع] AS [طريقة الدفع], SUM(CASE WHEN [الفئة] = N'ملابس' THEN [إجمالي السعر] ELSE 0 END) AS [ملابس], SUM(CASE WHEN [الفئة] = N'إلكترونيات' THEN [إجمالي السعر] ELSE 0 END) AS [إلكترونيات], SUM(CASE WHEN [الفئة] = N'أغذية' THEN [إجمالي السعر] ELSE 0 END) AS [أغذية], SUM(CASE WHEN [الفئة] = N'ألعاب' THEN [إجمالي السعر] ELSE 0 END) AS [ألعاب], SUM(CASE WHEN [الفئة] = N'ديكورات' THEN [إجمالي السعر] ELSE 0 END) AS [ديكورات] FROM {orders} WHERE [طريقة الدفع] IS NOT NULL GROUP BY [طريقة الدفع] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "طريقة الدفع",
+          "series": [
+            {
+              "key": "ملابس",
+              "label": "ملابس"
+            },
+            {
+              "key": "إلكترونيات",
+              "label": "إلكترونيات"
+            },
+            {
+              "key": "أغذية",
+              "label": "أغذية"
+            },
+            {
+              "key": "ألعاب",
+              "label": "ألعاب"
+            },
+            {
+              "key": "ديكورات",
+              "label": "ديكورات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "بطاقة خصم",
+              "نقدًا",
+              "دفع إلكتروني",
+              "بطاقة ائتمان"
+            ],
+            "series": [
+              [
+                70,
+                72,
+                71,
+                73
+              ],
+              [
+                74,
+                77,
+                75,
+                79
+              ],
+              [
+                71,
+                74,
+                72,
+                75
+              ],
+              [
+                73,
+                77,
+                75,
+                74
+              ],
+              [
+                74,
+                76,
+                74,
+                74
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المقاييس التسويقية والتشغيلية",
+      "widgets": [
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "5,920"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG(1.0 * [رضا العميل]) AS value FROM {orders}",
+          "sample": {
+            "value": "3.1",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "نسبة العملاء الراضين",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة العملاء الراضين' AS label, 100.0 * SUM(CASE WHEN [رضا العميل] >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT([رضا العميل]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "40.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الطلبات عبر الإنترنت",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة الطلبات عبر الإنترنت' AS label, 100.0 * SUM(CASE WHEN [طلب عبر الإنترنت] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "52.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], AVG(1.0 * [رضا العميل]) AS [متوسط الرضا] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "الفئة",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "إلكترونيات",
+              "ألعاب",
+              "ديكورات",
+              "أغذية",
+              "ملابس"
+            ],
+            "series": [
+              [
+                3.18,
+                3.12,
+                3.09,
+                3.05,
+                3.01
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء حسب طريقة الطلب",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 2 [طلب عبر الإنترنت] AS [طلب عبر الإنترنت], AVG(1.0 * [رضا العميل]) AS [متوسط الرضا] FROM {orders} WHERE [طلب عبر الإنترنت] IS NOT NULL GROUP BY [طلب عبر الإنترنت] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "طلب عبر الإنترنت",
+          "yKey": "متوسط الرضا",
+          "sample": {
+            "x": [
+              "نعم",
+              "لا"
+            ],
+            "series": [
+              [
+                3.14,
+                3.04
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الطلبات عبر الإنترنت حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [الفئة] AS label, COUNT(*) AS value FROM {orders} WHERE [الفئة] IS NOT NULL AND [طلب عبر الإنترنت] = N'نعم' GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "إلكترونيات",
+              "ألعاب",
+              "ديكورات",
+              "أغذية",
+              "ملابس"
+            ],
+            "values": [
+              641,
+              625,
+              618,
+              612,
+              618
+            ]
+          }
+        },
+        {
+          "title": "مستوى الرضا حسب طريقة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 5 CAST(CAST([رضا العميل] AS INT) AS NVARCHAR(2)) AS [درجة الرضا], SUM(CASE WHEN [طريقة الشحن] = N'سريع' THEN 1 ELSE 0 END) AS [سريع], SUM(CASE WHEN [طريقة الشحن] = N'استلام من المتجر' THEN 1 ELSE 0 END) AS [استلام من المتجر], SUM(CASE WHEN [طريقة الشحن] = N'ليلي' THEN 1 ELSE 0 END) AS [ليلي], SUM(CASE WHEN [طريقة الشحن] = N'عادي' THEN 1 ELSE 0 END) AS [عادي] FROM {orders} WHERE [رضا العميل] IS NOT NULL GROUP BY CAST([رضا العميل] AS INT) ORDER BY CAST([رضا العميل] AS INT)",
+          "xKey": "درجة الرضا",
+          "series": [
+            {
+              "key": "سريع",
+              "label": "سريع"
+            },
+            {
+              "key": "استلام من المتجر",
+              "label": "استلام من المتجر"
+            },
+            {
+              "key": "ليلي",
+              "label": "ليلي"
+            },
+            {
+              "key": "عادي",
+              "label": "عادي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                218,
+                224,
+                211,
+                220,
+                190
+              ],
+              [
+                560,
+                542,
+                541,
+                553,
+                518
+              ],
+              [
+                218,
+                221,
+                222,
+                225,
+                227
+              ],
+              [
+                232,
+                205,
+                207,
+                210,
+                220
+              ]
+            ]
+          }
+        },
+        {
+          "title": "طرق الشحن حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 6 CASE WHEN [عمر العميل] < 25 THEN N'أقل من 25' WHEN [عمر العميل] < 35 THEN N'25–34' WHEN [عمر العميل] < 45 THEN N'35–44' WHEN [عمر العميل] < 55 THEN N'45–54' ELSE N'55 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [طريقة الشحن] = N'سريع' THEN 1 ELSE 0 END) AS [سريع], SUM(CASE WHEN [طريقة الشحن] = N'استلام من المتجر' THEN 1 ELSE 0 END) AS [استلام من المتجر], SUM(CASE WHEN [طريقة الشحن] = N'ليلي' THEN 1 ELSE 0 END) AS [ليلي], SUM(CASE WHEN [طريقة الشحن] = N'عادي' THEN 1 ELSE 0 END) AS [عادي] FROM {orders} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 25 THEN N'أقل من 25' WHEN [عمر العميل] < 35 THEN N'25–34' WHEN [عمر العميل] < 45 THEN N'35–44' WHEN [عمر العميل] < 55 THEN N'45–54' ELSE N'55 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "سريع",
+              "label": "سريع"
+            },
+            {
+              "key": "استلام من المتجر",
+              "label": "استلام من المتجر"
+            },
+            {
+              "key": "ليلي",
+              "label": "ليلي"
+            },
+            {
+              "key": "عادي",
+              "label": "عادي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55 فأكثر"
+            ],
+            "series": [
+              [
+                160,
+                232,
+                228,
+                226,
+                217
+              ],
+              [
+                402,
+                568,
+                571,
+                560,
+                553
+              ],
+              [
+                166,
+                226,
+                229,
+                224,
+                268
+              ],
+              [
+                150,
+                220,
+                231,
+                229,
+                244
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط عمر العميل حسب طريقة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 4 [طريقة الشحن] AS [طريقة الشحن], AVG(1.0 * [عمر العميل]) AS [متوسط العمر] FROM {orders} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY [متوسط العمر] DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "متوسط العمر",
+          "sample": {
+            "x": [
+              "ليلي",
+              "عادي",
+              "استلام من المتجر",
+              "سريع"
+            ],
+            "series": [
+              [
+                42.6,
+                41.9,
+                41.1,
+                40.4
+              ]
+            ],
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء حسب طريقة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 4 [طريقة الشحن] AS [طريقة الشحن], AVG(1.0 * [رضا العميل]) AS [متوسط الرضا] FROM {orders} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY [متوسط الرضا] DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "متوسط الرضا",
+          "sample": {
+            "x": [
+              "ليلي",
+              "عادي",
+              "استلام من المتجر",
+              "سريع"
+            ],
+            "series": [
+              [
+                3.16,
+                3.1,
+                3.07,
+                3.03
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ملخص الأداء حسب الفئة",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], COUNT(*) AS [عدد الطلبات], SUM([إجمالي السعر]) AS [الإيرادات], SUM([إجمالي السعر]) / NULLIF(COUNT(*), 0) AS [متوسط قيمة الطلب], AVG(1.0 * [رضا العميل]) AS [متوسط الرضا], 100.0 * SUM(CASE WHEN [طلب عبر الإنترنت] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الطلب عبر الإنترنت] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "عدد الطلبات",
+                "number"
+              ],
+              [
+                "الإيرادات",
+                "number"
+              ],
+              [
+                "متوسط قيمة الطلب",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "نسبة الطلب عبر الإنترنت",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "إلكترونيات",
+                "1,210",
+                "305,000",
+                "252",
+                "3.18",
+                "53.0"
+              ],
+              [
+                "ديكورات",
+                "1,188",
+                "298,000",
+                "251",
+                "3.09",
+                "52.0"
+              ],
+              [
+                "ألعاب",
+                "1,186",
+                "297,000",
+                "250",
+                "3.12",
+                "52.7"
+              ],
+              [
+                "أغذية",
+                "1,170",
+                "292,000",
+                "250",
+                "3.05",
+                "52.3"
+              ],
+              [
+                "ملابس",
+                "1,166",
+                "288,000",
+                "247",
+                "3.01",
+                "53.0"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

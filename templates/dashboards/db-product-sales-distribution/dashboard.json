@@ -1,0 +1,1022 @@
+{
+  "id": "db-product-sales-distribution",
+  "category": "retail",
+  "name": "مبيعات المنتجات وقنوات التوزيع وحصة السوق",
+  "nameEn": "Product Sales, Distribution Channels & Market Share",
+  "description": "قيمة المبيعات وكميتها ومتوسط سعر الكيلو، وأعلى الأصناف والعلامات، والتوزيع حسب الفئة والمصنّع ونوع العبوة وقناة التوزيع، والتغير ربعًا بربع",
+  "descriptionEn": "Sales value and volume, average price per kg, top items and brands, breakdown by category, manufacturer, package type and channel, and quarter-over-quarter change",
+  "similar": [],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "سجل المبيعات",
+      "grain": "مبيعات صنف واحد في قناة توزيع واحدة خلال شهر لكل صف (من بيانات المبيعات أو أبحاث السوق)",
+      "columns": [
+        {
+          "name": "تاريخ الفترة",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر المبيعات."
+        },
+        {
+          "name": "الصنف",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم الصنف أو المنتج."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "العلامة التجارية للصنف."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "المخبوزات",
+            "الحلوى",
+            "رقائق ووجبات خفيفة",
+            "ألواح الشوكولاتة"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "المصنّع",
+          "type": "text",
+          "concept": "supplier",
+          "note": "الشركة المصنّعة."
+        },
+        {
+          "name": "نوع العبوة",
+          "type": "text",
+          "note": "نوع التغليف (كيس، علبة ورقية، أنبوب، غير مغلّف…)."
+        },
+        {
+          "name": "نوع المنتج",
+          "type": "text",
+          "note": "النوع الفرعي للمنتج داخل الفئة."
+        },
+        {
+          "name": "قناة التوزيع",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "المتاجر الصغيرة والمتخصصة",
+            "سلاسل السوبرماركت"
+          ],
+          "note": "قناة البيع."
+        },
+        {
+          "name": "قيمة المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المبيعات بعملة البيانات."
+        },
+        {
+          "name": "الكمية بالكيلو",
+          "type": "number",
+          "concept": "quantity",
+          "note": "الكمية المبيعة بالكيلوغرام."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الفترة",
+      "table": "sales",
+      "column": "تاريخ الفترة"
+    },
+    {
+      "label": "الفئة",
+      "table": "sales",
+      "column": "الفئة"
+    },
+    {
+      "label": "قناة التوزيع",
+      "table": "sales",
+      "column": "قناة التوزيع"
+    },
+    {
+      "label": "نوع المنتج",
+      "table": "sales",
+      "column": "نوع المنتج"
+    },
+    {
+      "label": "المصنّع",
+      "table": "sales",
+      "column": "المصنّع"
+    },
+    {
+      "label": "العلامة التجارية",
+      "table": "sales",
+      "column": "العلامة التجارية"
+    },
+    {
+      "label": "الصنف",
+      "table": "sales",
+      "column": "الصنف"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المبيعات",
+      "widgets": [
+        {
+          "title": "قيمة المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'قيمة المبيعات' AS label, SUM([قيمة المبيعات]) AS value FROM {sales}",
+          "sample": {
+            "value": "184.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية المبيعة بالكيلو",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الكمية المبيعة بالكيلو' AS label, SUM([الكمية بالكيلو]) AS value FROM {sales}",
+          "sample": {
+            "value": "23.1",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط سعر الكيلو",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط سعر الكيلو' AS label, SUM([قيمة المبيعات]) / NULLIF(SUM([الكمية بالكيلو]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "7.99",
+            "unit": "للكيلو"
+          }
+        },
+        {
+          "title": "نمو قيمة المبيعات ربعًا بربع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT N'نمو قيمة المبيعات ربعًا بربع' AS label, 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[قيمة المبيعات] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END), 0) AS value FROM {sales} s CROSS JOIN b",
+          "sample": {
+            "value": "13.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد العلامات التجارية",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد العلامات التجارية' AS label, COUNT(DISTINCT [العلامة التجارية]) AS value FROM {sales}",
+          "sample": {
+            "value": "640"
+          }
+        },
+        {
+          "title": "عدد الأصناف",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد الأصناف' AS label, COUNT(DISTINCT [الصنف]) AS value FROM {sales}",
+          "sample": {
+            "value": "715"
+          }
+        },
+        {
+          "title": "عدد المصنّعين",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد المصنّعين' AS label, COUNT(DISTINCT [المصنّع]) AS value FROM {sales}",
+          "sample": {
+            "value": "7"
+          }
+        },
+        {
+          "title": "نمو الكمية ربعًا بربع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT N'نمو الكمية ربعًا بربع' AS label, 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END), 0) AS value FROM {sales} s CROSS JOIN b",
+          "sample": {
+            "value": "11.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 CONCAT(YEAR([تاريخ الفترة]), N'-ر', DATEPART(QUARTER, [تاريخ الفترة])) AS [الربع], SUM([قيمة المبيعات]) AS [قيمة المبيعات] FROM {sales} WHERE [تاريخ الفترة] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الفترة]), N'-ر', DATEPART(QUARTER, [تاريخ الفترة])) ORDER BY MIN([تاريخ الفترة])",
+          "xKey": "الربع",
+          "yKey": "قيمة المبيعات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                20.1,
+                20.6,
+                21.3,
+                22.4,
+                23.0,
+                24.2,
+                25.3,
+                27.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الاتجاه الشهري لقيمة المبيعات",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 36 FORMAT([تاريخ الفترة], 'yyyy-MM') AS [الشهر], SUM([قيمة المبيعات]) AS [قيمة المبيعات] FROM {sales} WHERE [تاريخ الفترة] IS NOT NULL GROUP BY FORMAT([تاريخ الفترة], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "قيمة المبيعات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                8.2,
+                8.4,
+                8.7,
+                8.9,
+                9.1,
+                9.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 أصناف بقيمة المبيعات",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [الصنف] AS [الصنف], SUM([قيمة المبيعات]) AS [قيمة المبيعات] FROM {sales} WHERE [الصنف] IS NOT NULL GROUP BY [الصنف] ORDER BY SUM([قيمة المبيعات]) DESC",
+          "xKey": "الصنف",
+          "yKey": "قيمة المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                6.1,
+                4.3,
+                3.4,
+                2.9,
+                2.8,
+                2.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 علامات تجارية بقيمة المبيعات",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [العلامة التجارية] AS [العلامة التجارية], SUM([قيمة المبيعات]) AS [قيمة المبيعات] FROM {sales} WHERE [العلامة التجارية] IS NOT NULL GROUP BY [العلامة التجارية] ORDER BY SUM([قيمة المبيعات]) DESC",
+          "xKey": "العلامة التجارية",
+          "yKey": "قيمة المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ"
+            ],
+            "series": [
+              [
+                33.8,
+                18.1,
+                16.9,
+                12.6,
+                11.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الفئات والقنوات والمصنّعون",
+      "widgets": [
+        {
+          "title": "قيمة المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'قيمة المبيعات' AS label, SUM([قيمة المبيعات]) AS value FROM {sales}",
+          "sample": {
+            "value": "184.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية المبيعة بالكيلو",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الكمية المبيعة بالكيلو' AS label, SUM([الكمية بالكيلو]) AS value FROM {sales}",
+          "sample": {
+            "value": "23.1",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط سعر الكيلو",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط سعر الكيلو' AS label, SUM([قيمة المبيعات]) / NULLIF(SUM([الكمية بالكيلو]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "7.99",
+            "unit": "للكيلو"
+          }
+        },
+        {
+          "title": "نمو قيمة المبيعات ربعًا بربع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT N'نمو قيمة المبيعات ربعًا بربع' AS label, 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[قيمة المبيعات] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END), 0) AS value FROM {sales} s CROSS JOIN b",
+          "sample": {
+            "value": "13.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [الفئة] AS label, SUM([قيمة المبيعات]) AS value FROM {sales} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المخبوزات",
+              "الحلوى",
+              "رقائق ووجبات خفيفة",
+              "ألواح الشوكولاتة"
+            ],
+            "values": [
+              71.0,
+              19.8,
+              84.1,
+              9.7
+            ]
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب قناة التوزيع",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [قناة التوزيع] AS label, SUM([قيمة المبيعات]) AS value FROM {sales} WHERE [قناة التوزيع] IS NOT NULL GROUP BY [قناة التوزيع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المتاجر الصغيرة والمتخصصة",
+              "سلاسل السوبرماركت"
+            ],
+            "values": [
+              146.2,
+              38.4
+            ]
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب المصنّع",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [المصنّع] AS label, SUM([قيمة المبيعات]) AS value FROM {sales} WHERE [المصنّع] IS NOT NULL GROUP BY [المصنّع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أخرى",
+              "المصنّع أ",
+              "المصنّع ب",
+              "المصنّع ج",
+              "المصنّع د",
+              "المصنّع هـ"
+            ],
+            "values": [
+              76.3,
+              60.8,
+              18.0,
+              13.6,
+              12.2,
+              3.7
+            ]
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب نوع العبوة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [نوع العبوة] AS label, SUM([قيمة المبيعات]) AS value FROM {sales} WHERE [نوع العبوة] IS NOT NULL GROUP BY [نوع العبوة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "كيس",
+              "غير مغلّف",
+              "تغليف مرن",
+              "علبة ورقية",
+              "أنبوب",
+              "أخرى"
+            ],
+            "values": [
+              84.9,
+              32.3,
+              22.1,
+              17.4,
+              15.0,
+              12.9
+            ]
+          }
+        },
+        {
+          "title": "الكمية بالكيلو حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([الكمية بالكيلو]) AS [الكمية بالكيلو] FROM {sales} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([الكمية بالكيلو]) DESC",
+          "xKey": "الفئة",
+          "yKey": "الكمية بالكيلو",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المخبوزات",
+              "رقائق ووجبات خفيفة",
+              "الحلوى",
+              "ألواح الشوكولاتة"
+            ],
+            "series": [
+              [
+                10.4,
+                8.2,
+                3.5,
+                1.0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نمو قيمة المبيعات ربعًا بربع حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT TOP 10 s.[الفئة] AS [الفئة], 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[قيمة المبيعات] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END), 0) AS [نسبة النمو] FROM {sales} s CROSS JOIN b WHERE s.[الفئة] IS NOT NULL GROUP BY s.[الفئة] ORDER BY s.[الفئة]",
+          "xKey": "الفئة",
+          "yKey": "نسبة النمو",
+          "sample": {
+            "x": [
+              "المخبوزات",
+              "الحلوى",
+              "رقائق ووجبات خفيفة",
+              "ألواح الشوكولاتة"
+            ],
+            "series": [
+              [
+                14.2,
+                9.6,
+                13.1,
+                15.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو قيمة المبيعات ربعًا بربع حسب قناة التوزيع",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT TOP 10 s.[قناة التوزيع] AS [قناة التوزيع], 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[قيمة المبيعات] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END), 0) AS [نسبة النمو] FROM {sales} s CROSS JOIN b WHERE s.[قناة التوزيع] IS NOT NULL GROUP BY s.[قناة التوزيع] ORDER BY s.[قناة التوزيع]",
+          "xKey": "قناة التوزيع",
+          "yKey": "نسبة النمو",
+          "sample": {
+            "x": [
+              "المتاجر الصغيرة والمتخصصة",
+              "سلاسل السوبرماركت"
+            ],
+            "series": [
+              [
+                13.9,
+                12.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المبيعات حسب نوع العبوة والفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [نوع العبوة] AS [نوع العبوة], SUM(CASE WHEN [الفئة] = N'المخبوزات' THEN [قيمة المبيعات] ELSE 0 END) AS [المخبوزات], SUM(CASE WHEN [الفئة] = N'الحلوى' THEN [قيمة المبيعات] ELSE 0 END) AS [الحلوى], SUM(CASE WHEN [الفئة] = N'رقائق ووجبات خفيفة' THEN [قيمة المبيعات] ELSE 0 END) AS [رقائق ووجبات خفيفة], SUM(CASE WHEN [الفئة] = N'ألواح الشوكولاتة' THEN [قيمة المبيعات] ELSE 0 END) AS [ألواح الشوكولاتة] FROM {sales} WHERE [نوع العبوة] IS NOT NULL GROUP BY [نوع العبوة] ORDER BY SUM([قيمة المبيعات]) DESC",
+          "xKey": "نوع العبوة",
+          "series": [
+            {
+              "key": "المخبوزات",
+              "label": "المخبوزات"
+            },
+            {
+              "key": "الحلوى",
+              "label": "الحلوى"
+            },
+            {
+              "key": "رقائق ووجبات خفيفة",
+              "label": "رقائق ووجبات خفيفة"
+            },
+            {
+              "key": "ألواح الشوكولاتة",
+              "label": "ألواح الشوكولاتة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "كيس",
+              "غير مغلّف",
+              "تغليف مرن",
+              "علبة ورقية"
+            ],
+            "series": [
+              [
+                12.1,
+                14.5,
+                21.2,
+                17.1
+              ],
+              [
+                0,
+                17.8,
+                0,
+                0
+              ],
+              [
+                72.8,
+                0,
+                0.9,
+                0.3
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية حسب المصنّع والفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [المصنّع] AS [المصنّع], SUM(CASE WHEN [الفئة] = N'المخبوزات' THEN [الكمية بالكيلو] ELSE 0 END) AS [المخبوزات], SUM(CASE WHEN [الفئة] = N'الحلوى' THEN [الكمية بالكيلو] ELSE 0 END) AS [الحلوى], SUM(CASE WHEN [الفئة] = N'رقائق ووجبات خفيفة' THEN [الكمية بالكيلو] ELSE 0 END) AS [رقائق ووجبات خفيفة], SUM(CASE WHEN [الفئة] = N'ألواح الشوكولاتة' THEN [الكمية بالكيلو] ELSE 0 END) AS [ألواح الشوكولاتة] FROM {sales} WHERE [المصنّع] IS NOT NULL GROUP BY [المصنّع] ORDER BY SUM([الكمية بالكيلو]) DESC",
+          "xKey": "المصنّع",
+          "series": [
+            {
+              "key": "المخبوزات",
+              "label": "المخبوزات"
+            },
+            {
+              "key": "الحلوى",
+              "label": "الحلوى"
+            },
+            {
+              "key": "رقائق ووجبات خفيفة",
+              "label": "رقائق ووجبات خفيفة"
+            },
+            {
+              "key": "ألواح الشوكولاتة",
+              "label": "ألواح الشوكولاتة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أخرى",
+              "المصنّع أ",
+              "المصنّع ب",
+              "المصنّع ج"
+            ],
+            "series": [
+              [
+                4.6,
+                3.4,
+                2.0,
+                0
+              ],
+              [
+                2.4,
+                0.8,
+                0.3,
+                0
+              ],
+              [
+                2.3,
+                3.5,
+                0.5,
+                2.1
+              ],
+              [
+                0.2,
+                0.1,
+                0.1,
+                0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء الأصناف والعلامات",
+      "widgets": [
+        {
+          "title": "قيمة المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'قيمة المبيعات' AS label, SUM([قيمة المبيعات]) AS value FROM {sales}",
+          "sample": {
+            "value": "184.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الكمية المبيعة بالكيلو",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الكمية المبيعة بالكيلو' AS label, SUM([الكمية بالكيلو]) AS value FROM {sales}",
+          "sample": {
+            "value": "23.1",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نمو قيمة المبيعات ربعًا بربع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT N'نمو قيمة المبيعات ربعًا بربع' AS label, 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[قيمة المبيعات] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[قيمة المبيعات] END), 0) AS value FROM {sales} s CROSS JOIN b",
+          "sample": {
+            "value": "13.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الكمية ربعًا بربع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT N'نمو الكمية ربعًا بربع' AS label, 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END), 0) AS value FROM {sales} s CROSS JOIN b",
+          "sample": {
+            "value": "11.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة المبيعات الربعية حسب الفئة",
+          "type": "line",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT TOP 20 CONCAT(YEAR([تاريخ الفترة]), N'-ر', DATEPART(QUARTER, [تاريخ الفترة])) AS [الربع], SUM(CASE WHEN [الفئة] = N'المخبوزات' THEN [قيمة المبيعات] ELSE 0 END) AS [المخبوزات], SUM(CASE WHEN [الفئة] = N'الحلوى' THEN [قيمة المبيعات] ELSE 0 END) AS [الحلوى], SUM(CASE WHEN [الفئة] = N'رقائق ووجبات خفيفة' THEN [قيمة المبيعات] ELSE 0 END) AS [رقائق ووجبات خفيفة], SUM(CASE WHEN [الفئة] = N'ألواح الشوكولاتة' THEN [قيمة المبيعات] ELSE 0 END) AS [ألواح الشوكولاتة] FROM {sales} WHERE [تاريخ الفترة] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الفترة]), N'-ر', DATEPART(QUARTER, [تاريخ الفترة])) ORDER BY MIN([تاريخ الفترة])",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "المخبوزات",
+              "label": "المخبوزات"
+            },
+            {
+              "key": "الحلوى",
+              "label": "الحلوى"
+            },
+            {
+              "key": "رقائق ووجبات خفيفة",
+              "label": "رقائق ووجبات خفيفة"
+            },
+            {
+              "key": "ألواح الشوكولاتة",
+              "label": "ألواح الشوكولاتة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                8.4,
+                8.7,
+                9.1,
+                9.8
+              ],
+              [
+                2.3,
+                2.5,
+                2.4,
+                2.9
+              ],
+              [
+                10.0,
+                10.9,
+                11.6,
+                12.6
+              ],
+              [
+                1.2,
+                1.1,
+                1.2,
+                1.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أداء الأصناف",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [الصنف] AS [الصنف], MAX([الفئة]) AS [الفئة], MAX([نوع العبوة]) AS [نوع العبوة], MAX([المصنّع]) AS [المصنّع], SUM([قيمة المبيعات]) AS [قيمة المبيعات], SUM([الكمية بالكيلو]) AS [الكمية بالكيلو], SUM([قيمة المبيعات]) / NULLIF(SUM([الكمية بالكيلو]), 0) AS [سعر الكيلو] FROM {sales} WHERE [الصنف] IS NOT NULL GROUP BY [الصنف] ORDER BY SUM([قيمة المبيعات]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصنف",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "نوع العبوة",
+                "text"
+              ],
+              [
+                "المصنّع",
+                "text"
+              ],
+              [
+                "قيمة المبيعات",
+                "number"
+              ],
+              [
+                "الكمية بالكيلو",
+                "number"
+              ],
+              [
+                "سعر الكيلو",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "رقائق ووجبات خفيفة",
+                "كيس",
+                "المصنّع أ",
+                "6,120,000",
+                "674,000",
+                "9.08"
+              ],
+              [
+                "المنتج ب",
+                "رقائق ووجبات خفيفة",
+                "كيس",
+                "أخرى",
+                "4,310,000",
+                "402,000",
+                "10.72"
+              ],
+              [
+                "المنتج ج",
+                "المخبوزات",
+                "تغليف مرن",
+                "المصنّع ب",
+                "3,420,000",
+                "612,000",
+                "5.59"
+              ],
+              [
+                "المنتج د",
+                "الحلوى",
+                "غير مغلّف",
+                "أخرى",
+                "2,880,000",
+                "251,000",
+                "11.47"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العلامات التجارية: الربع الحالي مقابل السابق",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT TOP 15 s.[العلامة التجارية] AS [العلامة التجارية], SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) AS [كمية الربع الحالي], SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END) AS [كمية الربع السابق], SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END) AS [التغير], 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END), 0) AS [نسبة التغير] FROM {sales} s CROSS JOIN b WHERE s.[العلامة التجارية] IS NOT NULL GROUP BY s.[العلامة التجارية] ORDER BY SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "العلامة التجارية",
+                "text"
+              ],
+              [
+                "كمية الربع الحالي",
+                "number"
+              ],
+              [
+                "كمية الربع السابق",
+                "number"
+              ],
+              [
+                "التغير",
+                "number"
+              ],
+              [
+                "نسبة التغير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العلامة أ",
+                "1,240,000",
+                "1,105,000",
+                "135,000",
+                "12.2"
+              ],
+              [
+                "العلامة ب",
+                "1,128,000",
+                "998,000",
+                "130,000",
+                "13.0"
+              ],
+              [
+                "العلامة ج",
+                "812,000",
+                "701,000",
+                "111,000",
+                "15.8"
+              ],
+              [
+                "العلامة د",
+                "655,000",
+                "590,000",
+                "65,000",
+                "11.0"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكبر الأصناف نموًا في الكمية",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "WITH b AS (SELECT DATEFROMPARTS(YEAR(MAX([تاريخ الفترة])), (DATEPART(QUARTER, MAX([تاريخ الفترة])) - 1) * 3 + 1, 1) AS cq FROM {sales}) SELECT TOP 15 s.[الصنف] AS [الصنف], MAX(s.[نوع العبوة]) AS [نوع العبوة], MAX(s.[المصنّع]) AS [المصنّع], SUM(s.[الكمية بالكيلو]) AS [إجمالي الكمية], SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END) AS [تغير الكمية], 100.0 * (SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END)) / NULLIF(SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END), 0) AS [نسبة التغير] FROM {sales} s CROSS JOIN b WHERE s.[الصنف] IS NOT NULL GROUP BY s.[الصنف] ORDER BY SUM(CASE WHEN s.[تاريخ الفترة] >= b.cq THEN s.[الكمية بالكيلو] END) - SUM(CASE WHEN s.[تاريخ الفترة] >= DATEADD(QUARTER, -1, b.cq) AND s.[تاريخ الفترة] < b.cq THEN s.[الكمية بالكيلو] END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصنف",
+                "text"
+              ],
+              [
+                "نوع العبوة",
+                "text"
+              ],
+              [
+                "المصنّع",
+                "text"
+              ],
+              [
+                "إجمالي الكمية",
+                "number"
+              ],
+              [
+                "تغير الكمية",
+                "number"
+              ],
+              [
+                "نسبة التغير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج هـ",
+                "كيس",
+                "المصنّع أ",
+                "198,400",
+                "51,200",
+                "26.4"
+              ],
+              [
+                "المنتج و",
+                "كيس",
+                "المصنّع أ",
+                "204,300",
+                "48,900",
+                "24.1"
+              ],
+              [
+                "المنتج ز",
+                "تغليف مرن",
+                "المصنّع ب",
+                "588,100",
+                "41,300",
+                "7.6"
+              ],
+              [
+                "المنتج ح",
+                "غير مغلّف",
+                "أخرى",
+                "236,500",
+                "33,800",
+                "16.7"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

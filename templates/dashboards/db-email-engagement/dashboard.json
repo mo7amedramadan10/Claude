@@ -1,0 +1,409 @@
+{
+  "id": "db-email-engagement",
+  "category": "marketing",
+  "name": "تحليل حجم البريد الإلكتروني والتفاعل معه",
+  "nameEn": "Email Volume & Engagement Analysis",
+  "description": "حجم الرسائل حسب اليوم وساعات العمل والجهاز، ونسبة الفتح، والرسائل المفتوحة وغير المفتوحة، والاتجاه اليومي",
+  "descriptionEn": "Email volume by weekday, work hours and device, open rate, opened vs unopened emails and the daily trend",
+  "similar": [],
+  "tables": [
+    {
+      "key": "emails",
+      "name": "سجل الرسائل",
+      "grain": "رسالة بريد إلكتروني واحدة لكل صف (من نظام البريد أو التحليلات)",
+      "columns": [
+        {
+          "name": "رقم الرسالة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الرسالة في نظام البريد."
+        },
+        {
+          "name": "تاريخ الإرسال",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إرسال الرسالة."
+        },
+        {
+          "name": "يوم الأسبوع",
+          "type": "text",
+          "values": [
+            "الأحد",
+            "الاثنين",
+            "الثلاثاء",
+            "الأربعاء",
+            "الخميس",
+            "الجمعة",
+            "السبت"
+          ],
+          "note": "يوم الأسبوع الذي أُرسلت فيه الرسالة."
+        },
+        {
+          "name": "ضمن ساعات العمل",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرسلت الرسالة خلال ساعات الدوام الرسمي."
+        },
+        {
+          "name": "ضمن أيام العمل",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرسلت الرسالة في يوم عمل رسمي."
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "values": [
+            "سطح المكتب",
+            "الجوال"
+          ],
+          "note": "الجهاز الذي أُرسلت أو فُتحت منه الرسالة."
+        },
+        {
+          "name": "حالة الفتح",
+          "type": "text",
+          "values": [
+            "مفتوحة",
+            "غير مفتوحة"
+          ],
+          "note": "هل فتح المستلم الرسالة."
+        },
+        {
+          "name": "الموضوع",
+          "type": "text",
+          "note": "تصنيف موضوع الرسالة (اجتماعات، تقارير، طلبات…)."
+        },
+        {
+          "name": "المشاعر",
+          "type": "text",
+          "values": [
+            "إيجابية",
+            "محايدة",
+            "سلبية"
+          ],
+          "note": "تصنيف نبرة الرسالة من أداة تحليل النصوص."
+        },
+        {
+          "name": "قسم المرسل",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة التي يتبع لها المرسل."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإرسال",
+      "table": "emails",
+      "column": "تاريخ الإرسال"
+    },
+    {
+      "label": "الجهاز",
+      "table": "emails",
+      "column": "الجهاز"
+    },
+    {
+      "label": "قسم المرسل",
+      "table": "emails",
+      "column": "قسم المرسل"
+    },
+    {
+      "label": "الموضوع",
+      "table": "emails",
+      "column": "الموضوع"
+    },
+    {
+      "label": "المشاعر",
+      "table": "emails",
+      "column": "المشاعر"
+    }
+  ],
+  "pages": [
+    {
+      "name": "حجم الرسائل والفتح",
+      "widgets": [
+        {
+          "title": "إجمالي الرسائل",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'إجمالي الرسائل' AS label, COUNT(DISTINCT [رقم الرسالة]) AS value FROM {emails}",
+          "sample": {
+            "value": "1,248"
+          }
+        },
+        {
+          "title": "نسبة الفتح",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الفتح' AS label, 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": "90.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرسائل المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الرسائل المفتوحة' AS label, SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) AS value FROM {emails}",
+          "sample": {
+            "value": "1,131"
+          }
+        },
+        {
+          "title": "الرسائل غير المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الرسائل غير المفتوحة' AS label, SUM(CASE WHEN [حالة الفتح] = N'غير مفتوحة' THEN 1 ELSE 0 END) AS value FROM {emails}",
+          "sample": {
+            "value": "117"
+          }
+        },
+        {
+          "title": "حجم الرسائل حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 7 [يوم الأسبوع] AS [اليوم], COUNT(*) AS [عدد الرسائل] FROM {emails} WHERE [يوم الأسبوع] IS NOT NULL GROUP BY [يوم الأسبوع] ORDER BY COUNT(*) DESC",
+          "xKey": "اليوم",
+          "yKey": "عدد الرسائل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "السبت",
+              "الجمعة"
+            ],
+            "series": [
+              [
+                262,
+                248,
+                236,
+                221,
+                195,
+                51,
+                35
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب ساعات العمل",
+          "type": "pie",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT [ضمن ساعات العمل] AS label, COUNT(*) AS value FROM {emails} WHERE [ضمن ساعات العمل] IS NOT NULL GROUP BY [ضمن ساعات العمل] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "نعم",
+              "لا"
+            ],
+            "values": [
+              1012,
+              236
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب أيام العمل",
+          "type": "pie",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT [ضمن أيام العمل] AS label, COUNT(*) AS value FROM {emails} WHERE [ضمن أيام العمل] IS NOT NULL GROUP BY [ضمن أيام العمل] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "نعم",
+              "لا"
+            ],
+            "values": [
+              1162,
+              86
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب الجهاز",
+          "type": "pie",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT [الجهاز] AS label, COUNT(*) AS value FROM {emails} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "سطح المكتب",
+              "الجوال"
+            ],
+            "values": [
+              921,
+              327
+            ]
+          }
+        },
+        {
+          "title": "نسبة الفتح حسب الجهاز",
+          "type": "bar",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT TOP 5 [الجهاز] AS [الجهاز], 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الفتح] FROM {emails} WHERE [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY [نسبة الفتح] DESC",
+          "xKey": "الجهاز",
+          "yKey": "نسبة الفتح",
+          "sample": {
+            "x": [
+              "سطح المكتب",
+              "الجوال"
+            ],
+            "series": [
+              [
+                91.8,
+                87.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الفتح حسب ساعات العمل",
+          "type": "bar",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT TOP 5 [ضمن ساعات العمل] AS [ضمن ساعات العمل], 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الفتح] FROM {emails} WHERE [ضمن ساعات العمل] IS NOT NULL GROUP BY [ضمن ساعات العمل] ORDER BY [نسبة الفتح] DESC",
+          "xKey": "ضمن ساعات العمل",
+          "yKey": "نسبة الفتح",
+          "sample": {
+            "x": [
+              "نعم",
+              "لا"
+            ],
+            "series": [
+              [
+                92.4,
+                83.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حجم الرسائل اليومي",
+          "type": "bar",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT d.[اليوم], d.[عدد الرسائل] FROM (SELECT TOP 31 CONVERT(NVARCHAR(10), CAST([تاريخ الإرسال] AS date), 23) AS [اليوم], COUNT(*) AS [عدد الرسائل] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL GROUP BY CAST([تاريخ الإرسال] AS date) ORDER BY CAST([تاريخ الإرسال] AS date) DESC) d ORDER BY d.[اليوم]",
+          "xKey": "اليوم",
+          "yKey": "عدد الرسائل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14"
+            ],
+            "series": [
+              [
+                44,
+                12,
+                8,
+                47,
+                52,
+                49,
+                55,
+                41,
+                10,
+                7,
+                46,
+                58,
+                61,
+                50
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الفتح اليومية",
+          "type": "line",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT d.[اليوم], d.[نسبة الفتح] FROM (SELECT TOP 31 CONVERT(NVARCHAR(10), CAST([تاريخ الإرسال] AS date), 23) AS [اليوم], 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الفتح] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL GROUP BY CAST([تاريخ الإرسال] AS date) ORDER BY CAST([تاريخ الإرسال] AS date) DESC) d ORDER BY d.[اليوم]",
+          "xKey": "اليوم",
+          "yKey": "نسبة الفتح",
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14"
+            ],
+            "series": [
+              [
+                91,
+                88,
+                86,
+                92,
+                93,
+                90,
+                94,
+                89,
+                84,
+                82,
+                91,
+                95,
+                93,
+                90
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    }
+  ]
+}
