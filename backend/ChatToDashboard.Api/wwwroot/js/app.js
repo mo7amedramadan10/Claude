@@ -10097,7 +10097,7 @@ const FF_ANCHOR_FIX = "<script id=\"ff-anchor-fix\">document.addEventListener('c
 // عدّة تعديل النص المباشر داخل إطار المعاينة (تُحقن مع صفحة التصميم المفتوحة فقط، خاملة حتى يُفعَّل الوضع من الشريط):
 // الأم ترسل {jeemEdit:1,type:enable|disable|get}، والإطار يجعل العنصر النصي المنقور قابلًا للتحرير ويعيد {type:dirty|html}.
 // قبل الإرجاع يُنظَّف كل أثر للعدّة (السمات والأنماط والسكربتات المحقونة) فتبقى الصفحة المحفوظة كما لو كُتبت يدويًا.
-const FF_EDIT_KIT = "<script id=\"ff-edit-kit\">(function(){var on=false,dirty=0,cur=null,LIVE='input,select,textarea,#jeem-strip,.jm-bar,[data-jeem-chart],[data-jeem-value]',TAGS='P,H1,H2,H3,H4,H5,H6,LI,TD,TH,SPAN,A,BUTTON,LABEL,SMALL,B,STRONG,EM,I,FIGCAPTION,SUMMARY,DT,DD,BLOCKQUOTE,CAPTION,DIV,TIME,LEGEND'.split(',');function textual(e){if(!e||e===document.body||e===document.documentElement)return null;if(e.closest&&e.closest(LIVE))return null;if(TAGS.indexOf(e.tagName)<0)return textual(e.parentElement);var hasText=false;for(var i=0;i<e.childNodes.length;i++){var n=e.childNodes[i];if(n.nodeType===3&&n.textContent.trim())hasText=true;else if(n.nodeType===1&&!/^(B|I|EM|STRONG|SPAN|A|SMALL|BR|SUP|SUB|MARK|U|S)$/.test(n.tagName))return textual(e.parentElement)}return hasText?e:textual(e.parentElement)}var st=document.createElement('style');st.id='ff-edit-style';st.textContent='[data-ff-editing]{outline:2px solid #2A78D6!important;outline-offset:2px;background:rgba(42,120,214,.06)!important;cursor:text!important}body.ff-edit-on [data-ff-hover]{outline:1px dashed #2A78D6;outline-offset:2px;cursor:text}';function post(m){m.jeemEdit=1;parent.postMessage(m,'*')}function stop(){if(cur){cur.removeAttribute('contenteditable');cur.removeAttribute('data-ff-editing');cur=null}}function onClick(e){if(!on)return;var t=textual(e.target);if(!t)return;e.preventDefault();e.stopPropagation();if(cur===t)return;stop();cur=t;t.setAttribute('contenteditable','true');t.setAttribute('data-ff-editing','1');t.focus()}function onMove(e){if(!on)return;var prev=document.querySelector('[data-ff-hover]');if(prev)prev.removeAttribute('data-ff-hover');var t=textual(e.target);if(t&&t!==cur)t.setAttribute('data-ff-hover','1')}function onInput(e){if(on&&cur&&cur.contains(e.target)){if(!cur.hasAttribute('data-ff-dirty')){cur.setAttribute('data-ff-dirty','1');dirty++}post({type:'dirty',count:dirty})}}function onKey(e){if(!on)return;if(e.key==='Escape'){e.preventDefault();stop();return}if(cur&&(e.key===' '||e.key==='Enter')&&cur.closest('button,[role=button],a,summary')){e.preventDefault();e.stopPropagation();if(e.key===' ')document.execCommand('insertText',false,' ');return}if(cur&&/^(Arrow|PageUp|PageDown|Home|End| $)/.test(e.key))e.stopPropagation()}function enable(){on=true;dirty=0;document.body.classList.add('ff-edit-on');document.head.appendChild(st);document.addEventListener('click',onClick,true);document.addEventListener('mouseover',onMove,true);document.addEventListener('input',onInput,true);document.addEventListener('keydown',onKey,true)}function disable(){on=false;stop();document.body.classList.remove('ff-edit-on');var h=document.querySelector('[data-ff-hover]');if(h)h.removeAttribute('data-ff-hover');if(st.parentNode)st.parentNode.removeChild(st);document.removeEventListener('click',onClick,true);document.removeEventListener('mouseover',onMove,true);document.removeEventListener('input',onInput,true);document.removeEventListener('keydown',onKey,true)}function serialize(keep){disable();var clone=document.documentElement.cloneNode(true);clone.querySelectorAll('[data-jeem-chart]').forEach(function(x){x.innerHTML=''});clone.querySelectorAll('[data-ff-sel]').forEach(function(x){x.removeAttribute('data-ff-sel')});clone.querySelectorAll('.jm-in').forEach(function(x){x.classList.remove('jm-in')});clone.querySelectorAll('.jm-bar').forEach(function(x){x.parentNode.removeChild(x)});if(!keep)clone.querySelectorAll('[data-jeem-target]').forEach(function(x){x.removeAttribute('data-jeem-target')});['#ff-viz-kit','#ff-blocks-kit','#jeem-blocks-css','#jeem-fit-css','#ff-motion-kit','#jeem-motion-css','#jm-controls','#ff-edit-kit','#ff-design-kit','#ff-design-style','#ff-region-mark','#ff-img-kit','#ff-img-style','#ff-img-badge','#ff-nav-kit','#ff-nav-style','#ff-anchor-fix','#ff-edit-style','#ff-slides-kit','#jeem-strip','#jeem-strip-style'].forEach(function(sel){var x=clone.querySelector(sel);if(x)x.parentNode.removeChild(x)});clone.querySelectorAll('[data-jeem-fit],[contenteditable],[data-ff-editing],[data-ff-hover],[data-ff-dirty],[data-ff-img-id],[data-ff-img-hover],[data-ff-img-done],[data-ff-img-kind],[data-ff-navhide]').forEach(function(x){x.removeAttribute('data-jeem-fit');x.removeAttribute('contenteditable');x.removeAttribute('data-ff-editing');x.removeAttribute('data-ff-hover');x.removeAttribute('data-ff-dirty');x.removeAttribute('data-ff-img-id');x.removeAttribute('data-ff-img-hover');x.removeAttribute('data-ff-img-done');x.removeAttribute('data-ff-img-kind');x.removeAttribute('data-ff-navhide')});var dt=document.doctype?'<!DOCTYPE '+document.doctype.name+'>\\n':'<!DOCTYPE html>\\n';return dt+clone.outerHTML}window.addEventListener('message',function(e){var m=e.data;if(!m||m.jeemEdit!==1||e.source!==parent)return;if(m.type==='enable')enable();else if(m.type==='disable')disable();else if(m.type==='get')post({type:'html',html:serialize(m.keepTarget),purpose:m.purpose})})})()<\/script>";
+const FF_EDIT_KIT = "<script id=\"ff-edit-kit\">(function(){var on=false,dirty=0,cur=null,LIVE='input,select,textarea,#jeem-strip,.jm-bar,.jp-close,[data-jeem-chart],[data-jeem-value]',TAGS='P,H1,H2,H3,H4,H5,H6,LI,TD,TH,SPAN,A,BUTTON,LABEL,SMALL,B,STRONG,EM,I,FIGCAPTION,SUMMARY,DT,DD,BLOCKQUOTE,CAPTION,DIV,TIME,LEGEND'.split(',');function textual(e){if(!e||e===document.body||e===document.documentElement)return null;if(e.closest&&e.closest(LIVE))return null;if(TAGS.indexOf(e.tagName)<0)return textual(e.parentElement);var hasText=false;for(var i=0;i<e.childNodes.length;i++){var n=e.childNodes[i];if(n.nodeType===3&&n.textContent.trim())hasText=true;else if(n.nodeType===1&&!/^(B|I|EM|STRONG|SPAN|A|SMALL|BR|SUP|SUB|MARK|U|S)$/.test(n.tagName))return textual(e.parentElement)}return hasText?e:textual(e.parentElement)}var st=document.createElement('style');st.id='ff-edit-style';st.textContent='[data-ff-editing]{outline:2px solid #2A78D6!important;outline-offset:2px;background:rgba(42,120,214,.06)!important;cursor:text!important}body.ff-edit-on [data-ff-hover]{outline:1px dashed #2A78D6;outline-offset:2px;cursor:text}';function post(m){m.jeemEdit=1;parent.postMessage(m,'*')}function stop(){if(cur){cur.removeAttribute('contenteditable');cur.removeAttribute('data-ff-editing');cur=null}}function onClick(e){if(!on)return;var t=textual(e.target);if(!t)return;e.preventDefault();e.stopPropagation();if(cur===t)return;stop();cur=t;t.setAttribute('contenteditable','true');t.setAttribute('data-ff-editing','1');t.focus()}function onMove(e){if(!on)return;var prev=document.querySelector('[data-ff-hover]');if(prev)prev.removeAttribute('data-ff-hover');var t=textual(e.target);if(t&&t!==cur)t.setAttribute('data-ff-hover','1')}function onInput(e){if(on&&cur&&cur.contains(e.target)){if(!cur.hasAttribute('data-ff-dirty')){cur.setAttribute('data-ff-dirty','1');dirty++}post({type:'dirty',count:dirty})}}function onKey(e){if(!on)return;if(e.key==='Escape'){e.preventDefault();stop();return}if(cur&&(e.key===' '||e.key==='Enter')&&cur.closest('button,[role=button],a,summary')){e.preventDefault();e.stopPropagation();if(e.key===' ')document.execCommand('insertText',false,' ');return}if(cur&&/^(Arrow|PageUp|PageDown|Home|End| $)/.test(e.key))e.stopPropagation()}function enable(){on=true;dirty=0;document.body.classList.add('ff-edit-on');document.head.appendChild(st);document.addEventListener('click',onClick,true);document.addEventListener('mouseover',onMove,true);document.addEventListener('input',onInput,true);document.addEventListener('keydown',onKey,true)}function disable(){on=false;stop();document.body.classList.remove('ff-edit-on');var h=document.querySelector('[data-ff-hover]');if(h)h.removeAttribute('data-ff-hover');if(st.parentNode)st.parentNode.removeChild(st);document.removeEventListener('click',onClick,true);document.removeEventListener('mouseover',onMove,true);document.removeEventListener('input',onInput,true);document.removeEventListener('keydown',onKey,true)}function serialize(keep){if(window.JEEM_POPUP)window.JEEM_POPUP.close(true);disable();var clone=document.documentElement.cloneNode(true);clone.querySelectorAll('[data-jeem-chart]').forEach(function(x){x.innerHTML=''});clone.querySelectorAll('[data-ff-sel]').forEach(function(x){x.removeAttribute('data-ff-sel')});clone.querySelectorAll('.jm-in').forEach(function(x){x.classList.remove('jm-in')});clone.querySelectorAll('.jm-bar').forEach(function(x){x.parentNode.removeChild(x)});if(!keep)clone.querySelectorAll('[data-jeem-target]').forEach(function(x){x.removeAttribute('data-jeem-target')});clone.querySelectorAll('[data-jp-rt]').forEach(function(x){if(x.hasAttribute('data-jp-tab'))x.removeAttribute('tabindex');if(x.hasAttribute('data-jp-role'))x.removeAttribute('role');['data-jp-rt','data-jp-tab','data-jp-role','aria-haspopup'].forEach(function(a){x.removeAttribute(a)})});clone.querySelectorAll('.jp-stage').forEach(function(x){x.classList.remove('jp-stage')});if(clone.querySelector('body'))clone.querySelector('body').classList.remove('jp-open');['#ff-popup-kit','#jeem-popup-css','#jeem-popup-backdrop','#ff-viz-kit','#ff-blocks-kit','#jeem-blocks-css','#jeem-fit-css','#ff-motion-kit','#jeem-motion-css','#jm-controls','#ff-edit-kit','#ff-design-kit','#ff-design-style','#ff-region-mark','#ff-img-kit','#ff-img-style','#ff-img-badge','#ff-nav-kit','#ff-nav-style','#ff-anchor-fix','#ff-edit-style','#ff-slides-kit','#jeem-strip','#jeem-strip-style'].forEach(function(sel){var x=clone.querySelector(sel);if(x)x.parentNode.removeChild(x)});clone.querySelectorAll('[data-jeem-fit],[contenteditable],[data-ff-editing],[data-ff-hover],[data-ff-dirty],[data-ff-img-id],[data-ff-img-hover],[data-ff-img-done],[data-ff-img-kind],[data-ff-navhide]').forEach(function(x){x.removeAttribute('data-jeem-fit');x.removeAttribute('contenteditable');x.removeAttribute('data-ff-editing');x.removeAttribute('data-ff-hover');x.removeAttribute('data-ff-dirty');x.removeAttribute('data-ff-img-id');x.removeAttribute('data-ff-img-hover');x.removeAttribute('data-ff-img-done');x.removeAttribute('data-ff-img-kind');x.removeAttribute('data-ff-navhide')});var dt=document.doctype?'<!DOCTYPE '+document.doctype.name+'>\\n':'<!DOCTYPE html>\\n';return dt+clone.outerHTML}window.addEventListener('message',function(e){var m=e.data;if(!m||m.jeemEdit!==1||e.source!==parent)return;if(m.type==='enable')enable();else if(m.type==='disable')disable();else if(m.type==='get')post({type:'html',html:serialize(m.keepTarget),purpose:m.purpose})})})()<\/script>";
 // الحقن قبل «آخر» </body> لا أوّله: صفحة قد تحمل «</body>» داخل نص JavaScript مقتبس (دالة تعيد بناء الملف مثلًا)،
 // والاستبدال الأعمى يضع سكربتات المنصة داخل سكربت الصفحة فيكسره كله (علّة حقيقية ظهرت مع صفحة مرفوعة كما هي).
 function ffInsertBeforeBodyEnd(html, add) { const i = html.toLowerCase().lastIndexOf('</body>'); return i < 0 ? html + add : html.slice(0, i) + add + html.slice(i); }
@@ -10272,7 +10272,7 @@ const FF_NAV_KIT = '<script id="ff-nav-kit">(' + ffNavKit.toString() + ')()<\/sc
 // حذف/تكرار/العنصر الأعلى، تراجع، وتعليم العنصر لطلب تعديله من الموديل. العناصر المُدرجة في شريحة تُوضع مطلقة (data-jeem-free) وتُسحب.
 function ffDesignKit() {
   var on = false, sel = null, undo = [], dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
-  var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar';
+  var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar,.jp-close';
   var st = document.createElement('style'); st.id = 'ff-design-style';
   st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
   function post(m) { m.jeemEdit = 1; parent.postMessage(m, '*'); }
@@ -10516,7 +10516,8 @@ function ffDesignKit() {
     select(b); changed(); renderBlock(b);
   }
   function info() {
-    if (!sel) return { type: 'd-sel', none: true };
+    var pst = { list: popupList(), open: (window.JEEM_POPUP && window.JEEM_POPUP.current()) || null };
+    if (!sel) return { type: 'd-sel', none: true, popups: pst };
     // إبراز تحرير النص (خلفية وإطار مؤقتان) لا يُقرأ كخاصية للعنصر
     var ed = sel.hasAttribute('data-ff-editing'), hv = sel.hasAttribute('data-ff-hover'); if (ed) sel.removeAttribute('data-ff-editing'); if (hv) sel.removeAttribute('data-ff-hover');
     var cs = getComputedStyle(sel);
@@ -10542,6 +10543,9 @@ function ffDesignKit() {
       if (nh) out.bind = { kind: 'value', text: (nh.textContent || '').trim(), fmt: fmtOf(nh.textContent || '') };
       else if (ch) out.bind = { kind: 'chart', w: Math.round(sizeOf(ch).w), h: Math.round(sizeOf(ch).h), type: ch.getAttribute('data-jeem-chartable') || '' };
     }
+    var trg = triggerOf(sel), inPop = sel.closest('[data-jeem-popup]');
+    out.popups = pst; out.popup = { linked: trg ? trg.getAttribute('data-jeem-open') : null, inside: inPop ? inPop.id : null, canLink: !inPop || inPop !== sel };
+    if (inPop === sel) out.label = 'نافذة منبثقة';
     if (ed) sel.setAttribute('data-ff-editing', '1'); if (hv) sel.setAttribute('data-ff-hover', '1'); return out;
   }
   function select(e) {
@@ -10766,13 +10770,78 @@ function ffDesignKit() {
     ['autoplay', 'loop', 'controls'].forEach(function (k) { if (m[k] != null) mb.setAttribute('data-' + k, m[k] ? 'true' : 'false'); });
     if (stg && stg.__jm) stg.__jm.update(); changed(); post(info());
   }
+  // ---- النوافذ المنبثقة: عنصر في الصفحة (data-jeem-open) يفتح نافذة <section data-jeem-popup> بتصميم العرض فوق الصفحة ----
+  function ensurePopup(cb) {
+    if (window.JEEM_POPUP) { cb(); return; }
+    var sc = document.getElementById('ff-popup-kit');
+    if (sc) { var n = 0, iv = setInterval(function () { if (window.JEEM_POPUP || ++n > 50) { clearInterval(iv); cb(); } }, 100); return; }
+    sc = document.createElement('script'); sc.id = 'ff-popup-kit'; sc.src = '/js/jeem-popup.js'; sc.onload = cb; sc.onerror = cb; document.body.appendChild(sc);
+  }
+  function openPopupEl() { var id = window.JEEM_POPUP && window.JEEM_POPUP.current(); return id ? document.getElementById(id) : null; }
+  function popupList() { return [].slice.call(document.querySelectorAll('[data-jeem-popup]')).map(function (p) { var h = p.querySelector('h1,h2,h3'); return { id: p.id, label: p.getAttribute('aria-label') || (h && h.textContent.trim()) || p.id }; }); }
+  function triggerOf(e) { return e && e.closest ? e.closest('[data-jeem-open]') : null; }
+  function showPopup(id) { ensurePopup(function () { if (window.JEEM_POPUP) window.JEEM_POPUP.open(id, { instant: true }); select(null); post(info()); }); }
+  // محتوى النافذة: نسخة فارغة من الشريحة الظاهرة بتصميمها (الخلفية والزخارف والخط) وعنوان وفقرة؛ وفي صفحة بلا شرائح بطاقة بخط الصفحة وألوانها
+  function popupFrom(id) {
+    var en = document.documentElement.lang === 'en', s = (sel && slideOf(sel)) || visibleSlide();
+    var p = document.createElement('section'); p.setAttribute('data-jeem-popup', ''); p.id = id;
+    if (s) {
+      var c = blankFrom(s), fr = c.querySelector('.frame'), src = s.querySelector('.frame') || s;
+      var w = src.offsetWidth || 1280, h = src.offsetHeight || 720, cs = getComputedStyle(s), fcs = getComputedStyle(src);
+      (c.getAttribute('class') || '').split(/\s+/).forEach(function (x) { if (x && !/^(slide|active|on|current|is-active)$/.test(x)) p.classList.add(x); });
+      p.setAttribute('data-w', String(w)); p.setAttribute('data-h', String(h));
+      p.style.position = 'relative'; p.style.fontFamily = cs.fontFamily; p.style.color = cs.color;
+      var bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' ? cs : fcs;
+      p.style.backgroundColor = bg.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#fff' : bg.backgroundColor;
+      if (bg.backgroundImage !== 'none') { p.style.backgroundImage = bg.backgroundImage; p.style.backgroundSize = bg.backgroundSize; p.style.backgroundPosition = bg.backgroundPosition; }
+      if (fr) { fr.style.removeProperty('transform'); fr.style.cssText += ';position:absolute;inset:0 auto auto 0;margin:0;translate:none;width:' + w + 'px;height:' + h + 'px'; p.appendChild(fr); } // الإطار في ركن النافذة أيًّا كانت إزاحته في القالب
+      else { while (c.firstChild) p.appendChild(c.firstChild); }
+    } else {
+      var head = document.querySelector('h1,h2,h3'), hc = head ? getComputedStyle(head) : null, bc = getComputedStyle(document.body);
+      p.style.cssText = 'position:relative;box-sizing:border-box;width:760px;max-width:100%;min-height:360px;padding:48px 44px;font-family:' + bc.fontFamily + ';color:' + bc.color + ';background:' + (bc.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#fff' : bc.backgroundColor);
+      var t = document.createElement('h2'); t.textContent = en ? 'Popup title' : 'عنوان النافذة';
+      if (hc) { t.style.fontFamily = hc.fontFamily; t.style.color = hc.color; t.style.fontWeight = hc.fontWeight; }
+      t.style.margin = '0 0 16px'; t.style.fontSize = '32px';
+      var b = document.createElement('p'); b.textContent = en ? 'Write the details here.' : 'اكتب التفاصيل هنا.'; b.style.fontSize = '18px'; b.style.lineHeight = '1.7'; b.style.margin = '0';
+      p.appendChild(t); p.appendChild(b);
+    }
+    // العنوان والفقرة اللذان أضافهما blankFrom آخر ابنين في حاوية الشريحة؛ ونص زخارف القالب الباقي (مثل «شعار شركتك هنا») يبقى كما في الشريحة
+    var made = p.querySelectorAll('[data-jeem-free]'), hd = made.length >= 2 ? made[made.length - 2] : p.querySelector('h2'), pp = made.length >= 2 ? made[made.length - 1] : p.querySelector('p');
+    if (hd) hd.textContent = en ? 'Popup title' : 'عنوان النافذة';
+    if (pp) pp.textContent = en ? 'Write the details here: text, a table, an image or a chart from your data.' : 'اكتب التفاصيل هنا: نصًّا أو جدولًا أو صورة أو رسمة من بياناتك.';
+    return p;
+  }
+  function popupNew() {
+    var tr = sel; if (!tr || tr.closest('[data-jeem-popup]') && tr.closest('[data-jeem-popup]') === tr) return;
+    var id = 'jp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), p = popupFrom(id), old = tr.getAttribute('data-jeem-open');
+    document.body.appendChild(p); tr.setAttribute('data-jeem-open', id);
+    undo.push(function () { if (window.JEEM_POPUP && window.JEEM_POPUP.current() === id) window.JEEM_POPUP.close(true); if (p.parentNode) p.parentNode.removeChild(p); if (old == null) tr.removeAttribute('data-jeem-open'); else tr.setAttribute('data-jeem-open', old); select(tr); });
+    changed(); showPopup(id);
+  }
+  function popupOp(m) {
+    if (m.op === 'popup-close') { if (window.JEEM_POPUP) window.JEEM_POPUP.close(true); select(null); post(info()); return; }
+    if (m.op === 'popup-open') { var o = m.id || (sel && sel.getAttribute('data-jeem-open')); if (o && document.getElementById(o)) showPopup(o); return; }
+    if (!sel) return;
+    if (m.op === 'popup-new') return popupNew();
+    var tr = triggerOf(sel) || sel, old = tr.getAttribute('data-jeem-open');
+    if (m.op === 'popup-link' && m.id && document.getElementById(m.id)) { tr.setAttribute('data-jeem-open', m.id); undo.push(function () { if (old == null) tr.removeAttribute('data-jeem-open'); else tr.setAttribute('data-jeem-open', old); select(tr); }); changed(); post(info()); return; }
+    if (m.op === 'popup-unlink' && old != null) { tr.removeAttribute('data-jeem-open'); undo.push(function () { tr.setAttribute('data-jeem-open', old); select(tr); }); changed(); post(info()); return; }
+    if (m.op === 'popup-delete') {
+      var pid = m.id || old, p = pid && document.getElementById(pid); if (!p) return;
+      if (window.JEEM_POPUP && window.JEEM_POPUP.current() === pid) window.JEEM_POPUP.close(true);
+      var home = p.parentNode, nx = p.nextSibling, trs = [].slice.call(document.querySelectorAll('[data-jeem-open="' + pid + '"]'));
+      home.removeChild(p); trs.forEach(function (x) { x.removeAttribute('data-jeem-open'); });
+      undo.push(function () { home.insertBefore(p, nx); trs.forEach(function (x) { x.setAttribute('data-jeem-open', pid); }); select(null); });
+      select(null); changed(); post(info()); return;
+    }
+  }
   function visibleSlide() {
     var best = null, area = 0, vw = innerWidth, vh = innerHeight;
     document.querySelectorAll('section.slide,.slide').forEach(function (s) { if (s.closest('#jeem-strip')) return; var r = s.getBoundingClientRect(); var a = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)); if (a > area) { area = a; best = s; } });
     return best;
   }
   function insert(kind, shape) {
-    var e = DEF[kind](shape), slide = (sel && slideOf(sel)) || visibleSlide();
+    var pop = openPopupEl(), e = DEF[kind](shape), slide = pop ? (pop.querySelector('.frame') || pop) : (sel && slideOf(sel)) || visibleSlide();
     if (slide) {
       if (getComputedStyle(slide).position === 'static') slide.style.position = 'relative';
       e.setAttribute('data-jeem-free', ''); e.style.position = 'absolute'; e.style.zIndex = '5'; slide.appendChild(e);
@@ -10823,6 +10892,7 @@ function ffDesignKit() {
     if (m.op === 'palette') { var prg = m.bind === 'chart' && region && sel === region.svg, ph = !prg && m.bind === 'chart' && sel ? chartHost(sel) : null, hc = prg ? colorsFrom(region.els) : ph ? colorsOf(ph) : [];
       ensureBlocks(function () { post({ type: 'd-palette', colors: hc.length >= 2 ? hc : (window.JEEM_BLOCKS ? window.JEEM_BLOCKS.palette((sel && slideOf(sel)) || visibleSlide() || document.body) : []) }); }); return; }
     if (m.op === 'deselect') return select(null);
+    if (/^popup-/.test(m.op)) return popupOp(m);
     if (m.op === 'slide-add') return slideAdd(m);
     if (m.op === 'slide-remove') return slideRemove();
     if (m.op === 'motion') return insertMotion(m);
@@ -10852,6 +10922,7 @@ function ffDesignKit() {
   function onDown(e) {
     if (!on || e.button !== 0) return; var t = e.target; if (t.nodeType !== 1 || t.closest(LIVE)) return;
     if (t === document.body || t === document.documentElement) { select(null); return; }
+    if (t.id === 'jeem-popup-backdrop') return; // النقر خارج النافذة يغلقها (سكربت النوافذ)
     var blkSel = t.closest('[data-jeem-chart]'); if (blkSel) t = blkSel;
     var mo = motionOf(t); if (mo && !t.isContentEditable) t = mo; // الحركة تُحدَّد كبلوك واحد (نصوصها تُعدَّل بالنقر كالمعتاد)
     // رسمة قالب لا يصلها النقر (SVG بحجم الشريحة أو pointer-events:none): تُحدَّد بموضع النقر
@@ -10877,7 +10948,7 @@ function ffDesignKit() {
   function enable() { on = true; document.head.appendChild(st); window.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true); window.addEventListener('click', onClick, true); window.addEventListener('keydown', onKey, true); window.addEventListener('resize', onResize); window.addEventListener('jeem:slide', onSlide); }
   function onResize() { if (region) { setTimeout(refreshRegion, 60); setTimeout(refreshRegion, 320); } }
   function onSlide() { if (region) select(null); }
-  function disable() { on = false; drag = null; nextRegion = null; window.removeEventListener('resize', onResize); window.removeEventListener('jeem:slide', onSlide); select(null); undo = []; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
+  function disable() { if (window.JEEM_POPUP) window.JEEM_POPUP.close(true); on = false; drag = null; nextRegion = null; window.removeEventListener('resize', onResize); window.removeEventListener('jeem:slide', onSlide); select(null); undo = []; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
   window.addEventListener('message', function (e) {
     var m = e.data; if (!m || m.jeemEdit !== 1 || e.source !== parent) return;
     if (m.type === 'enable') enable(); else if (m.type === 'disable') disable(); else if (m.type === 'd-op' && on) op(m);
@@ -10892,6 +10963,7 @@ function ffSandboxHtml(html, withEditor, kind, quiet) {
   if (kind === 'slides' && !/jeem-slides\.js/.test(html)) add += '<script id="ff-slides-kit" src="/js/jeem-slides.js"></script>'; // شريط مصغّرات الشرائح (يُحقن عند النشر أيضًا)
   if (/data-jeem-(chart|value)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script id="ff-viz-kit" src="/js/jeem-viz.js"></script><script id="ff-blocks-kit" src="/js/jeem-blocks.js"></script>'; // بلوكات البيانات (رسوم وقيم من JEEM_DATA)
   if (FF_MOTION_RX.test(html) && !/jeem-motion\.js/.test(html)) add += '<script id="ff-motion-kit" src="/js/jeem-motion.js"></script>'; // محرّك المشاهد المتحركة (قبل عدّة التنقّل لتراه شرائح)
+  if (/data-jeem-(popup|open)\b/.test(html) && !/jeem-popup\.js/.test(html)) add += '<script id="ff-popup-kit" src="/js/jeem-popup.js"></script>'; // النوافذ المنبثقة
   if (withEditor && !html.includes('ff-edit-kit')) add += FF_EDIT_KIT + FF_DESIGN_KIT + FF_IMG_KIT + FF_NAV_KIT; if (!add) return html; return ffInsertBeforeBodyEnd(html, add);
 }
 async function ffShowStart() {
@@ -11495,7 +11567,7 @@ el('ff-refresh-rebuild').addEventListener('click', () => { el('ff-refresh-panel'
 // ---------- تعديل النص مباشرة من مساحة العمل: وضع ✏️ على إطار المعاينة، والحفظ إصدار جديد عبر PUT ----------
 FF.edit = { on: false, dirty: 0, imgDirty: 0, designDirty: 0, pending: null };
 function ffEditSetMode(on, silent) {
-  FF.edit.on = on; FF.edit.dirty = 0; FF.edit.imgDirty = 0; FF.edit.designDirty = 0; if (!on) el('ff-img-modal').classList.add('hidden'); ffdShow(on); if (!on) ffEditFull(false);
+  FF.edit.on = on; if (!on) { FFD.popups = null; el('ff-popup-bar').classList.add('hidden'); } FF.edit.dirty = 0; FF.edit.imgDirty = 0; FF.edit.designDirty = 0; if (!on) el('ff-img-modal').classList.add('hidden'); ffdShow(on); if (!on) ffEditFull(false);
   el('ff-edit-text').setAttribute('aria-pressed', on ? 'true' : 'false'); el('ff-edit-bar').classList.toggle('hidden', !on); el('ff-preview-wrap').classList.toggle('editing', on);
   el('ff-edit-save').disabled = true; el('ff-edit-count').textContent = 'لا تعديلات بعد';
   const w = el('ff-preview').contentWindow; if (w && !silent) w.postMessage({ jeemEdit: 1, type: on ? 'enable' : 'disable' }, '*');
@@ -12365,7 +12437,7 @@ el('ff-messages').addEventListener('click', async e => {
   } catch (err) { b.disabled = false; b.textContent = '↶ تراجع عن هذا التعديل'; ffPushMsg('err', 'تعذّر التراجع: ' + err.message); }
 });
 // ---- أدوات التصميم ولوحة الخصائص (الأم) ----
-const FFD = { info: null, insp: true };
+const FFD = { info: null, insp: true, popups: null };
 // ---------- إضافة شريحة: نافذة «فارغة / من هذا العرض / من نماذج أخرى» ----------
 // الشريحة من نموذج آخر تُستخرج من صفحته بعد تشغيل سكربتاتها (الرسوم مرسومة) في إطار مخفي بأصل المنصة نفسه (ملفات نماذجنا الثابتة)،
 // وأصنافها ومعرّفاتها تُسبق ببادئة فريدة وأنماطها تُقيَّد بصنف على الشريحة نفسها فلا تتصادم مع أنماط العرض الحالي ولا العكس.
@@ -12778,6 +12850,16 @@ function ffdRenderInsp() {
       ${ffdRow('بعد الرقم', `<input type="text" data-v="unit" maxlength="12" value="${esc(v.unit || '')}" placeholder="مثل ر.س" aria-label="وحدة بعد الرقم" class="ffi-text">`)}
       <button type="button" class="ffi-wide" data-a="data-source">📊 تغيير مصدر البيانات…</button></section>`;
   }
+  if (i.popup && !i.region && !(i.popup.inside && i.label === 'نافذة منبثقة')) {
+    const pp = i.popup, list = (i.popups && i.popups.list) || [], name = id => (list.find(x => x.id === id) || {}).label || '';
+    if (pp.linked) h += `<section class="ffi-popup"><h4>نافذة منبثقة</h4><div class="ffi-sub">النقر على هذا العنصر في العرض يفتح النافذة «${esc(name(pp.linked))}» فوق الصفحة.</div>
+      <button type="button" class="ffi-wide primary" data-a="popup-open">🪟 افتح النافذة لتعديلها</button>
+      <button type="button" class="ffi-wide" data-a="popup-unlink">فك الربط (تبقى النافذة)</button>
+      <button type="button" class="ffi-wide" data-a="popup-delete">🗑 حذف النافذة</button></section>`;
+    else if (pp.canLink && !pp.inside) h += `<section class="ffi-popup"><h4>نافذة منبثقة</h4><div class="ffi-sub">اجعل النقر على هذا العنصر يفتح نافذة فوق العرض بتصميم الشريحة نفسه، فيها ما تكتبه أنت.</div>
+      <button type="button" class="ffi-wide" data-a="popup-new">🪟 أنشئ نافذة منبثقة لهذا العنصر</button>
+      ${list.length ? ffdRow('أو اربطه بنافذة', `<select data-plink aria-label="ربط العنصر بنافذة موجودة"><option value="">— اختر —</option>${list.map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select>`) : ''}</section>`;
+  }
   if (i.table) {
     const t = i.table;
     h += `<section><h4>جدول</h4>${ffdRow('الأعمدة', `<input type="number" min="1" max="20" data-t="cols" value="${t.cols}" aria-label="عدد الأعمدة">`)}${ffdRow('الصفوف', `<input type="number" min="1" max="60" data-t="rows" value="${t.rows}" aria-label="عدد الصفوف">`)}
@@ -12808,6 +12890,7 @@ function ffdRenderInsp() {
   box.querySelectorAll('[data-border]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.border; ffdPost({ op: 'style', props: v === 'none' ? { 'border-style': 'none' } : { 'border-style': v, 'border-width': `${Math.max(1, s.borderWidth || 1)}px`, 'border-color': s.borderColor || '#D9DCD6' } });
   }));
+  box.querySelector('[data-plink]')?.addEventListener('change', e => { if (e.target.value) ffdPost({ op: 'popup-link', id: e.target.value }); });
   box.querySelectorAll('[data-mo]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'motion-cfg', [inp.dataset.mo]: inp.checked })));
   box.querySelectorAll('[data-t]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'table', action: inp.dataset.t, value: inp.type === 'checkbox' ? inp.checked : +inp.value })));
   box.querySelectorAll('[data-w]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'table', action: 'width', index: +inp.dataset.w, value: +inp.value })));
@@ -12828,6 +12911,7 @@ function ffdRenderInsp() {
     if (a === 'data-source') { ffdmOpen(true); return; }
     if (a === 'data-bind') { ffdmOpen('bind'); return; }
     if (a === 'motion-replace') { openFfMotionModal(); return; }
+    if (a === 'popup-delete' && !confirm('حذف النافذة المنبثقة وكل محتواها؟ يمكنك التراجع بعدها.')) return;
     if (a === 'close') { if (matchMedia('(max-width: 640px)').matches) { FFD.insp = false; el('ffd-insp-btn').setAttribute('aria-pressed', 'false'); ffdRenderInsp(); } else ffdPost({ op: 'deselect' }); return; }
     if (a === 'nofill') { ffdPost({ op: 'style', props: { 'background-color': 'transparent', 'background-image': 'none' } }); return; }
     ffdPost({ op: a });
@@ -12839,6 +12923,22 @@ el('ffd-shape-menu').querySelectorAll('[data-shape]').forEach(b => b.addEventLis
 el('ffd-shape-menu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); el('ffd-shape-menu').classList.add('hidden'); el('ffd-shape-btn').setAttribute('aria-expanded', 'false'); el('ffd-shape-btn').focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('.ffd-shapes')) { el('ffd-shape-menu').classList.add('hidden'); el('ffd-shape-btn').setAttribute('aria-expanded', 'false'); } });
 el('ffd-undo').addEventListener('click', () => ffdPost({ op: 'undo' }));
+// النافذة المنبثقة: العنصر المحدد يصير زرًّا يفتح نافذة بتصميم الشريحة (أو تُفتح نافذته إن كان مربوطًا)
+el('ffd-popup').addEventListener('click', () => {
+  const i = FFD.info;
+  if (!i) { ffEditNote('حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».'); return; }
+  if (i.popup && i.popup.linked) { ffdPost({ op: 'popup-open' }); return; }
+  if (i.popup && i.popup.inside && !i.popup.linked) { ffEditNote('أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.'); return; }
+  ffdPost({ op: 'popup-new' });
+});
+function ffpRenderBar() {
+  const st = FFD.popups, open = st && st.open && FF.edit.on;
+  el('ff-popup-bar').classList.toggle('hidden', !open);
+  if (open) el('ff-popup-name').textContent = `«${(st.list.find(x => x.id === st.open) || {}).label || ''}»`;
+}
+el('ff-popup-close').addEventListener('click', () => ffdPost({ op: 'popup-close' }));
+el('ff-popup-del').addEventListener('click', () => { const st = FFD.popups; if (!st || !st.open || !confirm('حذف النافذة المنبثقة وكل محتواها؟ يمكنك التراجع بعدها.')) return; ffdPost({ op: 'popup-delete', id: st.open }); });
+function ffEditNote(t) { const c = el('ff-edit-count'); if (!c) return; const old = c.dataset.note ? c.dataset.prev : c.textContent; c.dataset.prev = old; c.dataset.note = '1'; c.textContent = t; c.classList.add('ff-note'); clearTimeout(ffEditNote.tm); ffEditNote.tm = setTimeout(() => { c.textContent = c.dataset.prev; delete c.dataset.note; c.classList.remove('ff-note'); }, 5000); }
 el('ff-insp').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); ffdPost({ op: 'deselect' }); el('ffd-insp-btn').focus(); } });
 el('ffd-insp-btn').addEventListener('click', () => { FFD.insp = !FFD.insp; el('ffd-insp-btn').setAttribute('aria-pressed', FFD.insp ? 'true' : 'false'); ffdRenderInsp(); });
 // «اطلب من جيم» على العنصر المحدد: تُرسل الصفحة كما هي الآن (بتعديلاتك غير المحفوظة) والعنصر معلَّم بـ data-jeem-target ليعدّله الموديل وحده
@@ -12850,7 +12950,7 @@ el('ffd-ask').addEventListener('submit', e => {
 });
 window.addEventListener('message', e => {
   const m = e.data; if (!m || m.jeemEdit !== 1 || e.source !== el('ff-preview').contentWindow) return;
-  if (m.type === 'd-sel') { FFD.info = m.none ? null : m; ffdRenderInsp(); return; }
+  if (m.type === 'd-sel') { FFD.info = m.none ? null : m; FFD.popups = m.popups || null; ffdRenderInsp(); ffpRenderBar(); return; }
   if (m.type === 'd-slide') { const r = FFMO.slideWait; FFMO.slideWait = null; if (r) r(m); return; }
   if (m.type === 'd-palette') { FFDM.pagePal = Array.isArray(m.colors) && m.colors.length ? m.colors : null; if (!el('ff-data-modal').classList.contains('hidden')) ffdmShowPreview(); return; }
   if (m.type === 'd-dirty') { FF.edit.designDirty = m.count || 0; ffEditCountText(); return; }
@@ -13863,6 +13963,7 @@ function ffWithRuntimeKits(html, kind) {
   if (kind === 'slides' && /class=["'][^"']*\bslide\b/i.test(html) && !/jeem-slides\.js/.test(html)) add += '<script src="/js/jeem-slides.js"></script>';
   if (/data-jeem-(chart|value)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script src="/js/jeem-viz.js"></script><script src="/js/jeem-blocks.js"></script>';
   if (FF_MOTION_RX.test(html) && !/jeem-motion\.js/.test(html)) add += '<script src="/js/jeem-motion.js"></script>';
+  if (/data-jeem-popup\b/.test(html) && !/jeem-popup\.js/.test(html)) add += '<script src="/js/jeem-popup.js"></script>';
   return add ? ffInsertBeforeBodyEnd(html, add) : html;
 }
 function ffStandaloneHtml(html) {

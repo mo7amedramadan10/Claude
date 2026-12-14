@@ -97,6 +97,13 @@ public static class FreeformDataBlock
         return InsertBeforeBodyEnd(html, "<script src=\"/js/jeem-motion.js\"></script>");
     }
 
+    /// <summary>صفحة فيها نوافذ منبثقة (<c>data-jeem-popup</c>) تحتاج سكربتها <c>/js/jeem-popup.js</c> عند النشر.</summary>
+    public static string EnsurePopupKit(string html)
+    {
+        if (string.IsNullOrEmpty(html) || !Regex.IsMatch(html, @"data-jeem-popup\b", RegexOptions.IgnoreCase) || Regex.IsMatch(html, @"jeem-popup\.js", RegexOptions.IgnoreCase)) return html;
+        return InsertBeforeBodyEnd(html, "<script src=\"/js/jeem-popup.js\"></script>");
+    }
+
     public static string EnsureSlidesKit(string html)
     {
         if (string.IsNullOrEmpty(html) || Regex.IsMatch(html, @"jeem-slides\.js", RegexOptions.IgnoreCase)) return html;

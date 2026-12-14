@@ -867,6 +867,7 @@ public partial class FreeformController : ControllerBase
         if (d.Kind == "slides") html = FreeformDataBlock.EnsureSlidesKit(html);
         html = FreeformDataBlock.EnsureBlocksKit(html);
         html = FreeformDataBlock.EnsureMotionKit(html);
+        html = FreeformDataBlock.EnsurePopupKit(html);
         // صفحة ببيانات: تُربط بمصدرها فتُقدَّم بآخر الأرقام عند كل فتح (بيانات حيّة) ويضمَن فيها الجسر لتحديثها وهي مفتوحة.
         var hasData = d.QueryCount > 0 || FreeformDataBlock.HasBlock(d.Html);
         if (hasData) html = FreeformDataBlock.EnsurePageBridge(html);

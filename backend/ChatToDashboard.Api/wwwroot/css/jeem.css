@@ -5056,3 +5056,13 @@ dialog.dd-choice .dd-choice-opt:hover, dialog.dd-choice .dd-choice-opt:focus-vis
 dialog.dd-choice .dd-choice-opt.primary { border-color: var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 8%, var(--surface)); }
 dialog.dd-choice .dd-choice-opt small { color: var(--ink-3); font-size: 12.5px; }
 dialog.dd-choice .dd-choice-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+/* النوافذ المنبثقة في «التصاميم» (2026-12-14) */
+.jeem-scope .ff-popup-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; background: #F1EAFE; border-bottom: 1px solid #D9C8FA; color: var(--ink); font-size: 13px; line-height: 1.6; flex: none; }
+.jeem-scope .ff-popup-bar.hidden { display: none; }
+.jeem-scope .ff-popup-bar .grow { flex: 1; }
+.jeem-scope .ff-popup-bar > span:first-child { flex: 1 1 240px; min-width: 0; white-space: normal; }
+.jeem-scope .ff-popup-bar .btn { white-space: nowrap; }
+:root[data-theme="dark"] .jeem-scope .ff-popup-bar { background: color-mix(in srgb, #7C3AED 22%, var(--surface)); border-color: color-mix(in srgb, #7C3AED 40%, var(--surface)); }
+.jeem-scope #ff-edit-count.ff-note { color: var(--warn, #B45309); font-weight: 600; }
+.jeem-scope .ffi-popup .ffi-wide + .ffi-wide { margin-top: 6px; }

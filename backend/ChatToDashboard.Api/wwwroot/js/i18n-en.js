@@ -2706,3 +2706,27 @@ Object.assign(window.JEEM_I18N_EN_PATTERNS, {
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {}, {
   'تعذّر تحميل المعاينة التوضيحية لهذا النموذج — حاول مرة أخرى.': 'Could not load the illustrative preview for this template — please try again.',
 });
+// النوافذ المنبثقة في «التصاميم» (2026-12-14)
+Object.assign(window.JEEM_I18N_EN, {
+  'نافذة منبثقة: تُفتح عند النقر على العنصر المحدد': 'Popup: opens when the selected element is clicked',
+  'نافذة منبثقة تُفتح عند النقر على العنصر المحدد': 'Popup that opens when the selected element is clicked',
+  '🪟 تعدّل الآن النافذة المنبثقة': '🪟 You are editing the popup',
+  '— اضغط نصوصها لتعديلها، وكل ما تُدرجه من الأدوات يُضاف داخلها.': '— click its texts to edit them; anything you insert from the tools goes inside it.',
+  'حذف النافذة': 'Delete popup',
+  'إغلاق النافذة والعودة للصفحة': 'Close the popup and return to the page',
+  'نافذة منبثقة': 'Popup',
+  '🪟 افتح النافذة لتعديلها': '🪟 Open the popup to edit it',
+  'فك الربط (تبقى النافذة)': 'Unlink (the popup stays)',
+  '🗑 حذف النافذة': '🗑 Delete popup',
+  'اجعل النقر على هذا العنصر يفتح نافذة فوق العرض بتصميم الشريحة نفسه، فيها ما تكتبه أنت.': 'Make clicking this element open a window over the presentation, in the same slide design, with content you write.',
+  '🪟 أنشئ نافذة منبثقة لهذا العنصر': '🪟 Create a popup for this element',
+  'أو اربطه بنافذة': 'Or link it to a popup',
+  'ربط العنصر بنافذة موجودة': 'Link the element to an existing popup',
+  '— اختر —': '— Choose —',
+  'حذف النافذة المنبثقة وكل محتواها؟ يمكنك التراجع بعدها.': 'Delete the popup and all its content? You can undo afterwards.',
+  'حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».': 'First select the element that should open the popup when clicked (a button, text, image or card), then press “Popup”.',
+  'أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.': 'You are inside a popup: close it first, then select an element on the page.',
+});
+Object.assign(window.JEEM_I18N_EN_PATTERNS, {
+  'النقر على هذا العنصر في العرض يفتح النافذة «{}» فوق الصفحة.': 'Clicking this element in the presentation opens the popup “{1}” over the page.',
+});

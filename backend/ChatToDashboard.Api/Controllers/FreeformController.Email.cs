@@ -91,6 +91,7 @@ public partial class FreeformController
             var html = ApplyBrandAssets(d.Html, await BrandAsync(d.EntityId, ct, d.IdentityId));
             html = FreeformDataBlock.EnsureBlocksKit(html);
             html = FreeformDataBlock.EnsureMotionKit(html);
+        html = FreeformDataBlock.EnsurePopupKit(html);
             PageRenderResult result;
             try { result = await render.RenderAsync(new PageRenderRequest { Html = html, Kind = d.Kind, Slides = slides, MaxImages = max, Rich = rich }, ct); }
             catch (PageRenderException ex) { return StatusCode(502, new { error = ex.Message, code = "render_failed" }); }

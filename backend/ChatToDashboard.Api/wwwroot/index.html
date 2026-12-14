@@ -1646,6 +1646,13 @@
           <button type="button" id="ff-edit-cancel" class="btn btn-sm btn-ghost">إلغاء</button>
           <button type="button" id="ff-edit-save" class="btn btn-sm btn-primary" disabled>حفظ كإصدار جديد</button>
         </div>
+        <!-- النافذة المنبثقة المفتوحة للتعديل: ما يُدرج يذهب إليها، وتُغلق للعودة إلى الصفحة -->
+        <div id="ff-popup-bar" class="ff-popup-bar hidden" role="status">
+          <span>🪟 تعدّل الآن النافذة المنبثقة <b id="ff-popup-name"></b> — اضغط نصوصها لتعديلها، وكل ما تُدرجه من الأدوات يُضاف داخلها.</span>
+          <span class="grow"></span>
+          <button type="button" id="ff-popup-del" class="btn btn-sm btn-ghost">حذف النافذة</button>
+          <button type="button" id="ff-popup-close" class="btn btn-sm btn-primary">إغلاق النافذة والعودة للصفحة</button>
+        </div>
         <!-- شريط هوية العرض: اختيار هوية من مكتبة الهويات يعيد تلوين الصفحة وخطّها وشعارها في المتصفح بلا موديل، ثم يُحفظ كإصدار جديد -->
         <div id="ff-id-bar" class="ff-id-bar hidden" role="region" aria-label="هوية العرض">
           <div class="ffid-row">
@@ -1673,6 +1680,7 @@
           <button type="button" class="ffd-btn" data-ins="table" title="إدراج جدول" aria-label="إدراج جدول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg></button>
           <button type="button" class="ffd-btn" id="ffd-chart" title="رسمة أو رقم من بياناتي" aria-label="رسمة أو رقم من بياناتي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
           <button type="button" class="ffd-btn" id="ffd-motion" title="حركة من تصاميمك" aria-label="إدراج حركة من تصاميم «حركة»"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button>
+          <button type="button" class="ffd-btn" id="ffd-popup" title="نافذة منبثقة: تُفتح عند النقر على العنصر المحدد" aria-label="نافذة منبثقة تُفتح عند النقر على العنصر المحدد"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="2" opacity=".45"/><rect x="6.5" y="7.5" width="11" height="9" rx="1.5"/><path d="M15 9.5l1.5 1.5M16.5 9.5L15 11"/></svg></button>
           <div class="ffd-shapes">
             <button type="button" class="ffd-btn" id="ffd-shape-btn" aria-haspopup="true" aria-expanded="false" title="إدراج شكل" aria-label="إدراج شكل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5"/><rect x="11" y="11" width="9" height="9" rx="1"/></svg><span class="ffd-caret" aria-hidden="true">▾</span></button>
             <div id="ffd-shape-menu" class="ffd-menu hidden" role="menu">

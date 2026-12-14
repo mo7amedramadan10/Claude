@@ -223,7 +223,7 @@ public sealed class EmailScheduleService : BackgroundService
         if (brand is not null || fonts.Count > 0) { brand ??= new DeckBrand(); brand.FontFaces = fonts; }
         html = FreeformController.ApplyBrandAssets(html, brand);
         html = FreeformDataBlock.EnsureBlocksKit(html);
-        return FreeformDataBlock.EnsureMotionKit(html);
+        return FreeformDataBlock.EnsurePopupKit(FreeformDataBlock.EnsureMotionKit(html));
     }
 
     private async Task<(EmailModel, EmailSnapshot)> DesignAsync(EmailSchedule s, AppUser owner, CancellationToken ct)
