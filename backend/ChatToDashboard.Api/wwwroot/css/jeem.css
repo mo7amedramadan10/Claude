@@ -5026,3 +5026,12 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 
 /* أزرار المعاينة التفاعلية المفتوحة مباشرة من بطاقة النموذج: «استخدم» و«صفحة البيانات» */
 .dash-gallery-box .gal-demo-top .gal-demo-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* صفحة بيانات النموذج من المعرض: نموذج Excel ورفعه و«ابنِ بأرقام توضيحية» */
+#dash-data-modal .dd-gbuild { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 10px; }
+#dash-data-modal .dd-gbuild-t { display: grid; gap: 4px; }
+#dash-data-modal .dd-gbuild-t small { color: var(--ink-3); line-height: 1.6; }
+#dash-data-modal .dd-gbuild-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#dash-data-modal .dd-gbuild-s:empty { display: none; }
+/* مجموعة «المنظمة» (العروض التقديمية ومحادثة Claude) مخفية من القائمة بطلب المستخدم */
+.jeem-scope .sb-scroll > .nav-hidden { display: none !important; }

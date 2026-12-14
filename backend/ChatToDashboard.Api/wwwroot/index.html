@@ -117,9 +117,9 @@
     </div>
 
     <nav class="sb-scroll">
-      <div class="sb-label"><span>المنظمة</span></div>
-      <ul class="nav">
-        <li><button type="button" class="nav-link tab" data-screen="projects"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav-text" id="nav-entities-text">المشاريع</span></button></li>
+      <!-- بطلب المستخدم (2026-12-14): «العروض التقديمية» و«محادثة Claude» مخفيتان من القائمة (الشاشتان باقيتان)، والكيانات انتقلت إلى «الإدارة» -->
+      <div class="sb-label nav-hidden"><span>المنظمة</span></div>
+      <ul class="nav nav-hidden">
         <li><button type="button" class="nav-link tab" data-screen="presentations"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span class="nav-text">العروض التقديمية</span><span class="badge hidden" id="presentations-badge">0</span></button></li>
         <li class="hidden" id="nav-claude-chat"><button type="button" class="nav-link tab" data-screen="claude-chat"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span class="nav-text">محادثة Claude</span></button></li>
       </ul>
@@ -148,6 +148,7 @@
       <div class="admin-menu hidden" id="admin-menu">
         <div class="sb-label"><span>الإدارة</span></div>
         <ul class="nav">
+        <li><button type="button" class="nav-link tab" data-screen="projects"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav-text" id="nav-entities-text">المشاريع</span></button></li>
           <li><button type="button" class="nav-link tab" id="tab-users" data-screen="users"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-text">المستخدمون</span></button></li>
           <li><button type="button" class="nav-link tab" id="tab-org-systems" data-screen="org-systems"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span class="nav-text">الأنظمة الخارجية</span></button></li>
           <li><button type="button" class="nav-link tab" id="tab-integrations" data-screen="integrations"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span class="nav-text">التكاملات الخارجية</span></button></li>

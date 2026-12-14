@@ -3605,6 +3605,12 @@ async function buildFromTemplate(d, displayText) {
 
 // «ابدأ بلا بيانات» (الخطوة 4 من صفحة بيانات النموذج): لوحة من النموذج بلا مصدر ولا موديل؛ عناصرها تنتظر البيانات،
 // وتُفتح صفحة بياناتها مباشرة ليكتب المستخدم الصفوف أو يرفعها من Excel.
+async function galBuildSample(d, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'جارٍ البناء…'; }
+  const r = await buildTemplateDashboard('/api/history/sample-from-template', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ templateId: d.id }) });
+  if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label; }
+  if (r?.error) alert(r.error);
+}
 async function startBlankFromTemplate(d) {
   closeDashGallery(); setChatMode('dashboard'); showScreen('chat');
   el.dash.innerHTML = dashLoadingHtml('جارٍ إنشاء اللوحة من النموذج', 'لوحة بلا بيانات — تكتب بياناتها بنفسك في صفحة البيانات.');
@@ -5266,6 +5272,7 @@ function openDashGalPreview(d) {
           <button type="button" class="btn btn-soft" id="gal-data-btn">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>صفحة البيانات
           </button>
+          ${!d.renderKind && galHost.kind !== 'ff' ? `<button type="button" class="btn btn-soft" id="gal-sample-btn" title="تُبنى اللوحة الآن على بيانات توضيحية مكتوبة في صفحة بياناتها، فتعدّلها بعد ذلك أو تستبدلها ببياناتك"><span aria-hidden="true">⚡</span> ابنِ بأرقام توضيحية</button>` : ''}
           ${!d.renderKind && galHost.kind !== 'ff' ? `<button type="button" class="btn btn-soft" id="gal-blank-btn" title="لوحة بلا مصدر: تكتب بياناتها بنفسك في صفحة البيانات أو ترفعها من Excel، وتُحسب عناصرها منها">
             <span aria-hidden="true">✍️</span> ابدأ بلا بيانات
           </button>` : ''}
@@ -5280,6 +5287,7 @@ function openDashGalPreview(d) {
   el('gal-use-btn').addEventListener('click', () => galUseTemplate(d));
   el('gal-data-btn')?.addEventListener('click', () => openTemplateData(d.id, d.name));
   el('gal-blank-btn')?.addEventListener('click', () => startBlankFromTemplate(d));
+  el('gal-sample-btn')?.addEventListener('click', e => galBuildSample(d, e.currentTarget));
   el('gal-demo-btn')?.addEventListener('click', () => {
     if (d.renderKind === 'network') return openNetworkGalDemo(d);
     if (d.renderKind === 'workflow') return openWorkflowGalDemo(d);
@@ -5327,6 +5335,15 @@ function openDashGalDirect(d) {
     data.addEventListener('click', () => openTemplateData(d.id, d.name));
     const wrap = document.createElement('div'); wrap.className = 'gal-demo-acts';
     use.replaceWith(wrap); wrap.append(use, data);
+    // «ابنِ بأرقام توضيحية»: لوحة حقيقية فورًا على بيانات توضيحية في صفحة بياناتها، تُعدَّل بعد ذلك من هناك
+    if (!d.renderKind && galHost.kind !== 'ff') {
+      const sample = document.createElement('button');
+      sample.type = 'button'; sample.className = 'btn btn-soft'; sample.id = 'gal-demo-sample-btn';
+      sample.innerHTML = '<span aria-hidden="true">⚡</span> ابنِ بأرقام توضيحية';
+      sample.title = 'تُبنى اللوحة الآن على بيانات توضيحية مكتوبة في صفحة بياناتها، فتعدّلها بعد ذلك أو تستبدلها ببياناتك';
+      sample.addEventListener('click', () => galBuildSample(d, sample));
+      wrap.append(sample);
+    }
     const back = box.querySelector('.gal-back span');
     if (back) back.textContent = 'كل النماذج';
   };
@@ -15043,6 +15060,8 @@ function ddRenderTemplate() {
     `<button type="button" role="tab" id="dd-view-${k}" class="dd-view${k === view ? ' on' : ''}" aria-selected="${k === view}" aria-controls="dd-panel-${k}" data-dd-view="${k}"><span aria-hidden="true">${ic}</span> ${l}${n ? ` <small class="${warn ? 'warn' : ''}">${n}</small>` : ''}</button>`).join('')}</div>`;
   const panel = (k, html) => `<div class="dd-panel" id="dd-panel-${k}" role="tabpanel" aria-labelledby="dd-view-${k}"${k === view ? '' : ' hidden'}>${html}</div>`;
   const mapCards = T.dashboard && !st ? ''
+    : !T.dashboard
+    ? '<p class="dd-empty-note"><span aria-hidden="true">ℹ️</span> الربط بأعمدة ملفاتك يكون بعد «استخدم هذا النموذج»: يقترح جيم مقابل كل عمود من ملفات الكيان وتعدّله هنا. أو املأ ملف Excel أعلاه.</p>'
     : !src && !manual
     ? '<p class="dd-empty-note"><span aria-hidden="true">☝️</span> اختر الملف المصدر من «المصدر» أعلاه، فيقترح جيم مقابل كل عمود وتعدّله هنا.</p>'
     : `<div class="dd-map-grid">${cols.map(col => {
@@ -15052,6 +15071,7 @@ function ddRenderTemplate() {
       }).join('')}</div>`;
   body.innerHTML = `
     ${stats}
+    ${ddTplGalleryBuildHtml(T)}
     ${ddTplShareHtml(T)}
     ${ddTplAdoptHtml(T)}
     ${sugHtml}
@@ -15167,6 +15187,7 @@ function ddRenderTemplate() {
     ddTplSetValue(t.key, sel.dataset.col, sel.dataset.val, sel.value === '__none' ? null : sel.value)));
   el('dd-tpl-apply')?.addEventListener('click', () => ddTplSave(t.key, sug.sourceTable, sug.mapping));
   el('dd-tpl-retry')?.addEventListener('click', () => ddTplLoadState());
+  ddTplBindGalleryBuild(T);
   el('dd-tpl-refill')?.addEventListener('click', () => ddTplSave(t.key, link.sourceTable, link.mapping));
   el('dd-tpl-rematch')?.addEventListener('click', () => {
     if (!confirm('سيختار جيم عمود الملف المناسب لكل عمود من جديد بقراءة قيمه، ويستبدل أي اختيار يدوي سابق في هذا الجدول. متابعة؟')) return;
@@ -15257,6 +15278,64 @@ async function ddTplEntrantOp(T, method, userId) {
     ddMsg(method === 'POST' ? 'أُضيف المُدخل — أرسل له الرابط.' : 'أُزيل المُدخل.', 'ok');
     ddRenderTemplate();
   } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+}
+// صفحة بيانات النموذج من المعرض (قبل وجود لوحة): ملف Excel بورقة لكل جدول يُنزَّل ويُملأ ثم يُرفع فتُبنى لوحة منه،
+// أو «ابنِ بأرقام توضيحية» فتُبنى اللوحة فورًا على بيانات توضيحية مكتوبة في صفحة بياناتها تُعدَّل بعد ذلك من هناك.
+function ddTplGalleryBuildHtml(T) {
+  if (T.dashboard) return '';
+  const id = T.c.id, inter = !!T.c.interactive;
+  const wb = `/api/history/template-workbook/${encodeURIComponent(id)}`;
+  return `<section class="dd-gbuild" aria-label="ابنِ اللوحة من صفحة البيانات">
+    <div class="dd-gbuild-t"><b>ابنِ اللوحة بلا مصدر في بياناتك</b>
+      <small>${inter ? 'هذا نموذج تفاعلي: بياناته تُقرأ من ملفات الكيان. نزّل الملف لتعرف الجداول والأعمدة المطلوبة، ثم ارفع ملفاتك من «البيانات» واستخدم النموذج.'
+        : 'نزّل ملف Excel (ورقة لكل جدول بالأعمدة نفسها)، املأه وارفعه فتُبنى اللوحة منه — أو ابنِها الآن على أرقام توضيحية وعدّلها بعد ذلك من صفحة البيانات.'}</small></div>
+    <div class="dd-gbuild-a">
+      <a class="btn ghost small" href="${esc(wb)}"><span aria-hidden="true">⬇</span> نموذج Excel فارغ</a>
+      ${inter ? '' : `<a class="btn ghost small" href="${esc(wb + '?sample=true')}"><span aria-hidden="true">⬇</span> Excel ببيانات توضيحية</a>
+      <button type="button" class="btn ghost small" id="dd-gb-up"><span aria-hidden="true">⬆</span> ارفع Excel المملوء وابنِ اللوحة</button>
+      <input type="file" id="dd-gb-file" accept=".xlsx" hidden>
+      <button type="button" class="btn primary small" id="dd-gb-sample"><span aria-hidden="true">⚡</span> ابنِ بأرقام توضيحية</button>`}
+    </div>
+    <p class="dd-gbuild-s muted" id="dd-gb-status" role="status"></p>
+  </section>`;
+}
+function ddTplBindGalleryBuild(T) {
+  if (T.dashboard || T.c.interactive) return;
+  const status = t => { const e = el('dd-gb-status'); if (e) e.textContent = t; };
+  const busy = on => ['dd-gb-up', 'dd-gb-sample'].forEach(i => { const b = el(i); if (b) b.disabled = on; });
+  el('dd-gb-sample')?.addEventListener('click', async () => {
+    busy(true); status('جارٍ بناء اللوحة على بيانات توضيحية…');
+    const r = await buildTemplateDashboard('/api/history/sample-from-template', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ templateId: T.c.id }) });
+    if (!r) { busy(false); return; }
+    status(r.error); busy(false);
+  });
+  el('dd-gb-up')?.addEventListener('click', () => el('dd-gb-file').click());
+  el('dd-gb-file')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    busy(true); status(`جارٍ قراءة «${f.name}» وبناء اللوحة…`);
+    const fd = new FormData(); fd.append('templateId', T.c.id); fd.append('file', f);
+    const r = await buildTemplateDashboard('/api/history/excel-from-template', { method: 'POST', body: fd });
+    if (!r) { busy(false); return; }
+    status(r.error); busy(false);
+  });
+}
+// ينادي واجهة البناء، ثم يفتح اللوحة الجديدة (تُغلق صفحة البيانات والمعرض) ويعرض تقرير الجداول في المحادثة؛ يعيد {error} عند الفشل.
+async function buildTemplateDashboard(url, init) {
+  let res, json;
+  try { res = await fetch(url, init); json = await res.json().catch(() => null); } catch { res = null; }
+  if (!res || !res.ok || !json?.entry?.id) return { error: json?.error || 'تعذّر بناء اللوحة — حاول مرة أخرى.' };
+  const entry = json.entry;
+  el('dash-data-modal').classList.add('hidden');
+  closeDashGallery(); if (typeof closeFfGallery === 'function' && !el('ff-gallery-modal')?.classList.contains('hidden')) closeFfGallery();
+  setChatMode('dashboard'); showScreen('chat');
+  state.history = [entry, ...(state.history || []).filter(h => h.id !== entry.id)];
+  openHistoryEntry(entry.id);
+  loadHistory().catch(() => {});
+  const bad = (json.tables || []).filter(t => t.rejected);
+  if (bad.length) state.messages.push({ role: 'assistant', text: 'قيم لم تُقبل في الملف: ' + bad.map(t => `«${t.table}» ${t.rejected} صف (أولها ${t.firstRejected})`).join('، ') + ' — صحّحها من «🗄️ البيانات».' });
+  if (bad.length) renderMessages();
+  return null;
 }
 function ddTplBindShare(T) {
   const box = document.querySelector('.dd-tpl-share'); if (!box) return;

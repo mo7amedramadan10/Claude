@@ -278,6 +278,8 @@ public class DashboardContractStore
         t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow;
 
         await using var c = await _db.OpenConnectionAsync(ct);
+        // كيان بلا ملفات مرفوعة بعد ليس له مخطط بيانات — يُنشأ هنا (وإلا فشل إنشاء جدول الصفحة)
+        await _db.CreateEntitySchemaIfMissingAsync(c, t.EntityId, null, ct);
         await using var tx = await c.BeginTransactionAsync(ct);
         await c.ExecuteAsync(new CommandDefinition($"DROP TABLE IF EXISTS {Phys(t)}", transaction: tx, cancellationToken: ct));
         var cols = string.Join(", ", table.Columns.Select(col => $"{Q(col.Name)} {ContractMatcher.SqlType(col.Type)} NULL"));
@@ -358,6 +360,7 @@ public class DashboardContractStore
         t.MappingJson = JsonSerializer.Serialize(table.Columns.ToDictionary(col => col.Name, _ => (string?)null));
         t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow;
         await using var c = await _db.OpenConnectionAsync(ct);
+        await _db.CreateEntitySchemaIfMissingAsync(c, t.EntityId, null, ct);
         await using var tx = await c.BeginTransactionAsync(ct);
         var exists = await c.ExecuteScalarAsync<int>(new CommandDefinition(
             "SELECT CASE WHEN OBJECT_ID(@n) IS NULL THEN 0 ELSE 1 END", new { n = Phys(t) }, transaction: tx, cancellationToken: ct));

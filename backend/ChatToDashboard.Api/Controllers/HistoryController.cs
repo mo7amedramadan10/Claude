@@ -15,7 +15,7 @@ namespace ChatToDashboard.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/history")]
-public class HistoryController : ControllerBase
+public partial class HistoryController : ControllerBase
 {
     private readonly HistoryStore _store;
     private readonly DashboardAccessService _access;
@@ -289,26 +289,7 @@ public class HistoryController : ControllerBase
         if (template is null || contract is null || !string.IsNullOrWhiteSpace(template.RenderKind))
             return BadRequest(new { error = "هذا النموذج ليس له صفحة بيانات تُكتب يدويًا." });
 
-        var widgets = TemplateWidgets(template, contract);
-        var entityId = await CurrentEntityIdAsync(ct);
-        var entry = new DashboardHistoryEntry
-        {
-            UserId = UserId,
-            Question = template.Name,
-            QueryDescription = template.Name,
-            Summary = template.Description,
-            WidgetsJson = widgets.ToJsonString(),
-            FiltersJson = "[]",
-            ActiveFiltersJson = "{}",
-            EntityId = entityId,
-            TemplateId = template.Id,
-        };
-        var saved = await _store.SaveAsync(entry, ct);
-        var org = string.IsNullOrWhiteSpace(entityId) ? null : (await _entities.FindByIdAsync(entityId!, ct))?.OrganizationId;
-        var me = await _users.FindByIdAsync(UserId, ct);
-        var name = string.IsNullOrWhiteSpace(me?.DisplayName) ? me?.Username : me!.DisplayName;
-        foreach (var t in contract.Tables)
-            await _contractStore.SetManualAsync(null, saved.Id, entityId, org, contract.Id, t, name, ct);
+        var (saved, _) = await CreateManualDashboardAsync(template, contract, ct);
         return Ok(await EnrichAsync(saved, ct));
     }
 
