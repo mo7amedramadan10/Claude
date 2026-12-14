@@ -5369,6 +5369,89 @@ function openDashGalDirect(d) {
 // نفسها (نفس القيمة كل مرة، تتغيّر فقط بشكل بصري لما تغيّر فلتر لمحاكاة التفاعل) ومكتوب
 // عليها تحذير صريح في كل مكان. زرار "استخدم هذا النموذج" هنا هو نفسه المسؤول عن الانتقال
 // لمسار البناء الحقيقي (ask() + templateRef) — نفس الزرار بتاع المعاينة البسيطة بالظبط.
+// ---------- أرقام المعاينة = أرقام «ابنِ بأرقام توضيحية» ----------
+// الخادم يحسب كل عنصر بجملة النموذج نفسها على البيانات التوضيحية نفسها التي تُكتب في صفحة بيانات اللوحة عند البناء،
+// فتُستبدل بها أرقام المحرّك المولَّدة. نموذج بلا صفحة بيانات (أو عند تعذّر الطلب) يبقى على المعاينة القديمة.
+const galSamplePv = new Map();
+async function galLoadSamplePreview(d) {
+  if (d.renderKind) return null;
+  if (galSamplePv.has(d.id)) return galSamplePv.get(d.id);
+  try {
+    const r = await fetch(`/api/templates/${encodeURIComponent(d.id)}/sample-preview`);
+    if (r.status === 404) { galSamplePv.set(d.id, null); return null; }
+    if (!r.ok) return null;
+    const j = await r.json();
+    galSamplePv.set(d.id, j);
+    return j;
+  } catch { return null; }
+}
+function galApplySample(entry, sp) {
+  // العنوان قد يتكرر في صفحات مختلفة بجمل مختلفة: الظهور رقم n في المعاينة يقابل الظهور رقم n في النموذج (كما في البناء)
+  const by = new Map();
+  (sp.widgets || []).forEach(w => { if (!by.has(w.title)) by.set(w.title, []); by.get(w.title).push(w); });
+  const seen = new Map();
+  const pick = ti => { const list = by.get(ti); if (!list) return null; const n = seen.get(ti) || 0; seen.set(ti, n + 1); return list[Math.min(n, list.length - 1)]; };
+  const numOf = v => typeof v === 'number' ? v : (v == null || v === '' ? 0 : (parseFloat(String(v).replace(/,/g, '')) || 0));
+  const fmtCell = v => v == null ? '—' : typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { maximumFractionDigits: 2 })) : String(v);
+  const convert = (w, r) => {
+    const base = { ti: w.ti };
+    if (w.sp) base.sp = w.sp;
+    if (w.hl) base.hl = w.hl;
+    if (w.k) base.k = w.k;
+    const rows = r.rows || [];
+    const cols = rows.length ? Object.keys(rows[0]) : [];
+    if (r.error || !rows.length) return Object.assign(base, { t: w.t || 'table', none: true, noneMsg: 'لا توجد صفوف لهذا العنصر في البيانات التوضيحية' });
+    const textCol = cols.find(c => typeof rows[0][c] === 'string') || cols[0];
+    const numCol = cols.find(c => typeof rows[0][c] === 'number');
+    const xKey = r.xKey && cols.includes(r.xKey) ? r.xKey : cols.includes('label') ? 'label' : textCol;
+    const yKey = r.yKey && cols.includes(r.yKey) ? r.yKey : cols.includes('value') ? 'value' : numCol;
+    const x = rows.map(row => String(row[xKey] ?? ''));
+    const multi = (r.series || []).filter(s => cols.includes(s.key));
+    const series = multi.length > 1 ? multi : null;
+    const one = rows.map(row => numOf(row[yKey]));
+    switch (r.type) {
+      case 'kpi': {
+        const v = rows[0].value ?? (numCol ? rows[0][numCol] : null);
+        return Object.assign(base, { t: 'kpi', v: typeof v === 'number' ? fmt(v) : String(v ?? '—'), d: '' });
+      }
+      case 'radial-gauge': {
+        const v = numOf(rows[0].value ?? (numCol ? rows[0][numCol] : 0));
+        return Object.assign(base, { t: 'ring', v: Math.round(v * 10) / 10 });
+      }
+      case 'line': case 'area': case 'forecast':
+        return Object.assign(base, { t: ['line', 'area'].includes(w.t) ? w.t : (r.type === 'area' ? 'area' : 'line'), x,
+          vals: series ? series.map(s => rows.map(row => numOf(row[s.key]))) : one }, series ? { s: series.map(s => s.label).slice(0, 4) } : {});
+      case 'pie': case 'donut': {
+        const sum = one.reduce((a, b) => a + b, 0);
+        return Object.assign(base, { t: 'donut', x, vals: one, tot: fmt(sum) });
+      }
+      case 'funnel': case 'stages':
+        return Object.assign(base, { t: 'funnel', x, vals: one });
+      case 'scatter':
+        return Object.assign(base, { t: 'scatter', pts: rows.map(row => ({ x: numOf(row.x), y: numOf(row.y), nm: String(row.label ?? row[textCol] ?? '') })),
+          xl: w.xl, yl: w.yl });
+      case 'bar': case 'treemap': case 'multi-series': {
+        if (series) return Object.assign(base, { t: ['grouped', 'stacked', 'stack'].includes(w.t) ? w.t : 'grouped', x,
+          s: series.map(s => s.label).slice(0, 4), vals: series.slice(0, 4).map(s => rows.map(row => numOf(row[s.key]))) });
+        const keep = ['bars', 'hbars', 'rank', 'iconRank'].includes(w.t) ? w.t : null;
+        const horizontal = x.length > 6 || x.some(l => l.length > 12);
+        return Object.assign(base, { t: keep || (horizontal || r.type === 'treemap' ? 'hbars' : 'bars'), x, vals: one, ns: true });
+      }
+      default: {
+        const shown = rows.slice(0, 8);
+        return Object.assign(base, { t: 'table', sp: w.sp || 12,
+          c: cols.map(c => [c, typeof rows[0][c] === 'number' ? 'n' : 'l']),
+          rows: shown.map((_, i) => String(i + 1)), vals: shown.map(row => cols.map(c => fmtCell(row[c]))), n: shown.length });
+      }
+    }
+  };
+  return Object.assign({}, entry, {
+    f: (sp.filters || []).map(f => [f.label, f.values]),
+    p: entry.p.map(pg => ({ ...pg, w: pg.w.map(w => { const r = pick(w.ti); return r ? convert(w, r) : w; }) })),
+    sampleMatched: true,
+  });
+}
+
 function openDashGalDemo(d) {
   const entry = (window.JEEM_DASH_LIBRARY || []).find(x => x.id === d.id);
   if (!entry && d.preview) {
@@ -5376,6 +5459,17 @@ function openDashGalDemo(d) {
     return;
   }
   if (!entry || !window.JR) return;
+  if (!d.renderKind && !galSamplePv.has(d.id) && !openDashGalDemo.pending?.has(d.id)) {
+    // أول فتح: تُجلب الأرقام المحسوبة ثم تُرسم المعاينة (فشل الطلب = المعاينة القديمة)
+    (openDashGalDemo.pending ||= new Set()).add(d.id);
+    galEl('demo').innerHTML = `<div class="gal-demo-wait">${window.JEEM_LOADER ? JEEM_LOADER.html({ title: 'جارٍ تجهيز المعاينة بالأرقام التوضيحية…' }) : 'جارٍ التحميل…'}</div>`;
+    galEl('preview').classList.add('hidden');
+    galEl('demo').classList.remove('hidden');
+    galLoadSamplePreview(d).finally(() => { openDashGalDemo.pending.delete(d.id); if (!galSamplePv.has(d.id)) galSamplePv.set(d.id, null); openDashGalDemo(d); });
+    return;
+  }
+  const sample = galSamplePv.get(d.id);
+  const view = sample ? galApplySample(entry, sample) : entry;
   const nPages = entry.p.length, nWidgets = entry.p.reduce((s, p) => s + p.w.length, 0);
   galEl('demo').innerHTML = `
     <button type="button" class="btn btn-ghost btn-sm gal-back" id="gal-demo-back-btn">
@@ -5383,9 +5477,9 @@ function openDashGalDemo(d) {
     </button>
     <div class="gal-demo-banner">
       <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
-      بيانات تجريبية توضيحية فقط لعرض شكل اللوحة — ليست بيانات حقيقية من مشروعك، وتتغيّر بشكل
-      شكلي عند تغيير الفلاتر لمحاكاة التفاعل. لبناء اللوحة الفعلية ببيانات مشروعك الحقيقية،
-      اضغط «استخدم هذا النموذج».
+      ${view.sampleMatched
+        ? 'أرقام توضيحية محسوبة بجمل النموذج من بيانات توضيحية — هي نفسها التي تُبنى بها اللوحة عند «ابنِ بأرقام توضيحية» ثم تعدّلها من صفحة البيانات. الفلاتر هنا لعرض الشكل فقط. لبناء اللوحة ببياناتك الحقيقية اضغط «استخدم هذا النموذج».'
+        : 'بيانات تجريبية توضيحية فقط لعرض شكل اللوحة — ليست بيانات حقيقية من مشروعك، وتتغيّر بشكل شكلي عند تغيير الفلاتر لمحاكاة التفاعل. لبناء اللوحة الفعلية ببيانات مشروعك الحقيقية، اضغط «استخدم هذا النموذج».'}
     </div>
     <div class="gal-demo-top">
       <div class="gal-demo-title">
@@ -5407,7 +5501,7 @@ function openDashGalDemo(d) {
     galEl('preview').classList.remove('hidden');
   });
   el('gal-demo-use-btn').addEventListener('click', () => galUseTemplate(d));
-  window.JR.mount(entry, el('gal-demo-grid'), { bar: el('gal-demo-bar') });
+  window.JR.mount(view, el('gal-demo-grid'), { bar: el('gal-demo-bar') });
   galEl('preview').classList.add('hidden');
   galEl('demo').classList.remove('hidden');
 }

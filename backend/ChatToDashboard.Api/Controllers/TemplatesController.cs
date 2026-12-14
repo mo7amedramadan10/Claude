@@ -215,6 +215,17 @@ public class TemplatesController : ControllerBase
         return def is null ? NotFound() : Ok(DashboardFolderTemplates.PreviewEntry(def));
     }
 
+    /// <summary>
+    /// أرقام المعاينة التوضيحية محسوبة بجمل النموذج على البيانات التوضيحية نفسها التي يكتبها «ابنِ بأرقام توضيحية» —
+    /// فتطابق المعاينةُ اللوحةَ المبنية حرفيًا. لكل عنصر صفوف ناتجه (بلا SQL)، وقيم الفلاتر النصية.
+    /// </summary>
+    [HttpGet("{id}/sample-preview")]
+    public async Task<IActionResult> SamplePreview(string id, [FromServices] TemplateSamplePreviewService samples, CancellationToken ct)
+    {
+        var result = await samples.GetAsync(id, ct);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     // ---------- Admin: widget / dashboard templates ----------
 
     [HttpGet("admin/{kind}")]

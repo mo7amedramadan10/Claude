@@ -275,6 +275,24 @@ public class DashboardContractService
         return result;
     }
 
+    /// <summary>
+    /// عنصر العقد المقابل لعنصر اللوحة بعنوانه: العنوان قد يتكرر في صفحات مختلفة بجمل مختلفة («أوامر البيع» مؤشرًا في صفحة
+    /// وجدولًا في أخرى)، فالظهور رقم n للعنوان في اللوحة يقابل الظهور رقم n في العقد (اللوحة تُبنى بترتيب النموذج نفسه)،
+    /// وما زاد يأخذ آخر ظهور.
+    /// </summary>
+    internal static TemplateDataWidget? MatchWidget(TemplateDataContract contract, string title, int occurrence)
+    {
+        TemplateDataWidget? last = null;
+        var i = 0;
+        foreach (var cw in contract.Widgets)
+        {
+            if (!string.Equals(cw.Title, title, StringComparison.Ordinal)) continue;
+            if (i++ == occurrence) return cw;
+            last = cw;
+        }
+        return last;
+    }
+
     /// <summary>يبدّل في جملة العقد كل <c>{key}</c> (خارج النصوص المقتبسة) بالاسم المؤهَّل لجدول صفحة البيانات.</summary>
     internal static string Bind(string sql, IReadOnlyDictionary<string, string> qualified)
     {
@@ -342,11 +360,14 @@ public class DashboardContractService
         // سياق المصادر والمخطط مرة واحدة لكل العناصر (وصفها لكل عنصر يكلّف ثانية أو أكثر على كيان فيه ملفات كثيرة).
         WidgetQueryService.QueryScope? scope = null;
         var applied = 0;
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var node in widgets)
         {
             if (node is not JsonObject w) continue;
             var title = Str(w["templateTitle"]) ?? Str(w["title"]);
-            var cw = title is null ? null : contract.Widgets.FirstOrDefault(x => string.Equals(x.Title, title, StringComparison.Ordinal));
+            if (title is null) continue;
+            seen[title] = seen.TryGetValue(title, out var k) ? k + 1 : 0;
+            var cw = MatchWidget(contract, title, seen[title]);
             if (cw is null) continue;
 
             var currentTable = w["query"] is JsonObject q0 ? Str(q0["table"]) : null;

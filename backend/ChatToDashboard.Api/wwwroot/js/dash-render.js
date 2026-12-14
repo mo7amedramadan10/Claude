@@ -112,7 +112,7 @@
   /* أعمدة رأسية (مفردة/مجمّعة/مكدّسة) */
   function colChart(w, r, mode) {
     const x = dim(w.x || 'M12'), names = mode === 'single' ? [w.ti] : (w.s || ['السابق', 'الحالي']).slice(0, 4);
-    const data = mode === 'single' && w.vals ? [x.map((_, j) => w.vals[j] ?? 0)] : names.map((_, i) => x.map(() => (w.b || 100) * (.45 + r() * .7) * (mode === 'stack' ? 1 / (i + 1) : 1 - i * .08)));  /* w.vals: قيم فعلية للأعمدة المفردة */
+    const data = mode === 'single' && w.vals ? [x.map((_, j) => w.vals[j] ?? 0)] : w.vals && Array.isArray(w.vals[0]) ? names.map((_, i) => x.map((_, j) => +(w.vals[i] || [])[j] || 0)) /* قيم فعلية لكل سلسلة */ : names.map((_, i) => x.map(() => (w.b || 100) * (.45 + r() * .7) * (mode === 'stack' ? 1 / (i + 1) : 1 - i * .08)));  /* w.vals: قيم فعلية للأعمدة المفردة */
     const tot = x.map((_, j) => mode === 'stack' ? data.reduce((s, s2) => s + s2[j], 0) : Math.max(...data.map(d => d[j])));
     const max = Math.max(...tot) * 1.08, k = w.k, hiIdx = mode === 'single' ? (w.spot === 'last' ? tot.length - 1 : typeof w.spot === 'number' ? w.spot : tot.indexOf(Math.max(...tot))) : -1;
     const cols = (i) => mode === 'stack' ? C[i] : names.length === 2 && w.s ? [SOFT, C[0]][i] : C[i];
@@ -199,9 +199,12 @@
   /* انتشار / فقاعات: الأماكن بالنسب داخل مربع (بلا تمطيط للنقاط) */
   function scatter(w, r, bubble) {
     const groups = (w.s || [w.ti]).slice(0, 4), names = bubble ? dim(w.x || 'PRJ:8') : null, n = w.n || 40;
-    const pts = bubble ? names.map((nm, i) => ({ g: 0, x: 8 + r() * 84, y: 8 + r() * 84, z: 10 + r() * 22, nm })) : Array.from({ length: n }, () => { const g = Math.floor(r() * groups.length), x = 5 + r() * 90; return { g, x, y: Math.min(95, Math.max(5, x * .75 + (r() - .5) * 35 + g * 6)), z: 9 }; });
+    const pts = w.pts && w.pts.length ? (() => { /* نقاط فعلية: تُحجَّم إلى مساحة الرسم والتلميح بالقيم الأصلية */
+      const xs = w.pts.map(p => +p.x || 0), ys = w.pts.map(p => +p.y || 0), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      return w.pts.map(p => ({ g: 0, x: 5 + ((+p.x || 0) - x0) / ((x1 - x0) || 1) * 90, y: 5 + ((+p.y || 0) - y0) / ((y1 - y0) || 1) * 90, z: 9, nm: p.nm, rx: +p.x || 0, ry: +p.y || 0 })); })()
+      : bubble ? names.map((nm, i) => ({ g: 0, x: 8 + r() * 84, y: 8 + r() * 84, z: 10 + r() * 22, nm })) : Array.from({ length: n }, () => { const g = Math.floor(r() * groups.length), x = 5 + r() * 90; return { g, x, y: Math.min(95, Math.max(5, x * .75 + (r() - .5) * 35 + g * 6)), z: 9 }; });
     return `${!bubble && groups.length > 1 ? legend(groups) : ''}<div class="jr-sc${bubble ? ' quad' : ''}">${bubble ? '<b class="q q1">متأخر ومكلف</b><b class="q q2">متأخر وموفّر</b><b class="q q3">في الموعد ومكلف</b><b class="q q4">في الموعد وموفّر</b>' : ''}
-      ${pts.map(p => `<i style="inset-inline-start:${p.x.toFixed(1)}%;bottom:${p.y.toFixed(1)}%;width:${p.z.toFixed(0)}px;height:${p.z.toFixed(0)}px;background:${C[p.g]}"${tip(p.nm || groups[p.g], `${w.xl || 'س'}: ${nf(p.x, 0)} · ${w.yl || 'ص'}: ${nf(p.y, 0)}`)}></i>`).join('')}</div>
+      ${pts.map(p => `<i style="inset-inline-start:${p.x.toFixed(1)}%;bottom:${p.y.toFixed(1)}%;width:${p.z.toFixed(0)}px;height:${p.z.toFixed(0)}px;background:${C[p.g]}"${tip(p.nm || groups[p.g], `${w.xl || 'س'}: ${nf(p.rx ?? p.x, 0)} · ${w.yl || 'ص'}: ${nf(p.ry ?? p.y, 0)}`)}></i>`).join('')}</div>
       <div class="jr-xl"><span>${esc(w.yl || '')} ↑</span><span>${esc(w.xl || '')} ←</span></div>`;
   }
   /* جدول: أعمدة بأنواع، مع شريط أو خط صغير أو وسم حالة */
@@ -365,7 +368,7 @@
   const emptyKind = t => ({ radar: 'radar', semi: 'semi', iconrank: 'hbars', ribbon: 'cbars', bullet: 'hbars', people: 'table', feed: 'table', goal: 'hbars' })[t] || (GLYPH_OF[t] === 'kpi' ? 'kpi' : GLYPH_OF[t]) || 'table';
   function emptyBody(w) {
     const k = emptyKind(w.t), shape = (EMPTY_SHAPE[k] || EMPTY_SHAPE.table)();
-    return `<div class="jr-empty" data-kind="${k}"><div class="es-shape" aria-hidden="true">${shape}</div><div class="es-msg">${ic('database')}<b>لا توجد بيانات بعد</b><small>اربط مصدرًا أو اعرض ببيانات تجريبية</small></div></div>`;
+    return `<div class="jr-empty" data-kind="${k}"><div class="es-shape" aria-hidden="true">${shape}</div><div class="es-msg">${ic('database')}<b>لا توجد بيانات بعد</b><small>${esc(w.noneMsg || 'اربط مصدرًا أو اعرض ببيانات تجريبية')}</small></div></div>`;
   }
 
   /* ================= مراحل عملية (stages) — من «Opportunities Tracker» =================
@@ -399,14 +402,14 @@
     const rs = w => seed(d.id + '|' + page.n + '|' + w.ti + '|' + salt), html = [], runs = [];
     page.w.forEach(w => { const k = isK(w), last = runs[runs.length - 1]; if (last && last.k === k) last.ws.push(w); else runs.push({ k, ws: [w] }); });
     runs.forEach(run => {
-      if (run.k) { html.push(`<div class="jr-kpis span-12" style="--n:${Math.min(run.ws.length, 8)}">${run.ws.map(w => opt.empty ? `<div class="jr-kpi is-empty"><span class="lab">${w.ic ? ic(w.ic) : ''}${esc(w.ti)}</span><div class="v"><span class="num">—</span></div><div class="cmp">لا توجد بيانات بعد</div></div>` : w.t === 'kpi' ? kpi(w, rs(w)) : kpiyoy(w)).join('')}</div>`); return; }
+      if (run.k) { html.push(`<div class="jr-kpis span-12" style="--n:${Math.min(run.ws.length, 8)}">${run.ws.map(w => opt.empty || w.none ? `<div class="jr-kpi is-empty"><span class="lab">${w.ic ? ic(w.ic) : ''}${esc(w.ti)}</span><div class="v"><span class="num">—</span></div><div class="cmp">لا توجد بيانات بعد</div></div>` : w.t === 'kpi' ? kpi(w, rs(w)) : kpiyoy(w)).join('')}</div>`); return; }
       const rows = []; let row = [], used = 0;
       run.ws.forEach(w => { const sp = w.sp || DEF[w.t] || 6; if (used + sp > 12 && row.length) { rows.push(row); row = []; used = 0; } row.push({ w, sp }); used += sp; });
       if (row.length) rows.push(row);
       rows.forEach(rw => { const tot = rw.reduce((a, b) => a + b.sp, 0); if (tot < 12) rw[rw.length - 1].sp += 12 - tot;
         rw.forEach(({ w, sp }) => html.push(w.t === 'hero'
           ? `<div class="span-${snap(sp)} jr-cell">${hero(w)}</div>`
-          : `<article class="widget jr-w span-${snap(sp)}" data-type="${w.t}"><div class="w-head"><div><h3>${esc(w.ti)}</h3>${w.su ? `<p>${esc(w.su)}</p>` : ''}</div></div><div class="jr-body">${opt.empty ? emptyBody(w) : R[w.t] ? R[w.t](w, rs(w)) : ''}</div></article>`)); });
+          : `<article class="widget jr-w span-${snap(sp)}" data-type="${w.t}"><div class="w-head"><div><h3>${esc(w.ti)}</h3>${w.su ? `<p>${esc(w.su)}</p>` : ''}</div></div><div class="jr-body">${opt.empty || w.none ? emptyBody(w) : R[w.t] ? R[w.t](w, rs(w)) : ''}</div></article>`)); });
     });
     return html.join('');
   }

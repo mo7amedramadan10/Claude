@@ -5035,3 +5035,6 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 #dash-data-modal .dd-gbuild-s:empty { display: none; }
 /* مجموعة «المنظمة» (العروض التقديمية ومحادثة Claude) مخفية من القائمة بطلب المستخدم */
 .jeem-scope .sb-scroll > .nav-hidden { display: none !important; }
+
+/* انتظار حساب أرقام المعاينة التوضيحية (نفس أرقام «ابنِ بأرقام توضيحية») */
+.jeem-scope .gal-demo-wait { min-height: 280px; display: grid; place-items: center; }
