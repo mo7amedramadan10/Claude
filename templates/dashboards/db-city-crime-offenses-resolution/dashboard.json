@@ -1,0 +1,1394 @@
+{
+  "id": "db-city-crime-offenses-resolution",
+  "category": "gov",
+  "name": "الجرائم المبلَّغ عنها وزمن حلها",
+  "nameEn": "Reported Crimes and Resolution Time",
+  "description": "متابعة الجرائم المبلَّغ عنها والمغلقة والمفتوحة ونسبة الحل ومتوسط ساعات الحل ودرجة الخطورة حسب مجموعة الجريمة ونوعها وطريقة ارتكابها والوردية واليوم والساعة، مع فئات زمن الحل",
+  "descriptionEn": "Track reported, closed and open crimes, resolution rate, average resolution hours and severity by offense group, type, method, shift, day and hour, with resolution-time bands",
+  "similar": [
+    "db-city-crime-hotspots-geography"
+  ],
+  "tables": [
+    {
+      "key": "crimes",
+      "name": "البلاغات الجنائية",
+      "grain": "بلاغ جريمة واحد لكل صف (من نظام البلاغات الشرطية)",
+      "columns": [
+        {
+          "name": "رقم البلاغ",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لبلاغ الجريمة في نظام البلاغات."
+        },
+        {
+          "name": "تاريخ الوقوع",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ بدء وقوع الجريمة."
+        },
+        {
+          "name": "ساعة الوقوع",
+          "type": "number",
+          "note": "ساعة بدء الوقوع من 0 إلى 23."
+        },
+        {
+          "name": "تاريخ الإبلاغ",
+          "type": "date",
+          "note": "تاريخ تسجيل البلاغ لدى الشرطة."
+        },
+        {
+          "name": "ساعات الحل",
+          "type": "number",
+          "concept": "hours",
+          "note": "عدد الساعات من بدء الوقوع حتى إغلاق البلاغ (فارغ إن كان مفتوحًا)."
+        },
+        {
+          "name": "حالة البلاغ",
+          "type": "text",
+          "values": [
+            "مغلق",
+            "مفتوح"
+          ],
+          "note": "حالة التحقيق في البلاغ."
+        },
+        {
+          "name": "الوردية",
+          "type": "text",
+          "values": [
+            "نهار",
+            "مساء",
+            "منتصف الليل"
+          ],
+          "note": "وردية الشرطة التي وقع خلالها البلاغ."
+        },
+        {
+          "name": "مجموعة الجريمة",
+          "type": "text",
+          "values": [
+            "ممتلكات",
+            "عنف"
+          ],
+          "note": "تصنيف الجريمة الرئيسي."
+        },
+        {
+          "name": "نوع الجريمة",
+          "type": "text",
+          "values": [
+            "سرقة أخرى",
+            "سرقة من مركبة",
+            "سرقة مركبة",
+            "اقتحام منزل",
+            "حريق متعمد",
+            "سطو بالإكراه",
+            "اعتداء بسلاح خطر",
+            "قتل",
+            "اعتداء جنسي"
+          ],
+          "note": "نوع الجريمة التفصيلي."
+        },
+        {
+          "name": "طريقة الارتكاب",
+          "type": "text",
+          "values": [
+            "سلاح ناري",
+            "سكين",
+            "أخرى"
+          ],
+          "note": "الأداة المستخدمة في الجريمة."
+        },
+        {
+          "name": "درجة الخطورة",
+          "type": "number",
+          "note": "رتبة خطورة الجريمة على مقياس من 1 إلى 9 كما يسجلها نظام المصدر."
+        },
+        {
+          "name": "الدائرة الأمنية",
+          "type": "text",
+          "concept": "region",
+          "note": "الدائرة الشرطية المسؤولة عن موقع الجريمة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الوقوع",
+      "table": "crimes",
+      "column": "تاريخ الوقوع"
+    },
+    {
+      "label": "الدائرة الأمنية",
+      "table": "crimes",
+      "column": "الدائرة الأمنية"
+    },
+    {
+      "label": "مجموعة الجريمة",
+      "table": "crimes",
+      "column": "مجموعة الجريمة"
+    },
+    {
+      "label": "نوع الجريمة",
+      "table": "crimes",
+      "column": "نوع الجريمة"
+    },
+    {
+      "label": "طريقة الارتكاب",
+      "table": "crimes",
+      "column": "طريقة الارتكاب"
+    },
+    {
+      "label": "الوردية",
+      "table": "crimes",
+      "column": "الوردية"
+    },
+    {
+      "label": "حالة البلاغ",
+      "table": "crimes",
+      "column": "حالة البلاغ"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الجرائم المبلَّغ عنها",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'إجمالي الجرائم المبلَّغ عنها' AS label, COUNT(DISTINCT [رقم البلاغ]) AS value FROM {crimes}",
+          "sample": {
+            "value": "4,250"
+          }
+        },
+        {
+          "title": "الجرائم المغلقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم المغلقة' AS label, SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) AS value FROM {crimes}",
+          "sample": {
+            "value": "3,910"
+          }
+        },
+        {
+          "title": "الجرائم المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم المفتوحة' AS label, SUM(CASE WHEN [حالة البلاغ] = N'مفتوح' THEN 1 ELSE 0 END) AS value FROM {crimes}",
+          "sample": {
+            "value": "340"
+          }
+        },
+        {
+          "title": "نسبة الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'نسبة الحل' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "92.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط ساعات الحل' AS label, ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "18.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط درجة الخطورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط درجة الخطورة' AS label, ROUND(AVG(CAST([درجة الخطورة] AS FLOAT)), 2) AS value FROM {crimes}",
+          "sample": {
+            "value": "6.12"
+          }
+        },
+        {
+          "title": "متوسط أيام الإبلاغ",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط أيام الإبلاغ' AS label, ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الوقوع], [تاريخ الإبلاغ]) AS FLOAT)), 2) AS value FROM {crimes}",
+          "sample": {
+            "value": "1.36",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الجرائم بسلاح",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'نسبة الجرائم بسلاح' AS label, ROUND(100.0 * SUM(CASE WHEN [طريقة الارتكاب] IN (N'سلاح ناري', N'سكين') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "8.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم المبلَّغ عنها يوميًا",
+          "type": "line",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT [تاريخ الوقوع] AS [التاريخ], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY [تاريخ الوقوع] ORDER BY [تاريخ الوقوع]",
+          "xKey": "التاريخ",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01-06",
+              "2025-01-13",
+              "2025-01-20",
+              "2025-01-27",
+              "2025-02-03",
+              "2025-02-10",
+              "2025-02-17",
+              "2025-02-24"
+            ],
+            "series": [
+              [
+                64,
+                71,
+                58,
+                77,
+                69,
+                82,
+                66,
+                73
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "حالة البلاغات",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [حالة البلاغ] AS label, COUNT(*) AS value FROM {crimes} WHERE [حالة البلاغ] IS NOT NULL GROUP BY [حالة البلاغ] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مغلق",
+              "مفتوح"
+            ],
+            "values": [
+              3910,
+              340
+            ]
+          }
+        },
+        {
+          "title": "الجرائم حسب مجموعة الجريمة",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [مجموعة الجريمة] AS label, COUNT(*) AS value FROM {crimes} WHERE [مجموعة الجريمة] IS NOT NULL GROUP BY [مجموعة الجريمة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ممتلكات",
+              "عنف"
+            ],
+            "values": [
+              3770,
+              480
+            ]
+          }
+        },
+        {
+          "title": "الجرائم حسب طريقة الارتكاب",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [طريقة الارتكاب] AS label, COUNT(*) AS value FROM {crimes} WHERE [طريقة الارتكاب] IS NOT NULL GROUP BY [طريقة الارتكاب] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أخرى",
+              "سلاح ناري",
+              "سكين"
+            ],
+            "values": [
+              3910,
+              259,
+              81
+            ]
+          }
+        },
+        {
+          "title": "الجرائم حسب درجة الخطورة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT CAST([درجة الخطورة] AS INT) AS [درجة الخطورة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [درجة الخطورة] IS NOT NULL GROUP BY CAST([درجة الخطورة] AS INT) ORDER BY CAST([درجة الخطورة] AS INT)",
+          "xKey": "درجة الخطورة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ],
+            "series": [
+              [
+                35,
+                20,
+                135,
+                290,
+                160,
+                1780,
+                980,
+                820,
+                30
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر أنواع الجرائم انتشارًا",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سرقة أخرى",
+              "سرقة من مركبة",
+              "سرقة مركبة",
+              "سطو بالإكراه",
+              "اقتحام منزل",
+              "اعتداء بسلاح خطر",
+              "قتل",
+              "حريق متعمد",
+              "اعتداء جنسي"
+            ],
+            "series": [
+              [
+                1780,
+                980,
+                820,
+                290,
+                160,
+                135,
+                35,
+                30,
+                20
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "أنواع الجرائم وطرق ارتكابها",
+      "widgets": [
+        {
+          "title": "جرائم الممتلكات",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'جرائم الممتلكات' AS label, COUNT(*) AS value FROM {crimes} WHERE [مجموعة الجريمة] = N'ممتلكات'",
+          "sample": {
+            "value": "3,770"
+          }
+        },
+        {
+          "title": "جرائم العنف",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'جرائم العنف' AS label, COUNT(*) AS value FROM {crimes} WHERE [مجموعة الجريمة] = N'عنف'",
+          "sample": {
+            "value": "480"
+          }
+        },
+        {
+          "title": "جرائم الممتلكات المغلقة خلال 24 ساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'جرائم الممتلكات المغلقة خلال 24 ساعة' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' AND [ساعات الحل] <= 24 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes} WHERE [مجموعة الجريمة] = N'ممتلكات'",
+          "sample": {
+            "value": "83.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "جرائم العنف المغلقة خلال 24 ساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'جرائم العنف المغلقة خلال 24 ساعة' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' AND [ساعات الحل] <= 24 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes} WHERE [مجموعة الجريمة] = N'عنف'",
+          "sample": {
+            "value": "88.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أنواع جرائم الممتلكات",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [مجموعة الجريمة] = N'ممتلكات' AND [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سرقة أخرى",
+              "سرقة من مركبة",
+              "سرقة مركبة",
+              "اقتحام منزل",
+              "حريق متعمد"
+            ],
+            "series": [
+              [
+                1780,
+                980,
+                820,
+                160,
+                30
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أنواع جرائم العنف",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [مجموعة الجريمة] = N'عنف' AND [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سطو بالإكراه",
+              "اعتداء بسلاح خطر",
+              "قتل",
+              "اعتداء جنسي"
+            ],
+            "series": [
+              [
+                290,
+                135,
+                35,
+                20
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب النوع وطريقة الارتكاب",
+          "type": "bar",
+          "span": 8,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], SUM(CASE WHEN [طريقة الارتكاب] = N'سلاح ناري' THEN 1 ELSE 0 END) AS [سلاح ناري], SUM(CASE WHEN [طريقة الارتكاب] = N'سكين' THEN 1 ELSE 0 END) AS [سكين], SUM(CASE WHEN [طريقة الارتكاب] = N'أخرى' THEN 1 ELSE 0 END) AS [أخرى] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "series": [
+            {
+              "key": "سلاح ناري",
+              "label": "سلاح ناري"
+            },
+            {
+              "key": "سكين",
+              "label": "سكين"
+            },
+            {
+              "key": "أخرى",
+              "label": "أخرى"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "سرقة أخرى",
+              "سرقة من مركبة",
+              "سرقة مركبة",
+              "سطو بالإكراه",
+              "اقتحام منزل",
+              "اعتداء بسلاح خطر",
+              "قتل"
+            ],
+            "series": [
+              [
+                12,
+                4,
+                5,
+                141,
+                9,
+                63,
+                25
+              ],
+              [
+                8,
+                3,
+                0,
+                28,
+                1,
+                38,
+                3
+              ],
+              [
+                1760,
+                973,
+                815,
+                121,
+                150,
+                34,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط درجة الخطورة حسب نوع الجريمة",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], ROUND(AVG(CAST([درجة الخطورة] AS FLOAT)), 1) AS [متوسط الخطورة] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY AVG(CAST([درجة الخطورة] AS FLOAT)) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "متوسط الخطورة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حريق متعمد",
+              "سرقة مركبة",
+              "سرقة من مركبة",
+              "سرقة أخرى",
+              "اقتحام منزل",
+              "سطو بالإكراه",
+              "اعتداء بسلاح خطر",
+              "اعتداء جنسي",
+              "قتل"
+            ],
+            "series": [
+              [
+                9,
+                8,
+                7,
+                6,
+                5,
+                4,
+                3,
+                2,
+                1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "عدد الجرائم ومتوسط الخطورة حسب النوع",
+          "type": "scatter",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT [نوع الجريمة] AS label, COUNT(*) AS x, ROUND(AVG(CAST([درجة الخطورة] AS FLOAT)), 1) AS y FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة]",
+          "sample": {
+            "points": [
+              [
+                "سرقة أخرى",
+                1780,
+                6
+              ],
+              [
+                "سرقة من مركبة",
+                980,
+                7
+              ],
+              [
+                "سرقة مركبة",
+                820,
+                8
+              ],
+              [
+                "سطو بالإكراه",
+                290,
+                4
+              ],
+              [
+                "اقتحام منزل",
+                160,
+                5
+              ],
+              [
+                "اعتداء بسلاح خطر",
+                135,
+                3
+              ],
+              [
+                "قتل",
+                35,
+                1
+              ],
+              [
+                "حريق متعمد",
+                30,
+                9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الحل حسب نوع الجريمة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "نسبة الحل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سرقة أخرى",
+              "سرقة من مركبة",
+              "سرقة مركبة",
+              "سطو بالإكراه",
+              "اقتحام منزل",
+              "اعتداء بسلاح خطر",
+              "قتل",
+              "حريق متعمد"
+            ],
+            "series": [
+              [
+                92.6,
+                93.1,
+                91.2,
+                89.7,
+                90.6,
+                91.9,
+                74.3,
+                86.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المجموعة وطريقة الارتكاب",
+          "type": "table",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT [مجموعة الجريمة] AS [مجموعة الجريمة], [طريقة الارتكاب] AS [طريقة الارتكاب], COUNT(*) AS [عدد الجرائم], ROUND(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0), 1) AS [النسبة من الإجمالي], ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل], ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS [متوسط ساعات الحل] FROM {crimes} WHERE [مجموعة الجريمة] IS NOT NULL AND [طريقة الارتكاب] IS NOT NULL GROUP BY [مجموعة الجريمة], [طريقة الارتكاب] ORDER BY [مجموعة الجريمة], COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة الجريمة",
+                "text"
+              ],
+              [
+                "طريقة الارتكاب",
+                "text"
+              ],
+              [
+                "عدد الجرائم",
+                "number"
+              ],
+              [
+                "النسبة من الإجمالي",
+                "number"
+              ],
+              [
+                "نسبة الحل",
+                "number"
+              ],
+              [
+                "متوسط ساعات الحل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "عنف",
+                "سلاح ناري",
+                "229",
+                "5.4",
+                "87.8",
+                "26.2"
+              ],
+              [
+                "عنف",
+                "أخرى",
+                "182",
+                "4.3",
+                "91.2",
+                "21.5"
+              ],
+              [
+                "عنف",
+                "سكين",
+                "69",
+                "1.6",
+                "92.8",
+                "19.7"
+              ],
+              [
+                "ممتلكات",
+                "أخرى",
+                "3,728",
+                "87.7",
+                "92.3",
+                "17.9"
+              ],
+              [
+                "ممتلكات",
+                "سلاح ناري",
+                "30",
+                "0.7",
+                "90.0",
+                "24.1"
+              ],
+              [
+                "ممتلكات",
+                "سكين",
+                "12",
+                "0.3",
+                "91.7",
+                "22.4"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأنماط الزمنية",
+      "widgets": [
+        {
+          "title": "الجرائم حسب الوردية",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [الوردية] AS label, COUNT(*) AS value FROM {crimes} WHERE [الوردية] IS NOT NULL GROUP BY [الوردية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مساء",
+              "نهار",
+              "منتصف الليل"
+            ],
+            "values": [
+              1860,
+              1640,
+              750
+            ]
+          }
+        },
+        {
+          "title": "الجرائم صباحًا ومساءً",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE WHEN [ساعة الوقوع] < 12 THEN N'صباحًا' ELSE N'مساءً' END AS label, COUNT(*) AS value FROM {crimes} WHERE [ساعة الوقوع] IS NOT NULL GROUP BY CASE WHEN [ساعة الوقوع] < 12 THEN N'صباحًا' ELSE N'مساءً' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مساءً",
+              "صباحًا"
+            ],
+            "values": [
+              2690,
+              1560
+            ]
+          }
+        },
+        {
+          "title": "الجرائم حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7)",
+          "xKey": "اليوم",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                596,
+                638,
+                612,
+                589,
+                671,
+                605,
+                539
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب ساعة الوقوع",
+          "type": "bar",
+          "span": 8,
+          "table": "crimes",
+          "sql": "SELECT CAST([ساعة الوقوع] AS INT) AS [الساعة], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [ساعة الوقوع] IS NOT NULL GROUP BY CAST([ساعة الوقوع] AS INT) ORDER BY CAST([ساعة الوقوع] AS INT)",
+          "xKey": "الساعة",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "3",
+              "6",
+              "9",
+              "12",
+              "15",
+              "18",
+              "21"
+            ],
+            "series": [
+              [
+                168,
+                72,
+                64,
+                151,
+                236,
+                214,
+                247,
+                205
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب الوردية ومجموعة الجريمة",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [الوردية] AS [الوردية], SUM(CASE WHEN [مجموعة الجريمة] = N'ممتلكات' THEN 1 ELSE 0 END) AS [ممتلكات], SUM(CASE WHEN [مجموعة الجريمة] = N'عنف' THEN 1 ELSE 0 END) AS [عنف] FROM {crimes} WHERE [الوردية] IS NOT NULL GROUP BY [الوردية], CASE [الوردية] WHEN N'نهار' THEN 1 WHEN N'مساء' THEN 2 ELSE 3 END ORDER BY CASE [الوردية] WHEN N'نهار' THEN 1 WHEN N'مساء' THEN 2 ELSE 3 END",
+          "xKey": "الوردية",
+          "series": [
+            {
+              "key": "ممتلكات",
+              "label": "ممتلكات"
+            },
+            {
+              "key": "عنف",
+              "label": "عنف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "نهار",
+              "مساء",
+              "منتصف الليل"
+            ],
+            "series": [
+              [
+                1490,
+                1680,
+                600
+              ],
+              [
+                150,
+                180,
+                150
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "كثافة الجرائم حسب اليوم والوردية",
+          "type": "table",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN [الوردية] = N'نهار' THEN 1 ELSE 0 END) AS [نهار], SUM(CASE WHEN [الوردية] = N'مساء' THEN 1 ELSE 0 END) AS [مساء], SUM(CASE WHEN [الوردية] = N'منتصف الليل' THEN 1 ELSE 0 END) AS [منتصف الليل], COUNT(*) AS [الإجمالي] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [تاريخ الوقوع]) % 7)",
+          "sample": {
+            "columns": [
+              [
+                "اليوم",
+                "text"
+              ],
+              [
+                "نهار",
+                "number"
+              ],
+              [
+                "مساء",
+                "number"
+              ],
+              [
+                "منتصف الليل",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الاثنين",
+                "231",
+                "259",
+                "106",
+                "596"
+              ],
+              [
+                "الثلاثاء",
+                "248",
+                "277",
+                "113",
+                "638"
+              ],
+              [
+                "الأربعاء",
+                "240",
+                "268",
+                "104",
+                "612"
+              ],
+              [
+                "الخميس",
+                "229",
+                "257",
+                "103",
+                "589"
+              ],
+              [
+                "الجمعة",
+                "255",
+                "291",
+                "125",
+                "671"
+              ],
+              [
+                "السبت",
+                "224",
+                "271",
+                "110",
+                "605"
+              ],
+              [
+                "الأحد",
+                "213",
+                "237",
+                "89",
+                "539"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الجرائم المغلقة والمفتوحة حسب الشهر",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT FORMAT([تاريخ الوقوع], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [حالة البلاغ] = N'مفتوح' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY FORMAT([تاريخ الوقوع], 'yyyy-MM') ORDER BY FORMAT([تاريخ الوقوع], 'yyyy-MM')",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02"
+            ],
+            "series": [
+              [
+                18,
+                42,
+                2080,
+                1770
+              ],
+              [
+                2,
+                6,
+                172,
+                160
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الجرائم حسب يوم الشهر",
+          "type": "bar",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT DAY([تاريخ الوقوع]) AS [يوم الشهر], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY DAY([تاريخ الوقوع]) ORDER BY DAY([تاريخ الوقوع])",
+          "xKey": "يوم الشهر",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "5",
+              "9",
+              "13",
+              "17",
+              "21",
+              "25",
+              "29"
+            ],
+            "series": [
+              [
+                141,
+                138,
+                152,
+                147,
+                133,
+                156,
+                144,
+                92
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "زمن الحل والإبلاغ",
+      "widgets": [
+        {
+          "title": "متوسط ساعات الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط ساعات الحل' AS label, ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "18.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "الجرائم المغلقة خلال 24 ساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم المغلقة خلال 24 ساعة' AS label, SUM(CASE WHEN [حالة البلاغ] = N'مغلق' AND [ساعات الحل] <= 24 THEN 1 ELSE 0 END) AS value FROM {crimes}",
+          "sample": {
+            "value": "3,570"
+          }
+        },
+        {
+          "title": "نسبة المغلقة خلال 24 ساعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'نسبة المغلقة خلال 24 ساعة' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' AND [ساعات الحل] <= 24 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {crimes}",
+          "sample": {
+            "value": "84.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام الإبلاغ",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط أيام الإبلاغ' AS label, ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الوقوع], [تاريخ الإبلاغ]) AS FLOAT)), 2) AS value FROM {crimes}",
+          "sample": {
+            "value": "1.36",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "فئات زمن الحل",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT CASE WHEN [ساعات الحل] <= 1 THEN N'ساعة فأقل' WHEN [ساعات الحل] <= 3 THEN N'1-3 ساعات' WHEN [ساعات الحل] <= 6 THEN N'3-6 ساعات' WHEN [ساعات الحل] <= 24 THEN N'6-24 ساعة' WHEN [ساعات الحل] <= 72 THEN N'1-3 أيام' ELSE N'أكثر من 3 أيام' END AS [فئة زمن الحل], COUNT(*) AS [عدد الجرائم] FROM {crimes} WHERE [حالة البلاغ] = N'مغلق' AND [ساعات الحل] IS NOT NULL GROUP BY CASE WHEN [ساعات الحل] <= 1 THEN N'ساعة فأقل' WHEN [ساعات الحل] <= 3 THEN N'1-3 ساعات' WHEN [ساعات الحل] <= 6 THEN N'3-6 ساعات' WHEN [ساعات الحل] <= 24 THEN N'6-24 ساعة' WHEN [ساعات الحل] <= 72 THEN N'1-3 أيام' ELSE N'أكثر من 3 أيام' END, CASE WHEN [ساعات الحل] <= 1 THEN 1 WHEN [ساعات الحل] <= 3 THEN 2 WHEN [ساعات الحل] <= 6 THEN 3 WHEN [ساعات الحل] <= 24 THEN 4 WHEN [ساعات الحل] <= 72 THEN 5 ELSE 6 END ORDER BY CASE WHEN [ساعات الحل] <= 1 THEN 1 WHEN [ساعات الحل] <= 3 THEN 2 WHEN [ساعات الحل] <= 6 THEN 3 WHEN [ساعات الحل] <= 24 THEN 4 WHEN [ساعات الحل] <= 72 THEN 5 ELSE 6 END",
+          "xKey": "فئة زمن الحل",
+          "yKey": "عدد الجرائم",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ساعة فأقل",
+              "1-3 ساعات",
+              "3-6 ساعات",
+              "6-24 ساعة",
+              "1-3 أيام",
+              "أكثر من 3 أيام"
+            ],
+            "series": [
+              [
+                2350,
+                540,
+                210,
+                470,
+                160,
+                180
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب نوع الجريمة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS [متوسط ساعات الحل] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "متوسط ساعات الحل",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "قتل",
+              "اعتداء جنسي",
+              "حريق متعمد",
+              "اقتحام منزل",
+              "سطو بالإكراه",
+              "اعتداء بسلاح خطر",
+              "سرقة مركبة",
+              "سرقة من مركبة",
+              "سرقة أخرى"
+            ],
+            "series": [
+              [
+                61.2,
+                47.5,
+                33.8,
+                26.4,
+                22.9,
+                21.3,
+                19.6,
+                17.8,
+                16.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب الوردية",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [الوردية] AS [الوردية], ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS [متوسط ساعات الحل] FROM {crimes} WHERE [الوردية] IS NOT NULL GROUP BY [الوردية], CASE [الوردية] WHEN N'نهار' THEN 1 WHEN N'مساء' THEN 2 ELSE 3 END ORDER BY CASE [الوردية] WHEN N'نهار' THEN 1 WHEN N'مساء' THEN 2 ELSE 3 END",
+          "xKey": "الوردية",
+          "yKey": "متوسط ساعات الحل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "نهار",
+              "مساء",
+              "منتصف الليل"
+            ],
+            "series": [
+              [
+                16.2,
+                18.1,
+                23.6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب طريقة الارتكاب",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT [طريقة الارتكاب] AS [طريقة الارتكاب], ROUND(AVG(CASE WHEN [حالة البلاغ] = N'مغلق' THEN CAST([ساعات الحل] AS FLOAT) END), 1) AS [متوسط ساعات الحل] FROM {crimes} WHERE [طريقة الارتكاب] IS NOT NULL GROUP BY [طريقة الارتكاب] ORDER BY [طريقة الارتكاب]",
+          "xKey": "طريقة الارتكاب",
+          "yKey": "متوسط ساعات الحل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أخرى",
+              "سكين",
+              "سلاح ناري"
+            ],
+            "series": [
+              [
+                18.0,
+                20.4,
+                25.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط أيام الإبلاغ حسب نوع الجريمة",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT TOP 10 [نوع الجريمة] AS [نوع الجريمة], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ الوقوع], [تاريخ الإبلاغ]) AS FLOAT)), 2) AS [متوسط أيام الإبلاغ] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY AVG(CAST(DATEDIFF(DAY, [تاريخ الوقوع], [تاريخ الإبلاغ]) AS FLOAT)) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "متوسط أيام الإبلاغ",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "اعتداء جنسي",
+              "اقتحام منزل",
+              "سرقة أخرى",
+              "سرقة من مركبة",
+              "سرقة مركبة",
+              "حريق متعمد",
+              "اعتداء بسلاح خطر",
+              "سطو بالإكراه",
+              "قتل"
+            ],
+            "series": [
+              [
+                6.4,
+                2.9,
+                1.5,
+                1.3,
+                1.1,
+                0.9,
+                0.4,
+                0.3,
+                0.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الحل يوميًا",
+          "type": "line",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT [تاريخ الوقوع] AS [التاريخ], ROUND(100.0 * SUM(CASE WHEN [حالة البلاغ] = N'مغلق' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل] FROM {crimes} WHERE [تاريخ الوقوع] IS NOT NULL GROUP BY [تاريخ الوقوع] ORDER BY [تاريخ الوقوع]",
+          "xKey": "التاريخ",
+          "yKey": "نسبة الحل",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-01-06",
+              "2025-01-13",
+              "2025-01-20",
+              "2025-01-27",
+              "2025-02-03",
+              "2025-02-10",
+              "2025-02-17",
+              "2025-02-24"
+            ],
+            "series": [
+              [
+                93.8,
+                92.9,
+                94.1,
+                92.2,
+                91.3,
+                92.7,
+                90.9,
+                89.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    }
+  ]
+}
