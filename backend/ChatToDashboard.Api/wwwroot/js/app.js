@@ -5169,7 +5169,7 @@ function renderDashGalGrid() {
     </button>`).join('');
   el('gal-empty').classList.toggle('hidden', items.length > 0);
   el('gal-grid').querySelectorAll('[data-dash]').forEach(card =>
-    card.addEventListener('click', () => openDashGalPreview(DASH_GALLERY.find(d => d.id === card.dataset.dash))));
+    card.addEventListener('click', () => openDashGalDirect(DASH_GALLERY.find(d => d.id === card.dataset.dash))));
 }
 el('gal-search-input').addEventListener('input', e => { dashGalQuery = e.target.value.trim(); renderDashGalGrid(); });
 el('gal-close').addEventListener('click', closeDashGallery);
@@ -5288,6 +5288,43 @@ function openDashGalPreview(d) {
   galEl('list').classList.add('hidden');
   galEl('preview').classList.remove('hidden');
 }
+
+// النقر على بطاقة نموذج في المعرض يفتح المعاينة التفاعلية بأرقام توضيحية مباشرة (إن توفّرت)، وفيها زر «صفحة البيانات»
+// بجوار «استخدم هذا النموذج»، و«رجوع» يعيد إلى كل النماذج. النموذج بلا معاينة تفاعلية يفتح صفحة المعاينة كما كان.
+function openDashGalDirect(d) {
+  if (!d) return;
+  openDashGalPreview(d);
+  const demoBtn = el('gal-demo-btn');
+  if (!demoBtn) return;
+  const box = galEl('demo');
+  let done = false;
+  const decorate = () => {
+    if (done || box.classList.contains('hidden') || !box.firstElementChild) return;
+    const use = [...box.querySelectorAll('button.btn-primary')].find(b => /use-btn$/.test(b.id));
+    if (!use) return;
+    done = true; obs.disconnect();
+    const data = document.createElement('button');
+    data.type = 'button'; data.className = 'btn btn-soft'; data.id = 'gal-demo-data-btn';
+    data.innerHTML = '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>صفحة البيانات';
+    data.addEventListener('click', () => openTemplateData(d.id, d.name));
+    const wrap = document.createElement('div'); wrap.className = 'gal-demo-acts';
+    use.replaceWith(wrap); wrap.append(use, data);
+    const back = box.querySelector('.gal-back span');
+    if (back) back.textContent = 'كل النماذج';
+  };
+  const obs = new MutationObserver(decorate);
+  obs.observe(box, { childList: true, attributes: true, attributeFilter: ['class'] });
+  demoBtn.click();
+  decorate();
+  setTimeout(() => obs.disconnect(), 15000);
+}
+// «رجوع» من معاينة فُتحت مباشرة يعيد إلى قائمة النماذج لا إلى صفحة المعاينة (تُلتقط قبل مستمع الزر نفسه)
+['gal-view-demo', 'ffgal-view-demo'].forEach(id => document.getElementById(id)?.addEventListener('click', e => {
+  const back = e.target.closest('.gal-back');
+  if (!back || !e.currentTarget.querySelector('#gal-demo-data-btn')) return;
+  e.stopPropagation();
+  galEl('demo').classList.add('hidden'); galEl('preview').classList.add('hidden'); galEl('list').classList.remove('hidden');
+}, true));
 
 // ---------- معاينة توضيحية تفاعلية (معرض الأمثلة) ----------
 // هنا، وهنا فقط، في الـAI تعرض بيانات/أرقام مش حقيقية — عشان تعطي المستخدم فكرة بصرية
@@ -11068,7 +11105,7 @@ function renderFfGalGrid() {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), { rootMargin: '300px 0px' });
     liveHolders.forEach(h => io.observe(h));
   } else liveHolders.forEach(fill);
-  el('ffgal-grid').querySelectorAll('[data-dash]').forEach(card => card.addEventListener('click', () => { galSetHost('ff'); openDashGalPreview(DASH_GALLERY.find(d => d.id === card.dataset.dash)); }));
+  el('ffgal-grid').querySelectorAll('[data-dash]').forEach(card => card.addEventListener('click', () => { galSetHost('ff'); openDashGalDirect(DASH_GALLERY.find(d => d.id === card.dataset.dash)); }));
 }
 function openFfGalPreview(t) {
   el('ffgal-view-preview').innerHTML = `

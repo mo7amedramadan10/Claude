@@ -69,6 +69,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
   'هذه اللوحة ليست مبنية على نموذج له صفحة بيانات.': 'This dashboard is not built on a template with a data page.',
   'عنصران': '2 widgets',
   'صفحة البيانات': 'Data page',
+  'كل النماذج': 'All templates',
   'صفحة بيانات النموذج': 'Template data page',
   'بيانات المصادر الحالية': 'Current source data',
   'لا يوجد له مقابل': 'No match',

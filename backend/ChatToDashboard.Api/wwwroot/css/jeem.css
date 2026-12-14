@@ -5023,3 +5023,6 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 .jeem-scope .ffgal-fitbox.partial { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, var(--surface)); }
 .jeem-scope .ffgal-fitbox.none { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
 .jeem-scope .ffgal-fitnums { font-size: var(--fs-xs); color: var(--ink-3); }
+
+/* أزرار المعاينة التفاعلية المفتوحة مباشرة من بطاقة النموذج: «استخدم» و«صفحة البيانات» */
+.dash-gallery-box .gal-demo-top .gal-demo-acts { display: flex; gap: 8px; flex-wrap: wrap; }
