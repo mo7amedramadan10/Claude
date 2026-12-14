@@ -12985,23 +12985,75 @@ function ffidApplyFont(doc, brand, prior) {
     : `@import url('https://fonts.googleapis.com/css2?family=${encodeURIComponent(font).replace(/%20/g, '+')}:wght@300;400;500;600;700;800&display=swap');`;
   doc.head.insertBefore(st, doc.head.firstChild);
 }
-/** أماكن الشعار في النماذج (أيقونة + «شعار شركتك هنا» أو صنف logo/lg) تصير `<img data-jeem-logo>` يملؤها الخادم بشعار هوية التصميم. */
+/** أماكن الشعار في النماذج تصير `<img data-jeem-logo>` يملؤها الخادم بشعار هوية التصميم:
+ *  أيقونة SVG بصنف شعار (logo/brand/lg/mk…) أو حاوية بها، أيقونة بجوار «شعار شركتك هنا»، نص «الشعار» وحده، وصورة شعار قائمة. */
 function ffidApplyLogo(doc, brand) {
   const logo = brand.logo || null; let n = 0;
   doc.querySelectorAll('img[data-jeem-logo]').forEach(img => { if (logo) img.setAttribute('src', logo); n++; });
   if (!logo) return n;
   const cls = e => typeof e.className === 'string' ? e.className : (e.getAttribute('class') || '');
-  const slots = new Set();
-  doc.querySelectorAll('[class]').forEach(e => { if (/(^|\s)(logo|lg)(\s|$)/i.test(cls(e)) && e.querySelector('svg') && !e.querySelector('img')) slots.add(e); });
-  doc.querySelectorAll('body *').forEach(e => { if (slots.has(e) || e.querySelector('img')) return; const svg = e.querySelector(':scope > svg'); const txt = (e.textContent || '').trim(); if (svg && /شعار|logo/i.test(txt) && txt.length <= 40) slots.add(e); });
-  slots.forEach(slot => {
-    if ([...slots].some(o => o !== slot && o.contains(slot))) return; // الحاوية الأعلى تكفي
-    const svg = slot.querySelector('svg'); const h = parseFloat(svg?.getAttribute('height')) || (svg?.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number)[3] || 40;
+  const LOGO_CLS = /(^|\s)([\w-]*logo[\w-]*|brand|brand-?mark|brandmark|lg|mk)(\s|$)/i;
+  const PH = /^((ضع|أضف)\s+)?(ال)?شعار(ك|كم|نا|\s*(شركتك|الشركة|الجهة|المؤسسة|المنظمة))?(\s*هنا)?$|^((put|add|insert|place)\s+)?((your|the|company)\s+){0,2}logo(\s+here)?$/i;
+  const txtOf = e => { const raw = e.textContent || ''; if (raw.length > 80) return raw.trim(); return (e.innerHTML || raw).replace(/<br[^>]*>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); };
+  const isPh = e => { const t = txtOf(e); return t.length > 0 && t.length <= 40 && (PH.test(t) || (/شعار|logo/i.test(t) && t.split(' ').length <= 4)); };
+  const inSvg = e => !!e.parentElement?.closest('svg');
+  const visibleImg = e => e.closest('img[data-jeem-logo]') || e.querySelector('img');
+  // الأماكن: {box: عنصر يُستبدل، host: الحاوية التي تُنظَّف من نص «شعار»}
+  const slots = [];
+  const add = (box, host) => { if (!box || slots.some(s => s.box === box || s.host.contains(box) || box.contains(s.box))) return; slots.push({ box, host: host || box.parentElement }); };
+  // 1) صورة شعار قائمة (صنف/وصف/معرّف/ملف يدل على شعار)
+  doc.querySelectorAll('img:not([data-jeem-logo])').forEach(img => {
+    const hint = [cls(img), img.getAttribute('alt'), img.id, (img.getAttribute('src') || '').split('/').pop()].join(' ');
+    if (/logo|شعار/i.test(hint) && !/(^|\s)(bg|ph|photo|cover)(\s|$)/i.test(cls(img))) add(img, img.parentElement);
+  });
+  // 2) أيقونة SVG تحمل هي صنف شعار
+  doc.querySelectorAll('svg[class]').forEach(svg => { if (!inSvg(svg) && LOGO_CLS.test(cls(svg))) add(svg, svg.parentElement); });
+  // 3) حاوية بصنف شعار فيها أيقونة SVG (لا عنصر وسيلة إيضاح: «lg» بمربع لون ونص)
+  doc.querySelectorAll('[class]').forEach(e => {
+    if (e.matches('svg') || inSvg(e) || !LOGO_CLS.test(cls(e)) || e.querySelector('img')) return;
+    const svg = e.querySelector('svg'); if (!svg) return;
+    if (/(^|\s)lg(\s|$)/i.test(cls(e)) && !LOGO_CLS.test(cls(e).replace(/(^|\s)lg(\s|$)/ig, ' ')) && txtOf(e) && !isPh(e)) return;
+    add(svg, e);
+  });
+  // 4) أيقونة بجوار نص «شعار…» قصير داخل حاوية صغيرة
+  doc.querySelectorAll('body *').forEach(e => {
+    if (inSvg(e) || e.matches('svg') || e.querySelector('img')) return;
+    const t = txtOf(e); if (!t || t.length > 40 || !/شعار|logo/i.test(t)) return;
+    const svg = e.querySelector(':scope > svg, :scope > :not(svg) > svg'); if (svg) add(svg, e);
+  });
+  // 5) نص «الشعار/شعار شركتك هنا» وحده بلا أيقونة: يُكتب مكانه الشعار
+  doc.querySelectorAll('body *').forEach(e => {
+    if (inSvg(e) || [...e.children].some(c => c.tagName !== 'BR') || !isPh(e) || !PH.test(txtOf(e))) return;
+    if (/^(h1|h2|title|script|style|option|li|td|th)$/i.test(e.tagName)) return;
+    if (slots.some(s => s.host.contains(e) || (s.host.parentElement && s.host.parentElement.contains(e) && s.host.parentElement.children.length <= 4))) return;
+    // أيقونة مطلقة الموضع قبل النص مباشرة (نمط النماذج: مربع ملوّن ثم «شعار شركتك هنا») تأخذ الشعار
+    const prev = e.previousElementSibling;
+    if (prev && prev.matches('svg') && !slots.some(s => s.box === prev) && (parseFloat(prev.style?.height) || 999) <= 90) add(prev, e.parentElement);
+    else {
+      // أيقونة الشعار مرسومة آخر رسم الخلفية (svg متداخل صغير) فتُزال حتى لا تبقى بجوار الشعار
+      const last = prev && prev.matches('svg') ? prev.lastElementChild : null;
+      const ic = last && (last.matches('svg') ? last : (last.children.length === 1 && last.firstElementChild.matches('svg') ? last : null));
+      const icSvg = ic && (ic.matches('svg') ? ic : ic.firstElementChild);
+      if (icSvg && (parseFloat(icSvg.getAttribute('width')) || 999) <= 80) ic.remove();
+      add(e, e.parentElement);
+    }
+  });
+  slots.forEach(({ box, host }) => {
+    let h = 40;
+    if (box.matches('img')) { box.setAttribute('data-jeem-logo', ''); box.setAttribute('src', logo); box.removeAttribute('srcset'); n++; return; }
+    if (box.matches('svg')) h = parseFloat(box.getAttribute('height')) || (box.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number)[3] || 40;
+    else h = 44; // نص «شعار شركتك هنا» بسطرين تقريبًا
+    const st = box.getAttribute('style') || ''; const sz = /(^|;)\s*height\s*:\s*([\d.]+)px/i.exec(st); if (sz) h = +sz[2];
     const img = doc.createElement('img'); img.setAttribute('data-jeem-logo', ''); img.setAttribute('alt', brand.name ? `شعار ${brand.name}` : 'الشعار'); img.setAttribute('src', logo);
-    img.setAttribute('style', `height:${Math.round(Math.max(24, Math.min(h, 120)))}px;width:auto;max-width:100%;object-fit:contain;display:block`);
-    if (svg) svg.replaceWith(img); else slot.insertBefore(img, slot.firstChild);
-    [...slot.childNodes].forEach(c => { if (c !== img && (c.nodeType === 3 || (c.nodeType === 1 && !c.contains(img) && /شعار|logo/i.test(c.textContent || '') && (c.textContent || '').trim().length <= 40))) c.remove(); });
-    const sib = slot.nextElementSibling || slot.previousElementSibling; if (sib && /(^|\s)logo-t(\s|$)/i.test(cls(sib))) sib.remove();
+    // يبقى صنف المكان وموضعه (top/inset) ليقع الشعار حيث كانت الأيقونة؛ لا مقاس ولا قلب ولا لون
+    if (box.getAttribute('class')) img.setAttribute('class', box.getAttribute('class'));
+    const pos = st.split(';').map(x => x.trim()).filter(x => x && !/^(width|height|color|fill|stroke|transform|font[\w-]*|line-height|letter-spacing|text-[\w-]*)\s*:/i.test(x)).join(';');
+    img.setAttribute('style', `${pos ? pos + ';' : ''}height:${Math.round(Math.max(24, Math.min(h, 120)))}px;width:auto;max-width:100%;object-fit:contain;transform:none`);
+    box.replaceWith(img);
+    // يُزال نص «شعار شركتك هنا» من الحاوية ومن أخ مجاور
+    const clean = root => [...root.childNodes].forEach(c => { if (c === img || (c.nodeType === 1 && c.contains(img))) { if (c !== img && c.nodeType === 1) clean(c); return; } if (c.nodeType === 3 ? /شعار|logo/i.test(c.textContent) : (c.nodeType === 1 && !c.querySelector('img,svg') && isPh(c))) c.remove(); });
+    if (host && host.contains(img)) clean(host);
+    [img.nextElementSibling, img.previousElementSibling, host?.nextElementSibling, host?.previousElementSibling].forEach(s => { if (s && !s.querySelector('img,svg') && (isPh(s) || /(^|\s)(logo-t|lt)(\s|$)/i.test(cls(s)))) s.remove(); });
     n++;
   });
   return n;
