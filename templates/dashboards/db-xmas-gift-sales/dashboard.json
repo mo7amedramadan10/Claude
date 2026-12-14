@@ -1,0 +1,1264 @@
+{
+  "id": "db-xmas-gift-sales",
+  "category": "retail",
+  "name": "مبيعات هدايا الميلاد حسب المنتج والسوق",
+  "nameEn": "Christmas Gift Sales by Product & Market",
+  "description": "المبيعات والتكلفة والربح والكمية والطلبات لهدايا الموسم حسب السنة والدولة والمدينة وفئة المنتج ونوعه (أطفال/مراهقون/بالغون) ونوع الشراء (متجر، إنترنت، سوق الميلاد)، مع شرائح العملاء وميزانية الهدايا والفئة العمرية وطريقة الدفع وتسعير المنتجات",
+  "descriptionEn": "Seasonal gift sales, cost, profit, quantity and orders by year, country, city, product category and type (children/teens/adults) and purchase type (store, online, Christmas market), with customer segments, gift budget, age range, payment method and product pricing",
+  "similar": [],
+  "tables": [
+    {
+      "key": "orders",
+      "name": "طلبات هدايا الميلاد",
+      "grain": "طلب هدية واحد لكل صف (من نظام المبيعات متعدد القنوات)",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الطلب في نظام المبيعات."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ الطلب."
+        },
+        {
+          "name": "ساعة الطلب",
+          "type": "number",
+          "note": "ساعة تنفيذ الطلب من 0 إلى 23."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة البيع."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "note": "مدينة البيع."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة الهدية (ألعاب، ملابس، كتب، إكسسوارات، أجهزة مطبخ…)."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم الهدية المباعة."
+        },
+        {
+          "name": "نوع المنتج",
+          "type": "text",
+          "values": [
+            "أطفال",
+            "مراهقون",
+            "بالغون"
+          ],
+          "note": "الفئة المستهدفة بالمنتج."
+        },
+        {
+          "name": "نوع الشراء",
+          "type": "text",
+          "values": [
+            "متجر",
+            "إنترنت",
+            "سوق الميلاد"
+          ],
+          "note": "قناة الشراء."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "note": "وسيلة الدفع (نقدًا، بطاقة ائتمان، بطاقة خصم، محفظة إلكترونية…)."
+        },
+        {
+          "name": "الفئة العمرية للعميل",
+          "type": "text",
+          "values": [
+            "1-11",
+            "12-17",
+            "18 فأكثر"
+          ],
+          "note": "الفئة العمرية لمن اشتُريت له الهدية."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس العميل."
+        },
+        {
+          "name": "ميزانية الميلاد",
+          "type": "text",
+          "values": [
+            "منخفضة",
+            "متوسطة",
+            "مرتفعة"
+          ],
+          "note": "شريحة ميزانية العميل للهدايا في الموسم."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "values": [
+            "الأبطال",
+            "المخلصون",
+            "جدد",
+            "معرّضون للفقد",
+            "لا يمكن خسارتهم",
+            "الباحثون عن التوفير"
+          ],
+          "note": "شريحة العميل من تحليل الحداثة والتكرار والقيمة (RFM) كما يصدّرها نظام التحليل."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات في الطلب."
+        },
+        {
+          "name": "سعر الوحدة",
+          "type": "number",
+          "note": "سعر بيع الوحدة."
+        },
+        {
+          "name": "إجمالي المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الطلب (الكمية × سعر الوحدة)."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة في الطلب."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "orders",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "الدولة",
+      "table": "orders",
+      "column": "الدولة"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "orders",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "نوع الشراء",
+      "table": "orders",
+      "column": "نوع الشراء"
+    },
+    {
+      "label": "ميزانية الميلاد",
+      "table": "orders",
+      "column": "ميزانية الميلاد"
+    },
+    {
+      "label": "الفئة العمرية للعميل",
+      "table": "orders",
+      "column": "الفئة العمرية للعميل"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "orders",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "الجنس",
+      "table": "orders",
+      "column": "الجنس"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([إجمالي المبيعات]) AS value FROM {orders}",
+          "sample": {
+            "value": "31.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة البضاعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'تكلفة البضاعة' AS label, SUM([التكلفة]) AS value FROM {orders}",
+          "sample": {
+            "value": "7.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إجمالي الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي الربح' AS label, SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS value FROM {orders}",
+          "sample": {
+            "value": "24.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) / NULLIF(SUM([إجمالي المبيعات]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "76.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {orders}",
+          "sample": {
+            "value": "188,400"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "44,820"
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT YEAR([تاريخ الطلب]) AS [السنة], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS [الربح] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                6.1,
+                6.6,
+                6.4,
+                6.7,
+                5.8
+              ],
+              [
+                4.7,
+                5.1,
+                4.9,
+                5.1,
+                4.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب نوع الشراء",
+          "type": "pie",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT [نوع الشراء] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} WHERE [نوع الشراء] IS NOT NULL GROUP BY [نوع الشراء] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متجر",
+              "إنترنت",
+              "سوق الميلاد"
+            ],
+            "values": [
+              20.3,
+              5.8,
+              5.5
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب نوع المنتج",
+          "type": "pie",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT [نوع المنتج] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} WHERE [نوع المنتج] IS NOT NULL GROUP BY [نوع المنتج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أطفال",
+              "مراهقون",
+              "بالغون"
+            ],
+            "values": [
+              12.1,
+              9.8,
+              9.7
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "xKey": "الدولة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز"
+            ],
+            "series": [
+              [
+                5.2,
+                5.1,
+                5.0,
+                4.9,
+                3.9,
+                3.8,
+                3.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 12 [فئة المنتج] AS [فئة المنتج], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS [الربح] FROM {orders} WHERE [فئة المنتج] IS NOT NULL GROUP BY [فئة المنتج] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "xKey": "فئة المنتج",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "ملابس",
+              "إكسسوارات",
+              "كتب",
+              "مجموعات بناء",
+              "ألغاز"
+            ],
+            "series": [
+              [
+                3.9,
+                2.8,
+                2.4,
+                2.3,
+                1.9,
+                1.8
+              ],
+              [
+                3.0,
+                2.1,
+                1.8,
+                1.8,
+                1.5,
+                1.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أداء الدول",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS [الربح], 100.0 * SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) / NULLIF(SUM([إجمالي المبيعات]), 0) AS [هامش الربح ٪], SUM([الكمية]) AS [الكمية], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "5,210,000",
+                "3,990,000",
+                "76.6",
+                "31,050",
+                "7,380"
+              ],
+              [
+                "الدولة ب",
+                "5,120,000",
+                "3,930,000",
+                "76.8",
+                "30,410",
+                "7,250"
+              ],
+              [
+                "الدولة ج",
+                "5,030,000",
+                "3,850,000",
+                "76.5",
+                "29,980",
+                "7,140"
+              ],
+              [
+                "الدولة د",
+                "4,910,000",
+                "3,760,000",
+                "76.6",
+                "29,170",
+                "6,950"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نمو المبيعات السنوي",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT [السنة], [المبيعات], [الكمية], 100.0 * ([المبيعات] - LAG([المبيعات]) OVER (ORDER BY [السنة])) / NULLIF(LAG([المبيعات]) OVER (ORDER BY [السنة]), 0) AS [نمو المبيعات ٪], 100.0 * ([الكمية] - LAG([الكمية]) OVER (ORDER BY [السنة])) / NULLIF(LAG([الكمية]) OVER (ORDER BY [السنة]), 0) AS [نمو الكمية ٪] FROM (SELECT TOP 15 YEAR([تاريخ الطلب]) AS [السنة], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([الكمية]) AS [الكمية] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY YEAR([تاريخ الطلب])) s ORDER BY [السنة]",
+          "sample": {
+            "columns": [
+              [
+                "السنة",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "نمو المبيعات ٪",
+                "number"
+              ],
+              [
+                "نمو الكمية ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2021",
+                "6,100,000",
+                "36,400",
+                "—",
+                "—"
+              ],
+              [
+                "2022",
+                "6,600,000",
+                "39,300",
+                "8.2",
+                "8.0"
+              ],
+              [
+                "2023",
+                "6,400,000",
+                "38,200",
+                "-3.0",
+                "-2.8"
+              ],
+              [
+                "2024",
+                "6,700,000",
+                "39,900",
+                "4.7",
+                "4.5"
+              ],
+              [
+                "2025",
+                "5,800,000",
+                "34,600",
+                "-13.4",
+                "-13.3"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "العملاء والشرائح",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {orders}",
+          "sample": {
+            "value": "6,480"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([إجمالي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "705"
+          }
+        },
+        {
+          "title": "متوسط الكمية للطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط الكمية للطلب' AS label, 1.0 * SUM([الكمية]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "4.2"
+          }
+        },
+        {
+          "title": "المبيعات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'المبيعات لكل عميل' AS label, SUM([إجمالي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "4,877"
+          }
+        },
+        {
+          "title": "المبيعات حسب شريحة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [شريحة العميل] AS [شريحة العميل], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "معرّضون للفقد",
+              "المخلصون",
+              "جدد",
+              "الأبطال",
+              "لا يمكن خسارتهم",
+              "الباحثون عن التوفير"
+            ],
+            "series": [
+              [
+                9.1,
+                7.6,
+                5.3,
+                4.1,
+                3.9,
+                1.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الطلبات حسب شريحة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [شريحة العميل] AS [شريحة العميل], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY COUNT(DISTINCT [رقم الطلب]) DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "الطلبات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المخلصون",
+              "معرّضون للفقد",
+              "الأبطال",
+              "جدد",
+              "لا يمكن خسارتهم",
+              "الباحثون عن التوفير"
+            ],
+            "series": [
+              [
+                12400,
+                9950,
+                8870,
+                7420,
+                3940,
+                2240
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المبيعات حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [الجنس] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "values": [
+              16.0,
+              15.6
+            ]
+          }
+        },
+        {
+          "title": "الكمية حسب الفئة العمرية للعميل",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [الفئة العمرية للعميل] AS [الفئة العمرية], SUM([الكمية]) AS [الكمية] FROM {orders} WHERE [الفئة العمرية للعميل] IS NOT NULL GROUP BY [الفئة العمرية للعميل] ORDER BY MIN(CASE [الفئة العمرية للعميل] WHEN N'1-11' THEN 1 WHEN N'12-17' THEN 2 ELSE 3 END)",
+          "xKey": "الفئة العمرية",
+          "yKey": "الكمية",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1-11",
+              "12-17",
+              "18 فأكثر"
+            ],
+            "series": [
+              [
+                71600,
+                58300,
+                58500
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الطلبات حسب طريقة الدفع",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 8 [طريقة الدفع] AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders} WHERE [طريقة الدفع] IS NOT NULL GROUP BY [طريقة الدفع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "نقدًا",
+              "بطاقة ائتمان",
+              "محفظة إلكترونية",
+              "بطاقة خصم",
+              "أخرى"
+            ],
+            "values": [
+              18900,
+              10600,
+              6700,
+              4800,
+              3820
+            ]
+          }
+        },
+        {
+          "title": "المبيعات والربح حسب ميزانية الميلاد",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [ميزانية الميلاد] AS [الميزانية], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS [الربح] FROM {orders} WHERE [ميزانية الميلاد] IS NOT NULL GROUP BY [ميزانية الميلاد] ORDER BY MIN(CASE [ميزانية الميلاد] WHEN N'منخفضة' THEN 1 WHEN N'متوسطة' THEN 2 ELSE 3 END)",
+          "xKey": "الميزانية",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "منخفضة",
+              "متوسطة",
+              "مرتفعة"
+            ],
+            "series": [
+              [
+                10.4,
+                10.6,
+                10.6
+              ],
+              [
+                8.0,
+                8.1,
+                8.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الطلبات حسب نوع الشراء والفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [الفئة العمرية للعميل] AS [الفئة العمرية], SUM(CASE WHEN [نوع الشراء] = N'متجر' THEN 1 ELSE 0 END) AS [متجر], SUM(CASE WHEN [نوع الشراء] = N'إنترنت' THEN 1 ELSE 0 END) AS [إنترنت], SUM(CASE WHEN [نوع الشراء] = N'سوق الميلاد' THEN 1 ELSE 0 END) AS [سوق الميلاد] FROM {orders} WHERE [الفئة العمرية للعميل] IS NOT NULL GROUP BY [الفئة العمرية للعميل] ORDER BY MIN(CASE [الفئة العمرية للعميل] WHEN N'1-11' THEN 1 WHEN N'12-17' THEN 2 ELSE 3 END)",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "متجر",
+              "label": "متجر"
+            },
+            {
+              "key": "إنترنت",
+              "label": "إنترنت"
+            },
+            {
+              "key": "سوق الميلاد",
+              "label": "سوق الميلاد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1-11",
+              "12-17",
+              "18 فأكثر"
+            ],
+            "series": [
+              [
+                11200,
+                9800,
+                9900
+              ],
+              [
+                2200,
+                1800,
+                1830
+              ],
+              [
+                2100,
+                1840,
+                1870
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر المنتجات شراءً لكل فئة عمرية",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الفئة العمرية], [الجنس], [المنتج], [الكمية] FROM (SELECT [الفئة العمرية للعميل] AS [الفئة العمرية], [الجنس] AS [الجنس], [المنتج] AS [المنتج], SUM([الكمية]) AS [الكمية], ROW_NUMBER() OVER (PARTITION BY [الفئة العمرية للعميل], [الجنس] ORDER BY SUM([الكمية]) DESC) AS rn FROM {orders} WHERE [الفئة العمرية للعميل] IS NOT NULL AND [الجنس] IS NOT NULL GROUP BY [الفئة العمرية للعميل], [الجنس], [المنتج]) s WHERE rn = 1 ORDER BY [الفئة العمرية], [الجنس]",
+          "sample": {
+            "columns": [
+              [
+                "الفئة العمرية",
+                "text"
+              ],
+              [
+                "الجنس",
+                "text"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الكمية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "1-11",
+                "أنثى",
+                "المنتج أ",
+                "6,410"
+              ],
+              [
+                "1-11",
+                "ذكر",
+                "المنتج ب",
+                "6,280"
+              ],
+              [
+                "12-17",
+                "أنثى",
+                "المنتج ج",
+                "4,350"
+              ],
+              [
+                "12-17",
+                "ذكر",
+                "المنتج ج",
+                "4,290"
+              ],
+              [
+                "18 فأكثر",
+                "أنثى",
+                "المنتج د",
+                "3,920"
+              ],
+              [
+                "18 فأكثر",
+                "ذكر",
+                "المنتج هـ",
+                "3,870"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المنتجات والتسعير والوقت",
+      "widgets": [
+        {
+          "title": "أكثر المنتجات مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "xKey": "المنتج",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                2.5,
+                2.4,
+                2.4,
+                2.3,
+                2.3,
+                1.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أقل المنتجات مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 5 [المنتج] AS [المنتج], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY SUM([إجمالي المبيعات]) ASC",
+          "xKey": "المنتج",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج ي",
+              "المنتج ك",
+              "المنتج ل",
+              "المنتج م",
+              "المنتج ن"
+            ],
+            "series": [
+              [
+                0.84,
+                0.92,
+                0.95,
+                0.97,
+                0.98
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "حصة المنتجات من المبيعات",
+          "type": "treemap",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المنتج] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "values": [
+              2.5,
+              2.4,
+              2.4,
+              2.3,
+              2.3,
+              1.9
+            ]
+          }
+        },
+        {
+          "title": "متوسط سعر الوحدة مقابل الكمية حسب المنتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [المنتج] AS label, AVG(CAST([سعر الوحدة] AS FLOAT)) AS x, SUM([الكمية]) AS y FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY SUM([الكمية]) DESC",
+          "sample": {
+            "points": [
+              [
+                "المنتج أ",
+                148,
+                17900
+              ],
+              [
+                "المنتج ب",
+                151,
+                16800
+              ],
+              [
+                "المنتج ج",
+                146,
+                15200
+              ],
+              [
+                "المنتج د",
+                159,
+                9100
+              ],
+              [
+                "المنتج هـ",
+                162,
+                8700
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط سعر الوحدة حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], AVG(CAST([سعر الوحدة] AS FLOAT)) AS [متوسط سعر الوحدة] FROM {orders} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY AVG(CAST([سعر الوحدة] AS FLOAT)) DESC",
+          "xKey": "الدولة",
+          "yKey": "متوسط سعر الوحدة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة ب",
+              "الدولة أ",
+              "الدولة د",
+              "الدولة ج",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                167.4,
+                166.9,
+                166.2,
+                165.8,
+                165.1
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المبيعات حسب فترة اليوم",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT CASE WHEN [ساعة الطلب] >= 6 AND [ساعة الطلب] < 12 THEN N'صباحًا' WHEN [ساعة الطلب] >= 12 AND [ساعة الطلب] < 18 THEN N'بعد الظهر' WHEN [ساعة الطلب] >= 18 AND [ساعة الطلب] < 22 THEN N'مساءً' ELSE N'ليلًا' END AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} WHERE [ساعة الطلب] IS NOT NULL GROUP BY CASE WHEN [ساعة الطلب] >= 6 AND [ساعة الطلب] < 12 THEN N'صباحًا' WHEN [ساعة الطلب] >= 12 AND [ساعة الطلب] < 18 THEN N'بعد الظهر' WHEN [ساعة الطلب] >= 18 AND [ساعة الطلب] < 22 THEN N'مساءً' ELSE N'ليلًا' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بعد الظهر",
+              "صباحًا",
+              "مساءً",
+              "ليلًا"
+            ],
+            "values": [
+              13.0,
+              9.6,
+              6.4,
+              2.6
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب الشهر",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT CASE MONTH([تاريخ الطلب]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END AS [الشهر], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY MONTH([تاريخ الطلب]) ORDER BY MONTH([تاريخ الطلب])",
+          "xKey": "الشهر",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                2.9,
+                12.8,
+                15.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب المدينة",
+          "type": "bar",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [المدينة] IS NOT NULL GROUP BY [المدينة] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "xKey": "المدينة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و"
+            ],
+            "series": [
+              [
+                1.42,
+                1.38,
+                1.31,
+                1.27,
+                1.22,
+                1.18
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أداء المنتجات",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], [فئة المنتج] AS [الفئة], SUM([الكمية]) AS [الكمية], AVG(CAST([سعر الوحدة] AS FLOAT)) AS [متوسط سعر الوحدة], SUM([التكلفة]) AS [التكلفة], SUM([إجمالي المبيعات]) AS [المبيعات], SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) AS [الربح], 100.0 * SUM([إجمالي المبيعات] - ISNULL([التكلفة], 0)) / NULLIF(SUM([إجمالي المبيعات]), 0) AS [هامش الربح ٪] FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج], [فئة المنتج] ORDER BY SUM([إجمالي المبيعات]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "متوسط سعر الوحدة",
+                "number"
+              ],
+              [
+                "التكلفة",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "ألعاب",
+                "17,900",
+                "148.2",
+                "590,000",
+                "2,510,000",
+                "1,920,000",
+                "76.5"
+              ],
+              [
+                "المنتج ب",
+                "ألعاب",
+                "16,800",
+                "151.0",
+                "575,000",
+                "2,440,000",
+                "1,865,000",
+                "76.4"
+              ],
+              [
+                "المنتج ج",
+                "مجموعات بناء",
+                "15,200",
+                "146.4",
+                "560,000",
+                "2,390,000",
+                "1,830,000",
+                "76.6"
+              ],
+              [
+                "المنتج د",
+                "أجهزة مطبخ",
+                "9,100",
+                "159.3",
+                "330,000",
+                "1,420,000",
+                "1,090,000",
+                "76.8"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

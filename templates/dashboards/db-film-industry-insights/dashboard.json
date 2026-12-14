@@ -1,0 +1,621 @@
+{
+  "id": "db-film-industry-insights",
+  "category": "other",
+  "name": "صناعة الأفلام",
+  "nameEn": "Film Industry Insights",
+  "description": "عدد الأفلام وإيراداتها وتوزيعها حسب المدة ومنطقة اللغة وموسم الإصدار والعقد، وأعلى شركات الإنتاج والأنواع في عدد الأفلام والإيراد والميزانية",
+  "descriptionEn": "Film counts and revenue by runtime, language region, release season and decade, with top production companies and genres by releases, revenue and budget",
+  "similar": [],
+  "tables": [
+    {
+      "key": "movies",
+      "name": "الأفلام",
+      "grain": "صف لكل فيلم من قاعدة بيانات الأفلام",
+      "columns": [
+        {
+          "name": "معرّف الفيلم",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف الفيلم في قاعدة بيانات الأفلام."
+        },
+        {
+          "name": "تاريخ الإصدار",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إصدار الفيلم."
+        },
+        {
+          "name": "المدة بالدقائق",
+          "type": "number",
+          "note": "مدة الفيلم بالدقائق (فارغ إن كانت غير معروفة)."
+        },
+        {
+          "name": "اللغة الأصلية",
+          "type": "text",
+          "note": "اللغة الأصلية للفيلم."
+        },
+        {
+          "name": "منطقة اللغة",
+          "type": "text",
+          "values": [
+            "الأمريكتان",
+            "آسيا",
+            "أوروبا",
+            "أفريقيا",
+            "أوقيانوسيا",
+            "غير معروفة"
+          ],
+          "concept": "region",
+          "note": "المنطقة الجغرافية للغة الفيلم."
+        },
+        {
+          "name": "النوع",
+          "type": "text",
+          "concept": "category",
+          "note": "النوع الرئيسي للفيلم (دراما، وثائقي، كوميديا…)."
+        },
+        {
+          "name": "شركة الإنتاج",
+          "type": "text",
+          "concept": "customer",
+          "note": "شركة الإنتاج الرئيسية."
+        },
+        {
+          "name": "فئة شركة الإنتاج",
+          "type": "text",
+          "values": [
+            "شركة جديدة",
+            "شركة راسخة"
+          ],
+          "note": "تصنيف الشركة في نظام المصدر: جديدة في السوق أو راسخة."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إجمالي إيراد الفيلم بالدولار."
+        },
+        {
+          "name": "الميزانية",
+          "type": "number",
+          "concept": "budget",
+          "note": "ميزانية إنتاج الفيلم بالدولار."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "النوع",
+      "table": "movies",
+      "column": "النوع"
+    },
+    {
+      "label": "اللغة الأصلية",
+      "table": "movies",
+      "column": "اللغة الأصلية"
+    },
+    {
+      "label": "شركة الإنتاج",
+      "table": "movies",
+      "column": "شركة الإنتاج"
+    },
+    {
+      "label": "تاريخ الإصدار",
+      "table": "movies",
+      "column": "تاريخ الإصدار"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الأفلام",
+          "type": "kpi",
+          "span": 3,
+          "table": "movies",
+          "sql": "SELECT N'إجمالي الأفلام' AS label, COUNT(DISTINCT [معرّف الفيلم]) AS value FROM {movies}",
+          "sample": {
+            "value": "598,400"
+          }
+        },
+        {
+          "title": "عدد الأفلام حسب مدة الفيلم",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN N'غير معروفة' WHEN [المدة بالدقائق] < 20 THEN N'أقل من 20' WHEN [المدة بالدقائق] < 40 THEN N'20–40' WHEN [المدة بالدقائق] < 60 THEN N'40–60' WHEN [المدة بالدقائق] < 80 THEN N'60–80' WHEN [المدة بالدقائق] < 100 THEN N'80–100' WHEN [المدة بالدقائق] < 120 THEN N'100–120' WHEN [المدة بالدقائق] < 140 THEN N'120–140' WHEN [المدة بالدقائق] < 160 THEN N'140–160' WHEN [المدة بالدقائق] < 180 THEN N'160–180' WHEN [المدة بالدقائق] <= 200 THEN N'180–200' ELSE N'أكثر من 200' END AS [المدة بالدقائق], COUNT(*) AS [عدد الأفلام] FROM {movies} GROUP BY CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN N'غير معروفة' WHEN [المدة بالدقائق] < 20 THEN N'أقل من 20' WHEN [المدة بالدقائق] < 40 THEN N'20–40' WHEN [المدة بالدقائق] < 60 THEN N'40–60' WHEN [المدة بالدقائق] < 80 THEN N'60–80' WHEN [المدة بالدقائق] < 100 THEN N'80–100' WHEN [المدة بالدقائق] < 120 THEN N'100–120' WHEN [المدة بالدقائق] < 140 THEN N'120–140' WHEN [المدة بالدقائق] < 160 THEN N'140–160' WHEN [المدة بالدقائق] < 180 THEN N'160–180' WHEN [المدة بالدقائق] <= 200 THEN N'180–200' ELSE N'أكثر من 200' END ORDER BY MIN(CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN 0 WHEN [المدة بالدقائق] > 200 THEN 11 ELSE CEILING(([المدة بالدقائق] + 0.0001) / 20.0) END)",
+          "xKey": "المدة بالدقائق",
+          "series": [
+            {
+              "key": "عدد الأفلام",
+              "label": "عدد الأفلام"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "غير معروفة",
+              "أقل من 20",
+              "20–40",
+              "40–60",
+              "60–80",
+              "80–100",
+              "100–120",
+              "120–140",
+              "140–160",
+              "160–180",
+              "180–200",
+              "أكثر من 200"
+            ],
+            "series": [
+              [
+                118,
+                141,
+                40,
+                47,
+                50,
+                116,
+                46,
+                17,
+                8,
+                5,
+                2,
+                3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الأفلام حسب منطقة اللغة",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 6 [منطقة اللغة] AS [منطقة اللغة], COUNT(*) AS [عدد الأفلام] FROM {movies} WHERE [منطقة اللغة] IS NOT NULL GROUP BY [منطقة اللغة] ORDER BY COUNT(*) DESC",
+          "xKey": "منطقة اللغة",
+          "series": [
+            {
+              "key": "عدد الأفلام",
+              "label": "عدد الأفلام"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الأمريكتان",
+              "آسيا",
+              "أوروبا",
+              "غير معروفة",
+              "أفريقيا",
+              "أوقيانوسيا"
+            ],
+            "series": [
+              [
+                392,
+                103,
+                96,
+                4,
+                2.5,
+                0.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الأفلام عبر الزمن حسب موسم الإصدار",
+          "type": "line",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT CAST((YEAR([تاريخ الإصدار]) / 10) * 10 AS NVARCHAR(4)) AS [العقد], SUM(CASE WHEN CASE WHEN MONTH([تاريخ الإصدار]) IN (3,4,5) THEN N'الربيع' WHEN MONTH([تاريخ الإصدار]) IN (6,7,8) THEN N'الصيف' WHEN MONTH([تاريخ الإصدار]) IN (9,10,11) THEN N'الخريف' ELSE N'الشتاء' END = N'الخريف' THEN 1 ELSE 0 END) AS [الخريف], SUM(CASE WHEN CASE WHEN MONTH([تاريخ الإصدار]) IN (3,4,5) THEN N'الربيع' WHEN MONTH([تاريخ الإصدار]) IN (6,7,8) THEN N'الصيف' WHEN MONTH([تاريخ الإصدار]) IN (9,10,11) THEN N'الخريف' ELSE N'الشتاء' END = N'الربيع' THEN 1 ELSE 0 END) AS [الربيع], SUM(CASE WHEN CASE WHEN MONTH([تاريخ الإصدار]) IN (3,4,5) THEN N'الربيع' WHEN MONTH([تاريخ الإصدار]) IN (6,7,8) THEN N'الصيف' WHEN MONTH([تاريخ الإصدار]) IN (9,10,11) THEN N'الخريف' ELSE N'الشتاء' END = N'الصيف' THEN 1 ELSE 0 END) AS [الصيف], SUM(CASE WHEN CASE WHEN MONTH([تاريخ الإصدار]) IN (3,4,5) THEN N'الربيع' WHEN MONTH([تاريخ الإصدار]) IN (6,7,8) THEN N'الصيف' WHEN MONTH([تاريخ الإصدار]) IN (9,10,11) THEN N'الخريف' ELSE N'الشتاء' END = N'الشتاء' THEN 1 ELSE 0 END) AS [الشتاء] FROM {movies} WHERE [تاريخ الإصدار] IS NOT NULL GROUP BY (YEAR([تاريخ الإصدار]) / 10) * 10 ORDER BY (YEAR([تاريخ الإصدار]) / 10) * 10",
+          "xKey": "العقد",
+          "series": [
+            {
+              "key": "الخريف",
+              "label": "الخريف"
+            },
+            {
+              "key": "الربيع",
+              "label": "الربيع"
+            },
+            {
+              "key": "الصيف",
+              "label": "الصيف"
+            },
+            {
+              "key": "الشتاء",
+              "label": "الشتاء"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "1980",
+              "1990",
+              "2000",
+              "2010",
+              "2020"
+            ],
+            "series": [
+              [
+                9.1,
+                11.8,
+                27.4,
+                63.2,
+                43.5
+              ],
+              [
+                8.2,
+                10.9,
+                21.6,
+                49.7,
+                31.4
+              ],
+              [
+                8.6,
+                10.1,
+                20.8,
+                47.1,
+                29.8
+              ],
+              [
+                23.9,
+                28.6,
+                44.2,
+                68.5,
+                37.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى 5 شركات إنتاج في عدد الأفلام",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 5 [شركة الإنتاج] AS [شركة الإنتاج], COUNT(*) AS [عدد الأفلام] FROM {movies} WHERE [شركة الإنتاج] IS NOT NULL GROUP BY [شركة الإنتاج] ORDER BY COUNT(*) DESC",
+          "xKey": "شركة الإنتاج",
+          "series": [
+            {
+              "key": "عدد الأفلام",
+              "label": "عدد الأفلام"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشركة أ",
+              "الشركة ب",
+              "الشركة ج",
+              "الشركة د",
+              "الشركة هـ"
+            ],
+            "series": [
+              [
+                2410,
+                2335,
+                1890,
+                1462,
+                1398
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى 5 أنواع في عدد الأفلام",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 5 [النوع] AS [النوع], COUNT(*) AS [عدد الأفلام] FROM {movies} WHERE [النوع] IS NOT NULL GROUP BY [النوع] ORDER BY COUNT(*) DESC",
+          "xKey": "النوع",
+          "series": [
+            {
+              "key": "عدد الأفلام",
+              "label": "عدد الأفلام"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "دراما",
+              "وثائقي",
+              "كوميديا",
+              "رعب",
+              "رسوم متحركة"
+            ],
+            "series": [
+              [
+                142,
+                121,
+                86,
+                38,
+                36
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الإيرادات",
+      "widgets": [
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "movies",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد]) AS value FROM {movies}",
+          "sample": {
+            "value": "652",
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "إجمالي الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "movies",
+          "sql": "SELECT N'إجمالي الميزانية' AS label, SUM([الميزانية]) AS value FROM {movies}",
+          "sample": {
+            "value": "248",
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "الإيراد حسب مدة الفيلم",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN N'غير معروفة' WHEN [المدة بالدقائق] < 20 THEN N'أقل من 20' WHEN [المدة بالدقائق] < 40 THEN N'20–40' WHEN [المدة بالدقائق] < 60 THEN N'40–60' WHEN [المدة بالدقائق] < 80 THEN N'60–80' WHEN [المدة بالدقائق] < 100 THEN N'80–100' WHEN [المدة بالدقائق] < 120 THEN N'100–120' WHEN [المدة بالدقائق] < 140 THEN N'120–140' WHEN [المدة بالدقائق] < 160 THEN N'140–160' WHEN [المدة بالدقائق] < 180 THEN N'160–180' WHEN [المدة بالدقائق] <= 200 THEN N'180–200' ELSE N'أكثر من 200' END AS [المدة بالدقائق], SUM([الإيراد]) AS [الإيراد] FROM {movies} GROUP BY CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN N'غير معروفة' WHEN [المدة بالدقائق] < 20 THEN N'أقل من 20' WHEN [المدة بالدقائق] < 40 THEN N'20–40' WHEN [المدة بالدقائق] < 60 THEN N'40–60' WHEN [المدة بالدقائق] < 80 THEN N'60–80' WHEN [المدة بالدقائق] < 100 THEN N'80–100' WHEN [المدة بالدقائق] < 120 THEN N'100–120' WHEN [المدة بالدقائق] < 140 THEN N'120–140' WHEN [المدة بالدقائق] < 160 THEN N'140–160' WHEN [المدة بالدقائق] < 180 THEN N'160–180' WHEN [المدة بالدقائق] <= 200 THEN N'180–200' ELSE N'أكثر من 200' END ORDER BY MIN(CASE WHEN [المدة بالدقائق] IS NULL OR [المدة بالدقائق] <= 0 THEN 0 WHEN [المدة بالدقائق] > 200 THEN 11 ELSE CEILING(([المدة بالدقائق] + 0.0001) / 20.0) END)",
+          "xKey": "المدة بالدقائق",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "غير معروفة",
+              "أقل من 20",
+              "20–40",
+              "40–60",
+              "60–80",
+              "80–100",
+              "100–120",
+              "120–140",
+              "140–160",
+              "160–180",
+              "180–200",
+              "أكثر من 200"
+            ],
+            "series": [
+              [
+                0.8,
+                0.9,
+                0.4,
+                0.6,
+                4.6,
+                158,
+                219,
+                162,
+                68,
+                25,
+                11,
+                1.7
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد حسب منطقة اللغة",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 6 [منطقة اللغة] AS [منطقة اللغة], SUM([الإيراد]) AS [الإيراد] FROM {movies} WHERE [منطقة اللغة] IS NOT NULL GROUP BY [منطقة اللغة] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "منطقة اللغة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الأمريكتان",
+              "آسيا",
+              "أوروبا",
+              "غير معروفة",
+              "أفريقيا",
+              "أوقيانوسيا"
+            ],
+            "series": [
+              [
+                588,
+                52,
+                10,
+                0.6,
+                0.01,
+                0.004
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الإيراد عبر الزمن حسب فئة شركة الإنتاج",
+          "type": "line",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT CAST((YEAR([تاريخ الإصدار]) / 10) * 10 AS NVARCHAR(4)) AS [العقد], SUM(CASE WHEN [فئة شركة الإنتاج] = N'شركة جديدة' THEN [الإيراد] ELSE 0 END) AS [شركة جديدة], SUM(CASE WHEN [فئة شركة الإنتاج] = N'شركة راسخة' THEN [الإيراد] ELSE 0 END) AS [شركة راسخة] FROM {movies} WHERE [تاريخ الإصدار] IS NOT NULL GROUP BY (YEAR([تاريخ الإصدار]) / 10) * 10 ORDER BY (YEAR([تاريخ الإصدار]) / 10) * 10",
+          "xKey": "العقد",
+          "series": [
+            {
+              "key": "شركة جديدة",
+              "label": "شركة جديدة"
+            },
+            {
+              "key": "شركة راسخة",
+              "label": "شركة راسخة"
+            }
+          ],
+          "look": {
+            "area": true,
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1980",
+              "1990",
+              "2000",
+              "2010",
+              "2020"
+            ],
+            "series": [
+              [
+                34,
+                58,
+                124,
+                138,
+                21
+              ],
+              [
+                8,
+                30,
+                62,
+                142,
+                35
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "أعلى 5 شركات إنتاج في الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 5 [شركة الإنتاج] AS [شركة الإنتاج], SUM([الإيراد]) AS [الإيراد], SUM([الميزانية]) AS [الميزانية] FROM {movies} WHERE [شركة الإنتاج] IS NOT NULL GROUP BY [شركة الإنتاج] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "شركة الإنتاج",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الميزانية",
+              "label": "الميزانية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشركة و",
+              "الشركة ز",
+              "الشركة ح",
+              "الشركة ط",
+              "الشركة ي"
+            ],
+            "series": [
+              [
+                74,
+                71,
+                58,
+                55,
+                53
+              ],
+              [
+                28,
+                22,
+                19,
+                17,
+                20
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "أعلى 5 أنواع في الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "movies",
+          "sql": "SELECT TOP 5 [النوع] AS [النوع], SUM([الإيراد]) AS [الإيراد], SUM([الميزانية]) AS [الميزانية] FROM {movies} WHERE [النوع] IS NOT NULL GROUP BY [النوع] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "النوع",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الميزانية",
+              "label": "الميزانية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أكشن",
+              "مغامرة",
+              "كوميديا",
+              "دراما",
+              "إثارة"
+            ],
+            "series": [
+              [
+                148,
+                142,
+                118,
+                104,
+                74
+              ],
+              [
+                57,
+                50,
+                46,
+                49,
+                33
+              ]
+            ],
+            "unit": "مليار"
+          }
+        }
+      ]
+    }
+  ]
+}

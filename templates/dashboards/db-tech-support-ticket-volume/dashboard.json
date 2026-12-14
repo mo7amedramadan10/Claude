@@ -1,0 +1,1423 @@
+{
+  "id": "db-tech-support-ticket-volume",
+  "category": "cx",
+  "name": "حجم تذاكر الدعم الفني ومحتواها",
+  "nameEn": "Technical Support Ticket Volume & Content",
+  "description": "متابعة حجم تذاكر الدعم الفني وحالاتها واتجاهها الشهري والأسبوعي، وتوزيعها حسب الساعة ويوم الأسبوع وساعات العمل والدولة والمصدر والموضوع ومجموعة المنتج",
+  "descriptionEn": "Track technical support ticket volume and status, monthly and weekly trends, and distribution by hour, weekday, business hours, country, source, topic and product group",
+  "similar": [
+    "db-tech-support-sla-agents"
+  ],
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "سجل تذاكر الدعم الفني",
+      "grain": "صف لكل تذكرة دعم فني (من نظام مكتب الخدمة)",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة في نظام الدعم الفني."
+        },
+        {
+          "name": "الحالة",
+          "type": "text",
+          "concept": "status",
+          "values": [
+            "مفتوحة",
+            "قيد التنفيذ",
+            "محلولة",
+            "مغلقة"
+          ],
+          "note": "حالة التذكرة الحالية."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية التذكرة."
+        },
+        {
+          "name": "المصدر",
+          "type": "text",
+          "values": [
+            "البريد الإلكتروني",
+            "الدردشة",
+            "الهاتف"
+          ],
+          "note": "القناة التي وردت منها التذكرة."
+        },
+        {
+          "name": "الموضوع",
+          "type": "text",
+          "concept": "category",
+          "note": "موضوع الطلب (إعداد المنتج، التسعير والترخيص، طلب ميزة، الإبلاغ عن خلل…)."
+        },
+        {
+          "name": "مجموعة المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "مجموعة المنتج أو الخدمة محل التذكرة."
+        },
+        {
+          "name": "مجموعة الوكلاء",
+          "type": "text",
+          "concept": "department",
+          "note": "فريق الدعم المسند إليه التذكرة (خط الدعم الأول، خط الدعم الثاني…)."
+        },
+        {
+          "name": "اسم الوكيل",
+          "type": "text",
+          "concept": "owner",
+          "note": "وكيل الدعم المسند إليه التذكرة."
+        },
+        {
+          "name": "مستوى الدعم",
+          "type": "text",
+          "note": "مستوى الدعم الذي عالج التذكرة (المستوى 1، المستوى 2…)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة العميل صاحب التذكرة."
+        },
+        {
+          "name": "تاريخ ووقت الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ ووقت فتح التذكرة (يُستخدم الوقت للتوزيع حسب الساعة)."
+        },
+        {
+          "name": "تاريخ ووقت الحل",
+          "type": "date",
+          "note": "تاريخ ووقت حل التذكرة (فارغ إن لم تُحل)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "tickets",
+      "column": "تاريخ ووقت الإنشاء"
+    },
+    {
+      "label": "الحالة",
+      "table": "tickets",
+      "column": "الحالة"
+    },
+    {
+      "label": "الأولوية",
+      "table": "tickets",
+      "column": "الأولوية"
+    },
+    {
+      "label": "المصدر",
+      "table": "tickets",
+      "column": "المصدر"
+    },
+    {
+      "label": "الموضوع",
+      "table": "tickets",
+      "column": "الموضوع"
+    },
+    {
+      "label": "مجموعة المنتج",
+      "table": "tickets",
+      "column": "مجموعة المنتج"
+    },
+    {
+      "label": "الدولة",
+      "table": "tickets",
+      "column": "الدولة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على التذاكر",
+      "widgets": [
+        {
+          "title": "إجمالي التذاكر",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'إجمالي التذاكر' AS label, COUNT(*) AS value FROM {tickets}",
+          "sample": {
+            "value": "3,140"
+          }
+        },
+        {
+          "title": "التذاكر المفتوحة",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر المفتوحة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'مفتوحة'",
+          "sample": {
+            "value": "42"
+          }
+        },
+        {
+          "title": "التذاكر قيد التنفيذ",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر قيد التنفيذ' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'قيد التنفيذ'",
+          "sample": {
+            "value": "516"
+          }
+        },
+        {
+          "title": "التذاكر المحلولة",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر المحلولة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'محلولة'",
+          "sample": {
+            "value": "1,028"
+          }
+        },
+        {
+          "title": "التذاكر المغلقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر المغلقة' AS label, COUNT(*) AS value FROM {tickets} WHERE [الحالة] = N'مغلقة'",
+          "sample": {
+            "value": "1,554"
+          }
+        },
+        {
+          "title": "نسبة الإنجاز (محلولة أو مغلقة)",
+          "type": "kpi",
+          "span": 2,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الإنجاز' AS label, 100.0 * SUM(CASE WHEN [الحالة] IN (N'محلولة', N'مغلقة') THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tickets}",
+          "sample": {
+            "value": "82.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التذاكر حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [الحالة] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [الحالة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مفتوحة",
+              "قيد التنفيذ",
+              "محلولة",
+              "مغلقة"
+            ],
+            "values": [
+              42,
+              516,
+              1028,
+              1554
+            ]
+          }
+        },
+        {
+          "title": "التذاكر الشهرية حسب الحالة",
+          "type": "bar",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT * FROM (SELECT TOP 12 CONVERT(CHAR(7), [تاريخ ووقت الإنشاء], 126) AS [الشهر], SUM(CASE WHEN [الحالة] = N'مغلقة' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [الحالة] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [الحالة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN [الحالة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ ووقت الإنشاء], 126) ORDER BY [الشهر] DESC) m ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                140,
+                117,
+                133,
+                121,
+                144,
+                130,
+                128,
+                124,
+                111,
+                132,
+                141,
+                137
+              ],
+              [
+                92,
+                77,
+                88,
+                80,
+                95,
+                86,
+                84,
+                82,
+                73,
+                87,
+                93,
+                90
+              ],
+              [
+                46,
+                39,
+                44,
+                40,
+                48,
+                43,
+                42,
+                41,
+                37,
+                44,
+                47,
+                45
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                2,
+                6,
+                31
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب المصدر",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [المصدر] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [المصدر] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "البريد الإلكتروني",
+              "الدردشة",
+              "الهاتف"
+            ],
+            "values": [
+              1618,
+              1104,
+              418
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الأولوية",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [الأولوية] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [الأولوية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منخفضة",
+              "متوسطة",
+              "عالية"
+            ],
+            "values": [
+              1580,
+              1002,
+              558
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة], COUNT(*) AS [التذاكر] FROM {tickets} GROUP BY [الدولة] ORDER BY [التذاكر] DESC",
+          "xKey": "الدولة",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ألمانيا",
+              "إيطاليا",
+              "بولندا",
+              "المملكة المتحدة",
+              "فرنسا",
+              "إسبانيا",
+              "النمسا",
+              "اليونان"
+            ],
+            "series": [
+              [
+                468,
+                452,
+                420,
+                401,
+                362,
+                356,
+                343,
+                338
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الدولة والحالة",
+          "type": "bar",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة], SUM(CASE WHEN [الحالة] = N'مغلقة' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [الحالة] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [الحالة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN [الحالة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {tickets} GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "ألمانيا",
+              "إيطاليا",
+              "بولندا",
+              "المملكة المتحدة",
+              "فرنسا",
+              "إسبانيا",
+              "النمسا",
+              "اليونان"
+            ],
+            "series": [
+              [
+                232,
+                224,
+                208,
+                198,
+                179,
+                176,
+                170,
+                167
+              ],
+              [
+                153,
+                148,
+                137,
+                131,
+                118,
+                116,
+                112,
+                111
+              ],
+              [
+                77,
+                74,
+                69,
+                66,
+                59,
+                58,
+                56,
+                55
+              ],
+              [
+                7,
+                6,
+                6,
+                5,
+                5,
+                4,
+                5,
+                4
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاتجاهات والتوقيت",
+      "widgets": [
+        {
+          "title": "متوسط التذاكر الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط التذاكر الشهرية' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT CONVERT(CHAR(7), [تاريخ ووقت الإنشاء], 126)), 0) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL",
+          "sample": {
+            "value": "261.7"
+          }
+        },
+        {
+          "title": "متوسط التذاكر الأسبوعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط التذاكر الأسبوعية' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT DATEADD(DAY, -(DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7), CAST([تاريخ ووقت الإنشاء] AS DATE))), 0) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL",
+          "sample": {
+            "value": "60.4"
+          }
+        },
+        {
+          "title": "متوسط التذاكر اليومية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط التذاكر اليومية' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT CAST([تاريخ ووقت الإنشاء] AS DATE)), 0) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL",
+          "sample": {
+            "value": "8.6"
+          }
+        },
+        {
+          "title": "ساعة الذروة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT TOP 1 N'ساعة الذروة' AS label, DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) ORDER BY COUNT(*) DESC",
+          "sample": {
+            "value": "14",
+            "unit": ":00"
+          }
+        },
+        {
+          "title": "الاتجاه الشهري للتذاكر",
+          "type": "line",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT * FROM (SELECT TOP 12 CONVERT(CHAR(7), [تاريخ ووقت الإنشاء], 126) AS [الشهر], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ ووقت الإنشاء], 126) ORDER BY [الشهر] DESC) m ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "التذاكر",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                282,
+                236,
+                268,
+                244,
+                290,
+                262,
+                258,
+                250,
+                224,
+                266,
+                284,
+                276
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أيام العمل مقابل العطلة",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT CASE WHEN (DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) IN (4, 5) THEN N'العطلة' ELSE N'أيام العمل' END AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CASE WHEN (DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) IN (4, 5) THEN N'العطلة' ELSE N'أيام العمل' END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أيام العمل",
+              "العطلة"
+            ],
+            "values": [
+              2710,
+              430
+            ]
+          }
+        },
+        {
+          "title": "التذاكر الأسبوعية (آخر 20 أسبوعًا)",
+          "type": "bar",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT * FROM (SELECT TOP 20 CONVERT(CHAR(10), DATEADD(DAY, -(DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7), CAST([تاريخ ووقت الإنشاء] AS DATE)), 126) AS [بداية الأسبوع], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CONVERT(CHAR(10), DATEADD(DAY, -(DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7), CAST([تاريخ ووقت الإنشاء] AS DATE)), 126) ORDER BY [بداية الأسبوع] DESC) w ORDER BY [بداية الأسبوع]",
+          "xKey": "بداية الأسبوع",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-08-11",
+              "2025-08-18",
+              "2025-08-25",
+              "2025-09-01",
+              "2025-09-08",
+              "2025-09-15",
+              "2025-09-22",
+              "2025-09-29",
+              "2025-10-06",
+              "2025-10-13"
+            ],
+            "series": [
+              [
+                57,
+                61,
+                49,
+                52,
+                48,
+                58,
+                55,
+                62,
+                59,
+                64
+              ]
+            ]
+          }
+        },
+        {
+          "title": "داخل ساعات العمل وخارجها",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT CASE WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) BETWEEN 8 AND 16 AND NOT ((DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) IN (4, 5)) THEN N'داخل ساعات العمل' ELSE N'خارج ساعات العمل' END AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CASE WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) BETWEEN 8 AND 16 AND NOT ((DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) IN (4, 5)) THEN N'داخل ساعات العمل' ELSE N'خارج ساعات العمل' END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "خارج ساعات العمل",
+              "داخل ساعات العمل"
+            ],
+            "values": [
+              1902,
+              1238
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب ساعة الإنشاء والحالة",
+          "type": "bar",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) AS [الساعة], SUM(CASE WHEN [الحالة] = N'مغلقة' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [الحالة] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [الحالة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN [الحالة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) ORDER BY [الساعة]",
+          "xKey": "الساعة",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23"
+            ],
+            "series": [
+              [
+                63,
+                60,
+                58,
+                55,
+                58,
+                56,
+                49,
+                66,
+                60,
+                49,
+                55,
+                58,
+                56,
+                47,
+                78,
+                43,
+                60,
+                57,
+                56,
+                57,
+                51,
+                53,
+                58,
+                249
+              ],
+              [
+                42,
+                40,
+                38,
+                37,
+                39,
+                37,
+                32,
+                44,
+                40,
+                32,
+                36,
+                38,
+                37,
+                31,
+                52,
+                28,
+                40,
+                38,
+                37,
+                38,
+                34,
+                35,
+                38,
+                165
+              ],
+              [
+                21,
+                20,
+                19,
+                18,
+                19,
+                19,
+                16,
+                22,
+                20,
+                16,
+                18,
+                19,
+                19,
+                15,
+                26,
+                14,
+                20,
+                19,
+                19,
+                19,
+                17,
+                18,
+                19,
+                83
+              ],
+              [
+                2,
+                1,
+                2,
+                1,
+                2,
+                1,
+                2,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                1,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT CASE (DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (((DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7)) + 1) % 7 ORDER BY (((DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7)) + 1) % 7",
+          "xKey": "اليوم",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                548,
+                560,
+                512,
+                592,
+                498,
+                212,
+                218
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب فترة اليوم",
+          "type": "pie",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT CASE WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 4 THEN N'منتصف الليل' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 8 THEN N'الفجر' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 12 THEN N'الصباح' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 16 THEN N'الظهيرة' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 20 THEN N'المساء' ELSE N'الليل' END AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL GROUP BY CASE WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 4 THEN N'منتصف الليل' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 8 THEN N'الفجر' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 12 THEN N'الصباح' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 16 THEN N'الظهيرة' WHEN DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) < 20 THEN N'المساء' ELSE N'الليل' END, DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) / 4 ORDER BY DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) / 4",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منتصف الليل",
+              "الفجر",
+              "الصباح",
+              "الظهيرة",
+              "المساء",
+              "الليل"
+            ],
+            "values": [
+              478,
+              481,
+              483,
+              451,
+              624,
+              623
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب يوم الأسبوع وفترة اليوم",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT [اليوم], SUM(CASE WHEN [الفترة] = 0 THEN 1 ELSE 0 END) AS [منتصف الليل], SUM(CASE WHEN [الفترة] = 1 THEN 1 ELSE 0 END) AS [الفجر], SUM(CASE WHEN [الفترة] = 2 THEN 1 ELSE 0 END) AS [الصباح], SUM(CASE WHEN [الفترة] = 3 THEN 1 ELSE 0 END) AS [الظهيرة], SUM(CASE WHEN [الفترة] = 4 THEN 1 ELSE 0 END) AS [المساء], SUM(CASE WHEN [الفترة] = 5 THEN 1 ELSE 0 END) AS [الليل], COUNT(*) AS [الإجمالي] FROM (SELECT CASE (DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], (((DATEDIFF(DAY, CAST('19000101' AS DATE), CAST([تاريخ ووقت الإنشاء] AS DATE)) % 7)) + 1) % 7 AS [الترتيب], DATEPART(HOUR, CAST([تاريخ ووقت الإنشاء] AS DATETIME2)) / 4 AS [الفترة] FROM {tickets} WHERE [تاريخ ووقت الإنشاء] IS NOT NULL) d GROUP BY [اليوم], [الترتيب] ORDER BY [الترتيب]",
+          "sample": {
+            "columns": [
+              [
+                "اليوم",
+                "text"
+              ],
+              [
+                "منتصف الليل",
+                "number"
+              ],
+              [
+                "الفجر",
+                "number"
+              ],
+              [
+                "الصباح",
+                "number"
+              ],
+              [
+                "الظهيرة",
+                "number"
+              ],
+              [
+                "المساء",
+                "number"
+              ],
+              [
+                "الليل",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الأحد",
+                82,
+                86,
+                88,
+                84,
+                104,
+                104,
+                548
+              ],
+              [
+                "الاثنين",
+                84,
+                88,
+                90,
+                86,
+                106,
+                106,
+                560
+              ],
+              [
+                "الثلاثاء",
+                78,
+                80,
+                84,
+                78,
+                96,
+                96,
+                512
+              ],
+              [
+                "الأربعاء",
+                90,
+                92,
+                94,
+                88,
+                114,
+                114,
+                592
+              ],
+              [
+                "الخميس",
+                76,
+                78,
+                80,
+                74,
+                95,
+                95,
+                498
+              ],
+              [
+                "الجمعة",
+                34,
+                28,
+                24,
+                22,
+                52,
+                52,
+                212
+              ],
+              [
+                "السبت",
+                34,
+                29,
+                23,
+                19,
+                57,
+                56,
+                218
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "محتوى التذاكر",
+      "widgets": [
+        {
+          "title": "التذاكر حسب الموضوع",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الموضوع], COUNT(*) AS [التذاكر] FROM {tickets} GROUP BY [الموضوع] ORDER BY [التذاكر] DESC",
+          "xKey": "الموضوع",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "إعداد المنتج",
+              "التسعير والترخيص",
+              "طلب ميزة",
+              "الشراء والفوترة",
+              "الإبلاغ عن خلل",
+              "أخرى",
+              "طلب تدريب"
+            ],
+            "series": [
+              [
+                820,
+                690,
+                560,
+                400,
+                330,
+                260,
+                80
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط ساعات الحل حسب الموضوع",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الموضوع], AVG(DATEDIFF(MINUTE, [تاريخ ووقت الإنشاء], [تاريخ ووقت الحل]) / 60.0) AS [متوسط ساعات الحل] FROM {tickets} WHERE [تاريخ ووقت الحل] IS NOT NULL GROUP BY [الموضوع] ORDER BY [متوسط ساعات الحل] DESC",
+          "xKey": "الموضوع",
+          "yKey": "متوسط ساعات الحل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "طلب تدريب",
+              "التسعير والترخيص",
+              "طلب ميزة",
+              "إعداد المنتج",
+              "أخرى",
+              "الشراء والفوترة",
+              "الإبلاغ عن خلل"
+            ],
+            "series": [
+              [
+                41.2,
+                36.8,
+                33.5,
+                31.9,
+                30.4,
+                29.7,
+                27.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب مجموعة المنتج والحالة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [مجموعة المنتج], SUM(CASE WHEN [الحالة] = N'مغلقة' THEN 1 ELSE 0 END) AS [مغلقة], SUM(CASE WHEN [الحالة] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [الحالة] = N'قيد التنفيذ' THEN 1 ELSE 0 END) AS [قيد التنفيذ], SUM(CASE WHEN [الحالة] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة] FROM {tickets} GROUP BY [مجموعة المنتج] ORDER BY COUNT(*) DESC",
+          "xKey": "مجموعة المنتج",
+          "series": [
+            {
+              "key": "مغلقة",
+              "label": "مغلقة"
+            },
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "قيد التنفيذ",
+              "label": "قيد التنفيذ"
+            },
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "برمجيات جاهزة للاستخدام",
+              "تطوير برمجيات مخصصة",
+              "التدريب والاستشارات",
+              "أخرى"
+            ],
+            "series": [
+              [
+                683,
+                426,
+                223,
+                222
+              ],
+              [
+                451,
+                281,
+                147,
+                149
+              ],
+              [
+                227,
+                141,
+                74,
+                74
+              ],
+              [
+                19,
+                12,
+                6,
+                5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حصة التذاكر حسب الموضوع ومجموعة المنتج",
+          "type": "treemap",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 20 [مجموعة المنتج] + N' - ' + [الموضوع] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [مجموعة المنتج], [الموضوع] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "برمجيات جاهزة للاستخدام - إعداد المنتج",
+              "برمجيات جاهزة للاستخدام - التسعير والترخيص",
+              "تطوير برمجيات مخصصة - طلب ميزة",
+              "تطوير برمجيات مخصصة - الإبلاغ عن خلل",
+              "التدريب والاستشارات - طلب تدريب",
+              "أخرى - الشراء والفوترة"
+            ],
+            "values": [
+              402,
+              318,
+              276,
+              164,
+              58,
+              142
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب المصدر والأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [المصدر], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {tickets} GROUP BY [المصدر] ORDER BY COUNT(*) DESC",
+          "xKey": "المصدر",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "البريد الإلكتروني",
+              "الدردشة",
+              "الهاتف"
+            ],
+            "series": [
+              [
+                288,
+                196,
+                74
+              ],
+              [
+                516,
+                352,
+                134
+              ],
+              [
+                814,
+                556,
+                210
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب مستوى الدعم والأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [مستوى الدعم], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {tickets} GROUP BY [مستوى الدعم] ORDER BY [مستوى الدعم]",
+          "xKey": "مستوى الدعم",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المستوى 1",
+              "المستوى 2"
+            ],
+            "series": [
+              [
+                421,
+                137
+              ],
+              [
+                760,
+                242
+              ],
+              [
+                1195,
+                385
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب مجموعة الوكلاء",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [مجموعة الوكلاء] AS label, COUNT(*) AS value FROM {tickets} GROUP BY [مجموعة الوكلاء] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "خط الدعم الأول",
+              "خط الدعم الثاني"
+            ],
+            "values": [
+              2315,
+              825
+            ]
+          }
+        },
+        {
+          "title": "التذاكر المسندة لكل وكيل",
+          "type": "bar",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [اسم الوكيل], COUNT(*) AS [التذاكر] FROM {tickets} GROUP BY [اسم الوكيل] ORDER BY [التذاكر] DESC",
+          "xKey": "اسم الوكيل",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد عمر",
+              "منى سعيد",
+              "يوسف علي",
+              "ليلى حسن",
+              "عمر نبيل",
+              "هدى سالم",
+              "ماجد فهد"
+            ],
+            "series": [
+              [
+                488,
+                476,
+                462,
+                451,
+                438,
+                272,
+                281,
+                272
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أحدث التذاكر",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [رقم التذكرة] AS [رقم التذكرة], [اسم الوكيل] AS [الوكيل], CONVERT(CHAR(16), CAST([تاريخ ووقت الإنشاء] AS DATETIME2), 120) AS [وقت الإنشاء], [الحالة] AS [الحالة], [الأولوية] AS [الأولوية], [المصدر] AS [المصدر], [الموضوع] AS [الموضوع], [مجموعة المنتج] AS [مجموعة المنتج], [الدولة] AS [الدولة] FROM {tickets} ORDER BY [تاريخ ووقت الإنشاء] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم التذكرة",
+                "text"
+              ],
+              [
+                "الوكيل",
+                "text"
+              ],
+              [
+                "وقت الإنشاء",
+                "text"
+              ],
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "الأولوية",
+                "text"
+              ],
+              [
+                "المصدر",
+                "text"
+              ],
+              [
+                "الموضوع",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "T-5124",
+                "سارة أحمد",
+                "2025-12-30 16:42",
+                "مفتوحة",
+                "عالية",
+                "الدردشة",
+                "الإبلاغ عن خلل",
+                "ألمانيا"
+              ],
+              [
+                "T-5123",
+                "خالد عمر",
+                "2025-12-30 14:05",
+                "قيد التنفيذ",
+                "متوسطة",
+                "البريد الإلكتروني",
+                "إعداد المنتج",
+                "فرنسا"
+              ],
+              [
+                "T-5122",
+                "منى سعيد",
+                "2025-12-30 11:18",
+                "قيد التنفيذ",
+                "منخفضة",
+                "الهاتف",
+                "التسعير والترخيص",
+                "إيطاليا"
+              ],
+              [
+                "T-5121",
+                "يوسف علي",
+                "2025-12-29 22:37",
+                "محلولة",
+                "منخفضة",
+                "البريد الإلكتروني",
+                "طلب ميزة",
+                "بولندا"
+              ],
+              [
+                "T-5120",
+                "ليلى حسن",
+                "2025-12-29 19:10",
+                "مغلقة",
+                "متوسطة",
+                "الدردشة",
+                "الشراء والفوترة",
+                "إسبانيا"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

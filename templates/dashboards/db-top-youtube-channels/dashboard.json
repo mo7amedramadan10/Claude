@@ -1,0 +1,837 @@
+{
+  "id": "db-top-youtube-channels",
+  "category": "social",
+  "name": "أكبر قنوات يوتيوب",
+  "nameEn": "Top YouTube Channels",
+  "description": "المشتركون والمشاهدات والمقاطع المرفوعة وأعلى الأرباح السنوية لأكبر القنوات، وتوزيعها حسب الدولة والفئة ونوع القناة وسنة الإنشاء",
+  "descriptionEn": "Subscribers, views, uploads and top yearly earnings of the largest channels, by country, category, channel type and creation year",
+  "similar": [],
+  "tables": [
+    {
+      "key": "channels",
+      "name": "القنوات",
+      "grain": "صف لكل قناة",
+      "columns": [
+        {
+          "name": "معرّف القناة",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف القناة في المنصة."
+        },
+        {
+          "name": "اسم القناة",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم القناة."
+        },
+        {
+          "name": "ترتيب الاشتراكات",
+          "type": "number",
+          "note": "ترتيب القناة بين القنوات حسب عدد المشتركين."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة القناة."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة محتوى القناة (موسيقى، ترفيه، ألعاب…)."
+        },
+        {
+          "name": "نوع القناة",
+          "type": "text",
+          "note": "نوع القناة كما يصنّفه نظام المصدر (أشخاص ومدونات، تعليم…)."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إنشاء القناة."
+        },
+        {
+          "name": "المشتركون",
+          "type": "number",
+          "note": "عدد مشتركي القناة."
+        },
+        {
+          "name": "المشاهدات",
+          "type": "number",
+          "note": "إجمالي مشاهدات مقاطع القناة."
+        },
+        {
+          "name": "المقاطع المرفوعة",
+          "type": "number",
+          "note": "عدد مقاطع الفيديو المرفوعة."
+        },
+        {
+          "name": "أعلى أرباح سنوية",
+          "type": "number",
+          "concept": "revenue",
+          "note": "أعلى تقدير للأرباح السنوية للقناة من نظام المصدر (بالدولار)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القناة",
+      "table": "channels",
+      "column": "اسم القناة"
+    },
+    {
+      "label": "الدولة",
+      "table": "channels",
+      "column": "الدولة"
+    },
+    {
+      "label": "الفئة",
+      "table": "channels",
+      "column": "الفئة"
+    },
+    {
+      "label": "نوع القناة",
+      "table": "channels",
+      "column": "نوع القناة"
+    },
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "channels",
+      "column": "تاريخ الإنشاء"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المشتركون",
+      "widgets": [
+        {
+          "title": "إجمالي المشتركين",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'إجمالي المشتركين' AS label, SUM([المشتركون]) AS value FROM {channels}",
+          "sample": {
+            "value": "16.4",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "متوسط ترتيب الاشتراكات",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'متوسط ترتيب الاشتراكات' AS label, AVG(CAST([ترتيب الاشتراكات] AS FLOAT)) AS value FROM {channels}",
+          "sample": {
+            "value": "503"
+          }
+        },
+        {
+          "title": "أعلى أرباح سنوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'أعلى أرباح سنوية' AS label, MAX([أعلى أرباح سنوية]) AS value FROM {channels}",
+          "sample": {
+            "value": "148.2",
+            "unit": "مليون دولار"
+          }
+        },
+        {
+          "title": "عدد القنوات",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'عدد القنوات' AS label, COUNT(DISTINCT [معرّف القناة]) AS value FROM {channels}",
+          "sample": {
+            "value": "1,000"
+          }
+        },
+        {
+          "title": "المشتركين حسب سنة إنشاء القناة",
+          "type": "line",
+          "span": 12,
+          "table": "channels",
+          "sql": "SELECT CAST(YEAR([تاريخ الإنشاء]) AS NVARCHAR(4)) AS [سنة الإنشاء], SUM([المشتركون]) AS [المشتركين] FROM {channels} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "سنة الإنشاء",
+          "series": [
+            {
+              "key": "المشتركين",
+              "label": "المشتركين"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2006",
+              "2008",
+              "2010",
+              "2012",
+              "2014",
+              "2016",
+              "2018",
+              "2020",
+              "2022"
+            ],
+            "series": [
+              [
+                0.7,
+                2.6,
+                1.1,
+                1.8,
+                1.9,
+                1.7,
+                1.3,
+                0.7,
+                0.1
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "المشتركين حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([المشتركون]) AS [المشتركين] FROM {channels} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([المشتركون]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "المشتركين",
+              "label": "المشتركين"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                5.9,
+                3.7,
+                2.2,
+                1.4,
+                1.0,
+                0.7,
+                0.5,
+                0.4
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "أعلى القنوات في المشتركين",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [اسم القناة] AS [القناة], SUM([المشتركون]) AS [المشتركين] FROM {channels} GROUP BY [اسم القناة] ORDER BY SUM([المشتركون]) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "المشتركين",
+              "label": "المشتركين"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج",
+              "القناة د",
+              "القناة هـ",
+              "القناة و",
+              "القناة ز",
+              "القناة ح",
+              "القناة ط",
+              "القناة ي"
+            ],
+            "series": [
+              [
+                0.23,
+                0.18,
+                0.16,
+                0.15,
+                0.14,
+                0.13,
+                0.11,
+                0.1,
+                0.1,
+                0.09
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "المشتركين حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [الفئة] AS label, SUM([المشتركون]) AS value FROM {channels} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الموسيقى",
+              "الترفيه",
+              "أشخاص ومدونات",
+              "الألعاب",
+              "الكوميديا",
+              "أخرى"
+            ],
+            "values": [
+              3.6,
+              3.5,
+              2.1,
+              1.4,
+              1.0,
+              4.8
+            ]
+          }
+        },
+        {
+          "title": "المشتركين حسب نوع القناة",
+          "type": "pie",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [نوع القناة] AS label, SUM([المشتركون]) AS value FROM {channels} WHERE [نوع القناة] IS NOT NULL GROUP BY [نوع القناة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ترفيه",
+              "أشخاص",
+              "موسيقى",
+              "ألعاب",
+              "تعليم",
+              "أخرى"
+            ],
+            "values": [
+              4.1,
+              3.7,
+              3.2,
+              1.9,
+              1.5,
+              2.0
+            ]
+          }
+        },
+        {
+          "title": "أعلى القنوات في الأرباح السنوية",
+          "type": "table",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [اسم القناة] AS [القناة], [الدولة] AS [الدولة], [نوع القناة] AS [نوع القناة], [أعلى أرباح سنوية] AS [أعلى أرباح سنوية] FROM {channels} ORDER BY [أعلى أرباح سنوية] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "نوع القناة",
+                "text"
+              ],
+              [
+                "أعلى أرباح سنوية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "القناة ك",
+                "الدولة د",
+                "أشخاص",
+                "148,200,000"
+              ],
+              [
+                "القناة أ",
+                "الدولة ب",
+                "موسيقى",
+                "121,600,000"
+              ],
+              [
+                "القناة ل",
+                "الدولة أ",
+                "ترفيه",
+                "98,400,000"
+              ],
+              [
+                "القناة م",
+                "الدولة ج",
+                "ألعاب",
+                "76,900,000"
+              ],
+              [
+                "القناة ن",
+                "الدولة أ",
+                "تعليم",
+                "64,300,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المشاهدات",
+      "widgets": [
+        {
+          "title": "إجمالي المشاهدات",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'إجمالي المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {channels}",
+          "sample": {
+            "value": "17,860",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "متوسط ترتيب الاشتراكات",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'متوسط ترتيب الاشتراكات' AS label, AVG(CAST([ترتيب الاشتراكات] AS FLOAT)) AS value FROM {channels}",
+          "sample": {
+            "value": "503"
+          }
+        },
+        {
+          "title": "المشاهدات حسب سنة إنشاء القناة",
+          "type": "line",
+          "span": 12,
+          "table": "channels",
+          "sql": "SELECT CAST(YEAR([تاريخ الإنشاء]) AS NVARCHAR(4)) AS [سنة الإنشاء], SUM([المشاهدات]) AS [المشاهدات] FROM {channels} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "سنة الإنشاء",
+          "series": [
+            {
+              "key": "المشاهدات",
+              "label": "المشاهدات"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2006",
+              "2008",
+              "2010",
+              "2012",
+              "2014",
+              "2016",
+              "2018",
+              "2020",
+              "2022"
+            ],
+            "series": [
+              [
+                340,
+                1810,
+                690,
+                810,
+                690,
+                930,
+                520,
+                360,
+                25
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "المشاهدات حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([المشاهدات]) AS [المشاهدات] FROM {channels} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([المشاهدات]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "المشاهدات",
+              "label": "المشاهدات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                3850,
+                2930,
+                1060,
+                820,
+                610,
+                480,
+                350,
+                290
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "أعلى القنوات في المشاهدات",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [اسم القناة] AS [القناة], SUM([المشاهدات]) AS [المشاهدات] FROM {channels} GROUP BY [اسم القناة] ORDER BY SUM([المشاهدات]) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "المشاهدات",
+              "label": "المشاهدات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج",
+              "القناة د",
+              "القناة هـ",
+              "القناة و",
+              "القناة ز",
+              "القناة ح",
+              "القناة ط",
+              "القناة ي"
+            ],
+            "series": [
+              [
+                214,
+                158,
+                139,
+                96,
+                88,
+                84,
+                72,
+                71,
+                68,
+                59
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "المشاهدات حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [الفئة] AS label, SUM([المشاهدات]) AS value FROM {channels} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الموسيقى",
+              "الترفيه",
+              "أشخاص ومدونات",
+              "الألعاب",
+              "الكوميديا",
+              "أخرى"
+            ],
+            "values": [
+              5010,
+              4020,
+              1170,
+              1140,
+              2060,
+              4460
+            ]
+          }
+        },
+        {
+          "title": "المشاهدات حسب نوع القناة",
+          "type": "pie",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [نوع القناة] AS label, SUM([المشاهدات]) AS value FROM {channels} WHERE [نوع القناة] IS NOT NULL GROUP BY [نوع القناة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ترفيه",
+              "أشخاص",
+              "موسيقى",
+              "ألعاب",
+              "تعليم",
+              "أخرى"
+            ],
+            "values": [
+              4380,
+              3770,
+              3020,
+              1990,
+              1150,
+              3550
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المقاطع المرفوعة",
+      "widgets": [
+        {
+          "title": "إجمالي المقاطع المرفوعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'إجمالي المقاطع المرفوعة' AS label, SUM([المقاطع المرفوعة]) AS value FROM {channels}",
+          "sample": {
+            "value": "2,140",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط ترتيب الاشتراكات",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'متوسط ترتيب الاشتراكات' AS label, AVG(CAST([ترتيب الاشتراكات] AS FLOAT)) AS value FROM {channels}",
+          "sample": {
+            "value": "503"
+          }
+        },
+        {
+          "title": "المقاطع المرفوعة حسب سنة إنشاء القناة",
+          "type": "line",
+          "span": 12,
+          "table": "channels",
+          "sql": "SELECT CAST(YEAR([تاريخ الإنشاء]) AS NVARCHAR(4)) AS [سنة الإنشاء], SUM([المقاطع المرفوعة]) AS [المقاطع المرفوعة] FROM {channels} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "سنة الإنشاء",
+          "series": [
+            {
+              "key": "المقاطع المرفوعة",
+              "label": "المقاطع المرفوعة"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2006",
+              "2008",
+              "2010",
+              "2012",
+              "2014",
+              "2016",
+              "2018",
+              "2020",
+              "2022"
+            ],
+            "series": [
+              [
+                82,
+                410,
+                260,
+                190,
+                150,
+                170,
+                60,
+                18,
+                1
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المقاطع المرفوعة حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([المقاطع المرفوعة]) AS [المقاطع المرفوعة] FROM {channels} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([المقاطع المرفوعة]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "المقاطع المرفوعة",
+              "label": "المقاطع المرفوعة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                640,
+                355,
+                212,
+                170,
+                128,
+                96,
+                74,
+                52
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى القنوات في المقاطع المرفوعة",
+          "type": "bar",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [اسم القناة] AS [القناة], SUM([المقاطع المرفوعة]) AS [المقاطع المرفوعة] FROM {channels} GROUP BY [اسم القناة] ORDER BY SUM([المقاطع المرفوعة]) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "المقاطع المرفوعة",
+              "label": "المقاطع المرفوعة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "القناة أ",
+              "القناة ب",
+              "القناة ج",
+              "القناة د",
+              "القناة هـ",
+              "القناة و",
+              "القناة ز",
+              "القناة ح",
+              "القناة ط",
+              "القناة ي"
+            ],
+            "series": [
+              [
+                287,
+                281,
+                276,
+                268,
+                259,
+                251,
+                233,
+                198,
+                192,
+                187
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المقاطع المرفوعة حسب الفئة",
+          "type": "pie",
+          "span": 4,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [الفئة] AS label, SUM([المقاطع المرفوعة]) AS value FROM {channels} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الموسيقى",
+              "الترفيه",
+              "أشخاص ومدونات",
+              "الألعاب",
+              "الكوميديا",
+              "أخرى"
+            ],
+            "values": [
+              612,
+              488,
+              371,
+              229,
+              166,
+              274
+            ]
+          }
+        },
+        {
+          "title": "المقاطع المرفوعة حسب نوع القناة",
+          "type": "pie",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 8 [نوع القناة] AS label, SUM([المقاطع المرفوعة]) AS value FROM {channels} WHERE [نوع القناة] IS NOT NULL GROUP BY [نوع القناة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ترفيه",
+              "أشخاص",
+              "موسيقى",
+              "ألعاب",
+              "تعليم",
+              "أخرى"
+            ],
+            "values": [
+              704,
+              512,
+              386,
+              241,
+              128,
+              169
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

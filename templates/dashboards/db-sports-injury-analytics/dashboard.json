@@ -1,0 +1,1549 @@
+{
+  "id": "db-sports-injury-analytics",
+  "category": "health",
+  "name": "إصابات الرياضيين",
+  "nameEn": "Sports Injury Analytics",
+  "description": "متابعة إصابات الرياضيين ومتوسط أيام التعافي وتكلفة العلاج، والإصابات حسب النوع وموضع الجسم والرياضة والعمر والجنس والجنسية ومستوى المنافسة والشدة والسبب والحدث وسطح اللعب، ونتائج العلاج والتعافي ومستويات المخاطر",
+  "descriptionEn": "Track athlete injuries, recovery days and treatment cost by injury type, body part, sport, age, gender, nationality, competition level, severity, cause, event and surface, with treatment outcomes and injury risk levels",
+  "similar": [],
+  "tables": [
+    {
+      "key": "injuries",
+      "name": "سجل الإصابات",
+      "grain": "إصابة واحدة للاعب لكل صف (من نظام الجهاز الطبي)",
+      "columns": [
+        {
+          "name": "رقم الإصابة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف سجل الإصابة."
+        },
+        {
+          "name": "رقم اللاعب",
+          "type": "text",
+          "note": "معرّف اللاعب المصاب (يتكرر إن أصيب أكثر من مرة)."
+        },
+        {
+          "name": "تاريخ الإصابة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ وقوع الإصابة."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس اللاعب."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر اللاعب بالسنوات عند الإصابة."
+        },
+        {
+          "name": "الجنسية",
+          "type": "text",
+          "concept": "country",
+          "note": "جنسية اللاعب أو دولته."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية لمكان الحدث."
+        },
+        {
+          "name": "الرياضة",
+          "type": "text",
+          "values": [
+            "ألعاب القوى",
+            "كرة القدم",
+            "كرة السلة",
+            "الملاكمة",
+            "التنس"
+          ],
+          "concept": "category",
+          "note": "الرياضة التي يمارسها اللاعب."
+        },
+        {
+          "name": "مستوى المنافسة",
+          "type": "text",
+          "values": [
+            "محترف",
+            "هاوٍ"
+          ],
+          "note": "مستوى اللاعب التنافسي."
+        },
+        {
+          "name": "تصنيف اللاعب",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "فئة تقييم أداء اللاعب."
+        },
+        {
+          "name": "مستوى مخاطر الإصابة",
+          "type": "text",
+          "values": [
+            "حرج",
+            "مرتفع جدًا",
+            "مرتفع",
+            "مرتفع نسبيًا",
+            "متوسط",
+            "منخفض",
+            "منخفض جدًا"
+          ],
+          "note": "تقدير مخاطر الإصابة للاعب كما يحسبه الجهاز الطبي."
+        },
+        {
+          "name": "النادي",
+          "type": "text",
+          "note": "النادي الذي ينتمي إليه اللاعب."
+        },
+        {
+          "name": "المدرب",
+          "type": "text",
+          "concept": "owner",
+          "note": "المدرب المسؤول عن اللاعب."
+        },
+        {
+          "name": "نوع الإصابة",
+          "type": "text",
+          "note": "نوع الإصابة (كسر، شد عضلي، ارتجاج…)."
+        },
+        {
+          "name": "موضع الجسم",
+          "type": "text",
+          "note": "الجزء المصاب من الجسم."
+        },
+        {
+          "name": "سبب الإصابة",
+          "type": "text",
+          "values": [
+            "سقوط",
+            "إجهاد متكرر",
+            "احتكاك مباشر",
+            "دون احتكاك"
+          ],
+          "note": "السبب المباشر للإصابة."
+        },
+        {
+          "name": "شدة الإصابة",
+          "type": "text",
+          "values": [
+            "طفيفة",
+            "متوسطة",
+            "شديدة"
+          ],
+          "note": "درجة شدة الإصابة."
+        },
+        {
+          "name": "نوع النشاط",
+          "type": "text",
+          "values": [
+            "منافسة",
+            "تدريب",
+            "إحماء"
+          ],
+          "note": "النشاط الذي وقعت خلاله الإصابة."
+        },
+        {
+          "name": "الحدث",
+          "type": "text",
+          "note": "البطولة أو الحدث الذي وقعت فيه الإصابة."
+        },
+        {
+          "name": "نطاق الحدث",
+          "type": "text",
+          "values": [
+            "دولي",
+            "محلي"
+          ],
+          "note": "نطاق البطولة."
+        },
+        {
+          "name": "سطح اللعب",
+          "type": "text",
+          "note": "نوع سطح اللعب وقت الإصابة."
+        },
+        {
+          "name": "حمل التدريب (دقائق خلال 30 يومًا)",
+          "type": "number",
+          "note": "مجموع دقائق تدريب اللاعب في الثلاثين يومًا السابقة للإصابة."
+        },
+        {
+          "name": "طريقة العلاج",
+          "type": "text",
+          "note": "طريقة العلاج الرئيسية (جراحة، علاج طبيعي، أدوية…)."
+        },
+        {
+          "name": "نتيجة التعافي",
+          "type": "text",
+          "values": [
+            "تعافٍ كامل",
+            "تعافٍ مع قيود",
+            "اعتزال"
+          ],
+          "note": "حالة اللاعب بعد العلاج."
+        },
+        {
+          "name": "إصابة متكررة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل سبق للاعب الإصابة بالنوع نفسه."
+        },
+        {
+          "name": "أيام التعافي",
+          "type": "number",
+          "concept": "duration",
+          "note": "عدد الأيام حتى عودة اللاعب أو انتهاء العلاج."
+        },
+        {
+          "name": "تكلفة العلاج",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة علاج الإصابة بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإصابة",
+      "table": "injuries",
+      "column": "تاريخ الإصابة"
+    },
+    {
+      "label": "الرياضة",
+      "table": "injuries",
+      "column": "الرياضة"
+    },
+    {
+      "label": "المنطقة",
+      "table": "injuries",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الجنسية",
+      "table": "injuries",
+      "column": "الجنسية"
+    },
+    {
+      "label": "مستوى المنافسة",
+      "table": "injuries",
+      "column": "مستوى المنافسة"
+    },
+    {
+      "label": "شدة الإصابة",
+      "table": "injuries",
+      "column": "شدة الإصابة"
+    },
+    {
+      "label": "الجنس",
+      "table": "injuries",
+      "column": "الجنس"
+    },
+    {
+      "label": "طريقة العلاج",
+      "table": "injuries",
+      "column": "طريقة العلاج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "اللاعبون والإصابات",
+      "widgets": [
+        {
+          "title": "إجمالي الإصابات",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'إجمالي الإصابات' AS label, COUNT(DISTINCT [رقم الإصابة]) AS value FROM {injuries}",
+          "sample": {
+            "value": "12,400"
+          }
+        },
+        {
+          "title": "اللاعبون المصابون",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'اللاعبون المصابون' AS label, COUNT(DISTINCT [رقم اللاعب]) AS value FROM {injuries}",
+          "sample": {
+            "value": "11,860"
+          }
+        },
+        {
+          "title": "متوسط أيام التعافي",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'متوسط أيام التعافي' AS label, CAST(AVG(CAST([أيام التعافي] AS float)) AS decimal(10,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "46.3",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "إجمالي تكلفة العلاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'إجمالي تكلفة العلاج' AS label, SUM([تكلفة العلاج]) AS value FROM {injuries}",
+          "sample": {
+            "value": "22.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الاتجاه الشهري للإصابات",
+          "type": "line",
+          "span": 8,
+          "table": "injuries",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الإصابة], 126), 7) AS [الشهر], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [تاريخ الإصابة] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإصابة], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الإصابة], 126), 7)",
+          "xKey": "الشهر",
+          "yKey": "الإصابات",
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                352,
+                318,
+                374,
+                361,
+                347,
+                366,
+                381,
+                309,
+                358,
+                372,
+                344,
+                369
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب الرياضة",
+          "type": "pie",
+          "span": 4,
+          "table": "injuries",
+          "sql": "SELECT [الرياضة] AS label, COUNT(*) AS value FROM {injuries} WHERE [الرياضة] IS NOT NULL GROUP BY [الرياضة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ألعاب القوى",
+              "كرة القدم",
+              "كرة السلة",
+              "الملاكمة",
+              "التنس"
+            ],
+            "values": [
+              2530,
+              2490,
+              2480,
+              2470,
+              2430
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT CAST(YEAR([تاريخ الإصابة]) AS varchar(4)) AS [السنة], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [تاريخ الإصابة] IS NOT NULL GROUP BY YEAR([تاريخ الإصابة]) ORDER BY YEAR([تاريخ الإصابة])",
+          "xKey": "السنة",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                4180,
+                4090,
+                2620,
+                1510
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تكلفة العلاج حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT CAST(YEAR([تاريخ الإصابة]) AS varchar(4)) AS [السنة], SUM([تكلفة العلاج]) AS [تكلفة العلاج] FROM {injuries} WHERE [تاريخ الإصابة] IS NOT NULL GROUP BY YEAR([تاريخ الإصابة]) ORDER BY YEAR([تاريخ الإصابة])",
+          "xKey": "السنة",
+          "yKey": "تكلفة العلاج",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                7.5,
+                7.3,
+                4.7,
+                2.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإصابات حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "injuries",
+          "sql": "SELECT MIN(CASE WHEN [العمر] < 21 THEN N'أقل من 21' WHEN [العمر] < 26 THEN N'21-25' WHEN [العمر] < 31 THEN N'26-30' WHEN [العمر] < 36 THEN N'31-35' ELSE N'36 فأكثر' END) AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {injuries} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] < 21 THEN 1 WHEN [العمر] < 26 THEN 2 WHEN [العمر] < 31 THEN 3 WHEN [العمر] < 36 THEN 4 ELSE 5 END ORDER BY CASE WHEN [العمر] < 21 THEN 1 WHEN [العمر] < 26 THEN 2 WHEN [العمر] < 31 THEN 3 WHEN [العمر] < 36 THEN 4 ELSE 5 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من 21",
+              "21-25",
+              "26-30",
+              "31-35",
+              "36 فأكثر"
+            ],
+            "series": [
+              [
+                1610,
+                1640,
+                1620,
+                1650,
+                1590
+              ],
+              [
+                850,
+                860,
+                840,
+                870,
+                830
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب مستوى المنافسة",
+          "type": "pie",
+          "span": 4,
+          "table": "injuries",
+          "sql": "SELECT [مستوى المنافسة] AS label, COUNT(*) AS value FROM {injuries} WHERE [مستوى المنافسة] IS NOT NULL GROUP BY [مستوى المنافسة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "هاوٍ",
+              "محترف"
+            ],
+            "values": [
+              8620,
+              3780
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب الجنسية",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT TOP 10 [الجنسية] AS [الجنسية], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [الجنسية] IS NOT NULL GROUP BY [الجنسية] ORDER BY COUNT(*) DESC",
+          "xKey": "الجنسية",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                1580,
+                1560,
+                1550,
+                1540,
+                1550,
+                1530,
+                1560,
+                1530
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب النوع",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [نوع الإصابة] AS [نوع الإصابة], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [نوع الإصابة] IS NOT NULL GROUP BY [نوع الإصابة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الإصابة",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "كسر",
+              "شد عضلي",
+              "إصابة وتر",
+              "ارتجاج",
+              "شد الظهر",
+              "إصابة الركبة",
+              "التواء الكاحل",
+              "إصابة الكتف",
+              "إصابة أوتار الركبة",
+              "إصابة الضلوع"
+            ],
+            "series": [
+              [
+                1690,
+                1230,
+                870,
+                830,
+                820,
+                810,
+                800,
+                790,
+                440,
+                420
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب موضع الجسم",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [موضع الجسم] AS [موضع الجسم], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [موضع الجسم] IS NOT NULL GROUP BY [موضع الجسم] ORDER BY COUNT(*) DESC",
+          "xKey": "موضع الجسم",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الركبة",
+              "الكاحل",
+              "الكتف",
+              "الظهر",
+              "الفخذ",
+              "الرأس",
+              "المعصم",
+              "المرفق"
+            ],
+            "series": [
+              [
+                2410,
+                2050,
+                1730,
+                1620,
+                1490,
+                1180,
+                1020,
+                900
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسباب والمخاطر",
+      "widgets": [
+        {
+          "title": "نسبة الإصابات الشديدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'نسبة الإصابات الشديدة' AS label, CAST(100.0 * SUM(CASE WHEN [شدة الإصابة] = N'شديدة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "16.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الأحداث",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'عدد الأحداث' AS label, COUNT(DISTINCT [الحدث]) AS value FROM {injuries}",
+          "sample": {
+            "value": "72"
+          }
+        },
+        {
+          "title": "عدد الأندية",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'عدد الأندية' AS label, COUNT(DISTINCT [النادي]) AS value FROM {injuries}",
+          "sample": {
+            "value": "640"
+          }
+        },
+        {
+          "title": "عدد المدربين",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'عدد المدربين' AS label, COUNT(DISTINCT [المدرب]) AS value FROM {injuries}",
+          "sample": {
+            "value": "1,180"
+          }
+        },
+        {
+          "title": "الإصابات حسب حمل التدريب",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT MIN(CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN N'0-300' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN N'301-600' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN N'601-900' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN N'901-1200' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN N'1201-1500' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN N'1501-1800' ELSE N'أكثر من 1800' END) AS [حمل التدريب], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [حمل التدريب (دقائق خلال 30 يومًا)] IS NOT NULL GROUP BY CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN 1 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN 2 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN 3 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN 4 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN 5 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN 6 ELSE 7 END ORDER BY CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN 1 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN 2 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN 3 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN 4 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN 5 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN 6 ELSE 7 END",
+          "xKey": "حمل التدريب",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0-300",
+              "301-600",
+              "601-900",
+              "901-1200",
+              "1201-1500",
+              "1501-1800",
+              "أكثر من 1800"
+            ],
+            "series": [
+              [
+                1760,
+                1780,
+                1750,
+                1790,
+                1730,
+                1810,
+                1780
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام التعافي حسب حمل التدريب",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT MIN(CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN N'0-300' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN N'301-600' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN N'601-900' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN N'901-1200' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN N'1201-1500' WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN N'1501-1800' ELSE N'أكثر من 1800' END) AS [حمل التدريب], CAST(AVG(CAST([أيام التعافي] AS float)) AS decimal(10,1)) AS [متوسط أيام التعافي] FROM {injuries} WHERE [حمل التدريب (دقائق خلال 30 يومًا)] IS NOT NULL GROUP BY CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN 1 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN 2 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN 3 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN 4 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN 5 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN 6 ELSE 7 END ORDER BY CASE WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 300 THEN 1 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 600 THEN 2 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 900 THEN 3 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1200 THEN 4 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1500 THEN 5 WHEN [حمل التدريب (دقائق خلال 30 يومًا)] <= 1800 THEN 6 ELSE 7 END",
+          "xKey": "حمل التدريب",
+          "yKey": "متوسط أيام التعافي",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0-300",
+              "301-600",
+              "601-900",
+              "901-1200",
+              "1201-1500",
+              "1501-1800",
+              "أكثر من 1800"
+            ],
+            "series": [
+              [
+                45.8,
+                46.6,
+                46.1,
+                45.4,
+                47.2,
+                46.9,
+                46.0
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أسباب الإصابة حسب الجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "injuries",
+          "sql": "SELECT [سبب الإصابة] AS [سبب الإصابة], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {injuries} WHERE [سبب الإصابة] IS NOT NULL GROUP BY [سبب الإصابة] ORDER BY COUNT(*) DESC",
+          "xKey": "سبب الإصابة",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "سقوط",
+              "إجهاد متكرر",
+              "احتكاك مباشر",
+              "دون احتكاك"
+            ],
+            "series": [
+              [
+                2060,
+                2040,
+                2030,
+                2010
+              ],
+              [
+                1070,
+                1060,
+                1070,
+                1060
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع شدة الإصابة",
+          "type": "pie",
+          "span": 4,
+          "table": "injuries",
+          "sql": "SELECT [شدة الإصابة] AS label, COUNT(*) AS value FROM {injuries} WHERE [شدة الإصابة] IS NOT NULL GROUP BY [شدة الإصابة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "طفيفة",
+              "متوسطة",
+              "شديدة"
+            ],
+            "values": [
+              6160,
+              4230,
+              2010
+            ]
+          }
+        },
+        {
+          "title": "نوع الإصابة مقابل السبب",
+          "type": "table",
+          "span": 12,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [نوع الإصابة] AS [نوع الإصابة], SUM(CASE WHEN [سبب الإصابة] = N'سقوط' THEN 1 ELSE 0 END) AS [سقوط], SUM(CASE WHEN [سبب الإصابة] = N'إجهاد متكرر' THEN 1 ELSE 0 END) AS [إجهاد متكرر], SUM(CASE WHEN [سبب الإصابة] = N'احتكاك مباشر' THEN 1 ELSE 0 END) AS [احتكاك مباشر], SUM(CASE WHEN [سبب الإصابة] = N'دون احتكاك' THEN 1 ELSE 0 END) AS [دون احتكاك], COUNT(*) AS [الإجمالي] FROM {injuries} WHERE [نوع الإصابة] IS NOT NULL GROUP BY [نوع الإصابة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الإصابة",
+                "text"
+              ],
+              [
+                "سقوط",
+                "number"
+              ],
+              [
+                "إجهاد متكرر",
+                "number"
+              ],
+              [
+                "احتكاك مباشر",
+                "number"
+              ],
+              [
+                "دون احتكاك",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "كسر",
+                "430",
+                "420",
+                "415",
+                "425",
+                "1,690"
+              ],
+              [
+                "شد عضلي",
+                "300",
+                "310",
+                "315",
+                "305",
+                "1,230"
+              ],
+              [
+                "إصابة وتر",
+                "215",
+                "220",
+                "210",
+                "225",
+                "870"
+              ],
+              [
+                "ارتجاج",
+                "205",
+                "210",
+                "200",
+                "215",
+                "830"
+              ],
+              [
+                "شد الظهر",
+                "200",
+                "210",
+                "205",
+                "205",
+                "820"
+              ],
+              [
+                "إصابة الركبة",
+                "210",
+                "195",
+                "200",
+                "205",
+                "810"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب الحدث ونوع النشاط",
+          "type": "table",
+          "span": 12,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [الحدث] AS [الحدث], SUM(CASE WHEN [نوع النشاط] = N'منافسة' THEN 1 ELSE 0 END) AS [منافسة], SUM(CASE WHEN [نوع النشاط] = N'تدريب' THEN 1 ELSE 0 END) AS [تدريب], SUM(CASE WHEN [نوع النشاط] = N'إحماء' THEN 1 ELSE 0 END) AS [إحماء], COUNT(*) AS [الإجمالي] FROM {injuries} WHERE [الحدث] IS NOT NULL GROUP BY [الحدث] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الحدث",
+                "text"
+              ],
+              [
+                "منافسة",
+                "number"
+              ],
+              [
+                "تدريب",
+                "number"
+              ],
+              [
+                "إحماء",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "بطولة الأندية",
+                "395",
+                "410",
+                "380",
+                "1,185"
+              ],
+              [
+                "بطولة الهواة",
+                "380",
+                "385",
+                "390",
+                "1,155"
+              ],
+              [
+                "الدورة الإقليمية",
+                "375",
+                "370",
+                "390",
+                "1,135"
+              ],
+              [
+                "كأس الهواة",
+                "390",
+                "365",
+                "370",
+                "1,125"
+              ],
+              [
+                "الدورة المحلية",
+                "210",
+                "195",
+                "220",
+                "625"
+              ],
+              [
+                "اللقاء الإقليمي",
+                "195",
+                "200",
+                "190",
+                "585"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مستوى مخاطر الإصابة حسب الجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "injuries",
+          "sql": "SELECT [مستوى مخاطر الإصابة] AS [مستوى المخاطر], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {injuries} WHERE [مستوى مخاطر الإصابة] IS NOT NULL GROUP BY [مستوى مخاطر الإصابة] ORDER BY CASE [مستوى مخاطر الإصابة] WHEN N'حرج' THEN 1 WHEN N'مرتفع جدًا' THEN 2 WHEN N'مرتفع' THEN 3 WHEN N'مرتفع نسبيًا' THEN 4 WHEN N'متوسط' THEN 5 WHEN N'منخفض' THEN 6 ELSE 7 END",
+          "xKey": "مستوى المخاطر",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "حرج",
+              "مرتفع جدًا",
+              "مرتفع",
+              "مرتفع نسبيًا",
+              "متوسط",
+              "منخفض",
+              "منخفض جدًا"
+            ],
+            "series": [
+              [
+                1720,
+                430,
+                820,
+                410,
+                250,
+                3380,
+                1180
+              ],
+              [
+                880,
+                220,
+                410,
+                230,
+                130,
+                1740,
+                580
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تصنيف اللاعبين حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "injuries",
+          "sql": "SELECT [تصنيف اللاعب] AS [تصنيف اللاعب], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {injuries} WHERE [تصنيف اللاعب] IS NOT NULL GROUP BY [تصنيف اللاعب] ORDER BY CASE [تصنيف اللاعب] WHEN N'مرتفع' THEN 1 WHEN N'متوسط' THEN 2 ELSE 3 END",
+          "xKey": "تصنيف اللاعب",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "series": [
+              [
+                4960,
+                1170,
+                2060
+              ],
+              [
+                2560,
+                610,
+                1040
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب الحدث",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT TOP 10 [الحدث] AS [الحدث], COUNT(*) AS [الإصابات] FROM {injuries} WHERE [الحدث] IS NOT NULL GROUP BY [الحدث] ORDER BY COUNT(*) DESC",
+          "xKey": "الحدث",
+          "yKey": "الإصابات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بطولة الأندية",
+              "بطولة الهواة",
+              "الدورة الإقليمية",
+              "كأس الهواة",
+              "الدورة المحلية",
+              "اللقاء الإقليمي",
+              "مباراة الأندية"
+            ],
+            "series": [
+              [
+                1185,
+                1155,
+                1135,
+                1125,
+                625,
+                585,
+                570
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإصابات حسب نطاق الحدث",
+          "type": "pie",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT [نطاق الحدث] AS label, COUNT(*) AS value FROM {injuries} WHERE [نطاق الحدث] IS NOT NULL GROUP BY [نطاق الحدث] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "محلي",
+              "دولي"
+            ],
+            "values": [
+              10660,
+              1740
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "العلاج والتعافي",
+      "widgets": [
+        {
+          "title": "متوسط تكلفة العلاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'متوسط تكلفة العلاج' AS label, CAST(AVG([تكلفة العلاج]) AS decimal(12,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "1,792",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "نسبة الإصابات المتكررة",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'نسبة الإصابات المتكررة' AS label, CAST(100.0 * SUM(CASE WHEN [إصابة متكررة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "21.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التعافي الكامل",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'نسبة التعافي الكامل' AS label, CAST(100.0 * SUM(CASE WHEN [نتيجة التعافي] = N'تعافٍ كامل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "78.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الاعتزال",
+          "type": "kpi",
+          "span": 3,
+          "table": "injuries",
+          "sql": "SELECT N'نسبة الاعتزال' AS label, CAST(100.0 * SUM(CASE WHEN [نتيجة التعافي] = N'اعتزال' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {injuries}",
+          "sample": {
+            "value": "6.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط تكلفة العلاج حسب الطريقة ونتيجة التعافي",
+          "type": "table",
+          "span": 12,
+          "table": "injuries",
+          "sql": "SELECT [طريقة العلاج] AS [طريقة العلاج], CAST(AVG(CASE WHEN [نتيجة التعافي] = N'تعافٍ كامل' THEN [تكلفة العلاج] END) AS decimal(12,1)) AS [تعافٍ كامل], CAST(AVG(CASE WHEN [نتيجة التعافي] = N'تعافٍ مع قيود' THEN [تكلفة العلاج] END) AS decimal(12,1)) AS [تعافٍ مع قيود], CAST(AVG(CASE WHEN [نتيجة التعافي] = N'اعتزال' THEN [تكلفة العلاج] END) AS decimal(12,1)) AS [اعتزال], CAST(AVG([تكلفة العلاج]) AS decimal(12,1)) AS [المتوسط العام] FROM {injuries} WHERE [طريقة العلاج] IS NOT NULL GROUP BY [طريقة العلاج] ORDER BY AVG([تكلفة العلاج]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "طريقة العلاج",
+                "text"
+              ],
+              [
+                "تعافٍ كامل",
+                "number"
+              ],
+              [
+                "تعافٍ مع قيود",
+                "number"
+              ],
+              [
+                "اعتزال",
+                "number"
+              ],
+              [
+                "المتوسط العام",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "جراحة",
+                "5,310",
+                "4,980",
+                "4,120",
+                "5,180"
+              ],
+              [
+                "علاج طبيعي",
+                "1,790",
+                "1,960",
+                "1,850",
+                "1,830"
+              ],
+              [
+                "أدوية",
+                "1,280",
+                "1,360",
+                "1,640",
+                "1,310"
+              ],
+              [
+                "تدليك",
+                "1,110",
+                "1,140",
+                "860",
+                "1,100"
+              ],
+              [
+                "علاج بالحرارة والبرودة",
+                "700",
+                "690",
+                "760",
+                "705"
+              ],
+              [
+                "راحة",
+                "520",
+                "535",
+                "410",
+                "515"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الإصابات المتكررة حسب طريقة العلاج",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT [طريقة العلاج] AS [طريقة العلاج], CAST(100.0 * SUM(CASE WHEN [إصابة متكررة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة التكرار ٪] FROM {injuries} WHERE [طريقة العلاج] IS NOT NULL GROUP BY [طريقة العلاج] ORDER BY CAST(100.0 * SUM(CASE WHEN [إصابة متكررة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) DESC",
+          "xKey": "طريقة العلاج",
+          "yKey": "نسبة التكرار ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "جراحة",
+              "علاج طبيعي",
+              "أدوية",
+              "تدليك",
+              "علاج بالحرارة والبرودة",
+              "راحة"
+            ],
+            "series": [
+              [
+                22.6,
+                22.1,
+                21.7,
+                21.3,
+                20.8,
+                20.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التعافي حسب نوع النشاط والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT [نوع النشاط] AS [نوع النشاط], CAST(AVG(CASE WHEN [الجنس] = N'ذكر' THEN CAST([أيام التعافي] AS float) END) AS decimal(10,1)) AS [ذكر], CAST(AVG(CASE WHEN [الجنس] = N'أنثى' THEN CAST([أيام التعافي] AS float) END) AS decimal(10,1)) AS [أنثى] FROM {injuries} WHERE [نوع النشاط] IS NOT NULL GROUP BY [نوع النشاط] ORDER BY CASE [نوع النشاط] WHEN N'منافسة' THEN 1 WHEN N'إحماء' THEN 2 ELSE 3 END",
+          "xKey": "نوع النشاط",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "منافسة",
+              "إحماء",
+              "تدريب"
+            ],
+            "series": [
+              [
+                45.9,
+                46.7,
+                46.2
+              ],
+              [
+                47.4,
+                46.1,
+                45.8
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "سطح اللعب حسب شدة الإصابة",
+          "type": "bar",
+          "span": 8,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [سطح اللعب] AS [سطح اللعب], SUM(CASE WHEN [شدة الإصابة] = N'طفيفة' THEN 1 ELSE 0 END) AS [طفيفة], SUM(CASE WHEN [شدة الإصابة] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [شدة الإصابة] = N'شديدة' THEN 1 ELSE 0 END) AS [شديدة] FROM {injuries} WHERE [سطح اللعب] IS NOT NULL GROUP BY [سطح اللعب] ORDER BY COUNT(*) DESC",
+          "xKey": "سطح اللعب",
+          "series": [
+            {
+              "key": "طفيفة",
+              "label": "طفيفة"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "شديدة",
+              "label": "شديدة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "ملعب داخلي",
+              "عشب",
+              "ملعب خارجي",
+              "حلبة",
+              "أرضية صالة",
+              "عشب صناعي",
+              "بساط تدريب",
+              "أرضية خشبية"
+            ],
+            "series": [
+              [
+                1140,
+                700,
+                440,
+                430,
+                420,
+                420,
+                390,
+                380
+              ],
+              [
+                780,
+                480,
+                300,
+                290,
+                290,
+                290,
+                260,
+                260
+              ],
+              [
+                370,
+                230,
+                140,
+                140,
+                130,
+                130,
+                120,
+                120
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نتائج التعافي",
+          "type": "pie",
+          "span": 4,
+          "table": "injuries",
+          "sql": "SELECT [نتيجة التعافي] AS label, COUNT(*) AS value FROM {injuries} WHERE [نتيجة التعافي] IS NOT NULL GROUP BY [نتيجة التعافي] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "تعافٍ كامل",
+              "تعافٍ مع قيود",
+              "اعتزال"
+            ],
+            "values": [
+              9690,
+              1930,
+              780
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام التعافي حسب نوع الإصابة",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [نوع الإصابة] AS [نوع الإصابة], CAST(AVG(CAST([أيام التعافي] AS float)) AS decimal(10,1)) AS [متوسط أيام التعافي] FROM {injuries} WHERE [نوع الإصابة] IS NOT NULL GROUP BY [نوع الإصابة] ORDER BY AVG(CAST([أيام التعافي] AS float)) DESC",
+          "xKey": "نوع الإصابة",
+          "yKey": "متوسط أيام التعافي",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "إصابة وتر العرقوب",
+              "إصابة الضلوع",
+              "إصابة الوجه",
+              "كسر",
+              "كدمة",
+              "شد الظهر",
+              "إصابة الكتف",
+              "شد عضلي",
+              "ارتجاج",
+              "التواء الكاحل"
+            ],
+            "series": [
+              [
+                51.9,
+                50.8,
+                50.1,
+                49.6,
+                48.9,
+                48.2,
+                47.6,
+                47.1,
+                46.8,
+                45.9
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام التعافي حسب طريقة العلاج",
+          "type": "bar",
+          "span": 6,
+          "table": "injuries",
+          "sql": "SELECT [طريقة العلاج] AS [طريقة العلاج], CAST(AVG(CAST([أيام التعافي] AS float)) AS decimal(10,1)) AS [متوسط أيام التعافي] FROM {injuries} WHERE [طريقة العلاج] IS NOT NULL GROUP BY [طريقة العلاج] ORDER BY AVG(CAST([أيام التعافي] AS float)) DESC",
+          "xKey": "طريقة العلاج",
+          "yKey": "متوسط أيام التعافي",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "جراحة",
+              "علاج طبيعي",
+              "أدوية",
+              "تدليك",
+              "علاج بالحرارة والبرودة",
+              "راحة"
+            ],
+            "series": [
+              [
+                58.4,
+                49.7,
+                44.2,
+                41.8,
+                39.5,
+                36.9
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أثر الإصابات حسب النوع",
+          "type": "table",
+          "span": 12,
+          "table": "injuries",
+          "sql": "SELECT TOP 15 [نوع الإصابة] AS [نوع الإصابة], COUNT(DISTINCT [رقم اللاعب]) AS [اللاعبون], CAST(AVG([حمل التدريب (دقائق خلال 30 يومًا)]) AS decimal(10,0)) AS [متوسط حمل التدريب], CAST(AVG(CAST([أيام التعافي] AS float)) AS decimal(10,1)) AS [متوسط أيام التعافي], CAST(AVG([تكلفة العلاج]) AS decimal(12,1)) AS [متوسط التكلفة], SUM([تكلفة العلاج]) AS [إجمالي التكلفة] FROM {injuries} WHERE [نوع الإصابة] IS NOT NULL GROUP BY [نوع الإصابة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الإصابة",
+                "text"
+              ],
+              [
+                "اللاعبون",
+                "number"
+              ],
+              [
+                "متوسط حمل التدريب",
+                "number"
+              ],
+              [
+                "متوسط أيام التعافي",
+                "number"
+              ],
+              [
+                "متوسط التكلفة",
+                "number"
+              ],
+              [
+                "إجمالي التكلفة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "كسر",
+                "1,640",
+                "1,342",
+                "49.6",
+                "1,830",
+                "3,092,700"
+              ],
+              [
+                "شد عضلي",
+                "1,200",
+                "1,327",
+                "47.1",
+                "1,880",
+                "2,312,400"
+              ],
+              [
+                "إصابة وتر",
+                "850",
+                "1,318",
+                "45.2",
+                "1,690",
+                "1,470,300"
+              ],
+              [
+                "ارتجاج",
+                "810",
+                "1,349",
+                "46.8",
+                "1,790",
+                "1,485,700"
+              ],
+              [
+                "شد الظهر",
+                "800",
+                "1,361",
+                "48.2",
+                "1,810",
+                "1,484,200"
+              ],
+              [
+                "إصابة الركبة",
+                "790",
+                "1,322",
+                "45.7",
+                "1,760",
+                "1,425,600"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

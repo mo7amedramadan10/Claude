@@ -1,0 +1,695 @@
+{
+  "id": "db-accounts-receivable-invoices",
+  "category": "finance",
+  "name": "الذمم المدينة والفواتير",
+  "nameEn": "Accounts Receivable and Invoices",
+  "description": "المبالغ المستحقة والمتأخرة والمستحقة قريبًا ونسبتها إلى الإيراد، وقيمة الفواتير وعددها حسب الحالة والنوع والمنتج والدولة والسنة، مع تفاصيل المدينين والفواتير",
+  "descriptionEn": "Outstanding, overdue and upcoming receivables and their ratio to revenue, invoice count and value by status, type, product, country and year, with debtor and invoice details",
+  "similar": [],
+  "tables": [
+    {
+      "key": "inv",
+      "name": "الفواتير",
+      "grain": "صف لكل فاتورة (من نظام الفوترة أو المحاسبة)",
+      "columns": [
+        {
+          "name": "رقم الفاتورة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الفاتورة الفريد."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إصدار الفاتورة."
+        },
+        {
+          "name": "تاريخ الاستحقاق",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ استحقاق سداد الفاتورة."
+        },
+        {
+          "name": "اسم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "العميل المدين بالفاتورة."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "نوع الفاتورة",
+          "type": "text",
+          "values": [
+            "جديدة",
+            "متكررة"
+          ],
+          "note": "فاتورة لعميل جديد أو فاتورة اشتراك متكررة."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج أو الخدمة المفوترة."
+        },
+        {
+          "name": "مبلغ الفاتورة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الفاتورة بدون ضريبة القيمة المضافة."
+        },
+        {
+          "name": "المبلغ المسدد",
+          "type": "number",
+          "note": "ما سُدد من الفاتورة حتى الآن (صفر أو فارغ إن لم يُسدد شيء). المستحق = مبلغ الفاتورة − المسدد."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الدولة",
+      "table": "inv",
+      "column": "الدولة"
+    },
+    {
+      "label": "نوع الفاتورة",
+      "table": "inv",
+      "column": "نوع الفاتورة"
+    },
+    {
+      "label": "المنتج",
+      "table": "inv",
+      "column": "المنتج"
+    },
+    {
+      "label": "العميل",
+      "table": "inv",
+      "column": "اسم العميل"
+    },
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "inv",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "مبلغ الفاتورة",
+      "table": "inv",
+      "column": "مبلغ الفاتورة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "تحليل المدينين",
+      "widgets": [
+        {
+          "title": "قيمة الفواتير غير المسددة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'قيمة الفواتير غير المسددة' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "3.41",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبلغ المستحق",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'المبلغ المستحق' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "3.28",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المستحق إلى إيراد آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'نسبة المستحق إلى إيراد آخر 12 شهرًا' AS label, 100.0 * SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) / NULLIF(SUM(CASE WHEN [تاريخ الإنشاء] >= DATEADD(MONTH, -12, CAST(GETDATE() AS date)) THEN [مبلغ الفاتورة] ELSE 0 END), 0) AS value FROM {inv}",
+          "sample": {
+            "value": "21.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "إيراد آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'إيراد آخر 12 شهرًا' AS label, SUM(CASE WHEN [تاريخ الإنشاء] >= DATEADD(MONTH, -12, CAST(GETDATE() AS date)) THEN [مبلغ الفاتورة] ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "15.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبلغ المتأخر",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'المبلغ المتأخر' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "2.71",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الفواتير المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'عدد الفواتير المتأخرة' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN 1 ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "86"
+          }
+        },
+        {
+          "title": "المبلغ المستحق مستقبلًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'المبلغ المستحق مستقبلًا' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] >= CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "570",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الفواتير المستحقة مستقبلًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'عدد الفواتير المستحقة مستقبلًا' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] >= CAST(GETDATE() AS date) THEN 1 ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "17"
+          }
+        },
+        {
+          "title": "المستحق هذا الشهر",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'المستحق هذا الشهر' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND YEAR([تاريخ الاستحقاق]) = YEAR(GETDATE()) AND MONTH([تاريخ الاستحقاق]) = MONTH(GETDATE()) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "118",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الفواتير المستحقة هذا الشهر",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'عدد الفواتير المستحقة هذا الشهر' AS label, SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND YEAR([تاريخ الاستحقاق]) = YEAR(GETDATE()) AND MONTH([تاريخ الاستحقاق]) = MONTH(GETDATE()) THEN 1 ELSE 0 END) AS value FROM {inv}",
+          "sample": {
+            "value": "9"
+          }
+        },
+        {
+          "title": "المبلغ المستحق حسب ربع الاستحقاق",
+          "type": "bar",
+          "span": 8,
+          "table": "inv",
+          "sql": "SELECT TOP 16 CONCAT(YEAR([تاريخ الاستحقاق]), N'-ر', DATEPART(QUARTER, [تاريخ الاستحقاق])) AS [الربع], SUM(CASE WHEN [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [متأخر], SUM(CASE WHEN [تاريخ الاستحقاق] >= CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [مستحق مستقبلًا] FROM {inv} WHERE ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الاستحقاق]), N'-ر', DATEPART(QUARTER, [تاريخ الاستحقاق])) ORDER BY CONCAT(YEAR([تاريخ الاستحقاق]), N'-ر', DATEPART(QUARTER, [تاريخ الاستحقاق]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "متأخر",
+              "label": "متأخر"
+            },
+            {
+              "key": "مستحق مستقبلًا",
+              "label": "مستحق مستقبلًا"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-ر3",
+              "2025-ر4",
+              "2026-ر1",
+              "2026-ر2",
+              "2026-ر3",
+              "2026-ر4",
+              "2027-ر1"
+            ],
+            "series": [
+              [
+                0.41,
+                1.38,
+                0.52,
+                0.24,
+                0.16,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.31,
+                0.26
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبلغ المستحق حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "inv",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [المبلغ المستحق] FROM {inv} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] HAVING SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) > 0 ORDER BY [المبلغ المستحق] DESC",
+          "xKey": "الدولة",
+          "yKey": "المبلغ المستحق",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                1.22,
+                0.91,
+                0.42,
+                0.33,
+                0.26,
+                0.14
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبلغ المستحق حسب حالة السداد",
+          "type": "pie",
+          "span": 4,
+          "table": "inv",
+          "sql": "SELECT CASE WHEN [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN N'متأخر' ELSE N'مستحق مستقبلًا' END AS label, SUM(([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0))) AS value FROM {inv} WHERE ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 GROUP BY CASE WHEN [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN N'متأخر' ELSE N'مستحق مستقبلًا' END",
+          "sample": {
+            "x": [
+              "متأخر",
+              "مستحق مستقبلًا"
+            ],
+            "values": [
+              2.71,
+              0.57
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المبلغ المستحق حسب نوع الفاتورة",
+          "type": "pie",
+          "span": 4,
+          "table": "inv",
+          "sql": "SELECT [نوع الفاتورة] AS label, SUM(([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0))) AS value FROM {inv} WHERE ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [نوع الفاتورة] IS NOT NULL GROUP BY [نوع الفاتورة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "جديدة",
+              "متكررة"
+            ],
+            "values": [
+              1.74,
+              1.54
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المبلغ المستحق حسب المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "inv",
+          "sql": "SELECT TOP 8 [المنتج] AS label, SUM(([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0))) AS value FROM {inv} WHERE ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب"
+            ],
+            "values": [
+              2.61,
+              0.67
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "مستكشف الفواتير",
+      "widgets": [
+        {
+          "title": "عدد الفواتير",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'عدد الفواتير' AS label, COUNT(*) AS value FROM {inv}",
+          "sample": {
+            "value": "6,940"
+          }
+        },
+        {
+          "title": "قيمة الفواتير بدون ضريبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'قيمة الفواتير بدون ضريبة' AS label, SUM([مبلغ الفاتورة]) AS value FROM {inv}",
+          "sample": {
+            "value": "79.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المبالغ غير المسددة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'نسبة المبالغ غير المسددة' AS label, 100.0 * SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) / NULLIF(SUM([مبلغ الفاتورة]), 0) AS value FROM {inv}",
+          "sample": {
+            "value": "4.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط قيمة الفاتورة",
+          "type": "kpi",
+          "span": 3,
+          "table": "inv",
+          "sql": "SELECT N'متوسط قيمة الفاتورة' AS label, AVG([مبلغ الفاتورة]) AS value FROM {inv}",
+          "sample": {
+            "value": "11,430"
+          }
+        },
+        {
+          "title": "قيمة الفواتير حسب السنة والحالة",
+          "type": "bar",
+          "span": 8,
+          "table": "inv",
+          "sql": "SELECT YEAR([تاريخ الإنشاء]) AS [السنة], SUM(ISNULL([المبلغ المسدد], 0)) AS [مسدد], SUM(CASE WHEN [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [متأخر], SUM(CASE WHEN [تاريخ الاستحقاق] >= CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [مستحق مستقبلًا] FROM {inv} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "مسدد",
+              "label": "مسدد"
+            },
+            {
+              "key": "متأخر",
+              "label": "متأخر"
+            },
+            {
+              "key": "مستحق مستقبلًا",
+              "label": "مستحق مستقبلًا"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025",
+              "2026"
+            ],
+            "series": [
+              [
+                13.1,
+                13.4,
+                15.2,
+                17.9,
+                16.4
+              ],
+              [
+                0,
+                0,
+                0.1,
+                0.5,
+                2.11
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0.57
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الفواتير حسب السنة",
+          "type": "line",
+          "span": 4,
+          "table": "inv",
+          "sql": "SELECT YEAR([تاريخ الإنشاء]) AS [السنة], COUNT(*) AS [عدد الفواتير] FROM {inv} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "السنة",
+          "yKey": "عدد الفواتير",
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025",
+              "2026"
+            ],
+            "series": [
+              [
+                1730,
+                1390,
+                1240,
+                1360,
+                1220
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة الفواتير حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "inv",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([مبلغ الفاتورة]) AS [قيمة الفواتير] FROM {inv} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [قيمة الفواتير] DESC",
+          "xKey": "الدولة",
+          "yKey": "قيمة الفواتير",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                27.6,
+                21.4,
+                7.3,
+                6.1,
+                5.8,
+                4.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة الفواتير حسب حالة السداد",
+          "type": "pie",
+          "span": 6,
+          "table": "inv",
+          "sql": "SELECT CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN N'غير مسددة' ELSE N'مسددة' END AS label, SUM([مبلغ الفاتورة]) AS value FROM {inv} GROUP BY CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN N'غير مسددة' ELSE N'مسددة' END",
+          "sample": {
+            "x": [
+              "مسددة",
+              "غير مسددة"
+            ],
+            "values": [
+              76.0,
+              3.3
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المدينون حسب العميل",
+          "type": "table",
+          "span": 12,
+          "table": "inv",
+          "sql": "SELECT TOP 15 [اسم العميل] AS [العميل], MAX([الدولة]) AS [الدولة], SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN 1 ELSE 0 END) AS [فواتير غير مسددة], SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [المبلغ المستحق], SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 AND [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) AS [المبلغ المتأخر], MIN(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN [تاريخ الاستحقاق] END) AS [أقدم تاريخ استحقاق] FROM {inv} WHERE [اسم العميل] IS NOT NULL GROUP BY [اسم العميل] HAVING SUM(CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) > 0 THEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) ELSE 0 END) > 0 ORDER BY [المبلغ المستحق] DESC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "فواتير غير مسددة",
+                "number"
+              ],
+              [
+                "المبلغ المستحق",
+                "number"
+              ],
+              [
+                "المبلغ المتأخر",
+                "number"
+              ],
+              [
+                "أقدم تاريخ استحقاق",
+                "date"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل أ",
+                "الدولة أ",
+                "4",
+                "186,400",
+                "142,900",
+                "2026-03-14"
+              ],
+              [
+                "العميل ب",
+                "الدولة ب",
+                "3",
+                "161,250",
+                "161,250",
+                "2026-05-02"
+              ],
+              [
+                "العميل ج",
+                "الدولة أ",
+                "2",
+                "98,700",
+                "61,300",
+                "2026-07-19"
+              ],
+              [
+                "العميل د",
+                "الدولة ج",
+                "2",
+                "74,120",
+                "0",
+                "2027-01-08"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل الفواتير",
+          "type": "table",
+          "span": 12,
+          "table": "inv",
+          "sql": "SELECT TOP 15 [رقم الفاتورة] AS [رقم الفاتورة], [تاريخ الإنشاء] AS [تاريخ الإنشاء], [اسم العميل] AS [العميل], [الدولة] AS [الدولة], [مبلغ الفاتورة] AS [المبلغ بدون ضريبة], CASE WHEN ([مبلغ الفاتورة] - ISNULL([المبلغ المسدد], 0)) <= 0 THEN N'مسددة' WHEN [تاريخ الاستحقاق] < CAST(GETDATE() AS date) THEN N'متأخرة' ELSE N'مستحقة مستقبلًا' END AS [الحالة] FROM {inv} ORDER BY [مبلغ الفاتورة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الفاتورة",
+                "text"
+              ],
+              [
+                "تاريخ الإنشاء",
+                "date"
+              ],
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المبلغ بدون ضريبة",
+                "number"
+              ],
+              [
+                "الحالة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "INV-10482",
+                "2026-02-11",
+                "العميل هـ",
+                "الدولة ب",
+                "48,920.40",
+                "مسددة"
+              ],
+              [
+                "INV-10377",
+                "2026-05-06",
+                "العميل أ",
+                "الدولة أ",
+                "48,610.15",
+                "متأخرة"
+              ],
+              [
+                "INV-10551",
+                "2026-08-21",
+                "العميل و",
+                "الدولة د",
+                "47,980.00",
+                "مسددة"
+              ],
+              [
+                "INV-10612",
+                "2026-11-03",
+                "العميل ز",
+                "الدولة ج",
+                "47,455.75",
+                "مستحقة مستقبلًا"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

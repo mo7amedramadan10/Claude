@@ -1,0 +1,2074 @@
+{
+  "id": "db-hospital-admissions-billing",
+  "category": "health",
+  "name": "دخول المستشفيات والفوترة",
+  "nameEn": "Hospital Admissions & Billing",
+  "description": "متابعة زيارات الدخول والفوترة ومدة الإقامة وتكلفة العلاج، والمرضى حسب الجنس والعمر وفصيلة الدم والحالة الطبية ونوع الدخول ومزود التأمين ونتيجة الفحص، وأداء المستشفيات والأطباء والمناطق",
+  "descriptionEn": "Track hospital admissions, billing, length of stay and treatment cost, patients by gender, age, blood type, condition, admission type, insurer and test result, plus hospital, doctor and regional performance",
+  "similar": [],
+  "tables": [
+    {
+      "key": "admissions",
+      "name": "زيارات الدخول",
+      "grain": "زيارة دخول واحدة لمريض في مستشفى لكل صف (من نظام إدارة المستشفى والفوترة)",
+      "columns": [
+        {
+          "name": "رقم الزيارة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف زيارة الدخول في نظام المستشفى."
+        },
+        {
+          "name": "رقم المريض",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف المريض (يتكرر إن دخل المريض أكثر من مرة)."
+        },
+        {
+          "name": "تاريخ الدخول",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ دخول المريض إلى المستشفى."
+        },
+        {
+          "name": "تاريخ الخروج",
+          "type": "date",
+          "note": "تاريخ خروج المريض؛ مدة الإقامة = الفرق بين التاريخين بالأيام."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "أنثى",
+            "ذكر",
+            "غير محدد"
+          ],
+          "note": "جنس المريض."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر المريض بالسنوات عند الدخول."
+        },
+        {
+          "name": "فصيلة الدم",
+          "type": "text",
+          "values": [
+            "A+",
+            "A-",
+            "B+",
+            "B-",
+            "AB+",
+            "AB-",
+            "O+",
+            "O-"
+          ],
+          "note": "فصيلة دم المريض."
+        },
+        {
+          "name": "الحالة الطبية",
+          "type": "text",
+          "values": [
+            "السكري",
+            "ارتفاع ضغط الدم",
+            "السمنة",
+            "التهاب المفاصل",
+            "السرطان",
+            "الربو"
+          ],
+          "note": "التشخيص الرئيسي للزيارة."
+        },
+        {
+          "name": "نوع الدخول",
+          "type": "text",
+          "values": [
+            "طارئ",
+            "اختياري",
+            "عاجل"
+          ],
+          "note": "طريقة دخول المريض."
+        },
+        {
+          "name": "مزود التأمين",
+          "type": "text",
+          "note": "جهة التأمين التي تغطي الزيارة."
+        },
+        {
+          "name": "الدواء",
+          "type": "text",
+          "values": [
+            "أسبرين",
+            "إيبوبروفين",
+            "أتورفاستاتين",
+            "باراسيتامول",
+            "بنسلين"
+          ],
+          "note": "الدواء الرئيسي الموصوف خلال الزيارة."
+        },
+        {
+          "name": "نتيجة الفحص",
+          "type": "text",
+          "values": [
+            "طبيعية",
+            "غير طبيعية",
+            "غير حاسمة"
+          ],
+          "note": "نتيجة الفحوصات المخبرية للزيارة."
+        },
+        {
+          "name": "المستشفى",
+          "type": "text",
+          "concept": "department",
+          "note": "المستشفى الذي تمت فيه الزيارة."
+        },
+        {
+          "name": "الطبيب",
+          "type": "text",
+          "concept": "owner",
+          "note": "الطبيب المعالج المسؤول عن الزيارة."
+        },
+        {
+          "name": "المحافظة",
+          "type": "text",
+          "concept": "country",
+          "note": "المحافظة أو الولاية التي يقع فيها المستشفى."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية التي تتبعها المحافظة."
+        },
+        {
+          "name": "مبلغ الفاتورة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إجمالي فاتورة الزيارة بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الدخول",
+      "table": "admissions",
+      "column": "تاريخ الدخول"
+    },
+    {
+      "label": "المستشفى",
+      "table": "admissions",
+      "column": "المستشفى"
+    },
+    {
+      "label": "الحالة الطبية",
+      "table": "admissions",
+      "column": "الحالة الطبية"
+    },
+    {
+      "label": "نوع الدخول",
+      "table": "admissions",
+      "column": "نوع الدخول"
+    },
+    {
+      "label": "مزود التأمين",
+      "table": "admissions",
+      "column": "مزود التأمين"
+    },
+    {
+      "label": "نتيجة الفحص",
+      "table": "admissions",
+      "column": "نتيجة الفحص"
+    },
+    {
+      "label": "الجنس",
+      "table": "admissions",
+      "column": "الجنس"
+    },
+    {
+      "label": "المنطقة",
+      "table": "admissions",
+      "column": "المنطقة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الفوترة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'إجمالي الفوترة' AS label, SUM([مبلغ الفاتورة]) AS value FROM {admissions}",
+          "sample": {
+            "value": "1.21",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "زيارات المرضى",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'زيارات المرضى' AS label, COUNT(DISTINCT [رقم الزيارة]) AS value FROM {admissions}",
+          "sample": {
+            "value": "48,200"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط مدة الإقامة' AS label, CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS value FROM {admissions}",
+          "sample": {
+            "value": "14.8",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "عدد الأطباء",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'عدد الأطباء' AS label, COUNT(DISTINCT [الطبيب]) AS value FROM {admissions}",
+          "sample": {
+            "value": "31,450"
+          }
+        },
+        {
+          "title": "الفوترة حسب سنة الدخول",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT CAST(YEAR([تاريخ الدخول]) AS varchar(4)) AS [السنة], SUM([مبلغ الفاتورة]) AS [الفوترة] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY YEAR([تاريخ الدخول]) ORDER BY YEAR([تاريخ الدخول])",
+          "xKey": "السنة",
+          "yKey": "الفوترة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                168,
+                243,
+                236,
+                239,
+                241,
+                83
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الزيارات الشهرية",
+          "type": "line",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الدخول], 126), 7) AS [الشهر], COUNT(*) AS [الزيارات] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الدخول], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الدخول], 126), 7)",
+          "xKey": "الشهر",
+          "yKey": "الزيارات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                812,
+                786,
+                834,
+                801,
+                779,
+                826,
+                845,
+                772,
+                818,
+                797,
+                830,
+                809
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المرضى حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {admissions} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر",
+              "غير محدد"
+            ],
+            "values": [
+              24180,
+              19230,
+              4790
+            ]
+          }
+        },
+        {
+          "title": "المرضى حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE WHEN [العمر] < 20 THEN N'أقل من 20' WHEN [العمر] < 30 THEN N'20-29' WHEN [العمر] < 40 THEN N'30-39' WHEN [العمر] < 50 THEN N'40-49' WHEN [العمر] < 60 THEN N'50-59' WHEN [العمر] < 70 THEN N'60-69' WHEN [العمر] < 80 THEN N'70-79' ELSE N'80 فأكثر' END) AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'غير محدد' THEN 1 ELSE 0 END) AS [غير محدد] FROM {admissions} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END ORDER BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 20",
+              "20-29",
+              "30-39",
+              "40-49",
+              "50-59",
+              "60-69",
+              "70-79",
+              "80 فأكثر"
+            ],
+            "series": [
+              [
+                640,
+                3490,
+                3510,
+                3460,
+                3580,
+                3520,
+                3470,
+                2510
+              ],
+              [
+                520,
+                2780,
+                2810,
+                2760,
+                2850,
+                2790,
+                2770,
+                1950
+              ],
+              [
+                130,
+                690,
+                700,
+                690,
+                720,
+                700,
+                690,
+                500
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب الحالة الطبية",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [الحالة الطبية] AS [الحالة الطبية], COUNT(*) AS [الزيارات] FROM {admissions} WHERE [الحالة الطبية] IS NOT NULL GROUP BY [الحالة الطبية] ORDER BY COUNT(*) DESC",
+          "xKey": "الحالة الطبية",
+          "yKey": "الزيارات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "السكري",
+              "ارتفاع ضغط الدم",
+              "السمنة",
+              "التهاب المفاصل",
+              "السرطان",
+              "الربو"
+            ],
+            "series": [
+              [
+                12060,
+                11980,
+                11120,
+                4830,
+                4790,
+                3420
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المرضى حسب فصيلة الدم والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [فصيلة الدم] AS [فصيلة الدم], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'غير محدد' THEN 1 ELSE 0 END) AS [غير محدد] FROM {admissions} WHERE [فصيلة الدم] IS NOT NULL GROUP BY [فصيلة الدم] ORDER BY COUNT(*) DESC",
+          "xKey": "فصيلة الدم",
+          "series": [
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "A+",
+              "O+",
+              "O-",
+              "B+",
+              "AB+",
+              "AB-",
+              "B-",
+              "A-"
+            ],
+            "series": [
+              [
+                8410,
+                6020,
+                3610,
+                1210,
+                1190,
+                1180,
+                1290,
+                1270
+              ],
+              [
+                6690,
+                4790,
+                2870,
+                960,
+                950,
+                940,
+                1030,
+                1010
+              ],
+              [
+                1660,
+                1190,
+                710,
+                240,
+                230,
+                230,
+                250,
+                250
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى المستشفيات حسب الزيارات",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المستشفى] AS [المستشفى], COUNT(*) AS [الزيارات], SUM([مبلغ الفاتورة]) AS [الفوترة], COUNT(DISTINCT [الطبيب]) AS [الأطباء], CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS [متوسط مدة الإقامة] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "الزيارات",
+                "number"
+              ],
+              [
+                "الفوترة",
+                "number"
+              ],
+              [
+                "الأطباء",
+                "number"
+              ],
+              [
+                "متوسط مدة الإقامة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "17,640",
+                "442,900,000",
+                "15,210",
+                "14.83"
+              ],
+              [
+                "المستشفى ب",
+                "9,870",
+                "247,600,000",
+                "8,960",
+                "14.71"
+              ],
+              [
+                "المستشفى ج",
+                "6,020",
+                "151,100,000",
+                "5,610",
+                "14.92"
+              ],
+              [
+                "المستشفى د",
+                "2,260",
+                "56,800,000",
+                "2,190",
+                "14.66"
+              ],
+              [
+                "المستشفى هـ",
+                "2,210",
+                "55,400,000",
+                "2,140",
+                "14.88"
+              ],
+              [
+                "المستشفى و",
+                "2,180",
+                "54,700,000",
+                "2,120",
+                "14.79"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التكاليف والتأمين",
+      "widgets": [
+        {
+          "title": "متوسط تكلفة العلاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط تكلفة العلاج' AS label, CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS value FROM {admissions}",
+          "sample": {
+            "value": "25,100",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "عدد المرضى",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'عدد المرضى' AS label, COUNT(DISTINCT [رقم المريض]) AS value FROM {admissions}",
+          "sample": {
+            "value": "46,870"
+          }
+        },
+        {
+          "title": "متوسط عمر المريض",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط عمر المريض' AS label, CAST(AVG(CAST([العمر] AS float)) AS decimal(10,1)) AS value FROM {admissions}",
+          "sample": {
+            "value": "49.7",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "نسبة الدخول الطارئ",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'نسبة الدخول الطارئ' AS label, CAST(100.0 * SUM(CASE WHEN [نوع الدخول] = N'طارئ' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {admissions}",
+          "sample": {
+            "value": "34.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الزيارات حسب مزود التأمين",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [مزود التأمين] AS [مزود التأمين], COUNT(*) AS [الزيارات] FROM {admissions} WHERE [مزود التأمين] IS NOT NULL GROUP BY [مزود التأمين] ORDER BY COUNT(*) DESC",
+          "xKey": "مزود التأمين",
+          "yKey": "الزيارات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "التأمين الحكومي",
+              "شركة التأمين أ",
+              "شركة التأمين ب",
+              "شركة التأمين ج"
+            ],
+            "series": [
+              [
+                24060,
+                14480,
+                4840,
+                4820
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الفاتورة حسب مزود التأمين",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [مزود التأمين] AS [مزود التأمين], CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS [متوسط الفاتورة] FROM {admissions} WHERE [مزود التأمين] IS NOT NULL GROUP BY [مزود التأمين] ORDER BY AVG([مبلغ الفاتورة]) DESC",
+          "xKey": "مزود التأمين",
+          "yKey": "متوسط الفاتورة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركة التأمين ج",
+              "التأمين الحكومي",
+              "شركة التأمين أ",
+              "شركة التأمين ب"
+            ],
+            "series": [
+              [
+                25310,
+                25140,
+                25070,
+                24960
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الفوترة حسب مزود التأمين",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [مزود التأمين] AS label, SUM([مبلغ الفاتورة]) AS value FROM {admissions} WHERE [مزود التأمين] IS NOT NULL GROUP BY [مزود التأمين] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "التأمين الحكومي",
+              "شركة التأمين أ",
+              "شركة التأمين ب",
+              "شركة التأمين ج"
+            ],
+            "values": [
+              605,
+              363,
+              121,
+              121
+            ]
+          }
+        },
+        {
+          "title": "الفوترة حسب نوع الدخول",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [نوع الدخول] AS label, SUM([مبلغ الفاتورة]) AS value FROM {admissions} WHERE [نوع الدخول] IS NOT NULL GROUP BY [نوع الدخول] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "اختياري",
+              "عاجل",
+              "طارئ"
+            ],
+            "values": [
+              404,
+              394,
+              412
+            ]
+          }
+        },
+        {
+          "title": "الفوترة حسب الدواء",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [الدواء] AS label, SUM([مبلغ الفاتورة]) AS value FROM {admissions} WHERE [الدواء] IS NOT NULL GROUP BY [الدواء] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أسبرين",
+              "إيبوبروفين",
+              "أتورفاستاتين",
+              "باراسيتامول",
+              "بنسلين"
+            ],
+            "values": [
+              246,
+              243,
+              241,
+              240,
+              240
+            ]
+          }
+        },
+        {
+          "title": "متوسط تكلفة العلاج حسب الحالة الطبية",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [الحالة الطبية] AS [الحالة الطبية], CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS [متوسط التكلفة] FROM {admissions} WHERE [الحالة الطبية] IS NOT NULL GROUP BY [الحالة الطبية] ORDER BY AVG([مبلغ الفاتورة]) DESC",
+          "xKey": "الحالة الطبية",
+          "yKey": "متوسط التكلفة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الربو",
+              "السرطان",
+              "ارتفاع ضغط الدم",
+              "السكري",
+              "السمنة",
+              "التهاب المفاصل"
+            ],
+            "series": [
+              [
+                25480,
+                25260,
+                25190,
+                25070,
+                24930,
+                24810
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الحالات الطبية: مدة الإقامة مقابل متوسط التكلفة",
+          "type": "scatter",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [الحالة الطبية] AS label, CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS x, CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS y FROM {admissions} WHERE [الحالة الطبية] IS NOT NULL GROUP BY [الحالة الطبية]",
+          "sample": {
+            "points": [
+              [
+                "السكري",
+                14.7,
+                25070
+              ],
+              [
+                "ارتفاع ضغط الدم",
+                14.9,
+                25190
+              ],
+              [
+                "السمنة",
+                14.6,
+                24930
+              ],
+              [
+                "التهاب المفاصل",
+                15.1,
+                24810
+              ],
+              [
+                "السرطان",
+                14.8,
+                25260
+              ],
+              [
+                "الربو",
+                14.5,
+                25480
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الفوترة حسب المستشفى",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المستشفى] AS [المستشفى], SUM([مبلغ الفاتورة]) AS [الفوترة] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "xKey": "المستشفى",
+          "yKey": "الفوترة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و",
+              "المستشفى ز",
+              "المستشفى ح",
+              "المستشفى ط",
+              "المستشفى ي"
+            ],
+            "series": [
+              [
+                442.9,
+                247.6,
+                151.1,
+                56.8,
+                55.4,
+                54.7,
+                54.1,
+                53.6,
+                52.9,
+                51.8
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الفوترة حسب فئة مدة الإقامة والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN N'قصيرة (1-3 أيام)' WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN N'متوسطة (4-7 أيام)' WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN N'طويلة (8-14 يومًا)' ELSE N'ممتدة (15 يومًا فأكثر)' END) AS [فئة مدة الإقامة], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [مبلغ الفاتورة] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [مبلغ الفاتورة] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'غير محدد' THEN [مبلغ الفاتورة] ELSE 0 END) AS [غير محدد] FROM {admissions} WHERE [تاريخ الخروج] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN 3 ELSE 4 END ORDER BY CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN 3 ELSE 4 END",
+          "xKey": "فئة مدة الإقامة",
+          "series": [
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "قصيرة (1-3 أيام)",
+              "متوسطة (4-7 أيام)",
+              "طويلة (8-14 يومًا)",
+              "ممتدة (15 يومًا فأكثر)"
+            ],
+            "series": [
+              [
+                57,
+                86,
+                142,
+                320
+              ],
+              [
+                45,
+                68,
+                113,
+                255
+              ],
+              [
+                11,
+                17,
+                28,
+                63
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط التكلفة ومدة الإقامة حسب المستشفى والحالة",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 15 [المستشفى] AS [المستشفى], [الحالة الطبية] AS [الحالة الطبية], COUNT(*) AS [الزيارات], CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS [متوسط التكلفة], CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS [متوسط مدة الإقامة] FROM {admissions} WHERE [المستشفى] IS NOT NULL AND [الحالة الطبية] IS NOT NULL GROUP BY [المستشفى], [الحالة الطبية] ORDER BY AVG([مبلغ الفاتورة]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "الحالة الطبية",
+                "text"
+              ],
+              [
+                "الزيارات",
+                "number"
+              ],
+              [
+                "متوسط التكلفة",
+                "number"
+              ],
+              [
+                "متوسط مدة الإقامة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى ط",
+                "السرطان",
+                "220",
+                "28,940",
+                "15.21"
+              ],
+              [
+                "المستشفى هـ",
+                "الربو",
+                "150",
+                "28,310",
+                "14.18"
+              ],
+              [
+                "المستشفى ب",
+                "ارتفاع ضغط الدم",
+                "2,450",
+                "27,860",
+                "14.62"
+              ],
+              [
+                "المستشفى و",
+                "السمنة",
+                "520",
+                "27,420",
+                "13.84"
+              ],
+              [
+                "المستشفى ج",
+                "السكري",
+                "1,190",
+                "26,970",
+                "15.43"
+              ],
+              [
+                "المستشفى أ",
+                "التهاب المفاصل",
+                "1,780",
+                "26,650",
+                "14.97"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "النتائج وأداء المستشفيات",
+      "widgets": [
+        {
+          "title": "زيارات المرضى",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'زيارات المرضى' AS label, COUNT(DISTINCT [رقم الزيارة]) AS value FROM {admissions}",
+          "sample": {
+            "value": "48,200"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط مدة الإقامة' AS label, CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS value FROM {admissions}",
+          "sample": {
+            "value": "14.8",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة النتائج غير الطبيعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'نسبة النتائج غير الطبيعية' AS label, CAST(100.0 * SUM(CASE WHEN [نتيجة الفحص] = N'غير طبيعية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {admissions}",
+          "sample": {
+            "value": "38.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد المستشفيات",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'عدد المستشفيات' AS label, COUNT(DISTINCT [المستشفى]) AS value FROM {admissions}",
+          "sample": {
+            "value": "12"
+          }
+        },
+        {
+          "title": "الزيارات حسب المستشفى ونتيجة الفحص",
+          "type": "bar",
+          "span": 8,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المستشفى] AS [المستشفى], SUM(CASE WHEN [نتيجة الفحص] = N'طبيعية' THEN 1 ELSE 0 END) AS [طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير طبيعية' THEN 1 ELSE 0 END) AS [غير طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير حاسمة' THEN 1 ELSE 0 END) AS [غير حاسمة] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY COUNT(*) DESC",
+          "xKey": "المستشفى",
+          "series": [
+            {
+              "key": "طبيعية",
+              "label": "طبيعية"
+            },
+            {
+              "key": "غير طبيعية",
+              "label": "غير طبيعية"
+            },
+            {
+              "key": "غير حاسمة",
+              "label": "غير حاسمة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و",
+              "المستشفى ز",
+              "المستشفى ح",
+              "المستشفى ط",
+              "المستشفى ي"
+            ],
+            "series": [
+              [
+                5290,
+                2960,
+                1810,
+                680,
+                660,
+                650,
+                640,
+                640,
+                630,
+                610
+              ],
+              [
+                6810,
+                3810,
+                2320,
+                870,
+                850,
+                840,
+                830,
+                820,
+                810,
+                790
+              ],
+              [
+                5540,
+                3100,
+                1890,
+                710,
+                700,
+                690,
+                680,
+                670,
+                660,
+                650
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب نتيجة الفحص",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [نتيجة الفحص] AS label, COUNT(*) AS value FROM {admissions} WHERE [نتيجة الفحص] IS NOT NULL GROUP BY [نتيجة الفحص] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "غير طبيعية",
+              "غير حاسمة",
+              "طبيعية"
+            ],
+            "values": [
+              18610,
+              15140,
+              14450
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة حسب المستشفى",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المستشفى] AS [المستشفى], CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS [متوسط مدة الإقامة] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) DESC",
+          "xKey": "المستشفى",
+          "yKey": "متوسط مدة الإقامة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و",
+              "المستشفى ز",
+              "المستشفى ح",
+              "المستشفى ط",
+              "المستشفى ي"
+            ],
+            "series": [
+              [
+                15.12,
+                15.04,
+                14.97,
+                14.91,
+                14.86,
+                14.81,
+                14.77,
+                14.72,
+                14.66,
+                14.58
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المرضى حسب الدواء",
+          "type": "pie",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [الدواء] AS label, COUNT(*) AS value FROM {admissions} WHERE [الدواء] IS NOT NULL GROUP BY [الدواء] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": false
+          },
+          "sample": {
+            "x": [
+              "أسبرين",
+              "إيبوبروفين",
+              "أتورفاستاتين",
+              "باراسيتامول",
+              "بنسلين"
+            ],
+            "values": [
+              9790,
+              9680,
+              9610,
+              9580,
+              9540
+            ]
+          }
+        },
+        {
+          "title": "الحالة الطبية مقابل الدواء",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT [الحالة الطبية] AS [الحالة الطبية], SUM(CASE WHEN [الدواء] = N'أسبرين' THEN 1 ELSE 0 END) AS [أسبرين], SUM(CASE WHEN [الدواء] = N'إيبوبروفين' THEN 1 ELSE 0 END) AS [إيبوبروفين], SUM(CASE WHEN [الدواء] = N'أتورفاستاتين' THEN 1 ELSE 0 END) AS [أتورفاستاتين], SUM(CASE WHEN [الدواء] = N'باراسيتامول' THEN 1 ELSE 0 END) AS [باراسيتامول], SUM(CASE WHEN [الدواء] = N'بنسلين' THEN 1 ELSE 0 END) AS [بنسلين], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [الحالة الطبية] IS NOT NULL GROUP BY [الحالة الطبية] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الحالة الطبية",
+                "text"
+              ],
+              [
+                "أسبرين",
+                "number"
+              ],
+              [
+                "إيبوبروفين",
+                "number"
+              ],
+              [
+                "أتورفاستاتين",
+                "number"
+              ],
+              [
+                "باراسيتامول",
+                "number"
+              ],
+              [
+                "بنسلين",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السكري",
+                "2,430",
+                "2,400",
+                "2,420",
+                "2,410",
+                "2,400",
+                "12,060"
+              ],
+              [
+                "ارتفاع ضغط الدم",
+                "2,410",
+                "2,380",
+                "2,400",
+                "2,390",
+                "2,400",
+                "11,980"
+              ],
+              [
+                "السمنة",
+                "2,240",
+                "2,220",
+                "2,230",
+                "2,210",
+                "2,220",
+                "11,120"
+              ],
+              [
+                "التهاب المفاصل",
+                "980",
+                "960",
+                "970",
+                "960",
+                "960",
+                "4,830"
+              ],
+              [
+                "السرطان",
+                "970",
+                "960",
+                "950",
+                "960",
+                "950",
+                "4,790"
+              ],
+              [
+                "الربو",
+                "690",
+                "680",
+                "680",
+                "690",
+                "680",
+                "3,420"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى 10 أطباء حسب المرضى المعالجين",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [الطبيب] AS [الطبيب], SUM(CASE WHEN [نتيجة الفحص] = N'طبيعية' THEN 1 ELSE 0 END) AS [طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير طبيعية' THEN 1 ELSE 0 END) AS [غير طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير حاسمة' THEN 1 ELSE 0 END) AS [غير حاسمة], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [الطبيب] IS NOT NULL GROUP BY [الطبيب] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الطبيب",
+                "text"
+              ],
+              [
+                "طبيعية",
+                "number"
+              ],
+              [
+                "غير طبيعية",
+                "number"
+              ],
+              [
+                "غير حاسمة",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "4",
+                "12",
+                "8",
+                "24"
+              ],
+              [
+                "خالد محمود",
+                "3",
+                "11",
+                "7",
+                "21"
+              ],
+              [
+                "ريم علي",
+                "2",
+                "12",
+                "6",
+                "20"
+              ],
+              [
+                "عمر حسن",
+                "5",
+                "9",
+                "5",
+                "19"
+              ],
+              [
+                "نورة سالم",
+                "3",
+                "10",
+                "5",
+                "18"
+              ],
+              [
+                "فهد عبدالله",
+                "4",
+                "8",
+                "5",
+                "17"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب الفئة العمرية والحالة الطبية",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE WHEN [العمر] < 20 THEN N'أقل من 20' WHEN [العمر] < 30 THEN N'20-29' WHEN [العمر] < 40 THEN N'30-39' WHEN [العمر] < 50 THEN N'40-49' WHEN [العمر] < 60 THEN N'50-59' WHEN [العمر] < 70 THEN N'60-69' WHEN [العمر] < 80 THEN N'70-79' ELSE N'80 فأكثر' END) AS [الفئة العمرية], SUM(CASE WHEN [الحالة الطبية] = N'السكري' THEN 1 ELSE 0 END) AS [السكري], SUM(CASE WHEN [الحالة الطبية] = N'ارتفاع ضغط الدم' THEN 1 ELSE 0 END) AS [ارتفاع ضغط الدم], SUM(CASE WHEN [الحالة الطبية] = N'السمنة' THEN 1 ELSE 0 END) AS [السمنة], SUM(CASE WHEN [الحالة الطبية] = N'التهاب المفاصل' THEN 1 ELSE 0 END) AS [التهاب المفاصل], SUM(CASE WHEN [الحالة الطبية] = N'السرطان' THEN 1 ELSE 0 END) AS [السرطان], SUM(CASE WHEN [الحالة الطبية] = N'الربو' THEN 1 ELSE 0 END) AS [الربو], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END ORDER BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END",
+          "sample": {
+            "columns": [
+              [
+                "الفئة العمرية",
+                "text"
+              ],
+              [
+                "السكري",
+                "number"
+              ],
+              [
+                "ارتفاع ضغط الدم",
+                "number"
+              ],
+              [
+                "السمنة",
+                "number"
+              ],
+              [
+                "التهاب المفاصل",
+                "number"
+              ],
+              [
+                "السرطان",
+                "number"
+              ],
+              [
+                "الربو",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أقل من 20",
+                "320",
+                "310",
+                "300",
+                "130",
+                "130",
+                "100",
+                "1,290"
+              ],
+              [
+                "20-29",
+                "1,740",
+                "1,730",
+                "1,610",
+                "700",
+                "690",
+                "490",
+                "6,960"
+              ],
+              [
+                "30-39",
+                "1,760",
+                "1,750",
+                "1,620",
+                "700",
+                "700",
+                "490",
+                "7,020"
+              ],
+              [
+                "40-49",
+                "1,730",
+                "1,710",
+                "1,590",
+                "690",
+                "690",
+                "500",
+                "6,910"
+              ],
+              [
+                "50-59",
+                "1,790",
+                "1,780",
+                "1,650",
+                "720",
+                "710",
+                "500",
+                "7,150"
+              ],
+              [
+                "60-69",
+                "1,760",
+                "1,750",
+                "1,630",
+                "710",
+                "700",
+                "460",
+                "7,010"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب نوع اليوم",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) IN (4, 5) THEN N'نهاية الأسبوع' ELSE N'أيام العمل' END AS label, COUNT(*) AS value FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) IN (4, 5) THEN N'نهاية الأسبوع' ELSE N'أيام العمل' END ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أيام العمل",
+              "نهاية الأسبوع"
+            ],
+            "values": [
+              34420,
+              13780
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب فئة مدة الإقامة",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN N'قصيرة (1-3 أيام)' WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN N'متوسطة (4-7 أيام)' WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN N'طويلة (8-14 يومًا)' ELSE N'ممتدة (15 يومًا فأكثر)' END) AS label, COUNT(*) AS value FROM {admissions} WHERE [تاريخ الخروج] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN 3 ELSE 4 END ORDER BY CASE WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 3 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 7 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) <= 14 THEN 3 ELSE 4 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "قصيرة (1-3 أيام)",
+              "متوسطة (4-7 أيام)",
+              "طويلة (8-14 يومًا)",
+              "ممتدة (15 يومًا فأكثر)"
+            ],
+            "values": [
+              4620,
+              6450,
+              11280,
+              25850
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب الشهر ويوم الأسبوع",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE MONTH([تاريخ الدخول]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END) AS [الشهر], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 0 THEN 1 ELSE 0 END) AS [الاثنين], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 1 THEN 1 ELSE 0 END) AS [الثلاثاء], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 2 THEN 1 ELSE 0 END) AS [الأربعاء], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 3 THEN 1 ELSE 0 END) AS [الخميس], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 4 THEN 1 ELSE 0 END) AS [الجمعة], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 5 THEN 1 ELSE 0 END) AS [السبت], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الدخول]) % 7) = 6 THEN 1 ELSE 0 END) AS [الأحد], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY MONTH([تاريخ الدخول]) ORDER BY MONTH([تاريخ الدخول])",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "الاثنين",
+                "number"
+              ],
+              [
+                "الثلاثاء",
+                "number"
+              ],
+              [
+                "الأربعاء",
+                "number"
+              ],
+              [
+                "الخميس",
+                "number"
+              ],
+              [
+                "الجمعة",
+                "number"
+              ],
+              [
+                "السبت",
+                "number"
+              ],
+              [
+                "الأحد",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "يناير",
+                "590",
+                "570",
+                "585",
+                "560",
+                "575",
+                "580",
+                "570",
+                "4,030"
+              ],
+              [
+                "فبراير",
+                "520",
+                "535",
+                "510",
+                "525",
+                "505",
+                "530",
+                "515",
+                "3,640"
+              ],
+              [
+                "مارس",
+                "585",
+                "580",
+                "590",
+                "575",
+                "600",
+                "570",
+                "585",
+                "4,085"
+              ],
+              [
+                "أبريل",
+                "560",
+                "575",
+                "565",
+                "580",
+                "555",
+                "570",
+                "560",
+                "3,965"
+              ],
+              [
+                "مايو",
+                "600",
+                "585",
+                "590",
+                "605",
+                "580",
+                "595",
+                "590",
+                "4,145"
+              ],
+              [
+                "يونيو",
+                "570",
+                "565",
+                "580",
+                "560",
+                "575",
+                "565",
+                "570",
+                "3,985"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التحليل الجغرافي",
+      "widgets": [
+        {
+          "title": "إجمالي الفوترة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'إجمالي الفوترة' AS label, SUM([مبلغ الفاتورة]) AS value FROM {admissions}",
+          "sample": {
+            "value": "1.21",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "زيارات المرضى",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'زيارات المرضى' AS label, COUNT(DISTINCT [رقم الزيارة]) AS value FROM {admissions}",
+          "sample": {
+            "value": "48,200"
+          }
+        },
+        {
+          "title": "متوسط تكلفة العلاج",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط تكلفة العلاج' AS label, CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS value FROM {admissions}",
+          "sample": {
+            "value": "25,100",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "عدد المستشفيات",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'عدد المستشفيات' AS label, COUNT(DISTINCT [المستشفى]) AS value FROM {admissions}",
+          "sample": {
+            "value": "12"
+          }
+        },
+        {
+          "title": "الفوترة حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [المنطقة] AS [المنطقة], SUM([مبلغ الفاتورة]) AS [الفوترة] FROM {admissions} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "xKey": "المنطقة",
+          "yKey": "الفوترة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الشرق",
+              "الجنوب",
+              "الغرب",
+              "الشمال",
+              "الوسط"
+            ],
+            "series": [
+              [
+                403,
+                381,
+                224,
+                112,
+                90
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط تكلفة العلاج حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT [المنطقة] AS [المنطقة], CAST(AVG([مبلغ الفاتورة]) AS decimal(12,2)) AS [متوسط التكلفة] FROM {admissions} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY AVG([مبلغ الفاتورة]) DESC",
+          "xKey": "المنطقة",
+          "yKey": "متوسط التكلفة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الشرق",
+              "الوسط",
+              "الجنوب",
+              "الغرب",
+              "الشمال"
+            ],
+            "series": [
+              [
+                25420,
+                25260,
+                25110,
+                24980,
+                24870
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الفوترة حسب المحافظة ونوع الدخول",
+          "type": "bar",
+          "span": 8,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المحافظة] AS [المحافظة], SUM(CASE WHEN [نوع الدخول] = N'طارئ' THEN [مبلغ الفاتورة] ELSE 0 END) AS [طارئ], SUM(CASE WHEN [نوع الدخول] = N'اختياري' THEN [مبلغ الفاتورة] ELSE 0 END) AS [اختياري], SUM(CASE WHEN [نوع الدخول] = N'عاجل' THEN [مبلغ الفاتورة] ELSE 0 END) AS [عاجل] FROM {admissions} WHERE [المحافظة] IS NOT NULL GROUP BY [المحافظة] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "xKey": "المحافظة",
+          "series": [
+            {
+              "key": "طارئ",
+              "label": "طارئ"
+            },
+            {
+              "key": "اختياري",
+              "label": "اختياري"
+            },
+            {
+              "key": "عاجل",
+              "label": "عاجل"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المحافظة الشرقية",
+              "المحافظة الغربية",
+              "المحافظة الوسطى",
+              "المحافظة الشمالية",
+              "المحافظة الجنوبية",
+              "المحافظة الساحلية",
+              "محافظة الواحات",
+              "محافظة الهضبة"
+            ],
+            "series": [
+              [
+                151,
+                92,
+                88,
+                21,
+                20,
+                19,
+                18,
+                17
+              ],
+              [
+                148,
+                89,
+                86,
+                20,
+                20,
+                19,
+                18,
+                17
+              ],
+              [
+                144,
+                87,
+                84,
+                20,
+                19,
+                18,
+                17,
+                16
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الزيارات حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [المنطقة] AS label, COUNT(*) AS value FROM {admissions} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الشرق",
+              "الجنوب",
+              "الغرب",
+              "الشمال",
+              "الوسط"
+            ],
+            "values": [
+              16050,
+              15180,
+              8930,
+              4460,
+              3580
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب المحافظة والحالة الطبية",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 15 [المحافظة] AS [المحافظة], SUM(CASE WHEN [الحالة الطبية] = N'السكري' THEN 1 ELSE 0 END) AS [السكري], SUM(CASE WHEN [الحالة الطبية] = N'ارتفاع ضغط الدم' THEN 1 ELSE 0 END) AS [ارتفاع ضغط الدم], SUM(CASE WHEN [الحالة الطبية] = N'السمنة' THEN 1 ELSE 0 END) AS [السمنة], SUM(CASE WHEN [الحالة الطبية] = N'التهاب المفاصل' THEN 1 ELSE 0 END) AS [التهاب المفاصل], SUM(CASE WHEN [الحالة الطبية] = N'السرطان' THEN 1 ELSE 0 END) AS [السرطان], SUM(CASE WHEN [الحالة الطبية] = N'الربو' THEN 1 ELSE 0 END) AS [الربو], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [المحافظة] IS NOT NULL GROUP BY [المحافظة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المحافظة",
+                "text"
+              ],
+              [
+                "السكري",
+                "number"
+              ],
+              [
+                "ارتفاع ضغط الدم",
+                "number"
+              ],
+              [
+                "السمنة",
+                "number"
+              ],
+              [
+                "التهاب المفاصل",
+                "number"
+              ],
+              [
+                "السرطان",
+                "number"
+              ],
+              [
+                "الربو",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المحافظة الشرقية",
+                "4,410",
+                "4,380",
+                "4,070",
+                "1,770",
+                "1,750",
+                "1,250",
+                "17,630"
+              ],
+              [
+                "المحافظة الغربية",
+                "2,510",
+                "2,500",
+                "2,320",
+                "1,010",
+                "1,000",
+                "710",
+                "10,050"
+              ],
+              [
+                "المحافظة الوسطى",
+                "2,420",
+                "2,410",
+                "2,240",
+                "970",
+                "960",
+                "690",
+                "9,690"
+              ],
+              [
+                "المحافظة الشمالية",
+                "570",
+                "560",
+                "520",
+                "230",
+                "230",
+                "160",
+                "2,270"
+              ],
+              [
+                "المحافظة الجنوبية",
+                "560",
+                "550",
+                "510",
+                "220",
+                "220",
+                "160",
+                "2,220"
+              ],
+              [
+                "المحافظة الساحلية",
+                "530",
+                "520",
+                "490",
+                "210",
+                "210",
+                "150",
+                "2,110"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب المستشفى والحالة الطبية",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [المستشفى] AS [المستشفى], SUM(CASE WHEN [الحالة الطبية] = N'السكري' THEN 1 ELSE 0 END) AS [السكري], SUM(CASE WHEN [الحالة الطبية] = N'ارتفاع ضغط الدم' THEN 1 ELSE 0 END) AS [ارتفاع ضغط الدم], SUM(CASE WHEN [الحالة الطبية] = N'السمنة' THEN 1 ELSE 0 END) AS [السمنة], SUM(CASE WHEN [الحالة الطبية] = N'التهاب المفاصل' THEN 1 ELSE 0 END) AS [التهاب المفاصل], SUM(CASE WHEN [الحالة الطبية] = N'السرطان' THEN 1 ELSE 0 END) AS [السرطان], SUM(CASE WHEN [الحالة الطبية] = N'الربو' THEN 1 ELSE 0 END) AS [الربو], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "السكري",
+                "number"
+              ],
+              [
+                "ارتفاع ضغط الدم",
+                "number"
+              ],
+              [
+                "السمنة",
+                "number"
+              ],
+              [
+                "التهاب المفاصل",
+                "number"
+              ],
+              [
+                "السرطان",
+                "number"
+              ],
+              [
+                "الربو",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "4,410",
+                "4,380",
+                "4,070",
+                "1,770",
+                "1,750",
+                "1,260",
+                "17,640"
+              ],
+              [
+                "المستشفى ب",
+                "2,470",
+                "2,450",
+                "2,280",
+                "990",
+                "980",
+                "700",
+                "9,870"
+              ],
+              [
+                "المستشفى ج",
+                "1,510",
+                "1,500",
+                "1,390",
+                "600",
+                "600",
+                "420",
+                "6,020"
+              ],
+              [
+                "المستشفى د",
+                "570",
+                "560",
+                "520",
+                "230",
+                "220",
+                "160",
+                "2,260"
+              ],
+              [
+                "المستشفى هـ",
+                "550",
+                "550",
+                "510",
+                "220",
+                "220",
+                "160",
+                "2,210"
+              ],
+              [
+                "المستشفى و",
+                "550",
+                "540",
+                "500",
+                "220",
+                "220",
+                "150",
+                "2,180"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

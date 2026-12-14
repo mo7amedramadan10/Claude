@@ -1,0 +1,1119 @@
+{
+  "id": "db-multi-year-pnl-growth",
+  "category": "finance",
+  "name": "الأرباح والخسائر عبر السنوات ونموها",
+  "nameEn": "Multi-Year Profit and Loss and Growth",
+  "description": "الإيراد والربح الإجمالي والربح التشغيلي وصافي الربح أو الخسارة عبر السنوات ونموها السنوي والشهري، والفعلي مقابل الموازنة والمتوقع، ومحركات صافي الربح وقائمة أرباح وخسائر سنوية وربعية",
+  "descriptionEn": "Revenue, gross profit, operating profit and net profit or loss across years with yearly and monthly growth, actual versus budget and expected, net profit drivers, and yearly and quarterly P&L statements",
+  "similar": [
+    "db-budget-vs-actual-variance",
+    "db-revenue-clients-vendors"
+  ],
+  "tables": [
+    {
+      "key": "ledger",
+      "name": "القيود المالية",
+      "grain": "صف لكل معاملة فعلية أو بند موازنة لحساب في تاريخ (من النظام المالي ونظام الموازنة)",
+      "columns": [
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ المعاملة الفعلية، أو الشهر الذي يخصه بند الموازنة."
+        },
+        {
+          "name": "السيناريو",
+          "type": "text",
+          "values": [
+            "فعلي",
+            "موازنة"
+          ],
+          "note": "«فعلي» للمعاملات المسجّلة و«موازنة» للمبالغ المخططة."
+        },
+        {
+          "name": "الحساب",
+          "type": "text",
+          "note": "رقم الحساب واسمه في دليل الحسابات (مثل: 40100 إيراد الاشتراكات)."
+        },
+        {
+          "name": "نوع الحساب",
+          "type": "text",
+          "values": [
+            "إيراد",
+            "مصروف"
+          ],
+          "note": "هل الحساب إيراد أم مصروف."
+        },
+        {
+          "name": "المستوى الأول",
+          "type": "text",
+          "values": [
+            "الإيرادات",
+            "إيرادات أخرى",
+            "تكلفة المبيعات",
+            "المصروفات التشغيلية",
+            "مصروفات أخرى"
+          ],
+          "note": "التصنيف الرئيسي للحساب في قائمة الدخل."
+        },
+        {
+          "name": "المستوى الثاني",
+          "type": "text",
+          "note": "البند الفرعي للحساب (الرواتب، الإعلان والتسويق، تكاليف المنتج، إيراد متكرر…)."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "values": [
+            "الإدارية والعمومية",
+            "المبيعات والتسويق",
+            "البحث والتطوير",
+            "دعم العملاء"
+          ],
+          "concept": "department",
+          "note": "مركز التكلفة أو الإدارة التي يُحمَّل عليها القيد."
+        },
+        {
+          "name": "نوع الإيراد",
+          "type": "text",
+          "values": [
+            "متكرر",
+            "غير متكرر",
+            "أخرى"
+          ],
+          "note": "طبيعة الإيراد لحسابات الإيراد (فارغ للمصروفات)."
+        },
+        {
+          "name": "المبلغ",
+          "type": "number",
+          "concept": "amount",
+          "note": "مبلغ القيد بعملة البيانات (موجب دائمًا؛ الإشارة تُحدَّد بنوع الحساب)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "ledger",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الفئة",
+      "table": "ledger",
+      "column": "الفئة"
+    },
+    {
+      "label": "المستوى الأول",
+      "table": "ledger",
+      "column": "المستوى الأول"
+    },
+    {
+      "label": "الحساب",
+      "table": "ledger",
+      "column": "الحساب"
+    },
+    {
+      "label": "نوع الإيراد",
+      "table": "ledger",
+      "column": "نوع الإيراد"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الأداء السنوي",
+      "widgets": [
+        {
+          "title": "الإيراد الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الإيراد الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "24.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الربح الإجمالي' AS label, (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "19.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "78.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الربح التشغيلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الربح التشغيلي' AS label, ((SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "-1.05",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح أو الخسارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'صافي الربح أو الخسارة' AS label, (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "-1.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش صافي الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'هامش صافي الربح' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "-5.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الإيراد عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نمو الإيراد عن العام السابق' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(ABS(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)), 0), 1) AS value FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m",
+          "sample": {
+            "value": "44.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو صافي الربح عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نمو صافي الربح عن العام السابق' AS label, ROUND(100.0 * ((SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END)) - (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END))) / NULLIF(ABS((SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END))), 0), 1) AS value FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m",
+          "sample": {
+            "value": "111.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي مقابل الموازنة سنويًا",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الموازن] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "الإيراد الموازن",
+              "label": "الإيراد الموازن"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                4.8,
+                8.1,
+                11.7
+              ],
+              [
+                4.6,
+                7.8,
+                11.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد والمصروفات الفعلية سنويًا",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المصروفات",
+              "label": "المصروفات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                4.8,
+                8.1,
+                11.7
+              ],
+              [
+                5.3,
+                9.0,
+                11.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي والمصروفات التشغيلية سنويًا",
+          "type": "line",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) AS [الربح الإجمالي], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) AS [المصروفات التشغيلية] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            },
+            {
+              "key": "المصروفات التشغيلية",
+              "label": "المصروفات التشغيلية"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                3.67,
+                6.25,
+                9.33
+              ],
+              [
+                4.1,
+                7.1,
+                9.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح أو الخسارة سنويًا",
+          "type": "bar",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "yKey": "صافي الربح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                -0.5,
+                -0.9,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المصروفات إلى الإيراد سنويًا",
+          "type": "bar",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة المصروفات إلى الإيراد] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "yKey": "نسبة المصروفات إلى الإيراد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                110.4,
+                111.1,
+                99.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاتجاه الشهري والنمو",
+      "widgets": [
+        {
+          "title": "صافي الربح أو الخسارة شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح] FROM {ledger} WHERE YEAR([التاريخ]) = (SELECT MAX(YEAR([التاريخ])) FROM {ledger}) GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "صافي الربح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                -0.11,
+                -0.07,
+                -0.05,
+                -0.04,
+                -0.02,
+                0.0,
+                0.02,
+                0.04,
+                0.05,
+                0.07,
+                0.09,
+                0.12
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح الشهري: الفعلي مقابل المتوقع",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح الفعلي], (SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح المتوقع] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "صافي الربح الفعلي",
+              "label": "صافي الربح الفعلي"
+            },
+            {
+              "key": "صافي الربح المتوقع",
+              "label": "صافي الربح المتوقع"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                -0.11,
+                -0.07,
+                -0.05,
+                -0.04,
+                -0.02,
+                0.0,
+                0.02,
+                0.04,
+                0.05,
+                0.07,
+                0.09,
+                0.12
+              ],
+              [
+                -0.12,
+                -0.1,
+                -0.1,
+                -0.08,
+                -0.07,
+                -0.05,
+                -0.03,
+                -0.02,
+                0.0,
+                0.03,
+                0.05,
+                0.09
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "النمو الشهري للإيراد والمصروفات",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - LAG(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126))) / NULLIF(LAG(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126)), 0), 1) AS [نمو الإيراد ٪], ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) - LAG(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126))) / NULLIF(LAG(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126)), 0), 1) AS [نمو المصروفات ٪] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "نمو الإيراد ٪",
+              "label": "نمو الإيراد ٪"
+            },
+            {
+              "key": "نمو المصروفات ٪",
+              "label": "نمو المصروفات ٪"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.0,
+                3.7,
+                3.5,
+                2.3,
+                3.3,
+                2.2,
+                5.3,
+                2.0,
+                2.0,
+                2.9,
+                2.8,
+                3.6
+              ],
+              [
+                0.0,
+                -1.1,
+                1.1,
+                1.1,
+                1.1,
+                0.0,
+                3.2,
+                0.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS [هامش الربح الإجمالي] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "هامش الربح الإجمالي",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                78.5,
+                79.3,
+                78.9,
+                79.3,
+                78.9,
+                79.4,
+                79.4,
+                79.8,
+                80.2,
+                80.7,
+                80.4,
+                81.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد منذ بداية السنة: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (PARTITION BY YEAR([التاريخ]) ORDER BY CONVERT(char(7), [التاريخ], 126) ROWS UNBOUNDED PRECEDING) AS [الإيراد الفعلي التراكمي], SUM(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (PARTITION BY YEAR([التاريخ]) ORDER BY CONVERT(char(7), [التاريخ], 126) ROWS UNBOUNDED PRECEDING) AS [الإيراد الموازن التراكمي] FROM {ledger} GROUP BY YEAR([التاريخ]), CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد الفعلي التراكمي",
+              "label": "الإيراد الفعلي التراكمي"
+            },
+            {
+              "key": "الإيراد الموازن التراكمي",
+              "label": "الإيراد الموازن التراكمي"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.82,
+                1.67,
+                2.55,
+                3.45,
+                4.38,
+                5.33,
+                6.33,
+                7.35,
+                8.39,
+                9.46,
+                10.56,
+                11.7
+              ],
+              [
+                0.84,
+                1.7,
+                2.57,
+                3.46,
+                4.37,
+                5.3,
+                6.25,
+                7.22,
+                8.21,
+                9.24,
+                10.3,
+                11.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) AS [الربع], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) AS [الربح الإجمالي] FROM {ledger} GROUP BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) ORDER BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ]))",
+          "xKey": "الربع",
+          "yKey": "الربح الإجمالي",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                2.04,
+                2.21,
+                2.43,
+                2.65
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح مقابل هامش الربح الإجمالي حسب الشهر",
+          "type": "scatter",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS label, (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS x, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'الإيرادات' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS y FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "sample": {
+            "points": [
+              [
+                "2025-01",
+                -110000,
+                78.5
+              ],
+              [
+                "2025-02",
+                -70000,
+                79.3
+              ],
+              [
+                "2025-03",
+                -50000,
+                78.9
+              ],
+              [
+                "2025-04",
+                -40000,
+                79.3
+              ],
+              [
+                "2025-05",
+                -20000,
+                78.9
+              ],
+              [
+                "2025-06",
+                0,
+                79.4
+              ],
+              [
+                "2025-07",
+                20000,
+                79.4
+              ],
+              [
+                "2025-08",
+                40000,
+                79.8
+              ],
+              [
+                "2025-09",
+                50000,
+                80.2
+              ],
+              [
+                "2025-10",
+                70000,
+                80.7
+              ],
+              [
+                "2025-11",
+                90000,
+                80.4
+              ],
+              [
+                "2025-12",
+                120000,
+                81.1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "قائمة الأرباح والخسائر",
+      "widgets": [
+        {
+          "title": "تكلفة المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'تكلفة المبيعات' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "5.2",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات التشغيلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'المصروفات التشغيلية' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "20.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تكلفة المبيعات من الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نسبة تكلفة المبيعات من الإيراد' AS label, ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'تكلفة المبيعات' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "21.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو المصروفات التشغيلية عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نمو المصروفات التشغيلية عن العام السابق' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(ABS(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [المستوى الأول] = N'المصروفات التشغيلية' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)), 0), 1) AS value FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m",
+          "sample": {
+            "value": "28.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "محركات صافي الربح حسب المستوى الأول",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [المستوى الأول] AS [البند], SUM(CASE WHEN [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE -[المبلغ] END) AS [الأثر على صافي الربح] FROM {ledger} WHERE [السيناريو] = N'فعلي' GROUP BY [المستوى الأول] ORDER BY [الأثر على صافي الربح] DESC",
+          "xKey": "البند",
+          "yKey": "الأثر على صافي الربح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الإيرادات",
+              "إيرادات أخرى",
+              "مصروفات أخرى",
+              "تكلفة المبيعات",
+              "المصروفات التشغيلية"
+            ],
+            "series": [
+              [
+                24.45,
+                0.15,
+                -0.4,
+                -5.2,
+                -20.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات كنسبة من الإيراد حسب المستوى الأول",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [المستوى الأول] AS [البند], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (), 0), 1) AS [النسبة من الإيراد] FROM {ledger} GROUP BY [المستوى الأول] HAVING SUM(CASE WHEN [نوع الحساب] = N'مصروف' THEN 1 ELSE 0 END) > 0 ORDER BY [النسبة من الإيراد] DESC",
+          "xKey": "البند",
+          "yKey": "النسبة من الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المصروفات التشغيلية",
+              "تكلفة المبيعات",
+              "مصروفات أخرى"
+            ],
+            "series": [
+              [
+                82.5,
+                21.1,
+                1.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الإيراد حسب نوع الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [نوع الإيراد] AS [نوع الإيراد], SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [العام الأخير], SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) AS [العام السابق] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m WHERE [نوع الحساب] = N'إيراد' GROUP BY [نوع الإيراد] ORDER BY [العام الأخير] DESC",
+          "xKey": "نوع الإيراد",
+          "series": [
+            {
+              "key": "العام الأخير",
+              "label": "العام الأخير"
+            },
+            {
+              "key": "العام السابق",
+              "label": "العام السابق"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متكرر",
+              "غير متكرر",
+              "أخرى"
+            ],
+            "series": [
+              [
+                9.3,
+                2.33,
+                0.07
+              ],
+              [
+                6.4,
+                1.65,
+                0.05
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات حسب الفئة",
+          "type": "pie",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [الفئة] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [الفئة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "الإدارية والعمومية",
+              "المبيعات والتسويق",
+              "البحث والتطوير",
+              "دعم العملاء"
+            ],
+            "values": [
+              10.9,
+              7.0,
+              5.0,
+              3.0
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قائمة الأرباح والخسائر: العام الأخير مقابل السابق",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT [المستوى الأول] AS [البند], SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) AS [العام الأخير], SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) AS [العام السابق], SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END) AS [التغير], ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 0 THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)) / NULLIF(ABS(SUM(CASE WHEN [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = m.y - 1 THEN [المبلغ] ELSE 0 END)), 0), 1) AS [التغير ٪] FROM {ledger} CROSS JOIN (SELECT MAX(YEAR([التاريخ])) AS y FROM {ledger}) m GROUP BY [المستوى الأول] ORDER BY [العام الأخير] DESC",
+          "sample": {
+            "columns": [
+              [
+                "البند",
+                "text"
+              ],
+              [
+                "العام الأخير",
+                "number"
+              ],
+              [
+                "العام السابق",
+                "number"
+              ],
+              [
+                "التغير",
+                "number"
+              ],
+              [
+                "التغير ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإيرادات",
+                "11,630,000",
+                "8,050,000",
+                "3,580,000",
+                "44.5"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "9,100,000",
+                "7,100,000",
+                "2,000,000",
+                "28.2"
+              ],
+              [
+                "تكلفة المبيعات",
+                "2,300,000",
+                "1,800,000",
+                "500,000",
+                "27.8"
+              ],
+              [
+                "مصروفات أخرى",
+                "200,000",
+                "100,000",
+                "100,000",
+                "100.0"
+              ],
+              [
+                "إيرادات أخرى",
+                "70,000",
+                "50,000",
+                "20,000",
+                "40.0"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قائمة الأرباح والخسائر الربعية للعام الأخير",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [المستوى الأول] AS [المستوى الأول], [المستوى الثاني] AS [البند], SUM(CASE WHEN DATEPART(QUARTER, [التاريخ]) = 1 THEN [المبلغ] ELSE 0 END) AS [الربع الأول], SUM(CASE WHEN DATEPART(QUARTER, [التاريخ]) = 2 THEN [المبلغ] ELSE 0 END) AS [الربع الثاني], SUM(CASE WHEN DATEPART(QUARTER, [التاريخ]) = 3 THEN [المبلغ] ELSE 0 END) AS [الربع الثالث], SUM(CASE WHEN DATEPART(QUARTER, [التاريخ]) = 4 THEN [المبلغ] ELSE 0 END) AS [الربع الرابع], SUM([المبلغ]) AS [الإجمالي] FROM {ledger} WHERE [السيناريو] = N'فعلي' AND YEAR([التاريخ]) = (SELECT MAX(YEAR([التاريخ])) FROM {ledger}) GROUP BY [المستوى الأول], [المستوى الثاني] ORDER BY [المستوى الأول], [الإجمالي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستوى الأول",
+                "text"
+              ],
+              [
+                "البند",
+                "text"
+              ],
+              [
+                "الربع الأول",
+                "number"
+              ],
+              [
+                "الربع الثاني",
+                "number"
+              ],
+              [
+                "الربع الثالث",
+                "number"
+              ],
+              [
+                "الربع الرابع",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإيرادات",
+                "إيراد متكرر",
+                "2,000,000",
+                "2,200,000",
+                "2,400,000",
+                "2,700,000",
+                "9,300,000"
+              ],
+              [
+                "الإيرادات",
+                "إيراد غير متكرر",
+                "530,000",
+                "570,000",
+                "600,000",
+                "630,000",
+                "2,330,000"
+              ],
+              [
+                "تكلفة المبيعات",
+                "تكاليف المنتج",
+                "310,000",
+                "320,000",
+                "330,000",
+                "340,000",
+                "1,300,000"
+              ],
+              [
+                "تكلفة المبيعات",
+                "الاستضافة السحابية",
+                "220,000",
+                "240,000",
+                "260,000",
+                "280,000",
+                "1,000,000"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "الرواتب",
+                "1,700,000",
+                "1,740,000",
+                "1,780,000",
+                "1,830,000",
+                "7,050,000"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "الإعلان والتسويق",
+                "150,000",
+                "160,000",
+                "170,000",
+                "180,000",
+                "660,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

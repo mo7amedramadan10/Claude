@@ -1,0 +1,1232 @@
+{
+  "id": "db-budget-vs-actual-variance",
+  "category": "finance",
+  "name": "تنفيذ الموازنة: الفعلي مقابل المخطط وانحرافات الحسابات",
+  "nameEn": "Budget Execution: Actual vs Budget and Account Variances",
+  "description": "الإيراد والمصروفات وصافي النتيجة فعليًا مقابل الموازنة، ونسبة تنفيذ الموازنة، والانحراف حسب المستوى والبند والحساب والفئة والشهر، مع أكثر البنود تجاوزًا وأكبر الوفورات",
+  "descriptionEn": "Actual revenue, expenses and net result versus budget, budget execution rate, and variances by account level, line item, account, cost class and month, with the largest overruns and savings",
+  "similar": [
+    "db-multi-year-pnl-growth",
+    "db-revenue-clients-vendors"
+  ],
+  "tables": [
+    {
+      "key": "ledger",
+      "name": "القيود المالية",
+      "grain": "صف لكل معاملة فعلية أو بند موازنة لحساب في تاريخ (من النظام المالي ونظام الموازنة)",
+      "columns": [
+        {
+          "name": "رقم القيد",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للقيد في النظام المالي (معاملة فعلية أو بند موازنة)."
+        },
+        {
+          "name": "التاريخ",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ المعاملة الفعلية، أو الشهر الذي يخصه بند الموازنة."
+        },
+        {
+          "name": "السيناريو",
+          "type": "text",
+          "values": [
+            "فعلي",
+            "موازنة"
+          ],
+          "note": "«فعلي» للمعاملات المسجّلة و«موازنة» للمبالغ المخططة."
+        },
+        {
+          "name": "الحساب",
+          "type": "text",
+          "note": "رقم الحساب واسمه في دليل الحسابات (مثل: 40100 إيراد الاشتراكات)."
+        },
+        {
+          "name": "نوع الحساب",
+          "type": "text",
+          "values": [
+            "إيراد",
+            "مصروف"
+          ],
+          "note": "هل الحساب إيراد أم مصروف."
+        },
+        {
+          "name": "المستوى الأول",
+          "type": "text",
+          "values": [
+            "الإيرادات",
+            "إيرادات أخرى",
+            "تكلفة المبيعات",
+            "المصروفات التشغيلية",
+            "مصروفات أخرى"
+          ],
+          "note": "التصنيف الرئيسي للحساب في قائمة الدخل."
+        },
+        {
+          "name": "المستوى الثاني",
+          "type": "text",
+          "note": "البند الفرعي للحساب (الرواتب، الإعلان والتسويق، تكاليف المنتج، إيراد متكرر…)."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "values": [
+            "الإدارية والعمومية",
+            "المبيعات والتسويق",
+            "البحث والتطوير",
+            "دعم العملاء"
+          ],
+          "concept": "department",
+          "note": "مركز التكلفة أو الإدارة التي يُحمَّل عليها القيد."
+        },
+        {
+          "name": "نوع الإيراد",
+          "type": "text",
+          "values": [
+            "متكرر",
+            "غير متكرر",
+            "أخرى"
+          ],
+          "note": "طبيعة الإيراد لحسابات الإيراد (فارغ للمصروفات)."
+        },
+        {
+          "name": "المبلغ",
+          "type": "number",
+          "concept": "amount",
+          "note": "مبلغ القيد بعملة البيانات (موجب دائمًا؛ الإشارة تُحدَّد بنوع الحساب)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "ledger",
+      "column": "التاريخ"
+    },
+    {
+      "label": "الفئة",
+      "table": "ledger",
+      "column": "الفئة"
+    },
+    {
+      "label": "المستوى الأول",
+      "table": "ledger",
+      "column": "المستوى الأول"
+    },
+    {
+      "label": "المستوى الثاني",
+      "table": "ledger",
+      "column": "المستوى الثاني"
+    },
+    {
+      "label": "الحساب",
+      "table": "ledger",
+      "column": "الحساب"
+    },
+    {
+      "label": "نوع الحساب",
+      "table": "ledger",
+      "column": "نوع الحساب"
+    }
+  ],
+  "pages": [
+    {
+      "name": "ملخص تنفيذ الموازنة",
+      "widgets": [
+        {
+          "title": "المصروفات الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'المصروفات الفعلية' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "25.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'المصروفات الموازنة' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "26.7",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الإيراد الفعلي' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "24.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الموازن",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'الإيراد الموازن' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "23.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي النتيجة الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'صافي النتيجة الفعلية' AS label, (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "-1.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي النتيجة الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'صافي النتيجة الموازنة' AS label, (SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "-2.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تنفيذ موازنة المصروفات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نسبة تنفيذ موازنة المصروفات' AS label, ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "97.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تحقيق موازنة الإيراد",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نسبة تحقيق موازنة الإيراد' AS label, ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": 103.4,
+            "target": 100
+          }
+        },
+        {
+          "title": "المصروفات الفعلية مقابل الموازنة حسب السنة",
+          "type": "bar",
+          "span": 4,
+          "table": "ledger",
+          "sql": "SELECT CAST(YEAR([التاريخ]) AS nvarchar(4)) AS [السنة], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الموازنة] FROM {ledger} GROUP BY CAST(YEAR([التاريخ]) AS nvarchar(4)) ORDER BY CAST(YEAR([التاريخ]) AS nvarchar(4))",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "المصروفات الفعلية",
+              "label": "المصروفات الفعلية"
+            },
+            {
+              "key": "المصروفات الموازنة",
+              "label": "المصروفات الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                5.3,
+                9.0,
+                11.6
+              ],
+              [
+                5.5,
+                9.4,
+                11.8
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات الشهرية: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 8,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الموازنة] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "المصروفات الفعلية",
+              "label": "المصروفات الفعلية"
+            },
+            {
+              "key": "المصروفات الموازنة",
+              "label": "المصروفات الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.93,
+                0.92,
+                0.93,
+                0.94,
+                0.95,
+                0.95,
+                0.98,
+                0.98,
+                0.99,
+                1.0,
+                1.01,
+                1.02
+              ],
+              [
+                0.96,
+                0.96,
+                0.97,
+                0.97,
+                0.98,
+                0.98,
+                0.98,
+                0.99,
+                0.99,
+                1.0,
+                1.01,
+                1.01
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي النتيجة التراكمية: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM((SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END))) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126) ROWS UNBOUNDED PRECEDING) AS [صافي النتيجة الفعلية], SUM((SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END))) OVER (ORDER BY CONVERT(char(7), [التاريخ], 126) ROWS UNBOUNDED PRECEDING) AS [صافي النتيجة الموازنة] FROM {ledger} WHERE YEAR([التاريخ]) = (SELECT MAX(YEAR([التاريخ])) FROM {ledger}) GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "صافي النتيجة الفعلية",
+              "label": "صافي النتيجة الفعلية"
+            },
+            {
+              "key": "صافي النتيجة الموازنة",
+              "label": "صافي النتيجة الموازنة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                -0.11,
+                -0.18,
+                -0.23,
+                -0.27,
+                -0.29,
+                -0.29,
+                -0.27,
+                -0.23,
+                -0.18,
+                -0.11,
+                -0.02,
+                0.1
+              ],
+              [
+                -0.12,
+                -0.22,
+                -0.32,
+                -0.4,
+                -0.47,
+                -0.52,
+                -0.55,
+                -0.57,
+                -0.57,
+                -0.54,
+                -0.49,
+                -0.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات الفعلية حسب المستوى الأول",
+          "type": "pie",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [المستوى الأول] AS label, SUM([المبلغ]) AS value FROM {ledger} WHERE [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' GROUP BY [المستوى الأول] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المصروفات التشغيلية",
+              "تكلفة المبيعات",
+              "مصروفات أخرى"
+            ],
+            "values": [
+              20.3,
+              5.2,
+              0.4
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "انحراف الموازنة حسب المستوى الأول",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT [المستوى الأول] AS [المستوى الأول], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [الموازنة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [الانحراف], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة التنفيذ ٪] FROM {ledger} GROUP BY [المستوى الأول] ORDER BY [الفعلي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستوى الأول",
+                "text"
+              ],
+              [
+                "الفعلي",
+                "number"
+              ],
+              [
+                "الموازنة",
+                "number"
+              ],
+              [
+                "الانحراف",
+                "number"
+              ],
+              [
+                "نسبة التنفيذ ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإيرادات",
+                "24,450,000",
+                "23,700,000",
+                "750,000",
+                "103.2"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "20,300,000",
+                "21,700,000",
+                "-1,400,000",
+                "93.5"
+              ],
+              [
+                "تكلفة المبيعات",
+                "5,200,000",
+                "4,800,000",
+                "400,000",
+                "108.3"
+              ],
+              [
+                "مصروفات أخرى",
+                "400,000",
+                "200,000",
+                "200,000",
+                "200.0"
+              ],
+              [
+                "إيرادات أخرى",
+                "150,000",
+                "100,000",
+                "50,000",
+                "150.0"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الانحراف حسب البند والفئة",
+      "widgets": [
+        {
+          "title": "وفر المصروفات عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'وفر المصروفات عن الموازنة' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "0.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'انحراف الإيراد عن الموازنة' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {ledger}",
+          "sample": {
+            "value": "0.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف صافي النتيجة عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'انحراف صافي النتيجة عن الموازنة' AS label, (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) - (SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS value FROM {ledger}",
+          "sample": {
+            "value": "1.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة انحراف المصروفات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'نسبة انحراف المصروفات' AS label, ROUND(100.0 * (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END), 0), 1) AS value FROM {ledger}",
+          "sample": {
+            "value": "-3.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المصروفات الفعلية مقابل الموازنة حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [الفئة] AS [الفئة], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الموازنة] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [الفئة] ORDER BY [المصروفات الفعلية] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "المصروفات الفعلية",
+              "label": "المصروفات الفعلية"
+            },
+            {
+              "key": "المصروفات الموازنة",
+              "label": "المصروفات الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإدارية والعمومية",
+              "المبيعات والتسويق",
+              "البحث والتطوير",
+              "دعم العملاء"
+            ],
+            "series": [
+              [
+                10.9,
+                7.0,
+                5.0,
+                3.0
+              ],
+              [
+                11.6,
+                6.6,
+                5.3,
+                3.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تنفيذ موازنة المصروفات حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [الفئة] AS [الفئة], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة التنفيذ] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [الفئة] ORDER BY [نسبة التنفيذ] DESC",
+          "xKey": "الفئة",
+          "yKey": "نسبة التنفيذ",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المبيعات والتسويق",
+              "البحث والتطوير",
+              "دعم العملاء",
+              "الإدارية والعمومية"
+            ],
+            "series": [
+              [
+                106.1,
+                94.3,
+                93.8,
+                94.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى البنود تجاوزًا للموازنة",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [المستوى الثاني] AS [البند], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [التجاوز] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [المستوى الثاني] HAVING SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) > 0 ORDER BY [التجاوز] DESC",
+          "xKey": "البند",
+          "yKey": "التجاوز",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الرواتب",
+              "الاستضافة السحابية",
+              "مصروفات أخرى",
+              "مصروفات إدارية أخرى"
+            ],
+            "series": [
+              [
+                0.7,
+                0.4,
+                0.2,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أكبر وفورات الموازنة حسب البند",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 10 [المستوى الثاني] AS [البند], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) AS [الوفر] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [المستوى الثاني] HAVING SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) > 0 ORDER BY [الوفر] DESC",
+          "xKey": "البند",
+          "yKey": "الوفر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإعلان والتسويق",
+              "الأتعاب المهنية",
+              "السفر والضيافة"
+            ],
+            "series": [
+              [
+                1.4,
+                0.7,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي مقابل الموازنة حسب نوع الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT [نوع الإيراد] AS [نوع الإيراد], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الموازن] FROM {ledger} WHERE [نوع الحساب] = N'إيراد' GROUP BY [نوع الإيراد] ORDER BY [الإيراد الفعلي] DESC",
+          "xKey": "نوع الإيراد",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "الإيراد الموازن",
+              "label": "الإيراد الموازن"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "متكرر",
+              "غير متكرر",
+              "أخرى"
+            ],
+            "series": [
+              [
+                19.4,
+                5.05,
+                0.15
+              ],
+              [
+                17.9,
+                5.8,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة حسب الحساب",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [الحساب] AS [الحساب], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الانحراف] FROM {ledger} WHERE [نوع الحساب] = N'إيراد' GROUP BY [الحساب] ORDER BY [الانحراف] DESC",
+          "xKey": "الحساب",
+          "yKey": "الانحراف",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "40100 إيراد الاشتراكات",
+              "70100 إيراد الفوائد",
+              "40200 إيراد تراخيص المنتج"
+            ],
+            "series": [
+              [
+                1.5,
+                0.05,
+                -0.75
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تنفيذ الموازنة حسب البند",
+          "type": "progress-table",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [المستوى الثاني] AS [البند], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [الموازنة], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة التنفيذ ٪] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [المستوى الثاني] ORDER BY [الفعلي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "البند",
+                "text"
+              ],
+              [
+                "الفعلي",
+                "number"
+              ],
+              [
+                "الموازنة",
+                "number"
+              ],
+              [
+                "نسبة التنفيذ ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الرواتب",
+                "15,800,000",
+                "15,100,000",
+                "104.6"
+              ],
+              [
+                "تكاليف المنتج",
+                "3,000,000",
+                "3,000,000",
+                "100.0"
+              ],
+              [
+                "الاستضافة السحابية",
+                "2,200,000",
+                "1,800,000",
+                "122.2"
+              ],
+              [
+                "الإعلان والتسويق",
+                "1,600,000",
+                "3,000,000",
+                "53.3"
+              ],
+              [
+                "مصروفات إدارية أخرى",
+                "1,400,000",
+                "1,300,000",
+                "107.7"
+              ],
+              [
+                "الأتعاب المهنية",
+                "1,300,000",
+                "2,000,000",
+                "65.0"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل الموازنة حسب الحساب",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 [المستوى الأول] AS [المستوى الأول], [المستوى الثاني] AS [البند], [الحساب] AS [الحساب], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) AS [الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [الموازنة], SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) AS [الانحراف], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة التنفيذ ٪], CASE WHEN SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) > SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) * 1.05 THEN N'متجاوز للموازنة' WHEN SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) < SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END) * 0.95 THEN N'أقل من الموازنة' ELSE N'ضمن الموازنة' END AS [الحالة] FROM {ledger} WHERE [نوع الحساب] = N'مصروف' GROUP BY [المستوى الأول], [المستوى الثاني], [الحساب] ORDER BY ABS(SUM(CASE WHEN [السيناريو] = N'فعلي' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' THEN [المبلغ] ELSE 0 END)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستوى الأول",
+                "text"
+              ],
+              [
+                "البند",
+                "text"
+              ],
+              [
+                "الحساب",
+                "text"
+              ],
+              [
+                "الفعلي",
+                "number"
+              ],
+              [
+                "الموازنة",
+                "number"
+              ],
+              [
+                "الانحراف",
+                "number"
+              ],
+              [
+                "نسبة التنفيذ ٪",
+                "number"
+              ],
+              [
+                "الحالة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "المصروفات التشغيلية",
+                "الإعلان والتسويق",
+                "60100 الإعلان والتسويق",
+                "1,450,000",
+                "2,820,000",
+                "-1,370,000",
+                "51.4",
+                "أقل من الموازنة"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "الرواتب",
+                "60830 التأمين الصحي",
+                "1,240,000",
+                "690,000",
+                "550,000",
+                "179.7",
+                "متجاوز للموازنة"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "الأتعاب المهنية",
+                "60740 رسوم التوظيف",
+                "210,000",
+                "640,000",
+                "-430,000",
+                "32.8",
+                "أقل من الموازنة"
+              ],
+              [
+                "تكلفة المبيعات",
+                "الاستضافة السحابية",
+                "50100 الاستضافة والنطاقات",
+                "1,520,000",
+                "1,130,000",
+                "390,000",
+                "134.5",
+                "متجاوز للموازنة"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "الرواتب",
+                "60810 الرواتب والأجور",
+                "8,950,000",
+                "8,990,000",
+                "-40,000",
+                "99.6",
+                "ضمن الموازنة"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاتجاه الشهري للموازنة",
+      "widgets": [
+        {
+          "title": "متوسط المصروفات الفعلية الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط المصروفات الفعلية الشهرية' AS label, SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'فعلي' THEN CONVERT(char(7), [التاريخ], 126) END), 0) AS value FROM {ledger}",
+          "sample": {
+            "value": "720",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط المصروفات الموازنة الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'متوسط المصروفات الموازنة الشهرية' AS label, SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(COUNT(DISTINCT CASE WHEN [السيناريو] = N'موازنة' THEN CONVERT(char(7), [التاريخ], 126) END), 0) AS value FROM {ledger}",
+          "sample": {
+            "value": "742",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد المعاملات الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد المعاملات الفعلية' AS label, COUNT(CASE WHEN [السيناريو] = N'فعلي' THEN [رقم القيد] END) AS value FROM {ledger}",
+          "sample": {
+            "value": "1,612"
+          }
+        },
+        {
+          "title": "عدد الحسابات",
+          "type": "kpi",
+          "span": 3,
+          "table": "ledger",
+          "sql": "SELECT N'عدد الحسابات' AS label, COUNT(DISTINCT [الحساب]) AS value FROM {ledger}",
+          "sample": {
+            "value": "27"
+          }
+        },
+        {
+          "title": "الإيراد الشهري: الفعلي مقابل الموازنة",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الموازن] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "الإيراد الموازن",
+              "label": "الإيراد الموازن"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.82,
+                0.85,
+                0.88,
+                0.9,
+                0.93,
+                0.95,
+                1.0,
+                1.02,
+                1.04,
+                1.07,
+                1.1,
+                1.14
+              ],
+              [
+                0.84,
+                0.86,
+                0.87,
+                0.89,
+                0.91,
+                0.93,
+                0.95,
+                0.97,
+                0.99,
+                1.03,
+                1.06,
+                1.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف صافي النتيجة عن الموازنة شهريًا",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) - (SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [الانحراف] FROM {ledger} WHERE YEAR([التاريخ]) = (SELECT MAX(YEAR([التاريخ])) FROM {ledger}) GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "الانحراف",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.01,
+                0.03,
+                0.05,
+                0.04,
+                0.05,
+                0.05,
+                0.05,
+                0.06,
+                0.05,
+                0.04,
+                0.04,
+                0.03
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تنفيذ موازنة المصروفات شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONVERT(char(7), [التاريخ], 126) AS [الشهر], ROUND(100.0 * SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END), 0), 1) AS [نسبة التنفيذ] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126)",
+          "xKey": "الشهر",
+          "yKey": "نسبة التنفيذ",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                96.9,
+                95.8,
+                95.9,
+                96.9,
+                96.9,
+                96.9,
+                100.0,
+                99.0,
+                100.0,
+                100.0,
+                100.0,
+                101.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المصروفات الفعلية مقابل الموازنة حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "ledger",
+          "sql": "SELECT CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) AS [الربع], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الموازنة] FROM {ledger} GROUP BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ])) ORDER BY CONCAT(YEAR([التاريخ]), N'-ر', DATEPART(QUARTER, [التاريخ]))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "المصروفات الفعلية",
+              "label": "المصروفات الفعلية"
+            },
+            {
+              "key": "المصروفات الموازنة",
+              "label": "المصروفات الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                2.78,
+                2.84,
+                2.95,
+                3.03
+              ],
+              [
+                2.89,
+                2.93,
+                2.96,
+                3.02
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المتابعة الشهرية للموازنة",
+          "type": "table",
+          "span": 12,
+          "table": "ledger",
+          "sql": "SELECT TOP 15 CONVERT(char(7), [التاريخ], 126) AS [الشهر], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الفعلي], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد الموازن], SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الفعلية], SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات الموازنة], (SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي النتيجة], CASE WHEN SUM(CASE WHEN [السيناريو] = N'فعلي' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) <= SUM(CASE WHEN [السيناريو] = N'موازنة' AND [نوع الحساب] = N'مصروف' THEN [المبلغ] ELSE 0 END) THEN N'ضمن الموازنة' ELSE N'متجاوز للموازنة' END AS [حالة المصروفات] FROM {ledger} GROUP BY CONVERT(char(7), [التاريخ], 126) ORDER BY CONVERT(char(7), [التاريخ], 126) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "الإيراد الموازن",
+                "number"
+              ],
+              [
+                "المصروفات الفعلية",
+                "number"
+              ],
+              [
+                "المصروفات الموازنة",
+                "number"
+              ],
+              [
+                "صافي النتيجة",
+                "number"
+              ],
+              [
+                "حالة المصروفات",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "2025-12",
+                "1,140,000",
+                "1,100,000",
+                "1,020,000",
+                "1,010,000",
+                "120,000",
+                "متجاوز للموازنة"
+              ],
+              [
+                "2025-11",
+                "1,100,000",
+                "1,060,000",
+                "1,010,000",
+                "1,010,000",
+                "90,000",
+                "ضمن الموازنة"
+              ],
+              [
+                "2025-10",
+                "1,070,000",
+                "1,030,000",
+                "1,000,000",
+                "1,000,000",
+                "70,000",
+                "ضمن الموازنة"
+              ],
+              [
+                "2025-09",
+                "1,040,000",
+                "990,000",
+                "990,000",
+                "990,000",
+                "50,000",
+                "ضمن الموازنة"
+              ],
+              [
+                "2025-08",
+                "1,020,000",
+                "970,000",
+                "980,000",
+                "990,000",
+                "40,000",
+                "ضمن الموازنة"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,654 @@
+{
+  "id": "db-music-streaming-trends",
+  "category": "other",
+  "name": "اتجاهات أغاني البث الموسيقي",
+  "nameEn": "Music Streaming Trends",
+  "description": "المسارات والفنانون ومرات الاستماع، وأكثر المسارات استماعًا وحضورًا في قوائم التشغيل، واتجاه القابلية للرقص والطاقة، والمقامات والإيجابية وأبرز الفنانين",
+  "descriptionEn": "Tracks, artists and streams, the most streamed and most playlisted tracks, danceability and energy trends, musical keys, positivity and top artists",
+  "similar": [],
+  "tables": [
+    {
+      "key": "tracks",
+      "name": "مسارات البث",
+      "grain": "صف لكل مسار (أغنية) من منصة البث",
+      "columns": [
+        {
+          "name": "معرّف المسار",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف المسار في منصة البث."
+        },
+        {
+          "name": "اسم المسار",
+          "type": "text",
+          "concept": "name",
+          "note": "عنوان الأغنية."
+        },
+        {
+          "name": "الفنانون",
+          "type": "text",
+          "note": "أسماء كل الفنانين المشاركين في المسار."
+        },
+        {
+          "name": "الفنان الرئيسي",
+          "type": "text",
+          "concept": "owner",
+          "note": "الفنان الأول المسجّل للمسار."
+        },
+        {
+          "name": "نوع الأداء",
+          "type": "text",
+          "values": [
+            "منفرد",
+            "مشترك"
+          ],
+          "note": "منفرد إن كان للمسار فنان واحد، ومشترك إن شارك فيه أكثر من فنان."
+        },
+        {
+          "name": "تاريخ الإصدار",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إصدار المسار."
+        },
+        {
+          "name": "مرات الاستماع",
+          "type": "number",
+          "note": "إجمالي مرات الاستماع للمسار."
+        },
+        {
+          "name": "عدد قوائم التشغيل",
+          "type": "number",
+          "note": "عدد قوائم التشغيل التي تضم المسار."
+        },
+        {
+          "name": "مرات الظهور في قوائم الأعلى",
+          "type": "number",
+          "note": "عدد مرات ظهور المسار في قوائم الأكثر استماعًا."
+        },
+        {
+          "name": "القابلية للرقص",
+          "type": "number",
+          "note": "نسبة من 0 إلى 100 يحسبها نظام المصدر."
+        },
+        {
+          "name": "الطاقة",
+          "type": "number",
+          "note": "نسبة من 0 إلى 100 يحسبها نظام المصدر."
+        },
+        {
+          "name": "الإيجابية",
+          "type": "number",
+          "note": "نسبة الإيجابية (التفاؤل) من 0 إلى 100 يحسبها نظام المصدر."
+        },
+        {
+          "name": "المقام",
+          "type": "text",
+          "values": [
+            "C",
+            "C#",
+            "D",
+            "D#",
+            "E",
+            "F",
+            "F#",
+            "G",
+            "G#",
+            "A",
+            "A#",
+            "B"
+          ],
+          "note": "المقام الموسيقي للمسار."
+        },
+        {
+          "name": "النمط",
+          "type": "text",
+          "values": [
+            "كبير",
+            "صغير"
+          ],
+          "note": "نمط المقام."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإصدار",
+      "table": "tracks",
+      "column": "تاريخ الإصدار"
+    },
+    {
+      "label": "المقام",
+      "table": "tracks",
+      "column": "المقام"
+    },
+    {
+      "label": "النمط",
+      "table": "tracks",
+      "column": "النمط"
+    },
+    {
+      "label": "الفنان الرئيسي",
+      "table": "tracks",
+      "column": "الفنان الرئيسي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي المسارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tracks",
+          "sql": "SELECT N'إجمالي المسارات' AS label, COUNT(DISTINCT [معرّف المسار]) AS value FROM {tracks}",
+          "sample": {
+            "value": "1,180"
+          }
+        },
+        {
+          "title": "إجمالي الفنانين",
+          "type": "kpi",
+          "span": 3,
+          "table": "tracks",
+          "sql": "SELECT N'إجمالي الفنانين' AS label, COUNT(DISTINCT [الفنان الرئيسي]) AS value FROM {tracks}",
+          "sample": {
+            "value": "712"
+          }
+        },
+        {
+          "title": "إجمالي مرات الاستماع",
+          "type": "kpi",
+          "span": 3,
+          "table": "tracks",
+          "sql": "SELECT N'إجمالي مرات الاستماع' AS label, SUM([مرات الاستماع]) AS value FROM {tracks}",
+          "sample": {
+            "value": "612",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "أكثر 5 مسارات استماعًا",
+          "type": "table",
+          "span": 6,
+          "table": "tracks",
+          "sql": "SELECT TOP 5 [اسم المسار] AS [المسار], [الفنانون] AS [الفنانون], [مرات الاستماع] AS [مرات الاستماع] FROM {tracks} ORDER BY [مرات الاستماع] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسار",
+                "text"
+              ],
+              [
+                "الفنانون",
+                "text"
+              ],
+              [
+                "مرات الاستماع",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المسار أ",
+                "الفنان أ",
+                "3,412,000,000"
+              ],
+              [
+                "المسار ب",
+                "الفنان ب",
+                "3,105,000,000"
+              ],
+              [
+                "المسار ج",
+                "الفنان ج",
+                "2,764,000,000"
+              ],
+              [
+                "المسار د",
+                "الفنان د",
+                "2,610,000,000"
+              ],
+              [
+                "المسار هـ",
+                "الفنان هـ",
+                "2,498,000,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر 5 مسارات حضورًا في قوائم التشغيل",
+          "type": "table",
+          "span": 6,
+          "table": "tracks",
+          "sql": "SELECT TOP 5 [اسم المسار] AS [المسار], [الفنانون] AS [الفنانون], [عدد قوائم التشغيل] AS [عدد قوائم التشغيل] FROM {tracks} ORDER BY [عدد قوائم التشغيل] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسار",
+                "text"
+              ],
+              [
+                "الفنانون",
+                "text"
+              ],
+              [
+                "عدد قوائم التشغيل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المسار و",
+                "الفنان و",
+                "58,140"
+              ],
+              [
+                "المسار ز",
+                "الفنان ز",
+                "55,920"
+              ],
+              [
+                "المسار ح",
+                "الفنان ح",
+                "51,370"
+              ],
+              [
+                "المسار ط",
+                "الفنان ط",
+                "49,880"
+              ],
+              [
+                "المسار ي",
+                "الفنان ي",
+                "46,215"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "مرات الاستماع حسب سنة الإصدار",
+          "type": "line",
+          "span": 6,
+          "table": "tracks",
+          "sql": "SELECT CAST(YEAR([تاريخ الإصدار]) AS NVARCHAR(4)) AS [السنة], SUM([مرات الاستماع]) AS [مرات الاستماع] FROM {tracks} WHERE [تاريخ الإصدار] IS NOT NULL GROUP BY YEAR([تاريخ الإصدار]) ORDER BY YEAR([تاريخ الإصدار])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "مرات الاستماع",
+              "label": "مرات الاستماع"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023"
+            ],
+            "series": [
+              [
+                21,
+                26,
+                30,
+                38,
+                44,
+                57,
+                96,
+                118
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الحضور في قوائم التشغيل حسب سنة الإصدار",
+          "type": "bar",
+          "span": 6,
+          "table": "tracks",
+          "sql": "SELECT CAST(YEAR([تاريخ الإصدار]) AS NVARCHAR(4)) AS [السنة], SUM([عدد قوائم التشغيل]) AS [عدد قوائم التشغيل] FROM {tracks} WHERE [تاريخ الإصدار] IS NOT NULL GROUP BY YEAR([تاريخ الإصدار]) ORDER BY YEAR([تاريخ الإصدار])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "عدد قوائم التشغيل",
+              "label": "عدد قوائم التشغيل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023"
+            ],
+            "series": [
+              [
+                312,
+                365,
+                401,
+                446,
+                512,
+                604,
+                1120,
+                1395
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الخصائص الصوتية والفنانون",
+      "widgets": [
+        {
+          "title": "القابلية للرقص والطاقة حسب سنة الإصدار",
+          "type": "line",
+          "span": 8,
+          "table": "tracks",
+          "sql": "SELECT CAST(YEAR([تاريخ الإصدار]) AS NVARCHAR(4)) AS [السنة], AVG(CAST([القابلية للرقص] AS FLOAT)) AS [القابلية للرقص], AVG(CAST([الطاقة] AS FLOAT)) AS [الطاقة] FROM {tracks} WHERE [تاريخ الإصدار] IS NOT NULL GROUP BY YEAR([تاريخ الإصدار]) ORDER BY YEAR([تاريخ الإصدار])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "القابلية للرقص",
+              "label": "القابلية للرقص"
+            },
+            {
+              "key": "الطاقة",
+              "label": "الطاقة"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023"
+            ],
+            "series": [
+              [
+                63,
+                66,
+                68,
+                64,
+                69,
+                67,
+                70,
+                66
+              ],
+              [
+                58,
+                61,
+                57,
+                62,
+                60,
+                64,
+                63,
+                61
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المسارات حسب النمط",
+          "type": "pie",
+          "span": 4,
+          "table": "tracks",
+          "sql": "SELECT TOP 2 [النمط] AS label, COUNT(*) AS value FROM {tracks} WHERE [النمط] IS NOT NULL GROUP BY [النمط] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "كبير",
+              "صغير"
+            ],
+            "values": [
+              655,
+              525
+            ]
+          }
+        },
+        {
+          "title": "المقامات الأكثر شيوعًا",
+          "type": "bar",
+          "span": 4,
+          "table": "tracks",
+          "sql": "SELECT TOP 12 [المقام] AS [المقام], COUNT(*) AS [عدد المسارات] FROM {tracks} WHERE [المقام] IS NOT NULL GROUP BY [المقام] ORDER BY COUNT(*) DESC",
+          "xKey": "المقام",
+          "series": [
+            {
+              "key": "عدد المسارات",
+              "label": "عدد المسارات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "C#",
+              "G",
+              "G#",
+              "D",
+              "B",
+              "F",
+              "F#",
+              "E",
+              "A#",
+              "A",
+              "D#"
+            ],
+            "series": [
+              [
+                142,
+                118,
+                112,
+                109,
+                106,
+                104,
+                98,
+                92,
+                86,
+                81,
+                37
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر الفنانين تعاونًا",
+          "type": "bar",
+          "span": 4,
+          "table": "tracks",
+          "sql": "SELECT TOP 7 [الفنان الرئيسي] AS [الفنان], COUNT(*) AS [مسارات مشتركة] FROM {tracks} WHERE [نوع الأداء] = N'مشترك' GROUP BY [الفنان الرئيسي] ORDER BY COUNT(*) DESC",
+          "xKey": "الفنان",
+          "series": [
+            {
+              "key": "مسارات مشتركة",
+              "label": "مسارات مشتركة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفنان أ",
+              "الفنان ب",
+              "الفنان ج",
+              "الفنان د",
+              "الفنان هـ",
+              "الفنان و",
+              "الفنان ز"
+            ],
+            "series": [
+              [
+                11,
+                10,
+                9,
+                9,
+                7,
+                7,
+                5
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر الفنانين أداءً منفردًا",
+          "type": "bar",
+          "span": 4,
+          "table": "tracks",
+          "sql": "SELECT TOP 7 [الفنان الرئيسي] AS [الفنان], COUNT(*) AS [مسارات منفردة] FROM {tracks} WHERE [نوع الأداء] = N'منفرد' GROUP BY [الفنان الرئيسي] ORDER BY COUNT(*) DESC",
+          "xKey": "الفنان",
+          "series": [
+            {
+              "key": "مسارات منفردة",
+              "label": "مسارات منفردة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفنان ح",
+              "الفنان ط",
+              "الفنان ي",
+              "الفنان ك",
+              "الفنان ل",
+              "الفنان م",
+              "الفنان ن"
+            ],
+            "series": [
+              [
+                29,
+                24,
+                18,
+                16,
+                14,
+                12,
+                11
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الفنانون الأعلى إيجابية",
+          "type": "bar",
+          "span": 4,
+          "table": "tracks",
+          "sql": "SELECT TOP 7 [الفنان الرئيسي] AS [الفنان], AVG(CAST([الإيجابية] AS FLOAT)) AS [متوسط الإيجابية] FROM {tracks} GROUP BY [الفنان الرئيسي] ORDER BY AVG(CAST([الإيجابية] AS FLOAT)) DESC",
+          "xKey": "الفنان",
+          "series": [
+            {
+              "key": "متوسط الإيجابية",
+              "label": "متوسط الإيجابية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفنان س",
+              "الفنان ع",
+              "الفنان ف",
+              "الفنان ص",
+              "الفنان ق",
+              "الفنان ر",
+              "الفنان ش"
+            ],
+            "series": [
+              [
+                91,
+                86,
+                79,
+                74,
+                72,
+                69,
+                67
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الفنانون الأكثر ظهورًا في قوائم الأعلى",
+          "type": "bar",
+          "span": 8,
+          "table": "tracks",
+          "sql": "SELECT TOP 7 [الفنان الرئيسي] AS [الفنان], SUM([مرات الظهور في قوائم الأعلى]) AS [مرات الظهور] FROM {tracks} GROUP BY [الفنان الرئيسي] ORDER BY SUM([مرات الظهور في قوائم الأعلى]) DESC",
+          "xKey": "الفنان",
+          "series": [
+            {
+              "key": "مرات الظهور",
+              "label": "مرات الظهور"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفنان ت",
+              "الفنان ث",
+              "الفنان خ",
+              "الفنان ذ",
+              "الفنان ض",
+              "الفنان ظ",
+              "الفنان غ"
+            ],
+            "series": [
+              [
+                1210,
+                236,
+                147,
+                95,
+                88,
+                74,
+                62
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    }
+  ]
+}

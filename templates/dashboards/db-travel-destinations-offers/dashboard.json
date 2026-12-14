@@ -1,0 +1,553 @@
+{
+  "id": "db-travel-destinations-offers",
+  "category": "hospitality",
+  "name": "وجهات السفر وعروضها",
+  "nameEn": "Travel Destinations and Offers",
+  "description": "مقارنة عروض السفر والوجهات المتاحة بأقل تكلفة للفرد ودرجة الوجهة ونسبة الرحلات المباشرة حسب دولة المنشأ ونوع المسافر والوجهة والإقامة",
+  "descriptionEn": "Compare travel offers and available destinations by lowest cost per person, destination score and direct-flight share across origin country, traveller, destination and accommodation types",
+  "similar": [],
+  "tables": [
+    {
+      "key": "offers",
+      "name": "عروض السفر",
+      "grain": "صف لكل عرض رحلة (طيران وإقامة) من نظام الحجز",
+      "columns": [
+        {
+          "name": "رقم العرض",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لعرض الرحلة (طيران وإقامة)."
+        },
+        {
+          "name": "الوجهة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة الوجهة."
+        },
+        {
+          "name": "دولة المنشأ",
+          "type": "text",
+          "concept": "region",
+          "note": "الدولة التي ينطلق منها المسافر."
+        },
+        {
+          "name": "نوع المسافر",
+          "type": "text",
+          "note": "فئة المسافر التي صُمّم لها العرض (فرد، زوجان، عائلة…)."
+        },
+        {
+          "name": "نوع الوجهة",
+          "type": "text",
+          "values": [
+            "مدينة ساحلية",
+            "مدينة ثقافية",
+            "مدينة جزرية",
+            "مدينة كبرى",
+            "مدينة ساحلية تاريخية"
+          ],
+          "note": "تصنيف الوجهة."
+        },
+        {
+          "name": "نوع الإقامة",
+          "type": "text",
+          "note": "نوع السكن في العرض (فندق، شقة فندقية، منتجع…)."
+        },
+        {
+          "name": "التكلفة للفرد",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر العرض للشخص الواحد بعملة البيانات."
+        },
+        {
+          "name": "درجة الوجهة",
+          "type": "number",
+          "note": "درجة تقييم الوجهة (0–100) كما يحسبها نظام المصدر."
+        },
+        {
+          "name": "رحلة مباشرة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل رحلة الطيران في العرض مباشرة بلا توقف."
+        },
+        {
+          "name": "مدة الرحلة (دقيقة)",
+          "type": "number",
+          "note": "مدة رحلة الطيران بالدقائق."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "دولة المنشأ",
+      "table": "offers",
+      "column": "دولة المنشأ"
+    },
+    {
+      "label": "نوع المسافر",
+      "table": "offers",
+      "column": "نوع المسافر"
+    },
+    {
+      "label": "نوع الوجهة",
+      "table": "offers",
+      "column": "نوع الوجهة"
+    },
+    {
+      "label": "نوع الإقامة",
+      "table": "offers",
+      "column": "نوع الإقامة"
+    },
+    {
+      "label": "الوجهة",
+      "table": "offers",
+      "column": "الوجهة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "خريطة الوجهات",
+      "widgets": [
+        {
+          "title": "الوجهات المتاحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'الوجهات المتاحة' AS label, COUNT(DISTINCT [الوجهة]) AS value FROM {offers}",
+          "sample": {
+            "value": "18"
+          }
+        },
+        {
+          "title": "عدد العروض",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'عدد العروض' AS label, COUNT([رقم العرض]) AS value FROM {offers}",
+          "sample": {
+            "value": "8,940"
+          }
+        },
+        {
+          "title": "أقل تكلفة للفرد",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'أقل تكلفة للفرد' AS label, MIN([التكلفة للفرد]) AS value FROM {offers}",
+          "sample": {
+            "value": "312",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "نسبة عروض الرحلات المباشرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'نسبة عروض الرحلات المباشرة' AS label, ROUND(100.0 * SUM(CASE WHEN [رحلة مباشرة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العرض]), 0), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "74.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العروض حسب دولة المنشأ",
+          "type": "pie",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [دولة المنشأ] AS label, COUNT([رقم العرض]) AS value FROM {offers} GROUP BY [دولة المنشأ] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د"
+            ],
+            "values": [
+              3820,
+              2110,
+              1640,
+              1370
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العروض حسب نوع المسافر",
+          "type": "pie",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [نوع المسافر] AS label, COUNT([رقم العرض]) AS value FROM {offers} GROUP BY [نوع المسافر] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "عائلة",
+              "زوجان",
+              "فرد",
+              "مجموعة"
+            ],
+            "values": [
+              3410,
+              2760,
+              1690,
+              1080
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العروض حسب نوع الوجهة",
+          "type": "pie",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT [نوع الوجهة] AS label, COUNT([رقم العرض]) AS value FROM {offers} GROUP BY [نوع الوجهة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "مدينة ساحلية",
+              "مدينة ثقافية",
+              "مدينة جزرية",
+              "مدينة كبرى",
+              "مدينة ساحلية تاريخية"
+            ],
+            "values": [
+              4180,
+              2460,
+              1120,
+              640,
+              540
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العروض حسب نوع الإقامة",
+          "type": "pie",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [نوع الإقامة] AS label, COUNT([رقم العرض]) AS value FROM {offers} GROUP BY [نوع الإقامة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "فندق",
+              "شقة فندقية",
+              "منتجع",
+              "بيت ضيافة"
+            ],
+            "values": [
+              4620,
+              2190,
+              1430,
+              700
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العروض حسب الوجهة",
+          "type": "bar",
+          "span": 12,
+          "table": "offers",
+          "sql": "SELECT TOP 20 [الوجهة] AS [الوجهة], COUNT([رقم العرض]) AS [العروض] FROM {offers} GROUP BY [الوجهة] ORDER BY [العروض] DESC",
+          "xKey": "الوجهة",
+          "yKey": "العروض",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الوجهة أ",
+              "الوجهة ب",
+              "الوجهة ج",
+              "الوجهة د",
+              "الوجهة هـ",
+              "الوجهة و",
+              "الوجهة ز",
+              "الوجهة ح"
+            ],
+            "series": [
+              [
+                740,
+                712,
+                688,
+                655,
+                631,
+                604,
+                577,
+                548
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التكلفة والدرجة",
+      "widgets": [
+        {
+          "title": "أقل تكلفة للفرد",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'أقل تكلفة للفرد' AS label, MIN([التكلفة للفرد]) AS value FROM {offers}",
+          "sample": {
+            "value": "312",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "وسيط أقل تكلفة في السوق",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'وسيط أقل تكلفة في السوق' AS label, ROUND(MAX(med), 2) AS value FROM (SELECT m, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY m) OVER () AS med FROM (SELECT [الوجهة] AS dest, MIN([التكلفة للفرد]) AS m, AVG(CAST([درجة الوجهة] AS float)) AS sc FROM {offers} GROUP BY [الوجهة]) d) e",
+          "sample": {
+            "value": "368.5",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "نسبة التوفير عن السوق",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'نسبة التوفير عن السوق' AS label, ROUND(100.0 * (MAX(med) - MIN(m)) / NULLIF(MAX(med), 0), 1) AS value FROM (SELECT m, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY m) OVER () AS med FROM (SELECT [الوجهة] AS dest, MIN([التكلفة للفرد]) AS m, AVG(CAST([درجة الوجهة] AS float)) AS sc FROM {offers} GROUP BY [الوجهة]) d) e",
+          "sample": {
+            "value": "15.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أقصر مدة رحلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'أقصر مدة رحلة' AS label, MIN([مدة الرحلة (دقيقة)]) AS value FROM {offers}",
+          "sample": {
+            "value": "58",
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "أعلى درجة وجهة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'أعلى درجة وجهة' AS label, ROUND(MAX(sc), 1) AS value FROM (SELECT [الوجهة] AS dest, MIN([التكلفة للفرد]) AS m, AVG(CAST([درجة الوجهة] AS float)) AS sc FROM {offers} GROUP BY [الوجهة]) d",
+          "sample": {
+            "value": "84.3"
+          }
+        },
+        {
+          "title": "متوسط درجة السوق",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط درجة السوق' AS label, ROUND(AVG(sc), 1) AS value FROM (SELECT [الوجهة] AS dest, MIN([التكلفة للفرد]) AS m, AVG(CAST([درجة الوجهة] AS float)) AS sc FROM {offers} GROUP BY [الوجهة]) d",
+          "sample": {
+            "value": "75.9"
+          }
+        },
+        {
+          "title": "فرق أعلى درجة عن السوق",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'فرق أعلى درجة عن السوق' AS label, ROUND(MAX(sc) - AVG(sc), 1) AS value FROM (SELECT [الوجهة] AS dest, MIN([التكلفة للفرد]) AS m, AVG(CAST([درجة الوجهة] AS float)) AS sc FROM {offers} GROUP BY [الوجهة]) d",
+          "sample": {
+            "value": "8.4"
+          }
+        },
+        {
+          "title": "نسبة عروض الرحلات المباشرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'نسبة عروض الرحلات المباشرة' AS label, ROUND(100.0 * SUM(CASE WHEN [رحلة مباشرة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العرض]), 0), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "74.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أقل تكلفة للفرد مقابل درجة الوجهة",
+          "type": "scatter",
+          "span": 8,
+          "table": "offers",
+          "sql": "SELECT TOP 20 [الوجهة] AS label, MIN([التكلفة للفرد]) AS x, ROUND(AVG(CAST([درجة الوجهة] AS float)), 1) AS y FROM {offers} GROUP BY [الوجهة] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "الوجهة أ",
+                418,
+                84.3
+              ],
+              [
+                "الوجهة ب",
+                392,
+                80.6
+              ],
+              [
+                "الوجهة ج",
+                377,
+                78.9
+              ],
+              [
+                "الوجهة د",
+                445,
+                77.4
+              ],
+              [
+                "الوجهة هـ",
+                356,
+                76.1
+              ],
+              [
+                "الوجهة و",
+                489,
+                79.8
+              ],
+              [
+                "الوجهة ز",
+                334,
+                71.2
+              ],
+              [
+                "الوجهة ح",
+                312,
+                69.5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أقل تكلفة للفرد حسب الوجهة",
+          "type": "bar",
+          "span": 4,
+          "table": "offers",
+          "sql": "SELECT TOP 20 [الوجهة] AS [الوجهة], MIN([التكلفة للفرد]) AS [أقل تكلفة للفرد] FROM {offers} GROUP BY [الوجهة] ORDER BY [أقل تكلفة للفرد] ASC",
+          "xKey": "الوجهة",
+          "yKey": "أقل تكلفة للفرد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الوجهة ح",
+              "الوجهة ز",
+              "الوجهة هـ",
+              "الوجهة ج",
+              "الوجهة ب",
+              "الوجهة أ"
+            ],
+            "series": [
+              [
+                312,
+                334,
+                356,
+                377,
+                392,
+                418
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "ملخص الوجهات",
+          "type": "table",
+          "span": 12,
+          "table": "offers",
+          "sql": "SELECT TOP 15 [الوجهة] AS [الوجهة], COUNT([رقم العرض]) AS [العروض], MIN([التكلفة للفرد]) AS [أقل تكلفة للفرد], ROUND(AVG(CAST([درجة الوجهة] AS float)), 1) AS [درجة الوجهة], ROUND(100.0 * SUM(CASE WHEN [رحلة مباشرة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم العرض]), 0), 1) AS [نسبة المباشرة ٪], MIN([مدة الرحلة (دقيقة)]) AS [أقصر رحلة (دقيقة)] FROM {offers} GROUP BY [الوجهة] ORDER BY [درجة الوجهة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الوجهة",
+                "text"
+              ],
+              [
+                "العروض",
+                "number"
+              ],
+              [
+                "أقل تكلفة للفرد",
+                "number"
+              ],
+              [
+                "درجة الوجهة",
+                "number"
+              ],
+              [
+                "نسبة المباشرة ٪",
+                "number"
+              ],
+              [
+                "أقصر رحلة (دقيقة)",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الوجهة أ",
+                "712",
+                "418",
+                "84.3",
+                "81.2",
+                "145"
+              ],
+              [
+                "الوجهة ب",
+                "655",
+                "392",
+                "80.6",
+                "77.9",
+                "118"
+              ],
+              [
+                "الوجهة و",
+                "548",
+                "489",
+                "79.8",
+                "62.4",
+                "235"
+              ],
+              [
+                "الوجهة ج",
+                "688",
+                "377",
+                "78.9",
+                "79.5",
+                "96"
+              ],
+              [
+                "الوجهة د",
+                "631",
+                "445",
+                "77.4",
+                "73.0",
+                "130"
+              ],
+              [
+                "الوجهة هـ",
+                "740",
+                "356",
+                "76.1",
+                "84.6",
+                "58"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

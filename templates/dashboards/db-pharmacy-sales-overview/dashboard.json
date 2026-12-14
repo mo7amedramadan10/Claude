@@ -1,0 +1,1063 @@
+{
+  "id": "db-pharmacy-sales-overview",
+  "category": "retail",
+  "name": "أداء مبيعات الصيدليات وربحيتها",
+  "nameEn": "Pharmacy Sales & Profitability Overview",
+  "description": "الإيراد والتكلفة والربح الإجمالي والوحدات وطلبات البيع والعروض الترويجية مع الاتجاه الشهري والمقارنة بالشهر والسنة السابقين، والأداء حسب فئة المنتج والعلامة والدولة وشريحة الصيدلية",
+  "descriptionEn": "Pharmacy revenue, cost, gross profit, units, sales orders and promotions with monthly trends, month-over-month and year-over-year comparison, and performance by product category, brand, country and pharmacy segment",
+  "similar": [],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "مبيعات الصيدليات",
+      "grain": "صف لكل منتج في عملية بيع (من نظام نقاط البيع)",
+      "columns": [
+        {
+          "name": "رقم البيع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف عملية البيع في نظام نقاط البيع (صف لكل منتج في العملية)."
+        },
+        {
+          "name": "تاريخ البيع",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ عملية البيع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة الصيدلية."
+        },
+        {
+          "name": "نوع الصيدلية",
+          "type": "text",
+          "values": [
+            "حضرية",
+            "ضواحٍ",
+            "ريفية"
+          ],
+          "note": "موقع الصيدلية: حضرية أو في الضواحي أو ريفية."
+        },
+        {
+          "name": "حجم المتجر",
+          "type": "text",
+          "values": [
+            "صغير",
+            "متوسط",
+            "كبير"
+          ],
+          "note": "فئة مساحة الصيدلية."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "العلامة التجارية للمنتج."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "وصفات طبية",
+            "بدون وصفة",
+            "عافية",
+            "عناية شخصية",
+            "أجهزة طبية"
+          ],
+          "note": "الفئة الرئيسية للمنتج."
+        },
+        {
+          "name": "منتج جنيس",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل المنتج دواء جنيس (نعم) أم يحمل علامة تجارية (لا)."
+        },
+        {
+          "name": "ترويجي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل تمت عملية البيع ضمن عرض ترويجي."
+        },
+        {
+          "name": "منتج متوقف",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أوقف المورّد إنتاج المنتج."
+        },
+        {
+          "name": "مرحلة دورة الحياة",
+          "type": "text",
+          "values": [
+            "جديد",
+            "ناضج",
+            "قديم",
+            "متقادم"
+          ],
+          "note": "مرحلة المنتج في دورة حياته بحسب تاريخ طرحه."
+        },
+        {
+          "name": "الشكل الدوائي",
+          "type": "text",
+          "values": [
+            "صلب فموي",
+            "سائل",
+            "موضعي"
+          ],
+          "note": "الشكل الصيدلاني للمنتج."
+        },
+        {
+          "name": "حجم العبوة",
+          "type": "text",
+          "note": "وصف العبوة (مثل 30 قرصًا، 100 مل)."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المباعة في السطر."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "صافي قيمة البيع بعد الخصم."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للسطر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ البيع",
+      "table": "sales",
+      "column": "تاريخ البيع"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "sales",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "نوع الصيدلية",
+      "table": "sales",
+      "column": "نوع الصيدلية"
+    },
+    {
+      "label": "حجم المتجر",
+      "table": "sales",
+      "column": "حجم المتجر"
+    },
+    {
+      "label": "ترويجي",
+      "table": "sales",
+      "column": "ترويجي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الإيراد' AS label, SUM([الإيراد]) AS value FROM {sales}",
+          "sample": {
+            "value": "6.42",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التكلفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'التكلفة' AS label, SUM([التكلفة]) AS value FROM {sales}",
+          "sample": {
+            "value": "4.67",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الربح الإجمالي' AS label, SUM([الإيراد]) - SUM([التكلفة]) AS value FROM {sales}",
+          "sample": {
+            "value": "1.75",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "27.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الوحدات المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الوحدات المباعة' AS label, SUM([الكمية]) AS value FROM {sales}",
+          "sample": {
+            "value": "352.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد طلبات البيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد طلبات البيع' AS label, COUNT(DISTINCT [رقم البيع]) AS value FROM {sales}",
+          "sample": {
+            "value": "48,215"
+          }
+        },
+        {
+          "title": "إيراد العروض الترويجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إيراد العروض الترويجية' AS label, SUM(CASE WHEN [ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) AS value FROM {sales}",
+          "sample": {
+            "value": "712",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نمو الإيراد عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الإيراد عن السنة السابقة' AS label, 100.0 * (SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[الإيراد] END) - SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الإيراد] END)) / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الإيراد] END), 0) AS value FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m",
+          "sample": {
+            "value": "3.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "اتجاه الإيراد الشهري",
+          "type": "line",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT CONVERT(char(7), [تاريخ البيع], 126) AS [الشهر], SUM([الإيراد]) AS [الإيراد] FROM {sales} WHERE [تاريخ البيع] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ البيع], 126) ORDER BY CONVERT(char(7), [تاريخ البيع], 126)",
+          "xKey": "الشهر",
+          "yKey": "الإيراد",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.22,
+                0.26,
+                0.26,
+                0.24,
+                0.26,
+                0.26,
+                0.27,
+                0.28,
+                0.26,
+                0.26,
+                0.3,
+                0.29,
+                0.25,
+                0.23,
+                0.25,
+                0.27,
+                0.25,
+                0.29,
+                0.29,
+                0.26,
+                0.27,
+                0.29,
+                0.32,
+                0.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "توزيع الإيراد بين التكلفة والربح",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT v.l AS label, v.x AS value FROM (SELECT SUM([التكلفة]) AS c, SUM([الإيراد]) - SUM([التكلفة]) AS p FROM {sales}) a CROSS APPLY (VALUES (N'التكلفة', a.c), (N'الربح الإجمالي', a.p)) v(l, x)",
+          "sample": {
+            "x": [
+              "التكلفة",
+              "الربح الإجمالي"
+            ],
+            "values": [
+              4.67,
+              1.75
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد الشهري: السنة الحالية مقابل السابقة",
+          "type": "bar",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT RIGHT('0' + CAST(MONTH(s.[تاريخ البيع]) AS varchar(2)), 2) AS [الشهر], SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[الإيراد] END) AS [السنة الحالية], SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 THEN s.[الإيراد] END) AS [السنة السابقة] FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m WHERE YEAR(s.[تاريخ البيع]) >= YEAR(m.d) - 1 GROUP BY RIGHT('0' + CAST(MONTH(s.[تاريخ البيع]) AS varchar(2)), 2) ORDER BY RIGHT('0' + CAST(MONTH(s.[تاريخ البيع]) AS varchar(2)), 2)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "السنة الحالية",
+              "label": "السنة الحالية"
+            },
+            {
+              "key": "السنة السابقة",
+              "label": "السنة السابقة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "10",
+              "11",
+              "12"
+            ],
+            "series": [
+              [
+                253.0,
+                225.0,
+                250.0,
+                268.0,
+                252.0,
+                289.0,
+                292.0,
+                260.0,
+                265.0,
+                293.0,
+                316.0,
+                297.0
+              ],
+              [
+                218.0,
+                255.0,
+                256.0,
+                240.0,
+                256.0,
+                259.0,
+                274.0,
+                285.0,
+                260.0,
+                263.0,
+                304.0,
+                291.0
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح الإجمالي الشهري",
+          "type": "line",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT CONVERT(char(7), [تاريخ البيع], 126) AS [الشهر], SUM([الإيراد]) - SUM([التكلفة]) AS [الربح الإجمالي] FROM {sales} WHERE [تاريخ البيع] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ البيع], 126) ORDER BY CONVERT(char(7), [تاريخ البيع], 126)",
+          "xKey": "الشهر",
+          "yKey": "الربح الإجمالي",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                59.5,
+                69.6,
+                69.9,
+                65.5,
+                69.9,
+                70.7,
+                74.8,
+                77.8,
+                71.0,
+                71.8,
+                83.0,
+                79.4,
+                69.1,
+                61.4,
+                68.2,
+                73.2,
+                68.8,
+                78.9,
+                79.7,
+                71.0,
+                72.3,
+                80.0,
+                86.3,
+                81.1
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الفئات والمنتجات",
+      "widgets": [
+        {
+          "title": "الإيراد والربح الإجمالي حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [فئة المنتج], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) - SUM([التكلفة]) AS [الربح الإجمالي] FROM {sales} GROUP BY [فئة المنتج] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "فئة المنتج",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "وصفات طبية",
+              "بدون وصفة",
+              "عافية",
+              "عناية شخصية",
+              "أجهزة طبية"
+            ],
+            "series": [
+              [
+                2.06,
+                1.35,
+                1.28,
+                1.1,
+                0.63
+              ],
+              [
+                0.44,
+                0.4,
+                0.42,
+                0.36,
+                0.16
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [فئة المنتج], 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح] FROM {sales} GROUP BY [فئة المنتج] ORDER BY [هامش الربح] DESC",
+          "xKey": "فئة المنتج",
+          "yKey": "هامش الربح",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عافية",
+              "عناية شخصية",
+              "بدون وصفة",
+              "أجهزة طبية",
+              "وصفات طبية"
+            ],
+            "series": [
+              [
+                33.2,
+                33.0,
+                29.6,
+                25.6,
+                21.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى 10 علامات تجارية حسب الإيراد",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [العلامة التجارية], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [العلامة التجارية] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "العلامة التجارية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة ه",
+              "العلامة و",
+              "العلامة ز",
+              "العلامة ح",
+              "العلامة ط",
+              "العلامة ي"
+            ],
+            "series": [
+              [
+                541,
+                362,
+                355,
+                301,
+                294,
+                288,
+                257,
+                240,
+                236,
+                225
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيراد حسب العروض الترويجية",
+          "type": "pie",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT CASE WHEN [ترويجي] = N'نعم' THEN N'ترويجي' ELSE N'عادي' END AS label, SUM([الإيراد]) AS value FROM {sales} GROUP BY CASE WHEN [ترويجي] = N'نعم' THEN N'ترويجي' ELSE N'عادي' END",
+          "sample": {
+            "x": [
+              "عادي",
+              "ترويجي"
+            ],
+            "values": [
+              5.708,
+              0.712
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد: جنيس مقابل ذو علامة",
+          "type": "pie",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT CASE WHEN [منتج جنيس] = N'نعم' THEN N'جنيس' ELSE N'ذو علامة تجارية' END AS label, SUM([الإيراد]) AS value FROM {sales} GROUP BY CASE WHEN [منتج جنيس] = N'نعم' THEN N'جنيس' ELSE N'ذو علامة تجارية' END",
+          "sample": {
+            "x": [
+              "ذو علامة تجارية",
+              "جنيس"
+            ],
+            "values": [
+              5.51,
+              0.91
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد حسب مرحلة دورة حياة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [مرحلة دورة الحياة], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [مرحلة دورة الحياة] ORDER BY CASE [مرحلة دورة الحياة] WHEN N'جديد' THEN 1 WHEN N'ناضج' THEN 2 WHEN N'قديم' THEN 3 WHEN N'متقادم' THEN 4 ELSE 5 END",
+          "xKey": "مرحلة دورة الحياة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "جديد",
+              "ناضج",
+              "قديم",
+              "متقادم"
+            ],
+            "series": [
+              [
+                1.06,
+                1.31,
+                1.36,
+                2.69
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "طلبات البيع حسب الشكل الدوائي",
+          "type": "pie",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الشكل الدوائي] AS label, COUNT(DISTINCT [رقم البيع]) AS value FROM {sales} GROUP BY [الشكل الدوائي] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "صلب فموي",
+              "سائل",
+              "موضعي"
+            ],
+            "values": [
+              24310,
+              15620,
+              8285
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الوحدات المباعة حسب حالة توقف المنتج",
+          "type": "pie",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT CASE WHEN [منتج متوقف] = N'نعم' THEN N'متوقف' ELSE N'مستمر' END AS label, SUM([الكمية]) AS value FROM {sales} GROUP BY CASE WHEN [منتج متوقف] = N'نعم' THEN N'متوقف' ELSE N'مستمر' END",
+          "sample": {
+            "x": [
+              "مستمر",
+              "متوقف"
+            ],
+            "values": [
+              326900,
+              25700
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الأداء حسب حجم العبوة",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [حجم العبوة] AS [حجم العبوة], SUM([الإيراد]) / NULLIF(SUM([الكمية]), 0) AS [متوسط سعر الوحدة], SUM([الكمية]) AS [الوحدات المباعة], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [حجم العبوة] ORDER BY SUM([الإيراد]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "حجم العبوة",
+                "text"
+              ],
+              [
+                "متوسط سعر الوحدة",
+                "number"
+              ],
+              [
+                "الوحدات المباعة",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "30 قرصًا",
+                "16.40",
+                "41,250",
+                "676,500"
+              ],
+              [
+                "100 مل",
+                "9.20",
+                "58,900",
+                "541,880"
+              ],
+              [
+                "50 غ",
+                "39.80",
+                "13,100",
+                "521,380"
+              ],
+              [
+                "60 كبسولة",
+                "18.10",
+                "15,480",
+                "280,190"
+              ],
+              [
+                "250 غ",
+                "15.30",
+                "18,320",
+                "280,300"
+              ],
+              [
+                "قلم واحد",
+                "41.60",
+                "9,450",
+                "393,120"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المقارنات والتوزيع",
+      "widgets": [
+        {
+          "title": "نمو الإيراد عن الشهر السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الإيراد عن الشهر السابق' AS label, 100.0 * (SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) THEN s.[الإيراد] END) - SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[الإيراد] END)) / NULLIF(SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[الإيراد] END), 0) AS value FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m",
+          "sample": {
+            "value": "2.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الربح عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الربح عن السنة السابقة' AS label, 100.0 * ((SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[الإيراد] END) - SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[التكلفة] END)) - (SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الإيراد] END) - SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[التكلفة] END))) / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الإيراد] END) - SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[التكلفة] END), 0) AS value FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m",
+          "sample": {
+            "value": "4.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الوحدات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الوحدات عن السنة السابقة' AS label, 100.0 * (SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[الكمية] END) - SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الكمية] END)) / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 AND s.[تاريخ البيع] <= DATEADD(YEAR, -1, m.d) THEN s.[الكمية] END), 0) AS value FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m",
+          "sample": {
+            "value": "3.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حصة العروض الترويجية من الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'حصة العروض الترويجية من الإيراد' AS label, 100.0 * SUM(CASE WHEN [ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) / NULLIF(SUM([الإيراد]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "11.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مقارنة الشهر الأخير بالشهر السابق",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT v.k AS [المؤشر], v.cur AS [الشهر الأخير], v.prv AS [الشهر السابق], 100.0 * (v.cur - v.prv) / NULLIF(v.prv, 0) AS [التغير ٪] FROM (SELECT SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) THEN s.[الإيراد] END) AS r1, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[الإيراد] END) AS r0, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) THEN s.[التكلفة] END) AS c1, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[التكلفة] END) AS c0, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) THEN s.[الكمية] END) AS q1, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[الكمية] END) AS q0, COUNT(DISTINCT CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) THEN s.[رقم البيع] END) AS o1, COUNT(DISTINCT CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) THEN s.[رقم البيع] END) AS o0, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d) AND s.[ترويجي] = N'نعم' THEN s.[الإيراد] END) AS p1, SUM(CASE WHEN EOMONTH(s.[تاريخ البيع]) = EOMONTH(m.d, -1) AND s.[ترويجي] = N'نعم' THEN s.[الإيراد] END) AS p0 FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m) a CROSS APPLY (VALUES (N'الإيراد', a.r1, a.r0), (N'التكلفة', a.c1, a.c0), (N'الربح الإجمالي', a.r1 - a.c1, a.r0 - a.c0), (N'الوحدات المباعة', a.q1, a.q0), (N'طلبات البيع', CAST(a.o1 AS float), CAST(a.o0 AS float)), (N'إيراد العروض الترويجية', a.p1, a.p0)) v(k, cur, prv)",
+          "sample": {
+            "columns": [
+              [
+                "المؤشر",
+                "text"
+              ],
+              [
+                "الشهر الأخير",
+                "number"
+              ],
+              [
+                "الشهر السابق",
+                "number"
+              ],
+              [
+                "التغير ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإيراد",
+                "279,400",
+                "272,300",
+                "2.6"
+              ],
+              [
+                "التكلفة",
+                "203,100",
+                "198,400",
+                "2.4"
+              ],
+              [
+                "الربح الإجمالي",
+                "76,300",
+                "73,900",
+                "3.2"
+              ],
+              [
+                "الوحدات المباعة",
+                "15,320",
+                "14,980",
+                "2.3"
+              ],
+              [
+                "طلبات البيع",
+                "2,095",
+                "2,050",
+                "2.2"
+              ],
+              [
+                "إيراد العروض الترويجية",
+                "30,100",
+                "31,600",
+                "-4.7"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد الربعي: السنة الحالية مقابل السابقة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT N'ر' + CAST(DATEPART(QUARTER, s.[تاريخ البيع]) AS varchar(1)) AS [الربع], SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) THEN s.[الإيراد] END) AS [السنة الحالية], SUM(CASE WHEN YEAR(s.[تاريخ البيع]) = YEAR(m.d) - 1 THEN s.[الإيراد] END) AS [السنة السابقة] FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m WHERE YEAR(s.[تاريخ البيع]) >= YEAR(m.d) - 1 GROUP BY N'ر' + CAST(DATEPART(QUARTER, s.[تاريخ البيع]) AS varchar(1)) ORDER BY N'ر' + CAST(DATEPART(QUARTER, s.[تاريخ البيع]) AS varchar(1))",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "السنة الحالية",
+              "label": "السنة الحالية"
+            },
+            {
+              "key": "السنة السابقة",
+              "label": "السنة السابقة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ر1",
+              "ر2",
+              "ر3",
+              "ر4"
+            ],
+            "series": [
+              [
+                812,
+                826,
+                835,
+                820
+              ],
+              [
+                784,
+                801,
+                812,
+                830
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيراد حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الدولة], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [الدولة] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "الدولة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة ه",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                1.18,
+                1.05,
+                0.98,
+                0.92,
+                0.71,
+                0.55,
+                0.53,
+                0.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "طلبات البيع حسب شريحة الصيدلية",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [نوع الصيدلية] + N' - ' + [حجم المتجر] AS [الشريحة], COUNT(DISTINCT [رقم البيع]) AS [طلبات البيع] FROM {sales} GROUP BY [نوع الصيدلية] + N' - ' + [حجم المتجر] ORDER BY COUNT(DISTINCT [رقم البيع]) DESC",
+          "xKey": "الشريحة",
+          "yKey": "طلبات البيع",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حضرية - متوسط",
+              "ضواحٍ - متوسط",
+              "حضرية - كبير",
+              "حضرية - صغير",
+              "ضواحٍ - كبير",
+              "ضواحٍ - صغير",
+              "ريفية - متوسط",
+              "ريفية - كبير",
+              "ريفية - صغير"
+            ],
+            "series": [
+              [
+                9850,
+                8420,
+                7710,
+                5390,
+                4720,
+                4560,
+                3180,
+                2870,
+                1515
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع الصيدلية",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [نوع الصيدلية] AS label, SUM([الإيراد]) AS value FROM {sales} GROUP BY [نوع الصيدلية] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "حضرية",
+              "ضواحٍ",
+              "ريفية"
+            ],
+            "values": [
+              3.05,
+              2.33,
+              1.04
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        }
+      ]
+    }
+  ]
+}

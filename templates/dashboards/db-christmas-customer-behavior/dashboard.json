@@ -1,0 +1,1291 @@
+{
+  "id": "db-christmas-customer-behavior",
+  "category": "retail",
+  "name": "سلوك عملاء موسم الميلاد ورضاهم",
+  "nameEn": "Christmas Season Customer Behavior & Satisfaction",
+  "description": "توزيع العملاء حسب الجنس والفئة العمرية والمقاطعة، ورضا العملاء وعلاقته بمدة التوصيل وطريقة الشحن والمناسبة والطقس، ونسبة المرتجعات حسب الشريحة، واستخدام تغليف الهدايا والخصومات والعروض",
+  "descriptionEn": "Customers by gender, age group and province, customer satisfaction against delivery time, shipping method, event and weather, return rates by segment, and use of gift wrapping, discounts and promotions",
+  "similar": [
+    "db-christmas-sales-trends"
+  ],
+  "tables": [
+    {
+      "key": "tx",
+      "name": "معاملات موسم الميلاد",
+      "grain": "معاملة بيع واحدة لكل صف (من نظام نقاط البيع والمتجر الإلكتروني)",
+      "columns": [
+        {
+          "name": "رقم المعاملة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف المعاملة."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل صاحب المعاملة."
+        },
+        {
+          "name": "تاريخ المعاملة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تنفيذ المعاملة."
+        },
+        {
+          "name": "عمر العميل",
+          "type": "number",
+          "note": "عمر العميل بالسنوات عند المعاملة."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "آخر"
+          ],
+          "note": "جنس العميل كما سجّله."
+        },
+        {
+          "name": "المقاطعة",
+          "type": "text",
+          "concept": "region",
+          "note": "المقاطعة أو المنطقة التي تمت فيها المعاملة."
+        },
+        {
+          "name": "طلب عبر الإنترنت",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل الطلب عبر الإنترنت أم من المتجر."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "product",
+          "values": [
+            "ألعاب",
+            "إلكترونيات",
+            "ملابس",
+            "زينة",
+            "أطعمة"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "إجمالي السعر",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة المعاملة قبل الخصم."
+        },
+        {
+          "name": "قيمة الخصم",
+          "type": "number",
+          "note": "قيمة الخصم الممنوح على المعاملة."
+        },
+        {
+          "name": "عرض ترويجي مطبق",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل طُبّق عرض ترويجي على المعاملة."
+        },
+        {
+          "name": "تغليف هدية",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل طلب العميل تغليف المنتج كهدية."
+        },
+        {
+          "name": "طريقة الشحن",
+          "type": "text",
+          "values": [
+            "سريع",
+            "خلال ليلة",
+            "عادي",
+            "استلام من المتجر"
+          ],
+          "note": "طريقة التسليم التي اختارها العميل."
+        },
+        {
+          "name": "مدة التوصيل",
+          "type": "number",
+          "note": "عدد الأيام من الطلب حتى التسليم (صفر للاستلام من المتجر)."
+        },
+        {
+          "name": "الطقس",
+          "type": "text",
+          "values": [
+            "ممطر",
+            "مثلج",
+            "مشمس"
+          ],
+          "note": "حالة الطقس وقت المعاملة."
+        },
+        {
+          "name": "المناسبة",
+          "type": "text",
+          "values": [
+            "الجمعة السوداء",
+            "سوق الميلاد",
+            "بدون مناسبة"
+          ],
+          "note": "المناسبة الموسمية التي تمت خلالها المعاملة."
+        },
+        {
+          "name": "رضا العميل",
+          "type": "number",
+          "note": "تقييم العميل للتجربة من 1 إلى 5."
+        },
+        {
+          "name": "مرتجع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرجع المنتج."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "التاريخ",
+      "table": "tx",
+      "column": "تاريخ المعاملة"
+    },
+    {
+      "label": "المقاطعة",
+      "table": "tx",
+      "column": "المقاطعة"
+    },
+    {
+      "label": "الجنس",
+      "table": "tx",
+      "column": "الجنس"
+    },
+    {
+      "label": "المناسبة",
+      "table": "tx",
+      "column": "المناسبة"
+    },
+    {
+      "label": "طريقة الشحن",
+      "table": "tx",
+      "column": "طريقة الشحن"
+    },
+    {
+      "label": "الطقس",
+      "table": "tx",
+      "column": "الطقس"
+    },
+    {
+      "label": "الفئة",
+      "table": "tx",
+      "column": "الفئة"
+    },
+    {
+      "label": "طلب عبر الإنترنت",
+      "table": "tx",
+      "column": "طلب عبر الإنترنت"
+    }
+  ],
+  "pages": [
+    {
+      "name": "ملف العملاء",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {tx}",
+          "sample": {
+            "value": "2,310"
+          }
+        },
+        {
+          "title": "عدد المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'عدد المعاملات' AS label, COUNT(DISTINCT [رقم المعاملة]) AS value FROM {tx}",
+          "sample": {
+            "value": "12,840"
+          }
+        },
+        {
+          "title": "المعاملات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'المعاملات لكل عميل' AS label, 1.0 * COUNT(DISTINCT [رقم المعاملة]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "5.6"
+          }
+        },
+        {
+          "title": "متوسط عمر العميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'متوسط عمر العميل' AS label, AVG(CAST([عمر العميل] AS FLOAT)) AS value FROM {tx}",
+          "sample": {
+            "value": "41.8",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "العملاء حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الجنس] AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {tx} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "آخر"
+            ],
+            "values": [
+              781,
+              767,
+              762
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                318,
+                446,
+                431,
+                422,
+                398,
+                295
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المبيعات حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [إجمالي السعر] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [إجمالي السعر] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [إجمالي السعر] ELSE 0 END) AS [آخر] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                98,
+                132,
+                129,
+                126,
+                117,
+                84
+              ],
+              [
+                96,
+                130,
+                127,
+                124,
+                119,
+                86
+              ],
+              [
+                97,
+                131,
+                128,
+                125,
+                118,
+                85
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب الفئة والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT [الفئة] AS [الفئة], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [إجمالي السعر] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [إجمالي السعر] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [إجمالي السعر] ELSE 0 END) AS [آخر] FROM {tx} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "إلكترونيات",
+              "أطعمة",
+              "زينة",
+              "ملابس"
+            ],
+            "series": [
+              [
+                151,
+                143,
+                141,
+                139,
+                140
+              ],
+              [
+                147,
+                149,
+                142,
+                140,
+                136
+              ],
+              [
+                148,
+                146,
+                141,
+                139,
+                138
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "العملاء حسب المقاطعة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [المقاطعة] AS [المقاطعة], COUNT(DISTINCT [رقم العميل]) AS [العملاء] FROM {tx} WHERE [المقاطعة] IS NOT NULL GROUP BY [المقاطعة] ORDER BY COUNT(DISTINCT [رقم العميل]) DESC",
+          "xKey": "المقاطعة",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الوسطى",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                412,
+                398,
+                386,
+                379,
+                361
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أداء العملاء حسب المقاطعة",
+          "type": "table",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT TOP 15 [المقاطعة] AS [المقاطعة], COUNT(DISTINCT [رقم العميل]) AS [العملاء], COUNT(DISTINCT [رقم المعاملة]) AS [المعاملات], SUM([إجمالي السعر]) AS [المبيعات], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا], SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) AS [المرتجعات] FROM {tx} WHERE [المقاطعة] IS NOT NULL GROUP BY [المقاطعة] ORDER BY COUNT(DISTINCT [رقم العميل]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المقاطعة",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "المرتجعات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الشرقية",
+                "412",
+                "2,380",
+                "398,400",
+                "3.4",
+                "1,026"
+              ],
+              [
+                "المنطقة الغربية",
+                "398",
+                "2,260",
+                "377,100",
+                "3.5",
+                "954"
+              ],
+              [
+                "المنطقة الوسطى",
+                "386",
+                "2,170",
+                "361,000",
+                "3.3",
+                "921"
+              ],
+              [
+                "المنطقة الشمالية",
+                "379",
+                "2,120",
+                "352,200",
+                "3.4",
+                "888"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الرضا والتوصيل",
+      "widgets": [
+        {
+          "title": "متوسط مدة التوصيل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'متوسط مدة التوصيل' AS label, AVG(CAST([مدة التوصيل] AS FLOAT)) AS value FROM {tx} WHERE [طريقة الشحن] <> N'استلام من المتجر'",
+          "sample": {
+            "value": "2.7",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط رضا العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'متوسط رضا العملاء' AS label, AVG(CAST([رضا العميل] AS FLOAT)) AS value FROM {tx}",
+          "sample": {
+            "value": "3.4",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "نسبة العملاء غير الراضين",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة العملاء غير الراضين' AS label, 100.0 * SUM(CASE WHEN [رضا العميل] <= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT([رضا العميل]), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "38.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة المرتجعات' AS label, 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "42.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "توزيع تقييمات الرضا",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT TOP 10 CAST([رضا العميل] AS INT) AS [التقييم], COUNT(*) AS [المعاملات] FROM {tx} WHERE [رضا العميل] IS NOT NULL GROUP BY CAST([رضا العميل] AS INT) ORDER BY CAST([رضا العميل] AS INT)",
+          "xKey": "التقييم",
+          "yKey": "المعاملات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                2510,
+                2430,
+                2560,
+                2620,
+                2720
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب مدة التوصيل",
+          "type": "line",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT TOP 20 CAST([مدة التوصيل] AS INT) AS [مدة التوصيل (يوم)], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا] FROM {tx} WHERE [مدة التوصيل] IS NOT NULL GROUP BY CAST([مدة التوصيل] AS INT) ORDER BY CAST([مدة التوصيل] AS INT)",
+          "xKey": "مدة التوصيل (يوم)",
+          "yKey": "متوسط الرضا",
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                3.6,
+                3.5,
+                3.5,
+                3.4,
+                3.3,
+                3.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعاملات حسب طريقة الشحن",
+          "type": "pie",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الشحن] AS label, COUNT(*) AS value FROM {tx} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "استلام من المتجر",
+              "سريع",
+              "خلال ليلة",
+              "عادي"
+            ],
+            "values": [
+              5130,
+              2600,
+              2570,
+              2540
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة التوصيل حسب طريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الشحن] AS [طريقة الشحن], AVG(CAST([مدة التوصيل] AS FLOAT)) AS [متوسط مدة التوصيل] FROM {tx} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY AVG(CAST([مدة التوصيل] AS FLOAT)) DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "متوسط مدة التوصيل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عادي",
+              "سريع",
+              "خلال ليلة",
+              "استلام من المتجر"
+            ],
+            "series": [
+              [
+                3.6,
+                2.9,
+                2.6,
+                0
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب طريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الشحن] AS [طريقة الشحن], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا] FROM {tx} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY AVG(CAST([رضا العميل] AS FLOAT)) DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "استلام من المتجر",
+              "خلال ليلة",
+              "سريع",
+              "عادي"
+            ],
+            "series": [
+              [
+                3.6,
+                3.5,
+                3.4,
+                3.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة المرتجعات حسب طريقة الشحن",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [طريقة الشحن] AS [طريقة الشحن], 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المرتجعات] FROM {tx} WHERE [طريقة الشحن] IS NOT NULL GROUP BY [طريقة الشحن] ORDER BY 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) DESC",
+          "xKey": "طريقة الشحن",
+          "yKey": "نسبة المرتجعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عادي",
+              "خلال ليلة",
+              "سريع",
+              "استلام من المتجر"
+            ],
+            "series": [
+              [
+                44.8,
+                43.6,
+                42.9,
+                41.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مستوى الرضا حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [رضا العميل] >= 4 THEN 1 ELSE 0 END) AS [راضٍ], SUM(CASE WHEN [رضا العميل] = 3 THEN 1 ELSE 0 END) AS [محايد], SUM(CASE WHEN [رضا العميل] <= 2 THEN 1 ELSE 0 END) AS [غير راضٍ] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "راضٍ",
+              "label": "راضٍ"
+            },
+            {
+              "key": "محايد",
+              "label": "محايد"
+            },
+            {
+              "key": "غير راضٍ",
+              "label": "غير راضٍ"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                690,
+                864,
+                842,
+                821,
+                803,
+                520
+              ],
+              [
+                342,
+                431,
+                420,
+                410,
+                398,
+                259
+              ],
+              [
+                698,
+                853,
+                829,
+                804,
+                768,
+                498
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب المناسبة",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT [المناسبة] AS [المناسبة], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا] FROM {tx} WHERE [المناسبة] IS NOT NULL GROUP BY [المناسبة] ORDER BY AVG(CAST([رضا العميل] AS FLOAT)) DESC",
+          "xKey": "المناسبة",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سوق الميلاد",
+              "بدون مناسبة",
+              "الجمعة السوداء"
+            ],
+            "series": [
+              [
+                3.5,
+                3.4,
+                3.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الرضا مقابل مدة التوصيل حسب الفئة",
+          "type": "scatter",
+          "span": 12,
+          "table": "tx",
+          "sql": "SELECT [الفئة] AS label, AVG(CAST([مدة التوصيل] AS FLOAT)) AS x, AVG(CAST([رضا العميل] AS FLOAT)) AS y FROM {tx} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة]",
+          "sample": {
+            "points": [
+              [
+                "ألعاب",
+                1.7,
+                3.4
+              ],
+              [
+                "إلكترونيات",
+                1.8,
+                3.5
+              ],
+              [
+                "ملابس",
+                1.6,
+                3.5
+              ],
+              [
+                "زينة",
+                1.9,
+                3.3
+              ],
+              [
+                "أطعمة",
+                1.5,
+                3.4
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الطقس والتغليف والعروض",
+      "widgets": [
+        {
+          "title": "نسبة الطلبات بتغليف هدية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة الطلبات بتغليف هدية' AS label, 100.0 * SUM(CASE WHEN [تغليف هدية] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "53.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المعاملات بعرض ترويجي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة المعاملات بعرض ترويجي' AS label, 100.0 * SUM(CASE WHEN [عرض ترويجي مطبق] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "47.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الخصم للمعاملة المخفّضة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'متوسط الخصم للمعاملة المخفّضة' AS label, AVG(CAST([قيمة الخصم] AS FLOAT)) AS value FROM {tx} WHERE [قيمة الخصم] > 0",
+          "sample": {
+            "value": "14.6"
+          }
+        },
+        {
+          "title": "نسبة الطلبات عبر الإنترنت",
+          "type": "kpi",
+          "span": 3,
+          "table": "tx",
+          "sql": "SELECT N'نسبة الطلبات عبر الإنترنت' AS label, 100.0 * SUM(CASE WHEN [طلب عبر الإنترنت] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {tx}",
+          "sample": {
+            "value": "58.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات حسب الطقس",
+          "type": "pie",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الطقس] AS label, SUM([إجمالي السعر]) AS value FROM {tx} WHERE [الطقس] IS NOT NULL GROUP BY [الطقس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مثلج",
+              "ممطر",
+              "مشمس"
+            ],
+            "values": [
+              0.74,
+              0.71,
+              0.69
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب الطقس والمناسبة",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الطقس] AS [الطقس], SUM(CASE WHEN [المناسبة] = N'الجمعة السوداء' THEN [إجمالي السعر] ELSE 0 END) AS [الجمعة السوداء], SUM(CASE WHEN [المناسبة] = N'سوق الميلاد' THEN [إجمالي السعر] ELSE 0 END) AS [سوق الميلاد], SUM(CASE WHEN [المناسبة] = N'بدون مناسبة' THEN [إجمالي السعر] ELSE 0 END) AS [بدون مناسبة] FROM {tx} WHERE [الطقس] IS NOT NULL GROUP BY [الطقس] ORDER BY SUM([إجمالي السعر]) DESC",
+          "xKey": "الطقس",
+          "series": [
+            {
+              "key": "الجمعة السوداء",
+              "label": "الجمعة السوداء"
+            },
+            {
+              "key": "سوق الميلاد",
+              "label": "سوق الميلاد"
+            },
+            {
+              "key": "بدون مناسبة",
+              "label": "بدون مناسبة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "مثلج",
+              "ممطر",
+              "مشمس"
+            ],
+            "series": [
+              [
+                301,
+                289,
+                270
+              ],
+              [
+                224,
+                219,
+                217
+              ],
+              [
+                215,
+                202,
+                203
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب الطقس",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الطقس] AS [الطقس], AVG(CAST([رضا العميل] AS FLOAT)) AS [متوسط الرضا] FROM {tx} WHERE [الطقس] IS NOT NULL GROUP BY [الطقس] ORDER BY AVG(CAST([رضا العميل] AS FLOAT)) DESC",
+          "xKey": "الطقس",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مشمس",
+              "مثلج",
+              "ممطر"
+            ],
+            "series": [
+              [
+                3.5,
+                3.4,
+                3.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة المرتجعات حسب الطقس",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الطقس] AS [الطقس], 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المرتجعات] FROM {tx} WHERE [الطقس] IS NOT NULL GROUP BY [الطقس] ORDER BY 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) DESC",
+          "xKey": "الطقس",
+          "yKey": "نسبة المرتجعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ممطر",
+              "مشمس",
+              "مثلج"
+            ],
+            "series": [
+              [
+                43.9,
+                42.7,
+                41.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلبات عبر الإنترنت والمتجر حسب الطقس",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الطقس] AS [الطقس], SUM(CASE WHEN [طلب عبر الإنترنت] = N'نعم' THEN 1 ELSE 0 END) AS [عبر الإنترنت], SUM(CASE WHEN [طلب عبر الإنترنت] = N'لا' THEN 1 ELSE 0 END) AS [من المتجر] FROM {tx} WHERE [الطقس] IS NOT NULL GROUP BY [الطقس] ORDER BY COUNT(*) DESC",
+          "xKey": "الطقس",
+          "series": [
+            {
+              "key": "عبر الإنترنت",
+              "label": "عبر الإنترنت"
+            },
+            {
+              "key": "من المتجر",
+              "label": "من المتجر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مثلج",
+              "ممطر",
+              "مشمس"
+            ],
+            "series": [
+              [
+                2560,
+                2490,
+                2440
+              ],
+              [
+                1810,
+                1790,
+                1750
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تغليف الهدايا حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [تغليف هدية] = N'نعم' THEN 1 ELSE 0 END) AS [بتغليف هدية], SUM(CASE WHEN [تغليف هدية] = N'لا' THEN 1 ELSE 0 END) AS [بدون تغليف] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "بتغليف هدية",
+              "label": "بتغليف هدية"
+            },
+            {
+              "key": "بدون تغليف",
+              "label": "بدون تغليف"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                920,
+                1149,
+                1112,
+                1084,
+                1039,
+                726
+              ],
+              [
+                810,
+                999,
+                979,
+                951,
+                930,
+                551
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "استخدام العروض حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "tx",
+          "sql": "SELECT [الجنس] AS [الجنس], SUM(CASE WHEN [عرض ترويجي مطبق] = N'نعم' THEN 1 ELSE 0 END) AS [بعرض ترويجي], SUM(CASE WHEN [عرض ترويجي مطبق] = N'لا' THEN 1 ELSE 0 END) AS [بدون عرض] FROM {tx} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "xKey": "الجنس",
+          "series": [
+            {
+              "key": "بعرض ترويجي",
+              "label": "بعرض ترويجي"
+            },
+            {
+              "key": "بدون عرض",
+              "label": "بدون عرض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "آخر"
+            ],
+            "series": [
+              [
+                2060,
+                2030,
+                2050
+              ],
+              [
+                2240,
+                2210,
+                2250
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الخصم حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], AVG(CASE WHEN [الجنس] = N'ذكر' THEN CAST([قيمة الخصم] AS FLOAT) END) AS [ذكر], AVG(CASE WHEN [الجنس] = N'أنثى' THEN CAST([قيمة الخصم] AS FLOAT) END) AS [أنثى], AVG(CASE WHEN [الجنس] = N'آخر' THEN CAST([قيمة الخصم] AS FLOAT) END) AS [آخر] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                6.4,
+                6.9,
+                7.1,
+                7.0,
+                6.8,
+                6.6
+              ],
+              [
+                6.7,
+                7.2,
+                6.9,
+                7.3,
+                7.0,
+                6.5
+              ],
+              [
+                6.6,
+                7.0,
+                7.2,
+                6.8,
+                7.1,
+                6.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة المرتجعات حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "tx",
+          "sql": "SELECT CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END AS [الفئة العمرية], 100.0 * SUM(CASE WHEN [مرتجع] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة المرتجعات] FROM {tx} WHERE [عمر العميل] IS NOT NULL GROUP BY CASE WHEN [عمر العميل] < 26 THEN N'18-25' WHEN [عمر العميل] < 36 THEN N'26-35' WHEN [عمر العميل] < 46 THEN N'36-45' WHEN [عمر العميل] < 56 THEN N'46-55' WHEN [عمر العميل] < 66 THEN N'56-65' ELSE N'66 فأكثر' END ORDER BY MIN([عمر العميل])",
+          "xKey": "الفئة العمرية",
+          "yKey": "نسبة المرتجعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-35",
+              "36-45",
+              "46-55",
+              "56-65",
+              "66 فأكثر"
+            ],
+            "series": [
+              [
+                40.8,
+                42.1,
+                42.9,
+                43.3,
+                43.8,
+                42.0
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    }
+  ]
+}

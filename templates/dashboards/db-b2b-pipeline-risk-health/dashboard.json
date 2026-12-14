@@ -1,0 +1,1111 @@
+{
+  "id": "db-b2b-pipeline-risk-health",
+  "category": "sales",
+  "name": "مخاطر خط المبيعات وصحة الصفقات",
+  "nameEn": "B2B Pipeline Risk & Deal Health",
+  "description": "تجاوز مهلة المراحل والإيراد المعرّض للخطر وثقة التوقع وعمر الصفقات المفتوحة وتعثّرها، ونسبة الفوز الفعلية مقابل الاحتمالية المعلنة حسب المرحلة والصناعة وفئة المنتج والمنطقة",
+  "descriptionEn": "Stage SLA breaches, revenue at risk, forecast confidence, open deal aging and stalling, and actual win rate versus stated probability by stage, industry, product category and region",
+  "similar": [
+    "db-b2b-sales-pipeline-deals",
+    "db-b2b-pipeline-rep-activity"
+  ],
+  "tables": [
+    {
+      "key": "deals",
+      "name": "صفقات خط المبيعات",
+      "grain": "صف لكل صفقة (من نظام إدارة علاقات العملاء)",
+      "columns": [
+        {
+          "name": "رقم الصفقة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الصفقة في نظام إدارة علاقات العملاء."
+        },
+        {
+          "name": "المندوب",
+          "type": "text",
+          "concept": "owner",
+          "note": "مندوب المبيعات المسؤول عن الصفقة."
+        },
+        {
+          "name": "دور المندوب",
+          "type": "text",
+          "note": "الدور الوظيفي للمندوب (مدير حسابات، تطوير أعمال…)."
+        },
+        {
+          "name": "أقدمية المندوب",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "أول"
+          ],
+          "note": "مستوى أقدمية المندوب."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية للعميل."
+        },
+        {
+          "name": "الصناعة",
+          "type": "text",
+          "note": "قطاع نشاط الشركة العميلة."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة المنتج أو الخدمة المعروضة."
+        },
+        {
+          "name": "المرحلة",
+          "type": "text",
+          "values": [
+            "عميل محتمل",
+            "مؤهلة",
+            "عرض سعر",
+            "تفاوض",
+            "تعاقد",
+            "إغلاق"
+          ],
+          "note": "المرحلة الحالية للصفقة (للمغلقة: المرحلة التي أُغلقت عندها)."
+        },
+        {
+          "name": "حالة الصفقة",
+          "type": "text",
+          "concept": "deal_status",
+          "values": [
+            "مفتوحة",
+            "مكسوبة",
+            "خاسرة"
+          ],
+          "note": "حالة الصفقة."
+        },
+        {
+          "name": "مستوى المخاطر",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "تصنيف مخاطر الصفقة كما يحسبه نظام المصدر."
+        },
+        {
+          "name": "قيمة الصفقة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الصفقة بعملة البيانات."
+        },
+        {
+          "name": "احتمالية الفوز",
+          "type": "number",
+          "note": "احتمالية الفوز المعلنة للصفقة (0–100)."
+        },
+        {
+          "name": "عدد الأنشطة",
+          "type": "number",
+          "note": "عدد أنشطة التواصل المسجّلة على الصفقة."
+        },
+        {
+          "name": "مهلة المرحلة بالأيام",
+          "type": "number",
+          "note": "المدة القصوى المسموحة للبقاء في المرحلة الحالية (مستهدف داخلي)."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إنشاء الصفقة."
+        },
+        {
+          "name": "تاريخ دخول المرحلة",
+          "type": "date",
+          "note": "تاريخ دخول الصفقة مرحلتها الحالية."
+        },
+        {
+          "name": "تاريخ آخر نشاط",
+          "type": "date",
+          "note": "تاريخ آخر نشاط تواصل مع العميل على الصفقة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "المنطقة",
+      "table": "deals",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الصناعة",
+      "table": "deals",
+      "column": "الصناعة"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "deals",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "المرحلة",
+      "table": "deals",
+      "column": "المرحلة"
+    },
+    {
+      "label": "مستوى المخاطر",
+      "table": "deals",
+      "column": "مستوى المخاطر"
+    },
+    {
+      "label": "المندوب",
+      "table": "deals",
+      "column": "المندوب"
+    },
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "deals",
+      "column": "تاريخ الإنشاء"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المخاطر والإيراد المعرّض",
+      "widgets": [
+        {
+          "title": "نسبة تجاوز مهلة المراحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة تجاوز مهلة المراحل' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) > [مهلة المرحلة بالأيام] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN 1 ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "27.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التجاوز",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط أيام التجاوز' AS label, AVG(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) > [مهلة المرحلة بالأيام] THEN CAST(DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) - [مهلة المرحلة بالأيام] AS FLOAT) END) AS value FROM {deals}",
+          "sample": {
+            "value": "64.2",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الإيراد المعرّض للخطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الإيراد المعرّض للخطر' AS label, SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([مستوى المخاطر] = N'مرتفع' OR [تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN [قيمة الصفقة] ELSE 0 END) AS value FROM {deals}",
+          "sample": {
+            "value": "186.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الإيراد المعرّض للخطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة الإيراد المعرّض للخطر' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([مستوى المخاطر] = N'مرتفع' OR [تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN [قيمة الصفقة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "45.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ثقة التوقع",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'ثقة التوقع' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] * [احتمالية الفوز] / 100.0 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "38.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة القيمة في المراحل المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة القيمة في المراحل المتأخرة' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [المرحلة] IN (N'تعاقد', N'إغلاق') THEN [قيمة الصفقة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "18.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الصفقات المفتوحة عالية المخاطر",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الصفقات المفتوحة عالية المخاطر' AS label, SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] = N'مرتفع' THEN 1 ELSE 0 END) AS value FROM {deals}",
+          "sample": {
+            "value": "1,872"
+          }
+        },
+        {
+          "title": "نسبة الصفقات المتعثرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة الصفقات المتعثرة' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN 1 ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "61.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تجاوز المهلة حسب المرحلة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [المرحلة], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) > [مهلة المرحلة بالأيام] THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN 1 ELSE 0 END), 0) AS [نسبة التجاوز] FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [المرحلة] IS NOT NULL GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'عميل محتمل' THEN 1 WHEN N'مؤهلة' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'تعاقد' THEN 5 WHEN N'إغلاق' THEN 6 ELSE 9 END",
+          "xKey": "المرحلة",
+          "yKey": "نسبة التجاوز",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "مؤهلة",
+              "عرض سعر",
+              "تفاوض",
+              "تعاقد",
+              "إغلاق"
+            ],
+            "series": [
+              [
+                18.2,
+                24.6,
+                29.3,
+                33.8,
+                22.1,
+                15.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد المعرّض للخطر والخط المرجّح حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [فئة المنتج], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([مستوى المخاطر] = N'مرتفع' OR [تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN [قيمة الصفقة] ELSE 0 END) AS [الإيراد المعرّض للخطر], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] * [احتمالية الفوز] / 100.0 ELSE 0 END) AS [الخط المرجّح] FROM {deals} WHERE [فئة المنتج] IS NOT NULL GROUP BY [فئة المنتج] ORDER BY [الإيراد المعرّض للخطر] DESC",
+          "xKey": "فئة المنتج",
+          "series": [
+            {
+              "key": "الإيراد المعرّض للخطر",
+              "label": "الإيراد المعرّض للخطر"
+            },
+            {
+              "key": "الخط المرجّح",
+              "label": "الخط المرجّح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الترحيل السحابي",
+              "منصات البيانات",
+              "خدمات التكامل",
+              "الأمن",
+              "التحليلات",
+              "الخدمات المهنية"
+            ],
+            "series": [
+              [
+                42.6,
+                30.1,
+                29.4,
+                28.8,
+                28.2,
+                27.8
+              ],
+              [
+                36.4,
+                26.3,
+                25.8,
+                25.1,
+                24.9,
+                24.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الإيراد المعرّض للخطر حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [الصناعة], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([مستوى المخاطر] = N'مرتفع' OR [تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN [قيمة الصفقة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END), 0) AS [نسبة الإيراد المعرّض للخطر] FROM {deals} WHERE [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY [نسبة الإيراد المعرّض للخطر] DESC",
+          "xKey": "الصناعة",
+          "yKey": "نسبة الإيراد المعرّض للخطر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "الخدمات المالية",
+              "التجزئة",
+              "التعليم",
+              "الرعاية الصحية",
+              "اللوجستيات",
+              "التصنيع"
+            ],
+            "series": [
+              [
+                49.2,
+                47.8,
+                46.1,
+                45.3,
+                44.0,
+                42.7,
+                41.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ثقة التوقع حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [المنطقة], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] * [احتمالية الفوز] / 100.0 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END), 0) AS [ثقة التوقع] FROM {deals} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY [ثقة التوقع] DESC",
+          "xKey": "المنطقة",
+          "yKey": "ثقة التوقع",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أوروبا",
+              "الشرق الأوسط",
+              "آسيا",
+              "أمريكا الشمالية"
+            ],
+            "series": [
+              [
+                40.6,
+                39.2,
+                38.1,
+                37.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الصفقات المفتوحة حسب مستوى المخاطر",
+          "type": "pie",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [مستوى المخاطر] AS label, COUNT(*) AS value FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] IS NOT NULL GROUP BY [مستوى المخاطر] ORDER BY CASE [مستوى المخاطر] WHEN N'مرتفع' THEN 1 WHEN N'متوسط' THEN 2 ELSE 3 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مرتفع",
+              "متوسط",
+              "منخفض"
+            ],
+            "values": [
+              1872,
+              1046,
+              1798
+            ]
+          }
+        },
+        {
+          "title": "الخط المفتوح حسب المنطقة ومستوى المخاطر",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [المنطقة], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] = N'مرتفع' THEN [قيمة الصفقة] ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] = N'متوسط' THEN [قيمة الصفقة] ELSE 0 END) AS [متوسط], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] = N'منخفض' THEN [قيمة الصفقة] ELSE 0 END) AS [منخفض] FROM {deals} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN [قيمة الصفقة] ELSE 0 END) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أوروبا",
+              "الشرق الأوسط",
+              "آسيا",
+              "أمريكا الشمالية"
+            ],
+            "series": [
+              [
+                98.4,
+                31.2,
+                27.3,
+                20.9
+              ],
+              [
+                52.1,
+                17.6,
+                15.1,
+                11.2
+              ],
+              [
+                77.9,
+                25.8,
+                20.7,
+                14.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "عمر الصفقات والتعثّر",
+      "widgets": [
+        {
+          "title": "متوسط عمر الصفقات المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط عمر الصفقات المفتوحة' AS label, AVG(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN CAST(DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) AS FLOAT) END) AS value FROM {deals}",
+          "sample": {
+            "value": "214",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط الأيام منذ آخر نشاط",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط الأيام منذ آخر نشاط' AS label, AVG(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN CAST(DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) AS FLOAT) END) AS value FROM {deals}",
+          "sample": {
+            "value": "96",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الصفقات المتعثرة (بلا نشاط 30 يومًا)",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'الصفقات المتعثرة (بلا نشاط 30 يومًا)' AS label, SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN 1 ELSE 0 END) AS value FROM {deals}",
+          "sample": {
+            "value": "2,915"
+          }
+        },
+        {
+          "title": "صفقات مفتوحة أقدم من 90 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'صفقات مفتوحة أقدم من 90 يومًا' AS label, SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) > 90 THEN 1 ELSE 0 END) AS value FROM {deals}",
+          "sample": {
+            "value": "3,340"
+          }
+        },
+        {
+          "title": "الصفقات المفتوحة حسب فئة العمر",
+          "type": "pie",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT label, value FROM (SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'0-30 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 60 THEN N'31-60 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 90 THEN N'61-90 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 180 THEN N'91-180 يومًا' ELSE N'أكثر من 180 يومًا' END AS label, COUNT(*) AS value FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [تاريخ الإنشاء] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 30 THEN N'0-30 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 60 THEN N'31-60 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 90 THEN N'61-90 يومًا' WHEN DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) <= 180 THEN N'91-180 يومًا' ELSE N'أكثر من 180 يومًا' END) s ORDER BY CASE label WHEN N'0-30 يومًا' THEN 1 WHEN N'31-60 يومًا' THEN 2 WHEN N'61-90 يومًا' THEN 3 WHEN N'91-180 يومًا' THEN 4 ELSE 5 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "0-30 يومًا",
+              "31-60 يومًا",
+              "61-90 يومًا",
+              "91-180 يومًا",
+              "أكثر من 180 يومًا"
+            ],
+            "values": [
+              412,
+              384,
+              580,
+              1236,
+              2104
+            ]
+          }
+        },
+        {
+          "title": "الصفقات المتعثرة حسب المرحلة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [المرحلة], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN 1 ELSE 0 END) AS [الصفقات المتعثرة] FROM {deals} WHERE [المرحلة] IS NOT NULL GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'عميل محتمل' THEN 1 WHEN N'مؤهلة' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'تعاقد' THEN 5 WHEN N'إغلاق' THEN 6 ELSE 9 END",
+          "xKey": "المرحلة",
+          "yKey": "الصفقات المتعثرة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "مؤهلة",
+              "عرض سعر",
+              "تفاوض",
+              "تعاقد",
+              "إغلاق"
+            ],
+            "series": [
+              [
+                742,
+                661,
+                604,
+                512,
+                231,
+                165
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الصفقات المتعثرة حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [الصناعة], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN 1 ELSE 0 END) AS [الصفقات المتعثرة] FROM {deals} WHERE [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY [الصفقات المتعثرة] DESC",
+          "xKey": "الصناعة",
+          "yKey": "الصفقات المتعثرة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "الخدمات المالية",
+              "التجزئة",
+              "التعليم",
+              "الرعاية الصحية",
+              "اللوجستيات",
+              "التصنيع"
+            ],
+            "series": [
+              [
+                512,
+                468,
+                431,
+                402,
+                388,
+                366,
+                348
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الصفقات المتعثرة حسب أقدمية المندوب",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [أقدمية المندوب], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) THEN 1 ELSE 0 END) AS [الصفقات المتعثرة] FROM {deals} WHERE [أقدمية المندوب] IS NOT NULL GROUP BY [أقدمية المندوب] ORDER BY [الصفقات المتعثرة] DESC",
+          "xKey": "أقدمية المندوب",
+          "yKey": "الصفقات المتعثرة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "متوسط",
+              "أول",
+              "مبتدئ"
+            ],
+            "series": [
+              [
+                1240,
+                962,
+                713
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الصفقات عالية المخاطر حسب دور المندوب",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 10 [دور المندوب], SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND [مستوى المخاطر] = N'مرتفع' THEN 1 ELSE 0 END) AS [الصفقات عالية المخاطر] FROM {deals} WHERE [دور المندوب] IS NOT NULL GROUP BY [دور المندوب] ORDER BY [الصفقات عالية المخاطر] DESC",
+          "xKey": "دور المندوب",
+          "yKey": "الصفقات عالية المخاطر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مدير حسابات",
+              "مدير حسابات المؤسسات",
+              "تطوير الأعمال",
+              "نجاح العملاء",
+              "تطوير المبيعات"
+            ],
+            "series": [
+              [
+                784,
+                452,
+                268,
+                231,
+                137
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عدد الأنشطة مقابل عمر الصفقة حسب الصناعة",
+          "type": "scatter",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 20 [الصناعة] AS label, AVG(CAST([عدد الأنشطة] AS FLOAT)) AS x, AVG(CAST(DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) AS FLOAT)) AS y FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "التقنية",
+                8.4,
+                236
+              ],
+              [
+                "الخدمات المالية",
+                9.1,
+                221
+              ],
+              [
+                "التجزئة",
+                7.2,
+                248
+              ],
+              [
+                "التعليم",
+                7.8,
+                204
+              ],
+              [
+                "الرعاية الصحية",
+                8.9,
+                198
+              ],
+              [
+                "اللوجستيات",
+                6.9,
+                231
+              ],
+              [
+                "التصنيع",
+                7.5,
+                212
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكبر الصفقات المتعثرة",
+          "type": "table",
+          "span": 12,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [رقم الصفقة], [المندوب], [المرحلة], [قيمة الصفقة], DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) AS [أيام منذ آخر نشاط], DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) AS [أيام في المرحلة], [مستوى المخاطر] FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND ([تاريخ آخر نشاط] IS NULL OR DATEDIFF(DAY, [تاريخ آخر نشاط], GETDATE()) > 30) ORDER BY [قيمة الصفقة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الصفقة",
+                "text"
+              ],
+              [
+                "المندوب",
+                "text"
+              ],
+              [
+                "المرحلة",
+                "text"
+              ],
+              [
+                "قيمة الصفقة",
+                "number"
+              ],
+              [
+                "أيام منذ آخر نشاط",
+                "number"
+              ],
+              [
+                "أيام في المرحلة",
+                "number"
+              ],
+              [
+                "مستوى المخاطر",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "D-4471",
+                "سارة أحمد",
+                "عميل محتمل",
+                "912,400",
+                "84",
+                "132",
+                "مرتفع"
+              ],
+              [
+                "D-2096",
+                "خالد العمري",
+                "تفاوض",
+                "874,100",
+                "67",
+                "158",
+                "مرتفع"
+              ],
+              [
+                "D-5310",
+                "نورة الحربي",
+                "عرض سعر",
+                "826,300",
+                "45",
+                "97",
+                "متوسط"
+              ],
+              [
+                "D-1188",
+                "فهد القحطاني",
+                "مؤهلة",
+                "790,800",
+                "121",
+                "186",
+                "مرتفع"
+              ],
+              [
+                "D-3652",
+                "ريم الزهراني",
+                "تعاقد",
+                "742,500",
+                "38",
+                "71",
+                "منخفض"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "دقة الاحتمالية وكفاءة المراحل",
+      "widgets": [
+        {
+          "title": "نسبة الفوز الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'نسبة الفوز الفعلية' AS label, 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "46.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الاحتمالية المعلنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط الاحتمالية المعلنة' AS label, AVG(CAST([احتمالية الفوز] AS FLOAT)) AS value FROM {deals}",
+          "sample": {
+            "value": "41.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "انحياز التوقع (نقطة مئوية)",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'انحياز التوقع (نقطة مئوية)' AS label, AVG(CAST([احتمالية الفوز] AS FLOAT)) - 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS value FROM {deals}",
+          "sample": {
+            "value": "-5.4"
+          }
+        },
+        {
+          "title": "متوسط أيام المرحلة الحالية",
+          "type": "kpi",
+          "span": 3,
+          "table": "deals",
+          "sql": "SELECT N'متوسط أيام المرحلة الحالية' AS label, AVG(CASE WHEN [حالة الصفقة] = N'مفتوحة' THEN CAST(DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) AS FLOAT) END) AS value FROM {deals}",
+          "sample": {
+            "value": "118",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الفوز الفعلية مقابل الاحتمالية المعلنة حسب المرحلة",
+          "type": "bar",
+          "span": 8,
+          "table": "deals",
+          "sql": "SELECT [المرحلة], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز الفعلية], AVG(CAST([احتمالية الفوز] AS FLOAT)) AS [الاحتمالية المعلنة] FROM {deals} WHERE [المرحلة] IS NOT NULL GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'عميل محتمل' THEN 1 WHEN N'مؤهلة' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'تعاقد' THEN 5 WHEN N'إغلاق' THEN 6 ELSE 9 END",
+          "xKey": "المرحلة",
+          "series": [
+            {
+              "key": "نسبة الفوز الفعلية",
+              "label": "نسبة الفوز الفعلية"
+            },
+            {
+              "key": "الاحتمالية المعلنة",
+              "label": "الاحتمالية المعلنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "مؤهلة",
+              "عرض سعر",
+              "تفاوض",
+              "تعاقد",
+              "إغلاق"
+            ],
+            "series": [
+              [
+                42.3,
+                44.8,
+                46.1,
+                47.9,
+                49.6,
+                51.2
+              ],
+              [
+                12,
+                28,
+                48,
+                64,
+                82,
+                91
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام المرحلة الحالية حسب المرحلة",
+          "type": "bar",
+          "span": 4,
+          "table": "deals",
+          "sql": "SELECT [المرحلة], AVG(CAST(DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) AS FLOAT)) AS [متوسط الأيام] FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [المرحلة] IS NOT NULL GROUP BY [المرحلة] ORDER BY CASE [المرحلة] WHEN N'عميل محتمل' THEN 1 WHEN N'مؤهلة' THEN 2 WHEN N'عرض سعر' THEN 3 WHEN N'تفاوض' THEN 4 WHEN N'تعاقد' THEN 5 WHEN N'إغلاق' THEN 6 ELSE 9 END",
+          "xKey": "المرحلة",
+          "yKey": "متوسط الأيام",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عميل محتمل",
+              "مؤهلة",
+              "عرض سعر",
+              "تفاوض",
+              "تعاقد",
+              "إغلاق"
+            ],
+            "series": [
+              [
+                96,
+                108,
+                124,
+                142,
+                131,
+                88
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الفوز الفعلية حسب الصناعة",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [الصناعة], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز] FROM {deals} WHERE [الصناعة] IS NOT NULL GROUP BY [الصناعة] ORDER BY [نسبة الفوز] DESC",
+          "xKey": "الصناعة",
+          "yKey": "نسبة الفوز",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التقنية",
+              "الخدمات المالية",
+              "التجزئة",
+              "التعليم",
+              "الرعاية الصحية",
+              "اللوجستيات",
+              "التصنيع"
+            ],
+            "series": [
+              [
+                49.8,
+                48.6,
+                47.4,
+                46.9,
+                45.7,
+                45.1,
+                44.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الفوز الفعلية مقابل الاحتمالية حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "deals",
+          "sql": "SELECT [فئة المنتج], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مكسوبة' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الصفقة] IN (N'مكسوبة', N'خاسرة') THEN 1 ELSE 0 END), 0) AS [نسبة الفوز الفعلية], AVG(CAST([احتمالية الفوز] AS FLOAT)) AS [الاحتمالية المعلنة] FROM {deals} WHERE [فئة المنتج] IS NOT NULL GROUP BY [فئة المنتج] ORDER BY [نسبة الفوز الفعلية] DESC",
+          "xKey": "فئة المنتج",
+          "series": [
+            {
+              "key": "نسبة الفوز الفعلية",
+              "label": "نسبة الفوز الفعلية"
+            },
+            {
+              "key": "الاحتمالية المعلنة",
+              "label": "الاحتمالية المعلنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الترحيل السحابي",
+              "منصات البيانات",
+              "خدمات التكامل",
+              "الأمن",
+              "التحليلات",
+              "الخدمات المهنية"
+            ],
+            "series": [
+              [
+                50.4,
+                48.9,
+                47.6,
+                46.2,
+                45.8,
+                44.3
+              ],
+              [
+                42.1,
+                41.8,
+                41.2,
+                40.9,
+                41.5,
+                40.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صحة الخط حسب الصناعة والمرحلة",
+          "type": "table",
+          "span": 12,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [الصناعة], [المرحلة], AVG(CAST(DATEDIFF(DAY, [تاريخ الإنشاء], GETDATE()) AS FLOAT)) AS [متوسط عمر الصفقة], SUM([قيمة الصفقة] * [احتمالية الفوز] / 100.0) AS [الخط المرجّح], 100.0 * SUM(CASE WHEN [حالة الصفقة] = N'مفتوحة' AND DATEDIFF(DAY, [تاريخ دخول المرحلة], GETDATE()) > [مهلة المرحلة بالأيام] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة تجاوز المهلة], 100.0 * SUM(CASE WHEN [مستوى المخاطر] = N'مرتفع' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة عالية المخاطر] FROM {deals} WHERE [حالة الصفقة] = N'مفتوحة' AND [الصناعة] IS NOT NULL GROUP BY [الصناعة], [المرحلة] ORDER BY [الخط المرجّح] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصناعة",
+                "text"
+              ],
+              [
+                "المرحلة",
+                "text"
+              ],
+              [
+                "متوسط عمر الصفقة",
+                "number"
+              ],
+              [
+                "الخط المرجّح",
+                "number"
+              ],
+              [
+                "نسبة تجاوز المهلة",
+                "number"
+              ],
+              [
+                "نسبة عالية المخاطر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التقنية",
+                "تفاوض",
+                "246",
+                "12,840,000",
+                "34.2",
+                "41.8"
+              ],
+              [
+                "الخدمات المالية",
+                "عرض سعر",
+                "218",
+                "11,460,000",
+                "28.7",
+                "37.5"
+              ],
+              [
+                "التقنية",
+                "تعاقد",
+                "201",
+                "9,870,000",
+                "21.4",
+                "29.6"
+              ],
+              [
+                "الخدمات المالية",
+                "تفاوض",
+                "237",
+                "9,120,000",
+                "31.9",
+                "40.2"
+              ],
+              [
+                "التجزئة",
+                "مؤهلة",
+                "189",
+                "4,380,000",
+                "25.1",
+                "38.4"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

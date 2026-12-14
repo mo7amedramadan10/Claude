@@ -1,0 +1,556 @@
+{
+  "id": "db-multi-country-brand-sales",
+  "category": "sales",
+  "name": "المبيعات والأرباح حسب الدولة والعلامة التجارية",
+  "nameEn": "Sales and Profit by Country and Brand",
+  "description": "إجمالي المبيعات والأرباح ونموها السنوي، واتجاهها الشهري مقابل السنة السابقة، وأعلى العلامات التجارية، والمبيعات والأرباح حسب المنطقة والدولة",
+  "descriptionEn": "Total sales and profit with year-over-year growth, monthly trend vs the previous year, top brands, and sales and profit by region and country",
+  "similar": [],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "بنود المبيعات",
+      "grain": "صف لكل بند في طلب بيع (من نظام المبيعات)",
+      "columns": [
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ الطلب."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة أو القارة."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة البيع."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "العلامة التجارية للمنتج المباع."
+        },
+        {
+          "name": "المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة مبيعات البند بعملة البيانات."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للبند؛ الربح = المبيعات − التكلفة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "sales",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "المنطقة",
+      "table": "sales",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "العلامة التجارية",
+      "table": "sales",
+      "column": "العلامة التجارية"
+    }
+  ],
+  "pages": [
+    {
+      "name": "اتجاه المبيعات والأرباح",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "2.21",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "نمو المبيعات السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو المبيعات السنوي' AS label, (SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END), 0) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "-4.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "فرق المبيعات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'فرق المبيعات عن السنة السابقة' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "-96.5",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مبيعات السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'مبيعات السنة السابقة' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "2.31",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "إجمالي الأرباح",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إجمالي الأرباح' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "1.25",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "نمو الأرباح السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الأرباح السنوي' AS label, (SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END), 0) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "-5.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "فرق الأرباح عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'فرق الأرباح عن السنة السابقة' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "-73.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أرباح السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'أرباح السنة السابقة' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "1.32",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "المبيعات حسب الشهر مقابل السنة السابقة",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT MONTH(s.[تاريخ الطلب]) AS [الشهر], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS [مبيعات السنة الحالية], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END) AS [مبيعات السنة السابقة] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx WHERE YEAR(s.[تاريخ الطلب]) IN (mx.y, mx.y - 1) GROUP BY MONTH(s.[تاريخ الطلب]) ORDER BY MONTH(s.[تاريخ الطلب])",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مبيعات السنة الحالية",
+              "label": "مبيعات السنة الحالية"
+            },
+            {
+              "key": "مبيعات السنة السابقة",
+              "label": "مبيعات السنة السابقة"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                156,
+                159,
+                157,
+                190,
+                201,
+                197,
+                195,
+                192,
+                187,
+                190,
+                191,
+                198
+              ],
+              [
+                160,
+                164,
+                159,
+                195,
+                194,
+                200,
+                209,
+                204,
+                198,
+                192,
+                209,
+                222
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الأرباح حسب الشهر مقابل السنة السابقة",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT MONTH(s.[تاريخ الطلب]) AS [الشهر], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS [أرباح السنة الحالية], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS [أرباح السنة السابقة] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx WHERE YEAR(s.[تاريخ الطلب]) IN (mx.y, mx.y - 1) GROUP BY MONTH(s.[تاريخ الطلب]) ORDER BY MONTH(s.[تاريخ الطلب])",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "أرباح السنة الحالية",
+              "label": "أرباح السنة الحالية"
+            },
+            {
+              "key": "أرباح السنة السابقة",
+              "label": "أرباح السنة السابقة"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                88,
+                89,
+                88,
+                108,
+                114,
+                112,
+                110,
+                108,
+                105,
+                107,
+                108,
+                112
+              ],
+              [
+                91,
+                94,
+                90,
+                112,
+                111,
+                115,
+                120,
+                117,
+                113,
+                110,
+                121,
+                128
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "العلامات والمواقع",
+      "widgets": [
+        {
+          "title": "أعلى 10 علامات تجارية مبيعًا",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 s.[العلامة التجارية] AS [العلامة التجارية], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS [المبيعات], (SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y - 1 THEN s.[المبيعات] ELSE 0 END), 0) AS [النمو السنوي ٪] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx GROUP BY s.[العلامة التجارية] ORDER BY SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "العلامة التجارية",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "النمو السنوي ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العلامة أ",
+                "442,000,000",
+                "-13.8"
+              ],
+              [
+                "العلامة ب",
+                "398,000,000",
+                "1.9"
+              ],
+              [
+                "العلامة ج",
+                "351,000,000",
+                "14.7"
+              ],
+              [
+                "العلامة د",
+                "264,000,000",
+                "8.6"
+              ],
+              [
+                "العلامة هـ",
+                "219,000,000",
+                "-9.4"
+              ],
+              [
+                "العلامة و",
+                "152,000,000",
+                "-11.2"
+              ],
+              [
+                "العلامة ز",
+                "141,000,000",
+                "-10.5"
+              ],
+              [
+                "العلامة ح",
+                "124,000,000",
+                "-3.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حصة العلامات التجارية من المبيعات",
+          "type": "pie",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 s.[العلامة التجارية] AS label, SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx GROUP BY s.[العلامة التجارية] ORDER BY SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ",
+              "العلامة و",
+              "العلامة ز",
+              "العلامة ح",
+              "العلامة ط",
+              "العلامة ي"
+            ],
+            "values": [
+              442,
+              398,
+              351,
+              264,
+              219,
+              152,
+              141,
+              124,
+              106,
+              13
+            ]
+          }
+        },
+        {
+          "title": "المبيعات والأرباح حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[المنطقة] AS [المنطقة], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS [المبيعات], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS [الأرباح] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx GROUP BY s.[المنطقة] ORDER BY SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الأرباح",
+              "label": "الأرباح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أمريكا الشمالية",
+              "أوروبا",
+              "آسيا",
+              "الشرق الأوسط",
+              "أوقيانوسيا",
+              "أمريكا الجنوبية"
+            ],
+            "series": [
+              [
+                712,
+                604,
+                431,
+                236,
+                132,
+                95
+              ],
+              [
+                401,
+                342,
+                245,
+                133,
+                75,
+                54
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[الدولة] AS [الدولة], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS [المبيعات] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx GROUP BY s.[الدولة] ORDER BY SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) DESC",
+          "xKey": "الدولة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                524,
+                287,
+                241,
+                198,
+                163,
+                142
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب المنطقة والعلامة التجارية",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[المنطقة] AS [المنطقة], s.[العلامة التجارية] AS [العلامة التجارية], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) AS [المبيعات], SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN (s.[المبيعات] - s.[التكلفة]) ELSE 0 END) AS [الأرباح] FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الطلب])) AS y FROM {sales}) mx GROUP BY s.[المنطقة], s.[العلامة التجارية] ORDER BY SUM(CASE WHEN YEAR(s.[تاريخ الطلب]) = mx.y THEN s.[المبيعات] ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "العلامة التجارية",
+                "text"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الأرباح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أمريكا الشمالية",
+                "العلامة أ",
+                "151,200,000",
+                "85,300,000"
+              ],
+              [
+                "أوروبا",
+                "العلامة ب",
+                "118,400,000",
+                "66,900,000"
+              ],
+              [
+                "أمريكا الشمالية",
+                "العلامة ج",
+                "104,700,000",
+                "59,100,000"
+              ],
+              [
+                "آسيا",
+                "العلامة أ",
+                "96,300,000",
+                "54,400,000"
+              ],
+              [
+                "أوروبا",
+                "العلامة د",
+                "71,800,000",
+                "40,500,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

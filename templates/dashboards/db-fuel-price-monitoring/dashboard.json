@@ -1,0 +1,1060 @@
+{
+  "id": "db-fuel-price-monitoring",
+  "category": "other",
+  "name": "أسعار الوقود ومبيعاته",
+  "nameEn": "Fuel Prices and Sales Monitoring",
+  "description": "متابعة أسعار الوقود: آخر سعر وأعلاه وأدناه ومتوسطه وتغيره السنوي والربعي والشهري، ونطاق السعر حسب المنطقة والمحافظة والعلامة التجارية، مع المبيعات والمعاملات حسب المنتج والوردية والشركة والمدينة",
+  "descriptionEn": "Fuel price monitoring: last, highest, lowest and average price with yearly, quarterly and monthly change, price ranges by region, province and brand, plus sales and transactions by product, shift, company and city",
+  "similar": [],
+  "tables": [
+    {
+      "key": "prices",
+      "name": "سجلات أسعار الوقود",
+      "grain": "سجل سعر أو عملية بيع واحدة في محطة لكل صف (من نظام رصد أسعار الوقود)",
+      "columns": [
+        {
+          "name": "رقم السجل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لسجل السعر أو عملية البيع في المحطة."
+        },
+        {
+          "name": "تاريخ السعر",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل السعر أو عملية البيع."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "values": [
+            "بنزين 95/98",
+            "بنزين ممتاز 95",
+            "ديزل درجة 2",
+            "ديزل درجة 3",
+            "غاز طبيعي مضغوط"
+          ],
+          "note": "نوع الوقود المسعَّر."
+        },
+        {
+          "name": "الوردية",
+          "type": "text",
+          "values": [
+            "نهارية",
+            "ليلية"
+          ],
+          "note": "الوردية التي سُجّل فيها السعر."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية الكبرى للمحطة."
+        },
+        {
+          "name": "المحافظة",
+          "type": "text",
+          "note": "المحافظة أو المقاطعة التي تقع فيها المحطة."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة المحطة."
+        },
+        {
+          "name": "الشركة المشغّلة",
+          "type": "text",
+          "concept": "company",
+          "note": "الشركة التي تشغّل المحطة."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "علامة الوقود التي ترفعها المحطة."
+        },
+        {
+          "name": "المحطة",
+          "type": "text",
+          "note": "معرّف المحطة أو البائع."
+        },
+        {
+          "name": "السعر",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر اللتر (أو الوحدة) في السجل بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ السعر",
+      "table": "prices",
+      "column": "تاريخ السعر"
+    },
+    {
+      "label": "المنتج",
+      "table": "prices",
+      "column": "المنتج"
+    },
+    {
+      "label": "الوردية",
+      "table": "prices",
+      "column": "الوردية"
+    },
+    {
+      "label": "المنطقة",
+      "table": "prices",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المحافظة",
+      "table": "prices",
+      "column": "المحافظة"
+    },
+    {
+      "label": "الشركة المشغّلة",
+      "table": "prices",
+      "column": "الشركة المشغّلة"
+    },
+    {
+      "label": "العلامة التجارية",
+      "table": "prices",
+      "column": "العلامة التجارية"
+    }
+  ],
+  "pages": [
+    {
+      "name": "حركة الأسعار",
+      "widgets": [
+        {
+          "title": "آخر سعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'آخر سعر' AS label, AVG([السعر] * 1.0) AS value FROM {prices} WHERE [تاريخ السعر] = (SELECT MAX([تاريخ السعر]) FROM {prices})",
+          "sample": {
+            "value": "412.6"
+          }
+        },
+        {
+          "title": "متوسط السعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'متوسط السعر' AS label, AVG([السعر] * 1.0) AS value FROM {prices}",
+          "sample": {
+            "value": "286.4"
+          }
+        },
+        {
+          "title": "أعلى سعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'أعلى سعر' AS label, MAX([السعر]) AS value FROM {prices}",
+          "sample": {
+            "value": "905.0"
+          }
+        },
+        {
+          "title": "أدنى سعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'أدنى سعر' AS label, MIN([السعر]) AS value FROM {prices}",
+          "sample": {
+            "value": "12.5"
+          }
+        },
+        {
+          "title": "وسيط السعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT TOP 1 N'وسيط السعر' AS label, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY [السعر]) OVER () AS value FROM {prices} WHERE [السعر] IS NOT NULL",
+          "sample": {
+            "value": "301.0"
+          }
+        },
+        {
+          "title": "الانحراف المعياري للسعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'الانحراف المعياري للسعر' AS label, STDEV([السعر]) AS value FROM {prices}",
+          "sample": {
+            "value": "98.7"
+          }
+        },
+        {
+          "title": "عدد سجلات الأسعار",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'عدد سجلات الأسعار' AS label, COUNT(DISTINCT [رقم السجل]) AS value FROM {prices}",
+          "sample": {
+            "value": "41,260"
+          }
+        },
+        {
+          "title": "عدد المحطات",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'عدد المحطات' AS label, COUNT(DISTINCT [المحطة]) AS value FROM {prices}",
+          "sample": {
+            "value": "2,874"
+          }
+        },
+        {
+          "title": "أعلى وأدنى ومتوسط السعر حسب السنة",
+          "type": "line",
+          "span": 8,
+          "table": "prices",
+          "sql": "SELECT YEAR([تاريخ السعر]) AS [السنة], MIN([السعر]) AS [أدنى سعر], AVG([السعر] * 1.0) AS [متوسط السعر], MAX([السعر]) AS [أعلى سعر] FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY YEAR([تاريخ السعر]) ORDER BY YEAR([تاريخ السعر])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "أدنى سعر",
+              "label": "أدنى سعر"
+            },
+            {
+              "key": "متوسط السعر",
+              "label": "متوسط السعر"
+            },
+            {
+              "key": "أعلى سعر",
+              "label": "أعلى سعر"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                11,
+                14,
+                18,
+                22,
+                31,
+                36
+              ],
+              [
+                48,
+                62,
+                88,
+                131,
+                214,
+                352
+              ],
+              [
+                92,
+                118,
+                171,
+                268,
+                455,
+                905
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط السعر حسب المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "prices",
+          "sql": "SELECT [المنتج] AS label, AVG([السعر] * 1.0) AS value FROM {prices} GROUP BY [المنتج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ديزل درجة 3",
+              "بنزين ممتاز 95",
+              "ديزل درجة 2",
+              "بنزين 95/98",
+              "غاز طبيعي مضغوط"
+            ],
+            "values": [
+              372.4,
+              341.8,
+              296.1,
+              274.5,
+              147.2
+            ]
+          }
+        },
+        {
+          "title": "التغير السنوي في متوسط السعر",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT [السنة], [نسبة التغير] FROM (SELECT p AS [السنة], (a - LAG(a) OVER (ORDER BY p)) * 100.0 / NULLIF(LAG(a) OVER (ORDER BY p), 0) AS [نسبة التغير] FROM (SELECT YEAR([تاريخ السعر]) AS p, AVG([السعر] * 1.0) AS a FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY YEAR([تاريخ السعر])) s) x WHERE [نسبة التغير] IS NOT NULL ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "نسبة التغير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                29.2,
+                41.9,
+                48.9,
+                63.4,
+                64.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير الربعي في متوسط السعر",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT [الربع], [نسبة التغير] FROM (SELECT p AS [الربع], (a - LAG(a) OVER (ORDER BY p)) * 100.0 / NULLIF(LAG(a) OVER (ORDER BY p), 0) AS [نسبة التغير] FROM (SELECT CAST(YEAR([تاريخ السعر]) AS varchar(4)) + N'-ر' + CAST(DATEPART(QUARTER, [تاريخ السعر]) AS varchar(1)) AS p, AVG([السعر] * 1.0) AS a FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY CAST(YEAR([تاريخ السعر]) AS varchar(4)) + N'-ر' + CAST(DATEPART(QUARTER, [تاريخ السعر]) AS varchar(1))) s) x WHERE [نسبة التغير] IS NOT NULL ORDER BY [الربع]",
+          "xKey": "الربع",
+          "yKey": "نسبة التغير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023-ر1",
+              "2023-ر2",
+              "2023-ر3",
+              "2023-ر4",
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4"
+            ],
+            "series": [
+              [
+                12.4,
+                8.1,
+                -3.6,
+                19.7,
+                25.2,
+                6.3,
+                33.8,
+                -2.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير الشهري في متوسط السعر",
+          "type": "bar",
+          "span": 12,
+          "table": "prices",
+          "sql": "SELECT [الشهر], [نسبة التغير] FROM (SELECT p AS [الشهر], (a - LAG(a) OVER (ORDER BY p)) * 100.0 / NULLIF(LAG(a) OVER (ORDER BY p), 0) AS [نسبة التغير] FROM (SELECT CONVERT(char(7), [تاريخ السعر], 126) AS p, AVG([السعر] * 1.0) AS a FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ السعر], 126)) s) x WHERE [نسبة التغير] IS NOT NULL ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "نسبة التغير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                4.2,
+                6.8,
+                -1.9,
+                3.1,
+                12.6,
+                2.4,
+                -5.3,
+                7.7,
+                9.1,
+                1.2,
+                -0.8,
+                5.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسعار حسب الموقع والعلامة",
+      "widgets": [
+        {
+          "title": "نطاق السعر حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [المنطقة], MIN([السعر]) AS [أدنى سعر], AVG([السعر] * 1.0) AS [متوسط السعر], MAX([السعر]) AS [أعلى سعر] FROM {prices} GROUP BY [المنطقة] ORDER BY [متوسط السعر] DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "أدنى سعر",
+              "label": "أدنى سعر"
+            },
+            {
+              "key": "متوسط السعر",
+              "label": "متوسط السعر"
+            },
+            {
+              "key": "أعلى سعر",
+              "label": "أعلى سعر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الشمالية",
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الجنوبية",
+              "منطقة الساحل"
+            ],
+            "series": [
+              [
+                13,
+                14,
+                12.5,
+                15,
+                16,
+                18
+              ],
+              [
+                301,
+                292,
+                288,
+                279,
+                270,
+                263
+              ],
+              [
+                905,
+                820,
+                760,
+                742,
+                701,
+                655
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نطاق السعر حسب المحافظة",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [المحافظة], MIN([السعر]) AS [أدنى سعر], AVG([السعر] * 1.0) AS [متوسط السعر], MAX([السعر]) AS [أعلى سعر] FROM {prices} GROUP BY [المحافظة] ORDER BY [متوسط السعر] DESC",
+          "xKey": "المحافظة",
+          "series": [
+            {
+              "key": "أدنى سعر",
+              "label": "أدنى سعر"
+            },
+            {
+              "key": "متوسط السعر",
+              "label": "متوسط السعر"
+            },
+            {
+              "key": "أعلى سعر",
+              "label": "أعلى سعر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المحافظة أ",
+              "المحافظة ب",
+              "المحافظة ج",
+              "المحافظة د",
+              "المحافظة هـ",
+              "المحافظة و"
+            ],
+            "series": [
+              [
+                14,
+                13,
+                12.5,
+                16,
+                15,
+                18
+              ],
+              [
+                318,
+                304,
+                297,
+                286,
+                275,
+                262
+              ],
+              [
+                905,
+                860,
+                790,
+                744,
+                690,
+                640
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نطاق السعر حسب العلامة التجارية",
+          "type": "bar",
+          "span": 12,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [العلامة التجارية], MIN([السعر]) AS [أدنى سعر], AVG([السعر] * 1.0) AS [متوسط السعر], MAX([السعر]) AS [أعلى سعر] FROM {prices} GROUP BY [العلامة التجارية] ORDER BY [متوسط السعر] DESC",
+          "xKey": "العلامة التجارية",
+          "series": [
+            {
+              "key": "أدنى سعر",
+              "label": "أدنى سعر"
+            },
+            {
+              "key": "متوسط السعر",
+              "label": "متوسط السعر"
+            },
+            {
+              "key": "أعلى سعر",
+              "label": "أعلى سعر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ",
+              "العلامة و",
+              "العلامة ز",
+              "العلامة ح"
+            ],
+            "series": [
+              [
+                21,
+                19,
+                17,
+                24,
+                18,
+                22,
+                25,
+                26
+              ],
+              [
+                334,
+                321,
+                307,
+                298,
+                289,
+                276,
+                262,
+                248
+              ],
+              [
+                905,
+                870,
+                810,
+                760,
+                720,
+                690,
+                640,
+                600
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط السعر حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [المدينة], AVG([السعر] * 1.0) AS [متوسط السعر] FROM {prices} GROUP BY [المدينة] ORDER BY [متوسط السعر] DESC",
+          "xKey": "المدينة",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و"
+            ],
+            "series": [
+              [
+                338.2,
+                324.7,
+                311.5,
+                302.9,
+                296.4,
+                288.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط السعر حسب الوردية والمنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT [المنتج], AVG(CASE WHEN [الوردية] = N'نهارية' THEN [السعر] * 1.0 END) AS [نهارية], AVG(CASE WHEN [الوردية] = N'ليلية' THEN [السعر] * 1.0 END) AS [ليلية] FROM {prices} GROUP BY [المنتج] ORDER BY [المنتج]",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "نهارية",
+              "label": "نهارية"
+            },
+            {
+              "key": "ليلية",
+              "label": "ليلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بنزين 95/98",
+              "بنزين ممتاز 95",
+              "ديزل درجة 2",
+              "ديزل درجة 3",
+              "غاز طبيعي مضغوط"
+            ],
+            "series": [
+              [
+                276.1,
+                343.2,
+                297.4,
+                373.0,
+                148.5
+              ],
+              [
+                272.8,
+                340.1,
+                294.7,
+                371.6,
+                145.9
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المبيعات والمعاملات",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([السعر]) AS value FROM {prices}",
+          "sample": {
+            "value": "11.82",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'عدد المعاملات' AS label, COUNT(DISTINCT [رقم السجل]) AS value FROM {prices}",
+          "sample": {
+            "value": "41,260"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, AVG([السعر] * 1.0) AS value FROM {prices}",
+          "sample": {
+            "value": "286.4"
+          }
+        },
+        {
+          "title": "نمو المبيعات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "prices",
+          "sql": "SELECT N'نمو المبيعات عن السنة السابقة' AS label, SUM(CASE WHEN YEAR([تاريخ السعر]) = y.m THEN [السعر] ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN YEAR([تاريخ السعر]) = y.m - 1 THEN [السعر] ELSE 0 END), 0) - 100 AS value FROM {prices} CROSS JOIN (SELECT MAX(YEAR([تاريخ السعر])) AS m FROM {prices}) y",
+          "sample": {
+            "value": "119.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "اتجاه المبيعات الشهري",
+          "type": "line",
+          "span": 8,
+          "table": "prices",
+          "sql": "SELECT CONVERT(char(7), [تاريخ السعر], 126) AS [الشهر], SUM([السعر]) AS [المبيعات] FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ السعر], 126) ORDER BY CONVERT(char(7), [تاريخ السعر], 126)",
+          "xKey": "الشهر",
+          "yKey": "المبيعات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                0.61,
+                0.74,
+                0.92,
+                1.08,
+                1.21,
+                1.37
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب السنة",
+          "type": "bar",
+          "span": 4,
+          "table": "prices",
+          "sql": "SELECT YEAR([تاريخ السعر]) AS [السنة], SUM([السعر]) AS [المبيعات] FROM {prices} WHERE [تاريخ السعر] IS NOT NULL GROUP BY YEAR([تاريخ السعر]) ORDER BY YEAR([تاريخ السعر])",
+          "xKey": "السنة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                0.18,
+                0.41,
+                0.77,
+                1.32,
+                2.86,
+                6.28
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "prices",
+          "sql": "SELECT [المنطقة] AS label, SUM([السعر]) AS value FROM {prices} GROUP BY [المنطقة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الشمالية",
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الجنوبية",
+              "منطقة الساحل"
+            ],
+            "values": [
+              4.62,
+              3.18,
+              1.21,
+              1.04,
+              0.95,
+              0.82
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "prices",
+          "sql": "SELECT [المنتج] AS label, SUM([السعر]) AS value FROM {prices} GROUP BY [المنتج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ديزل درجة 3",
+              "بنزين ممتاز 95",
+              "ديزل درجة 2",
+              "بنزين 95/98",
+              "غاز طبيعي مضغوط"
+            ],
+            "values": [
+              3.21,
+              2.86,
+              2.71,
+              2.47,
+              0.57
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب الوردية",
+          "type": "pie",
+          "span": 4,
+          "table": "prices",
+          "sql": "SELECT [الوردية] AS label, SUM([السعر]) AS value FROM {prices} GROUP BY [الوردية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "نهارية",
+              "ليلية"
+            ],
+            "values": [
+              5.97,
+              5.85
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب المحافظة",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [المحافظة], SUM([السعر]) AS [المبيعات] FROM {prices} GROUP BY [المحافظة] ORDER BY [المبيعات] DESC",
+          "xKey": "المحافظة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المحافظة أ",
+              "المحافظة ب",
+              "المحافظة ج",
+              "المحافظة د",
+              "المحافظة هـ",
+              "المحافظة و"
+            ],
+            "series": [
+              [
+                3.42,
+                1.67,
+                1.58,
+                1.12,
+                0.88,
+                0.61
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 شركات مشغّلة مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 10 [الشركة المشغّلة], SUM([السعر]) AS [المبيعات] FROM {prices} GROUP BY [الشركة المشغّلة] ORDER BY [المبيعات] DESC",
+          "xKey": "الشركة المشغّلة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشركة أ",
+              "الشركة ب",
+              "الشركة ج",
+              "الشركة د",
+              "الشركة هـ",
+              "الشركة و",
+              "الشركة ز",
+              "الشركة ح"
+            ],
+            "series": [
+              [
+                512.4,
+                398.1,
+                171.6,
+                124.9,
+                51.3,
+                47.8,
+                41.2,
+                36.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "حصة العلامات التجارية من المبيعات",
+          "type": "treemap",
+          "span": 6,
+          "table": "prices",
+          "sql": "SELECT TOP 10 [العلامة التجارية] AS label, SUM([السعر]) AS value FROM {prices} GROUP BY [العلامة التجارية] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ",
+              "العلامة و",
+              "العلامة ز",
+              "العلامة ح"
+            ],
+            "values": [
+              4.18,
+              2.61,
+              1.52,
+              1.09,
+              1.03,
+              0.36,
+              0.29,
+              0.21
+            ]
+          }
+        },
+        {
+          "title": "مؤشرات المدن",
+          "type": "table",
+          "span": 12,
+          "table": "prices",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], COUNT(*) AS [المعاملات], SUM([السعر]) AS [المبيعات], AVG([السعر] * 1.0) AS [متوسط قيمة المعاملة], COUNT(DISTINCT [المحطة]) AS [عدد المحطات] FROM {prices} GROUP BY [المدينة] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "متوسط قيمة المعاملة",
+                "number"
+              ],
+              [
+                "عدد المحطات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "1,742",
+                "498,310",
+                "286.1",
+                "214"
+              ],
+              [
+                "المدينة ب",
+                "1,516",
+                "467,920",
+                "308.7",
+                "187"
+              ],
+              [
+                "المدينة ج",
+                "866",
+                "241,580",
+                "279.0",
+                "103"
+              ],
+              [
+                "المدينة د",
+                "621",
+                "189,440",
+                "305.1",
+                "76"
+              ],
+              [
+                "المدينة هـ",
+                "548",
+                "151,770",
+                "277.0",
+                "68"
+              ],
+              [
+                "المدينة و",
+                "402",
+                "126,630",
+                "315.0",
+                "51"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

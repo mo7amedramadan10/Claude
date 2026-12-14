@@ -1,0 +1,1518 @@
+{
+  "id": "db-inventory-stock-health",
+  "category": "supply",
+  "name": "صحة المخزون وإعادة التموين",
+  "nameEn": "Inventory Stock Health & Replenishment",
+  "description": "كمية المخزون وقيمته ونسبة النفاد وما دون نقطة إعادة الطلب وزمن التوريد ومعدل الدوران حسب الفئة والدولة والمورد وموقع التخزين وحركة المخزون، مع اتجاه إعادة التموين والمنتجات الأعلى قيمة وعجزًا",
+  "descriptionEn": "Stock quantity and value, stockout and below-reorder rates, lead time and turnover by category, country, supplier, storage location and stock movement, with replenishment trends and the highest-value and largest-deficit products",
+  "similar": [],
+  "tables": [
+    {
+      "key": "stock",
+      "name": "أرصدة المخزون",
+      "grain": "رصيد منتج واحد في موقع تخزين لكل صف (من نظام المخزون)",
+      "columns": [
+        {
+          "name": "رقم المنتج",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف المنتج (رمز الصنف)."
+        },
+        {
+          "name": "اسم المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "concept": "supplier",
+          "note": "المورد الرئيسي للمنتج."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة المستودع الذي يُخزَّن فيه المنتج."
+        },
+        {
+          "name": "موقع المستودع",
+          "type": "text",
+          "note": "موقع التخزين داخل المستودع (الممر والرف)."
+        },
+        {
+          "name": "تاريخ السجل",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ لقطة رصيد المخزون."
+        },
+        {
+          "name": "تاريخ آخر إعادة تموين",
+          "type": "date",
+          "note": "تاريخ آخر استلام لإعادة تموين المنتج."
+        },
+        {
+          "name": "الكمية المتاحة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "الرصيد المتاح بالوحدات."
+        },
+        {
+          "name": "سعر الوحدة",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر الوحدة بعملة البيانات."
+        },
+        {
+          "name": "نقطة إعادة الطلب",
+          "type": "number",
+          "note": "الرصيد الذي يجب عنده إعادة الطلب."
+        },
+        {
+          "name": "الحد الأدنى للطلب",
+          "type": "number",
+          "note": "أقل كمية تُطلب من المورد في أمر الشراء."
+        },
+        {
+          "name": "أيام التوريد",
+          "type": "number",
+          "note": "زمن التوريد بالأيام من الطلب حتى الاستلام."
+        },
+        {
+          "name": "معدل الدوران",
+          "type": "number",
+          "note": "معدل دوران المخزون كما يحسبه نظام المخزون."
+        },
+        {
+          "name": "حركة المخزون",
+          "type": "text",
+          "values": [
+            "سريعة الحركة",
+            "متوسطة الحركة",
+            "بطيئة الحركة"
+          ],
+          "note": "تصنيف سرعة حركة المنتج."
+        },
+        {
+          "name": "مستوى المخزون",
+          "type": "text",
+          "values": [
+            "مرتفع",
+            "متوسط",
+            "منخفض"
+          ],
+          "note": "مستوى الرصيد كما يصنّفه نظام المخزون."
+        },
+        {
+          "name": "حالة التوفر",
+          "type": "text",
+          "values": [
+            "متوفر",
+            "نافد"
+          ],
+          "note": "هل المنتج متوفر في المخزون."
+        },
+        {
+          "name": "حالة المنتج",
+          "type": "text",
+          "values": [
+            "نشط",
+            "متوقف"
+          ],
+          "note": "هل المنتج نشط أم متوقف التداول."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ السجل",
+      "table": "stock",
+      "column": "تاريخ السجل"
+    },
+    {
+      "label": "الدولة",
+      "table": "stock",
+      "column": "الدولة"
+    },
+    {
+      "label": "الفئة",
+      "table": "stock",
+      "column": "الفئة"
+    },
+    {
+      "label": "المورد",
+      "table": "stock",
+      "column": "المورد"
+    },
+    {
+      "label": "حركة المخزون",
+      "table": "stock",
+      "column": "حركة المخزون"
+    },
+    {
+      "label": "مستوى المخزون",
+      "table": "stock",
+      "column": "مستوى المخزون"
+    },
+    {
+      "label": "حالة التوفر",
+      "table": "stock",
+      "column": "حالة التوفر"
+    },
+    {
+      "label": "حالة المنتج",
+      "table": "stock",
+      "column": "حالة المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المخزون",
+      "widgets": [
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [رقم المنتج]) AS value FROM {stock}",
+          "sample": {
+            "value": "4,620"
+          }
+        },
+        {
+          "title": "إجمالي الكمية المتاحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'إجمالي الكمية المتاحة' AS label, SUM([الكمية المتاحة]) AS value FROM {stock}",
+          "sample": {
+            "value": "2.37",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة المخزون",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'قيمة المخزون' AS label, SUM([الكمية المتاحة] * [سعر الوحدة]) AS value FROM {stock}",
+          "sample": {
+            "value": "1.18",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "متوسط زمن التوريد",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'متوسط زمن التوريد' AS label, AVG([أيام التوريد]) AS value FROM {stock}",
+          "sample": {
+            "value": "14.3",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة المنتجات النافدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'نسبة المنتجات النافدة' AS label, 100.0 * SUM(CASE WHEN [حالة التوفر] = N'نافد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {stock}",
+          "sample": {
+            "value": "16.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة ما دون نقطة إعادة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'نسبة ما دون نقطة إعادة الطلب' AS label, 100.0 * SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {stock}",
+          "sample": {
+            "value": "5.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط سعر الوحدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'متوسط سعر الوحدة' AS label, AVG([سعر الوحدة]) AS value FROM {stock}",
+          "sample": {
+            "value": "486.2"
+          }
+        },
+        {
+          "title": "متوسط معدل الدوران",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'متوسط معدل الدوران' AS label, AVG([معدل الدوران]) AS value FROM {stock}",
+          "sample": {
+            "value": "23.8"
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب الشهر",
+          "type": "bar",
+          "span": 8,
+          "table": "stock",
+          "sql": "SELECT x.[الشهر], x.[الكمية المتاحة] FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ السجل], 126) AS [الشهر], SUM([الكمية المتاحة]) AS [الكمية المتاحة] FROM {stock} WHERE [تاريخ السجل] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ السجل], 126) ORDER BY CONVERT(char(7), [تاريخ السجل], 126) DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "الكمية المتاحة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                188,
+                172,
+                203,
+                181,
+                176,
+                195,
+                190,
+                199,
+                184,
+                187,
+                193,
+                201
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المنتجات حسب حالة التوفر",
+          "type": "pie",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [حالة التوفر] AS label, COUNT(*) AS value FROM {stock} WHERE [حالة التوفر] IS NOT NULL GROUP BY [حالة التوفر] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "متوفر",
+              "نافد"
+            ],
+            "values": [
+              3862,
+              758
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], SUM([الكمية المتاحة]) AS [الكمية المتاحة] FROM {stock} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [الكمية المتاحة] DESC",
+          "xKey": "الفئة",
+          "yKey": "الكمية المتاحة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنزل والحديقة",
+              "الكتب",
+              "المستلزمات المكتبية",
+              "الرياضة",
+              "الألعاب",
+              "الملابس",
+              "الإلكترونيات"
+            ],
+            "series": [
+              [
+                361,
+                354,
+                349,
+                342,
+                333,
+                322,
+                309
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([الكمية المتاحة]) AS [الكمية المتاحة] FROM {stock} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [الكمية المتاحة] DESC",
+          "xKey": "الدولة",
+          "yKey": "الكمية المتاحة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                262,
+                251,
+                247,
+                246,
+                239,
+                233
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب حركة المخزون",
+          "type": "pie",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [حركة المخزون] AS label, SUM([الكمية المتاحة]) AS value FROM {stock} WHERE [حركة المخزون] IS NOT NULL GROUP BY [حركة المخزون] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "سريعة الحركة",
+              "متوسطة الحركة",
+              "بطيئة الحركة"
+            ],
+            "values": [
+              812,
+              788,
+              770
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المنتجات حسب مستوى المخزون",
+          "type": "pie",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [مستوى المخزون] AS label, COUNT(*) AS value FROM {stock} WHERE [مستوى المخزون] IS NOT NULL GROUP BY [مستوى المخزون] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "متوسط",
+              "منخفض",
+              "مرتفع"
+            ],
+            "values": [
+              1874,
+              1381,
+              1365
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قيمة المخزون حسب الفئة ومستوى المخزون",
+          "type": "bar",
+          "span": 8,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], SUM(CASE WHEN [مستوى المخزون] = N'مرتفع' THEN [الكمية المتاحة] * [سعر الوحدة] ELSE 0 END) AS [مرتفع], SUM(CASE WHEN [مستوى المخزون] = N'متوسط' THEN [الكمية المتاحة] * [سعر الوحدة] ELSE 0 END) AS [متوسط], SUM(CASE WHEN [مستوى المخزون] = N'منخفض' THEN [الكمية المتاحة] * [سعر الوحدة] ELSE 0 END) AS [منخفض] FROM {stock} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([الكمية المتاحة] * [سعر الوحدة]) DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "مرتفع",
+              "label": "مرتفع"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "منخفض",
+              "label": "منخفض"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المنزل والحديقة",
+              "الكتب",
+              "المستلزمات المكتبية",
+              "الرياضة",
+              "الألعاب",
+              "الملابس",
+              "الإلكترونيات"
+            ],
+            "series": [
+              [
+                88.1,
+                87.4,
+                84.2,
+                86.9,
+                83.8,
+                76.1,
+                77.9
+              ],
+              [
+                71.3,
+                69.8,
+                70.9,
+                62.4,
+                59.7,
+                68.2,
+                58.6
+              ],
+              [
+                16.8,
+                15.9,
+                16.4,
+                14.7,
+                15.1,
+                13.8,
+                12.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المخزون حسب الفئة ومستوى المخزون",
+          "type": "table",
+          "span": 12,
+          "table": "stock",
+          "sql": "SELECT [الفئة] AS [الفئة], COUNT(DISTINCT [رقم المنتج]) AS [عدد المنتجات], SUM([الكمية المتاحة]) AS [الكمية المتاحة], 100.0 * SUM(CASE WHEN [مستوى المخزون] = N'مرتفع' THEN [الكمية المتاحة] ELSE 0 END) / NULLIF(SUM([الكمية المتاحة]), 0) AS [مرتفع ٪], 100.0 * SUM(CASE WHEN [مستوى المخزون] = N'متوسط' THEN [الكمية المتاحة] ELSE 0 END) / NULLIF(SUM([الكمية المتاحة]), 0) AS [متوسط ٪], 100.0 * SUM(CASE WHEN [مستوى المخزون] = N'منخفض' THEN [الكمية المتاحة] ELSE 0 END) / NULLIF(SUM([الكمية المتاحة]), 0) AS [منخفض ٪] FROM {stock} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [الكمية المتاحة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "عدد المنتجات",
+                "number"
+              ],
+              [
+                "الكمية المتاحة",
+                "number"
+              ],
+              [
+                "مرتفع ٪",
+                "number"
+              ],
+              [
+                "متوسط ٪",
+                "number"
+              ],
+              [
+                "منخفض ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنزل والحديقة",
+                "702",
+                "361,400",
+                "50.2",
+                "40.6",
+                "9.2"
+              ],
+              [
+                "الكتب",
+                "694",
+                "354,100",
+                "51.8",
+                "39.3",
+                "8.9"
+              ],
+              [
+                "المستلزمات المكتبية",
+                "689",
+                "349,200",
+                "48.7",
+                "42.0",
+                "9.3"
+              ],
+              [
+                "الرياضة",
+                "655",
+                "342,600",
+                "53.1",
+                "38.4",
+                "8.5"
+              ],
+              [
+                "الألعاب",
+                "641",
+                "333,800",
+                "50.9",
+                "40.2",
+                "8.9"
+              ],
+              [
+                "الملابس",
+                "632",
+                "322,300",
+                "47.6",
+                "43.3",
+                "9.1"
+              ],
+              [
+                "الإلكترونيات",
+                "607",
+                "309,100",
+                "51.4",
+                "38.8",
+                "9.8"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "إعادة الطلب والتموين",
+      "widgets": [
+        {
+          "title": "منتجات تحتاج الطلب الآن",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'منتجات تحتاج الطلب الآن' AS label, SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN 1 ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "241"
+          }
+        },
+        {
+          "title": "منتجات يُخطط لإعادة طلبها",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'منتجات يُخطط لإعادة طلبها' AS label, SUM(CASE WHEN [الكمية المتاحة] > [نقطة إعادة الطلب] AND [الكمية المتاحة] <= [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) THEN 1 ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "63"
+          }
+        },
+        {
+          "title": "منتجات لا تحتاج إعادة طلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'منتجات لا تحتاج إعادة طلب' AS label, SUM(CASE WHEN [الكمية المتاحة] > [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) THEN 1 ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "4,316"
+          }
+        },
+        {
+          "title": "عجز المخزون عن نقطة إعادة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'عجز المخزون عن نقطة إعادة الطلب' AS label, SUM(CASE WHEN [الكمية المتاحة] < [نقطة إعادة الطلب] THEN [نقطة إعادة الطلب] - [الكمية المتاحة] ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "7,480",
+            "unit": "وحدة"
+          }
+        },
+        {
+          "title": "الحد الأدنى لإعادة التموين",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'الحد الأدنى لإعادة التموين' AS label, SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN [الحد الأدنى للطلب] ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "6,915",
+            "unit": "وحدة"
+          }
+        },
+        {
+          "title": "الكمية المطلوب طلبها",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'الكمية المطلوب طلبها' AS label, SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) - [الكمية المتاحة] ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "14,395",
+            "unit": "وحدة"
+          }
+        },
+        {
+          "title": "متوسط نقطة إعادة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'متوسط نقطة إعادة الطلب' AS label, AVG([نقطة إعادة الطلب]) AS value FROM {stock}",
+          "sample": {
+            "value": "51.6"
+          }
+        },
+        {
+          "title": "نسبة المنتجات المتوفرة",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'نسبة المنتجات المتوفرة' AS label, 100.0 * SUM(CASE WHEN [حالة التوفر] = N'متوفر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {stock}",
+          "sample": {
+            "value": 83.6,
+            "target": 95
+          }
+        },
+        {
+          "title": "المنتجات حسب الفئة وحالة إعادة الطلب",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN 1 ELSE 0 END) AS [اطلب الآن], SUM(CASE WHEN [الكمية المتاحة] > [نقطة إعادة الطلب] AND [الكمية المتاحة] <= [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) THEN 1 ELSE 0 END) AS [خطط لإعادة الطلب] FROM {stock} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [اطلب الآن] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "اطلب الآن",
+              "label": "اطلب الآن"
+            },
+            {
+              "key": "خطط لإعادة الطلب",
+              "label": "خطط لإعادة الطلب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنزل والحديقة",
+              "الكتب",
+              "المستلزمات المكتبية",
+              "الرياضة",
+              "الألعاب",
+              "الملابس",
+              "الإلكترونيات"
+            ],
+            "series": [
+              [
+                43,
+                40,
+                35,
+                33,
+                31,
+                30,
+                29
+              ],
+              [
+                11,
+                8,
+                12,
+                9,
+                10,
+                7,
+                6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المنتجات حسب الدولة وحالة إعادة الطلب",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM(CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN 1 ELSE 0 END) AS [اطلب الآن], SUM(CASE WHEN [الكمية المتاحة] > [نقطة إعادة الطلب] AND [الكمية المتاحة] <= [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) THEN 1 ELSE 0 END) AS [خطط لإعادة الطلب] FROM {stock} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [اطلب الآن] DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "اطلب الآن",
+              "label": "اطلب الآن"
+            },
+            {
+              "key": "خطط لإعادة الطلب",
+              "label": "خطط لإعادة الطلب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                31,
+                29,
+                27,
+                24,
+                22,
+                20
+              ],
+              [
+                8,
+                6,
+                7,
+                5,
+                6,
+                4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط أيام التوريد حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], AVG([أيام التوريد]) AS [متوسط أيام التوريد] FROM {stock} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [متوسط أيام التوريد] DESC",
+          "xKey": "الفئة",
+          "yKey": "متوسط أيام التوريد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإلكترونيات",
+              "المستلزمات المكتبية",
+              "الكتب",
+              "الملابس",
+              "المنزل والحديقة",
+              "الرياضة",
+              "الألعاب"
+            ],
+            "series": [
+              [
+                15.4,
+                15.1,
+                14.6,
+                14.4,
+                14.2,
+                13.9,
+                13.7
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام التوريد حسب حالة التوفر",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 5 [حالة التوفر] AS [حالة التوفر], AVG([أيام التوريد]) AS [متوسط أيام التوريد] FROM {stock} WHERE [حالة التوفر] IS NOT NULL GROUP BY [حالة التوفر] ORDER BY [متوسط أيام التوريد] DESC",
+          "xKey": "حالة التوفر",
+          "yKey": "متوسط أيام التوريد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "نافد",
+              "متوفر"
+            ],
+            "series": [
+              [
+                15.8,
+                14.0
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام التوريد الشهري",
+          "type": "line",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT x.[الشهر], x.[متوسط أيام التوريد] FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) AS [الشهر], AVG([أيام التوريد]) AS [متوسط أيام التوريد] FROM {stock} WHERE [تاريخ آخر إعادة تموين] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) ORDER BY CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "متوسط أيام التوريد",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                15.6,
+                14.2,
+                13.4,
+                12.8,
+                13.1,
+                14.0,
+                15.3,
+                14.7,
+                16.2,
+                15.5,
+                13.9,
+                14.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "اتجاه إعادة التموين الشهري",
+          "type": "bar",
+          "span": 8,
+          "table": "stock",
+          "sql": "SELECT x.[الشهر], x.[المنتجات المعاد تموينها] FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) AS [الشهر], COUNT(*) AS [المنتجات المعاد تموينها] FROM {stock} WHERE [تاريخ آخر إعادة تموين] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) ORDER BY CONVERT(char(7), [تاريخ آخر إعادة تموين], 126) DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المنتجات المعاد تموينها",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                142,
+                151,
+                168,
+                174,
+                171,
+                180,
+                163,
+                149,
+                138,
+                126,
+                112,
+                97
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المنتجات عجزًا عن نقطة إعادة الطلب",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [اسم المنتج] AS [المنتج], SUM(CASE WHEN [الكمية المتاحة] < [نقطة إعادة الطلب] THEN [نقطة إعادة الطلب] - [الكمية المتاحة] ELSE 0 END) AS [العجز] FROM {stock} WHERE [اسم المنتج] IS NOT NULL AND [الكمية المتاحة] < [نقطة إعادة الطلب] GROUP BY [اسم المنتج] ORDER BY [العجز] DESC",
+          "xKey": "المنتج",
+          "yKey": "العجز",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                94,
+                88,
+                85,
+                81,
+                77,
+                72
+              ]
+            ],
+            "unit": "وحدة"
+          }
+        },
+        {
+          "title": "المنتجات التي تحتاج إعادة طلب",
+          "type": "table",
+          "span": 12,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [اسم المنتج] AS [المنتج], [الفئة] AS [الفئة], [المورد] AS [المورد], [أيام التوريد] AS [أيام التوريد], [الكمية المتاحة] AS [الكمية المتاحة], [نقطة إعادة الطلب] AS [نقطة إعادة الطلب], [الحد الأدنى للطلب] AS [الحد الأدنى للطلب], CASE WHEN [الكمية المتاحة] <= [نقطة إعادة الطلب] THEN [نقطة إعادة الطلب] + ISNULL([الحد الأدنى للطلب], 0) - [الكمية المتاحة] ELSE 0 END AS [الكمية المطلوب طلبها], [تاريخ آخر إعادة تموين] AS [آخر إعادة تموين] FROM {stock} WHERE [الكمية المتاحة] <= [نقطة إعادة الطلب] ORDER BY [نقطة إعادة الطلب] - [الكمية المتاحة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "المورد",
+                "text"
+              ],
+              [
+                "أيام التوريد",
+                "number"
+              ],
+              [
+                "الكمية المتاحة",
+                "number"
+              ],
+              [
+                "نقطة إعادة الطلب",
+                "number"
+              ],
+              [
+                "الحد الأدنى للطلب",
+                "number"
+              ],
+              [
+                "الكمية المطلوب طلبها",
+                "number"
+              ],
+              [
+                "آخر إعادة تموين",
+                "date"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "الكتب",
+                "المورد ج",
+                "18",
+                "3",
+                "97",
+                "36",
+                "130",
+                "2025-06-14"
+              ],
+              [
+                "المنتج ب",
+                "الإلكترونيات",
+                "المورد أ",
+                "22",
+                "6",
+                "94",
+                "41",
+                "129",
+                "2025-03-02"
+              ],
+              [
+                "المنتج ج",
+                "الألعاب",
+                "المورد هـ",
+                "9",
+                "11",
+                "96",
+                "28",
+                "113",
+                "2025-08-21"
+              ],
+              [
+                "المنتج د",
+                "الرياضة",
+                "المورد ب",
+                "16",
+                "14",
+                "95",
+                "33",
+                "114",
+                "2025-05-09"
+              ],
+              [
+                "المنتج هـ",
+                "الملابس",
+                "المورد د",
+                "12",
+                "19",
+                "96",
+                "25",
+                "102",
+                "2025-01-27"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الموردون ومواقع التخزين",
+      "widgets": [
+        {
+          "title": "عدد الموردين",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'عدد الموردين' AS label, COUNT(DISTINCT [المورد]) AS value FROM {stock}",
+          "sample": {
+            "value": "48"
+          }
+        },
+        {
+          "title": "عدد مواقع التخزين",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'عدد مواقع التخزين' AS label, COUNT(DISTINCT [موقع المستودع]) AS value FROM {stock}",
+          "sample": {
+            "value": "962"
+          }
+        },
+        {
+          "title": "متوسط الكمية لكل موقع تخزين",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'متوسط الكمية لكل موقع تخزين' AS label, SUM([الكمية المتاحة]) / NULLIF(COUNT(DISTINCT [موقع المستودع]), 0) AS value FROM {stock}",
+          "sample": {
+            "value": "2,464"
+          }
+        },
+        {
+          "title": "المنتجات المتوقفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "stock",
+          "sql": "SELECT N'المنتجات المتوقفة' AS label, SUM(CASE WHEN [حالة المنتج] = N'متوقف' THEN 1 ELSE 0 END) AS value FROM {stock}",
+          "sample": {
+            "value": "731"
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], SUM([الكمية المتاحة]) AS [الكمية المتاحة] FROM {stock} WHERE [المورد] IS NOT NULL GROUP BY [المورد] ORDER BY [الكمية المتاحة] DESC",
+          "xKey": "المورد",
+          "yKey": "الكمية المتاحة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ",
+              "المورد و"
+            ],
+            "series": [
+              [
+                54.2,
+                52.8,
+                51.1,
+                50.6,
+                49.9,
+                49.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد المنتجات حسب المورد",
+          "type": "bar",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], COUNT(DISTINCT [رقم المنتج]) AS [عدد المنتجات] FROM {stock} WHERE [المورد] IS NOT NULL GROUP BY [المورد] ORDER BY [عدد المنتجات] DESC",
+          "xKey": "المورد",
+          "yKey": "عدد المنتجات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المورد ب",
+              "المورد أ",
+              "المورد د",
+              "المورد ج",
+              "المورد و",
+              "المورد هـ"
+            ],
+            "series": [
+              [
+                118,
+                114,
+                111,
+                109,
+                108,
+                106
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المنتجات حسب حالة المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [حالة المنتج] AS label, COUNT(*) AS value FROM {stock} WHERE [حالة المنتج] IS NOT NULL GROUP BY [حالة المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "نشط",
+              "متوقف"
+            ],
+            "values": [
+              3889,
+              731
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الكمية المتاحة حسب موقع التخزين",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [موقع المستودع] AS [موقع التخزين], SUM([الكمية المتاحة]) AS [الكمية المتاحة] FROM {stock} WHERE [موقع المستودع] IS NOT NULL GROUP BY [موقع المستودع] ORDER BY [الكمية المتاحة] DESC",
+          "xKey": "موقع التخزين",
+          "yKey": "الكمية المتاحة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الممر 04 - الرف 07",
+              "الممر 11 - الرف 02",
+              "الممر 09 - الرف 15",
+              "الممر 02 - الرف 10",
+              "الممر 17 - الرف 05"
+            ],
+            "series": [
+              [
+                7820,
+                7610,
+                7240,
+                6980,
+                6710
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة المخزون حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([الكمية المتاحة] * [سعر الوحدة]) AS [قيمة المخزون] FROM {stock} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [قيمة المخزون] DESC",
+          "xKey": "الدولة",
+          "yKey": "قيمة المخزون",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                131.6,
+                124.8,
+                122.3,
+                120.9,
+                118.4,
+                115.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط معدل الدوران حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], AVG([معدل الدوران]) AS [متوسط معدل الدوران] FROM {stock} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [متوسط معدل الدوران] DESC",
+          "xKey": "الدولة",
+          "yKey": "متوسط معدل الدوران",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة ج",
+              "الدولة أ",
+              "الدولة هـ",
+              "الدولة ب",
+              "الدولة و",
+              "الدولة د"
+            ],
+            "series": [
+              [
+                24.9,
+                24.6,
+                24.1,
+                23.7,
+                23.2,
+                22.8
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أغلى المنتجات سعرًا",
+          "type": "bar",
+          "span": 6,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [اسم المنتج] AS [المنتج], MAX([سعر الوحدة]) AS [سعر الوحدة] FROM {stock} WHERE [اسم المنتج] IS NOT NULL GROUP BY [اسم المنتج] ORDER BY [سعر الوحدة] DESC",
+          "xKey": "المنتج",
+          "yKey": "سعر الوحدة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ"
+            ],
+            "series": [
+              [
+                989.4,
+                986.1,
+                983.7,
+                981.2,
+                978.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المنتجات قيمة في المخزون",
+          "type": "table",
+          "span": 12,
+          "table": "stock",
+          "sql": "SELECT TOP 10 [اسم المنتج] AS [المنتج], [الفئة] AS [الفئة], [سعر الوحدة] AS [سعر الوحدة], [الكمية المتاحة] AS [الكمية المتاحة], [الكمية المتاحة] * [سعر الوحدة] AS [قيمة المخزون], [مستوى المخزون] AS [مستوى المخزون], [أيام التوريد] AS [أيام التوريد], [المورد] AS [المورد] FROM {stock} ORDER BY [الكمية المتاحة] * [سعر الوحدة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "سعر الوحدة",
+                "number"
+              ],
+              [
+                "الكمية المتاحة",
+                "number"
+              ],
+              [
+                "قيمة المخزون",
+                "number"
+              ],
+              [
+                "مستوى المخزون",
+                "text"
+              ],
+              [
+                "أيام التوريد",
+                "number"
+              ],
+              [
+                "المورد",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "الكتب",
+                "972.4",
+                "978",
+                "951,007",
+                "مرتفع",
+                "11",
+                "المورد ب"
+              ],
+              [
+                "المنتج ب",
+                "الرياضة",
+                "968.7",
+                "974",
+                "943,514",
+                "مرتفع",
+                "24",
+                "المورد هـ"
+              ],
+              [
+                "المنتج ج",
+                "الإلكترونيات",
+                "961.3",
+                "979",
+                "941,113",
+                "مرتفع",
+                "8",
+                "المورد أ"
+              ],
+              [
+                "المنتج د",
+                "الألعاب",
+                "959.8",
+                "966",
+                "927,167",
+                "مرتفع",
+                "19",
+                "المورد د"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ملخص المخزون حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "stock",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT(DISTINCT [رقم المنتج]) AS [عدد المنتجات], SUM(CASE WHEN [حالة المنتج] = N'متوقف' THEN 1 ELSE 0 END) AS [المتوقفة], SUM(CASE WHEN [مستوى المخزون] = N'منخفض' THEN 1 ELSE 0 END) AS [مخزون منخفض], SUM([الكمية المتاحة]) AS [الكمية المتاحة], AVG([معدل الدوران]) AS [متوسط معدل الدوران], AVG([أيام التوريد]) AS [متوسط أيام التوريد] FROM {stock} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [الكمية المتاحة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "عدد المنتجات",
+                "number"
+              ],
+              [
+                "المتوقفة",
+                "number"
+              ],
+              [
+                "مخزون منخفض",
+                "number"
+              ],
+              [
+                "الكمية المتاحة",
+                "number"
+              ],
+              [
+                "متوسط معدل الدوران",
+                "number"
+              ],
+              [
+                "متوسط أيام التوريد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "489",
+                "76",
+                "142",
+                "262,300",
+                "24.6",
+                "14.1"
+              ],
+              [
+                "الدولة ب",
+                "472",
+                "71",
+                "137",
+                "251,400",
+                "23.7",
+                "14.6"
+              ],
+              [
+                "الدولة ج",
+                "466",
+                "69",
+                "129",
+                "247,100",
+                "24.9",
+                "13.8"
+              ],
+              [
+                "الدولة د",
+                "463",
+                "74",
+                "134",
+                "246,200",
+                "22.8",
+                "14.9"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

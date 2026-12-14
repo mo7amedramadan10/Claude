@@ -1,0 +1,1189 @@
+{
+  "id": "db-it-helpdesk-resolution-sla",
+  "category": "cx",
+  "name": "زمن الحل ومستوى الخدمة في مكتب خدمة تقنية المعلومات",
+  "nameEn": "IT Helpdesk Resolution Time and SLA",
+  "description": "متوسط أيام حل التذاكر ونسبة الالتزام بمستوى الخدمة وخرقه حسب الأولوية والنوع وقائمة الانتظار والوكيل والقناة والدولة، مع الاتجاه الشهري",
+  "descriptionEn": "Average ticket resolution days and SLA compliance and breach by priority, type, queue, agent, channel and country, with monthly trends",
+  "similar": [
+    "db-it-helpdesk-ticket-overview"
+  ],
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "تذاكر مكتب الخدمة",
+      "grain": "تذكرة واحدة لكل صف (من نظام مكتب الخدمة)",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة في نظام مكتب الخدمة."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ فتح التذكرة."
+        },
+        {
+          "name": "نوع التذكرة",
+          "type": "text",
+          "values": [
+            "حادث",
+            "طلب",
+            "مشكلة",
+            "تغيير"
+          ],
+          "note": "تصنيف ITIL للتذكرة."
+        },
+        {
+          "name": "قائمة الانتظار",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق أو قائمة الانتظار المسؤولة عن التذكرة."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية التذكرة."
+        },
+        {
+          "name": "حالة التذكرة",
+          "type": "text",
+          "values": [
+            "محلولة",
+            "غير محلولة"
+          ],
+          "note": "حالة التذكرة الحالية."
+        },
+        {
+          "name": "الوسم الأساسي",
+          "type": "text",
+          "note": "الوسم الرئيسي الذي يصنّف موضوع المشكلة."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة مقدّم التذكرة."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية التي تتبعها الدولة."
+        },
+        {
+          "name": "قناة الاستلام",
+          "type": "text",
+          "values": [
+            "البريد الإلكتروني",
+            "مركز الاتصال",
+            "روبوت المحادثة"
+          ],
+          "note": "القناة التي وصلت منها التذكرة."
+        },
+        {
+          "name": "الوكيل المسؤول",
+          "type": "text",
+          "concept": "owner",
+          "note": "وكيل الدعم المسند إليه حل التذكرة."
+        },
+        {
+          "name": "أيام الحل",
+          "type": "number",
+          "concept": "duration",
+          "note": "عدد الأيام من فتح التذكرة حتى حلها (فارغ إن لم تُحل)."
+        },
+        {
+          "name": "مستهدف الحل (أيام)",
+          "type": "number",
+          "concept": "target",
+          "note": "الحد الأقصى المتفق عليه لحل التذكرة في اتفاقية مستوى الخدمة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "نوع التذكرة",
+      "table": "tickets",
+      "column": "نوع التذكرة"
+    },
+    {
+      "label": "قائمة الانتظار",
+      "table": "tickets",
+      "column": "قائمة الانتظار"
+    },
+    {
+      "label": "الأولوية",
+      "table": "tickets",
+      "column": "الأولوية"
+    },
+    {
+      "label": "الدولة",
+      "table": "tickets",
+      "column": "الدولة"
+    },
+    {
+      "label": "قناة الاستلام",
+      "table": "tickets",
+      "column": "قناة الاستلام"
+    },
+    {
+      "label": "الوسم الأساسي",
+      "table": "tickets",
+      "column": "الوسم الأساسي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "زمن الحل والالتزام",
+      "widgets": [
+        {
+          "title": "متوسط أيام الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط أيام الحل' AS label, CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "3.14",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الالتزام بمستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الالتزام بمستوى الخدمة' AS label, CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "71.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة خرق مستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة خرق مستوى الخدمة' AS label, CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "28.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التذاكر المحلولة خلال يومين",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة التذاكر المحلولة خلال يومين' AS label, CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "34.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الاتجاه الشهري لمتوسط أيام الحل",
+          "type": "line",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS [الشهر], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)",
+          "xKey": "الشهر",
+          "yKey": "متوسط أيام الحل",
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                3.21,
+                3.18,
+                3.09,
+                3.12,
+                3.25,
+                3.16,
+                3.07,
+                3.11,
+                3.19,
+                3.13,
+                3.04,
+                3.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاتجاه الشهري للالتزام والخرق",
+          "type": "line",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS [الشهر], CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الالتزام ٪], CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الخرق ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "نسبة الالتزام ٪",
+              "label": "نسبة الالتزام ٪"
+            },
+            {
+              "key": "نسبة الخرق ٪",
+              "label": "نسبة الخرق ٪"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                70.4,
+                71.2,
+                72.6,
+                71.9,
+                69.8,
+                71.5,
+                73.1,
+                72.4,
+                70.9,
+                71.7,
+                73.6,
+                72.8
+              ],
+              [
+                29.6,
+                28.8,
+                27.4,
+                28.1,
+                30.2,
+                28.5,
+                26.9,
+                27.6,
+                29.1,
+                28.3,
+                26.4,
+                27.2
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب الأولوية",
+          "type": "bar",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الأولوية] AS [الأولوية], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY AVG(CAST([أيام الحل] AS float)) DESC",
+          "xKey": "الأولوية",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "منخفضة",
+              "متوسطة",
+              "عالية"
+            ],
+            "series": [
+              [
+                4.18,
+                3.36,
+                2.15
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب النوع",
+          "type": "bar",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [نوع التذكرة] AS [نوع التذكرة], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [نوع التذكرة] IS NOT NULL GROUP BY [نوع التذكرة] ORDER BY AVG(CAST([أيام الحل] AS float)) DESC",
+          "xKey": "نوع التذكرة",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مشكلة",
+              "طلب",
+              "تغيير",
+              "حادث"
+            ],
+            "series": [
+              [
+                3.27,
+                3.19,
+                3.12,
+                3.04
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر ضمن مستوى الخدمة وخارجه",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN N'ضمن مستوى الخدمة' ELSE N'خارج مستوى الخدمة' END AS label, COUNT(*) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL GROUP BY CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN N'ضمن مستوى الخدمة' ELSE N'خارج مستوى الخدمة' END ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ضمن مستوى الخدمة",
+              "خارج مستوى الخدمة"
+            ],
+            "values": [
+              6036,
+              2370
+            ]
+          }
+        },
+        {
+          "title": "نسبة الخرق حسب قائمة الانتظار",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [قائمة الانتظار] AS [قائمة الانتظار], CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الخرق ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار] ORDER BY CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) DESC",
+          "xKey": "قائمة الانتظار",
+          "yKey": "نسبة الخرق ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الاستفسارات العامة",
+              "الموارد البشرية",
+              "المبيعات",
+              "المرتجعات والاستبدال",
+              "خدمة العملاء",
+              "الفوترة والمدفوعات",
+              "دعم المنتجات",
+              "دعم تقنية المعلومات",
+              "الدعم الفني",
+              "الأعطال والصيانة"
+            ],
+            "series": [
+              [
+                41.3,
+                39.8,
+                37.2,
+                35.6,
+                34.1,
+                31.9,
+                29.4,
+                24.7,
+                22.8,
+                19.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "توزيع التذاكر حسب أيام الحل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT MIN(CASE WHEN [أيام الحل] <= 1 THEN N'يوم أو أقل' WHEN [أيام الحل] <= 2 THEN N'يومان' WHEN [أيام الحل] <= 3 THEN N'3 أيام' WHEN [أيام الحل] <= 5 THEN N'4-5 أيام' ELSE N'أكثر من 5 أيام' END) AS [مدة الحل], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL GROUP BY CASE WHEN [أيام الحل] <= 1 THEN 1 WHEN [أيام الحل] <= 2 THEN 2 WHEN [أيام الحل] <= 3 THEN 3 WHEN [أيام الحل] <= 5 THEN 4 ELSE 5 END ORDER BY CASE WHEN [أيام الحل] <= 1 THEN 1 WHEN [أيام الحل] <= 2 THEN 2 WHEN [أيام الحل] <= 3 THEN 3 WHEN [أيام الحل] <= 5 THEN 4 ELSE 5 END",
+          "xKey": "مدة الحل",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "يوم أو أقل",
+              "يومان",
+              "3 أيام",
+              "4-5 أيام",
+              "أكثر من 5 أيام"
+            ],
+            "series": [
+              [
+                1180,
+                1730,
+                2410,
+                2280,
+                806
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "قوائم الانتظار والوسوم",
+      "widgets": [
+        {
+          "title": "عدد التذاكر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'عدد التذاكر' AS label, COUNT(DISTINCT [رقم التذكرة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "9,640"
+          }
+        },
+        {
+          "title": "التذاكر عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر عالية الأولوية' AS label, COUNT(*) AS value FROM {tickets} WHERE [الأولوية] = N'عالية'",
+          "sample": {
+            "value": "3,560"
+          }
+        },
+        {
+          "title": "متوسط أيام حل التذاكر عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط أيام حل التذاكر عالية الأولوية' AS label, CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الأولوية] = N'عالية'",
+          "sample": {
+            "value": "2.15",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "التذاكر غير المحلولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'التذاكر غير المحلولة' AS label, COUNT(*) AS value FROM {tickets} WHERE [حالة التذكرة] = N'غير محلولة'",
+          "sample": {
+            "value": "1,234"
+          }
+        },
+        {
+          "title": "مصفوفة الأداء حسب قائمة الانتظار",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [قائمة الانتظار] AS [قائمة الانتظار], COUNT(*) AS [التذاكر المحلولة], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل], CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الالتزام ٪], CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الخرق ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "قائمة الانتظار",
+                "text"
+              ],
+              [
+                "التذاكر المحلولة",
+                "number"
+              ],
+              [
+                "متوسط أيام الحل",
+                "number"
+              ],
+              [
+                "نسبة الالتزام ٪",
+                "number"
+              ],
+              [
+                "نسبة الخرق ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدعم الفني",
+                "2,280",
+                "2.86",
+                "77.2",
+                "22.8"
+              ],
+              [
+                "دعم المنتجات",
+                "1,560",
+                "3.17",
+                "70.6",
+                "29.4"
+              ],
+              [
+                "خدمة العملاء",
+                "1,280",
+                "3.41",
+                "65.9",
+                "34.1"
+              ],
+              [
+                "دعم تقنية المعلومات",
+                "1,010",
+                "2.97",
+                "75.3",
+                "24.7"
+              ],
+              [
+                "الفوترة والمدفوعات",
+                "910",
+                "3.24",
+                "68.1",
+                "31.9"
+              ],
+              [
+                "المرتجعات والاستبدال",
+                "450",
+                "3.38",
+                "64.4",
+                "35.6"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قوائم الانتظار: زمن الحل مقابل الحجم",
+          "type": "scatter",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 20 [قائمة الانتظار] AS label, CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS x, COUNT(*) AS y FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "الدعم الفني",
+                2.86,
+                2280
+              ],
+              [
+                "دعم المنتجات",
+                3.17,
+                1560
+              ],
+              [
+                "خدمة العملاء",
+                3.41,
+                1280
+              ],
+              [
+                "دعم تقنية المعلومات",
+                2.97,
+                1010
+              ],
+              [
+                "الفوترة والمدفوعات",
+                3.24,
+                910
+              ],
+              [
+                "المرتجعات والاستبدال",
+                3.38,
+                450
+              ],
+              [
+                "الموارد البشرية",
+                3.62,
+                180
+              ],
+              [
+                "الاستفسارات العامة",
+                3.71,
+                150
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب الوسم الأساسي",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الوسم الأساسي] AS [الوسم الأساسي], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الوسم الأساسي] IS NOT NULL GROUP BY [الوسم الأساسي] ORDER BY AVG(CAST([أيام الحل] AS float)) DESC",
+          "xKey": "الوسم الأساسي",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عميل",
+              "ميزة",
+              "فوترة",
+              "ملاحظات",
+              "تقني",
+              "أداء",
+              "أمني",
+              "خلل برمجي",
+              "تعطل",
+              "انقطاع"
+            ],
+            "series": [
+              [
+                3.36,
+                3.31,
+                3.27,
+                3.22,
+                3.16,
+                3.14,
+                3.09,
+                3.05,
+                2.71,
+                2.64
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب النوع والأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [نوع التذكرة] AS [نوع التذكرة], CAST(AVG(CASE WHEN [الأولوية] = N'عالية' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [عالية], CAST(AVG(CASE WHEN [الأولوية] = N'متوسطة' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [متوسطة], CAST(AVG(CASE WHEN [الأولوية] = N'منخفضة' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [منخفضة] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [نوع التذكرة] IS NOT NULL GROUP BY [نوع التذكرة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع التذكرة",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "حادث",
+              "طلب",
+              "مشكلة",
+              "تغيير"
+            ],
+            "series": [
+              [
+                2.08,
+                2.19,
+                2.21,
+                2.13
+              ],
+              [
+                3.31,
+                3.39,
+                3.42,
+                3.3
+              ],
+              [
+                4.12,
+                4.21,
+                4.25,
+                4.16
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الخرق حسب قناة الاستلام",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT [قناة الاستلام] AS [قناة الاستلام], CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الخرق ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [قناة الاستلام] IS NOT NULL GROUP BY [قناة الاستلام] ORDER BY CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) DESC",
+          "xKey": "قناة الاستلام",
+          "yKey": "نسبة الخرق ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "البريد الإلكتروني",
+              "مركز الاتصال",
+              "روبوت المحادثة"
+            ],
+            "series": [
+              [
+                30.4,
+                28.1,
+                25.7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أسرع 10 وكلاء في الحل",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الوكيل المسؤول] AS [الوكيل المسؤول], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الوكيل المسؤول] IS NOT NULL GROUP BY [الوكيل المسؤول] ORDER BY AVG(CAST([أيام الحل] AS float)) ASC",
+          "xKey": "الوكيل المسؤول",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد محمود",
+              "ريم علي",
+              "عمر حسن",
+              "نورة سالم",
+              "فهد عبدالله",
+              "ليلى يوسف",
+              "ماجد إبراهيم",
+              "هند ناصر",
+              "يوسف كمال"
+            ],
+            "series": [
+              [
+                2.71,
+                2.78,
+                2.84,
+                2.89,
+                2.93,
+                2.97,
+                3.02,
+                3.06,
+                3.11,
+                3.15
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوسوم الأساسية الأكثر تجاوزًا لمتوسط زمن الحل",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "WITH a AS (SELECT AVG(CAST([أيام الحل] AS float)) AS m FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL) SELECT TOP 15 t.[الوسم الأساسي] AS [الوسم الأساسي], COUNT(*) AS [التذاكر المحلولة], CAST(AVG(CAST(t.[أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل], SUM(CASE WHEN t.[أيام الحل] > a.m THEN 1 ELSE 0 END) AS [تذاكر فوق المتوسط العام], CAST(100.0 * SUM(CASE WHEN t.[أيام الحل] > a.m THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [النسبة فوق المتوسط ٪] FROM {tickets} t CROSS JOIN a WHERE t.[حالة التذكرة] = N'محلولة' AND t.[أيام الحل] IS NOT NULL AND t.[الوسم الأساسي] IS NOT NULL GROUP BY t.[الوسم الأساسي] ORDER BY SUM(CASE WHEN t.[أيام الحل] > a.m THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الوسم الأساسي",
+                "text"
+              ],
+              [
+                "التذاكر المحلولة",
+                "number"
+              ],
+              [
+                "متوسط أيام الحل",
+                "number"
+              ],
+              [
+                "تذاكر فوق المتوسط العام",
+                "number"
+              ],
+              [
+                "النسبة فوق المتوسط ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "تقني",
+                "2,110",
+                "3.16",
+                "1,180",
+                "55.9"
+              ],
+              [
+                "أمني",
+                "1,480",
+                "3.09",
+                "790",
+                "53.4"
+              ],
+              [
+                "خلل برمجي",
+                "950",
+                "3.05",
+                "500",
+                "52.6"
+              ],
+              [
+                "ملاحظات",
+                "810",
+                "3.22",
+                "470",
+                "58.0"
+              ],
+              [
+                "ميزة",
+                "630",
+                "3.31",
+                "380",
+                "60.3"
+              ],
+              [
+                "فوترة",
+                "540",
+                "3.27",
+                "320",
+                "59.3"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التحليل الإقليمي",
+      "widgets": [
+        {
+          "title": "متوسط أيام الحل",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط أيام الحل' AS label, CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "3.14",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الالتزام بمستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة الالتزام بمستوى الخدمة' AS label, CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "71.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة خرق مستوى الخدمة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة خرق مستوى الخدمة' AS label, CAST(100.0 * SUM(CASE WHEN [أيام الحل] > [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL",
+          "sample": {
+            "value": "28.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام حل التذاكر عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط أيام حل التذاكر عالية الأولوية' AS label, CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS value FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الأولوية] = N'عالية'",
+          "sample": {
+            "value": "2.15",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY AVG(CAST([أيام الحل] AS float)) DESC",
+          "xKey": "الدولة",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأردن",
+              "مصر",
+              "عُمان",
+              "البحرين",
+              "قطر",
+              "الكويت",
+              "الإمارات",
+              "السعودية"
+            ],
+            "series": [
+              [
+                3.24,
+                3.21,
+                3.18,
+                3.16,
+                3.13,
+                3.11,
+                3.09,
+                3.06
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الالتزام بمستوى الخدمة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الالتزام ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) DESC",
+          "xKey": "الدولة",
+          "yKey": "نسبة الالتزام ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "الإمارات",
+              "الكويت",
+              "قطر",
+              "البحرين",
+              "عُمان",
+              "مصر",
+              "الأردن"
+            ],
+            "series": [
+              [
+                74.2,
+                73.6,
+                72.5,
+                71.9,
+                71.0,
+                70.4,
+                69.7,
+                68.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء الحل حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], MIN([المنطقة]) AS [المنطقة], COUNT(*) AS [التذاكر المحلولة], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل], CAST(AVG(CASE WHEN [الأولوية] = N'عالية' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [متوسط أيام عالية الأولوية], CAST(100.0 * SUM(CASE WHEN [أيام الحل] <= [مستهدف الحل (أيام)] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة الالتزام ٪] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "التذاكر المحلولة",
+                "number"
+              ],
+              [
+                "متوسط أيام الحل",
+                "number"
+              ],
+              [
+                "متوسط أيام عالية الأولوية",
+                "number"
+              ],
+              [
+                "نسبة الالتزام ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "الخليج",
+                "1,960",
+                "3.06",
+                "2.11",
+                "74.2"
+              ],
+              [
+                "الإمارات",
+                "الخليج",
+                "1,400",
+                "3.09",
+                "2.14",
+                "73.6"
+              ],
+              [
+                "مصر",
+                "شمال أفريقيا",
+                "1,240",
+                "3.21",
+                "2.19",
+                "69.7"
+              ],
+              [
+                "الأردن",
+                "بلاد الشام",
+                "1,030",
+                "3.24",
+                "2.20",
+                "68.9"
+              ],
+              [
+                "الكويت",
+                "الخليج",
+                "920",
+                "3.11",
+                "2.13",
+                "72.5"
+              ],
+              [
+                "قطر",
+                "الخليج",
+                "770",
+                "3.13",
+                "2.16",
+                "71.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [المنطقة] AS [المنطقة], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY AVG(CAST([أيام الحل] AS float)) DESC",
+          "xKey": "المنطقة",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بلاد الشام",
+              "شمال أفريقيا",
+              "الخليج"
+            ],
+            "series": [
+              [
+                3.24,
+                3.21,
+                3.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب يوم فتح التذكرة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT MIN(CASE (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) WHEN 0 THEN N'الأحد' WHEN 1 THEN N'الاثنين' WHEN 2 THEN N'الثلاثاء' WHEN 3 THEN N'الأربعاء' WHEN 4 THEN N'الخميس' WHEN 5 THEN N'الجمعة' ELSE N'السبت' END) AS [يوم الأسبوع], CAST(AVG(CAST([أيام الحل] AS float)) AS decimal(10,2)) AS [متوسط أيام الحل] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [تاريخ الإنشاء] IS NOT NULL GROUP BY (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) ORDER BY (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7)",
+          "xKey": "يوم الأسبوع",
+          "yKey": "متوسط أيام الحل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                3.12,
+                3.09,
+                3.11,
+                3.15,
+                3.21,
+                3.18,
+                3.13
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام الحل حسب الدولة والأولوية",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], CAST(AVG(CASE WHEN [الأولوية] = N'عالية' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [عالية], CAST(AVG(CASE WHEN [الأولوية] = N'متوسطة' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [متوسطة], CAST(AVG(CASE WHEN [الأولوية] = N'منخفضة' THEN CAST([أيام الحل] AS float) END) AS decimal(10,2)) AS [منخفضة] FROM {tickets} WHERE [حالة التذكرة] = N'محلولة' AND [أيام الحل] IS NOT NULL AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "عالية",
+                "number"
+              ],
+              [
+                "متوسطة",
+                "number"
+              ],
+              [
+                "منخفضة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "2.11",
+                "3.28",
+                "4.09"
+              ],
+              [
+                "الإمارات",
+                "2.14",
+                "3.31",
+                "4.12"
+              ],
+              [
+                "مصر",
+                "2.19",
+                "3.42",
+                "4.27"
+              ],
+              [
+                "الأردن",
+                "2.20",
+                "3.45",
+                "4.31"
+              ],
+              [
+                "الكويت",
+                "2.13",
+                "3.33",
+                "4.16"
+              ],
+              [
+                "قطر",
+                "2.16",
+                "3.35",
+                "4.19"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

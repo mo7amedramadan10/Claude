@@ -1,0 +1,1327 @@
+{
+  "id": "db-consumer-complaints-overview",
+  "category": "cx",
+  "name": "شكاوى المستهلكين الماليين: الحجم والمنتجات والاستجابة",
+  "nameEn": "Consumer Financial Complaints: Volume, Products and Response",
+  "description": "عدد شكاوى المستهلكين على المنتجات المالية واتجاهها السنوي والشهري، حسب المنتج والمشكلة وقناة التقديم والإقليم والولاية، مع متوسط أيام الاستجابة ونسبة الاستجابة في الموعد ونتائج رد الشركات",
+  "descriptionEn": "Consumer complaints about financial products and their yearly and monthly trend by product, issue, submission channel, region and state, with average response days, timely response rate and company response outcomes",
+  "similar": [
+    "db-consumer-complaints-companies-geography"
+  ],
+  "tables": [
+    {
+      "key": "c",
+      "name": "شكاوى المستهلكين",
+      "grain": "صف لكل شكوى (من نظام تسجيل الشكاوى)",
+      "columns": [
+        {
+          "name": "رقم الشكوى",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الشكوى الفريد."
+        },
+        {
+          "name": "تاريخ الاستلام",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ استلام الشكوى من المستهلك."
+        },
+        {
+          "name": "تاريخ رد الشركة",
+          "type": "date",
+          "note": "تاريخ رد الشركة على الشكوى؛ أيام الاستجابة = الفرق بين التاريخين."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج المالي محل الشكوى (حساب، بطاقة، رهن عقاري…)."
+        },
+        {
+          "name": "المنتج الفرعي",
+          "type": "text",
+          "note": "التصنيف الفرعي للمنتج."
+        },
+        {
+          "name": "المشكلة",
+          "type": "text",
+          "note": "المشكلة التي أبلغ عنها المستهلك."
+        },
+        {
+          "name": "المشكلة الفرعية",
+          "type": "text",
+          "note": "التصنيف الفرعي للمشكلة."
+        },
+        {
+          "name": "قناة التقديم",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "إحالة",
+            "الهاتف",
+            "البريد",
+            "الفاكس",
+            "البريد الإلكتروني"
+          ],
+          "note": "القناة التي قُدّمت عبرها الشكوى."
+        },
+        {
+          "name": "رد الشركة للمستهلك",
+          "type": "text",
+          "values": [
+            "إغلاق مع توضيح",
+            "إغلاق مع تعويض مالي",
+            "إغلاق مع تعويض غير مالي",
+            "قيد المعالجة",
+            "مغلقة"
+          ],
+          "note": "نتيجة معالجة الشركة للشكوى."
+        },
+        {
+          "name": "استجابة في الموعد",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل ردّت الشركة خلال المهلة النظامية."
+        },
+        {
+          "name": "الشركة",
+          "type": "text",
+          "note": "الشركة المشتكى منها (اسمها أو معرّفها)."
+        },
+        {
+          "name": "الإقليم",
+          "type": "text",
+          "concept": "region",
+          "note": "الإقليم الجغرافي للمستهلك."
+        },
+        {
+          "name": "الولاية",
+          "type": "text",
+          "note": "الولاية أو المحافظة التي يقيم فيها المستهلك."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الإقليم",
+      "table": "c",
+      "column": "الإقليم"
+    },
+    {
+      "label": "الولاية",
+      "table": "c",
+      "column": "الولاية"
+    },
+    {
+      "label": "المنتج",
+      "table": "c",
+      "column": "المنتج"
+    },
+    {
+      "label": "المشكلة",
+      "table": "c",
+      "column": "المشكلة"
+    },
+    {
+      "label": "قناة التقديم",
+      "table": "c",
+      "column": "قناة التقديم"
+    },
+    {
+      "label": "رد الشركة",
+      "table": "c",
+      "column": "رد الشركة للمستهلك"
+    },
+    {
+      "label": "تاريخ الاستلام",
+      "table": "c",
+      "column": "تاريخ الاستلام"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الشكاوى",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'إجمالي الشكاوى' AS label, COUNT(*) AS value FROM {c}",
+          "sample": {
+            "value": "58,340"
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط أيام الاستجابة' AS label, AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS value FROM {c}",
+          "sample": {
+            "value": "14.2",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الاستجابة في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الاستجابة في الموعد' AS label, 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "92.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الشركات",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'عدد الشركات' AS label, COUNT(DISTINCT [الشركة]) AS value FROM {c}",
+          "sample": {
+            "value": "960"
+          }
+        },
+        {
+          "title": "تغيّر الشكاوى عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'تغيّر الشكاوى عن السنة السابقة' AS label, 100.0 * (SUM(CASE WHEN YEAR([تاريخ الاستلام]) = m.y THEN 1 ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الاستلام]) = m.y - 1 THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الاستلام]) = m.y - 1 THEN 1 ELSE 0 END), 0) AS value FROM {c} CROSS JOIN (SELECT MAX(YEAR([تاريخ الاستلام])) AS y FROM {c}) m",
+          "sample": {
+            "value": "-19.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الشكاوى الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'متوسط الشكاوى الشهرية' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT CONVERT(CHAR(7), [تاريخ الاستلام], 126)), 0) AS value FROM {c}",
+          "sample": {
+            "value": "729"
+          }
+        },
+        {
+          "title": "الشكاوى حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT YEAR([تاريخ الاستلام]) AS [السنة], COUNT(*) AS [الشكاوى] FROM {c} WHERE [تاريخ الاستلام] IS NOT NULL GROUP BY YEAR([تاريخ الاستلام]) ORDER BY YEAR([تاريخ الاستلام])",
+          "xKey": "السنة",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                4810,
+                6920,
+                6480,
+                8110,
+                10240,
+                12060,
+                9720
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "اتجاه الشكاوى الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT m.[الشهر], m.[الشكاوى] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ الاستلام], 126) AS [الشهر], COUNT(*) AS [الشكاوى] FROM {c} WHERE [تاريخ الاستلام] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الاستلام], 126) ORDER BY CONVERT(CHAR(7), [تاريخ الاستلام], 126) DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "الشكاوى",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09"
+            ],
+            "series": [
+              [
+                1012,
+                968,
+                1104,
+                1086,
+                1130,
+                1077,
+                1210,
+                1094,
+                1039
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 12 [المنتج] AS [المنتج], COUNT(*) AS [الشكاوى] FROM {c} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [الشكاوى] DESC",
+          "xKey": "المنتج",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حساب جارٍ أو ادخار",
+              "بطاقة ائتمان أو مسبقة الدفع",
+              "تقارير الائتمان",
+              "الرهن العقاري",
+              "تحويل الأموال",
+              "تحصيل الديون",
+              "قرض سيارة"
+            ],
+            "series": [
+              [
+                22950,
+                15320,
+                7180,
+                6240,
+                3310,
+                2560,
+                780
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى حسب الإقليم",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 12 [الإقليم] AS [الإقليم], COUNT(*) AS [الشكاوى] FROM {c} WHERE [الإقليم] IS NOT NULL GROUP BY [الإقليم] ORDER BY [الشكاوى] DESC",
+          "xKey": "الإقليم",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الجنوبية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية الشرقية",
+              "المنطقة الوسطى"
+            ],
+            "series": [
+              [
+                21480,
+                18750,
+                11920,
+                6190
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى الولايات في الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 15 [الولاية] AS [الولاية], COUNT(*) AS [الشكاوى] FROM {c} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY [الشكاوى] DESC",
+          "xKey": "الولاية",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الولاية أ",
+              "الولاية ب",
+              "الولاية ج",
+              "الولاية د",
+              "الولاية هـ",
+              "الولاية و"
+            ],
+            "series": [
+              [
+                12480,
+                6110,
+                4390,
+                4020,
+                2710,
+                2380
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشكاوى حسب قناة التقديم",
+          "type": "pie",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT [قناة التقديم] AS label, COUNT(*) AS value FROM {c} WHERE [قناة التقديم] IS NOT NULL GROUP BY [قناة التقديم] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "إحالة",
+              "الهاتف",
+              "البريد",
+              "الفاكس",
+              "البريد الإلكتروني"
+            ],
+            "values": [
+              42100,
+              10050,
+              4420,
+              1370,
+              310,
+              90
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الشكاوى حسب الإقليم والشهر",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 [الإقليم] AS [الإقليم], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 1 THEN 1 ELSE 0 END) AS [يناير], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 2 THEN 1 ELSE 0 END) AS [فبراير], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 3 THEN 1 ELSE 0 END) AS [مارس], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 4 THEN 1 ELSE 0 END) AS [أبريل], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 5 THEN 1 ELSE 0 END) AS [مايو], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 6 THEN 1 ELSE 0 END) AS [يونيو], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 7 THEN 1 ELSE 0 END) AS [يوليو], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 8 THEN 1 ELSE 0 END) AS [أغسطس], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 9 THEN 1 ELSE 0 END) AS [سبتمبر], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 10 THEN 1 ELSE 0 END) AS [أكتوبر], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 11 THEN 1 ELSE 0 END) AS [نوفمبر], SUM(CASE WHEN MONTH([تاريخ الاستلام]) = 12 THEN 1 ELSE 0 END) AS [ديسمبر] FROM {c} WHERE [الإقليم] IS NOT NULL GROUP BY [الإقليم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الإقليم",
+                "text"
+              ],
+              [
+                "يناير",
+                "number"
+              ],
+              [
+                "فبراير",
+                "number"
+              ],
+              [
+                "مارس",
+                "number"
+              ],
+              [
+                "أبريل",
+                "number"
+              ],
+              [
+                "مايو",
+                "number"
+              ],
+              [
+                "يونيو",
+                "number"
+              ],
+              [
+                "يوليو",
+                "number"
+              ],
+              [
+                "أغسطس",
+                "number"
+              ],
+              [
+                "سبتمبر",
+                "number"
+              ],
+              [
+                "أكتوبر",
+                "number"
+              ],
+              [
+                "نوفمبر",
+                "number"
+              ],
+              [
+                "ديسمبر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الجنوبية",
+                "1640",
+                "1580",
+                "1910",
+                "1820",
+                "1990",
+                "1960",
+                "2210",
+                "1970",
+                "1650",
+                "1700",
+                "1530",
+                "1520"
+              ],
+              [
+                "المنطقة الغربية",
+                "1470",
+                "1420",
+                "1560",
+                "1630",
+                "1680",
+                "1640",
+                "1880",
+                "1630",
+                "1420",
+                "1490",
+                "1440",
+                "1490"
+              ],
+              [
+                "المنطقة الشمالية الشرقية",
+                "940",
+                "830",
+                "990",
+                "1050",
+                "1020",
+                "1060",
+                "1170",
+                "1080",
+                "850",
+                "910",
+                "880",
+                "1140"
+              ],
+              [
+                "المنطقة الوسطى",
+                "460",
+                "470",
+                "520",
+                "530",
+                "530",
+                "520",
+                "650",
+                "580",
+                "510",
+                "460",
+                "470",
+                "490"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المنتجات والمشكلات",
+      "widgets": [
+        {
+          "title": "حصة المنتج الأكثر شكاوى",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT TOP 1 [المنتج] AS label, 100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS value FROM {c} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "value": "39.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حصة المشكلة الأكثر شكاوى",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT TOP 1 [المشكلة] AS label, 100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS value FROM {c} WHERE [المشكلة] IS NOT NULL GROUP BY [المشكلة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "value": "24.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [المنتج]) AS value FROM {c}",
+          "sample": {
+            "value": "11"
+          }
+        },
+        {
+          "title": "الشكاوى حسب المنتج (حصص)",
+          "type": "treemap",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 12 [المنتج] AS label, COUNT(*) AS value FROM {c} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "حساب جارٍ أو ادخار",
+              "بطاقة ائتمان أو مسبقة الدفع",
+              "تقارير الائتمان",
+              "الرهن العقاري",
+              "تحويل الأموال",
+              "تحصيل الديون",
+              "قرض سيارة"
+            ],
+            "values": [
+              22950,
+              15320,
+              7180,
+              6240,
+              3310,
+              2560,
+              780
+            ]
+          }
+        },
+        {
+          "title": "أعلى المنتجات الفرعية في الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [المنتج الفرعي] AS [المنتج الفرعي], COUNT(*) AS [الشكاوى] FROM {c} WHERE [المنتج الفرعي] IS NOT NULL GROUP BY [المنتج الفرعي] ORDER BY [الشكاوى] DESC",
+          "xKey": "المنتج الفرعي",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الحساب الجاري",
+              "بطاقة ائتمان عامة",
+              "تقرير ائتماني",
+              "رهن عقاري تقليدي",
+              "منتج مصرفي آخر"
+            ],
+            "series": [
+              [
+                19210,
+                12380,
+                6820,
+                3490,
+                2370
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المشكلات في الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [المشكلة] AS [المشكلة], COUNT(*) AS [الشكاوى] FROM {c} WHERE [المشكلة] IS NOT NULL GROUP BY [المشكلة] ORDER BY [الشكاوى] DESC",
+          "xKey": "المشكلة",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "إدارة الحساب",
+              "معلومات خاطئة في التقرير",
+              "مشكلة في عملية شراء بالكشف",
+              "إغلاق الحساب",
+              "تعثّر عملية الدفع",
+              "فتح الحساب"
+            ],
+            "series": [
+              [
+                14350,
+                4680,
+                4190,
+                2810,
+                2690,
+                2580
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى المشكلات الفرعية في الشكاوى",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [المشكلة الفرعية] AS [المشكلة الفرعية], COUNT(*) AS [الشكاوى] FROM {c} WHERE [المشكلة الفرعية] IS NOT NULL GROUP BY [المشكلة الفرعية] ORDER BY [الشكاوى] DESC",
+          "xKey": "المشكلة الفرعية",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإيداع والسحب",
+              "مشكلة في بطاقة الصراف",
+              "أخطاء مصرفية",
+              "أموال لم تُعالج كما طُلب",
+              "رسوم غير متوقعة"
+            ],
+            "series": [
+              [
+                5280,
+                3170,
+                1410,
+                1360,
+                1120
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أبطأ المشكلات في الاستجابة",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [المشكلة] AS [المشكلة], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [المشكلة] IS NOT NULL GROUP BY [المشكلة] HAVING COUNT(*) >= 5 ORDER BY [متوسط أيام الاستجابة] DESC",
+          "xKey": "المشكلة",
+          "yKey": "متوسط أيام الاستجابة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مشكلة في السحب على المكشوف",
+              "تعذّر إيقاف السحب",
+              "الحصول على قرض",
+              "رسوم مفرطة",
+              "تعذّر التواصل مع المقرض"
+            ],
+            "series": [
+              [
+                27.4,
+                25.9,
+                24.8,
+                23.1,
+                20.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "المشكلات: الحجم وسرعة الاستجابة",
+          "type": "table",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 15 [المشكلة] AS [المشكلة], COUNT(*) AS [الشكاوى], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [المشكلة] IS NOT NULL GROUP BY [المشكلة] ORDER BY [الشكاوى] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المشكلة",
+                "text"
+              ],
+              [
+                "الشكاوى",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة في الموعد",
+                "number"
+              ],
+              [
+                "متوسط أيام الاستجابة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "إدارة الحساب",
+                "14,350",
+                "93.4",
+                "14.3"
+              ],
+              [
+                "معلومات خاطئة في التقرير",
+                "4,680",
+                "91.2",
+                "14.1"
+              ],
+              [
+                "مشكلة في عملية شراء بالكشف",
+                "4,190",
+                "93.0",
+                "14.0"
+              ],
+              [
+                "إغلاق الحساب",
+                "2,810",
+                "92.1",
+                "14.6"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نتيجة رد الشركة حسب المنتج",
+          "type": "bar",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع توضيح' THEN 1 ELSE 0 END) AS [إغلاق مع توضيح], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض غير مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض غير مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة] FROM {c} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY COUNT(*) DESC",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "إغلاق مع توضيح",
+              "label": "إغلاق مع توضيح"
+            },
+            {
+              "key": "إغلاق مع تعويض مالي",
+              "label": "إغلاق مع تعويض مالي"
+            },
+            {
+              "key": "إغلاق مع تعويض غير مالي",
+              "label": "إغلاق مع تعويض غير مالي"
+            },
+            {
+              "key": "قيد المعالجة",
+              "label": "قيد المعالجة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "حساب جارٍ أو ادخار",
+              "بطاقة ائتمان أو مسبقة الدفع",
+              "تقارير الائتمان",
+              "الرهن العقاري"
+            ],
+            "series": [
+              [
+                14980,
+                10120,
+                5030,
+                4310
+              ],
+              [
+                5420,
+                3690,
+                1310,
+                1360
+              ],
+              [
+                1990,
+                1150,
+                640,
+                460
+              ],
+              [
+                560,
+                360,
+                200,
+                110
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "ملخص المنتجات",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], COUNT(*) AS [الشكاوى], 100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS [الحصة من الشكاوى], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'لا' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة المتأخرة], SUM(CASE WHEN [رد الشركة للمستهلك] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS [قيد المعالجة], 100.0 * SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة التعويض المالي] FROM {c} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [الشكاوى] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الشكاوى",
+                "number"
+              ],
+              [
+                "الحصة من الشكاوى",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة في الموعد",
+                "number"
+              ],
+              [
+                "نسبة الاستجابة المتأخرة",
+                "number"
+              ],
+              [
+                "قيد المعالجة",
+                "number"
+              ],
+              [
+                "نسبة التعويض المالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "حساب جارٍ أو ادخار",
+                "22,950",
+                "39.3",
+                "92.9",
+                "7.1",
+                "560",
+                "23.6"
+              ],
+              [
+                "بطاقة ائتمان أو مسبقة الدفع",
+                "15,320",
+                "26.3",
+                "92.3",
+                "7.7",
+                "360",
+                "24.1"
+              ],
+              [
+                "تقارير الائتمان",
+                "7,180",
+                "12.3",
+                "91.8",
+                "8.2",
+                "200",
+                "18.2"
+              ],
+              [
+                "الرهن العقاري",
+                "6,240",
+                "10.7",
+                "93.6",
+                "6.4",
+                "110",
+                "21.8"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاستجابة والنتائج",
+      "widgets": [
+        {
+          "title": "نسبة الاستجابة في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الاستجابة في الموعد' AS label, 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "92.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الاستجابة المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الاستجابة المتأخرة' AS label, 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'لا' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "7.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الشكاوى قيد المعالجة",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'الشكاوى قيد المعالجة' AS label, SUM(CASE WHEN [رد الشركة للمستهلك] = N'قيد المعالجة' THEN 1 ELSE 0 END) AS value FROM {c}",
+          "sample": {
+            "value": "1,380"
+          }
+        },
+        {
+          "title": "نسبة الإغلاق مع توضيح",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الإغلاق مع توضيح' AS label, 100.0 * SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع توضيح' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "66.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الإغلاق بتعويض مالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الإغلاق بتعويض مالي' AS label, 100.0 * SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "22.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الإغلاق بتعويض غير مالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "c",
+          "sql": "SELECT N'نسبة الإغلاق بتعويض غير مالي' AS label, 100.0 * SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض غير مالي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {c}",
+          "sample": {
+            "value": "8.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الشكاوى حسب رد الشركة",
+          "type": "pie",
+          "span": 4,
+          "table": "c",
+          "sql": "SELECT [رد الشركة للمستهلك] AS label, COUNT(*) AS value FROM {c} WHERE [رد الشركة للمستهلك] IS NOT NULL GROUP BY [رد الشركة للمستهلك] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "إغلاق مع توضيح",
+              "إغلاق مع تعويض مالي",
+              "إغلاق مع تعويض غير مالي",
+              "قيد المعالجة",
+              "مغلقة"
+            ],
+            "values": [
+              38900,
+              13280,
+              4770,
+              1380,
+              10
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الشكاوى حسب مدة الاستجابة",
+          "type": "bar",
+          "span": 8,
+          "table": "c",
+          "sql": "SELECT b.[مدة الاستجابة], b.[الشكاوى] FROM (SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 5 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 10 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 15 THEN 3 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 20 THEN 4 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 25 THEN 5 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 30 THEN 6 ELSE 7 END AS o, CASE WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 5 THEN N'0–4 أيام' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 10 THEN N'5–9 أيام' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 15 THEN N'10–14 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 20 THEN N'15–19 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 25 THEN N'20–24 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 30 THEN N'25–29 يومًا' ELSE N'30 يومًا فأكثر' END AS [مدة الاستجابة], COUNT(*) AS [الشكاوى] FROM {c} WHERE [تاريخ رد الشركة] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 5 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 10 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 15 THEN 3 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 20 THEN 4 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 25 THEN 5 WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 30 THEN 6 ELSE 7 END, CASE WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 5 THEN N'0–4 أيام' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 10 THEN N'5–9 أيام' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 15 THEN N'10–14 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 20 THEN N'15–19 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 25 THEN N'20–24 يومًا' WHEN DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) < 30 THEN N'25–29 يومًا' ELSE N'30 يومًا فأكثر' END) b ORDER BY b.o",
+          "xKey": "مدة الاستجابة",
+          "yKey": "الشكاوى",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0–4 أيام",
+              "5–9 أيام",
+              "10–14 يومًا",
+              "15–19 يومًا",
+              "20–24 يومًا",
+              "25–29 يومًا",
+              "30 يومًا فأكثر"
+            ],
+            "series": [
+              [
+                8950,
+                9410,
+                9620,
+                9880,
+                9540,
+                7610,
+                3330
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الاستجابة في الموعد حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT YEAR([تاريخ الاستلام]) AS [السنة], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد] FROM {c} WHERE [تاريخ الاستلام] IS NOT NULL GROUP BY YEAR([تاريخ الاستلام]) ORDER BY YEAR([تاريخ الاستلام])",
+          "xKey": "السنة",
+          "yKey": "نسبة الاستجابة في الموعد",
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                99.7,
+                99.8,
+                99.6,
+                99.1,
+                90.4,
+                91.7,
+                90.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT YEAR([تاريخ الاستلام]) AS [السنة], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [تاريخ الاستلام] IS NOT NULL GROUP BY YEAR([تاريخ الاستلام]) ORDER BY YEAR([تاريخ الاستلام])",
+          "xKey": "السنة",
+          "yKey": "متوسط أيام الاستجابة",
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                13.6,
+                14.3,
+                13.9,
+                14.1,
+                14.0,
+                14.4,
+                14.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام الاستجابة حسب قناة التقديم",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [قناة التقديم] AS [قناة التقديم], AVG(CAST(DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS FLOAT)) AS [متوسط أيام الاستجابة] FROM {c} WHERE [قناة التقديم] IS NOT NULL GROUP BY [قناة التقديم] ORDER BY [متوسط أيام الاستجابة]",
+          "xKey": "قناة التقديم",
+          "yKey": "متوسط أيام الاستجابة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البريد",
+              "الموقع الإلكتروني",
+              "إحالة",
+              "الهاتف",
+              "الفاكس",
+              "البريد الإلكتروني"
+            ],
+            "series": [
+              [
+                13.8,
+                14.0,
+                14.1,
+                14.3,
+                14.7,
+                16.2
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة الاستجابة في الموعد حسب قناة التقديم",
+          "type": "bar",
+          "span": 6,
+          "table": "c",
+          "sql": "SELECT TOP 10 [قناة التقديم] AS [قناة التقديم], 100.0 * SUM(CASE WHEN [استجابة في الموعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الاستجابة في الموعد] FROM {c} WHERE [قناة التقديم] IS NOT NULL GROUP BY [قناة التقديم] ORDER BY [نسبة الاستجابة في الموعد] DESC",
+          "xKey": "قناة التقديم",
+          "yKey": "نسبة الاستجابة في الموعد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البريد الإلكتروني",
+              "الفاكس",
+              "البريد",
+              "إحالة",
+              "الهاتف",
+              "الموقع الإلكتروني"
+            ],
+            "series": [
+              [
+                98.9,
+                98.1,
+                96.4,
+                95.8,
+                92.7,
+                92.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نتائج إغلاق الشكاوى حسب السنة",
+          "type": "line",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT YEAR([تاريخ الاستلام]) AS [السنة], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع توضيح' THEN 1 ELSE 0 END) AS [إغلاق مع توضيح], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض مالي], SUM(CASE WHEN [رد الشركة للمستهلك] = N'إغلاق مع تعويض غير مالي' THEN 1 ELSE 0 END) AS [إغلاق مع تعويض غير مالي] FROM {c} WHERE [تاريخ الاستلام] IS NOT NULL GROUP BY YEAR([تاريخ الاستلام]) ORDER BY YEAR([تاريخ الاستلام])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "إغلاق مع توضيح",
+              "label": "إغلاق مع توضيح"
+            },
+            {
+              "key": "إغلاق مع تعويض مالي",
+              "label": "إغلاق مع تعويض مالي"
+            },
+            {
+              "key": "إغلاق مع تعويض غير مالي",
+              "label": "إغلاق مع تعويض غير مالي"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                3170,
+                4590,
+                4300,
+                5420,
+                6840,
+                8120,
+                6460
+              ],
+              [
+                1150,
+                1610,
+                1490,
+                1830,
+                2320,
+                2750,
+                2130
+              ],
+              [
+                420,
+                580,
+                570,
+                690,
+                860,
+                1000,
+                650
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "تفاصيل الشكاوى",
+          "type": "table",
+          "span": 12,
+          "table": "c",
+          "sql": "SELECT TOP 15 [رقم الشكوى] AS [رقم الشكوى], [تاريخ الاستلام] AS [تاريخ الاستلام], [المنتج] AS [المنتج], [المشكلة] AS [المشكلة], DATEDIFF(DAY, [تاريخ الاستلام], [تاريخ رد الشركة]) AS [أيام الاستجابة], [رد الشركة للمستهلك] AS [رد الشركة] FROM {c} ORDER BY [تاريخ الاستلام] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الشكوى",
+                "text"
+              ],
+              [
+                "تاريخ الاستلام",
+                "date"
+              ],
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "المشكلة",
+                "text"
+              ],
+              [
+                "أيام الاستجابة",
+                "number"
+              ],
+              [
+                "رد الشركة",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "C-108452",
+                "2025-09-18",
+                "الرهن العقاري",
+                "صعوبة سداد الأقساط",
+                "12",
+                "إغلاق مع توضيح"
+              ],
+              [
+                "C-108449",
+                "2025-09-18",
+                "بطاقة ائتمان أو مسبقة الدفع",
+                "رسوم أو فوائد",
+                "21",
+                "إغلاق مع تعويض مالي"
+              ],
+              [
+                "C-108441",
+                "2025-09-17",
+                "حساب جارٍ أو ادخار",
+                "إدارة الحساب",
+                "9",
+                "قيد المعالجة"
+              ],
+              [
+                "C-108437",
+                "2025-09-17",
+                "تقارير الائتمان",
+                "معلومات خاطئة في التقرير",
+                "17",
+                "إغلاق مع توضيح"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1159 @@
+{
+  "id": "db-employee-demographics-churn",
+  "category": "hr",
+  "name": "التركيبة السكانية للموظفين والاستقالات",
+  "nameEn": "Employee Demographics and Churn",
+  "description": "عدد الموظفين النشطين والمستقيلين ومعدلا الاستقالة والاحتفاظ، وتوزيع النشطين حسب الجنس والعمر والمؤهل والقسم والمسمى والأقدمية ونوع الدوام ونمط العمل، واتجاه التعيين والاستقالة سنويًا وصافي التغير، ومن يستقيل حسب القسم والعمر والمؤهل والمستوى",
+  "descriptionEn": "Active and resigned headcount, churn and retention rates, active employees by gender, age, education, department, job title, tenure, contract type and work mode, yearly hiring and resignation trends with net change, and churn profile by department, age, education and level",
+  "similar": [
+    "db-workforce-diversity-turnover",
+    "db-store-workforce-attrition"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "سجل الموظفين",
+      "grain": "صف لكل موظف (حالي أو مستقيل) من نظام الموارد البشرية",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الموظف في نظام الموارد البشرية."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "أخرى"
+          ],
+          "note": "جنس الموظف."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر الموظف بالسنوات."
+        },
+        {
+          "name": "المؤهل التعليمي",
+          "type": "text",
+          "values": [
+            "ثانوية",
+            "بكالوريوس",
+            "ماجستير",
+            "دكتوراه"
+          ],
+          "note": "أعلى مؤهل دراسي للموظف."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم أو الإدارة التي يعمل بها الموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "المسمى الوظيفي الحالي (أو الأخير للمستقيل)."
+        },
+        {
+          "name": "المستوى الوظيفي",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "أول",
+            "قيادي"
+          ],
+          "note": "درجة الموظف في السلم الوظيفي."
+        },
+        {
+          "name": "نوع الدوام",
+          "type": "text",
+          "values": [
+            "دوام كامل",
+            "دوام جزئي"
+          ],
+          "note": "نوع عقد الدوام."
+        },
+        {
+          "name": "نمط العمل",
+          "type": "text",
+          "values": [
+            "حضوري",
+            "هجين",
+            "عن بعد"
+          ],
+          "note": "مكان أداء العمل المعتاد."
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ مباشرة الموظف للعمل."
+        },
+        {
+          "name": "تاريخ الاستقالة",
+          "type": "date",
+          "note": "تاريخ آخر يوم عمل للمستقيل (فارغ للنشط)."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "نشط",
+            "مستقيل"
+          ],
+          "note": "حالة الموظف الحالية."
+        },
+        {
+          "name": "الراتب الشهري",
+          "type": "number",
+          "concept": "cost",
+          "note": "الراتب الشهري الإجمالي بعملة البيانات."
+        },
+        {
+          "name": "نسبة المكافأة",
+          "type": "number",
+          "note": "نسبة المكافأة السنوية من الراتب (٪)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "المسمى الوظيفي",
+      "table": "employees",
+      "column": "المسمى الوظيفي"
+    },
+    {
+      "label": "المؤهل التعليمي",
+      "table": "employees",
+      "column": "المؤهل التعليمي"
+    },
+    {
+      "label": "الجنس",
+      "table": "employees",
+      "column": "الجنس"
+    },
+    {
+      "label": "نمط العمل",
+      "table": "employees",
+      "column": "نمط العمل"
+    },
+    {
+      "label": "تاريخ التعيين",
+      "table": "employees",
+      "column": "تاريخ التعيين"
+    }
+  ],
+  "pages": [
+    {
+      "name": "التركيبة السكانية",
+      "widgets": [
+        {
+          "title": "إجمالي الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'إجمالي الموظفين' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees}",
+          "sample": {
+            "value": "2,480"
+          }
+        },
+        {
+          "title": "الموظفون النشطون",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الموظفون النشطون' AS label, SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS value FROM {employees}",
+          "sample": {
+            "value": "2,212"
+          }
+        },
+        {
+          "title": "الموظفون المستقيلون",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الموظفون المستقيلون' AS label, SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) AS value FROM {employees}",
+          "sample": {
+            "value": "268"
+          }
+        },
+        {
+          "title": "معدل الاستقالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "10.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاحتفاظ",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاحتفاظ' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "89.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الراتب الشهري",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الراتب الشهري' AS label, CAST(AVG([الراتب الشهري]) AS decimal(12,0)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "7,350",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "النشطون حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "أخرى"
+            ],
+            "values": [
+              1180,
+              962,
+              70
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END AS [الفئة العمرية], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END ORDER BY MIN([العمر])",
+          "xKey": "الفئة العمرية",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "30 فأقل",
+              "31-40",
+              "41-50",
+              "51 فأكثر"
+            ],
+            "series": [
+              [
+                586,
+                712,
+                598,
+                316
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النشطون حسب المؤهل التعليمي",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المؤهل التعليمي] AS [المؤهل التعليمي], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المؤهل التعليمي] ORDER BY COUNT(*) DESC",
+          "xKey": "المؤهل التعليمي",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "بكالوريوس",
+              "ثانوية",
+              "ماجستير",
+              "دكتوراه"
+            ],
+            "series": [
+              [
+                1094,
+                668,
+                341,
+                109
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النشطون حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [القسم] AS [القسم], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "العمليات",
+              "تقنية المعلومات",
+              "المالية",
+              "التسويق",
+              "الموارد البشرية",
+              "الشؤون القانونية"
+            ],
+            "series": [
+              [
+                448,
+                402,
+                355,
+                301,
+                287,
+                224,
+                195
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النشطون حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المسمى الوظيفي] AS [المسمى الوظيفي], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أخصائي",
+              "فني",
+              "محلل",
+              "مهندس",
+              "مطوّر",
+              "مستشار",
+              "مدير"
+            ],
+            "series": [
+              [
+                361,
+                344,
+                330,
+                322,
+                309,
+                288,
+                258
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النشطون حسب فئة الأقدمية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 4 THEN N'1-3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 8 THEN N'4-7 سنوات' ELSE N'8 سنوات فأكثر' END AS [فئة الأقدمية], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY CASE WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 4 THEN N'1-3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 8 THEN N'4-7 سنوات' ELSE N'8 سنوات فأكثر' END ORDER BY MIN(DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25)",
+          "xKey": "فئة الأقدمية",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من سنة",
+              "1-3 سنوات",
+              "4-7 سنوات",
+              "8 سنوات فأكثر"
+            ],
+            "series": [
+              [
+                264,
+                671,
+                883,
+                394
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "النشطون حسب نوع الدوام",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [نوع الدوام] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [نوع الدوام] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "دوام كامل",
+              "دوام جزئي"
+            ],
+            "values": [
+              1527,
+              685
+            ]
+          }
+        },
+        {
+          "title": "النشطون حسب نمط العمل",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [نمط العمل] AS [نمط العمل], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' GROUP BY [نمط العمل] ORDER BY COUNT(*) DESC",
+          "xKey": "نمط العمل",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "هجين",
+              "حضوري",
+              "عن بعد"
+            ],
+            "series": [
+              [
+                1205,
+                519,
+                488
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "التعيين والاستقالة عبر الزمن",
+      "widgets": [
+        {
+          "title": "التعيينات خلال آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'التعيينات خلال آخر 12 شهرًا' AS label, COUNT(*) AS value FROM {employees} WHERE [تاريخ التعيين] >= DATEADD(month, -12, CAST(GETDATE() AS date))",
+          "sample": {
+            "value": "318"
+          }
+        },
+        {
+          "title": "الاستقالات خلال آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الاستقالات خلال آخر 12 شهرًا' AS label, COUNT(*) AS value FROM {employees} WHERE [تاريخ الاستقالة] >= DATEADD(month, -12, CAST(GETDATE() AS date))",
+          "sample": {
+            "value": "84"
+          }
+        },
+        {
+          "title": "عدد الموظفين نهاية العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد الموظفين نهاية العام السابق' AS label, COUNT(*) AS value FROM {employees} WHERE YEAR([تاريخ التعيين]) < YEAR(GETDATE()) AND ([تاريخ الاستقالة] IS NULL OR YEAR([تاريخ الاستقالة]) >= YEAR(GETDATE()))",
+          "sample": {
+            "value": "2,103"
+          }
+        },
+        {
+          "title": "التغير عن العام السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'التغير عن العام السابق' AS label, CAST(100.0 * (SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ التعيين]) < YEAR(GETDATE()) AND ([تاريخ الاستقالة] IS NULL OR YEAR([تاريخ الاستقالة]) >= YEAR(GETDATE())) THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ التعيين]) < YEAR(GETDATE()) AND ([تاريخ الاستقالة] IS NULL OR YEAR([تاريخ الاستقالة]) >= YEAR(GETDATE())) THEN 1 ELSE 0 END), 0) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "5.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الموظفين في نهاية كل سنة",
+          "type": "line",
+          "span": 6,
+          "table": "employees",
+          "sql": "WITH yrs AS (SELECT DISTINCT TOP (20) YEAR([تاريخ التعيين]) AS y FROM {employees} ORDER BY YEAR([تاريخ التعيين]) DESC) SELECT CAST(yrs.y AS nvarchar(4)) AS [السنة], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= yrs.y AND (e.[تاريخ الاستقالة] IS NULL OR YEAR(e.[تاريخ الاستقالة]) > yrs.y)) AS [عدد الموظفين] FROM yrs ORDER BY yrs.y",
+          "xKey": "السنة",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                1180,
+                1395,
+                1588,
+                1802,
+                2103,
+                2212
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التعيينات والاستقالات حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "WITH h AS (SELECT YEAR([تاريخ التعيين]) AS y, COUNT(*) AS n FROM {employees} GROUP BY YEAR([تاريخ التعيين])), x AS (SELECT YEAR([تاريخ الاستقالة]) AS y, COUNT(*) AS n FROM {employees} WHERE [تاريخ الاستقالة] IS NOT NULL GROUP BY YEAR([تاريخ الاستقالة])), yrs AS (SELECT DISTINCT TOP (20) y FROM (SELECT y FROM h UNION SELECT y FROM x) u ORDER BY y DESC) SELECT CAST(yrs.y AS nvarchar(4)) AS [السنة], ISNULL(h.n, 0) AS [التعيينات], ISNULL(x.n, 0) AS [الاستقالات] FROM yrs LEFT JOIN h ON h.y = yrs.y LEFT JOIN x ON x.y = yrs.y ORDER BY yrs.y",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "التعيينات",
+              "label": "التعيينات"
+            },
+            {
+              "key": "الاستقالات",
+              "label": "الاستقالات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                262,
+                281,
+                276,
+                305,
+                382,
+                318
+              ],
+              [
+                41,
+                66,
+                83,
+                91,
+                81,
+                209
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "صافي التغير في عدد الموظفين حسب السنة",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "WITH h AS (SELECT YEAR([تاريخ التعيين]) AS y, COUNT(*) AS n FROM {employees} GROUP BY YEAR([تاريخ التعيين])), x AS (SELECT YEAR([تاريخ الاستقالة]) AS y, COUNT(*) AS n FROM {employees} WHERE [تاريخ الاستقالة] IS NOT NULL GROUP BY YEAR([تاريخ الاستقالة])), yrs AS (SELECT DISTINCT TOP (20) y FROM (SELECT y FROM h UNION SELECT y FROM x) u ORDER BY y DESC) SELECT CAST(yrs.y AS nvarchar(4)) AS [السنة], ISNULL(h.n, 0) - ISNULL(x.n, 0) AS [صافي التغير] FROM yrs LEFT JOIN h ON h.y = yrs.y LEFT JOIN x ON x.y = yrs.y ORDER BY yrs.y",
+          "xKey": "السنة",
+          "yKey": "صافي التغير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                221,
+                215,
+                193,
+                214,
+                301,
+                109
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "معدل الاستقالة السنوي",
+          "type": "line",
+          "span": 4,
+          "table": "employees",
+          "sql": "WITH yrs AS (SELECT DISTINCT TOP (20) YEAR([تاريخ التعيين]) AS y FROM {employees} ORDER BY YEAR([تاريخ التعيين]) DESC) SELECT CAST(yrs.y AS nvarchar(4)) AS [السنة], CAST(100.0 * (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ الاستقالة]) = yrs.y) / NULLIF((SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= yrs.y AND (e.[تاريخ الاستقالة] IS NULL OR YEAR(e.[تاريخ الاستقالة]) >= yrs.y)), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM yrs ORDER BY yrs.y",
+          "xKey": "السنة",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                3.1,
+                4.4,
+                4.9,
+                4.8,
+                3.7,
+                8.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التعيينات حسب شهر التعيين",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE MONTH([تاريخ التعيين]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END AS [الشهر], COUNT(*) AS [التعيينات] FROM {employees} GROUP BY CASE MONTH([تاريخ التعيين]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END ORDER BY MIN(MONTH([تاريخ التعيين]))",
+          "xKey": "الشهر",
+          "yKey": "التعيينات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                214,
+                188,
+                223,
+                201,
+                216,
+                197,
+                208,
+                219,
+                203,
+                226,
+                192,
+                193
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الملخص السنوي للتعيين والاستقالة",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "WITH yrs AS (SELECT DISTINCT TOP (15) YEAR([تاريخ التعيين]) AS y FROM {employees} ORDER BY YEAR([تاريخ التعيين]) DESC) SELECT CAST(yrs.y AS nvarchar(4)) AS [السنة], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) = yrs.y) AS [التعيينات], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ الاستقالة]) = yrs.y) AS [الاستقالات], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) = yrs.y) - (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ الاستقالة]) = yrs.y) AS [صافي التغير], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= yrs.y AND (e.[تاريخ الاستقالة] IS NULL OR YEAR(e.[تاريخ الاستقالة]) > yrs.y)) AS [الموظفون في نهاية السنة] FROM yrs ORDER BY yrs.y DESC",
+          "sample": {
+            "columns": [
+              [
+                "السنة",
+                "text"
+              ],
+              [
+                "التعيينات",
+                "number"
+              ],
+              [
+                "الاستقالات",
+                "number"
+              ],
+              [
+                "صافي التغير",
+                "number"
+              ],
+              [
+                "الموظفون في نهاية السنة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2024",
+                "318",
+                "209",
+                "109",
+                "2,212"
+              ],
+              [
+                "2023",
+                "382",
+                "81",
+                "301",
+                "2,103"
+              ],
+              [
+                "2022",
+                "305",
+                "91",
+                "214",
+                "1,802"
+              ],
+              [
+                "2021",
+                "276",
+                "83",
+                "193",
+                "1,588"
+              ],
+              [
+                "2020",
+                "281",
+                "66",
+                "215",
+                "1,395"
+              ],
+              [
+                "2019",
+                "262",
+                "41",
+                "221",
+                "1,180"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "من يستقيل؟",
+      "widgets": [
+        {
+          "title": "معدل الاستقالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة' AS label, CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "10.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أقدمية المستقيلين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط أقدمية المستقيلين' AS label, CAST(AVG(DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25) AS decimal(6,1)) AS value FROM {employees} WHERE [حالة الموظف] = N'مستقيل'",
+          "sample": {
+            "value": "3.4",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط عمر المستقيلين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط عمر المستقيلين' AS label, CAST(AVG([العمر]) AS decimal(6,1)) AS value FROM {employees} WHERE [حالة الموظف] = N'مستقيل'",
+          "sample": {
+            "value": "36.8",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط الراتب الشهري للمستقيلين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط الراتب الشهري للمستقيلين' AS label, CAST(AVG([الراتب الشهري]) AS decimal(12,0)) AS value FROM {employees} WHERE [حالة الموظف] = N'مستقيل'",
+          "sample": {
+            "value": "6,640",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [القسم] AS [القسم], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM {employees} GROUP BY [القسم] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) DESC",
+          "xKey": "القسم",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "التسويق",
+              "العمليات",
+              "المالية",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                13.6,
+                12.1,
+                11.4,
+                10.2,
+                9.5,
+                8.8,
+                8.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المسمى الوظيفي] AS [المسمى الوظيفي], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM {employees} GROUP BY [المسمى الوظيفي] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "فني",
+              "محلل",
+              "أخصائي",
+              "مطوّر",
+              "مستشار",
+              "مهندس",
+              "مدير"
+            ],
+            "series": [
+              [
+                13.2,
+                12.4,
+                11.0,
+                10.6,
+                9.9,
+                9.1,
+                7.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END AS [الفئة العمرية], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM {employees} GROUP BY CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END ORDER BY MIN([العمر])",
+          "xKey": "الفئة العمرية",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "30 فأقل",
+              "31-40",
+              "41-50",
+              "51 فأكثر"
+            ],
+            "series": [
+              [
+                14.3,
+                10.6,
+                9.2,
+                8.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب المؤهل التعليمي",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المؤهل التعليمي] AS [المؤهل التعليمي], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM {employees} GROUP BY [المؤهل التعليمي] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) DESC",
+          "xKey": "المؤهل التعليمي",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ثانوية",
+              "بكالوريوس",
+              "ماجستير",
+              "دكتوراه"
+            ],
+            "series": [
+              [
+                12.7,
+                10.5,
+                9.4,
+                8.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب نمط العمل",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [نمط العمل] AS [نمط العمل], CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [معدل الاستقالة] FROM {employees} GROUP BY [نمط العمل] ORDER BY CAST(100.0 * SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) DESC",
+          "xKey": "نمط العمل",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عن بعد",
+              "حضوري",
+              "هجين"
+            ],
+            "series": [
+              [
+                12.9,
+                11.3,
+                9.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "النشطون والمستقيلون حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [الجنس] AS [الجنس], SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS [النشطون], SUM(CASE WHEN [حالة الموظف] = N'مستقيل' THEN 1 ELSE 0 END) AS [المستقيلون] FROM {employees} GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "xKey": "الجنس",
+          "series": [
+            {
+              "key": "النشطون",
+              "label": "النشطون"
+            },
+            {
+              "key": "المستقيلون",
+              "label": "المستقيلون"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "أخرى"
+            ],
+            "series": [
+              [
+                1180,
+                962,
+                70
+              ],
+              [
+                141,
+                118,
+                9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الاستقالات حسب الأقدمية عند الخروج",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 4 THEN N'1-3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 8 THEN N'4-7 سنوات' ELSE N'8 سنوات فأكثر' END AS [الأقدمية عند الخروج], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'مستقيل' GROUP BY CASE WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 4 THEN N'1-3 سنوات' WHEN DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25 < 8 THEN N'4-7 سنوات' ELSE N'8 سنوات فأكثر' END ORDER BY MIN(DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25)",
+          "xKey": "الأقدمية عند الخروج",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من سنة",
+              "1-3 سنوات",
+              "4-7 سنوات",
+              "8 سنوات فأكثر"
+            ],
+            "series": [
+              [
+                52,
+                97,
+                84,
+                35
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الاستقالات حسب المستوى الوظيفي",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [المستوى الوظيفي] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'مستقيل' GROUP BY [المستوى الوظيفي] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مبتدئ",
+              "متوسط",
+              "أول",
+              "قيادي"
+            ],
+            "values": [
+              121,
+              94,
+              41,
+              12
+            ]
+          }
+        },
+        {
+          "title": "رواتب المستقيلين حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT [الجنس] AS label, SUM([الراتب الشهري]) AS value FROM {employees} WHERE [حالة الموظف] = N'مستقيل' GROUP BY [الجنس] ORDER BY SUM([الراتب الشهري]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "أخرى"
+            ],
+            "values": [
+              948000,
+              773000,
+              58500
+            ]
+          }
+        },
+        {
+          "title": "مقارنة ملف النشطين بالمستقيلين",
+          "type": "table",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT [حالة الموظف] AS [الحالة], COUNT(*) AS [عدد الموظفين], CAST(AVG([العمر]) AS decimal(6,1)) AS [متوسط العمر], CAST(AVG(DATEDIFF(day, [تاريخ التعيين], ISNULL([تاريخ الاستقالة], CAST(GETDATE() AS date))) / 365.25) AS decimal(6,1)) AS [متوسط الأقدمية بالسنوات], CAST(AVG([الراتب الشهري]) AS decimal(12,0)) AS [متوسط الراتب الشهري], CAST(AVG([نسبة المكافأة]) AS decimal(6,1)) AS [متوسط نسبة المكافأة] FROM {employees} GROUP BY [حالة الموظف] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الحالة",
+                "text"
+              ],
+              [
+                "عدد الموظفين",
+                "number"
+              ],
+              [
+                "متوسط العمر",
+                "number"
+              ],
+              [
+                "متوسط الأقدمية بالسنوات",
+                "number"
+              ],
+              [
+                "متوسط الراتب الشهري",
+                "number"
+              ],
+              [
+                "متوسط نسبة المكافأة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "نشط",
+                "2,212",
+                "41.6",
+                "5.9",
+                "7,350",
+                "9.4"
+              ],
+              [
+                "مستقيل",
+                "268",
+                "36.8",
+                "3.4",
+                "6,640",
+                "7.6"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

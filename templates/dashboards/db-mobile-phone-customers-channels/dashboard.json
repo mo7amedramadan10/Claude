@@ -1,0 +1,1205 @@
+{
+  "id": "db-mobile-phone-customers-channels",
+  "category": "retail",
+  "name": "عملاء وقنوات مبيعات الهواتف المحمولة",
+  "nameEn": "Mobile Phone Sales Customers and Channels",
+  "description": "توزيع العملاء والإيراد حسب الجنس والفئة العمرية، وتفضيلاتهم من العلامات والألوان، وقنوات البيع وطرق الدفع وأيام الأسبوع، والمبيعات حسب الدولة والمدينة",
+  "descriptionEn": "Customers and revenue by gender and age group, brand and color preferences, sales channels, payment methods and weekdays, and sales by country and city",
+  "similar": [
+    "db-mobile-phone-brand-sales"
+  ],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "معاملات بيع الهواتف",
+      "grain": "صف لكل معاملة بيع (من نظام نقاط البيع)",
+      "columns": [
+        {
+          "name": "رقم المعاملة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لعملية البيع."
+        },
+        {
+          "name": "تاريخ المعاملة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إتمام عملية البيع."
+        },
+        {
+          "name": "العلامة التجارية",
+          "type": "text",
+          "concept": "brand",
+          "note": "العلامة التجارية للهاتف."
+        },
+        {
+          "name": "اللون",
+          "type": "text",
+          "values": [
+            "أسود",
+            "أبيض",
+            "أزرق",
+            "أخضر",
+            "أحمر"
+          ],
+          "note": "لون الهاتف."
+        },
+        {
+          "name": "الوحدات المباعة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الأجهزة المباعة في المعاملة."
+        },
+        {
+          "name": "سعر الوحدة",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر بيع الجهاز الواحد بعملة البيانات."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل أو رقمه."
+        },
+        {
+          "name": "عمر العميل",
+          "type": "number",
+          "note": "عمر العميل بالسنوات."
+        },
+        {
+          "name": "الفئة العمرية",
+          "type": "text",
+          "values": [
+            "18-25",
+            "26-33",
+            "34-41",
+            "42-49",
+            "50-57",
+            "58-65"
+          ],
+          "note": "الفئة العمرية للعميل."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "آخر"
+          ],
+          "note": "جنس العميل."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة البيع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة البيع."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "values": [
+            "نقدًا",
+            "بطاقة ائتمان",
+            "تقسيط",
+            "دفع فوري (UPI)"
+          ],
+          "note": "طريقة سداد قيمة المعاملة."
+        },
+        {
+          "name": "قناة البيع",
+          "type": "text",
+          "values": [
+            "الإنترنت",
+            "متجر التجزئة",
+            "الشركاء"
+          ],
+          "note": "القناة التي تمت عبرها عملية البيع."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "المدينة",
+      "table": "sales",
+      "column": "المدينة"
+    },
+    {
+      "label": "الجنس",
+      "table": "sales",
+      "column": "الجنس"
+    },
+    {
+      "label": "الفئة العمرية",
+      "table": "sales",
+      "column": "الفئة العمرية"
+    },
+    {
+      "label": "قناة البيع",
+      "table": "sales",
+      "column": "قناة البيع"
+    },
+    {
+      "label": "طريقة الدفع",
+      "table": "sales",
+      "column": "طريقة الدفع"
+    },
+    {
+      "label": "العلامة التجارية",
+      "table": "sales",
+      "column": "العلامة التجارية"
+    },
+    {
+      "label": "تاريخ المعاملة",
+      "table": "sales",
+      "column": "تاريخ المعاملة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "العملاء والتركيبة السكانية",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {sales}",
+          "sample": {
+            "value": "352"
+          }
+        },
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الإيراد' AS label, SUM([الوحدات المباعة] * [سعر الوحدة]) AS value FROM {sales}",
+          "sample": {
+            "value": "12.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الوحدات المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الوحدات المباعة' AS label, SUM([الوحدات المباعة]) AS value FROM {sales}",
+          "sample": {
+            "value": "16,420"
+          }
+        },
+        {
+          "title": "متوسط عمر العميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط عمر العميل' AS label, AVG([عمر العميل] * 1.0) AS value FROM {sales}",
+          "sample": {
+            "value": "40",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "العملاء حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [الجنس] AS label, COUNT(DISTINCT [العميل]) AS value FROM {sales} GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر",
+              "آخر"
+            ],
+            "values": [
+              181,
+              140,
+              31
+            ]
+          }
+        },
+        {
+          "title": "العملاء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [الفئة العمرية], COUNT(DISTINCT [العميل]) AS [العملاء] FROM {sales} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-33",
+              "34-41",
+              "42-49",
+              "50-57",
+              "58-65"
+            ],
+            "series": [
+              [
+                63,
+                78,
+                61,
+                70,
+                42,
+                38
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [الفئة العمرية], SUM([الوحدات المباعة] * [سعر الوحدة]) AS [الإيراد] FROM {sales} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-33",
+              "34-41",
+              "42-49",
+              "50-57",
+              "58-65"
+            ],
+            "series": [
+              [
+                2.3,
+                2.8,
+                2.0,
+                2.6,
+                1.5,
+                1.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [الوحدات المباعة] * [سعر الوحدة] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [الوحدات المباعة] * [سعر الوحدة] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [الوحدات المباعة] * [سعر الوحدة] ELSE 0 END) AS [آخر] FROM {sales} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-33",
+              "34-41",
+              "42-49",
+              "50-57",
+              "58-65"
+            ],
+            "series": [
+              [
+                1.0,
+                1.2,
+                0.9,
+                1.1,
+                0.7,
+                0.7
+              ],
+              [
+                1.1,
+                1.4,
+                0.9,
+                1.3,
+                0.7,
+                0.8
+              ],
+              [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.1,
+                0.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الوحدات الشهرية حسب الجنس",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT CONVERT(char(7), [تاريخ المعاملة], 126) AS [الشهر], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [الوحدات المباعة] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [الوحدات المباعة] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [الوحدات المباعة] ELSE 0 END) AS [آخر] FROM {sales} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ المعاملة], 126) ORDER BY CONVERT(char(7), [تاريخ المعاملة], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                560,
+                610,
+                480,
+                470,
+                520,
+                500,
+                590,
+                540,
+                470,
+                580,
+                530,
+                570
+              ],
+              [
+                700,
+                760,
+                620,
+                590,
+                650,
+                640,
+                730,
+                690,
+                600,
+                720,
+                670,
+                710
+              ],
+              [
+                120,
+                130,
+                110,
+                100,
+                120,
+                110,
+                130,
+                120,
+                100,
+                130,
+                110,
+                120
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوحدات حسب العلامة التجارية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [العلامة التجارية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [الوحدات المباعة] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [الوحدات المباعة] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [الوحدات المباعة] ELSE 0 END) AS [آخر] FROM {sales} GROUP BY [العلامة التجارية] ORDER BY SUM([الوحدات المباعة]) DESC",
+          "xKey": "العلامة التجارية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العلامة ج",
+              "العلامة أ",
+              "العلامة هـ",
+              "العلامة ب",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                1480,
+                1440,
+                1180,
+                1100,
+                1060
+              ],
+              [
+                2060,
+                1940,
+                1640,
+                1500,
+                1490
+              ],
+              [
+                350,
+                340,
+                290,
+                280,
+                270
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفضيل الألوان حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [الفئة العمرية], SUM(CASE WHEN [اللون] = N'أسود' THEN [الوحدات المباعة] ELSE 0 END) AS [أسود], SUM(CASE WHEN [اللون] = N'أبيض' THEN [الوحدات المباعة] ELSE 0 END) AS [أبيض], SUM(CASE WHEN [اللون] = N'أزرق' THEN [الوحدات المباعة] ELSE 0 END) AS [أزرق], SUM(CASE WHEN [اللون] = N'أخضر' THEN [الوحدات المباعة] ELSE 0 END) AS [أخضر], SUM(CASE WHEN [اللون] = N'أحمر' THEN [الوحدات المباعة] ELSE 0 END) AS [أحمر] FROM {sales} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "أسود",
+              "label": "أسود"
+            },
+            {
+              "key": "أبيض",
+              "label": "أبيض"
+            },
+            {
+              "key": "أزرق",
+              "label": "أزرق"
+            },
+            {
+              "key": "أخضر",
+              "label": "أخضر"
+            },
+            {
+              "key": "أحمر",
+              "label": "أحمر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-33",
+              "34-41",
+              "42-49",
+              "50-57",
+              "58-65"
+            ],
+            "series": [
+              [
+                640,
+                720,
+                560,
+                650,
+                540,
+                510
+              ],
+              [
+                610,
+                690,
+                540,
+                620,
+                490,
+                430
+              ],
+              [
+                590,
+                670,
+                560,
+                600,
+                470,
+                420
+              ],
+              [
+                620,
+                650,
+                540,
+                560,
+                450,
+                420
+              ],
+              [
+                520,
+                600,
+                470,
+                540,
+                390,
+                350
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط عمر العملاء والإيراد حسب العلامة التجارية",
+          "type": "scatter",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [العلامة التجارية] AS label, SUM([الوحدات المباعة] * [سعر الوحدة]) AS x, AVG([عمر العميل] * 1.0) AS y FROM {sales} GROUP BY [العلامة التجارية] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "العلامة أ",
+                3200000,
+                39
+              ],
+              [
+                "العلامة ب",
+                3000000,
+                43
+              ],
+              [
+                "العلامة ج",
+                2700000,
+                37
+              ],
+              [
+                "العلامة د",
+                2300000,
+                41
+              ],
+              [
+                "العلامة هـ",
+                1600000,
+                36
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "قنوات البيع وطرق الدفع",
+      "widgets": [
+        {
+          "title": "المعاملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'المعاملات' AS label, COUNT(DISTINCT [رقم المعاملة]) AS value FROM {sales}",
+          "sample": {
+            "value": "342"
+          }
+        },
+        {
+          "title": "متوسط قيمة المعاملة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط قيمة المعاملة' AS label, SUM([الوحدات المباعة] * [سعر الوحدة]) * 1.0 / NULLIF(COUNT(DISTINCT [رقم المعاملة]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "37.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة مبيعات الإنترنت",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة مبيعات الإنترنت' AS label, SUM(CASE WHEN [قناة البيع] = N'الإنترنت' THEN [الوحدات المباعة] * [سعر الوحدة] ELSE 0 END) * 100.0 / NULLIF(SUM([الوحدات المباعة] * [سعر الوحدة]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "61.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الدفع بالتقسيط",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة الدفع بالتقسيط' AS label, SUM(CASE WHEN [طريقة الدفع] = N'تقسيط' THEN [الوحدات المباعة] * [سعر الوحدة] ELSE 0 END) * 100.0 / NULLIF(SUM([الوحدات المباعة] * [سعر الوحدة]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "27.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب قناة البيع",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [قناة البيع] AS label, SUM([الوحدات المباعة] * [سعر الوحدة]) AS value FROM {sales} GROUP BY [قناة البيع] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الإنترنت",
+              "متجر التجزئة",
+              "الشركاء"
+            ],
+            "values": [
+              7.9,
+              3.3,
+              1.6
+            ]
+          }
+        },
+        {
+          "title": "الوحدات المباعة حسب طريقة الدفع",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [طريقة الدفع], SUM([الوحدات المباعة]) AS [الوحدات المباعة] FROM {sales} GROUP BY [طريقة الدفع] ORDER BY [الوحدات المباعة] DESC",
+          "xKey": "طريقة الدفع",
+          "yKey": "الوحدات المباعة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "تقسيط",
+              "نقدًا",
+              "بطاقة ائتمان",
+              "دفع فوري (UPI)"
+            ],
+            "series": [
+              [
+                4460,
+                4370,
+                4120,
+                3470
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المعاملات حسب قناة البيع وطريقة الدفع",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [قناة البيع], SUM(CASE WHEN [طريقة الدفع] = N'نقدًا' THEN 1 ELSE 0 END) AS [نقدًا], SUM(CASE WHEN [طريقة الدفع] = N'بطاقة ائتمان' THEN 1 ELSE 0 END) AS [بطاقة ائتمان], SUM(CASE WHEN [طريقة الدفع] = N'تقسيط' THEN 1 ELSE 0 END) AS [تقسيط], SUM(CASE WHEN [طريقة الدفع] = N'دفع فوري (UPI)' THEN 1 ELSE 0 END) AS [دفع فوري (UPI)] FROM {sales} GROUP BY [قناة البيع] ORDER BY COUNT(*) DESC",
+          "xKey": "قناة البيع",
+          "series": [
+            {
+              "key": "نقدًا",
+              "label": "نقدًا"
+            },
+            {
+              "key": "بطاقة ائتمان",
+              "label": "بطاقة ائتمان"
+            },
+            {
+              "key": "تقسيط",
+              "label": "تقسيط"
+            },
+            {
+              "key": "دفع فوري (UPI)",
+              "label": "دفع فوري (UPI)"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإنترنت",
+              "متجر التجزئة",
+              "الشركاء"
+            ],
+            "series": [
+              [
+                47,
+                22,
+                13
+              ],
+              [
+                55,
+                17,
+                14
+              ],
+              [
+                53,
+                24,
+                12
+              ],
+              [
+                42,
+                25,
+                8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الفئة العمرية والقناة المفضلة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [الفئة العمرية], SUM(CASE WHEN [قناة البيع] = N'الإنترنت' THEN 1 ELSE 0 END) AS [الإنترنت], SUM(CASE WHEN [قناة البيع] = N'متجر التجزئة' THEN 1 ELSE 0 END) AS [متجر التجزئة], SUM(CASE WHEN [قناة البيع] = N'الشركاء' THEN 1 ELSE 0 END) AS [الشركاء] FROM {sales} GROUP BY [الفئة العمرية] ORDER BY [الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "الإنترنت",
+              "label": "الإنترنت"
+            },
+            {
+              "key": "متجر التجزئة",
+              "label": "متجر التجزئة"
+            },
+            {
+              "key": "الشركاء",
+              "label": "الشركاء"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "18-25",
+              "26-33",
+              "34-41",
+              "42-49",
+              "50-57",
+              "58-65"
+            ],
+            "series": [
+              [
+                33,
+                57,
+                28,
+                46,
+                20,
+                24
+              ],
+              [
+                21,
+                13,
+                23,
+                15,
+                13,
+                10
+              ],
+              [
+                8,
+                9,
+                12,
+                11,
+                6,
+                7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوحدات حسب العلامة التجارية وقناة البيع",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [العلامة التجارية], SUM(CASE WHEN [قناة البيع] = N'الإنترنت' THEN [الوحدات المباعة] ELSE 0 END) AS [الإنترنت], SUM(CASE WHEN [قناة البيع] = N'متجر التجزئة' THEN [الوحدات المباعة] ELSE 0 END) AS [متجر التجزئة], SUM(CASE WHEN [قناة البيع] = N'الشركاء' THEN [الوحدات المباعة] ELSE 0 END) AS [الشركاء] FROM {sales} GROUP BY [العلامة التجارية] ORDER BY SUM([الوحدات المباعة]) DESC",
+          "xKey": "العلامة التجارية",
+          "series": [
+            {
+              "key": "الإنترنت",
+              "label": "الإنترنت"
+            },
+            {
+              "key": "متجر التجزئة",
+              "label": "متجر التجزئة"
+            },
+            {
+              "key": "الشركاء",
+              "label": "الشركاء"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العلامة ج",
+              "العلامة أ",
+              "العلامة هـ",
+              "العلامة ب",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                2810,
+                2460,
+                1590,
+                1780,
+                1430
+              ],
+              [
+                740,
+                920,
+                1010,
+                870,
+                960
+              ],
+              [
+                340,
+                340,
+                510,
+                230,
+                430
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM([الوحدات المباعة] * [سعر الوحدة]) AS [الإيراد] FROM {sales} WHERE [تاريخ المعاملة] IS NOT NULL GROUP BY (DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [تاريخ المعاملة]) % 7)",
+          "xKey": "اليوم",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                1.62,
+                2.21,
+                1.94,
+                1.98,
+                1.7,
+                1.83,
+                1.52
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسواق والمدن",
+      "widgets": [
+        {
+          "title": "عدد الدول",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد الدول' AS label, COUNT(DISTINCT [الدولة]) AS value FROM {sales}",
+          "sample": {
+            "value": "4"
+          }
+        },
+        {
+          "title": "عدد المدن",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد المدن' AS label, COUNT(DISTINCT [المدينة]) AS value FROM {sales}",
+          "sample": {
+            "value": "28"
+          }
+        },
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الإيراد' AS label, SUM([الوحدات المباعة] * [سعر الوحدة]) AS value FROM {sales}",
+          "sample": {
+            "value": "12.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {sales}",
+          "sample": {
+            "value": "352"
+          }
+        },
+        {
+          "title": "الإيراد حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الدولة], SUM([الوحدات المباعة] * [سعر الوحدة]) AS [الإيراد] FROM {sales} GROUP BY [الدولة] ORDER BY [الإيراد] DESC",
+          "xKey": "الدولة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د"
+            ],
+            "series": [
+              [
+                6.1,
+                4.7,
+                1.6,
+                0.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الوحدات المباعة حسب الدولة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [الدولة] AS label, SUM([الوحدات المباعة]) AS value FROM {sales} GROUP BY [الدولة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د"
+            ],
+            "values": [
+              7640,
+              6120,
+              2160,
+              500
+            ]
+          }
+        },
+        {
+          "title": "الوحدات حسب الدولة والجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الدولة], SUM(CASE WHEN [الجنس] = N'ذكر' THEN [الوحدات المباعة] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN [الوحدات المباعة] ELSE 0 END) AS [أنثى], SUM(CASE WHEN [الجنس] = N'آخر' THEN [الوحدات المباعة] ELSE 0 END) AS [آخر] FROM {sales} GROUP BY [الدولة] ORDER BY SUM([الوحدات المباعة]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            },
+            {
+              "key": "آخر",
+              "label": "آخر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د"
+            ],
+            "series": [
+              [
+                2900,
+                2350,
+                820,
+                190
+              ],
+              [
+                4050,
+                3200,
+                1130,
+                260
+              ],
+              [
+                690,
+                570,
+                210,
+                50
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى المدن إيرادًا",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [المدينة], SUM([الوحدات المباعة] * [سعر الوحدة]) AS [الإيراد] FROM {sales} GROUP BY [المدينة] ORDER BY [الإيراد] DESC",
+          "xKey": "المدينة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و"
+            ],
+            "series": [
+              [
+                1.31,
+                1.22,
+                0.93,
+                0.88,
+                0.84,
+                0.79
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى المدن مبيعًا",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], MAX([الدولة]) AS [الدولة], COUNT(DISTINCT [العميل]) AS [العملاء], SUM([الوحدات المباعة]) AS [الوحدات المباعة], SUM([الوحدات المباعة] * [سعر الوحدة]) AS [الإيراد] FROM {sales} GROUP BY [المدينة] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "العملاء",
+                "number"
+              ],
+              [
+                "الوحدات المباعة",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "الدولة ب",
+                "30",
+                "1,620",
+                "1,312,000"
+              ],
+              [
+                "المدينة ب",
+                "الدولة أ",
+                "28",
+                "1,480",
+                "1,218,500"
+              ],
+              [
+                "المدينة ج",
+                "الدولة ب",
+                "23",
+                "1,190",
+                "934,700"
+              ],
+              [
+                "المدينة د",
+                "الدولة أ",
+                "21",
+                "1,110",
+                "881,200"
+              ],
+              [
+                "المدينة هـ",
+                "الدولة ب",
+                "20",
+                "1,060",
+                "842,900"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

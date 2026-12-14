@@ -1,0 +1,1264 @@
+{
+  "id": "db-it-helpdesk-ticket-overview",
+  "category": "cx",
+  "name": "نظرة عامة على تذاكر مكتب خدمة تقنية المعلومات",
+  "nameEn": "IT Helpdesk Ticket Overview",
+  "description": "حجم تذاكر مكتب الخدمة واتجاهها الشهري والتغير عن الشهر السابق، وتوزيعها حسب النوع وقائمة الانتظار والأولوية والوسوم ويوم الأسبوع والدولة",
+  "descriptionEn": "Helpdesk ticket volume, monthly trend and month-over-month change, broken down by type, queue, priority, tags, weekday and country",
+  "similar": [
+    "db-it-helpdesk-resolution-sla"
+  ],
+  "tables": [
+    {
+      "key": "tickets",
+      "name": "تذاكر مكتب الخدمة",
+      "grain": "تذكرة واحدة لكل صف (من نظام مكتب الخدمة)",
+      "columns": [
+        {
+          "name": "رقم التذكرة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التذكرة في نظام مكتب الخدمة."
+        },
+        {
+          "name": "تاريخ الإنشاء",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ فتح التذكرة."
+        },
+        {
+          "name": "نوع التذكرة",
+          "type": "text",
+          "values": [
+            "حادث",
+            "طلب",
+            "مشكلة",
+            "تغيير"
+          ],
+          "note": "تصنيف ITIL للتذكرة."
+        },
+        {
+          "name": "قائمة الانتظار",
+          "type": "text",
+          "concept": "department",
+          "note": "الفريق أو قائمة الانتظار المسؤولة عن التذكرة."
+        },
+        {
+          "name": "الأولوية",
+          "type": "text",
+          "concept": "priority",
+          "values": [
+            "عالية",
+            "متوسطة",
+            "منخفضة"
+          ],
+          "note": "أولوية التذكرة."
+        },
+        {
+          "name": "حالة التذكرة",
+          "type": "text",
+          "values": [
+            "محلولة",
+            "غير محلولة"
+          ],
+          "note": "حالة التذكرة الحالية."
+        },
+        {
+          "name": "الوسم الأساسي",
+          "type": "text",
+          "note": "الوسم الرئيسي الذي يصنّف موضوع المشكلة."
+        },
+        {
+          "name": "الوسم الثانوي",
+          "type": "text",
+          "note": "وسم إضافي يفصّل المشكلة."
+        },
+        {
+          "name": "وسم الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "الفئة العامة للمشكلة (تقنية المعلومات، الأداء، التوثيق…)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة مقدّم التذكرة."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية التي تتبعها الدولة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإنشاء",
+      "table": "tickets",
+      "column": "تاريخ الإنشاء"
+    },
+    {
+      "label": "نوع التذكرة",
+      "table": "tickets",
+      "column": "نوع التذكرة"
+    },
+    {
+      "label": "قائمة الانتظار",
+      "table": "tickets",
+      "column": "قائمة الانتظار"
+    },
+    {
+      "label": "الأولوية",
+      "table": "tickets",
+      "column": "الأولوية"
+    },
+    {
+      "label": "الدولة",
+      "table": "tickets",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنطقة",
+      "table": "tickets",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الوسم الأساسي",
+      "table": "tickets",
+      "column": "الوسم الأساسي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي التذاكر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'إجمالي التذاكر' AS label, COUNT(DISTINCT [رقم التذكرة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "9,640"
+          }
+        },
+        {
+          "title": "متوسط التذاكر اليومي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط التذاكر اليومي' AS label, CAST(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT CAST([تاريخ الإنشاء] AS date)), 0) AS decimal(10,1)) AS value FROM {tickets}",
+          "sample": {
+            "value": "26.4",
+            "unit": "تذكرة"
+          }
+        },
+        {
+          "title": "نسبة التذاكر عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة التذاكر عالية الأولوية' AS label, CAST(100.0 * SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets}",
+          "sample": {
+            "value": "36.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير عن الشهر السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "WITH m AS (SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS ym, COUNT(*) AS n FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)), r AS (SELECT ym, n, LAG(n) OVER (ORDER BY ym) AS p, ROW_NUMBER() OVER (ORDER BY ym DESC) AS rn FROM m) SELECT N'التغير عن الشهر السابق' AS label, CAST(100.0 * (n - p) / NULLIF(p, 0) AS decimal(10,1)) AS value FROM r WHERE rn = 1",
+          "sample": {
+            "value": "+2.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الاتجاه الشهري للتذاكر",
+          "type": "line",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS [الشهر], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)",
+          "xKey": "الشهر",
+          "yKey": "التذاكر",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                791,
+                803,
+                826,
+                812,
+                768,
+                795,
+                842,
+                754,
+                806,
+                829,
+                796,
+                818
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب النوع",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [نوع التذكرة] AS label, COUNT(*) AS value FROM {tickets} WHERE [نوع التذكرة] IS NOT NULL GROUP BY [نوع التذكرة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "حادث",
+              "طلب",
+              "مشكلة",
+              "تغيير"
+            ],
+            "values": [
+              3710,
+              2880,
+              2040,
+              1010
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب قائمة الانتظار",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [قائمة الانتظار] AS [قائمة الانتظار], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار] ORDER BY COUNT(*) DESC",
+          "xKey": "قائمة الانتظار",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدعم الفني",
+              "دعم المنتجات",
+              "خدمة العملاء",
+              "دعم تقنية المعلومات",
+              "الفوترة والمدفوعات",
+              "المرتجعات والاستبدال",
+              "الأعطال والصيانة",
+              "المبيعات",
+              "الموارد البشرية",
+              "الاستفسارات العامة"
+            ],
+            "series": [
+              [
+                2610,
+                1790,
+                1470,
+                1150,
+                1040,
+                520,
+                380,
+                290,
+                210,
+                180
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الأولوية",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [الأولوية] AS label, COUNT(*) AS value FROM {tickets} WHERE [الأولوية] IS NOT NULL GROUP BY [الأولوية] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "متوسطة",
+              "عالية",
+              "منخفضة"
+            ],
+            "values": [
+              4120,
+              3560,
+              1960
+            ]
+          }
+        },
+        {
+          "title": "أكثر 10 وسوم أساسية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الوسم الأساسي] AS [الوسم الأساسي], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [الوسم الأساسي] IS NOT NULL GROUP BY [الوسم الأساسي] ORDER BY COUNT(*) DESC",
+          "xKey": "الوسم الأساسي",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تقني",
+              "أمني",
+              "خلل برمجي",
+              "ملاحظات",
+              "ميزة",
+              "فوترة",
+              "أداء",
+              "عميل",
+              "تعطل",
+              "انقطاع"
+            ],
+            "series": [
+              [
+                2410,
+                1690,
+                1080,
+                930,
+                720,
+                610,
+                430,
+                360,
+                280,
+                240
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT MIN(CASE (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) WHEN 0 THEN N'الأحد' WHEN 1 THEN N'الاثنين' WHEN 2 THEN N'الثلاثاء' WHEN 3 THEN N'الأربعاء' WHEN 4 THEN N'الخميس' WHEN 5 THEN N'الجمعة' ELSE N'السبت' END) AS [يوم الأسبوع], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) ORDER BY (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7)",
+          "xKey": "يوم الأسبوع",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                1395,
+                1420,
+                1388,
+                1362,
+                1371,
+                1342,
+                1362
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التصنيف والوسوم",
+      "widgets": [
+        {
+          "title": "إجمالي التذاكر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'إجمالي التذاكر' AS label, COUNT(DISTINCT [رقم التذكرة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "9,640"
+          }
+        },
+        {
+          "title": "نسبة التذاكر المحلولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة التذاكر المحلولة' AS label, CAST(100.0 * SUM(CASE WHEN [حالة التذكرة] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets}",
+          "sample": {
+            "value": "87.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تذاكر آخر شهر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "WITH m AS (SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS ym, COUNT(*) AS n FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)) SELECT TOP 1 N'تذاكر آخر شهر' AS label, n AS value FROM m ORDER BY ym DESC",
+          "sample": {
+            "value": "818"
+          }
+        },
+        {
+          "title": "نسبة التذاكر عالية الأولوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'نسبة التذاكر عالية الأولوية' AS label, CAST(100.0 * SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {tickets}",
+          "sample": {
+            "value": "36.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التذاكر حسب قائمة الانتظار والنوع",
+          "type": "bar",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [قائمة الانتظار] AS [قائمة الانتظار], SUM(CASE WHEN [نوع التذكرة] = N'حادث' THEN 1 ELSE 0 END) AS [حادث], SUM(CASE WHEN [نوع التذكرة] = N'طلب' THEN 1 ELSE 0 END) AS [طلب], SUM(CASE WHEN [نوع التذكرة] = N'مشكلة' THEN 1 ELSE 0 END) AS [مشكلة], SUM(CASE WHEN [نوع التذكرة] = N'تغيير' THEN 1 ELSE 0 END) AS [تغيير] FROM {tickets} WHERE [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار] ORDER BY COUNT(*) DESC",
+          "xKey": "قائمة الانتظار",
+          "series": [
+            {
+              "key": "حادث",
+              "label": "حادث"
+            },
+            {
+              "key": "طلب",
+              "label": "طلب"
+            },
+            {
+              "key": "مشكلة",
+              "label": "مشكلة"
+            },
+            {
+              "key": "تغيير",
+              "label": "تغيير"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الدعم الفني",
+              "دعم المنتجات",
+              "خدمة العملاء",
+              "دعم تقنية المعلومات",
+              "الفوترة والمدفوعات",
+              "المرتجعات والاستبدال"
+            ],
+            "series": [
+              [
+                1020,
+                690,
+                560,
+                450,
+                390,
+                200
+              ],
+              [
+                760,
+                540,
+                450,
+                330,
+                320,
+                150
+              ],
+              [
+                560,
+                370,
+                310,
+                240,
+                220,
+                110
+              ],
+              [
+                270,
+                190,
+                150,
+                130,
+                110,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الحالة",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT [حالة التذكرة] AS label, COUNT(*) AS value FROM {tickets} WHERE [حالة التذكرة] IS NOT NULL GROUP BY [حالة التذكرة] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "محلولة",
+              "غير محلولة"
+            ],
+            "values": [
+              8406,
+              1234
+            ]
+          }
+        },
+        {
+          "title": "الاتجاه الشهري حسب النوع",
+          "type": "line",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS [الشهر], SUM(CASE WHEN [نوع التذكرة] = N'حادث' THEN 1 ELSE 0 END) AS [حادث], SUM(CASE WHEN [نوع التذكرة] = N'طلب' THEN 1 ELSE 0 END) AS [طلب], SUM(CASE WHEN [نوع التذكرة] = N'مشكلة' THEN 1 ELSE 0 END) AS [مشكلة], SUM(CASE WHEN [نوع التذكرة] = N'تغيير' THEN 1 ELSE 0 END) AS [تغيير] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) ORDER BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "حادث",
+              "label": "حادث"
+            },
+            {
+              "key": "طلب",
+              "label": "طلب"
+            },
+            {
+              "key": "مشكلة",
+              "label": "مشكلة"
+            },
+            {
+              "key": "تغيير",
+              "label": "تغيير"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                305,
+                312,
+                320,
+                316,
+                296,
+                306,
+                325,
+                290,
+                311,
+                320,
+                307,
+                316
+              ],
+              [
+                236,
+                240,
+                248,
+                243,
+                229,
+                238,
+                252,
+                226,
+                241,
+                248,
+                238,
+                244
+              ],
+              [
+                167,
+                170,
+                175,
+                171,
+                162,
+                168,
+                178,
+                160,
+                170,
+                175,
+                169,
+                173
+              ],
+              [
+                83,
+                81,
+                83,
+                82,
+                81,
+                83,
+                87,
+                78,
+                84,
+                86,
+                82,
+                85
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر 10 وسوم فئة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [وسم الفئة] AS [وسم الفئة], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [وسم الفئة] IS NOT NULL GROUP BY [وسم الفئة] ORDER BY COUNT(*) DESC",
+          "xKey": "وسم الفئة",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تقنية المعلومات",
+              "الأداء",
+              "الدعم التقني",
+              "التوثيق",
+              "الخلل البرمجي",
+              "الملاحظات",
+              "الميزات",
+              "المنتج",
+              "الإرشاد",
+              "التكامل"
+            ],
+            "series": [
+              [
+                1610,
+                820,
+                640,
+                600,
+                590,
+                570,
+                410,
+                300,
+                290,
+                250
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الوسوم الأساسية حسب الأولوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الوسم الأساسي] AS [الوسم الأساسي], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {tickets} WHERE [الوسم الأساسي] IS NOT NULL GROUP BY [الوسم الأساسي] ORDER BY COUNT(*) DESC",
+          "xKey": "الوسم الأساسي",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "تقني",
+              "أمني",
+              "خلل برمجي",
+              "ملاحظات",
+              "ميزة",
+              "فوترة"
+            ],
+            "series": [
+              [
+                930,
+                640,
+                390,
+                330,
+                250,
+                220
+              ],
+              [
+                1010,
+                710,
+                460,
+                400,
+                310,
+                260
+              ],
+              [
+                470,
+                340,
+                230,
+                200,
+                160,
+                130
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر 10 وسوم ثانوية",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 10 [الوسم الثانوي] AS [الوسم الثانوي], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [الوسم الثانوي] IS NOT NULL GROUP BY [الوسم الثانوي] ORDER BY COUNT(*) DESC",
+          "xKey": "الوسم الثانوي",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الأداء",
+              "الشبكة",
+              "الحسابات",
+              "التكامل",
+              "الأجهزة",
+              "البيانات",
+              "الصلاحيات",
+              "التحديثات",
+              "البريد",
+              "الطباعة"
+            ],
+            "series": [
+              [
+                1180,
+                940,
+                820,
+                710,
+                640,
+                560,
+                470,
+                390,
+                320,
+                250
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكبر تركيبات قائمة الانتظار والنوع",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [قائمة الانتظار] AS [قائمة الانتظار], [نوع التذكرة] AS [النوع], COUNT(*) AS [التذاكر], CAST(100.0 * SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة عالية الأولوية ٪], CAST(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS decimal(10,1)) AS [الحصة من الإجمالي ٪] FROM {tickets} WHERE [قائمة الانتظار] IS NOT NULL GROUP BY [قائمة الانتظار], [نوع التذكرة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "قائمة الانتظار",
+                "text"
+              ],
+              [
+                "النوع",
+                "text"
+              ],
+              [
+                "التذاكر",
+                "number"
+              ],
+              [
+                "نسبة عالية الأولوية ٪",
+                "number"
+              ],
+              [
+                "الحصة من الإجمالي ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدعم الفني",
+                "حادث",
+                "1,020",
+                "49.6",
+                "10.6"
+              ],
+              [
+                "الدعم الفني",
+                "طلب",
+                "760",
+                "41.8",
+                "7.9"
+              ],
+              [
+                "دعم المنتجات",
+                "حادث",
+                "690",
+                "33.2",
+                "7.2"
+              ],
+              [
+                "الدعم الفني",
+                "مشكلة",
+                "560",
+                "44.1",
+                "5.8"
+              ],
+              [
+                "خدمة العملاء",
+                "حادث",
+                "560",
+                "21.4",
+                "5.8"
+              ],
+              [
+                "دعم المنتجات",
+                "طلب",
+                "540",
+                "30.7",
+                "5.6"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأنماط الزمنية والجغرافية",
+      "widgets": [
+        {
+          "title": "إجمالي التذاكر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'إجمالي التذاكر' AS label, COUNT(DISTINCT [رقم التذكرة]) AS value FROM {tickets}",
+          "sample": {
+            "value": "9,640"
+          }
+        },
+        {
+          "title": "متوسط التذاكر اليومي",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "SELECT N'متوسط التذاكر اليومي' AS label, CAST(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT CAST([تاريخ الإنشاء] AS date)), 0) AS decimal(10,1)) AS value FROM {tickets}",
+          "sample": {
+            "value": "26.4",
+            "unit": "تذكرة"
+          }
+        },
+        {
+          "title": "التغير عن الشهر السابق",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "WITH m AS (SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS ym, COUNT(*) AS n FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)), r AS (SELECT ym, n, LAG(n) OVER (ORDER BY ym) AS p, ROW_NUMBER() OVER (ORDER BY ym DESC) AS rn FROM m) SELECT N'التغير عن الشهر السابق' AS label, CAST(100.0 * (n - p) / NULLIF(p, 0) AS decimal(10,1)) AS value FROM r WHERE rn = 1",
+          "sample": {
+            "value": "+2.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تذاكر آخر شهر",
+          "type": "kpi",
+          "span": 3,
+          "table": "tickets",
+          "sql": "WITH m AS (SELECT LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7) AS ym, COUNT(*) AS n FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY LEFT(CONVERT(varchar(10), [تاريخ الإنشاء], 126), 7)) SELECT TOP 1 N'تذاكر آخر شهر' AS label, n AS value FROM m ORDER BY ym DESC",
+          "sample": {
+            "value": "818"
+          }
+        },
+        {
+          "title": "التذاكر حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT CONCAT(YEAR([تاريخ الإنشاء]), N'-ر', DATEPART(QUARTER, [تاريخ الإنشاء])) AS [الربع], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الإنشاء]), N'-ر', DATEPART(QUARTER, [تاريخ الإنشاء])) ORDER BY CONCAT(YEAR([تاريخ الإنشاء]), N'-ر', DATEPART(QUARTER, [تاريخ الإنشاء]))",
+          "xKey": "الربع",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2"
+            ],
+            "series": [
+              [
+                2420,
+                2375,
+                2402,
+                2443
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أيام العمل مقابل العطلة الأسبوعية",
+          "type": "pie",
+          "span": 4,
+          "table": "tickets",
+          "sql": "SELECT CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) IN (5, 6) THEN N'العطلة الأسبوعية (الجمعة والسبت)' ELSE N'أيام العمل' END AS label, COUNT(*) AS value FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) IN (5, 6) THEN N'العطلة الأسبوعية (الجمعة والسبت)' ELSE N'أيام العمل' END ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أيام العمل",
+              "العطلة الأسبوعية (الجمعة والسبت)"
+            ],
+            "values": [
+              6936,
+              2704
+            ]
+          }
+        },
+        {
+          "title": "خريطة حرارية للتذاكر حسب الشهر ويوم الأسبوع",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT MIN(CASE MONTH([تاريخ الإنشاء]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END) AS [الشهر], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 0 THEN 1 ELSE 0 END) AS [الأحد], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 1 THEN 1 ELSE 0 END) AS [الاثنين], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 2 THEN 1 ELSE 0 END) AS [الثلاثاء], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 3 THEN 1 ELSE 0 END) AS [الأربعاء], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 4 THEN 1 ELSE 0 END) AS [الخميس], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 5 THEN 1 ELSE 0 END) AS [الجمعة], SUM(CASE WHEN (DATEDIFF(DAY, '18991231', [تاريخ الإنشاء]) % 7) = 6 THEN 1 ELSE 0 END) AS [السبت] FROM {tickets} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY MONTH([تاريخ الإنشاء]) ORDER BY MONTH([تاريخ الإنشاء])",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "الأحد",
+                "number"
+              ],
+              [
+                "الاثنين",
+                "number"
+              ],
+              [
+                "الثلاثاء",
+                "number"
+              ],
+              [
+                "الأربعاء",
+                "number"
+              ],
+              [
+                "الخميس",
+                "number"
+              ],
+              [
+                "الجمعة",
+                "number"
+              ],
+              [
+                "السبت",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "يناير",
+                "121",
+                "124",
+                "119",
+                "118",
+                "123",
+                "116",
+                "121"
+              ],
+              [
+                "فبراير",
+                "108",
+                "111",
+                "106",
+                "104",
+                "107",
+                "103",
+                "115"
+              ],
+              [
+                "مارس",
+                "118",
+                "122",
+                "117",
+                "113",
+                "120",
+                "114",
+                "118"
+              ],
+              [
+                "أبريل",
+                "116",
+                "119",
+                "121",
+                "112",
+                "117",
+                "115",
+                "129"
+              ],
+              [
+                "مايو",
+                "113",
+                "116",
+                "110",
+                "114",
+                "111",
+                "109",
+                "123"
+              ],
+              [
+                "يونيو",
+                "117",
+                "115",
+                "120",
+                "118",
+                "116",
+                "113",
+                "119"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "الإمارات",
+              "مصر",
+              "الأردن",
+              "الكويت",
+              "قطر",
+              "البحرين",
+              "عُمان"
+            ],
+            "series": [
+              [
+                2240,
+                1610,
+                1430,
+                1180,
+                1050,
+                880,
+                690,
+                560
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [المنطقة] AS [المنطقة], COUNT(*) AS [التذاكر] FROM {tickets} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY COUNT(*) DESC",
+          "xKey": "المنطقة",
+          "yKey": "التذاكر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الخليج",
+              "شمال أفريقيا",
+              "بلاد الشام"
+            ],
+            "series": [
+              [
+                7030,
+                1430,
+                1180
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التذاكر حسب الدولة والأولوية",
+          "type": "bar",
+          "span": 8,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) AS [عالية], SUM(CASE WHEN [الأولوية] = N'متوسطة' THEN 1 ELSE 0 END) AS [متوسطة], SUM(CASE WHEN [الأولوية] = N'منخفضة' THEN 1 ELSE 0 END) AS [منخفضة] FROM {tickets} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "عالية",
+              "label": "عالية"
+            },
+            {
+              "key": "متوسطة",
+              "label": "متوسطة"
+            },
+            {
+              "key": "منخفضة",
+              "label": "منخفضة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "الإمارات",
+              "مصر",
+              "الأردن",
+              "الكويت",
+              "قطر",
+              "البحرين",
+              "عُمان"
+            ],
+            "series": [
+              [
+                830,
+                590,
+                530,
+                440,
+                390,
+                320,
+                250,
+                210
+              ],
+              [
+                950,
+                690,
+                610,
+                500,
+                450,
+                380,
+                290,
+                250
+              ],
+              [
+                460,
+                330,
+                290,
+                240,
+                210,
+                180,
+                150,
+                100
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ملخص التذاكر حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "tickets",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], MIN([المنطقة]) AS [المنطقة], COUNT(*) AS [التذاكر], CAST(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS decimal(10,1)) AS [الحصة من الإجمالي ٪], CAST(100.0 * SUM(CASE WHEN [الأولوية] = N'عالية' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة عالية الأولوية ٪], CAST(100.0 * SUM(CASE WHEN [حالة التذكرة] = N'غير محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS [نسبة غير المحلولة ٪] FROM {tickets} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "التذاكر",
+                "number"
+              ],
+              [
+                "الحصة من الإجمالي ٪",
+                "number"
+              ],
+              [
+                "نسبة عالية الأولوية ٪",
+                "number"
+              ],
+              [
+                "نسبة غير المحلولة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "الخليج",
+                "2,240",
+                "23.2",
+                "37.1",
+                "11.8"
+              ],
+              [
+                "الإمارات",
+                "الخليج",
+                "1,610",
+                "16.7",
+                "36.6",
+                "12.4"
+              ],
+              [
+                "مصر",
+                "شمال أفريقيا",
+                "1,430",
+                "14.8",
+                "37.1",
+                "13.9"
+              ],
+              [
+                "الأردن",
+                "بلاد الشام",
+                "1,180",
+                "12.2",
+                "37.3",
+                "12.7"
+              ],
+              [
+                "الكويت",
+                "الخليج",
+                "1,050",
+                "10.9",
+                "37.1",
+                "13.1"
+              ],
+              [
+                "قطر",
+                "الخليج",
+                "880",
+                "9.1",
+                "36.4",
+                "12.0"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

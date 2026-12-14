@@ -1,0 +1,1285 @@
+{
+  "id": "db-fnb-channel-promotion-profitability",
+  "category": "supply",
+  "name": "ربحية القنوات والعروض الترويجية في سلسلة إمداد الأغذية",
+  "nameEn": "Food Supply Chain Channel & Promotion Profitability",
+  "description": "الإيراد والربح الإجمالي والهامش مقابل المستهدف حسب القناة وشريحة العملاء والدولة والفئة، ومقارنة المبيعات الترويجية بغيرها، وجسر الربح من الإيراد إلى صافي الربح",
+  "descriptionEn": "Revenue, gross profit and margin versus target by channel, customer segment, country and category, promotional versus non-promotional sales, and the profit bridge from revenue to net profit",
+  "similar": [],
+  "tables": [
+    {
+      "key": "orders",
+      "name": "بنود طلبات المبيعات",
+      "grain": "بند واحد من طلب بيع لكل صف (من نظام المبيعات)",
+      "columns": [
+        {
+          "name": "رقم بند الطلب",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف فريد لبند الطلب في نظام المبيعات."
+        },
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "note": "رقم الطلب الذي يتبع له البند (قد يتكرر لعدة بنود)."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "values": [
+            "التجزئة",
+            "الفنادق والمطاعم",
+            "الموزعون",
+            "التجارة الإلكترونية"
+          ],
+          "note": "قناة البيع."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "values": [
+            "سلاسل التجزئة",
+            "الموزعون",
+            "الفنادق والمطاعم",
+            "المتاجر الصغيرة",
+            "التجارة الإلكترونية"
+          ],
+          "concept": "segment",
+          "note": "شريحة العميل التجارية."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم العميل أو رمزه."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "منطقة المورد",
+          "type": "text",
+          "note": "المنطقة الجغرافية للمورد."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "concept": "supplier",
+          "note": "مورد المنتج."
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "note": "المستودع الذي شُحن منه الطلب."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج (مشروبات، ألبان، مجمدات…)."
+        },
+        {
+          "name": "الفئة الفرعية",
+          "type": "text",
+          "note": "الفئة الفرعية للمنتج."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج أو رمزه."
+        },
+        {
+          "name": "عرض ترويجي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل بيع البند ضمن عرض ترويجي."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "الكمية المطلوبة بالوحدات."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة مبيعات البند قبل الخصومات والمرتجعات."
+        },
+        {
+          "name": "تكلفة البضاعة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للبند."
+        },
+        {
+          "name": "قيمة الخصم",
+          "type": "number",
+          "note": "قيمة الخصم الممنوح على البند."
+        },
+        {
+          "name": "قيمة المرتجعات",
+          "type": "number",
+          "note": "قيمة ما أُرجع من البند."
+        },
+        {
+          "name": "قيمة الهدر",
+          "type": "number",
+          "note": "قيمة الكمية التالفة أو المنتهية المرتبطة بالبند."
+        }
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "مستهدفات المبيعات",
+      "grain": "مستهدف شهر واحد لكل دولة وفئة",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "note": "أول يوم في شهر المستهدف."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "الدولة (بالقيم نفسها في جدول الطلبات)."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "category",
+          "note": "فئة المنتج (بالقيم نفسها في جدول الطلبات)."
+        },
+        {
+          "name": "مستهدف الإيراد",
+          "type": "number",
+          "concept": "target",
+          "note": "الإيراد المستهدف للشهر والدولة والفئة."
+        },
+        {
+          "name": "مستهدف الربح الإجمالي",
+          "type": "number",
+          "concept": "target",
+          "note": "الربح الإجمالي المستهدف للشهر والدولة والفئة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "orders",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "القناة",
+      "table": "orders",
+      "column": "القناة"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "orders",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "الدولة",
+      "table": "orders",
+      "column": "الدولة"
+    },
+    {
+      "label": "منطقة المورد",
+      "table": "orders",
+      "column": "منطقة المورد"
+    },
+    {
+      "label": "المستودع",
+      "table": "orders",
+      "column": "المستودع"
+    },
+    {
+      "label": "الفئة",
+      "table": "orders",
+      "column": "الفئة"
+    },
+    {
+      "label": "عرض ترويجي",
+      "table": "orders",
+      "column": "عرض ترويجي"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الأداء المالي",
+      "widgets": [
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد]) AS value FROM {orders}",
+          "sample": {
+            "value": "412.7",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الربح الإجمالي' AS label, (SUM([الإيراد]) - SUM([تكلفة البضاعة])) AS value FROM {orders}",
+          "sample": {
+            "value": "141.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "34.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "تكلفة البضاعة المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'تكلفة البضاعة المباعة' AS label, SUM([تكلفة البضاعة]) AS value FROM {orders}",
+          "sample": {
+            "value": "271.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "1,486"
+          }
+        },
+        {
+          "title": "الكمية المطلوبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الكمية المطلوبة' AS label, SUM([الكمية]) AS value FROM {orders}",
+          "sample": {
+            "value": "176,320"
+          }
+        },
+        {
+          "title": "متوسط الخصم لكل طلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط الخصم لكل طلب' AS label, SUM([قيمة الخصم]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "14.6"
+          }
+        },
+        {
+          "title": "نسبة تحقيق مستهدف الإيراد",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة تحقيق مستهدف الإيراد' AS label, 100.0 * SUM([الإيراد]) / NULLIF((SELECT SUM([مستهدف الإيراد]) FROM {targets}), 0) AS value FROM {orders}",
+          "sample": {
+            "value": 91.8,
+            "target": 100
+          }
+        },
+        {
+          "title": "الإيراد الشهري مقابل المستهدف",
+          "type": "line",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT x.[الشهر], x.[الإيراد], x.[المستهدف] FROM (SELECT TOP 24 a.[الشهر], a.[الإيراد], t.[المستهدف] FROM (SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([الإيراد]) AS [الإيراد] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126)) a LEFT JOIN (SELECT CONVERT(char(7), [الشهر], 126) AS [الشهر], SUM([مستهدف الإيراد]) AS [المستهدف] FROM {targets} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(char(7), [الشهر], 126)) t ON t.[الشهر] = a.[الشهر] ORDER BY a.[الشهر] DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                31.2,
+                28.4,
+                33.9,
+                30.1,
+                35.6,
+                34.0,
+                29.8,
+                32.7,
+                36.4,
+                37.1,
+                38.9,
+                44.6
+              ],
+              [
+                34,
+                33,
+                35,
+                34,
+                36,
+                36,
+                35,
+                35,
+                37,
+                38,
+                40,
+                44
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "جسر الربح والخسارة من الإيراد إلى صافي الربح",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT v.lbl AS [البند], v.val AS [القيمة] FROM (SELECT SUM([الإيراد]) AS r, SUM([تكلفة البضاعة]) AS c, SUM([قيمة الخصم]) AS d, SUM([قيمة المرتجعات]) AS rt, SUM([قيمة الهدر]) AS ws FROM {orders}) s CROSS APPLY (VALUES (1, N'الإيراد', s.r), (2, N'تكلفة البضاعة', -s.c), (3, N'الربح الإجمالي', s.r - s.c), (4, N'الخصومات', -s.d), (5, N'المرتجعات', -s.rt), (6, N'الهدر', -s.ws), (7, N'صافي الربح', s.r - s.c - ISNULL(s.d, 0) - ISNULL(s.rt, 0) - ISNULL(s.ws, 0))) v(ord, lbl, val) ORDER BY v.ord",
+          "xKey": "البند",
+          "yKey": "القيمة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإيراد",
+              "تكلفة البضاعة",
+              "الربح الإجمالي",
+              "الخصومات",
+              "المرتجعات",
+              "الهدر",
+              "صافي الربح"
+            ],
+            "series": [
+              [
+                412.7,
+                -271.4,
+                141.3,
+                -21.7,
+                -2.4,
+                -1.9,
+                115.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الربح الإجمالي الشهري مقابل المستهدف",
+          "type": "line",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT x.[الشهر], x.[الربح الإجمالي], x.[المستهدف] FROM (SELECT TOP 24 a.[الشهر], a.[الربح الإجمالي], t.[المستهدف] FROM (SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], (SUM([الإيراد]) - SUM([تكلفة البضاعة])) AS [الربح الإجمالي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126)) a LEFT JOIN (SELECT CONVERT(char(7), [الشهر], 126) AS [الشهر], SUM([مستهدف الربح الإجمالي]) AS [المستهدف] FROM {targets} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(char(7), [الشهر], 126)) t ON t.[الشهر] = a.[الشهر] ORDER BY a.[الشهر] DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                10.6,
+                9.7,
+                11.4,
+                10.3,
+                12.2,
+                11.8,
+                10.1,
+                11.0,
+                12.5,
+                12.8,
+                13.2,
+                15.7
+              ],
+              [
+                11.5,
+                11.2,
+                12,
+                11.6,
+                12.3,
+                12.3,
+                12,
+                12,
+                12.6,
+                13,
+                13.6,
+                15
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT x.[الشهر], x.[هامش الربح الإجمالي] FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح الإجمالي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126) DESC) x ORDER BY x.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "هامش الربح الإجمالي",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                34.0,
+                34.2,
+                33.6,
+                34.2,
+                34.3,
+                34.7,
+                33.9,
+                33.6,
+                34.3,
+                34.5,
+                33.9,
+                35.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "القنوات والعملاء",
+      "widgets": [
+        {
+          "title": "عدد العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد العملاء' AS label, COUNT(DISTINCT [العميل]) AS value FROM {orders}",
+          "sample": {
+            "value": "74"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط الإيراد لكل عميل' AS label, SUM([الإيراد]) / NULLIF(COUNT(DISTINCT [العميل]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "5,577"
+          }
+        },
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد]) AS value FROM {orders}",
+          "sample": {
+            "value": "412.7",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "34.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "توزيع الإيراد حسب القناة",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [القناة] AS label, SUM([الإيراد]) AS value FROM {orders} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "التجزئة",
+              "الفنادق والمطاعم",
+              "الموزعون",
+              "التجارة الإلكترونية"
+            ],
+            "values": [
+              171.8,
+              88.3,
+              93.6,
+              59.0
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد والربح الإجمالي حسب القناة",
+          "type": "bar",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT [القناة] AS [القناة], SUM([الإيراد]) AS [الإيراد], (SUM([الإيراد]) - SUM([تكلفة البضاعة])) AS [الربح الإجمالي] FROM {orders} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY [الإيراد] DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التجزئة",
+              "الفنادق والمطاعم",
+              "الموزعون",
+              "التجارة الإلكترونية"
+            ],
+            "series": [
+              [
+                171.8,
+                93.6,
+                88.3,
+                59.0
+              ],
+              [
+                57.4,
+                33.2,
+                31.4,
+                19.3
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء القنوات",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT [القناة] AS [القناة], SUM([الإيراد]) AS [الإيراد], (SUM([الإيراد]) - SUM([تكلفة البضاعة])) AS [الربح الإجمالي], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح ٪], COUNT(DISTINCT [رقم الطلب]) AS [عدد الطلبات], SUM([قيمة الخصم]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS [متوسط الخصم لكل طلب], 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) / NULLIF(SUM([الإيراد]), 0) AS [حصة الإيراد الترويجي ٪] FROM {orders} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الربح الإجمالي",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "عدد الطلبات",
+                "number"
+              ],
+              [
+                "متوسط الخصم لكل طلب",
+                "number"
+              ],
+              [
+                "حصة الإيراد الترويجي ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التجزئة",
+                "171,800",
+                "57,400",
+                "33.4",
+                "612",
+                "14.1",
+                "12.6"
+              ],
+              [
+                "الفنادق والمطاعم",
+                "93,600",
+                "33,200",
+                "35.5",
+                "331",
+                "16.2",
+                "14.9"
+              ],
+              [
+                "الموزعون",
+                "88,300",
+                "31,400",
+                "35.6",
+                "318",
+                "13.8",
+                "11.7"
+              ],
+              [
+                "التجارة الإلكترونية",
+                "59,000",
+                "19,300",
+                "32.7",
+                "225",
+                "15.4",
+                "13.3"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد حسب شريحة العملاء",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [شريحة العميل] AS [شريحة العميل], SUM([الإيراد]) AS [الإيراد] FROM {orders} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY [الإيراد] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "سلاسل التجزئة",
+              "الموزعون",
+              "الفنادق والمطاعم",
+              "المتاجر الصغيرة",
+              "التجارة الإلكترونية"
+            ],
+            "series": [
+              [
+                242.3,
+                81.6,
+                49.2,
+                24.7,
+                14.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي حسب شريحة العملاء",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [شريحة العميل] AS [شريحة العميل], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح الإجمالي] FROM {orders} WHERE [شريحة العميل] IS NOT NULL GROUP BY [شريحة العميل] ORDER BY [هامش الربح الإجمالي] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "هامش الربح الإجمالي",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الفنادق والمطاعم",
+              "الموزعون",
+              "سلاسل التجزئة",
+              "التجارة الإلكترونية",
+              "المتاجر الصغيرة"
+            ],
+            "series": [
+              [
+                35.7,
+                35.3,
+                33.8,
+                33.1,
+                32.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد مقابل المستهدف حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 a.[الدولة], a.[الإيراد], t.[المستهدف] FROM (SELECT [الدولة] AS [الدولة], SUM([الإيراد]) AS [الإيراد] FROM {orders} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة]) a LEFT JOIN (SELECT [الدولة] AS [الدولة], SUM([مستهدف الإيراد]) AS [المستهدف] FROM {targets} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة]) t ON t.[الدولة] = a.[الدولة] ORDER BY a.[الإيراد] DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ"
+            ],
+            "series": [
+              [
+                118.4,
+                109.2,
+                82.6,
+                62.1,
+                40.4
+              ],
+              [
+                121,
+                112,
+                95,
+                68,
+                50
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الكمية المطلوبة حسب منطقة المورد",
+          "type": "pie",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [منطقة المورد] AS label, SUM([الكمية]) AS value FROM {orders} WHERE [منطقة المورد] IS NOT NULL GROUP BY [منطقة المورد] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المنطقة الشمالية",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الجنوبية"
+            ],
+            "values": [
+              98.4,
+              41.7,
+              22.9,
+              13.3
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "الفئات والعروض الترويجية",
+      "widgets": [
+        {
+          "title": "الإيراد الترويجي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الإيراد الترويجي' AS label, SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) AS value FROM {orders}",
+          "sample": {
+            "value": "54.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "حصة الإيراد الترويجي",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'حصة الإيراد الترويجي' AS label, 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) / NULLIF(SUM([الإيراد]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "13.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح للمبيعات الترويجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح للمبيعات الترويجية' AS label, 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] - [تكلفة البضاعة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "29.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح لغير الترويجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'هامش الربح لغير الترويجية' AS label, 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'لا' THEN [الإيراد] - [تكلفة البضاعة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [عرض ترويجي] = N'لا' THEN [الإيراد] ELSE 0 END), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "34.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد الترويجي مقابل غير الترويجي",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT CASE WHEN [عرض ترويجي] = N'نعم' THEN N'ترويجي' ELSE N'غير ترويجي' END AS label, SUM([الإيراد]) AS value FROM {orders} GROUP BY CASE WHEN [عرض ترويجي] = N'نعم' THEN N'ترويجي' ELSE N'غير ترويجي' END",
+          "sample": {
+            "x": [
+              "غير ترويجي",
+              "ترويجي"
+            ],
+            "values": [
+              357.8,
+              54.9
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "هامش الربح الترويجي مقابل غير الترويجي حسب القناة",
+          "type": "bar",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT [القناة] AS [القناة], 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] - [تكلفة البضاعة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END), 0) AS [ترويجي], 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'لا' THEN [الإيراد] - [تكلفة البضاعة] ELSE 0 END) / NULLIF(SUM(CASE WHEN [عرض ترويجي] = N'لا' THEN [الإيراد] ELSE 0 END), 0) AS [غير ترويجي] FROM {orders} WHERE [القناة] IS NOT NULL GROUP BY [القناة] ORDER BY [القناة]",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "ترويجي",
+              "label": "ترويجي"
+            },
+            {
+              "key": "غير ترويجي",
+              "label": "غير ترويجي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "التجارة الإلكترونية",
+              "التجزئة",
+              "الفنادق والمطاعم",
+              "الموزعون"
+            ],
+            "series": [
+              [
+                28.1,
+                29.4,
+                31.2,
+                30.6
+              ],
+              [
+                33.4,
+                34.0,
+                36.2,
+                36.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد مقابل المستهدف حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 a.[الفئة], a.[الإيراد], t.[المستهدف] FROM (SELECT [الفئة] AS [الفئة], SUM([الإيراد]) AS [الإيراد] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة]) a LEFT JOIN (SELECT [الفئة] AS [الفئة], SUM([مستهدف الإيراد]) AS [المستهدف] FROM {targets} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة]) t ON t.[الفئة] = a.[الفئة] ORDER BY a.[الإيراد] DESC",
+          "xKey": "الفئة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المستهدف",
+              "label": "المستهدف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المشروبات",
+              "الوجبات الخفيفة",
+              "المجمدات",
+              "الألبان",
+              "المخبوزات"
+            ],
+            "series": [
+              [
+                103.6,
+                94.1,
+                89.2,
+                86.7,
+                39.1
+              ],
+              [
+                108,
+                97,
+                92,
+                90,
+                45
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح الإجمالي] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [هامش الربح الإجمالي] DESC",
+          "xKey": "الفئة",
+          "yKey": "هامش الربح الإجمالي",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المشروبات",
+              "المجمدات",
+              "الألبان",
+              "الوجبات الخفيفة",
+              "المخبوزات"
+            ],
+            "series": [
+              [
+                36.1,
+                34.2,
+                33.9,
+                33.4,
+                32.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب الفئة الفرعية",
+          "type": "treemap",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [الفئة الفرعية] AS label, SUM([الإيراد]) AS value FROM {orders} WHERE [الفئة الفرعية] IS NOT NULL GROUP BY [الفئة الفرعية] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المياه",
+              "الزبادي",
+              "المثلجات",
+              "المكسرات",
+              "مشروبات الطاقة",
+              "الحليب",
+              "الوجبات الجاهزة",
+              "العصائر"
+            ],
+            "values": [
+              33.8,
+              31.2,
+              30.5,
+              28.9,
+              25.1,
+              24.6,
+              22.0,
+              21.7
+            ]
+          }
+        },
+        {
+          "title": "الإيراد وتكلفة البضاعة حسب المورد",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المورد] AS [المورد], SUM([الإيراد]) AS [الإيراد], SUM([تكلفة البضاعة]) AS [تكلفة البضاعة] FROM {orders} WHERE [المورد] IS NOT NULL GROUP BY [المورد] ORDER BY [الإيراد] DESC",
+          "xKey": "المورد",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "تكلفة البضاعة",
+              "label": "تكلفة البضاعة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المورد أ",
+              "المورد ب",
+              "المورد ج",
+              "المورد د",
+              "المورد هـ",
+              "المورد و"
+            ],
+            "series": [
+              [
+                86.2,
+                74.9,
+                68.3,
+                61.0,
+                57.4,
+                40.1
+              ],
+              [
+                57.3,
+                48.6,
+                45.1,
+                40.5,
+                37.9,
+                26.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء الفئات",
+          "type": "table",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [الفئة] AS [الفئة], SUM([الإيراد]) AS [الإيراد], 100.0 * SUM([الإيراد]) / NULLIF((SELECT SUM([الإيراد]) FROM {orders}), 0) AS [الحصة من الإيراد ٪], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح ٪], SUM([الكمية]) AS [الكمية], 100.0 * SUM(CASE WHEN [عرض ترويجي] = N'نعم' THEN [الإيراد] ELSE 0 END) / NULLIF(SUM([الإيراد]), 0) AS [حصة الإيراد الترويجي ٪] FROM {orders} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الحصة من الإيراد ٪",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "حصة الإيراد الترويجي ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المشروبات",
+                "103,600",
+                "25.1",
+                "36.1",
+                "44,210",
+                "12.9"
+              ],
+              [
+                "الوجبات الخفيفة",
+                "94,100",
+                "22.8",
+                "33.4",
+                "40,870",
+                "14.2"
+              ],
+              [
+                "المجمدات",
+                "89,200",
+                "21.6",
+                "34.2",
+                "35,940",
+                "13.0"
+              ],
+              [
+                "الألبان",
+                "86,700",
+                "21.0",
+                "33.9",
+                "38,150",
+                "12.4"
+              ],
+              [
+                "المخبوزات",
+                "39,100",
+                "9.5",
+                "32.8",
+                "17,150",
+                "14.8"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى المنتجات إيرادًا",
+          "type": "table",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], MAX([الفئة]) AS [الفئة], SUM([الإيراد]) AS [الإيراد], 100.0 * (SUM([الإيراد]) - SUM([تكلفة البضاعة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح ٪], SUM([الكمية]) AS [الكمية], COUNT([رقم بند الطلب]) AS [عدد البنود] FROM {orders} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "عدد البنود",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "المشروبات",
+                "9,640",
+                "36.8",
+                "4,120",
+                "96"
+              ],
+              [
+                "المنتج ب",
+                "المجمدات",
+                "8,910",
+                "34.5",
+                "3,280",
+                "88"
+              ],
+              [
+                "المنتج ج",
+                "الألبان",
+                "8,470",
+                "33.6",
+                "3,910",
+                "91"
+              ],
+              [
+                "المنتج د",
+                "الوجبات الخفيفة",
+                "7,980",
+                "33.1",
+                "3,560",
+                "84"
+              ],
+              [
+                "المنتج هـ",
+                "المشروبات",
+                "7,520",
+                "35.9",
+                "3,340",
+                "79"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

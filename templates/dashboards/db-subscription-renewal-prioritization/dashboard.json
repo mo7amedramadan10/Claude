@@ -1,0 +1,668 @@
+{
+  "id": "db-subscription-renewal-prioritization",
+  "category": "saas",
+  "name": "أولويات تجديد الاشتراكات",
+  "nameEn": "Subscription Renewal Prioritization",
+  "description": "متابعة قيمة الصفقات المستحقة للتجديد مقارنة بقيمتها السابقة والقيمة المتوقعة والمعرضة للخطر عبر الزمن، وترتيب أولويات التجديد حسب الأيام المتبقية والبائع والقطاع",
+  "descriptionEn": "Track renewal deal value versus previous value, expected renewal value and value at risk over time, and prioritize renewals by days remaining, seller and industry",
+  "similar": [],
+  "tables": [
+    {
+      "key": "deals",
+      "name": "صفقات التجديد",
+      "grain": "صف لكل صفقة تجديد اشتراك (من نظام إدارة علاقات العملاء)",
+      "columns": [
+        {
+          "name": "رقم الصفقة",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف فريد لصفقة التجديد"
+        },
+        {
+          "name": "البائع",
+          "type": "text",
+          "concept": "owner",
+          "note": "البائع المسؤول عن الصفقة"
+        },
+        {
+          "name": "القطاع",
+          "type": "text",
+          "concept": "sector",
+          "note": "قطاع العميل"
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم الشركة العميلة"
+        },
+        {
+          "name": "تاريخ التجديد",
+          "type": "date",
+          "concept": "due_date",
+          "note": "تاريخ استحقاق تجديد الاشتراك (الأيام المتبقية ومجموعة الموعد تُحسب منه)"
+        },
+        {
+          "name": "القيمة الحالية",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الصفقة الحالية بعملة البيانات"
+        },
+        {
+          "name": "القيمة السابقة",
+          "type": "number",
+          "note": "قيمة العقد في الفترة السابقة بعملة البيانات"
+        },
+        {
+          "name": "القيمة المتوقعة للتجديد",
+          "type": "number",
+          "note": "القيمة المتوقع تجديدها كما يقدّرها نظام المصدر"
+        },
+        {
+          "name": "القيمة المعرضة للخطر",
+          "type": "number",
+          "note": "القيمة المعرضة لعدم التجديد كما يقدّرها نظام المصدر"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ التجديد",
+      "table": "deals",
+      "column": "تاريخ التجديد"
+    },
+    {
+      "label": "البائع",
+      "table": "deals",
+      "column": "البائع"
+    },
+    {
+      "label": "القطاع",
+      "table": "deals",
+      "column": "القطاع"
+    },
+    {
+      "label": "العميل",
+      "table": "deals",
+      "column": "العميل"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الأداء",
+      "widgets": [
+        {
+          "title": "إجمالي قيمة الصفقات",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'إجمالي قيمة الصفقات' AS label, SUM([القيمة الحالية]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.34",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إجمالي القيمة السابقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'إجمالي القيمة السابقة' AS label, SUM([القيمة السابقة]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.09",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الفرق عن القيمة السابقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'الفرق عن القيمة السابقة' AS label, SUM([القيمة الحالية]) - SUM([القيمة السابقة]) AS value FROM {deals}",
+          "sample": {
+            "value": "0.25",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الصفقات",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'عدد الصفقات' AS label, COUNT(*) AS value FROM {deals}",
+          "sample": {
+            "value": "1,240"
+          }
+        },
+        {
+          "title": "القيمة المتوقعة للتجديد",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'القيمة المتوقعة للتجديد' AS label, SUM([القيمة المتوقعة للتجديد]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.21",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "القيمة المعرضة للخطر",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'القيمة المعرضة للخطر' AS label, SUM([القيمة المعرضة للخطر]) AS value FROM {deals}",
+          "sample": {
+            "value": "0.27",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة التجديد عبر الزمن",
+          "type": "bar",
+          "span": 12,
+          "table": "deals",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ التجديد], 126) AS [الشهر], SUM([القيمة الحالية]) AS [قيمة الصفقات], SUM([القيمة السابقة]) AS [القيمة السابقة], SUM([القيمة المتوقعة للتجديد]) AS [القيمة المتوقعة للتجديد] FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ التجديد], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "قيمة الصفقات",
+              "label": "قيمة الصفقات"
+            },
+            {
+              "key": "القيمة السابقة",
+              "label": "القيمة السابقة"
+            },
+            {
+              "key": "القيمة المتوقعة للتجديد",
+              "label": "القيمة المتوقعة للتجديد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09",
+              "2026-10",
+              "2026-11",
+              "2026-12"
+            ],
+            "series": [
+              [
+                214,
+                251,
+                236,
+                198,
+                121,
+                88,
+                79,
+                72,
+                94,
+                91,
+                83,
+                69
+              ],
+              [
+                190,
+                223,
+                210,
+                176,
+                108,
+                78,
+                70,
+                64,
+                84,
+                81,
+                74,
+                61
+              ],
+              [
+                201,
+                236,
+                222,
+                186,
+                114,
+                83,
+                74,
+                68,
+                88,
+                86,
+                78,
+                65
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الصفقات حسب مجموعة موعد التجديد",
+          "type": "pie",
+          "span": 4,
+          "table": "deals",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN N'فات موعد التجديد' WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN N'أقل من 180 يومًا' ELSE N'180 يومًا فأكثر' END AS label, COUNT(*) AS value FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN N'فات موعد التجديد' WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN N'أقل من 180 يومًا' ELSE N'180 يومًا فأكثر' END, CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN 1 WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN 2 ELSE 3 END ORDER BY CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN 1 WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN 2 ELSE 3 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فات موعد التجديد",
+              "أقل من 180 يومًا",
+              "180 يومًا فأكثر"
+            ],
+            "values": [
+              318,
+              496,
+              426
+            ]
+          }
+        },
+        {
+          "title": "أولوية الصفقات حسب الأيام المتبقية للتجديد",
+          "type": "scatter",
+          "span": 8,
+          "table": "deals",
+          "sql": "SELECT TOP 500 [رقم الصفقة] AS label, DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) AS x, [القيمة الحالية] AS y FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL ORDER BY DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد])",
+          "sample": {
+            "points": [
+              [
+                "الصفقة 101",
+                -42,
+                7400
+              ],
+              [
+                "الصفقة 118",
+                -12,
+                3100
+              ],
+              [
+                "الصفقة 133",
+                35,
+                5200
+              ],
+              [
+                "الصفقة 147",
+                96,
+                2600
+              ],
+              [
+                "الصفقة 162",
+                210,
+                8100
+              ],
+              [
+                "الصفقة 175",
+                415,
+                1900
+              ],
+              [
+                "الصفقة 189",
+                640,
+                4300
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قيمة التجديد حسب البائع ومجموعة الموعد",
+          "type": "bar",
+          "span": 8,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [البائع], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN [القيمة الحالية] ELSE 0 END) AS [فات موعد التجديد], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) >= 0 AND DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN [القيمة الحالية] ELSE 0 END) AS [أقل من 180 يومًا], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) >= 180 THEN [القيمة الحالية] ELSE 0 END) AS [180 يومًا فأكثر] FROM {deals} GROUP BY [البائع] ORDER BY SUM([القيمة الحالية]) DESC",
+          "xKey": "البائع",
+          "series": [
+            {
+              "key": "فات موعد التجديد",
+              "label": "فات موعد التجديد"
+            },
+            {
+              "key": "أقل من 180 يومًا",
+              "label": "أقل من 180 يومًا"
+            },
+            {
+              "key": "180 يومًا فأكثر",
+              "label": "180 يومًا فأكثر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد عمر",
+              "ليلى حسن",
+              "فهد سالم",
+              "نورة علي"
+            ],
+            "series": [
+              [
+                112,
+                98,
+                104,
+                87,
+                93
+              ],
+              [
+                176,
+                190,
+                162,
+                148,
+                141
+              ],
+              [
+                214,
+                201,
+                188,
+                166,
+                160
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المخاطر",
+      "widgets": [
+        {
+          "title": "إجمالي قيمة الصفقات",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'إجمالي قيمة الصفقات' AS label, SUM([القيمة الحالية]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.34",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إجمالي القيمة السابقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'إجمالي القيمة السابقة' AS label, SUM([القيمة السابقة]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.09",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الفرق عن القيمة السابقة",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'الفرق عن القيمة السابقة' AS label, SUM([القيمة الحالية]) - SUM([القيمة السابقة]) AS value FROM {deals}",
+          "sample": {
+            "value": "0.25",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الصفقات",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'عدد الصفقات' AS label, COUNT(*) AS value FROM {deals}",
+          "sample": {
+            "value": "1,240"
+          }
+        },
+        {
+          "title": "القيمة المتوقعة للتجديد",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'القيمة المتوقعة للتجديد' AS label, SUM([القيمة المتوقعة للتجديد]) AS value FROM {deals}",
+          "sample": {
+            "value": "2.21",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "القيمة المعرضة للخطر",
+          "type": "kpi",
+          "span": 2,
+          "table": "deals",
+          "sql": "SELECT N'القيمة المعرضة للخطر' AS label, SUM([القيمة المعرضة للخطر]) AS value FROM {deals}",
+          "sample": {
+            "value": "0.27",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "القيمة المعرضة للخطر عبر الزمن",
+          "type": "line",
+          "span": 12,
+          "table": "deals",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ التجديد], 126) AS [الشهر], SUM([القيمة المعرضة للخطر]) AS [القيمة المعرضة للخطر] FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ التجديد], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "القيمة المعرضة للخطر",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09",
+              "2026-10",
+              "2026-11",
+              "2026-12"
+            ],
+            "series": [
+              [
+                28.4,
+                31.2,
+                30.6,
+                22.9,
+                14.1,
+                10.8,
+                12.6,
+                7.2,
+                11.9,
+                13.4,
+                12.1,
+                9.8
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الصفقات حسب مجموعة موعد التجديد",
+          "type": "pie",
+          "span": 4,
+          "table": "deals",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN N'فات موعد التجديد' WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN N'أقل من 180 يومًا' ELSE N'180 يومًا فأكثر' END AS label, COUNT(*) AS value FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN N'فات موعد التجديد' WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN N'أقل من 180 يومًا' ELSE N'180 يومًا فأكثر' END, CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN 1 WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN 2 ELSE 3 END ORDER BY CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN 1 WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN 2 ELSE 3 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فات موعد التجديد",
+              "أقل من 180 يومًا",
+              "180 يومًا فأكثر"
+            ],
+            "values": [
+              318,
+              496,
+              426
+            ]
+          }
+        },
+        {
+          "title": "قيمة التجديد حسب البائع ومجموعة الموعد",
+          "type": "bar",
+          "span": 8,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [البائع], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN [القيمة الحالية] ELSE 0 END) AS [فات موعد التجديد], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) >= 0 AND DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN [القيمة الحالية] ELSE 0 END) AS [أقل من 180 يومًا], SUM(CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) >= 180 THEN [القيمة الحالية] ELSE 0 END) AS [180 يومًا فأكثر] FROM {deals} GROUP BY [البائع] ORDER BY SUM([القيمة الحالية]) DESC",
+          "xKey": "البائع",
+          "series": [
+            {
+              "key": "فات موعد التجديد",
+              "label": "فات موعد التجديد"
+            },
+            {
+              "key": "أقل من 180 يومًا",
+              "label": "أقل من 180 يومًا"
+            },
+            {
+              "key": "180 يومًا فأكثر",
+              "label": "180 يومًا فأكثر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد عمر",
+              "ليلى حسن",
+              "فهد سالم",
+              "نورة علي"
+            ],
+            "series": [
+              [
+                112,
+                98,
+                104,
+                87,
+                93
+              ],
+              [
+                176,
+                190,
+                162,
+                148,
+                141
+              ],
+              [
+                214,
+                201,
+                188,
+                166,
+                160
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الصفقات حسب الأيام المتبقية للتجديد",
+          "type": "table",
+          "span": 12,
+          "table": "deals",
+          "sql": "SELECT TOP 15 [رقم الصفقة] AS [رقم الصفقة], [البائع] AS [البائع], [القطاع] AS [القطاع], [العميل] AS [العميل], DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) AS [الأيام المتبقية للتجديد], CASE WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 0 THEN N'فات موعد التجديد' WHEN DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد]) < 180 THEN N'أقل من 180 يومًا' ELSE N'180 يومًا فأكثر' END AS [مجموعة موعد التجديد], [القيمة الحالية] AS [القيمة الحالية], [القيمة المعرضة للخطر] AS [القيمة المعرضة للخطر] FROM {deals} WHERE [تاريخ التجديد] IS NOT NULL ORDER BY DATEDIFF(DAY, CAST(GETDATE() AS DATE), [تاريخ التجديد])",
+          "sample": {
+            "columns": [
+              [
+                "رقم الصفقة",
+                "text"
+              ],
+              [
+                "البائع",
+                "text"
+              ],
+              [
+                "القطاع",
+                "text"
+              ],
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الأيام المتبقية للتجديد",
+                "number"
+              ],
+              [
+                "مجموعة موعد التجديد",
+                "text"
+              ],
+              [
+                "القيمة الحالية",
+                "number"
+              ],
+              [
+                "القيمة المعرضة للخطر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "D-1042",
+                "سارة أحمد",
+                "التجزئة",
+                "العميل أ",
+                "-48",
+                "فات موعد التجديد",
+                "1,860",
+                "620"
+              ],
+              [
+                "D-1077",
+                "خالد عمر",
+                "التقنية",
+                "العميل ب",
+                "-21",
+                "فات موعد التجديد",
+                "2,940",
+                "880"
+              ],
+              [
+                "D-1105",
+                "ليلى حسن",
+                "الزراعة",
+                "العميل ج",
+                "4",
+                "أقل من 180 يومًا",
+                "1,320",
+                "210"
+              ],
+              [
+                "D-1131",
+                "فهد سالم",
+                "الطاقة المتجددة",
+                "العميل د",
+                "37",
+                "أقل من 180 يومًا",
+                "3,480",
+                "0"
+              ],
+              [
+                "D-1168",
+                "نورة علي",
+                "التقنية",
+                "العميل هـ",
+                "212",
+                "180 يومًا فأكثر",
+                "2,150",
+                "0"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

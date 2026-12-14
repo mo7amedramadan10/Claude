@@ -1,0 +1,1174 @@
+{
+  "id": "db-bank-cardholder-financial-health",
+  "category": "banking",
+  "name": "عملاء البطاقات وصحتهم المالية",
+  "nameEn": "Cardholder Demographics & Financial Health",
+  "description": "التركيبة السكانية لعملاء البطاقات حسب العمر والجيل والجنس والولاية، وصحتهم المالية بدرجة الائتمان ونسبة الدين إلى الدخل والدين ومخاطر القرض، والبطاقات المصدرة حسب النوع والعلامة والشريحة وحد الائتمان",
+  "descriptionEn": "Cardholder demographics by age, generation, gender and state; financial health via credit score, debt-to-income, debt and loan risk; and issued cards by type, brand, chip and credit limit",
+  "similar": [
+    "db-bank-card-transactions-merchants"
+  ],
+  "tables": [
+    {
+      "key": "customers",
+      "name": "عملاء البطاقات",
+      "grain": "صف لكل عميل (من نظام العملاء)",
+      "columns": [
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "key": true,
+          "note": "معرّف العميل الفريد."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس العميل."
+        },
+        {
+          "name": "العمر الحالي",
+          "type": "number",
+          "note": "عمر العميل بالسنوات."
+        },
+        {
+          "name": "سنة الميلاد",
+          "type": "number",
+          "note": "سنة ميلاد العميل (يُشتق منها الجيل)."
+        },
+        {
+          "name": "عمر التقاعد",
+          "type": "number",
+          "note": "عمر التقاعد المتوقع للعميل."
+        },
+        {
+          "name": "الولاية",
+          "type": "text",
+          "concept": "region",
+          "note": "ولاية أو منطقة إقامة العميل."
+        },
+        {
+          "name": "الدخل السنوي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "الدخل السنوي للعميل بعملة البيانات."
+        },
+        {
+          "name": "نصيب الفرد من الدخل",
+          "type": "number",
+          "note": "دخل الفرد في أسرة العميل كما يسجله نظام المصدر."
+        },
+        {
+          "name": "إجمالي الدين",
+          "type": "number",
+          "note": "إجمالي ديون العميل القائمة."
+        },
+        {
+          "name": "درجة الائتمان",
+          "type": "number",
+          "note": "درجة الائتمان (300–850)."
+        },
+        {
+          "name": "درجة مخاطر القرض",
+          "type": "number",
+          "note": "درجة مخاطر يحسبها نظام المصدر (أعلى = أخطر)."
+        }
+      ]
+    },
+    {
+      "key": "cards",
+      "name": "البطاقات المصدرة",
+      "grain": "صف لكل بطاقة صادرة لعميل (من نظام البطاقات)",
+      "columns": [
+        {
+          "name": "رقم البطاقة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف البطاقة الفريد."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "العميل حامل البطاقة (يربط بجدول العملاء)."
+        },
+        {
+          "name": "نوع البطاقة",
+          "type": "text",
+          "values": [
+            "ائتمان",
+            "خصم",
+            "خصم مسبق الدفع"
+          ],
+          "note": "نوع البطاقة."
+        },
+        {
+          "name": "علامة البطاقة",
+          "type": "text",
+          "concept": "product",
+          "note": "شبكة الدفع أو العلامة التجارية للبطاقة."
+        },
+        {
+          "name": "تحتوي على شريحة",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل البطاقة مزودة بشريحة."
+        },
+        {
+          "name": "حد الائتمان",
+          "type": "number",
+          "note": "حد الائتمان أو حد الإنفاق للبطاقة."
+        },
+        {
+          "name": "تاريخ فتح الحساب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ فتح حساب البطاقة."
+        },
+        {
+          "name": "تاريخ الانتهاء",
+          "type": "date",
+          "note": "تاريخ انتهاء صلاحية البطاقة."
+        },
+        {
+          "name": "سنة آخر تغيير للرقم السري",
+          "type": "number",
+          "note": "السنة التي غُيّر فيها الرقم السري آخر مرة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "الجنس",
+      "table": "customers",
+      "column": "الجنس"
+    },
+    {
+      "label": "الولاية",
+      "table": "customers",
+      "column": "الولاية"
+    },
+    {
+      "label": "العمر الحالي",
+      "table": "customers",
+      "column": "العمر الحالي"
+    },
+    {
+      "label": "نوع البطاقة",
+      "table": "cards",
+      "column": "نوع البطاقة"
+    },
+    {
+      "label": "علامة البطاقة",
+      "table": "cards",
+      "column": "علامة البطاقة"
+    },
+    {
+      "label": "تاريخ فتح الحساب",
+      "table": "cards",
+      "column": "تاريخ فتح الحساب"
+    }
+  ],
+  "pages": [
+    {
+      "name": "التركيبة السكانية",
+      "widgets": [
+        {
+          "title": "إجمالي العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'إجمالي العملاء' AS label, COUNT(*) AS value FROM {customers}",
+          "sample": {
+            "value": "3,240"
+          }
+        },
+        {
+          "title": "متوسط العمر",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط العمر' AS label, AVG([العمر الحالي]) AS value FROM {customers}",
+          "sample": {
+            "value": "43",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط الدخل السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط الدخل السنوي' AS label, AVG([الدخل السنوي]) AS value FROM {customers}",
+          "sample": {
+            "value": "51,800",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط نصيب الفرد من الدخل",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط نصيب الفرد من الدخل' AS label, AVG([نصيب الفرد من الدخل]) AS value FROM {customers}",
+          "sample": {
+            "value": "26,400",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "العملاء حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "customers",
+          "sql": "SELECT b.[الفئة العمرية], SUM(CASE WHEN b.[الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN b.[الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM (SELECT CASE WHEN [العمر الحالي] < 25 THEN 1 WHEN [العمر الحالي] < 35 THEN 2 WHEN [العمر الحالي] < 45 THEN 3 WHEN [العمر الحالي] < 55 THEN 4 WHEN [العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN [العمر الحالي] < 25 THEN N'أقل من 25' WHEN [العمر الحالي] < 35 THEN N'25–34' WHEN [العمر الحالي] < 45 THEN N'35–44' WHEN [العمر الحالي] < 55 THEN N'45–54' WHEN [العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], [الجنس] FROM {customers} WHERE [العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                205,
+                318,
+                342,
+                311,
+                233,
+                192
+              ],
+              [
+                214,
+                326,
+                335,
+                305,
+                246,
+                213
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العملاء حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT TOP 5 [الجنس] AS label, COUNT(*) AS value FROM {customers} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "values": [
+              1639,
+              1601
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العملاء حسب الجيل",
+          "type": "pie",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.label, COUNT(*) AS value FROM (SELECT CASE WHEN [سنة الميلاد] < 1946 THEN 1 WHEN [سنة الميلاد] < 1965 THEN 2 WHEN [سنة الميلاد] < 1981 THEN 3 WHEN [سنة الميلاد] < 1997 THEN 4 ELSE 5 END AS o, CASE WHEN [سنة الميلاد] < 1946 THEN N'الجيل الصامت' WHEN [سنة الميلاد] < 1965 THEN N'جيل الطفرة' WHEN [سنة الميلاد] < 1981 THEN N'الجيل إكس' WHEN [سنة الميلاد] < 1997 THEN N'جيل الألفية' ELSE N'الجيل زد' END AS label FROM {customers} WHERE [سنة الميلاد] IS NOT NULL) b GROUP BY b.o, b.label ORDER BY b.o",
+          "sample": {
+            "x": [
+              "الجيل الصامت",
+              "جيل الطفرة",
+              "الجيل إكس",
+              "جيل الألفية",
+              "الجيل زد"
+            ],
+            "values": [
+              262,
+              702,
+              964,
+              918,
+              394
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العملاء حسب فئة الدخل",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.[فئة الدخل], COUNT(*) AS [العملاء] FROM (SELECT CASE WHEN [الدخل السنوي] < 30000 THEN 1 WHEN [الدخل السنوي] < 60000 THEN 2 WHEN [الدخل السنوي] < 100000 THEN 3 ELSE 4 END AS o, CASE WHEN [الدخل السنوي] < 30000 THEN N'أقل من 30 ألف' WHEN [الدخل السنوي] < 60000 THEN N'30–60 ألف' WHEN [الدخل السنوي] < 100000 THEN N'60–100 ألف' ELSE N'100 ألف فأكثر' END AS [فئة الدخل], [رقم العميل] FROM {customers} WHERE [الدخل السنوي] IS NOT NULL) b GROUP BY b.o, b.[فئة الدخل] ORDER BY b.o",
+          "xKey": "فئة الدخل",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 30 ألف",
+              "30–60 ألف",
+              "60–100 ألف",
+              "100 ألف فأكثر"
+            ],
+            "series": [
+              [
+                1108,
+                1342,
+                612,
+                178
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدخل السنوي حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.[الفئة العمرية], AVG(b.[الدخل السنوي]) AS [متوسط الدخل السنوي] FROM (SELECT CASE WHEN [العمر الحالي] < 25 THEN 1 WHEN [العمر الحالي] < 35 THEN 2 WHEN [العمر الحالي] < 45 THEN 3 WHEN [العمر الحالي] < 55 THEN 4 WHEN [العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN [العمر الحالي] < 25 THEN N'أقل من 25' WHEN [العمر الحالي] < 35 THEN N'25–34' WHEN [العمر الحالي] < 45 THEN N'35–44' WHEN [العمر الحالي] < 55 THEN N'45–54' WHEN [العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], [الدخل السنوي] FROM {customers} WHERE [العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط الدخل السنوي",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                47200,
+                53900,
+                55100,
+                54600,
+                52300,
+                41800
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "العملاء حسب الولاية",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [الولاية] AS [الولاية], COUNT(*) AS [العملاء] FROM {customers} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY [العملاء] DESC",
+          "xKey": "الولاية",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الغربية",
+              "المنطقة الشرقية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                812,
+                736,
+                598,
+                544,
+                550
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدخل السنوي حسب الولاية",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [الولاية] AS [الولاية], AVG([الدخل السنوي]) AS [متوسط الدخل السنوي] FROM {customers} WHERE [الولاية] IS NOT NULL GROUP BY [الولاية] ORDER BY [متوسط الدخل السنوي] DESC",
+          "xKey": "الولاية",
+          "yKey": "متوسط الدخل السنوي",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشرقية",
+              "المنطقة الوسطى",
+              "المنطقة الغربية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                58400,
+                55200,
+                51700,
+                47600,
+                44300
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الصحة المالية",
+      "widgets": [
+        {
+          "title": "إجمالي الدين",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'إجمالي الدين' AS label, SUM([إجمالي الدين]) AS value FROM {customers}",
+          "sample": {
+            "value": "214.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط درجة الائتمان",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط درجة الائتمان' AS label, AVG([درجة الائتمان]) AS value FROM {customers}",
+          "sample": {
+            "value": "702"
+          }
+        },
+        {
+          "title": "متوسط نسبة الدين إلى الدخل",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط نسبة الدين إلى الدخل' AS label, AVG([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) AS value FROM {customers}",
+          "sample": {
+            "value": "1.27"
+          }
+        },
+        {
+          "title": "متوسط السنوات المتبقية للتقاعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "customers",
+          "sql": "SELECT N'متوسط السنوات المتبقية للتقاعد' AS label, AVG([عمر التقاعد] - [العمر الحالي]) AS value FROM {customers} WHERE [عمر التقاعد] > [العمر الحالي]",
+          "sample": {
+            "value": "19",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "العملاء حسب فئة درجة الائتمان",
+          "type": "pie",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.label, COUNT(*) AS value FROM (SELECT CASE WHEN [درجة الائتمان] < 580 THEN 1 WHEN [درجة الائتمان] < 670 THEN 2 WHEN [درجة الائتمان] < 740 THEN 3 WHEN [درجة الائتمان] < 800 THEN 4 ELSE 5 END AS o, CASE WHEN [درجة الائتمان] < 580 THEN N'ضعيف' WHEN [درجة الائتمان] < 670 THEN N'مقبول' WHEN [درجة الائتمان] < 740 THEN N'جيد' WHEN [درجة الائتمان] < 800 THEN N'جيد جدًا' ELSE N'ممتاز' END AS label FROM {customers} WHERE [درجة الائتمان] IS NOT NULL) b GROUP BY b.o, b.label ORDER BY b.o",
+          "sample": {
+            "x": [
+              "ضعيف",
+              "مقبول",
+              "جيد",
+              "جيد جدًا",
+              "ممتاز"
+            ],
+            "values": [
+              214,
+              603,
+              1418,
+              722,
+              283
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "العملاء حسب فئة نسبة الدين إلى الدخل",
+          "type": "bar",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.[فئة نسبة الدين إلى الدخل], COUNT(*) AS [العملاء] FROM (SELECT CASE WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 0.5 THEN 1 WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 1 THEN 2 WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 2 THEN 3 WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 3 THEN 4 ELSE 5 END AS o, CASE WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 0.5 THEN N'أقل من 0.5' WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 1 THEN N'0.5–1' WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 2 THEN N'1–2' WHEN ([إجمالي الدين] / NULLIF([الدخل السنوي], 0)) < 3 THEN N'2–3' ELSE N'3 فأكثر' END AS [فئة نسبة الدين إلى الدخل], [رقم العميل] FROM {customers} WHERE [الدخل السنوي] > 0 AND [إجمالي الدين] IS NOT NULL) b GROUP BY b.o, b.[فئة نسبة الدين إلى الدخل] ORDER BY b.o",
+          "xKey": "فئة نسبة الدين إلى الدخل",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 0.5",
+              "0.5–1",
+              "1–2",
+              "2–3",
+              "3 فأكثر"
+            ],
+            "series": [
+              [
+                612,
+                824,
+                1036,
+                514,
+                254
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العملاء حسب فئة مخاطر القرض",
+          "type": "pie",
+          "span": 4,
+          "table": "customers",
+          "sql": "SELECT b.label, COUNT(*) AS value FROM (SELECT CASE WHEN [درجة مخاطر القرض] < 45 THEN 1 WHEN [درجة مخاطر القرض] < 65 THEN 2 ELSE 3 END AS o, CASE WHEN [درجة مخاطر القرض] < 45 THEN N'منخفضة' WHEN [درجة مخاطر القرض] < 65 THEN N'متوسطة' ELSE N'مرتفعة' END AS label FROM {customers} WHERE [درجة مخاطر القرض] IS NOT NULL) b GROUP BY b.o, b.label ORDER BY b.o",
+          "sample": {
+            "x": [
+              "منخفضة",
+              "متوسطة",
+              "مرتفعة"
+            ],
+            "values": [
+              1146,
+              1408,
+              686
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "إجمالي الدين حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT b.[الفئة العمرية], SUM(CASE WHEN b.[الجنس] = N'ذكر' THEN b.[إجمالي الدين] ELSE 0 END) AS [ذكر], SUM(CASE WHEN b.[الجنس] = N'أنثى' THEN b.[إجمالي الدين] ELSE 0 END) AS [أنثى] FROM (SELECT CASE WHEN [العمر الحالي] < 25 THEN 1 WHEN [العمر الحالي] < 35 THEN 2 WHEN [العمر الحالي] < 45 THEN 3 WHEN [العمر الحالي] < 55 THEN 4 WHEN [العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN [العمر الحالي] < 25 THEN N'أقل من 25' WHEN [العمر الحالي] < 35 THEN N'25–34' WHEN [العمر الحالي] < 45 THEN N'35–44' WHEN [العمر الحالي] < 55 THEN N'45–54' WHEN [العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], [الجنس], [إجمالي الدين] FROM {customers} WHERE [العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                11.8,
+                21.4,
+                22.9,
+                21.1,
+                15.6,
+                4.3
+              ],
+              [
+                12.4,
+                22.6,
+                21.7,
+                20.2,
+                16.3,
+                4.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل السنوي وإجمالي الدين حسب الجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 5 [الجنس] AS [الجنس], SUM([الدخل السنوي]) AS [إجمالي الدخل السنوي], SUM([إجمالي الدين]) AS [إجمالي الدين] FROM {customers} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY [الجنس]",
+          "xKey": "الجنس",
+          "series": [
+            {
+              "key": "إجمالي الدخل السنوي",
+              "label": "إجمالي الدخل السنوي"
+            },
+            {
+              "key": "إجمالي الدين",
+              "label": "إجمالي الدين"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أنثى",
+              "ذكر"
+            ],
+            "series": [
+              [
+                85.3,
+                82.5
+              ],
+              [
+                107.5,
+                107.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط درجة الائتمان حسب الجيل",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT b.[الجيل], AVG(b.[درجة الائتمان]) AS [متوسط درجة الائتمان] FROM (SELECT CASE WHEN [سنة الميلاد] < 1946 THEN 1 WHEN [سنة الميلاد] < 1965 THEN 2 WHEN [سنة الميلاد] < 1981 THEN 3 WHEN [سنة الميلاد] < 1997 THEN 4 ELSE 5 END AS o, CASE WHEN [سنة الميلاد] < 1946 THEN N'الجيل الصامت' WHEN [سنة الميلاد] < 1965 THEN N'جيل الطفرة' WHEN [سنة الميلاد] < 1981 THEN N'الجيل إكس' WHEN [سنة الميلاد] < 1997 THEN N'جيل الألفية' ELSE N'الجيل زد' END AS [الجيل], [درجة الائتمان] FROM {customers} WHERE [سنة الميلاد] IS NOT NULL) b GROUP BY b.o, b.[الجيل] ORDER BY b.o",
+          "xKey": "الجيل",
+          "yKey": "متوسط درجة الائتمان",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الجيل الصامت",
+              "جيل الطفرة",
+              "الجيل إكس",
+              "جيل الألفية",
+              "الجيل زد"
+            ],
+            "series": [
+              [
+                716,
+                707,
+                699,
+                701,
+                694
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط نسبة الدين إلى الدخل حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT b.[الفئة العمرية], AVG(b.[إجمالي الدين] / NULLIF(b.[الدخل السنوي], 0)) AS [متوسط نسبة الدين إلى الدخل] FROM (SELECT CASE WHEN [العمر الحالي] < 25 THEN 1 WHEN [العمر الحالي] < 35 THEN 2 WHEN [العمر الحالي] < 45 THEN 3 WHEN [العمر الحالي] < 55 THEN 4 WHEN [العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN [العمر الحالي] < 25 THEN N'أقل من 25' WHEN [العمر الحالي] < 35 THEN N'25–34' WHEN [العمر الحالي] < 45 THEN N'35–44' WHEN [العمر الحالي] < 55 THEN N'45–54' WHEN [العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], [إجمالي الدين], [الدخل السنوي] FROM {customers} WHERE [العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط نسبة الدين إلى الدخل",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                1.31,
+                1.42,
+                1.38,
+                1.33,
+                1.18,
+                0.47
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الدخل السنوي مقابل إجمالي الدين",
+          "type": "scatter",
+          "span": 6,
+          "table": "customers",
+          "sql": "SELECT TOP 200 [رقم العميل] AS label, [الدخل السنوي] AS x, [إجمالي الدين] AS y FROM {customers} WHERE [الدخل السنوي] IS NOT NULL AND [إجمالي الدين] IS NOT NULL ORDER BY [إجمالي الدين] DESC",
+          "sample": {
+            "points": [
+              [
+                "العميل 1021",
+                182000,
+                402000
+              ],
+              [
+                "العميل 0457",
+                96000,
+                188000
+              ],
+              [
+                "العميل 1730",
+                64000,
+                121000
+              ],
+              [
+                "العميل 0882",
+                41000,
+                73000
+              ],
+              [
+                "العميل 0316",
+                28500,
+                39000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العملاء الأعلى دينًا",
+          "type": "table",
+          "span": 12,
+          "table": "customers",
+          "sql": "SELECT TOP 15 [رقم العميل], [الجنس], [العمر الحالي] AS [العمر], [الولاية], [الدخل السنوي], [إجمالي الدين], [إجمالي الدين] / NULLIF([الدخل السنوي], 0) AS [نسبة الدين إلى الدخل], [درجة الائتمان] FROM {customers} ORDER BY [إجمالي الدين] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم العميل",
+                "text"
+              ],
+              [
+                "العمر",
+                "number"
+              ],
+              [
+                "الدخل السنوي",
+                "number"
+              ],
+              [
+                "إجمالي الدين",
+                "number"
+              ],
+              [
+                "نسبة الدين إلى الدخل",
+                "number"
+              ],
+              [
+                "درجة الائتمان",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل 1021",
+                "52",
+                "182,000",
+                "402,000",
+                "2.21",
+                "688"
+              ],
+              [
+                "العميل 0457",
+                "38",
+                "96,000",
+                "188,000",
+                "1.96",
+                "702"
+              ],
+              [
+                "العميل 2214",
+                "61",
+                "143,500",
+                "176,300",
+                "1.23",
+                "741"
+              ],
+              [
+                "العميل 0938",
+                "44",
+                "71,200",
+                "168,900",
+                "2.37",
+                "655"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "البطاقات",
+      "widgets": [
+        {
+          "title": "إجمالي البطاقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'إجمالي البطاقات' AS label, COUNT(DISTINCT [رقم البطاقة]) AS value FROM {cards}",
+          "sample": {
+            "value": "8,420"
+          }
+        },
+        {
+          "title": "متوسط حد الائتمان",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'متوسط حد الائتمان' AS label, AVG([حد الائتمان]) AS value FROM {cards}",
+          "sample": {
+            "value": "12,850",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "نسبة البطاقات المزودة بشريحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'نسبة البطاقات المزودة بشريحة' AS label, 100.0 * SUM(CASE WHEN [تحتوي على شريحة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {cards}",
+          "sample": {
+            "value": "87.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط البطاقات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'متوسط البطاقات لكل عميل' AS label, COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {cards}",
+          "sample": {
+            "value": "2.6"
+          }
+        },
+        {
+          "title": "متوسط مدة صلاحية البطاقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'متوسط مدة صلاحية البطاقة' AS label, AVG(DATEDIFF(MONTH, [تاريخ فتح الحساب], [تاريخ الانتهاء]) / 12.0) AS value FROM {cards}",
+          "sample": {
+            "value": "8.4",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "متوسط السنوات منذ تغيير الرقم السري",
+          "type": "kpi",
+          "span": 3,
+          "table": "cards",
+          "sql": "SELECT N'متوسط السنوات منذ تغيير الرقم السري' AS label, AVG(YEAR(GETDATE()) - [سنة آخر تغيير للرقم السري]) AS value FROM {cards}",
+          "sample": {
+            "value": "4.2",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "البطاقات حسب النوع",
+          "type": "pie",
+          "span": 6,
+          "table": "cards",
+          "sql": "SELECT TOP 5 [نوع البطاقة] AS label, COUNT(*) AS value FROM {cards} WHERE [نوع البطاقة] IS NOT NULL GROUP BY [نوع البطاقة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "خصم",
+              "ائتمان",
+              "خصم مسبق الدفع"
+            ],
+            "values": [
+              4630,
+              3180,
+              610
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "البطاقات حسب العلامة وتوفر الشريحة",
+          "type": "bar",
+          "span": 6,
+          "table": "cards",
+          "sql": "SELECT TOP 10 [علامة البطاقة] AS [علامة البطاقة], SUM(CASE WHEN [تحتوي على شريحة] = N'نعم' THEN 1 ELSE 0 END) AS [بشريحة], SUM(CASE WHEN [تحتوي على شريحة] = N'لا' THEN 1 ELSE 0 END) AS [بلا شريحة] FROM {cards} WHERE [علامة البطاقة] IS NOT NULL GROUP BY [علامة البطاقة] ORDER BY COUNT(*) DESC",
+          "xKey": "علامة البطاقة",
+          "series": [
+            {
+              "key": "بشريحة",
+              "label": "بشريحة"
+            },
+            {
+              "key": "بلا شريحة",
+              "label": "بلا شريحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                3540,
+                2910,
+                620,
+                280
+              ],
+              [
+                480,
+                410,
+                110,
+                70
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "البطاقات المصدرة حسب سنة فتح الحساب",
+          "type": "line",
+          "span": 8,
+          "table": "cards",
+          "sql": "SELECT TOP 40 CAST(YEAR([تاريخ فتح الحساب]) AS NVARCHAR(4)) AS [السنة], COUNT(*) AS [البطاقات] FROM {cards} WHERE [تاريخ فتح الحساب] IS NOT NULL GROUP BY YEAR([تاريخ فتح الحساب]) ORDER BY YEAR([تاريخ فتح الحساب])",
+          "xKey": "السنة",
+          "yKey": "البطاقات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                612,
+                684,
+                571,
+                736,
+                842,
+                905,
+                968
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "العملاء حسب عدد البطاقات",
+          "type": "bar",
+          "span": 4,
+          "table": "cards",
+          "sql": "SELECT TOP 12 CAST(x.n AS NVARCHAR(10)) AS [عدد البطاقات], COUNT(*) AS [العملاء] FROM (SELECT [رقم العميل], COUNT(*) AS n FROM {cards} GROUP BY [رقم العميل]) x GROUP BY x.n ORDER BY x.n",
+          "xKey": "عدد البطاقات",
+          "yKey": "العملاء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6+"
+            ],
+            "series": [
+              [
+                612,
+                734,
+                826,
+                598,
+                302,
+                168
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "إجمالي حد الائتمان حسب العلامة",
+          "type": "bar",
+          "span": 4,
+          "table": "cards",
+          "sql": "SELECT TOP 10 [علامة البطاقة] AS [علامة البطاقة], SUM([حد الائتمان]) AS [إجمالي حد الائتمان] FROM {cards} WHERE [علامة البطاقة] IS NOT NULL GROUP BY [علامة البطاقة] ORDER BY [إجمالي حد الائتمان] DESC",
+          "xKey": "علامة البطاقة",
+          "yKey": "إجمالي حد الائتمان",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د"
+            ],
+            "series": [
+              [
+                52.4,
+                41.8,
+                9.1,
+                4.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط حد الائتمان حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "cards",
+          "sql": "SELECT b.[الفئة العمرية], AVG(b.[حد الائتمان]) AS [متوسط حد الائتمان] FROM (SELECT CASE WHEN c.[العمر الحالي] < 25 THEN 1 WHEN c.[العمر الحالي] < 35 THEN 2 WHEN c.[العمر الحالي] < 45 THEN 3 WHEN c.[العمر الحالي] < 55 THEN 4 WHEN c.[العمر الحالي] < 65 THEN 5 ELSE 6 END AS o, CASE WHEN c.[العمر الحالي] < 25 THEN N'أقل من 25' WHEN c.[العمر الحالي] < 35 THEN N'25–34' WHEN c.[العمر الحالي] < 45 THEN N'35–44' WHEN c.[العمر الحالي] < 55 THEN N'45–54' WHEN c.[العمر الحالي] < 65 THEN N'55–64' ELSE N'65 فأكثر' END AS [الفئة العمرية], k.[حد الائتمان] FROM {cards} k LEFT JOIN {customers} c ON c.[رقم العميل] = k.[رقم العميل] WHERE c.[العمر الحالي] IS NOT NULL) b GROUP BY b.o, b.[الفئة العمرية] ORDER BY b.o",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط حد الائتمان",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 25",
+              "25–34",
+              "35–44",
+              "45–54",
+              "55–64",
+              "65 فأكثر"
+            ],
+            "series": [
+              [
+                9800,
+                12600,
+                13900,
+                14100,
+                13300,
+                11200
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط حد الائتمان حسب فئة درجة الائتمان",
+          "type": "bar",
+          "span": 6,
+          "table": "cards",
+          "sql": "SELECT b.[فئة درجة الائتمان], AVG(b.[حد الائتمان]) AS [متوسط حد الائتمان] FROM (SELECT CASE WHEN c.[درجة الائتمان] < 580 THEN 1 WHEN c.[درجة الائتمان] < 670 THEN 2 WHEN c.[درجة الائتمان] < 740 THEN 3 WHEN c.[درجة الائتمان] < 800 THEN 4 ELSE 5 END AS o, CASE WHEN c.[درجة الائتمان] < 580 THEN N'ضعيف' WHEN c.[درجة الائتمان] < 670 THEN N'مقبول' WHEN c.[درجة الائتمان] < 740 THEN N'جيد' WHEN c.[درجة الائتمان] < 800 THEN N'جيد جدًا' ELSE N'ممتاز' END AS [فئة درجة الائتمان], k.[حد الائتمان] FROM {cards} k LEFT JOIN {customers} c ON c.[رقم العميل] = k.[رقم العميل] WHERE c.[درجة الائتمان] IS NOT NULL) b GROUP BY b.o, b.[فئة درجة الائتمان] ORDER BY b.o",
+          "xKey": "فئة درجة الائتمان",
+          "yKey": "متوسط حد الائتمان",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ضعيف",
+              "مقبول",
+              "جيد",
+              "جيد جدًا",
+              "ممتاز"
+            ],
+            "series": [
+              [
+                6400,
+                9700,
+                12900,
+                15200,
+                17800
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط حد الائتمان حسب نوع البطاقة",
+          "type": "bar",
+          "span": 6,
+          "table": "cards",
+          "sql": "SELECT TOP 5 [نوع البطاقة] AS [نوع البطاقة], AVG([حد الائتمان]) AS [متوسط حد الائتمان] FROM {cards} WHERE [نوع البطاقة] IS NOT NULL GROUP BY [نوع البطاقة] ORDER BY [متوسط حد الائتمان] DESC",
+          "xKey": "نوع البطاقة",
+          "yKey": "متوسط حد الائتمان",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ائتمان",
+              "خصم",
+              "خصم مسبق الدفع"
+            ],
+            "series": [
+              [
+                15900,
+                12100,
+                1200
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        }
+      ]
+    }
+  ]
+}

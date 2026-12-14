@@ -1,0 +1,1099 @@
+{
+  "id": "db-b2b-sales-executive-target",
+  "category": "sales",
+  "name": "الأداء التنفيذي لمبيعات الشركات مقابل المستهدف",
+  "nameEn": "B2B Sales Executive Performance vs Target",
+  "description": "صافي المبيعات والربح الإجمالي والطلبات ومتوسط قيمة الطلب والمرتجعات ونسبة تحقيق المستهدف وانحرافه، حسب الفترة والمنطقة والدولة والقناة والشريحة وفئة المنتج، مع النمو السنوي",
+  "descriptionEn": "Net sales, gross profit, orders, average order value, returns and target achievement and variance by period, region, country, channel, segment and product category, with year-over-year growth",
+  "similar": [
+    "db-b2b-sales-product-customer-profitability",
+    "db-b2b-sales-team-rep-performance"
+  ],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "سطور طلبات المبيعات",
+      "grain": "سطر منتج واحد في طلب بيع لكل صف (من نظام المبيعات وإدارة العملاء)",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "order_id",
+          "note": "رقم الطلب الذي يتبع له السطر (يتكرر لأسطر الطلب نفسه)."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "values": [
+            "المؤسسات الكبرى",
+            "الشركات المتوسطة",
+            "الشركات الصغيرة"
+          ],
+          "note": "شريحة حجم الحساب."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية الكبرى للعميل."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة العميل."
+        },
+        {
+          "name": "مجموعة القناة",
+          "type": "text",
+          "values": [
+            "مبيعات مباشرة",
+            "رقمية",
+            "شركاء"
+          ],
+          "concept": "channel",
+          "note": "مجموعة قناة البيع."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "values": [
+            "خدمات",
+            "أجهزة",
+            "برمجيات"
+          ],
+          "concept": "category",
+          "note": "الفئة الرئيسية للمنتج."
+        },
+        {
+          "name": "طريقة الدفع",
+          "type": "text",
+          "note": "طريقة أو شروط الدفع (تحويل بنكي، فاتورة آجلة…)."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المباعة في السطر."
+        },
+        {
+          "name": "صافي المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة السطر بعد الخصم (صفر للأسطر الملغاة)."
+        },
+        {
+          "name": "تكلفة البضاعة المباعة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة أو الخدمة المباعة في السطر."
+        },
+        {
+          "name": "قيمة المرتجعات",
+          "type": "number",
+          "note": "قيمة المبيعات المرتجعة من السطر."
+        },
+        {
+          "name": "المبيعات المستهدفة",
+          "type": "number",
+          "concept": "target",
+          "note": "المستهدف البيعي الموزّع على السطر من خطة المبيعات المعتمدة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "sales",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "المنطقة",
+      "table": "sales",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "مجموعة القناة",
+      "table": "sales",
+      "column": "مجموعة القناة"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "sales",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "sales",
+      "column": "فئة المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة تنفيذية",
+      "widgets": [
+        {
+          "title": "صافي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'صافي المبيعات' AS label, SUM([صافي المبيعات]) AS value FROM {sales}",
+          "sample": {
+            "value": "18.64",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المبيعات المستهدفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'المبيعات المستهدفة' AS label, SUM([المبيعات المستهدفة]) AS value FROM {sales}",
+          "sample": {
+            "value": "19.30",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تحقيق المستهدف",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة تحقيق المستهدف' AS label, SUM([صافي المبيعات]) * 100.0 / NULLIF(SUM([المبيعات المستهدفة]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "96.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الربح الإجمالي' AS label, (SUM([صافي المبيعات]) - SUM([تكلفة البضاعة المباعة])) AS value FROM {sales}",
+          "sample": {
+            "value": "8.92",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, (SUM([صافي المبيعات]) - SUM([تكلفة البضاعة المباعة])) * 100.0 / NULLIF(SUM([صافي المبيعات]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "47.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {sales}",
+          "sample": {
+            "value": "3,412"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([صافي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "5.46",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة المرتجعات' AS label, SUM([قيمة المرتجعات]) * 100.0 / NULLIF(SUM([صافي المبيعات]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "4.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي المبيعات مقابل المستهدف حسب الربع",
+          "type": "bar",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT * FROM (SELECT TOP 12 CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) AS [الربع], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المبيعات المستهدفة] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) ORDER BY CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) DESC) t ORDER BY [الربع]",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "المبيعات المستهدفة",
+              "label": "المبيعات المستهدفة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                1.71,
+                1.94,
+                2.18,
+                2.61,
+                1.88,
+                2.12,
+                2.4,
+                2.86
+              ],
+              [
+                1.8,
+                1.98,
+                2.25,
+                2.7,
+                1.95,
+                2.21,
+                2.46,
+                2.95
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب المنطقة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [المنطقة] AS label, SUM([صافي المبيعات]) AS value FROM {sales} GROUP BY [المنطقة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أمريكا الشمالية",
+              "أوروبا",
+              "آسيا والمحيط الهادئ"
+            ],
+            "values": [
+              8.21,
+              6.3,
+              4.13
+            ]
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب فئة المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [فئة المنتج] AS [فئة المنتج], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {sales} GROUP BY [فئة المنتج] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "فئة المنتج",
+          "yKey": "صافي المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خدمات",
+              "أجهزة",
+              "برمجيات"
+            ],
+            "series": [
+              [
+                8.57,
+                6.52,
+                3.55
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب مجموعة القناة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [مجموعة القناة] AS label, SUM([صافي المبيعات]) AS value FROM {sales} GROUP BY [مجموعة القناة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مبيعات مباشرة",
+              "رقمية",
+              "شركاء"
+            ],
+            "values": [
+              7.63,
+              6.28,
+              4.73
+            ]
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب شريحة العملاء",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [شريحة العميل] AS [شريحة العميل], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {sales} GROUP BY [شريحة العميل] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "صافي المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الشركات المتوسطة",
+              "المؤسسات الكبرى",
+              "الشركات الصغيرة"
+            ],
+            "series": [
+              [
+                6.71,
+                6.18,
+                5.75
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المستهدف والانحراف",
+      "widgets": [
+        {
+          "title": "مؤشر تحقيق المستهدف",
+          "type": "radial-gauge",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة تحقيق المستهدف' AS label, SUM([صافي المبيعات]) * 100.0 / NULLIF(SUM([المبيعات المستهدفة]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": 96.6,
+            "target": 100
+          }
+        },
+        {
+          "title": "انحراف صافي المبيعات عن المستهدف",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'انحراف صافي المبيعات عن المستهدف' AS label, SUM([صافي المبيعات]) - SUM([المبيعات المستهدفة]) AS value FROM {sales}",
+          "sample": {
+            "value": "-0.66",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المدن المحققة للمستهدف",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة المدن المحققة للمستهدف' AS label, SUM(CASE WHEN n >= t THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS value FROM (SELECT [المدينة] AS c, SUM([صافي المبيعات]) AS n, SUM([المبيعات المستهدفة]) AS t FROM {sales} GROUP BY [المدينة]) x",
+          "sample": {
+            "value": "27.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات المستهدفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'المبيعات المستهدفة' AS label, SUM([المبيعات المستهدفة]) AS value FROM {sales}",
+          "sample": {
+            "value": "19.30",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات مقابل المستهدف شهريًا",
+          "type": "line",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT * FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 120) AS [الشهر], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المبيعات المستهدفة] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 120) ORDER BY CONVERT(char(7), [تاريخ الطلب], 120) DESC) t ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "المبيعات المستهدفة",
+              "label": "المبيعات المستهدفة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                0.52,
+                0.48,
+                0.71,
+                0.66,
+                0.69,
+                0.62,
+                0.74,
+                0.81,
+                0.77,
+                0.84,
+                0.93,
+                1.09
+              ],
+              [
+                0.55,
+                0.5,
+                0.7,
+                0.69,
+                0.71,
+                0.66,
+                0.76,
+                0.8,
+                0.83,
+                0.86,
+                0.95,
+                1.14
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف المستهدف حسب مجموعة القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [مجموعة القناة] AS [مجموعة القناة], SUM([صافي المبيعات]) - SUM([المبيعات المستهدفة]) AS [الانحراف] FROM {sales} GROUP BY [مجموعة القناة] ORDER BY [الانحراف] DESC",
+          "xKey": "مجموعة القناة",
+          "yKey": "الانحراف",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركاء",
+              "رقمية",
+              "مبيعات مباشرة"
+            ],
+            "series": [
+              [
+                -104,
+                -168,
+                -388
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تحقيق المستهدف حسب المنطقة",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [المنطقة] AS [المنطقة], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المستهدف], SUM([صافي المبيعات]) * 100.0 / NULLIF(SUM([المبيعات المستهدفة]), 0) AS [نسبة التحقيق], SUM([صافي المبيعات]) - SUM([المبيعات المستهدفة]) AS [الانحراف] FROM {sales} GROUP BY [المنطقة] ORDER BY [نسبة التحقيق] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "صافي المبيعات",
+                "number"
+              ],
+              [
+                "المستهدف",
+                "number"
+              ],
+              [
+                "نسبة التحقيق",
+                "number"
+              ],
+              [
+                "الانحراف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "آسيا والمحيط الهادئ",
+                "4,130,000",
+                "4,205,000",
+                "98.2٪",
+                "-75,000"
+              ],
+              [
+                "أمريكا الشمالية",
+                "8,210,000",
+                "8,520,000",
+                "96.4٪",
+                "-310,000"
+              ],
+              [
+                "أوروبا",
+                "6,300,000",
+                "6,575,000",
+                "95.8٪",
+                "-275,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "صافي المبيعات مقابل المستهدف حسب شريحة العملاء",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [شريحة العميل] AS [شريحة العميل], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المبيعات المستهدفة] FROM {sales} GROUP BY [شريحة العميل] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "شريحة العميل",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "المبيعات المستهدفة",
+              "label": "المبيعات المستهدفة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الشركات المتوسطة",
+              "المؤسسات الكبرى",
+              "الشركات الصغيرة"
+            ],
+            "series": [
+              [
+                6.71,
+                6.18,
+                5.75
+              ],
+              [
+                6.92,
+                6.4,
+                5.98
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات مقابل المستهدف حسب فئة المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [فئة المنتج] AS [فئة المنتج], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المبيعات المستهدفة] FROM {sales} GROUP BY [فئة المنتج] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "فئة المنتج",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "المبيعات المستهدفة",
+              "label": "المبيعات المستهدفة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خدمات",
+              "أجهزة",
+              "برمجيات"
+            ],
+            "series": [
+              [
+                8.57,
+                6.52,
+                3.55
+              ],
+              [
+                8.83,
+                6.79,
+                3.68
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تحقيق المستهدف حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 12 [الدولة] AS [الدولة], SUM([صافي المبيعات]) * 100.0 / NULLIF(SUM([المبيعات المستهدفة]), 0) AS [نسبة التحقيق] FROM {sales} GROUP BY [الدولة] ORDER BY SUM([صافي المبيعات]) DESC",
+          "xKey": "الدولة",
+          "yKey": "نسبة التحقيق",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                98.9,
+                97.6,
+                96.8,
+                96.1,
+                95.4,
+                94.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي المبيعات مقابل المستهدف حسب السنة",
+          "type": "bar",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT YEAR([تاريخ الطلب]) AS [السنة], SUM([صافي المبيعات]) AS [صافي المبيعات], SUM([المبيعات المستهدفة]) AS [المبيعات المستهدفة] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "المبيعات المستهدفة",
+              "label": "المبيعات المستهدفة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                5.83,
+                5.96,
+                6.85
+              ],
+              [
+                5.96,
+                6.12,
+                7.22
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسواق والنمو",
+      "widgets": [
+        {
+          "title": "صافي مبيعات السنة الأخيرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'صافي مبيعات السنة الأخيرة' AS label, SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly THEN [صافي المبيعات] END) AS value FROM {sales} CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {sales}) m",
+          "sample": {
+            "value": "6.85",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نمو صافي المبيعات السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو صافي المبيعات السنوي' AS label, (SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly THEN [صافي المبيعات] END) - SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [صافي المبيعات] END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [صافي المبيعات] END), 0) AS value FROM {sales} CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {sales}) m",
+          "sample": {
+            "value": "14.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو عدد الطلبات السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو عدد الطلبات السنوي' AS label, (COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = m.ly THEN [رقم الطلب] END) - COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [رقم الطلب] END)) * 100.0 / NULLIF(COUNT(DISTINCT CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [رقم الطلب] END), 0) AS value FROM {sales} CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {sales}) m",
+          "sample": {
+            "value": "5.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {sales}",
+          "sample": {
+            "value": "51,280"
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {sales} GROUP BY [الدولة] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "الدولة",
+          "yKey": "صافي المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                5.62,
+                2.81,
+                1.94,
+                1.58,
+                1.42,
+                1.27
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "النمو السنوي حسب المنطقة",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [المنطقة] AS [المنطقة], SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly THEN [صافي المبيعات] END) AS [صافي مبيعات السنة الأخيرة], SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [صافي المبيعات] END) AS [صافي مبيعات السنة السابقة], (SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly THEN [صافي المبيعات] END) - SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [صافي المبيعات] END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR([تاريخ الطلب]) = m.ly - 1 THEN [صافي المبيعات] END), 0) AS [النمو ٪] FROM {sales} CROSS JOIN (SELECT MAX(YEAR([تاريخ الطلب])) AS ly FROM {sales}) m GROUP BY [المنطقة] ORDER BY [صافي مبيعات السنة الأخيرة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "صافي مبيعات السنة الأخيرة",
+                "number"
+              ],
+              [
+                "صافي مبيعات السنة السابقة",
+                "number"
+              ],
+              [
+                "النمو ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أمريكا الشمالية",
+                "3,050,000",
+                "2,640,000",
+                "15.5٪"
+              ],
+              [
+                "أوروبا",
+                "2,290,000",
+                "2,010,000",
+                "13.9٪"
+              ],
+              [
+                "آسيا والمحيط الهادئ",
+                "1,510,000",
+                "1,310,000",
+                "15.3٪"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {sales} GROUP BY [المدينة] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "المدينة",
+          "yKey": "صافي المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و"
+            ],
+            "series": [
+              [
+                2.41,
+                1.87,
+                1.36,
+                1.12,
+                0.98,
+                0.84
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي المبيعات والربح الإجمالي حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT YEAR([تاريخ الطلب]) AS [السنة], SUM([صافي المبيعات]) AS [صافي المبيعات], (SUM([صافي المبيعات]) - SUM([تكلفة البضاعة المباعة])) AS [الربح الإجمالي] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY YEAR([تاريخ الطلب]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "صافي المبيعات",
+              "label": "صافي المبيعات"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                5.83,
+                5.96,
+                6.85
+              ],
+              [
+                2.82,
+                2.87,
+                3.23
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "عدد الطلبات شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT * FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 120) AS [الشهر], COUNT(DISTINCT [رقم الطلب]) AS [عدد الطلبات] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 120) ORDER BY CONVERT(char(7), [تاريخ الطلب], 120) DESC) t ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "عدد الطلبات",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                84,
+                79,
+                103,
+                98,
+                101,
+                95,
+                108,
+                116,
+                111,
+                119,
+                128,
+                141
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT * FROM (SELECT TOP 24 CONVERT(char(7), [تاريخ الطلب], 120) AS [الشهر], SUM([صافي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS [متوسط قيمة الطلب] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 120) ORDER BY CONVERT(char(7), [تاريخ الطلب], 120) DESC) t ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "متوسط قيمة الطلب",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                6.2,
+                6.1,
+                6.9,
+                6.7,
+                6.8,
+                6.5,
+                6.9,
+                7.0,
+                6.9,
+                7.1,
+                7.3,
+                7.7
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة المرتجعات حسب الربع",
+          "type": "line",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT * FROM (SELECT TOP 12 CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) AS [الربع], SUM([قيمة المرتجعات]) * 100.0 / NULLIF(SUM([صافي المبيعات]), 0) AS [نسبة المرتجعات] FROM {sales} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) ORDER BY CONCAT(YEAR([تاريخ الطلب]), N'-ر', DATEPART(QUARTER, [تاريخ الطلب])) DESC) t ORDER BY [الربع]",
+          "xKey": "الربع",
+          "yKey": "نسبة المرتجعات",
+          "sample": {
+            "x": [
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                3.2,
+                3.4,
+                3.1,
+                3.6,
+                3.9,
+                4.3,
+                4.0,
+                4.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "صافي المبيعات حسب طريقة الدفع",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [طريقة الدفع] AS [طريقة الدفع], SUM([صافي المبيعات]) AS [صافي المبيعات] FROM {sales} GROUP BY [طريقة الدفع] ORDER BY [صافي المبيعات] DESC",
+          "xKey": "طريقة الدفع",
+          "yKey": "صافي المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "تحويل بنكي",
+              "فاتورة آجلة 30 يومًا",
+              "فاتورة آجلة 45 يومًا",
+              "بطاقة شركة"
+            ],
+            "series": [
+              [
+                5.41,
+                4.92,
+                4.63,
+                3.68
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    }
+  ]
+}

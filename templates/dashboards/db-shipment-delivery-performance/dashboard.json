@@ -1,0 +1,1302 @@
+{
+  "id": "db-shipment-delivery-performance",
+  "category": "supply",
+  "name": "أداء تسليم الشحنات",
+  "nameEn": "Shipment Delivery Performance",
+  "description": "متابعة الحجوزات والشحنات ونسبة التسليم في الموعد والتأخير وزمن التسليم والمسافة، مع أنماط الحجز حسب الشهر واليوم والساعة وفترة اليوم والموسم ونوع الشحنة",
+  "descriptionEn": "Track bookings, on-time vs delayed deliveries, delivery time, delay days and trip distance, with booking patterns by month, weekday, hour, time of day, season and shipment type",
+  "similar": [
+    "db-shipment-routes-geography",
+    "db-shipment-partners-fleet"
+  ],
+  "tables": [
+    {
+      "key": "shipments",
+      "name": "حجوزات الشحن",
+      "grain": "حجز شحنة واحد لكل صف (من نظام إدارة النقل والتتبع)",
+      "columns": [
+        {
+          "name": "رقم الحجز",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف حجز الشحنة في نظام النقل."
+        },
+        {
+          "name": "تاريخ الحجز",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل حجز الشحنة."
+        },
+        {
+          "name": "ساعة الحجز",
+          "type": "number",
+          "note": "ساعة تسجيل الحجز من 0 إلى 23."
+        },
+        {
+          "name": "نوع الشحنة",
+          "type": "text",
+          "values": [
+            "عادية",
+            "سوق"
+          ],
+          "note": "عادية بعقد ثابت، أو سوق تُحجز مركبتها من السوق المفتوح."
+        },
+        {
+          "name": "المورد",
+          "type": "text",
+          "concept": "supplier",
+          "note": "شركة النقل (الناقل) المنفذة للشحنة."
+        },
+        {
+          "name": "العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "الجهة المستلمة للشحنة."
+        },
+        {
+          "name": "المادة المشحونة",
+          "type": "text",
+          "concept": "product",
+          "note": "البضاعة أو المادة المنقولة."
+        },
+        {
+          "name": "نوع المركبة",
+          "type": "text",
+          "note": "نوع الشاحنة وسعتها (مقطورة، شاحنة متوسطة…)."
+        },
+        {
+          "name": "مدينة المنشأ",
+          "type": "text",
+          "note": "مدينة موقع التحميل."
+        },
+        {
+          "name": "مدينة الوجهة",
+          "type": "text",
+          "note": "مدينة موقع التسليم."
+        },
+        {
+          "name": "مسافة الرحلة",
+          "type": "number",
+          "note": "مسافة الرحلة المخططة بالكيلومتر."
+        },
+        {
+          "name": "تاريخ بدء الرحلة",
+          "type": "date",
+          "note": "تاريخ انطلاق المركبة من موقع التحميل."
+        },
+        {
+          "name": "تاريخ انتهاء الرحلة",
+          "type": "date",
+          "note": "تاريخ وصول المركبة وانتهاء الرحلة (فارغ إن لم تنتهِ)."
+        },
+        {
+          "name": "تاريخ الوصول المخطط",
+          "type": "date",
+          "concept": "due_date",
+          "note": "موعد الوصول المتوقع (ETA) عند الحجز."
+        },
+        {
+          "name": "تاريخ الوصول الفعلي",
+          "type": "date",
+          "note": "تاريخ الوصول الفعلي للوجهة."
+        },
+        {
+          "name": "حالة التسليم",
+          "type": "text",
+          "values": [
+            "في الموعد",
+            "متأخر"
+          ],
+          "note": "حالة التسليم كما يسجّلها نظام النقل مقارنةً بالموعد المخطط."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الحجز",
+      "table": "shipments",
+      "column": "تاريخ الحجز"
+    },
+    {
+      "label": "نوع الشحنة",
+      "table": "shipments",
+      "column": "نوع الشحنة"
+    },
+    {
+      "label": "حالة التسليم",
+      "table": "shipments",
+      "column": "حالة التسليم"
+    },
+    {
+      "label": "المورد",
+      "table": "shipments",
+      "column": "المورد"
+    },
+    {
+      "label": "العميل",
+      "table": "shipments",
+      "column": "العميل"
+    },
+    {
+      "label": "المادة المشحونة",
+      "table": "shipments",
+      "column": "المادة المشحونة"
+    },
+    {
+      "label": "نوع المركبة",
+      "table": "shipments",
+      "column": "نوع المركبة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الحجوزات",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'إجمالي الحجوزات' AS label, COUNT(*) AS value FROM {shipments}",
+          "sample": {
+            "value": "4,260"
+          }
+        },
+        {
+          "title": "الشحنات المسلَّمة في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'الشحنات المسلَّمة في الموعد' AS label, SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS value FROM {shipments}",
+          "sample": {
+            "value": "1,790"
+          }
+        },
+        {
+          "title": "الشحنات المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'الشحنات المتأخرة' AS label, SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS value FROM {shipments}",
+          "sample": {
+            "value": "2,470"
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'نسبة التسليم في الموعد' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS value FROM {shipments}",
+          "sample": {
+            "value": "42.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط مسافة الرحلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط مسافة الرحلة' AS label, ROUND(AVG([مسافة الرحلة]), 1) AS value FROM {shipments}",
+          "sample": {
+            "value": "768",
+            "unit": "كم"
+          }
+        },
+        {
+          "title": "إجمالي المسافة المقطوعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'إجمالي المسافة المقطوعة' AS label, SUM([مسافة الرحلة]) AS value FROM {shipments}",
+          "sample": {
+            "value": "3.27",
+            "unit": "مليون كم"
+          }
+        },
+        {
+          "title": "متوسط زمن التسليم",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط زمن التسليم' AS label, ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ بدء الرحلة], [تاريخ انتهاء الرحلة]) AS FLOAT)), 1) AS value FROM {shipments}",
+          "sample": {
+            "value": "7.4",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط أيام التأخير' AS label, ROUND(AVG(CASE WHEN [حالة التسليم] = N'متأخر' THEN CAST(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) AS FLOAT) END), 1) AS value FROM {shipments}",
+          "sample": {
+            "value": "9.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الحجوزات الشهرية حسب حالة التسليم",
+          "type": "bar",
+          "span": 8,
+          "table": "shipments",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ الحجز], 126) AS [الشهر], SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS [في الموعد], SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخرة] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الحجز], 126) ORDER BY CONVERT(CHAR(7), [تاريخ الحجز], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "في الموعد",
+              "label": "في الموعد"
+            },
+            {
+              "key": "متأخرة",
+              "label": "متأخرة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                55,
+                40,
+                62,
+                24,
+                30,
+                170,
+                290,
+                505,
+                220,
+                135,
+                140,
+                119
+              ],
+              [
+                65,
+                55,
+                78,
+                36,
+                55,
+                240,
+                400,
+                735,
+                300,
+                175,
+                190,
+                141
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الشحنات حسب حالة التسليم",
+          "type": "pie",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT [حالة التسليم] AS label, COUNT(*) AS value FROM {shipments} GROUP BY [حالة التسليم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "x": [
+              "متأخر",
+              "في الموعد"
+            ],
+            "values": [
+              2470,
+              1790
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "حالة الوصول مقارنة بالموعد المخطط",
+          "type": "pie",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) < 0 THEN N'قبل الموعد' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 0 THEN N'في اليوم المخطط' ELSE N'بعد الموعد' END AS label, COUNT(*) AS value FROM {shipments} WHERE [تاريخ الوصول الفعلي] IS NOT NULL AND [تاريخ الوصول المخطط] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) < 0 THEN N'قبل الموعد' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 0 THEN N'في اليوم المخطط' ELSE N'بعد الموعد' END ORDER BY MIN(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]))",
+          "sample": {
+            "x": [
+              "قبل الموعد",
+              "في اليوم المخطط",
+              "بعد الموعد"
+            ],
+            "values": [
+              1260,
+              530,
+              2470
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الحجوزات حسب نوع الشحنة",
+          "type": "pie",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT [نوع الشحنة] AS label, COUNT(*) AS value FROM {shipments} GROUP BY [نوع الشحنة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "x": [
+              "عادية",
+              "سوق"
+            ],
+            "values": [
+              4171,
+              89
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الأداء حسب نوع الشحنة",
+          "type": "table",
+          "span": 12,
+          "table": "shipments",
+          "sql": "SELECT [نوع الشحنة] AS [نوع الشحنة], COUNT(*) AS [الحجوزات], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ بدء الرحلة], [تاريخ انتهاء الرحلة]) AS FLOAT)), 1) AS [متوسط زمن التسليم (يوم)], ROUND(AVG([مسافة الرحلة]), 1) AS [متوسط المسافة (كم)], SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS [في الموعد], SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخرة], ROUND(100.0 * SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الموعد ٪], ROUND(100.0 * SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة التأخير ٪] FROM {shipments} GROUP BY [نوع الشحنة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الشحنة",
+                "text"
+              ],
+              [
+                "الحجوزات",
+                "number"
+              ],
+              [
+                "متوسط زمن التسليم (يوم)",
+                "number"
+              ],
+              [
+                "متوسط المسافة (كم)",
+                "number"
+              ],
+              [
+                "في الموعد",
+                "number"
+              ],
+              [
+                "متأخرة",
+                "number"
+              ],
+              [
+                "نسبة الموعد ٪",
+                "number"
+              ],
+              [
+                "نسبة التأخير ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "عادية",
+                "4,171",
+                "7.5",
+                "770",
+                "1,724",
+                "2,447",
+                "41.3",
+                "58.7"
+              ],
+              [
+                "سوق",
+                "89",
+                "1.6",
+                "676",
+                "66",
+                "23",
+                "74.2",
+                "25.8"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أنماط الحجز الزمنية",
+      "widgets": [
+        {
+          "title": "الحجوزات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [الحجوزات] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7) ORDER BY (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7)",
+          "xKey": "اليوم",
+          "yKey": "الحجوزات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                640,
+                790,
+                810,
+                735,
+                700,
+                330,
+                255
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الحجوزات حسب ساعة الحجز",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CAST(FLOOR([ساعة الحجز]) AS INT) AS [الساعة], COUNT(*) AS [الحجوزات] FROM {shipments} WHERE [ساعة الحجز] IS NOT NULL GROUP BY CAST(FLOOR([ساعة الحجز]) AS INT) ORDER BY CAST(FLOOR([ساعة الحجز]) AS INT)",
+          "xKey": "الساعة",
+          "yKey": "الحجوزات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23"
+            ],
+            "series": [
+              [
+                14,
+                9,
+                6,
+                4,
+                3,
+                5,
+                12,
+                40,
+                95,
+                210,
+                285,
+                300,
+                330,
+                315,
+                360,
+                345,
+                290,
+                250,
+                200,
+                165,
+                140,
+                110,
+                75,
+                57
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الحجوزات حسب فترة اليوم وحالة التسليم",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN N'الصباح الباكر' WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN N'الصباح' WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN N'الظهيرة' WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN N'المساء' ELSE N'الليل' END AS [فترة اليوم], SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS [في الموعد], SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخرة] FROM {shipments} GROUP BY CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN N'الصباح الباكر' WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN N'الصباح' WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN N'الظهيرة' WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN N'المساء' ELSE N'الليل' END, CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END ORDER BY CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END",
+          "xKey": "فترة اليوم",
+          "series": [
+            {
+              "key": "في الموعد",
+              "label": "في الموعد"
+            },
+            {
+              "key": "متأخرة",
+              "label": "متأخرة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الصباح الباكر",
+              "الصباح",
+              "الظهيرة",
+              "المساء",
+              "الليل"
+            ],
+            "series": [
+              [
+                60,
+                375,
+                700,
+                340,
+                315
+              ],
+              [
+                90,
+                515,
+                960,
+                480,
+                425
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الحجوزات حسب الموسم",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN MONTH([تاريخ الحجز]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الحجز]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الحجز]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END AS [الموسم], COUNT(*) AS [الحجوزات] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CASE WHEN MONTH([تاريخ الحجز]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الحجز]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الحجز]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END ORDER BY MIN(CASE WHEN MONTH([تاريخ الحجز]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الحجز]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الحجز]) IN (6, 7, 8) THEN 3 ELSE 4 END)",
+          "xKey": "الموسم",
+          "yKey": "الحجوزات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الشتاء",
+              "الربيع",
+              "الصيف",
+              "الخريف"
+            ],
+            "series": [
+              [
+                475,
+                285,
+                2340,
+                1160
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "مصفوفة الحجوزات حسب يوم الأسبوع وفترة اليوم",
+          "type": "table",
+          "span": 8,
+          "table": "shipments",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], SUM(CASE WHEN CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END = 1 THEN 1 ELSE 0 END) AS [الصباح الباكر], SUM(CASE WHEN CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END = 2 THEN 1 ELSE 0 END) AS [الصباح], SUM(CASE WHEN CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END = 3 THEN 1 ELSE 0 END) AS [الظهيرة], SUM(CASE WHEN CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END = 4 THEN 1 ELSE 0 END) AS [المساء], SUM(CASE WHEN CASE WHEN [ساعة الحجز] >= 4 AND [ساعة الحجز] < 8 THEN 1 WHEN [ساعة الحجز] >= 8 AND [ساعة الحجز] < 12 THEN 2 WHEN [ساعة الحجز] >= 12 AND [ساعة الحجز] < 17 THEN 3 WHEN [ساعة الحجز] >= 17 AND [ساعة الحجز] < 21 THEN 4 ELSE 5 END = 5 THEN 1 ELSE 0 END) AS [الليل], COUNT(*) AS [الإجمالي] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7) ORDER BY (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7)",
+          "sample": {
+            "columns": [
+              [
+                "اليوم",
+                "text"
+              ],
+              [
+                "الصباح الباكر",
+                "number"
+              ],
+              [
+                "الصباح",
+                "number"
+              ],
+              [
+                "الظهيرة",
+                "number"
+              ],
+              [
+                "المساء",
+                "number"
+              ],
+              [
+                "الليل",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الأحد",
+                "22",
+                "135",
+                "255",
+                "120",
+                "108",
+                "640"
+              ],
+              [
+                "الاثنين",
+                "25",
+                "170",
+                "300",
+                "155",
+                "140",
+                "790"
+              ],
+              [
+                "الثلاثاء",
+                "27",
+                "175",
+                "310",
+                "158",
+                "140",
+                "810"
+              ],
+              [
+                "الأربعاء",
+                "24",
+                "160",
+                "280",
+                "143",
+                "128",
+                "735"
+              ],
+              [
+                "الخميس",
+                "23",
+                "150",
+                "270",
+                "135",
+                "122",
+                "700"
+              ],
+              [
+                "الجمعة",
+                "16",
+                "60",
+                "135",
+                "60",
+                "59",
+                "330"
+              ],
+              [
+                "السبت",
+                "13",
+                "40",
+                "110",
+                "49",
+                "43",
+                "255"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], ROUND(AVG(CASE WHEN [حالة التسليم] = N'متأخر' THEN CAST(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) AS FLOAT) END), 1) AS [متوسط أيام التأخير] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CASE (DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END, (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7) ORDER BY (((DATEDIFF(DAY, '19000101', [تاريخ الحجز]) % 7) + 1) % 7)",
+          "xKey": "اليوم",
+          "yKey": "متوسط أيام التأخير",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                9.1,
+                8.8,
+                8.6,
+                9.4,
+                9.9,
+                11.2,
+                12.0
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الحجوزات حسب يوم الشهر",
+          "type": "bar",
+          "span": 12,
+          "table": "shipments",
+          "sql": "SELECT DAY([تاريخ الحجز]) AS [يوم الشهر], COUNT(*) AS [الحجوزات] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY DAY([تاريخ الحجز]) ORDER BY DAY([تاريخ الحجز])",
+          "xKey": "يوم الشهر",
+          "yKey": "الحجوزات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31"
+            ],
+            "series": [
+              [
+                118,
+                92,
+                130,
+                125,
+                110,
+                121,
+                119,
+                117,
+                135,
+                133,
+                120,
+                150,
+                162,
+                98,
+                128,
+                205,
+                190,
+                240,
+                170,
+                214,
+                150,
+                132,
+                205,
+                180,
+                176,
+                181,
+                150,
+                134,
+                160,
+                145,
+                77
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أكثر أيام الحجز ازدحامًا",
+          "type": "table",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 10 [تاريخ الحجز] AS [تاريخ الحجز], COUNT(*) AS [الحجوزات], SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS [في الموعد], SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخرة], ROUND(AVG([مسافة الرحلة]), 1) AS [متوسط المسافة (كم)] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY [تاريخ الحجز] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "تاريخ الحجز",
+                "date"
+              ],
+              [
+                "الحجوزات",
+                "number"
+              ],
+              [
+                "في الموعد",
+                "number"
+              ],
+              [
+                "متأخرة",
+                "number"
+              ],
+              [
+                "متوسط المسافة (كم)",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2025-08-19",
+                "146",
+                "58",
+                "88",
+                "702"
+              ],
+              [
+                "2025-08-22",
+                "139",
+                "61",
+                "78",
+                "755"
+              ],
+              [
+                "2025-08-20",
+                "131",
+                "50",
+                "81",
+                "810"
+              ],
+              [
+                "2025-08-21",
+                "118",
+                "47",
+                "71",
+                "690"
+              ],
+              [
+                "2025-08-15",
+                "112",
+                "45",
+                "67",
+                "734"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد حسب الشهر",
+          "type": "line",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ الحجز], 126) AS [الشهر], ROUND(100.0 * SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الموعد ٪] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الحجز], 126) ORDER BY CONVERT(CHAR(7), [تاريخ الحجز], 126)",
+          "xKey": "الشهر",
+          "yKey": "نسبة الموعد ٪",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                45.8,
+                42.1,
+                44.3,
+                40.0,
+                35.3,
+                41.5,
+                42.0,
+                40.7,
+                42.3,
+                43.5,
+                42.4,
+                45.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "التأخير والمسافة",
+      "widgets": [
+        {
+          "title": "متوسط أيام التأخير",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط أيام التأخير' AS label, ROUND(AVG(CASE WHEN [حالة التسليم] = N'متأخر' THEN CAST(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) AS FLOAT) END), 1) AS value FROM {shipments}",
+          "sample": {
+            "value": "9.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أقصى أيام تأخير",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'أقصى أيام تأخير' AS label, MAX(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي])) AS value FROM {shipments}",
+          "sample": {
+            "value": "171",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أطول مدة تسليم",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'أطول مدة تسليم' AS label, MAX(DATEDIFF(DAY, [تاريخ بدء الرحلة], [تاريخ انتهاء الرحلة])) AS value FROM {shipments}",
+          "sample": {
+            "value": "184",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أطول مسافة رحلة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'أطول مسافة رحلة' AS label, MAX([مسافة الرحلة]) AS value FROM {shipments}",
+          "sample": {
+            "value": "3,140",
+            "unit": "كم"
+          }
+        },
+        {
+          "title": "نسبة التأخير حسب فئة مسافة الرحلة",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN [مسافة الرحلة] < 500 THEN N'أقل من 500 كم' WHEN [مسافة الرحلة] <= 1000 THEN N'500–1000 كم' WHEN [مسافة الرحلة] <= 1500 THEN N'1001–1500 كم' ELSE N'أكثر من 1500 كم' END AS [فئة المسافة], ROUND(100.0 * SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة التأخير ٪] FROM {shipments} WHERE [مسافة الرحلة] IS NOT NULL GROUP BY CASE WHEN [مسافة الرحلة] < 500 THEN N'أقل من 500 كم' WHEN [مسافة الرحلة] <= 1000 THEN N'500–1000 كم' WHEN [مسافة الرحلة] <= 1500 THEN N'1001–1500 كم' ELSE N'أكثر من 1500 كم' END, CASE WHEN [مسافة الرحلة] < 500 THEN 1 WHEN [مسافة الرحلة] <= 1000 THEN 2 WHEN [مسافة الرحلة] <= 1500 THEN 3 ELSE 4 END ORDER BY CASE WHEN [مسافة الرحلة] < 500 THEN 1 WHEN [مسافة الرحلة] <= 1000 THEN 2 WHEN [مسافة الرحلة] <= 1500 THEN 3 ELSE 4 END",
+          "xKey": "فئة المسافة",
+          "yKey": "نسبة التأخير ٪",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 500 كم",
+              "500–1000 كم",
+              "1001–1500 كم",
+              "أكثر من 1500 كم"
+            ],
+            "series": [
+              [
+                44.6,
+                51.2,
+                70.4,
+                83.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط زمن التسليم حسب فئة مسافة الرحلة",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN [مسافة الرحلة] < 500 THEN N'أقل من 500 كم' WHEN [مسافة الرحلة] <= 1000 THEN N'500–1000 كم' WHEN [مسافة الرحلة] <= 1500 THEN N'1001–1500 كم' ELSE N'أكثر من 1500 كم' END AS [فئة المسافة], ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ بدء الرحلة], [تاريخ انتهاء الرحلة]) AS FLOAT)), 1) AS [متوسط زمن التسليم (يوم)] FROM {shipments} WHERE [مسافة الرحلة] IS NOT NULL GROUP BY CASE WHEN [مسافة الرحلة] < 500 THEN N'أقل من 500 كم' WHEN [مسافة الرحلة] <= 1000 THEN N'500–1000 كم' WHEN [مسافة الرحلة] <= 1500 THEN N'1001–1500 كم' ELSE N'أكثر من 1500 كم' END, CASE WHEN [مسافة الرحلة] < 500 THEN 1 WHEN [مسافة الرحلة] <= 1000 THEN 2 WHEN [مسافة الرحلة] <= 1500 THEN 3 ELSE 4 END ORDER BY CASE WHEN [مسافة الرحلة] < 500 THEN 1 WHEN [مسافة الرحلة] <= 1000 THEN 2 WHEN [مسافة الرحلة] <= 1500 THEN 3 ELSE 4 END",
+          "xKey": "فئة المسافة",
+          "yKey": "متوسط زمن التسليم (يوم)",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 500 كم",
+              "500–1000 كم",
+              "1001–1500 كم",
+              "أكثر من 1500 كم"
+            ],
+            "series": [
+              [
+                3.2,
+                6.8,
+                9.9,
+                13.5
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الشحنات المتأخرة حسب شدة التأخير",
+          "type": "pie",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 1 THEN N'تأخير يوم واحد' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 3 THEN N'من يومين إلى 3 أيام' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 7 THEN N'من 4 إلى 7 أيام' ELSE N'أكثر من أسبوع' END AS label, COUNT(*) AS value FROM {shipments} WHERE [حالة التسليم] = N'متأخر' AND [تاريخ الوصول الفعلي] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 1 THEN N'تأخير يوم واحد' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 3 THEN N'من يومين إلى 3 أيام' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= 7 THEN N'من 4 إلى 7 أيام' ELSE N'أكثر من أسبوع' END ORDER BY MIN(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]))",
+          "sample": {
+            "x": [
+              "تأخير يوم واحد",
+              "من يومين إلى 3 أيام",
+              "من 4 إلى 7 أيام",
+              "أكثر من أسبوع"
+            ],
+            "values": [
+              365,
+              560,
+              690,
+              855
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "توزيع فرق الوصول عن الموعد المخطط",
+          "type": "bar",
+          "span": 8,
+          "table": "shipments",
+          "sql": "SELECT CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= -3 THEN N'3 أيام مبكرًا فأكثر' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = -2 THEN N'يومان مبكرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = -1 THEN N'يوم مبكرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 0 THEN N'في اليوم نفسه' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 1 THEN N'يوم متأخرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 2 THEN N'يومان متأخرًا' ELSE N'3 أيام متأخرًا فأكثر' END AS [فرق الوصول], COUNT(*) AS [الشحنات] FROM {shipments} WHERE [تاريخ الوصول الفعلي] IS NOT NULL AND [تاريخ الوصول المخطط] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) <= -3 THEN N'3 أيام مبكرًا فأكثر' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = -2 THEN N'يومان مبكرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = -1 THEN N'يوم مبكرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 0 THEN N'في اليوم نفسه' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 1 THEN N'يوم متأخرًا' WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) = 2 THEN N'يومان متأخرًا' ELSE N'3 أيام متأخرًا فأكثر' END ORDER BY MIN(CASE WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) < -3 THEN -3 WHEN DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) > 3 THEN 3 ELSE DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) END)",
+          "xKey": "فرق الوصول",
+          "yKey": "الشحنات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "3 أيام مبكرًا فأكثر",
+              "يومان مبكرًا",
+              "يوم مبكرًا",
+              "في اليوم نفسه",
+              "يوم متأخرًا",
+              "يومان متأخرًا",
+              "3 أيام متأخرًا فأكثر"
+            ],
+            "series": [
+              [
+                640,
+                280,
+                340,
+                530,
+                365,
+                300,
+                1805
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المسافة مقابل زمن التسليم حسب نوع المركبة",
+          "type": "scatter",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [نوع المركبة] AS label, ROUND(AVG([مسافة الرحلة]), 1) AS x, ROUND(AVG(CAST(DATEDIFF(DAY, [تاريخ بدء الرحلة], [تاريخ انتهاء الرحلة]) AS FLOAT)), 1) AS y FROM {shipments} WHERE [نوع المركبة] IS NOT NULL GROUP BY [نوع المركبة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "مقطورة متعددة المحاور",
+                "1120",
+                "10.2"
+              ],
+              [
+                "شاحنة مفردة المحور",
+                "820",
+                "7.9"
+              ],
+              [
+                "مقطورة مسطحة",
+                "960",
+                "8.6"
+              ],
+              [
+                "شاحنة مفتوحة متوسطة",
+                "430",
+                "4.1"
+              ],
+              [
+                "حاوية مغلقة",
+                "610",
+                "5.8"
+              ],
+              [
+                "شاحنة خفيفة",
+                "180",
+                "1.9"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير حسب الشهر",
+          "type": "line",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CONVERT(CHAR(7), [تاريخ الحجز], 126) AS [الشهر], ROUND(AVG(CASE WHEN [حالة التسليم] = N'متأخر' THEN CAST(DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) AS FLOAT) END), 1) AS [متوسط أيام التأخير] FROM {shipments} WHERE [تاريخ الحجز] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ الحجز], 126) ORDER BY CONVERT(CHAR(7), [تاريخ الحجز], 126)",
+          "xKey": "الشهر",
+          "yKey": "متوسط أيام التأخير",
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                12.4,
+                11.0,
+                10.1,
+                13.8,
+                15.2,
+                9.0,
+                8.4,
+                7.6,
+                9.9,
+                10.8,
+                11.5,
+                12.1
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "أطول الشحنات تأخيرًا",
+          "type": "table",
+          "span": 12,
+          "table": "shipments",
+          "sql": "SELECT TOP 15 [رقم الحجز] AS [رقم الحجز], [تاريخ الحجز] AS [تاريخ الحجز], [المادة المشحونة] AS [المادة المشحونة], [مدينة المنشأ] AS [مدينة المنشأ], [مدينة الوجهة] AS [مدينة الوجهة], [مسافة الرحلة] AS [المسافة (كم)], DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) AS [أيام التأخير] FROM {shipments} WHERE [حالة التسليم] = N'متأخر' AND [تاريخ الوصول الفعلي] IS NOT NULL ORDER BY DATEDIFF(DAY, [تاريخ الوصول المخطط], [تاريخ الوصول الفعلي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الحجز",
+                "text"
+              ],
+              [
+                "تاريخ الحجز",
+                "date"
+              ],
+              [
+                "المادة المشحونة",
+                "text"
+              ],
+              [
+                "مدينة المنشأ",
+                "text"
+              ],
+              [
+                "مدينة الوجهة",
+                "text"
+              ],
+              [
+                "المسافة (كم)",
+                "number"
+              ],
+              [
+                "أيام التأخير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "BK-10482",
+                "2025-02-11",
+                "قطع غيار",
+                "المدينة أ",
+                "المدينة ك",
+                "1,880",
+                "171"
+              ],
+              [
+                "BK-10517",
+                "2025-02-14",
+                "مواد عزل",
+                "المدينة ب",
+                "المدينة ب",
+                "95",
+                "166"
+              ],
+              [
+                "BK-10633",
+                "2025-03-02",
+                "صواني فارغة",
+                "المدينة ج",
+                "المدينة م",
+                "2,240",
+                "158"
+              ],
+              [
+                "BK-10701",
+                "2025-03-09",
+                "مجموعة ملفات",
+                "المدينة د",
+                "المدينة د",
+                "60",
+                "149"
+              ],
+              [
+                "BK-11028",
+                "2025-05-21",
+                "قطع غيار",
+                "المدينة هـ",
+                "المدينة ن",
+                "1,310",
+                "143"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

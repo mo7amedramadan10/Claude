@@ -1,0 +1,1250 @@
+{
+  "id": "db-merchandise-sales-shipping",
+  "category": "retail",
+  "name": "مبيعات البضائع والمنتجات والشحن",
+  "nameEn": "Merchandise Sales, Products and Shipping",
+  "description": "مبيعات متجر بضائع وطلباته وكمياته ومتوسط قيمة الطلب ورسوم الشحن، مع الاتجاه الشهري وأداء الفئات والمنتجات والمقارنة بين الشحن الدولي والمحلي حسب الدولة والمدينة",
+  "descriptionEn": "Merchandise store sales, orders, quantity, average order value and shipping charges, with monthly trend, category and product performance, and international vs domestic shipping by country and city",
+  "similar": [
+    "db-merchandise-customers-ratings"
+  ],
+  "tables": [
+    {
+      "key": "orders",
+      "name": "طلبات المتجر",
+      "grain": "صف لكل طلب (من نظام المتجر الإلكتروني)",
+      "columns": [
+        {
+          "name": "رقم الطلب",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الطلب في نظام المتجر."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل الطلب."
+        },
+        {
+          "name": "رقم المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "رمز المنتج أو اسمه."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "ملابس",
+            "زينة",
+            "أخرى"
+          ],
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "جنس المشتري",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس المشتري."
+        },
+        {
+          "name": "عمر المشتري",
+          "type": "number",
+          "note": "عمر المشتري بالسنوات وقت الطلب."
+        },
+        {
+          "name": "موقع الطلب",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة توصيل الطلب."
+        },
+        {
+          "name": "دولة الطلب",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة توصيل الطلب."
+        },
+        {
+          "name": "شحن دولي",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل شُحن الطلب خارج دولة المتجر."
+        },
+        {
+          "name": "سعر الوحدة",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر بيع الوحدة الواحدة."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات في الطلب."
+        },
+        {
+          "name": "إجمالي المبيعات",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الطلب (سعر الوحدة × الكمية) بعملة المتجر."
+        },
+        {
+          "name": "رسوم الشحن",
+          "type": "number",
+          "concept": "cost",
+          "note": "رسوم شحن الطلب."
+        },
+        {
+          "name": "التقييم",
+          "type": "number",
+          "note": "تقييم المشتري للطلب من 1 إلى 5."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "orders",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "orders",
+      "column": "فئة المنتج"
+    },
+    {
+      "label": "المنتج",
+      "table": "orders",
+      "column": "رقم المنتج"
+    },
+    {
+      "label": "دولة الطلب",
+      "table": "orders",
+      "column": "دولة الطلب"
+    },
+    {
+      "label": "شحن دولي",
+      "table": "orders",
+      "column": "شحن دولي"
+    },
+    {
+      "label": "جنس المشتري",
+      "table": "orders",
+      "column": "جنس المشتري"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على المبيعات",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM([إجمالي المبيعات]) AS value FROM {orders}",
+          "sample": {
+            "value": "642.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد الطلبات' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {orders}",
+          "sample": {
+            "value": "5,860"
+          }
+        },
+        {
+          "title": "الكمية المباعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'الكمية المباعة' AS label, SUM([الكمية]) AS value FROM {orders}",
+          "sample": {
+            "value": "9,720"
+          }
+        },
+        {
+          "title": "متوسط قيمة الطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط قيمة الطلب' AS label, SUM([إجمالي المبيعات]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "109.6"
+          }
+        },
+        {
+          "title": "إجمالي رسوم الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي رسوم الشحن' AS label, SUM([رسوم الشحن]) AS value FROM {orders}",
+          "sample": {
+            "value": "84.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CAST([التقييم] AS float)) AS value FROM {orders}",
+          "sample": {
+            "value": "3.7",
+            "unit": "من 5"
+          }
+        },
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [رقم المنتج]) AS value FROM {orders}",
+          "sample": {
+            "value": "13"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل وحدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط الإيراد لكل وحدة' AS label, SUM([إجمالي المبيعات]) / NULLIF(SUM([الكمية]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "66.1"
+          }
+        },
+        {
+          "title": "المبيعات الشهرية",
+          "type": "line",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "xKey": "الشهر",
+          "yKey": "المبيعات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                49.8,
+                51.2,
+                55.6,
+                52.4,
+                58.9,
+                50.7,
+                56.3,
+                51.9,
+                53.2,
+                55.8,
+                49.4,
+                57.1
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب فئة المنتج",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [فئة المنتج] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} GROUP BY [فئة المنتج] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ملابس",
+              "زينة",
+              "أخرى"
+            ],
+            "values": [
+              468.9,
+              121.6,
+              51.8
+            ]
+          }
+        },
+        {
+          "title": "المبيعات الشهرية حسب فئة المنتج",
+          "type": "bar",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM(CASE WHEN [فئة المنتج] = N'ملابس' THEN [إجمالي المبيعات] ELSE 0 END) AS [ملابس], SUM(CASE WHEN [فئة المنتج] = N'زينة' THEN [إجمالي المبيعات] ELSE 0 END) AS [زينة], SUM(CASE WHEN [فئة المنتج] = N'أخرى' THEN [إجمالي المبيعات] ELSE 0 END) AS [أخرى] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "ملابس",
+              "label": "ملابس"
+            },
+            {
+              "key": "زينة",
+              "label": "زينة"
+            },
+            {
+              "key": "أخرى",
+              "label": "أخرى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                36.4,
+                37.3,
+                40.6,
+                38.2,
+                43.0,
+                37.0,
+                41.1,
+                37.9,
+                38.8,
+                40.7,
+                36.0,
+                41.9
+              ],
+              [
+                9.4,
+                9.7,
+                10.5,
+                10.0,
+                11.1,
+                9.6,
+                10.6,
+                9.8,
+                10.1,
+                10.6,
+                9.4,
+                10.8
+              ],
+              [
+                4.0,
+                4.2,
+                4.5,
+                4.2,
+                4.8,
+                4.1,
+                4.6,
+                4.2,
+                4.3,
+                4.5,
+                4.0,
+                4.4
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "التغير الشهري في المبيعات ٪",
+          "type": "line",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [الشهر], ROUND(100.0 * ([المبيعات] - LAG([المبيعات]) OVER (ORDER BY [الشهر])) / NULLIF(LAG([المبيعات]) OVER (ORDER BY [الشهر]), 0), 1) AS [التغير ٪] FROM (SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126)) m ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "التغير ٪",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                2.8,
+                8.6,
+                -5.8,
+                12.4,
+                -13.9,
+                11.0,
+                -7.8,
+                2.5,
+                4.9,
+                -11.5,
+                15.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلبات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT CASE (DATEDIFF(DAY, '19000101', [تاريخ الطلب]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY (DATEDIFF(DAY, '19000101', [تاريخ الطلب]) % 7) ORDER BY (DATEDIFF(DAY, '19000101', [تاريخ الطلب]) % 7)",
+          "xKey": "اليوم",
+          "yKey": "الطلبات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                842,
+                817,
+                861,
+                838,
+                829,
+                846,
+                827
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المبيعات حسب الجنس والفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT CASE WHEN [عمر المشتري] < 22 THEN N'أقل من 22' WHEN [عمر المشتري] < 27 THEN N'22–26' WHEN [عمر المشتري] < 32 THEN N'27–31' ELSE N'32 فأكثر' END AS [الفئة العمرية], SUM(CASE WHEN [جنس المشتري] = N'ذكر' THEN [إجمالي المبيعات] ELSE 0 END) AS [ذكر], SUM(CASE WHEN [جنس المشتري] = N'أنثى' THEN [إجمالي المبيعات] ELSE 0 END) AS [أنثى] FROM {orders} WHERE [عمر المشتري] IS NOT NULL GROUP BY CASE WHEN [عمر المشتري] < 22 THEN N'أقل من 22' WHEN [عمر المشتري] < 27 THEN N'22–26' WHEN [عمر المشتري] < 32 THEN N'27–31' ELSE N'32 فأكثر' END ORDER BY MIN([عمر المشتري])",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 22",
+              "22–26",
+              "27–31",
+              "32 فأكثر"
+            ],
+            "series": [
+              [
+                96.2,
+                118.4,
+                121.7,
+                107.5
+              ],
+              [
+                41.3,
+                53.9,
+                54.6,
+                48.7
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "المنتجات",
+      "widgets": [
+        {
+          "title": "أداء المنتجات",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [رقم المنتج] AS [المنتج], MAX([فئة المنتج]) AS [الفئة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([الكمية]) AS [الكمية], ROUND(AVG(CAST([التقييم] AS float)), 2) AS [متوسط التقييم], SUM([رسوم الشحن]) AS [رسوم الشحن], SUM([إجمالي المبيعات]) AS [المبيعات], ROUND(100.0 * SUM([إجمالي المبيعات]) / NULLIF(SUM(SUM([إجمالي المبيعات])) OVER (), 0), 1) AS [الحصة من المبيعات ٪] FROM {orders} GROUP BY [رقم المنتج] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "متوسط التقييم",
+                "number"
+              ],
+              [
+                "رسوم الشحن",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الحصة من المبيعات ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج أ",
+                "ملابس",
+                "1,104",
+                "1,812",
+                "3.68",
+                "15,320",
+                "141,850",
+                "22.1"
+              ],
+              [
+                "المنتج ب",
+                "ملابس",
+                "538",
+                "902",
+                "3.74",
+                "9,240",
+                "107,460",
+                "16.7"
+              ],
+              [
+                "المنتج ج",
+                "ملابس",
+                "561",
+                "947",
+                "3.71",
+                "7,610",
+                "103,920",
+                "16.2"
+              ],
+              [
+                "المنتج د",
+                "ملابس",
+                "284",
+                "471",
+                "3.59",
+                "3,420",
+                "66,180",
+                "10.3"
+              ],
+              [
+                "المنتج هـ",
+                "ملابس",
+                "271",
+                "418",
+                "3.62",
+                "4,210",
+                "49,490",
+                "7.7"
+              ],
+              [
+                "المنتج و",
+                "زينة",
+                "712",
+                "1,194",
+                "3.65",
+                "10,880",
+                "35,560",
+                "5.5"
+              ],
+              [
+                "المنتج ز",
+                "زينة",
+                "243",
+                "379",
+                "3.70",
+                "3,730",
+                "23,140",
+                "3.6"
+              ],
+              [
+                "المنتج ح",
+                "أخرى",
+                "546",
+                "913",
+                "3.77",
+                "7,520",
+                "20,930",
+                "3.3"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى 10 منتجات مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [رقم المنتج] AS [المنتج], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} GROUP BY [رقم المنتج] ORDER BY [المبيعات] DESC",
+          "xKey": "المنتج",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و",
+              "المنتج ز",
+              "المنتج ح",
+              "المنتج ط",
+              "المنتج ي"
+            ],
+            "series": [
+              [
+                141.9,
+                107.5,
+                103.9,
+                66.2,
+                49.5,
+                35.6,
+                23.1,
+                20.9,
+                20.1,
+                19.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أقل 5 منتجات طلبًا",
+          "type": "bar",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 5 [رقم المنتج] AS [المنتج], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} GROUP BY [رقم المنتج] ORDER BY [الطلبات] ASC",
+          "xKey": "المنتج",
+          "yKey": "الطلبات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج م",
+              "المنتج ل",
+              "المنتج ك",
+              "المنتج ي",
+              "المنتج ط"
+            ],
+            "series": [
+              [
+                104,
+                168,
+                197,
+                236,
+                243
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الكمية المباعة حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [فئة المنتج] AS [الفئة], SUM([الكمية]) AS [الكمية] FROM {orders} GROUP BY [فئة المنتج] ORDER BY [الكمية] DESC",
+          "xKey": "الفئة",
+          "yKey": "الكمية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ملابس",
+              "زينة",
+              "أخرى"
+            ],
+            "series": [
+              [
+                4810,
+                3020,
+                1890
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط سعر الوحدة حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [فئة المنتج] AS [الفئة], ROUND(AVG(CAST([سعر الوحدة] AS float)), 2) AS [متوسط سعر الوحدة] FROM {orders} GROUP BY [فئة المنتج] ORDER BY [متوسط سعر الوحدة] DESC",
+          "xKey": "الفئة",
+          "yKey": "متوسط سعر الوحدة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ملابس",
+              "زينة",
+              "أخرى"
+            ],
+            "series": [
+              [
+                97.5,
+                40.3,
+                27.4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الطلبات حسب كمية الطلب",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT CAST([الكمية] AS int) AS [عدد الوحدات], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات] FROM {orders} WHERE [الكمية] IS NOT NULL GROUP BY CAST([الكمية] AS int) ORDER BY CAST([الكمية] AS int)",
+          "xKey": "عدد الوحدات",
+          "yKey": "الطلبات",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                3700,
+                1100,
+                560,
+                330,
+                170
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الكمية مقابل المبيعات لكل منتج",
+          "type": "scatter",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT [رقم المنتج] AS label, SUM([الكمية]) AS x, SUM([إجمالي المبيعات]) AS y FROM {orders} GROUP BY [رقم المنتج]",
+          "sample": {
+            "points": [
+              [
+                "المنتج أ",
+                1812,
+                141850
+              ],
+              [
+                "المنتج ب",
+                902,
+                107460
+              ],
+              [
+                "المنتج ج",
+                947,
+                103920
+              ],
+              [
+                "المنتج و",
+                1194,
+                35560
+              ],
+              [
+                "المنتج ح",
+                913,
+                20930
+              ],
+              [
+                "المنتج ز",
+                379,
+                23140
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المبيعات حسب المنتج",
+          "type": "treemap",
+          "span": 6,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [رقم المنتج] AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} GROUP BY [رقم المنتج] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و",
+              "المنتج ز",
+              "المنتج ح"
+            ],
+            "values": [
+              141.9,
+              107.5,
+              103.9,
+              66.2,
+              49.5,
+              35.6,
+              23.1,
+              20.9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الشحن والمواقع",
+      "widgets": [
+        {
+          "title": "إجمالي رسوم الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'إجمالي رسوم الشحن' AS label, SUM([رسوم الشحن]) AS value FROM {orders}",
+          "sample": {
+            "value": "84.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط رسوم الشحن للطلب",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'متوسط رسوم الشحن للطلب' AS label, SUM([رسوم الشحن]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "14.5"
+          }
+        },
+        {
+          "title": "نسبة الطلبات الدولية",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'نسبة الطلبات الدولية' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [شحن دولي] = N'نعم' THEN [رقم الطلب] END) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "32.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "رسوم الشحن من المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "orders",
+          "sql": "SELECT N'رسوم الشحن من المبيعات' AS label, 100.0 * SUM([رسوم الشحن]) / NULLIF(SUM([إجمالي المبيعات]), 0) AS value FROM {orders}",
+          "sample": {
+            "value": "13.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات حسب نوع الشحن",
+          "type": "pie",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT CASE WHEN [شحن دولي] = N'نعم' THEN N'دولي' ELSE N'محلي' END AS label, SUM([إجمالي المبيعات]) AS value FROM {orders} GROUP BY CASE WHEN [شحن دولي] = N'نعم' THEN N'دولي' ELSE N'محلي' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "محلي",
+              "دولي"
+            ],
+            "values": [
+              361.8,
+              280.5
+            ]
+          }
+        },
+        {
+          "title": "رسوم الشحن الشهرية حسب نوع الشحن",
+          "type": "bar",
+          "span": 8,
+          "table": "orders",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الطلب], 126) AS [الشهر], SUM(CASE WHEN [شحن دولي] = N'نعم' THEN [رسوم الشحن] ELSE 0 END) AS [دولي], SUM(CASE WHEN [شحن دولي] = N'لا' THEN [رسوم الشحن] ELSE 0 END) AS [محلي] FROM {orders} WHERE [تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الطلب], 126) ORDER BY CONVERT(char(7), [تاريخ الطلب], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "دولي",
+              "label": "دولي"
+            },
+            {
+              "key": "محلي",
+              "label": "محلي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024-01",
+              "2024-02",
+              "2024-03",
+              "2024-04",
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12"
+            ],
+            "series": [
+              [
+                4.8,
+                5.0,
+                5.5,
+                5.1,
+                5.8,
+                4.9,
+                5.6,
+                5.1,
+                5.2,
+                5.5,
+                4.8,
+                5.6
+              ],
+              [
+                1.7,
+                1.8,
+                1.9,
+                1.8,
+                2.0,
+                1.7,
+                1.9,
+                1.8,
+                1.8,
+                1.9,
+                1.7,
+                1.9
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "رسوم الشحن حسب فئة المنتج",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT [فئة المنتج] AS [الفئة], SUM([رسوم الشحن]) AS [رسوم الشحن] FROM {orders} GROUP BY [فئة المنتج] ORDER BY [رسوم الشحن] DESC",
+          "xKey": "الفئة",
+          "yKey": "رسوم الشحن",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ملابس",
+              "زينة",
+              "أخرى"
+            ],
+            "series": [
+              [
+                47.6,
+                23.1,
+                14.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [دولة الطلب] AS [الدولة], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} GROUP BY [دولة الطلب] ORDER BY [المبيعات] DESC",
+          "xKey": "الدولة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و",
+              "الدولة ز"
+            ],
+            "series": [
+              [
+                361.8,
+                113.6,
+                52.4,
+                38.1,
+                33.7,
+                22.5,
+                20.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط رسوم الشحن حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 20 [دولة الطلب] AS [الدولة], ROUND(SUM([رسوم الشحن]) / NULLIF(COUNT(DISTINCT [رقم الطلب]), 0), 2) AS [متوسط رسوم الشحن] FROM {orders} GROUP BY [دولة الطلب] ORDER BY [متوسط رسوم الشحن] DESC",
+          "xKey": "الدولة",
+          "yKey": "متوسط رسوم الشحن",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة ز",
+              "الدولة و",
+              "الدولة هـ",
+              "الدولة د",
+              "الدولة ج",
+              "الدولة ب",
+              "الدولة أ"
+            ],
+            "series": [
+              [
+                21.8,
+                21.3,
+                20.9,
+                20.6,
+                20.4,
+                19.7,
+                10.6
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أعلى 10 مدن حسب المبيعات",
+          "type": "bar",
+          "span": 4,
+          "table": "orders",
+          "sql": "SELECT TOP 10 [موقع الطلب] AS [المدينة], SUM([إجمالي المبيعات]) AS [المبيعات] FROM {orders} GROUP BY [موقع الطلب] ORDER BY [المبيعات] DESC",
+          "xKey": "المدينة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح",
+              "المدينة ط",
+              "المدينة ي"
+            ],
+            "series": [
+              [
+                36.2,
+                33.8,
+                32.9,
+                31.4,
+                30.7,
+                29.6,
+                28.8,
+                28.1,
+                27.3,
+                26.5
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أداء مواقع الطلب",
+          "type": "table",
+          "span": 12,
+          "table": "orders",
+          "sql": "SELECT TOP 15 [موقع الطلب] AS [المدينة], MAX([دولة الطلب]) AS [الدولة], COUNT(DISTINCT [رقم الطلب]) AS [الطلبات], SUM([الكمية]) AS [الكمية], SUM([رسوم الشحن]) AS [رسوم الشحن], SUM([إجمالي المبيعات]) AS [المبيعات], ROUND(100.0 * SUM([إجمالي المبيعات]) / NULLIF(SUM(SUM([إجمالي المبيعات])) OVER (), 0), 1) AS [الحصة ٪] FROM {orders} GROUP BY [موقع الطلب] ORDER BY [المبيعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "الطلبات",
+                "number"
+              ],
+              [
+                "الكمية",
+                "number"
+              ],
+              [
+                "رسوم الشحن",
+                "number"
+              ],
+              [
+                "المبيعات",
+                "number"
+              ],
+              [
+                "الحصة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "الدولة ب",
+                "318",
+                "531",
+                "5,940",
+                "36,180",
+                "5.6"
+              ],
+              [
+                "المدينة ب",
+                "الدولة أ",
+                "304",
+                "507",
+                "1,560",
+                "33,790",
+                "5.3"
+              ],
+              [
+                "المدينة ج",
+                "الدولة أ",
+                "297",
+                "492",
+                "1,480",
+                "32,940",
+                "5.1"
+              ],
+              [
+                "المدينة د",
+                "الدولة ج",
+                "281",
+                "466",
+                "5,610",
+                "31,420",
+                "4.9"
+              ],
+              [
+                "المدينة هـ",
+                "الدولة أ",
+                "276",
+                "455",
+                "1,390",
+                "30,710",
+                "4.8"
+              ],
+              [
+                "المدينة و",
+                "الدولة أ",
+                "265",
+                "441",
+                "1,330",
+                "29,560",
+                "4.6"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

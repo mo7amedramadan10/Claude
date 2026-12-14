@@ -1,0 +1,840 @@
+{
+  "id": "db-sales-revenue-vs-budget",
+  "category": "sales",
+  "name": "الإيراد والمبيعات مقابل الموازنة",
+  "nameEn": "Revenue and Sales vs Budget",
+  "description": "المبيعات الفعلية مقابل الموازنة ونسبة الإنجاز والإيراد المتوقع حسب القناة والمنتج والمنطقة والدولة، مع الاتجاه الشهري ومبيعات آخر 3 و6 و12 شهرًا",
+  "descriptionEn": "Actual sales vs budget, completion rate and forecast by channel, product, region and country, with monthly trend and last 3/6/12-month sales",
+  "similar": [],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "صفقات المبيعات",
+      "grain": "صف لكل صفقة بيع مغلقة (من نظام المبيعات)",
+      "columns": [
+        {
+          "name": "رقم الصفقة",
+          "type": "text",
+          "key": true,
+          "concept": "record_id",
+          "note": "معرّف الصفقة الفريد."
+        },
+        {
+          "name": "تاريخ الصفقة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إغلاق الصفقة أو تحقق الإيراد."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "قناة البيع (الإنترنت، الموزعون، المتاجر…)."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج أو خط المنتجات."
+        },
+        {
+          "name": "قيمة الصفقة",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الصفقة (الإيراد) بعملة البيانات."
+        }
+      ]
+    },
+    {
+      "key": "budget",
+      "name": "الموازنة الشهرية",
+      "grain": "صف لكل شهر وقناة ومنطقة ودولة ومنتج في خطة الموازنة (من النظام المالي)",
+      "columns": [
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر الموازنة."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "note": "القناة كما في جدول الصفقات."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة كما في جدول الصفقات."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "الدولة كما في جدول الصفقات."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "المنتج كما في جدول الصفقات."
+        },
+        {
+          "name": "الموازنة",
+          "type": "number",
+          "concept": "budget",
+          "note": "المبيعات المعتمدة في الموازنة للشهر."
+        },
+        {
+          "name": "الإيراد المتوقع",
+          "type": "number",
+          "note": "الإيراد المتوقع للأشهر القادمة كما في خطة التوقع (فارغ للأشهر المنقضية)."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الصفقة",
+      "table": "sales",
+      "column": "تاريخ الصفقة"
+    },
+    {
+      "label": "القناة",
+      "table": "sales",
+      "column": "القناة"
+    },
+    {
+      "label": "المنطقة",
+      "table": "sales",
+      "column": "المنطقة"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنتج",
+      "table": "sales",
+      "column": "المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المبيعات مقابل الموازنة",
+      "widgets": [
+        {
+          "title": "إجمالي المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إجمالي المبيعات' AS label, SUM(s.[قيمة الصفقة]) AS value FROM {sales} s",
+          "sample": {
+            "value": "3.82",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الموازنة حتى تاريخه",
+          "type": "kpi",
+          "span": 3,
+          "table": "budget",
+          "sql": "SELECT N'الموازنة حتى تاريخه' AS label, SUM(b.[الموازنة]) AS value FROM {budget} b WHERE b.[الشهر] <= (SELECT MAX([تاريخ الصفقة]) FROM {sales})",
+          "sample": {
+            "value": "3.61",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة إنجاز الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة إنجاز الموازنة' AS label, SUM(s.[قيمة الصفقة]) * 100.0 / NULLIF((SELECT SUM(b.[الموازنة]) FROM {budget} b WHERE b.[الشهر] <= (SELECT MAX([تاريخ الصفقة]) FROM {sales})), 0) AS value FROM {sales} s",
+          "sample": {
+            "value": "105.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "فرق المبيعات عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'فرق المبيعات عن الموازنة' AS label, SUM(s.[قيمة الصفقة]) - (SELECT SUM(b.[الموازنة]) FROM {budget} b WHERE b.[الشهر] <= (SELECT MAX([تاريخ الصفقة]) FROM {sales})) AS value FROM {sales} s",
+          "sample": {
+            "value": "+210.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الصفقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد الصفقات' AS label, COUNT(DISTINCT s.[رقم الصفقة]) AS value FROM {sales} s",
+          "sample": {
+            "value": "742"
+          }
+        },
+        {
+          "title": "متوسط قيمة الصفقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط قيمة الصفقة' AS label, SUM(s.[قيمة الصفقة]) / NULLIF(COUNT(*), 0) AS value FROM {sales} s",
+          "sample": {
+            "value": "5.15",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات والإيراد المتوقع",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'المبيعات والإيراد المتوقع' AS label, SUM(s.[قيمة الصفقة]) + ISNULL((SELECT SUM(b.[الإيراد المتوقع]) FROM {budget} b WHERE b.[الشهر] > (SELECT MAX([تاريخ الصفقة]) FROM {sales})), 0) AS value FROM {sales} s",
+          "sample": {
+            "value": "5.07",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة المبيعات والمتوقع من الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نسبة المبيعات والمتوقع من الموازنة' AS label, (SUM(s.[قيمة الصفقة]) + ISNULL((SELECT SUM(b.[الإيراد المتوقع]) FROM {budget} b WHERE b.[الشهر] > (SELECT MAX([تاريخ الصفقة]) FROM {sales})), 0)) * 100.0 / NULLIF((SELECT SUM(b.[الموازنة]) FROM {budget} b), 0) AS value FROM {sales} s",
+          "sample": {
+            "value": "112.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المبيعات مقابل الموازنة حسب الشهر",
+          "type": "bar",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT TOP 36 CONVERT(char(7), s.[تاريخ الصفقة], 126) AS [الشهر], SUM(s.[قيمة الصفقة]) AS [المبيعات], MAX(bb.[الموازنة]) AS [الموازنة] FROM {sales} s LEFT JOIN (SELECT CONVERT(char(7), [الشهر], 126) AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY CONVERT(char(7), [الشهر], 126)) bb ON bb.k = CONVERT(char(7), s.[تاريخ الصفقة], 126) WHERE s.[تاريخ الصفقة] IS NOT NULL GROUP BY CONVERT(char(7), s.[تاريخ الصفقة], 126) ORDER BY CONVERT(char(7), s.[تاريخ الصفقة], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                298,
+                321,
+                276,
+                344,
+                352,
+                410,
+                262,
+                281,
+                307,
+                330,
+                318,
+                326
+              ],
+              [
+                290,
+                300,
+                300,
+                320,
+                330,
+                360,
+                290,
+                290,
+                300,
+                310,
+                320,
+                330
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات حسب القناة",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[القناة] AS label, SUM(s.[قيمة الصفقة]) AS value FROM {sales} s GROUP BY s.[القناة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الإنترنت",
+              "الموزعون",
+              "المتاجر",
+              "الكتالوج"
+            ],
+            "values": [
+              2.06,
+              0.84,
+              0.63,
+              0.29
+            ]
+          }
+        },
+        {
+          "title": "المبيعات مقابل الموازنة حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[القناة] AS [القناة], SUM(s.[قيمة الصفقة]) AS [المبيعات], MAX(bb.[الموازنة]) AS [الموازنة] FROM {sales} s LEFT JOIN (SELECT [القناة] AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY [القناة]) bb ON bb.k = s.[القناة] GROUP BY s.[القناة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإنترنت",
+              "الموزعون",
+              "المتاجر",
+              "الكتالوج"
+            ],
+            "series": [
+              [
+                2060,
+                840,
+                630,
+                290
+              ],
+              [
+                1910,
+                860,
+                580,
+                300
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات مقابل الموازنة حسب المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[المنتج] AS [المنتج], SUM(s.[قيمة الصفقة]) AS [المبيعات], MAX(bb.[الموازنة]) AS [الموازنة] FROM {sales} s LEFT JOIN (SELECT [المنتج] AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY [المنتج]) bb ON bb.k = s.[المنتج] GROUP BY s.[المنتج] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "xKey": "المنتج",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د"
+            ],
+            "series": [
+              [
+                1520,
+                1140,
+                690,
+                470
+              ],
+              [
+                1430,
+                1080,
+                720,
+                420
+              ]
+            ],
+            "unit": "ألف"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاتجاه والجغرافيا",
+      "widgets": [
+        {
+          "title": "إيراد السنة الحالية",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إيراد السنة الحالية' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الصفقة]) = mx.y THEN s.[قيمة الصفقة] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الصفقة])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "1.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إيراد السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'إيراد السنة السابقة' AS label, SUM(CASE WHEN YEAR(s.[تاريخ الصفقة]) = mx.y - 1 THEN s.[قيمة الصفقة] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الصفقة])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "1.71",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نمو الإيراد السنوي",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'نمو الإيراد السنوي' AS label, (SUM(CASE WHEN YEAR(s.[تاريخ الصفقة]) = mx.y THEN s.[قيمة الصفقة] ELSE 0 END) - SUM(CASE WHEN YEAR(s.[تاريخ الصفقة]) = mx.y - 1 THEN s.[قيمة الصفقة] ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR(s.[تاريخ الصفقة]) = mx.y - 1 THEN s.[قيمة الصفقة] ELSE 0 END), 0) AS value FROM {sales} s CROSS JOIN (SELECT YEAR(MAX([تاريخ الصفقة])) AS y FROM {sales}) mx",
+          "sample": {
+            "value": "8.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مبيعات آخر 12 شهرًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'مبيعات آخر 12 شهرًا' AS label, SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -12, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS value FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ الصفقة]) AS d FROM {sales}) mx",
+          "sample": {
+            "value": "1.93",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الموازنة والإيراد المتوقع حسب الشهر",
+          "type": "line",
+          "span": 12,
+          "table": "budget",
+          "sql": "SELECT TOP 36 CONVERT(char(7), [الشهر], 126) AS [الشهر], SUM([الموازنة]) AS [الموازنة], SUM([الإيراد المتوقع]) AS [الإيراد المتوقع] FROM {budget} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(char(7), [الشهر], 126) ORDER BY CONVERT(char(7), [الشهر], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            },
+            {
+              "key": "الإيراد المتوقع",
+              "label": "الإيراد المتوقع"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12",
+              "2026-01",
+              "2026-02",
+              "2026-03",
+              "2026-04",
+              "2026-05",
+              "2026-06"
+            ],
+            "series": [
+              [
+                290,
+                300,
+                300,
+                320,
+                330,
+                360,
+                290,
+                290,
+                300,
+                310,
+                320,
+                330
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                305,
+                334,
+                341
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "مبيعات آخر 3 و6 و12 شهرًا حسب القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[القناة] AS [القناة], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -3, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 3 أشهر], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -6, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 6 أشهر], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -12, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 12 شهرًا] FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ الصفقة]) AS d FROM {sales}) mx GROUP BY s.[القناة] ORDER BY SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -12, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "آخر 3 أشهر",
+              "label": "آخر 3 أشهر"
+            },
+            {
+              "key": "آخر 6 أشهر",
+              "label": "آخر 6 أشهر"
+            },
+            {
+              "key": "آخر 12 شهرًا",
+              "label": "آخر 12 شهرًا"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الإنترنت",
+              "الموزعون",
+              "المتاجر",
+              "الكتالوج"
+            ],
+            "series": [
+              [
+                176,
+                71,
+                48,
+                24
+              ],
+              [
+                452,
+                183,
+                141,
+                57
+              ],
+              [
+                1040,
+                420,
+                320,
+                150
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات مقابل الموازنة حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.[المنطقة] AS [المنطقة], SUM(s.[قيمة الصفقة]) AS [المبيعات], MAX(bb.[الموازنة]) AS [الموازنة] FROM {sales} s LEFT JOIN (SELECT [المنطقة] AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY [المنطقة]) bb ON bb.k = s.[المنطقة] GROUP BY s.[المنطقة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أوروبا الغربية",
+              "أوروبا الجنوبية",
+              "أوروبا الشمالية",
+              "أوروبا الشرقية"
+            ],
+            "series": [
+              [
+                1240,
+                1010,
+                930,
+                640
+              ],
+              [
+                1180,
+                1030,
+                860,
+                540
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى الدول مبيعًا",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[الدولة] AS [الدولة], SUM(s.[قيمة الصفقة]) AS [المبيعات] FROM {sales} s GROUP BY s.[الدولة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "xKey": "الدولة",
+          "yKey": "المبيعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                412,
+                388,
+                351,
+                327,
+                296,
+                274
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "المبيعات مقابل الموازنة حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[الدولة] AS [الدولة], SUM(s.[قيمة الصفقة]) AS [المبيعات], MAX(bb.[الموازنة]) AS [الموازنة] FROM {sales} s LEFT JOIN (SELECT [الدولة] AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY [الدولة]) bb ON bb.k = s.[الدولة] GROUP BY s.[الدولة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "المبيعات",
+              "label": "المبيعات"
+            },
+            {
+              "key": "الموازنة",
+              "label": "الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                412,
+                388,
+                351,
+                327,
+                296,
+                274
+              ],
+              [
+                390,
+                400,
+                330,
+                300,
+                310,
+                250
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "مبيعات آخر 3 و6 و12 شهرًا حسب القناة والمنطقة",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[القناة] AS [القناة], s.[المنطقة] AS [المنطقة], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -3, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 3 أشهر], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -6, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 6 أشهر], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -12, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) AS [آخر 12 شهرًا] FROM {sales} s CROSS JOIN (SELECT MAX([تاريخ الصفقة]) AS d FROM {sales}) mx GROUP BY s.[القناة], s.[المنطقة] ORDER BY s.[القناة], SUM(CASE WHEN s.[تاريخ الصفقة] > DATEADD(MONTH, -12, mx.d) THEN s.[قيمة الصفقة] ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "آخر 3 أشهر",
+                "number"
+              ],
+              [
+                "آخر 6 أشهر",
+                "number"
+              ],
+              [
+                "آخر 12 شهرًا",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإنترنت",
+                "أوروبا الغربية",
+                "81,400",
+                "214,300",
+                "452,100"
+              ],
+              [
+                "الإنترنت",
+                "أوروبا الجنوبية",
+                "52,600",
+                "133,900",
+                "318,700"
+              ],
+              [
+                "الموزعون",
+                "أوروبا الشمالية",
+                "29,300",
+                "71,800",
+                "164,200"
+              ],
+              [
+                "المتاجر",
+                "أوروبا الغربية",
+                "21,700",
+                "58,400",
+                "131,600"
+              ],
+              [
+                "الكتالوج",
+                "أوروبا الجنوبية",
+                "11,200",
+                "27,900",
+                "62,300"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الإيراد والموازنة ونسبة الإنجاز حسب القناة",
+          "type": "table",
+          "span": 12,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.[القناة] AS [القناة], SUM(s.[قيمة الصفقة]) AS [الإيراد], MAX(bb.[الموازنة]) AS [الموازنة], SUM(s.[قيمة الصفقة]) * 100.0 / NULLIF(MAX(bb.[الموازنة]), 0) AS [نسبة الإنجاز ٪], COUNT(*) AS [عدد الصفقات] FROM {sales} s LEFT JOIN (SELECT [القناة] AS k, SUM([الموازنة]) AS [الموازنة] FROM {budget} GROUP BY [القناة]) bb ON bb.k = s.[القناة] GROUP BY s.[القناة] ORDER BY SUM(s.[قيمة الصفقة]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القناة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الموازنة",
+                "number"
+              ],
+              [
+                "نسبة الإنجاز ٪",
+                "number"
+              ],
+              [
+                "عدد الصفقات",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإنترنت",
+                "2,060,000",
+                "1,910,000",
+                "107.9",
+                "401"
+              ],
+              [
+                "الموزعون",
+                "840,000",
+                "860,000",
+                "97.7",
+                "163"
+              ],
+              [
+                "المتاجر",
+                "630,000",
+                "580,000",
+                "108.6",
+                "122"
+              ],
+              [
+                "الكتالوج",
+                "290,000",
+                "300,000",
+                "96.7",
+                "56"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

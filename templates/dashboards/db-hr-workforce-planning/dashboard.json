@@ -3,9 +3,11 @@
   "category": "hr",
   "name": "تخطيط القوى العاملة والاستقالات",
   "nameEn": "Workforce Planning & Attrition",
-  "description": "عدد الموظفين الفعلي مقابل المخطط والمكافئ بدوام كامل وفجوة القوى العاملة وطلبات التوظيف وموازنة الرواتب، ثم حالات الخروج ومعدل الاستقالة والاحتفاظ حسب القسم",
-  "descriptionEn": "Actual vs planned headcount, FTE, workforce gap, requisitions and salary budget, plus exits, attrition and retention by department",
-  "similar": [],
+  "description": "عدد الموظفين والمكافئ بدوام كامل وتركيبة القوى العاملة، والفعلي مقابل الخطة المعتمدة وتكلفة الرواتب مقابل الموازنة، وطلبات التوظيف وسرعة شغلها، ثم ملخص حالات الخروج ومعدل الاستقالة والاحتفاظ",
+  "descriptionEn": "Headcount, FTE and workforce composition, actual vs approved plan and salary cost vs budget, recruitment requisitions and time to fill, plus exits, attrition and retention",
+  "similar": [
+    "db-attrition-drivers-exit-reasons"
+  ],
   "tables": [
     {
       "key": "employees",
@@ -20,10 +22,48 @@
           "note": "معرّف الموظف في نظام الموارد البشرية."
         },
         {
+          "name": "الوظيفة الرئيسية",
+          "type": "text",
+          "note": "المجموعة الوظيفية العليا التي يتبعها القسم (مثل الإيرادات، العمليات، المنتجات والتقنية، الإدارة العامة)."
+        },
+        {
           "name": "القسم",
           "type": "text",
           "concept": "department",
           "note": "القسم أو الإدارة التي يعمل بها الموظف."
+        },
+        {
+          "name": "المستوى",
+          "type": "text",
+          "values": [
+            "المستوى 1",
+            "المستوى 2",
+            "المستوى 3",
+            "المستوى 4",
+            "المستوى 5"
+          ],
+          "note": "المستوى الوظيفي (المستويان 4 و5 قياديان)."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة مقر العمل، أو «عن بُعد»."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "غير مفصح"
+          ],
+          "note": "جنس الموظف كما سجّله."
+        },
+        {
+          "name": "تاريخ الميلاد",
+          "type": "date",
+          "note": "تُحسب منه الفئة العمرية."
         },
         {
           "name": "تاريخ التعيين",
@@ -34,7 +74,7 @@
         {
           "name": "تاريخ الخروج",
           "type": "date",
-          "note": "تاريخ انتهاء خدمة الموظف (فارغ إن كان على رأس العمل)."
+          "note": "تاريخ انتهاء الخدمة (فارغ إن كان على رأس العمل)."
         },
         {
           "name": "حالة الموظف",
@@ -60,9 +100,20 @@
           "note": "نسبة الدوام بالمكافئ الكامل (1 = دوام كامل، 0.5 = نصف دوام)."
         },
         {
+          "name": "الراتب السنوي",
+          "type": "number",
+          "concept": "cost",
+          "note": "الراتب السنوي الإجمالي للموظف."
+        },
+        {
           "name": "درجة الارتباط",
           "type": "number",
-          "note": "درجة ارتباط الموظف الوظيفي من 1 إلى 5 من آخر استبيان."
+          "note": "درجة الارتباط الوظيفي من 1 إلى 5 في آخر استبيان."
+        },
+        {
+          "name": "تقييم الأداء",
+          "type": "number",
+          "note": "آخر تقييم أداء سنوي من 1 إلى 5."
         },
         {
           "name": "درجة خطر الاستقالة",
@@ -74,13 +125,31 @@
     {
       "key": "plan",
       "name": "خطة القوى العاملة",
-      "grain": "صف لكل قسم في كل سنة خطة (من خطة القوى العاملة المعتمدة)",
+      "grain": "صف لكل قسم ودولة ومستوى في كل سنة خطة (من خطة القوى العاملة المعتمدة)",
       "columns": [
         {
           "name": "القسم",
           "type": "text",
           "concept": "department",
-          "note": "القسم الذي يخصه البند."
+          "note": "القسم الذي يخصه بند الخطة."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "region",
+          "note": "دولة مقر العمل في الخطة."
+        },
+        {
+          "name": "المستوى",
+          "type": "text",
+          "values": [
+            "المستوى 1",
+            "المستوى 2",
+            "المستوى 3",
+            "المستوى 4",
+            "المستوى 5"
+          ],
+          "note": "المستوى الوظيفي في الخطة."
         },
         {
           "name": "السنة",
@@ -90,13 +159,18 @@
         {
           "name": "العدد المخطط",
           "type": "number",
-          "note": "عدد الموظفين المعتمد في الخطة للقسم في تلك السنة."
+          "note": "عدد الموظفين المعتمد في الخطة."
+        },
+        {
+          "name": "المكافئ المخطط",
+          "type": "number",
+          "note": "المكافئ بدوام كامل المعتمد في الخطة."
         },
         {
           "name": "موازنة الرواتب",
           "type": "number",
           "concept": "budget",
-          "note": "موازنة الرواتب المعتمدة للقسم في تلك السنة."
+          "note": "موازنة الرواتب السنوية المعتمدة."
         }
       ]
     },
@@ -127,6 +201,17 @@
             "ملغى"
           ],
           "note": "حالة طلب التوظيف الحالية."
+        },
+        {
+          "name": "تاريخ فتح الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ اعتماد الطلب وفتحه."
+        },
+        {
+          "name": "تاريخ شغل الطلب",
+          "type": "date",
+          "note": "تاريخ قبول المرشح للعرض (فارغ إن لم يُشغل)."
         }
       ]
     }
@@ -138,28 +223,43 @@
       "column": "القسم"
     },
     {
-      "label": "تاريخ التعيين",
+      "label": "الوظيفة الرئيسية",
       "table": "employees",
-      "column": "تاريخ التعيين"
+      "column": "الوظيفة الرئيسية"
     },
     {
-      "label": "نوع الخروج",
+      "label": "الدولة",
       "table": "employees",
-      "column": "نوع الخروج"
+      "column": "الدولة"
+    },
+    {
+      "label": "المستوى",
+      "table": "employees",
+      "column": "المستوى"
+    },
+    {
+      "label": "الجنس",
+      "table": "employees",
+      "column": "الجنس"
+    },
+    {
+      "label": "حالة الطلب",
+      "table": "requisitions",
+      "column": "حالة الطلب"
     }
   ],
   "pages": [
     {
-      "name": "النمو والتخطيط",
+      "name": "نظرة عامة على القوى العاملة",
       "widgets": [
         {
-          "title": "عدد الموظفين",
+          "title": "عدد الموظفين الحاليين",
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'عدد الموظفين' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sql": "SELECT N'عدد الموظفين الحاليين' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
           "sample": {
-            "value": "18,420"
+            "value": "1,240"
           }
         },
         {
@@ -169,71 +269,106 @@
           "table": "employees",
           "sql": "SELECT N'المكافئ بدوام كامل' AS label, SUM([نسبة الدوام]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
           "sample": {
-            "value": "17,390"
+            "value": "1,203.5"
           }
         },
         {
-          "title": "العدد المخطط",
-          "type": "kpi",
-          "span": 3,
-          "table": "plan",
-          "sql": "SELECT N'العدد المخطط' AS label, SUM([العدد المخطط]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
-          "sample": {
-            "value": "20,150"
-          }
-        },
-        {
-          "title": "فجوة القوى العاملة",
+          "title": "التعيينات",
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'فجوة القوى العاملة' AS label, 100.0 * ((SELECT COUNT(*) FROM {employees} WHERE [حالة الموظف] = N'نشط') - p.planned) / NULLIF(p.planned, 0) AS value FROM (SELECT SUM([العدد المخطط]) AS planned FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})) p",
+          "sql": "SELECT N'التعيينات' AS label, COUNT(*) AS value FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL",
           "sample": {
-            "value": "-8.6",
+            "value": "712"
+          }
+        },
+        {
+          "title": "حالات الخروج",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'حالات الخروج' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sample": {
+            "value": "268"
+          }
+        },
+        {
+          "title": "معدل الاستقالة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'معدل الاستقالة' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}",
+          "sample": {
+            "value": "17.8",
             "unit": "٪"
           }
         },
         {
-          "title": "نسبة نجاح التوظيف",
+          "title": "متوسط الأقدمية",
           "type": "kpi",
           "span": 3,
-          "table": "requisitions",
-          "sql": "SELECT N'نسبة نجاح التوظيف' AS label, 100.0 * SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الطلب] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS value FROM {requisitions}",
+          "table": "employees",
+          "sql": "SELECT N'متوسط الأقدمية' AS label, AVG(CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT)) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
           "sample": {
-            "value": "61.2",
-            "unit": "٪"
+            "value": "41.2",
+            "unit": "شهر"
           }
         },
         {
-          "title": "موازنة الرواتب",
-          "type": "kpi",
-          "span": 3,
-          "table": "plan",
-          "sql": "SELECT N'موازنة الرواتب' AS label, SUM([موازنة الرواتب]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
-          "sample": {
-            "value": "1.48",
-            "unit": "مليار"
-          }
-        },
-        {
-          "title": "العدد الفعلي مقابل المخطط حسب السنة",
-          "type": "bar",
-          "span": 8,
-          "table": "plan",
-          "sql": "SELECT CAST(p.[السنة] AS INT) AS [السنة], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= p.[السنة] AND (e.[تاريخ الخروج] IS NULL OR YEAR(e.[تاريخ الخروج]) > p.[السنة])) AS [العدد الفعلي], p.planned AS [العدد المخطط], (SELECT SUM(e.[نسبة الدوام]) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= p.[السنة] AND (e.[تاريخ الخروج] IS NULL OR YEAR(e.[تاريخ الخروج]) > p.[السنة])) AS [المكافئ بدوام كامل] FROM (SELECT TOP 10 [السنة], SUM([العدد المخطط]) AS planned FROM {plan} GROUP BY [السنة] ORDER BY [السنة] DESC) p ORDER BY p.[السنة]",
+          "title": "عدد الموظفين والمكافئ بدوام كامل حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT x.[السنة], x.[عدد الموظفين], x.[المكافئ بدوام كامل] FROM (SELECT TOP 10 CAST(y.yr AS NVARCHAR(4)) AS [السنة], y.yr AS yr, (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= y.yr AND (e.[تاريخ الخروج] IS NULL OR YEAR(e.[تاريخ الخروج]) > y.yr)) AS [عدد الموظفين], (SELECT SUM(e.[نسبة الدوام]) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= y.yr AND (e.[تاريخ الخروج] IS NULL OR YEAR(e.[تاريخ الخروج]) > y.yr)) AS [المكافئ بدوام كامل] FROM (SELECT DISTINCT YEAR([تاريخ التعيين]) AS yr FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL) y ORDER BY y.yr DESC) x ORDER BY x.yr",
           "xKey": "السنة",
           "series": [
             {
-              "key": "العدد الفعلي",
-              "label": "العدد الفعلي"
-            },
-            {
-              "key": "العدد المخطط",
-              "label": "العدد المخطط"
+              "key": "عدد الموظفين",
+              "label": "عدد الموظفين"
             },
             {
               "key": "المكافئ بدوام كامل",
               "label": "المكافئ بدوام كامل"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                760,
+                905,
+                1090,
+                1240
+              ],
+              [
+                735,
+                879,
+                1056,
+                1203.5
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التعيينات وحالات الخروج حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT x.[الربع], x.[التعيينات], x.[حالات الخروج] FROM (SELECT TOP 12 q.k AS [الربع], (SELECT COUNT(*) FROM {employees} e WHERE CONCAT(YEAR(e.[تاريخ التعيين]), N'-ر', DATEPART(QUARTER, e.[تاريخ التعيين])) = q.k) AS [التعيينات], (SELECT COUNT(*) FROM {employees} e WHERE CONCAT(YEAR(e.[تاريخ الخروج]), N'-ر', DATEPART(QUARTER, e.[تاريخ الخروج])) = q.k) AS [حالات الخروج] FROM (SELECT DISTINCT CONCAT(YEAR([تاريخ التعيين]), N'-ر', DATEPART(QUARTER, [تاريخ التعيين])) AS k FROM {employees} WHERE [تاريخ التعيين] IS NOT NULL) q ORDER BY q.k DESC) x ORDER BY x.[الربع]",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "التعيينات",
+              "label": "التعيينات"
+            },
+            {
+              "key": "حالات الخروج",
+              "label": "حالات الخروج"
             }
           ],
           "look": {
@@ -241,25 +376,35 @@
           },
           "sample": {
             "x": [
-              "2023",
-              "2024",
-              "2025"
+              "2024-ر1",
+              "2024-ر2",
+              "2024-ر3",
+              "2024-ر4",
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
             ],
             "series": [
               [
-                15900,
-                17200,
-                18420
+                58,
+                64,
+                61,
+                70,
+                66,
+                72,
+                63,
+                59
               ],
               [
-                17000,
-                18900,
-                20150
-              ],
-              [
-                15050,
-                16240,
-                17390
+                14,
+                18,
+                16,
+                21,
+                19,
+                47,
+                22,
+                25
               ]
             ]
           }
@@ -282,75 +427,859 @@
               "نجاح العملاء",
               "العمليات",
               "التسويق",
-              "البيانات والتحليلات",
               "الموارد البشرية",
+              "البيانات والتحليلات",
               "المالية"
             ],
             "series": [
               [
-                6050,
-                3480,
-                2610,
-                2140,
-                1720,
-                1130,
-                690,
-                600
+                410,
+                236,
+                168,
+                142,
+                104,
+                70,
+                62,
+                48
               ]
             ]
           }
         },
         {
-          "title": "فجوة القوى العاملة حسب القسم",
+          "title": "الموظفون حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT(*) AS [عدد الموظفين] FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT(*) DESC",
+          "xKey": "الدولة",
+          "yKey": "عدد الموظفين",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "السعودية",
+              "الإمارات",
+              "مصر",
+              "الأردن",
+              "البحرين",
+              "عن بُعد"
+            ],
+            "series": [
+              [
+                470,
+                300,
+                210,
+                130,
+                80,
+                50
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الموظفون حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 5 [الجنس] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر",
+              "أنثى",
+              "غير مفصح"
+            ],
+            "values": [
+              640,
+              572,
+              28
+            ]
+          }
+        },
+        {
+          "title": "الموظفون حسب الفئة العمرية",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT label, value FROM (SELECT CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN N'أقل من 30' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN N'30–39' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN N'40–49' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN N'50–59' ELSE N'60 فأكثر' END AS label, MIN(CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN 1 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN 2 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN 3 WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN 4 ELSE 5 END) AS k, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [تاريخ الميلاد] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 30 THEN N'أقل من 30' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 40 THEN N'30–39' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 50 THEN N'40–49' WHEN DATEDIFF(YEAR, [تاريخ الميلاد], GETDATE()) < 60 THEN N'50–59' ELSE N'60 فأكثر' END) a ORDER BY a.k",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 30",
+              "30–39",
+              "40–49",
+              "50–59",
+              "60 فأكثر"
+            ],
+            "values": [
+              270,
+              498,
+              352,
+              108,
+              12
+            ]
+          }
+        },
+        {
+          "title": "الموظفون حسب المستوى والجنس",
+          "type": "bar",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT [المستوى] AS [المستوى], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكور], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [إناث], SUM(CASE WHEN [الجنس] = N'غير مفصح' THEN 1 ELSE 0 END) AS [غير مفصح] FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [المستوى] IS NOT NULL GROUP BY [المستوى] ORDER BY [المستوى]",
+          "xKey": "المستوى",
+          "series": [
+            {
+              "key": "ذكور",
+              "label": "ذكور"
+            },
+            {
+              "key": "إناث",
+              "label": "إناث"
+            },
+            {
+              "key": "غير مفصح",
+              "label": "غير مفصح"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المستوى 1",
+              "المستوى 2",
+              "المستوى 3",
+              "المستوى 4",
+              "المستوى 5"
+            ],
+            "series": [
+              [
+                70,
+                140,
+                190,
+                170,
+                70
+              ],
+              [
+                64,
+                126,
+                170,
+                150,
+                62
+              ],
+              [
+                3,
+                6,
+                8,
+                8,
+                3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أقدمية الموظفين حسب القسم",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN 1 ELSE 0 END) AS [أقل من 6 أشهر], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 6 AND 11 THEN 1 ELSE 0 END) AS [6–12 شهرًا], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 12 AND 23 THEN 1 ELSE 0 END) AS [سنة إلى سنتين], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) BETWEEN 24 AND 59 THEN 1 ELSE 0 END) AS [سنتان إلى 5 سنوات], SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) >= 60 THEN 1 ELSE 0 END) AS [5 سنوات فأكثر], COUNT(*) AS [الإجمالي] FROM {employees} WHERE [حالة الموظف] = N'نشط' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "أقل من 6 أشهر",
+                "number"
+              ],
+              [
+                "6–12 شهرًا",
+                "number"
+              ],
+              [
+                "سنة إلى سنتين",
+                "number"
+              ],
+              [
+                "سنتان إلى 5 سنوات",
+                "number"
+              ],
+              [
+                "5 سنوات فأكثر",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الهندسة",
+                "38",
+                "26",
+                "70",
+                "148",
+                "128",
+                "410"
+              ],
+              [
+                "المبيعات",
+                "24",
+                "18",
+                "40",
+                "86",
+                "68",
+                "236"
+              ],
+              [
+                "نجاح العملاء",
+                "16",
+                "18",
+                "22",
+                "64",
+                "48",
+                "168"
+              ],
+              [
+                "العمليات",
+                "18",
+                "16",
+                "15",
+                "48",
+                "45",
+                "142"
+              ],
+              [
+                "التسويق",
+                "9",
+                "7",
+                "19",
+                "44",
+                "25",
+                "104"
+              ],
+              [
+                "الموارد البشرية",
+                "5",
+                "7",
+                "17",
+                "22",
+                "19",
+                "70"
+              ],
+              [
+                "البيانات والتحليلات",
+                "6",
+                "3",
+                "11",
+                "27",
+                "15",
+                "62"
+              ],
+              [
+                "المالية",
+                "6",
+                "4",
+                "15",
+                "11",
+                "12",
+                "48"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الخطة مقابل الفعلي",
+      "widgets": [
+        {
+          "title": "العدد المخطط",
+          "type": "kpi",
+          "span": 3,
+          "table": "plan",
+          "sql": "SELECT N'العدد المخطط' AS label, SUM([العدد المخطط]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": "1,326"
+          }
+        },
+        {
+          "title": "فجوة العدد عن الخطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "plan",
+          "sql": "SELECT N'فجوة العدد عن الخطة' AS label, (SELECT COUNT(*) FROM {employees} WHERE [حالة الموظف] = N'نشط') - SUM([العدد المخطط]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": "-86"
+          }
+        },
+        {
+          "title": "المكافئ المخطط",
+          "type": "kpi",
+          "span": 3,
+          "table": "plan",
+          "sql": "SELECT N'المكافئ المخطط' AS label, SUM([المكافئ المخطط]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": "1,288"
+          }
+        },
+        {
+          "title": "فجوة المكافئ عن الخطة",
+          "type": "kpi",
+          "span": 3,
+          "table": "plan",
+          "sql": "SELECT N'فجوة المكافئ عن الخطة' AS label, (SELECT SUM([نسبة الدوام]) FROM {employees} WHERE [حالة الموظف] = N'نشط') - SUM([المكافئ المخطط]) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": "-84.5"
+          }
+        },
+        {
+          "title": "تكلفة الرواتب الفعلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'تكلفة الرواتب الفعلية' AS label, SUM([الراتب السنوي]) AS value FROM {employees} WHERE [حالة الموظف] = N'نشط'",
+          "sample": {
+            "value": "96.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة الرواتب إلى الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "plan",
+          "sql": "SELECT N'تكلفة الرواتب إلى الموازنة' AS label, 100.0 * (SELECT SUM([الراتب السنوي]) FROM {employees} WHERE [حالة الموظف] = N'نشط') / NULLIF(SUM([موازنة الرواتب]), 0) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": "114.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تحقيق خطة القوى العاملة",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "plan",
+          "sql": "SELECT N'نسبة تحقيق خطة القوى العاملة' AS label, 100.0 * (SELECT COUNT(*) FROM {employees} WHERE [حالة الموظف] = N'نشط') / NULLIF(SUM([العدد المخطط]), 0) AS value FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan})",
+          "sample": {
+            "value": 93.5,
+            "target": 100
+          }
+        },
+        {
+          "title": "العدد الفعلي مقابل المخطط حسب السنة",
+          "type": "bar",
+          "span": 8,
+          "table": "plan",
+          "sql": "SELECT CAST(p.[السنة] AS INT) AS [السنة], (SELECT COUNT(*) FROM {employees} e WHERE YEAR(e.[تاريخ التعيين]) <= p.[السنة] AND (e.[تاريخ الخروج] IS NULL OR YEAR(e.[تاريخ الخروج]) > p.[السنة])) AS [العدد الفعلي], p.planned AS [العدد المخطط] FROM (SELECT TOP 10 [السنة], SUM([العدد المخطط]) AS planned FROM {plan} GROUP BY [السنة] ORDER BY [السنة] DESC) p ORDER BY p.[السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "العدد الفعلي",
+              "label": "العدد الفعلي"
+            },
+            {
+              "key": "العدد المخطط",
+              "label": "العدد المخطط"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                760,
+                905,
+                1090,
+                1240
+              ],
+              [
+                880,
+                1010,
+                1180,
+                1326
+              ]
+            ]
+          }
+        },
+        {
+          "title": "العدد الفعلي مقابل المخطط حسب القسم",
           "type": "bar",
           "span": 6,
-          "table": "plan",
-          "sql": "SELECT TOP 15 p.[القسم] AS [القسم], (SELECT COUNT(*) FROM {employees} e WHERE e.[القسم] = p.[القسم] AND e.[حالة الموظف] = N'نشط') - p.planned AS [الفجوة] FROM (SELECT [القسم], SUM([العدد المخطط]) AS planned FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan}) GROUP BY [القسم]) p ORDER BY [الفجوة]",
+          "table": "employees",
+          "sql": "SELECT TOP 15 e.[القسم] AS [القسم], COUNT(*) AS [العدد الفعلي], (SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [العدد المخطط] FROM {employees} e WHERE e.[حالة الموظف] = N'نشط' AND e.[القسم] IS NOT NULL GROUP BY e.[القسم] ORDER BY COUNT(*) DESC",
           "xKey": "القسم",
-          "yKey": "الفجوة",
+          "series": [
+            {
+              "key": "العدد الفعلي",
+              "label": "العدد الفعلي"
+            },
+            {
+              "key": "العدد المخطط",
+              "label": "العدد المخطط"
+            }
+          ],
           "look": {
             "orientation": "horizontal"
           },
           "sample": {
             "x": [
               "الهندسة",
-              "البيانات والتحليلات",
-              "المالية",
-              "العمليات",
-              "الموارد البشرية",
-              "التسويق",
+              "المبيعات",
               "نجاح العملاء",
-              "المبيعات"
+              "العمليات",
+              "التسويق",
+              "الموارد البشرية",
+              "البيانات والتحليلات",
+              "المالية"
             ],
             "series": [
               [
-                -760,
-                -520,
-                -340,
-                -280,
-                -150,
-                40,
-                90,
-                190
+                410,
+                236,
+                168,
+                142,
+                104,
+                70,
+                62,
+                48
+              ],
+              [
+                418,
+                247,
+                160,
+                151,
+                98,
+                74,
+                104,
+                74
               ]
             ]
           }
         },
         {
-          "title": "أداء طلبات التوظيف حسب القسم",
+          "title": "تكلفة الرواتب الفعلية مقابل الموازنة حسب القسم",
           "type": "bar",
           "span": 6,
-          "table": "requisitions",
-          "sql": "SELECT TOP 15 [القسم] AS [القسم], COUNT(DISTINCT CASE WHEN [حالة الطلب] = N'مفتوح' THEN [رقم الطلب] END) AS [الطلبات المفتوحة], SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) AS [الطلبات المشغولة] FROM {requisitions} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "table": "employees",
+          "sql": "SELECT TOP 15 e.[القسم] AS [القسم], SUM(e.[الراتب السنوي]) AS [تكلفة الرواتب الفعلية], (SELECT SUM(p.[موازنة الرواتب]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [موازنة الرواتب] FROM {employees} e WHERE e.[حالة الموظف] = N'نشط' AND e.[القسم] IS NOT NULL GROUP BY e.[القسم] ORDER BY SUM(e.[الراتب السنوي]) DESC",
           "xKey": "القسم",
           "series": [
             {
-              "key": "الطلبات المفتوحة",
-              "label": "الطلبات المفتوحة"
+              "key": "تكلفة الرواتب الفعلية",
+              "label": "تكلفة الرواتب الفعلية"
             },
             {
-              "key": "الطلبات المشغولة",
-              "label": "الطلبات المشغولة"
+              "key": "موازنة الرواتب",
+              "label": "موازنة الرواتب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "المبيعات",
+              "نجاح العملاء",
+              "العمليات",
+              "التسويق",
+              "الموارد البشرية",
+              "البيانات والتحليلات",
+              "المالية"
+            ],
+            "series": [
+              [
+                36.8,
+                18.2,
+                11.9,
+                9.4,
+                7.6,
+                4.3,
+                4.9,
+                3.3
+              ],
+              [
+                31.2,
+                15.6,
+                10.4,
+                8.9,
+                5.8,
+                4.1,
+                4.6,
+                3.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "فرق تكلفة الرواتب عن الموازنة حسب المستوى",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT e.[المستوى] AS [المستوى], SUM(e.[الراتب السنوي]) - (SELECT SUM(p.[موازنة الرواتب]) FROM {plan} p WHERE p.[المستوى] = e.[المستوى] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [الفرق عن الموازنة] FROM {employees} e WHERE e.[حالة الموظف] = N'نشط' AND e.[المستوى] IS NOT NULL GROUP BY e.[المستوى] ORDER BY e.[المستوى]",
+          "xKey": "المستوى",
+          "yKey": "الفرق عن الموازنة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستوى 1",
+              "المستوى 2",
+              "المستوى 3",
+              "المستوى 4",
+              "المستوى 5"
+            ],
+            "series": [
+              [
+                0.9,
+                2.1,
+                3.6,
+                4.2,
+                1.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "فجوات القوى العاملة حسب الدولة",
+          "type": "table",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 15 e.[الدولة] AS [الدولة], COUNT(*) AS [العدد الفعلي], (SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[الدولة] = e.[الدولة] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [العدد المخطط], COUNT(*) - (SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[الدولة] = e.[الدولة] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [الفجوة] FROM {employees} e WHERE e.[حالة الموظف] = N'نشط' AND e.[الدولة] IS NOT NULL GROUP BY e.[الدولة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "العدد الفعلي",
+                "number"
+              ],
+              [
+                "العدد المخطط",
+                "number"
+              ],
+              [
+                "الفجوة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "470",
+                "496",
+                "-26"
+              ],
+              [
+                "الإمارات",
+                "300",
+                "322",
+                "-22"
+              ],
+              [
+                "مصر",
+                "210",
+                "226",
+                "-16"
+              ],
+              [
+                "الأردن",
+                "130",
+                "140",
+                "-10"
+              ],
+              [
+                "البحرين",
+                "80",
+                "86",
+                "-6"
+              ],
+              [
+                "عن بُعد",
+                "50",
+                "56",
+                "-6"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "بطاقة أداء الأقسام مقابل الخطة",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP 15 e.[القسم] AS [القسم], SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) AS [العدد الفعلي], (SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [العدد المخطط], 100.0 * (SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) - (SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan}))) / NULLIF((SELECT SUM(p.[العدد المخطط]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})), 0) AS [فجوة العدد ٪], SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN e.[الراتب السنوي] ELSE 0 END) AS [تكلفة الرواتب], (SELECT SUM(p.[موازنة الرواتب]) FROM {plan} p WHERE p.[القسم] = e.[القسم] AND p.[السنة] = (SELECT MAX([السنة]) FROM {plan})) AS [موازنة الرواتب], (SELECT COUNT(*) FROM {requisitions} r WHERE r.[القسم] = e.[القسم] AND r.[حالة الطلب] = N'مفتوح') AS [الطلبات المفتوحة], 100.0 * SUM(CASE WHEN e.[حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة ٪] FROM {employees} e WHERE e.[القسم] IS NOT NULL GROUP BY e.[القسم] ORDER BY SUM(CASE WHEN e.[حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "القسم",
+                "text"
+              ],
+              [
+                "العدد الفعلي",
+                "number"
+              ],
+              [
+                "العدد المخطط",
+                "number"
+              ],
+              [
+                "فجوة العدد ٪",
+                "number"
+              ],
+              [
+                "تكلفة الرواتب",
+                "number"
+              ],
+              [
+                "موازنة الرواتب",
+                "number"
+              ],
+              [
+                "الطلبات المفتوحة",
+                "number"
+              ],
+              [
+                "معدل الاستقالة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الهندسة",
+                "410",
+                "418",
+                "-1.9",
+                "36,800,000",
+                "31,200,000",
+                "16",
+                "6.2"
+              ],
+              [
+                "المبيعات",
+                "236",
+                "247",
+                "-4.5",
+                "18,200,000",
+                "15,600,000",
+                "11",
+                "21.4"
+              ],
+              [
+                "نجاح العملاء",
+                "168",
+                "160",
+                "5.0",
+                "11,900,000",
+                "10,400,000",
+                "7",
+                "16.8"
+              ],
+              [
+                "العمليات",
+                "142",
+                "151",
+                "-6.0",
+                "9,400,000",
+                "8,900,000",
+                "6",
+                "14.9"
+              ],
+              [
+                "التسويق",
+                "104",
+                "98",
+                "6.1",
+                "7,600,000",
+                "5,800,000",
+                "3",
+                "12.6"
+              ],
+              [
+                "الموارد البشرية",
+                "70",
+                "74",
+                "-5.4",
+                "4,300,000",
+                "4,100,000",
+                "4",
+                "8.4"
+              ],
+              [
+                "البيانات والتحليلات",
+                "62",
+                "104",
+                "-40.4",
+                "4,900,000",
+                "4,600,000",
+                "9",
+                "7.5"
+              ],
+              [
+                "المالية",
+                "48",
+                "74",
+                "-35.1",
+                "3,300,000",
+                "3,300,000",
+                "6",
+                "5.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التوظيف وطلبات التوظيف",
+      "widgets": [
+        {
+          "title": "إجمالي طلبات التوظيف",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'إجمالي طلبات التوظيف' AS label, COUNT(DISTINCT [رقم الطلب]) AS value FROM {requisitions}",
+          "sample": {
+            "value": "640"
+          }
+        },
+        {
+          "title": "الطلبات المفتوحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'الطلبات المفتوحة' AS label, COUNT(*) AS value FROM {requisitions} WHERE [حالة الطلب] = N'مفتوح'",
+          "sample": {
+            "value": "62"
+          }
+        },
+        {
+          "title": "الطلبات المشغولة",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'الطلبات المشغولة' AS label, COUNT(*) AS value FROM {requisitions} WHERE [حالة الطلب] = N'مشغول'",
+          "sample": {
+            "value": "300"
+          }
+        },
+        {
+          "title": "الطلبات الملغاة",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'الطلبات الملغاة' AS label, COUNT(*) AS value FROM {requisitions} WHERE [حالة الطلب] = N'ملغى'",
+          "sample": {
+            "value": "278"
+          }
+        },
+        {
+          "title": "نسبة شغل الطلبات",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'نسبة شغل الطلبات' AS label, 100.0 * SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الطلب] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS value FROM {requisitions}",
+          "sample": {
+            "value": "82.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام الشغل",
+          "type": "kpi",
+          "span": 3,
+          "table": "requisitions",
+          "sql": "SELECT N'متوسط أيام الشغل' AS label, AVG(CASE WHEN [حالة الطلب] = N'مشغول' THEN CAST(DATEDIFF(DAY, [تاريخ فتح الطلب], [تاريخ شغل الطلب]) AS FLOAT) END) AS value FROM {requisitions}",
+          "sample": {
+            "value": "44.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "طلبات التوظيف حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "requisitions",
+          "sql": "SELECT CAST(YEAR([تاريخ فتح الطلب]) AS NVARCHAR(4)) AS [السنة], COUNT(*) AS [الطلبات الجديدة], SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) AS [المشغولة], SUM(CASE WHEN [حالة الطلب] = N'ملغى' THEN 1 ELSE 0 END) AS [الملغاة] FROM {requisitions} WHERE [تاريخ فتح الطلب] IS NOT NULL GROUP BY YEAR([تاريخ فتح الطلب]) ORDER BY YEAR([تاريخ فتح الطلب])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الطلبات الجديدة",
+              "label": "الطلبات الجديدة"
+            },
+            {
+              "key": "المشغولة",
+              "label": "المشغولة"
+            },
+            {
+              "key": "الملغاة",
+              "label": "الملغاة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                196,
+                214,
+                230
+              ],
+              [
+                98,
+                102,
+                100
+              ],
+              [
+                80,
+                86,
+                112
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الطلبات الجديدة والمشغولة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "requisitions",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], COUNT(*) AS [الطلبات الجديدة], SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) AS [المشغولة] FROM {requisitions} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الطلبات الجديدة",
+              "label": "الطلبات الجديدة"
+            },
+            {
+              "key": "المشغولة",
+              "label": "المشغولة"
             }
           ],
           "look": {
@@ -363,132 +1292,173 @@
               "نجاح العملاء",
               "العمليات",
               "التسويق",
-              "البيانات والتحليلات",
               "الموارد البشرية",
+              "البيانات والتحليلات",
               "المالية"
             ],
             "series": [
               [
-                410,
-                220,
-                170,
-                130,
-                95,
-                80,
-                35,
-                30
+                212,
+                128,
+                86,
+                70,
+                48,
+                30,
+                38,
+                28
               ],
               [
-                250,
-                140,
-                110,
-                85,
+                102,
                 60,
-                45,
+                41,
+                33,
                 22,
-                18
+                15,
+                16,
+                11
               ]
             ]
           }
         },
         {
-          "title": "نسبة نجاح التوظيف حسب القسم",
+          "title": "نسبة شغل الطلبات حسب القسم",
           "type": "bar",
-          "span": 6,
+          "span": 4,
           "table": "requisitions",
-          "sql": "SELECT TOP 15 [القسم] AS [القسم], 100.0 * SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الطلب] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS [نسبة نجاح التوظيف] FROM {requisitions} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [نسبة نجاح التوظيف] DESC",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], 100.0 * SUM(CASE WHEN [حالة الطلب] = N'مشغول' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [حالة الطلب] <> N'ملغى' THEN 1 ELSE 0 END), 0) AS [نسبة الشغل] FROM {requisitions} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [نسبة الشغل] DESC",
           "xKey": "القسم",
-          "yKey": "نسبة نجاح التوظيف",
+          "yKey": "نسبة الشغل",
           "look": {
             "orientation": "horizontal"
           },
           "sample": {
             "x": [
-              "المالية",
-              "الموارد البشرية",
-              "التسويق",
-              "العمليات",
-              "نجاح العملاء",
-              "المبيعات",
               "الهندسة",
-              "البيانات والتحليلات"
+              "المبيعات",
+              "نجاح العملاء",
+              "العمليات",
+              "التسويق",
+              "الموارد البشرية",
+              "البيانات والتحليلات",
+              "المالية"
             ],
             "series": [
               [
-                71.4,
-                68.9,
-                66.2,
-                63.5,
-                61.8,
-                60.3,
-                57.9,
-                55.1
+                86.4,
+                84.5,
+                83.7,
+                82.5,
+                81.5,
+                78.9,
+                64.0,
+                61.1
               ]
             ],
             "unit": "٪"
           }
         },
         {
-          "title": "موازنة الرواتب حسب القسم",
+          "title": "متوسط أيام الشغل حسب القسم",
           "type": "bar",
-          "span": 6,
-          "table": "plan",
-          "sql": "SELECT TOP 15 [القسم] AS [القسم], SUM([موازنة الرواتب]) AS [موازنة الرواتب] FROM {plan} WHERE [السنة] = (SELECT MAX([السنة]) FROM {plan}) AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY SUM([موازنة الرواتب]) DESC",
+          "span": 4,
+          "table": "requisitions",
+          "sql": "SELECT TOP 15 [القسم] AS [القسم], AVG(CASE WHEN [حالة الطلب] = N'مشغول' THEN CAST(DATEDIFF(DAY, [تاريخ فتح الطلب], [تاريخ شغل الطلب]) AS FLOAT) END) AS [متوسط أيام الشغل] FROM {requisitions} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [متوسط أيام الشغل] DESC",
           "xKey": "القسم",
-          "yKey": "موازنة الرواتب",
+          "yKey": "متوسط أيام الشغل",
           "look": {
             "orientation": "horizontal"
           },
           "sample": {
             "x": [
+              "البيانات والتحليلات",
+              "المالية",
               "الهندسة",
               "المبيعات",
               "نجاح العملاء",
-              "العمليات",
               "التسويق",
-              "البيانات والتحليلات",
               "الموارد البشرية",
-              "المالية"
+              "العمليات"
             ],
             "series": [
               [
-                512,
-                268,
-                196,
-                152,
-                124,
-                98,
-                70,
-                60
+                58.2,
+                51.6,
+                47.9,
+                45.1,
+                43.8,
+                41.5,
+                40.2,
+                38.7
               ]
             ],
-            "unit": "مليون"
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الطلبات المفتوحة حسب القسم",
+          "type": "pie",
+          "span": 4,
+          "table": "requisitions",
+          "sql": "SELECT TOP 8 [القسم] AS label, COUNT(*) AS value FROM {requisitions} WHERE [حالة الطلب] = N'مفتوح' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "المبيعات",
+              "البيانات والتحليلات",
+              "نجاح العملاء",
+              "العمليات",
+              "المالية",
+              "الموارد البشرية",
+              "التسويق"
+            ],
+            "values": [
+              16,
+              11,
+              9,
+              7,
+              6,
+              6,
+              4,
+              3
+            ]
           }
         }
       ]
     },
     {
-      "name": "الاحتفاظ والاستقالات",
+      "name": "الاستقالات والاحتفاظ",
       "widgets": [
         {
-          "title": "إجمالي حالات الخروج",
+          "title": "حالات الخروج",
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'إجمالي حالات الخروج' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sql": "SELECT N'حالات الخروج' AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
           "sample": {
-            "value": "1,214"
+            "value": "268"
           }
         },
         {
-          "title": "معدل الاستقالة",
+          "title": "الخروج الطوعي",
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'معدل الاستقالة' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}",
+          "sql": "SELECT N'الخروج الطوعي' AS label, COUNT(*) AS value FROM {employees} WHERE [نوع الخروج] = N'طوعي'",
           "sample": {
-            "value": "6.2",
-            "unit": "٪"
+            "value": "104"
+          }
+        },
+        {
+          "title": "الخروج غير الطوعي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'الخروج غير الطوعي' AS label, COUNT(*) AS value FROM {employees} WHERE [نوع الخروج] = N'غير طوعي'",
+          "sample": {
+            "value": "164"
           }
         },
         {
@@ -498,28 +1468,19 @@
           "table": "employees",
           "sql": "SELECT N'معدل الاحتفاظ' AS label, 100.0 * SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees}",
           "sample": {
-            "value": "93.8",
+            "value": "82.2",
             "unit": "٪"
           }
         },
         {
-          "title": "الخروج الطوعي",
+          "title": "متوسط الأقدمية عند الخروج",
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'الخروج الطوعي' AS label, SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) AS value FROM {employees}",
+          "sql": "SELECT N'متوسط الأقدمية عند الخروج' AS label, AVG(CAST(DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) AS FLOAT)) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
           "sample": {
-            "value": "742"
-          }
-        },
-        {
-          "title": "الخروج غير الطوعي",
-          "type": "kpi",
-          "span": 3,
-          "table": "employees",
-          "sql": "SELECT N'الخروج غير الطوعي' AS label, SUM(CASE WHEN [نوع الخروج] = N'غير طوعي' THEN 1 ELSE 0 END) AS value FROM {employees}",
-          "sample": {
-            "value": "472"
+            "value": "29.6",
+            "unit": "شهر"
           }
         },
         {
@@ -527,115 +1488,99 @@
           "type": "kpi",
           "span": 3,
           "table": "employees",
-          "sql": "SELECT N'نسبة الخروج في السنة الأولى' AS label, 100.0 * SUM(CASE WHEN DATEDIFF(DAY, [تاريخ التعيين], [تاريخ الخروج]) < 365 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
+          "sql": "SELECT N'نسبة الخروج في السنة الأولى' AS label, 100.0 * SUM(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر'",
           "sample": {
-            "value": "27.4",
+            "value": "23.5",
             "unit": "٪"
           }
         },
         {
-          "title": "توزيع حالات الخروج حسب القسم",
+          "title": "الخروج الطوعي مقابل غير الطوعي",
           "type": "pie",
-          "span": 6,
+          "span": 4,
           "table": "employees",
-          "sql": "SELECT TOP 8 [القسم] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY value DESC",
+          "sql": "SELECT TOP 5 [نوع الخروج] AS label, COUNT(*) AS value FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [نوع الخروج] IS NOT NULL GROUP BY [نوع الخروج] ORDER BY value DESC",
           "look": {
             "donut": true
           },
           "sample": {
             "x": [
-              "المبيعات",
-              "نجاح العملاء",
-              "الهندسة",
-              "العمليات",
-              "التسويق",
-              "البيانات والتحليلات",
-              "المالية",
-              "الموارد البشرية"
+              "غير طوعي",
+              "طوعي"
             ],
             "values": [
-              396,
-              228,
-              214,
-              152,
-              98,
-              62,
-              36,
-              28
+              164,
+              104
             ]
           }
         },
         {
-          "title": "الخروج الطوعي مقابل غير الطوعي",
+          "title": "حالات الخروج حسب السنة والنوع",
           "type": "bar",
-          "span": 6,
+          "span": 4,
           "table": "employees",
-          "sql": "SELECT TOP 5 [نوع الخروج] AS [نوع الخروج], COUNT(*) AS [حالات الخروج] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [نوع الخروج] IS NOT NULL GROUP BY [نوع الخروج] ORDER BY COUNT(*) DESC",
-          "xKey": "نوع الخروج",
-          "yKey": "حالات الخروج",
+          "sql": "SELECT CAST(YEAR([تاريخ الخروج]) AS NVARCHAR(4)) AS [السنة], SUM(CASE WHEN [نوع الخروج] = N'طوعي' THEN 1 ELSE 0 END) AS [الخروج الطوعي], SUM(CASE WHEN [نوع الخروج] = N'غير طوعي' THEN 1 ELSE 0 END) AS [الخروج غير الطوعي] FROM {employees} WHERE [حالة الموظف] = N'غادر' AND [تاريخ الخروج] IS NOT NULL GROUP BY YEAR([تاريخ الخروج]) ORDER BY YEAR([تاريخ الخروج])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الخروج الطوعي",
+              "label": "الخروج الطوعي"
+            },
+            {
+              "key": "الخروج غير الطوعي",
+              "label": "الخروج غير الطوعي"
+            }
+          ],
           "look": {
-            "orientation": "horizontal"
+            "orientation": "vertical",
+            "stacked": true
           },
           "sample": {
             "x": [
-              "طوعي",
-              "غير طوعي"
+              "2023",
+              "2024",
+              "2025"
             ],
             "series": [
               [
-                742,
-                472
+                22,
+                30,
+                52
+              ],
+              [
+                12,
+                16,
+                136
               ]
             ]
           }
         },
         {
-          "title": "الارتباط الوظيفي مقابل خطر الاستقالة حسب القسم",
-          "type": "scatter",
-          "span": 6,
+          "title": "حالات الخروج حسب مدة الخدمة",
+          "type": "bar",
+          "span": 4,
           "table": "employees",
-          "sql": "SELECT TOP 20 [القسم] AS label, AVG([درجة الارتباط]) AS x, AVG([درجة خطر الاستقالة]) AS y FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "sql": "SELECT b.[مدة الخدمة], b.[حالات الخروج] FROM (SELECT CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END AS [مدة الخدمة], MIN(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN 1 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN 2 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN 3 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN 4 ELSE 5 END) AS k, COUNT(*) AS [حالات الخروج] FROM {employees} WHERE [حالة الموظف] = N'غادر' GROUP BY CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END) b ORDER BY b.k",
+          "xKey": "مدة الخدمة",
+          "yKey": "حالات الخروج",
+          "look": {
+            "orientation": "vertical"
+          },
           "sample": {
-            "points": [
+            "x": [
+              "أقل من 6 أشهر",
+              "6–12 شهرًا",
+              "سنة إلى سنتين",
+              "سنتان إلى 5 سنوات",
+              "5 سنوات فأكثر"
+            ],
+            "series": [
               [
-                "الهندسة",
-                3.72,
-                4.9
-              ],
-              [
-                "المبيعات",
-                3.48,
-                6.3
-              ],
-              [
-                "نجاح العملاء",
-                3.41,
-                5.8
-              ],
-              [
-                "العمليات",
-                3.66,
-                5.1
-              ],
-              [
-                "التسويق",
-                3.38,
-                5.4
-              ],
-              [
-                "البيانات والتحليلات",
-                3.57,
-                4.6
-              ],
-              [
-                "الموارد البشرية",
-                3.81,
-                4.2
-              ],
-              [
-                "المالية",
-                3.29,
-                3.9
+                27,
+                36,
+                52,
+                98,
+                55
               ]
             ]
           }
@@ -643,7 +1588,7 @@
         {
           "title": "معدل الاستقالة حسب القسم",
           "type": "bar",
-          "span": 6,
+          "span": 4,
           "table": "employees",
           "sql": "SELECT TOP 15 [القسم] AS [القسم], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [معدل الاستقالة] DESC",
           "xKey": "القسم",
@@ -657,24 +1602,187 @@
               "نجاح العملاء",
               "العمليات",
               "التسويق",
+              "الموارد البشرية",
               "البيانات والتحليلات",
               "الهندسة",
-              "المالية",
-              "الموارد البشرية"
+              "المالية"
             ],
             "series": [
               [
-                10.2,
-                8.0,
-                6.6,
-                5.4,
-                5.2,
-                3.4,
-                5.6,
-                3.9
+                21.4,
+                16.8,
+                14.9,
+                12.6,
+                8.4,
+                7.5,
+                6.2,
+                5.9
               ]
             ],
             "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY [معدل الاستقالة] DESC",
+          "xKey": "الدولة",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عن بُعد",
+              "مصر",
+              "الأردن",
+              "الإمارات",
+              "السعودية",
+              "البحرين"
+            ],
+            "series": [
+              [
+                22.6,
+                19.4,
+                18.1,
+                17.5,
+                16.9,
+                13.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "معدل الاستقالة حسب الوظيفة الرئيسية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP 10 [الوظيفة الرئيسية] AS [الوظيفة الرئيسية], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'غادر' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاستقالة] FROM {employees} WHERE [الوظيفة الرئيسية] IS NOT NULL GROUP BY [الوظيفة الرئيسية] ORDER BY [معدل الاستقالة] DESC",
+          "xKey": "الوظيفة الرئيسية",
+          "yKey": "معدل الاستقالة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الإيرادات",
+              "العمليات",
+              "الإدارة العامة",
+              "المنتجات والتقنية"
+            ],
+            "series": [
+              [
+                19.6,
+                14.9,
+                7.1,
+                6.5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الارتباط الوظيفي مقابل خطر الاستقالة حسب القسم",
+          "type": "scatter",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP 20 [القسم] AS label, AVG([درجة الارتباط]) AS x, AVG([درجة خطر الاستقالة]) AS y FROM {employees} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "الهندسة",
+                3.9,
+                3.1
+              ],
+              [
+                "المبيعات",
+                3.2,
+                6.4
+              ],
+              [
+                "نجاح العملاء",
+                3.4,
+                5.2
+              ],
+              [
+                "العمليات",
+                3.5,
+                4.8
+              ],
+              [
+                "التسويق",
+                3.6,
+                4.3
+              ],
+              [
+                "الموارد البشرية",
+                3.8,
+                3.4
+              ],
+              [
+                "البيانات والتحليلات",
+                3.7,
+                3.9
+              ],
+              [
+                "المالية",
+                4.0,
+                2.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الأداء ومعدل الاحتفاظ حسب مدة الخدمة",
+          "type": "table",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT b.[مدة الخدمة], b.[متوسط الأداء], b.[معدل الاحتفاظ ٪] FROM (SELECT CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END AS [مدة الخدمة], MIN(CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN 1 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN 2 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN 3 WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN 4 ELSE 5 END) AS k, AVG(CAST([تقييم الأداء] AS FLOAT)) AS [متوسط الأداء], 100.0 * SUM(CASE WHEN [حالة الموظف] = N'نشط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [معدل الاحتفاظ ٪] FROM {employees} GROUP BY CASE WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 6 THEN N'أقل من 6 أشهر' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 12 THEN N'6–12 شهرًا' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 24 THEN N'سنة إلى سنتين' WHEN DATEDIFF(MONTH, [تاريخ التعيين], COALESCE([تاريخ الخروج], GETDATE())) < 60 THEN N'سنتان إلى 5 سنوات' ELSE N'5 سنوات فأكثر' END) b ORDER BY b.k",
+          "sample": {
+            "columns": [
+              [
+                "مدة الخدمة",
+                "text"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ],
+              [
+                "معدل الاحتفاظ ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أقل من 6 أشهر",
+                "3.3",
+                "84.6"
+              ],
+              [
+                "6–12 شهرًا",
+                "3.4",
+                "77.2"
+              ],
+              [
+                "سنة إلى سنتين",
+                "3.5",
+                "81.0"
+              ],
+              [
+                "سنتان إلى 5 سنوات",
+                "3.4",
+                "80.7"
+              ],
+              [
+                "5 سنوات فأكثر",
+                "3.6",
+                "86.4"
+              ]
+            ]
           }
         }
       ]

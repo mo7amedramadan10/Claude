@@ -1,0 +1,1512 @@
+{
+  "id": "db-mobile-app-market",
+  "category": "other",
+  "name": "تحليل سوق تطبيقات الجوال",
+  "nameEn": "Mobile App Market Analysis",
+  "description": "عدد تطبيقات متجر الجوال ومتوسط التقييم وعدد التقييمات ومتوسط السعر والدخل من التنزيلات، والتطبيقات المجانية والمدفوعة والإصدارات سنويًا، والتقييم والسعر والدخل حسب المطوّر والفئة والحجم واللغة ونطاق عدد التقييمات، وتفاصيل التطبيقات الأكثر شعبية",
+  "descriptionEn": "Mobile app store app count, average rating, rating count, average price and download income, free vs paid apps and yearly releases, rating, price and income by developer, genre, size, language and rating-count range, and top app details",
+  "similar": [],
+  "tables": [
+    {
+      "key": "apps",
+      "name": "تطبيقات المتجر",
+      "grain": "صف لكل تطبيق في متجر التطبيقات",
+      "columns": [
+        {
+          "name": "رقم التطبيق",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد للتطبيق في المتجر."
+        },
+        {
+          "name": "اسم التطبيق",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم التطبيق."
+        },
+        {
+          "name": "المطوّر",
+          "type": "text",
+          "concept": "vendor",
+          "note": "الجهة أو الشخص المطوّر للتطبيق."
+        },
+        {
+          "name": "الفئة الرئيسية",
+          "type": "text",
+          "concept": "category",
+          "note": "الفئة الرئيسية للتطبيق في المتجر (ألعاب، تعليم، ترفيه…)."
+        },
+        {
+          "name": "اللغة الأساسية",
+          "type": "text",
+          "note": "اللغة الأساسية لواجهة التطبيق."
+        },
+        {
+          "name": "تاريخ الإصدار",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إصدار التطبيق لأول مرة."
+        },
+        {
+          "name": "السعر",
+          "type": "number",
+          "concept": "price",
+          "note": "سعر التطبيق بالدولار (0 للمجاني)."
+        },
+        {
+          "name": "عدد التقييمات",
+          "type": "number",
+          "note": "عدد تقييمات المستخدمين للتطبيق."
+        },
+        {
+          "name": "متوسط التقييم",
+          "type": "number",
+          "concept": "rating",
+          "note": "متوسط تقييم المستخدمين من 0 إلى 5 (0 للتطبيق بلا تقييمات)."
+        },
+        {
+          "name": "الحجم بالميغابايت",
+          "type": "number",
+          "note": "حجم ملف التطبيق بالميغابايت."
+        },
+        {
+          "name": "التصنيف العمري",
+          "type": "text",
+          "values": [
+            "4+",
+            "9+",
+            "12+",
+            "17+"
+          ],
+          "note": "الحد الأدنى لعمر المستخدم."
+        },
+        {
+          "name": "ترتيب الشعبية",
+          "type": "number",
+          "note": "ترتيب التطبيق في الشعبية كما يعرضه المتجر (1 الأعلى)."
+        },
+        {
+          "name": "إيراد التنزيلات",
+          "type": "number",
+          "note": "الدخل من تنزيلات التطبيق بالدولار كما يصدّره نظام المصدر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإصدار",
+      "table": "apps",
+      "column": "تاريخ الإصدار"
+    },
+    {
+      "label": "السعر",
+      "table": "apps",
+      "column": "السعر"
+    },
+    {
+      "label": "متوسط التقييم",
+      "table": "apps",
+      "column": "متوسط التقييم"
+    },
+    {
+      "label": "التصنيف العمري",
+      "table": "apps",
+      "column": "التصنيف العمري"
+    },
+    {
+      "label": "المطوّر",
+      "table": "apps",
+      "column": "المطوّر"
+    },
+    {
+      "label": "اللغة الأساسية",
+      "table": "apps",
+      "column": "اللغة الأساسية"
+    },
+    {
+      "label": "الفئة الرئيسية",
+      "table": "apps",
+      "column": "الفئة الرئيسية"
+    },
+    {
+      "label": "الحجم بالميغابايت",
+      "table": "apps",
+      "column": "الحجم بالميغابايت"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي التطبيقات",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'إجمالي التطبيقات' AS label, COUNT(DISTINCT [رقم التطبيق]) AS value FROM {apps}",
+          "sample": {
+            "value": "14,620"
+          }
+        },
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CASE WHEN [عدد التقييمات] > 0 THEN CAST([متوسط التقييم] AS FLOAT) END) AS value FROM {apps}",
+          "sample": {
+            "value": "4.16"
+          }
+        },
+        {
+          "title": "متوسط عدد التقييمات",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط عدد التقييمات' AS label, AVG(CAST([عدد التقييمات] AS FLOAT)) AS value FROM {apps}",
+          "sample": {
+            "value": "2,460"
+          }
+        },
+        {
+          "title": "متوسط السعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط السعر' AS label, AVG(CAST([السعر] AS FLOAT)) AS value FROM {apps}",
+          "sample": {
+            "value": "4.38",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "الدخل من التنزيلات",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'الدخل من التنزيلات' AS label, SUM([إيراد التنزيلات]) AS value FROM {apps}",
+          "sample": {
+            "value": "4.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التطبيقات المجانية والمدفوعة",
+          "type": "pie",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [السعر] = 0 THEN N'مجاني' ELSE N'مدفوع' END AS label, COUNT(*) AS value FROM {apps} GROUP BY CASE WHEN [السعر] = 0 THEN N'مجاني' ELSE N'مدفوع' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مجاني",
+              "مدفوع"
+            ],
+            "values": [
+              12354,
+              2266
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات المُصدرة سنويًا",
+          "type": "bar",
+          "span": 8,
+          "table": "apps",
+          "sql": "SELECT YEAR([تاريخ الإصدار]) AS [السنة], SUM(CASE WHEN [السعر] = 0 THEN 1 ELSE 0 END) AS [مجاني], SUM(CASE WHEN [السعر] > 0 THEN 1 ELSE 0 END) AS [مدفوع] FROM {apps} GROUP BY YEAR([تاريخ الإصدار]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "مجاني",
+              "label": "مجاني"
+            },
+            {
+              "key": "مدفوع",
+              "label": "مدفوع"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                60,
+                140,
+                290,
+                520,
+                860,
+                1240,
+                1580,
+                1870,
+                2020,
+                1690,
+                1260,
+                824
+              ],
+              [
+                14,
+                32,
+                61,
+                104,
+                166,
+                231,
+                286,
+                331,
+                352,
+                298,
+                226,
+                165
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات حسب المطوّر",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [المطوّر] AS [المطوّر], SUM(CASE WHEN [السعر] = 0 THEN 1 ELSE 0 END) AS [مجاني], SUM(CASE WHEN [السعر] > 0 THEN 1 ELSE 0 END) AS [مدفوع] FROM {apps} GROUP BY [المطوّر] ORDER BY COUNT(*) DESC",
+          "xKey": "المطوّر",
+          "series": [
+            {
+              "key": "مجاني",
+              "label": "مجاني"
+            },
+            {
+              "key": "مدفوع",
+              "label": "مدفوع"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المطوّر أ",
+              "المطوّر ب",
+              "المطوّر ج",
+              "المطوّر د",
+              "المطوّر هـ"
+            ],
+            "series": [
+              [
+                86,
+                78,
+                61,
+                12,
+                48
+              ],
+              [
+                0,
+                0,
+                7,
+                51,
+                9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات حسب عدد التقييمات",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END AS [عدد التقييمات], COUNT(*) AS [عدد التطبيقات] FROM {apps} GROUP BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END, CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END ORDER BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END",
+          "xKey": "عدد التقييمات",
+          "yKey": "عدد التطبيقات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا تقييم",
+              "1–100",
+              "101–500",
+              "501–1000",
+              "أكثر من 1000"
+            ],
+            "series": [
+              [
+                8410,
+                3680,
+                940,
+                410,
+                1180
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات حسب متوسط التقييم",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT ROUND([متوسط التقييم] * 2, 0) / 2.0 AS [متوسط التقييم], COUNT(*) AS [عدد التطبيقات] FROM {apps} GROUP BY ROUND([متوسط التقييم] * 2, 0) / 2.0 ORDER BY [متوسط التقييم]",
+          "xKey": "متوسط التقييم",
+          "yKey": "عدد التطبيقات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0.0",
+              "1.0",
+              "1.5",
+              "2.0",
+              "2.5",
+              "3.0",
+              "3.5",
+              "4.0",
+              "4.5",
+              "5.0"
+            ],
+            "series": [
+              [
+                8410,
+                40,
+                58,
+                92,
+                141,
+                262,
+                511,
+                1460,
+                2998,
+                648
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [الفئة الرئيسية] AS [الفئة الرئيسية], COUNT(*) AS [عدد التطبيقات] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [عدد التطبيقات] DESC",
+          "xKey": "الفئة الرئيسية",
+          "yKey": "عدد التطبيقات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "تعليم",
+              "ترفيه",
+              "أدوات",
+              "رياضة"
+            ],
+            "series": [
+              [
+                9640,
+                1720,
+                860,
+                610,
+                430
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التطبيقات حسب اللغة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [اللغة الأساسية] AS [اللغة الأساسية], COUNT(*) AS [عدد التطبيقات] FROM {apps} GROUP BY [اللغة الأساسية] ORDER BY [عدد التطبيقات] DESC",
+          "xKey": "اللغة الأساسية",
+          "yKey": "عدد التطبيقات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإنجليزية",
+              "الصينية",
+              "الألمانية",
+              "الفرنسية",
+              "الإسبانية"
+            ],
+            "series": [
+              [
+                11980,
+                820,
+                610,
+                540,
+                430
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التقييمات",
+      "widgets": [
+        {
+          "title": "متوسط التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط التقييم' AS label, AVG(CASE WHEN [عدد التقييمات] > 0 THEN CAST([متوسط التقييم] AS FLOAT) END) AS value FROM {apps}",
+          "sample": {
+            "value": "4.16"
+          }
+        },
+        {
+          "title": "متوسط عدد التقييمات",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط عدد التقييمات' AS label, AVG(CAST([عدد التقييمات] AS FLOAT)) AS value FROM {apps}",
+          "sample": {
+            "value": "2,460"
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب سنة الإصدار",
+          "type": "bar",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT YEAR([تاريخ الإصدار]) AS [السنة], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY YEAR([تاريخ الإصدار]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                3.2,
+                3.3,
+                3.4,
+                3.6,
+                3.7,
+                3.8,
+                3.9,
+                4.0,
+                4.0,
+                4.1,
+                4.1,
+                4.2
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب عدد التقييمات",
+          "type": "bar",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END AS [عدد التقييمات], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END, CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END ORDER BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END",
+          "xKey": "عدد التقييمات",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا تقييم",
+              "1–100",
+              "101–500",
+              "501–1000",
+              "أكثر من 1000"
+            ],
+            "series": [
+              [
+                0.0,
+                3.9,
+                4.0,
+                4.1,
+                4.4
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى الفئات تقييمًا",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [الفئة الرئيسية] AS [الفئة الرئيسية], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [متوسط التقييم] DESC",
+          "xKey": "الفئة الرئيسية",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الفئة أ",
+              "الفئة ب",
+              "الفئة ج",
+              "الفئة د",
+              "الفئة هـ"
+            ],
+            "series": [
+              [
+                4.4,
+                4.3,
+                4.2,
+                4.2,
+                4.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب حجم التطبيق",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END AS [الحجم], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END ORDER BY [الحجم]",
+          "xKey": "الحجم",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "50 ميغابايت فأكثر",
+              "أقل من 50 ميغابايت"
+            ],
+            "series": [
+              [
+                4.1,
+                3.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى اللغات تقييمًا",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [اللغة الأساسية] AS [اللغة الأساسية], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY [اللغة الأساسية] ORDER BY [متوسط التقييم] DESC",
+          "xKey": "اللغة الأساسية",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "اللغة أ",
+              "اللغة ب",
+              "اللغة ج",
+              "اللغة د",
+              "اللغة هـ"
+            ],
+            "series": [
+              [
+                4.6,
+                4.5,
+                4.5,
+                4.4,
+                4.3
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب السعر",
+          "type": "bar",
+          "span": 8,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [السعر] = 0 THEN N'مجاني' WHEN [السعر] < 2 THEN N'0.99–1.99' WHEN [السعر] < 4 THEN N'2–3.99' WHEN [السعر] < 6 THEN N'4–5.99' WHEN [السعر] < 8 THEN N'6–7.99' WHEN [السعر] < 10 THEN N'8–9.99' WHEN [السعر] < 100 THEN N'10–99.99' ELSE N'100 فأكثر' END AS [نطاق السعر], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY CASE WHEN [السعر] = 0 THEN 1 WHEN [السعر] < 2 THEN 2 WHEN [السعر] < 4 THEN 3 WHEN [السعر] < 6 THEN 4 WHEN [السعر] < 8 THEN 5 WHEN [السعر] < 10 THEN 6 WHEN [السعر] < 100 THEN 7 ELSE 8 END, CASE WHEN [السعر] = 0 THEN N'مجاني' WHEN [السعر] < 2 THEN N'0.99–1.99' WHEN [السعر] < 4 THEN N'2–3.99' WHEN [السعر] < 6 THEN N'4–5.99' WHEN [السعر] < 8 THEN N'6–7.99' WHEN [السعر] < 10 THEN N'8–9.99' WHEN [السعر] < 100 THEN N'10–99.99' ELSE N'100 فأكثر' END ORDER BY CASE WHEN [السعر] = 0 THEN 1 WHEN [السعر] < 2 THEN 2 WHEN [السعر] < 4 THEN 3 WHEN [السعر] < 6 THEN 4 WHEN [السعر] < 8 THEN 5 WHEN [السعر] < 10 THEN 6 WHEN [السعر] < 100 THEN 7 ELSE 8 END",
+          "xKey": "نطاق السعر",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "مجاني",
+              "0.99–1.99",
+              "2–3.99",
+              "4–5.99",
+              "6–7.99",
+              "8–9.99",
+              "10–99.99",
+              "100 فأكثر"
+            ],
+            "series": [
+              [
+                3.9,
+                3.8,
+                3.9,
+                3.9,
+                4.0,
+                3.9,
+                3.8,
+                4.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أفضل المطوّرين تقييمًا",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [المطوّر] AS [المطوّر], AVG(CAST([متوسط التقييم] AS FLOAT)) AS [متوسط التقييم] FROM {apps} GROUP BY [المطوّر] ORDER BY [متوسط التقييم] DESC",
+          "xKey": "المطوّر",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المطوّر أ",
+              "المطوّر ب",
+              "المطوّر ج",
+              "المطوّر د",
+              "المطوّر هـ"
+            ],
+            "series": [
+              [
+                4.9,
+                4.8,
+                4.8,
+                4.7,
+                4.7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط عدد التقييمات حسب سنة الإصدار",
+          "type": "line",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT YEAR([تاريخ الإصدار]) AS [السنة], AVG(CAST([عدد التقييمات] AS FLOAT)) AS [متوسط عدد التقييمات] FROM {apps} GROUP BY YEAR([تاريخ الإصدار]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "متوسط عدد التقييمات",
+          "sample": {
+            "x": [
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                11800,
+                6400,
+                4100,
+                5300,
+                3200,
+                2600,
+                2900,
+                2100,
+                1800,
+                1500,
+                1200,
+                900
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر التطبيقات تقييمًا",
+          "type": "bar",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [اسم التطبيق] AS [اسم التطبيق], SUM([عدد التقييمات]) AS [عدد التقييمات] FROM {apps} GROUP BY [اسم التطبيق] ORDER BY [عدد التقييمات] DESC",
+          "xKey": "اسم التطبيق",
+          "yKey": "عدد التقييمات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التطبيق أ",
+              "التطبيق ب",
+              "التطبيق ج",
+              "التطبيق د",
+              "التطبيق هـ"
+            ],
+            "series": [
+              [
+                2410000,
+                1086000,
+                642000,
+                388000,
+                351000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط عدد التقييمات حسب حجم التطبيق",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END AS [الحجم], AVG(CAST([عدد التقييمات] AS FLOAT)) AS [متوسط عدد التقييمات] FROM {apps} GROUP BY CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END ORDER BY [الحجم]",
+          "xKey": "الحجم",
+          "yKey": "متوسط عدد التقييمات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "50 ميغابايت فأكثر",
+              "أقل من 50 ميغابايت"
+            ],
+            "series": [
+              [
+                3780,
+                1120
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عدد التقييمات حسب المطوّر",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [المطوّر] AS [المطوّر], SUM([عدد التقييمات]) AS [عدد التقييمات] FROM {apps} GROUP BY [المطوّر] ORDER BY [عدد التقييمات] DESC",
+          "xKey": "المطوّر",
+          "yKey": "عدد التقييمات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المطوّر أ",
+              "المطوّر ب",
+              "المطوّر ج",
+              "المطوّر د",
+              "المطوّر هـ"
+            ],
+            "series": [
+              [
+                2980000,
+                1210000,
+                486000,
+                412000,
+                327000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط عدد التقييمات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 15 [الفئة الرئيسية] AS [الفئة الرئيسية], AVG(CAST([عدد التقييمات] AS FLOAT)) AS [متوسط عدد التقييمات] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [متوسط عدد التقييمات] DESC",
+          "xKey": "الفئة الرئيسية",
+          "yKey": "متوسط عدد التقييمات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "تعليم",
+              "ترفيه",
+              "أدوات",
+              "رياضة"
+            ],
+            "series": [
+              [
+                5120,
+                780,
+                1460,
+                640,
+                2210
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسعار والدخل",
+      "widgets": [
+        {
+          "title": "متوسط السعر",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'متوسط السعر' AS label, AVG(CAST([السعر] AS FLOAT)) AS value FROM {apps}",
+          "sample": {
+            "value": "4.38",
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "الدخل من التنزيلات",
+          "type": "kpi",
+          "span": 3,
+          "table": "apps",
+          "sql": "SELECT N'الدخل من التنزيلات' AS label, SUM([إيراد التنزيلات]) AS value FROM {apps}",
+          "sample": {
+            "value": "4.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب سنة الإصدار",
+          "type": "line",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT YEAR([تاريخ الإصدار]) AS [السنة], AVG(CAST([السعر] AS FLOAT)) AS [متوسط السعر] FROM {apps} GROUP BY YEAR([تاريخ الإصدار]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "متوسط السعر",
+          "sample": {
+            "x": [
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                1.6,
+                1.9,
+                2.1,
+                2.4,
+                2.2,
+                2.6,
+                3.1,
+                8.7,
+                3.4,
+                2.8,
+                2.5,
+                2.3
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب متوسط التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "apps",
+          "sql": "SELECT ROUND([متوسط التقييم] * 2, 0) / 2.0 AS [متوسط التقييم], AVG(CAST([السعر] AS FLOAT)) AS [متوسط السعر] FROM {apps} GROUP BY ROUND([متوسط التقييم] * 2, 0) / 2.0 ORDER BY [متوسط التقييم]",
+          "xKey": "متوسط التقييم",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0.0",
+              "1.0",
+              "1.5",
+              "2.0",
+              "2.5",
+              "3.0",
+              "3.5",
+              "4.0",
+              "4.5",
+              "5.0"
+            ],
+            "series": [
+              [
+                5.4,
+                2.6,
+                2.0,
+                2.1,
+                1.8,
+                2.1,
+                2.4,
+                2.9,
+                3.0,
+                2.5
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب عدد التقييمات",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END AS [عدد التقييمات], AVG(CAST([السعر] AS FLOAT)) AS [متوسط السعر] FROM {apps} GROUP BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END, CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END ORDER BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END",
+          "xKey": "عدد التقييمات",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا تقييم",
+              "1–100",
+              "101–500",
+              "501–1000",
+              "أكثر من 1000"
+            ],
+            "series": [
+              [
+                5.6,
+                2.4,
+                2.7,
+                2.5,
+                3.1
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب الفئة والحجم",
+          "type": "table",
+          "span": 8,
+          "table": "apps",
+          "sql": "SELECT TOP 15 [الفئة الرئيسية] AS [الفئة الرئيسية], AVG(CASE WHEN [الحجم بالميغابايت] < 50 THEN CAST([السعر] AS FLOAT) END) AS [أقل من 50 ميغابايت], AVG(CASE WHEN [الحجم بالميغابايت] >= 50 THEN CAST([السعر] AS FLOAT) END) AS [50 ميغابايت فأكثر], AVG(CAST([السعر] AS FLOAT)) AS [الإجمالي] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [الإجمالي] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة الرئيسية",
+                "text"
+              ],
+              [
+                "أقل من 50 ميغابايت",
+                "number"
+              ],
+              [
+                "50 ميغابايت فأكثر",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الفئة أ",
+                "3.10",
+                "96.50",
+                "48.20"
+              ],
+              [
+                "الفئة ب",
+                "4.80",
+                "7.20",
+                "5.90"
+              ],
+              [
+                "الفئة ج",
+                "3.60",
+                "4.90",
+                "4.10"
+              ],
+              [
+                "الفئة د",
+                "2.70",
+                "3.40",
+                "3.00"
+              ],
+              [
+                "الفئة هـ",
+                "1.40",
+                "2.20",
+                "1.80"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط السعر حسب المطوّر",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [المطوّر] AS [المطوّر], AVG(CAST([السعر] AS FLOAT)) AS [متوسط السعر] FROM {apps} GROUP BY [المطوّر] ORDER BY [متوسط السعر] DESC",
+          "xKey": "المطوّر",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المطوّر أ",
+              "المطوّر ب",
+              "المطوّر ج",
+              "المطوّر د",
+              "المطوّر هـ"
+            ],
+            "series": [
+              [
+                164.0,
+                151.0,
+                112.0,
+                88.0,
+                31.0
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "متوسط السعر حسب اللغة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [اللغة الأساسية] AS [اللغة الأساسية], AVG(CAST([السعر] AS FLOAT)) AS [متوسط السعر] FROM {apps} GROUP BY [اللغة الأساسية] ORDER BY [متوسط السعر] DESC",
+          "xKey": "اللغة الأساسية",
+          "yKey": "متوسط السعر",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "اللغة أ",
+              "اللغة ب",
+              "اللغة ج",
+              "اللغة د",
+              "اللغة هـ"
+            ],
+            "series": [
+              [
+                7.4,
+                6.2,
+                5.5,
+                4.1,
+                3.9
+              ]
+            ],
+            "unit": "دولار"
+          }
+        },
+        {
+          "title": "الدخل حسب الفئة العمرية",
+          "type": "pie",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [التصنيف العمري] IN (N'4+', N'9+') THEN N'الأطفال والعائلة' ELSE N'المراهقون والبالغون' END AS label, SUM([إيراد التنزيلات]) AS value FROM {apps} GROUP BY CASE WHEN [التصنيف العمري] IN (N'4+', N'9+') THEN N'الأطفال والعائلة' ELSE N'المراهقون والبالغون' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الأطفال والعائلة",
+              "المراهقون والبالغون"
+            ],
+            "values": [
+              3.69,
+              1.17
+            ]
+          }
+        },
+        {
+          "title": "الدخل حسب سنة الإصدار",
+          "type": "bar",
+          "span": 8,
+          "table": "apps",
+          "sql": "SELECT YEAR([تاريخ الإصدار]) AS [السنة], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY YEAR([تاريخ الإصدار]) ORDER BY [السنة]",
+          "xKey": "السنة",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                0.18,
+                0.74,
+                0.46,
+                0.42,
+                0.81,
+                0.39,
+                0.52,
+                0.24,
+                0.22,
+                0.36,
+                0.38,
+                0.14
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل حسب المطوّر",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [المطوّر] AS [المطوّر], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY [المطوّر] ORDER BY [الدخل] DESC",
+          "xKey": "المطوّر",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المطوّر أ",
+              "المطوّر ب",
+              "المطوّر ج",
+              "المطوّر د",
+              "المطوّر هـ"
+            ],
+            "series": [
+              [
+                0.92,
+                0.61,
+                0.44,
+                0.38,
+                0.31
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل حسب عدد التقييمات",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END AS [عدد التقييمات], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END, CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN N'بلا تقييم' WHEN [عدد التقييمات] <= 100 THEN N'1–100' WHEN [عدد التقييمات] <= 500 THEN N'101–500' WHEN [عدد التقييمات] <= 1000 THEN N'501–1000' ELSE N'أكثر من 1000' END ORDER BY CASE WHEN [عدد التقييمات] = 0 OR [عدد التقييمات] IS NULL THEN 1 WHEN [عدد التقييمات] <= 100 THEN 2 WHEN [عدد التقييمات] <= 500 THEN 3 WHEN [عدد التقييمات] <= 1000 THEN 4 ELSE 5 END",
+          "xKey": "عدد التقييمات",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "بلا تقييم",
+              "1–100",
+              "101–500",
+              "501–1000",
+              "أكثر من 1000"
+            ],
+            "series": [
+              [
+                0.0,
+                0.09,
+                0.12,
+                0.11,
+                4.54
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل حسب حجم التطبيق",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END AS [الحجم], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY CASE WHEN [الحجم بالميغابايت] < 50 THEN N'أقل من 50 ميغابايت' ELSE N'50 ميغابايت فأكثر' END ORDER BY [الحجم]",
+          "xKey": "الحجم",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "50 ميغابايت فأكثر",
+              "أقل من 50 ميغابايت"
+            ],
+            "series": [
+              [
+                3.78,
+                1.08
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [الفئة الرئيسية] AS [الفئة الرئيسية], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [الدخل] DESC",
+          "xKey": "الفئة الرئيسية",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "تعليم",
+              "ترفيه",
+              "أدوات",
+              "رياضة"
+            ],
+            "series": [
+              [
+                3.12,
+                0.61,
+                0.38,
+                0.29,
+                0.21
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الدخل حسب اللغة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [اللغة الأساسية] AS [اللغة الأساسية], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY [اللغة الأساسية] ORDER BY [الدخل] DESC",
+          "xKey": "اللغة الأساسية",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإنجليزية",
+              "الصينية",
+              "الألمانية",
+              "الفرنسية",
+              "الإسبانية"
+            ],
+            "series": [
+              [
+                4.21,
+                0.24,
+                0.18,
+                0.12,
+                0.06
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "تفاصيل التطبيقات",
+      "widgets": [
+        {
+          "title": "التطبيقات المجانية والمدفوعة",
+          "type": "pie",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT CASE WHEN [السعر] = 0 THEN N'مجاني' ELSE N'مدفوع' END AS label, COUNT(*) AS value FROM {apps} GROUP BY CASE WHEN [السعر] = 0 THEN N'مجاني' ELSE N'مدفوع' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "مجاني",
+              "مدفوع"
+            ],
+            "values": [
+              12354,
+              2266
+            ]
+          }
+        },
+        {
+          "title": "الدخل حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "apps",
+          "sql": "SELECT TOP 10 [الفئة الرئيسية] AS [الفئة الرئيسية], SUM([إيراد التنزيلات]) AS [الدخل] FROM {apps} GROUP BY [الفئة الرئيسية] ORDER BY [الدخل] DESC",
+          "xKey": "الفئة الرئيسية",
+          "yKey": "الدخل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ألعاب",
+              "تعليم",
+              "ترفيه",
+              "أدوات",
+              "رياضة"
+            ],
+            "series": [
+              [
+                3.12,
+                0.61,
+                0.38,
+                0.29,
+                0.21
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تفاصيل التطبيقات الأكثر شعبية",
+          "type": "table",
+          "span": 12,
+          "table": "apps",
+          "sql": "SELECT TOP 15 [اسم التطبيق] AS [التطبيق], [المطوّر] AS [المطوّر], YEAR([تاريخ الإصدار]) AS [سنة الإصدار], [ترتيب الشعبية] AS [ترتيب الشعبية], [السعر] AS [السعر], DATEDIFF(YEAR, [تاريخ الإصدار], GETDATE()) AS [عمر التطبيق بالسنوات], [التصنيف العمري] AS [التصنيف العمري], [الفئة الرئيسية] AS [الفئة], [عدد التقييمات] AS [عدد التقييمات], [متوسط التقييم] AS [متوسط التقييم] FROM {apps} ORDER BY [ترتيب الشعبية]",
+          "sample": {
+            "columns": [
+              [
+                "التطبيق",
+                "text"
+              ],
+              [
+                "المطوّر",
+                "text"
+              ],
+              [
+                "سنة الإصدار",
+                "number"
+              ],
+              [
+                "ترتيب الشعبية",
+                "number"
+              ],
+              [
+                "السعر",
+                "number"
+              ],
+              [
+                "عمر التطبيق بالسنوات",
+                "number"
+              ],
+              [
+                "التصنيف العمري",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "عدد التقييمات",
+                "number"
+              ],
+              [
+                "متوسط التقييم",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التطبيق أ",
+                "المطوّر أ",
+                "2015",
+                "1",
+                "0",
+                "11",
+                "9+",
+                "ألعاب",
+                "2,410,000",
+                "4.5"
+              ],
+              [
+                "التطبيق ب",
+                "المطوّر أ",
+                "2017",
+                "3",
+                "0",
+                "9",
+                "9+",
+                "ألعاب",
+                "1,086,000",
+                "4.5"
+              ],
+              [
+                "التطبيق ج",
+                "المطوّر ب",
+                "2019",
+                "7",
+                "0",
+                "7",
+                "17+",
+                "ألعاب",
+                "642,000",
+                "4.0"
+              ],
+              [
+                "التطبيق د",
+                "المطوّر ج",
+                "2016",
+                "12",
+                "0",
+                "10",
+                "4+",
+                "ألعاب",
+                "388,000",
+                "4.5"
+              ],
+              [
+                "التطبيق هـ",
+                "المطوّر د",
+                "2018",
+                "19",
+                "2.99",
+                "8",
+                "4+",
+                "تعليم",
+                "351,000",
+                "4.0"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

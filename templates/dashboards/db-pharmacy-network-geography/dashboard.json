@@ -1,0 +1,1206 @@
+{
+  "id": "db-pharmacy-network-geography",
+  "category": "retail",
+  "name": "شبكة الصيدليات والأداء الجغرافي",
+  "nameEn": "Pharmacy Network & Geographic Performance",
+  "description": "الإيراد والهامش حسب الدولة والمنطقة والمدينة، وأداء الصيدليات حسب نوعها وحجمها وعمرها، وأعلى وأدنى الصيدليات، وتحقيق مستهدفات المبيعات والربح ودرجة صحة الصيدليات",
+  "descriptionEn": "Revenue and margin by country, region and city, pharmacy performance by type, size and age, top and bottom pharmacies, sales and profit target achievement and pharmacy health scores",
+  "similar": [],
+  "tables": [
+    {
+      "key": "sales",
+      "name": "مبيعات الصيدليات",
+      "grain": "صف لكل منتج في عملية بيع (من نظام نقاط البيع)",
+      "columns": [
+        {
+          "name": "تاريخ البيع",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ عملية البيع."
+        },
+        {
+          "name": "رمز الصيدلية",
+          "type": "text",
+          "note": "رمز الصيدلية التي تمت فيها عملية البيع."
+        },
+        {
+          "name": "اسم الصيدلية",
+          "type": "text",
+          "concept": "name",
+          "note": "اسم الصيدلية أو الفرع."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة الصيدلية."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة أو الإقليم داخل الدولة."
+        },
+        {
+          "name": "المدينة",
+          "type": "text",
+          "concept": "city",
+          "note": "مدينة الصيدلية."
+        },
+        {
+          "name": "نوع الصيدلية",
+          "type": "text",
+          "values": [
+            "حضرية",
+            "ضواحٍ",
+            "ريفية"
+          ],
+          "note": "موقع الصيدلية: حضرية أو في الضواحي أو ريفية."
+        },
+        {
+          "name": "حجم المتجر",
+          "type": "text",
+          "values": [
+            "صغير",
+            "متوسط",
+            "كبير"
+          ],
+          "note": "فئة مساحة الصيدلية."
+        },
+        {
+          "name": "فئة المنتج",
+          "type": "text",
+          "concept": "category",
+          "values": [
+            "وصفات طبية",
+            "بدون وصفة",
+            "عافية",
+            "عناية شخصية",
+            "أجهزة طبية"
+          ],
+          "note": "الفئة الرئيسية للمنتج."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المباعة في السطر."
+        },
+        {
+          "name": "الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "صافي قيمة البيع بعد الخصم."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للسطر."
+        }
+      ]
+    },
+    {
+      "key": "pharmacies",
+      "name": "البيانات الرئيسية للصيدليات",
+      "grain": "صف لكل صيدلية (من نظام إدارة الفروع)",
+      "columns": [
+        {
+          "name": "رمز الصيدلية",
+          "type": "text",
+          "key": true,
+          "note": "رمز الصيدلية نفسه في نظام المبيعات (يربط البيانات الرئيسية بالمبيعات)."
+        },
+        {
+          "name": "تاريخ الافتتاح",
+          "type": "date",
+          "note": "تاريخ افتتاح الصيدلية (يُحسب منه عمرها)."
+        },
+        {
+          "name": "مستهدف المبيعات",
+          "type": "number",
+          "concept": "target",
+          "note": "مستهدف إيراد الصيدلية للفترة المعروضة، من نظام التخطيط."
+        },
+        {
+          "name": "مستهدف الربح",
+          "type": "number",
+          "concept": "target",
+          "note": "مستهدف الربح الإجمالي للصيدلية للفترة المعروضة."
+        },
+        {
+          "name": "درجة الصحة",
+          "type": "number",
+          "note": "درجة صحة أداء الصيدلية من 0 إلى 100 كما يحسبها نظام المصدر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ البيع",
+      "table": "sales",
+      "column": "تاريخ البيع"
+    },
+    {
+      "label": "الدولة",
+      "table": "sales",
+      "column": "الدولة"
+    },
+    {
+      "label": "المنطقة",
+      "table": "sales",
+      "column": "المنطقة"
+    },
+    {
+      "label": "نوع الصيدلية",
+      "table": "sales",
+      "column": "نوع الصيدلية"
+    },
+    {
+      "label": "حجم المتجر",
+      "table": "sales",
+      "column": "حجم المتجر"
+    },
+    {
+      "label": "فئة المنتج",
+      "table": "sales",
+      "column": "فئة المنتج"
+    }
+  ],
+  "pages": [
+    {
+      "name": "التوزيع الجغرافي",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'الإيراد' AS label, SUM([الإيراد]) AS value FROM {sales}",
+          "sample": {
+            "value": "6.42",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'هامش الربح' AS label, 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "27.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الصيدليات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'عدد الصيدليات' AS label, COUNT(DISTINCT [رمز الصيدلية]) AS value FROM {sales}",
+          "sample": {
+            "value": "96"
+          }
+        },
+        {
+          "title": "متوسط الإيراد لكل صيدلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'متوسط الإيراد لكل صيدلية' AS label, SUM([الإيراد]) / NULLIF(COUNT(DISTINCT [رمز الصيدلية]), 0) AS value FROM {sales}",
+          "sample": {
+            "value": "66.9",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيراد والربح الإجمالي حسب الدولة",
+          "type": "bar",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الدولة], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) - SUM([التكلفة]) AS [الربح الإجمالي] FROM {sales} GROUP BY [الدولة] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "الدولة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة ه",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                1.18,
+                1.05,
+                0.98,
+                0.92,
+                0.71,
+                0.55,
+                0.53,
+                0.5
+              ],
+              [
+                0.32,
+                0.29,
+                0.27,
+                0.25,
+                0.19,
+                0.15,
+                0.14,
+                0.14
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح حسب الدولة",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 20 [الدولة], 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح] FROM {sales} GROUP BY [الدولة] ORDER BY [هامش الربح] DESC",
+          "xKey": "الدولة",
+          "yKey": "هامش الربح",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة ه",
+              "الدولة و",
+              "الدولة ز",
+              "الدولة ح"
+            ],
+            "series": [
+              [
+                27.8,
+                27.6,
+                27.5,
+                27.3,
+                27.2,
+                27.0,
+                26.9,
+                26.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [المنطقة], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [المنطقة] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "المنطقة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المنطقة أ",
+              "المنطقة ب",
+              "المنطقة ج",
+              "المنطقة د",
+              "المنطقة ه",
+              "المنطقة و",
+              "المنطقة ز",
+              "المنطقة ح",
+              "المنطقة ط",
+              "المنطقة ي",
+              "المنطقة ك",
+              "المنطقة ل",
+              "المنطقة م",
+              "المنطقة ن",
+              "المنطقة س"
+            ],
+            "series": [
+              [
+                384,
+                361,
+                338,
+                322,
+                317,
+                305,
+                281,
+                262,
+                248,
+                241,
+                229,
+                213,
+                205,
+                199,
+                188
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيراد حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [المدينة], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [المدينة] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "المدينة",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة ه",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح",
+              "المدينة ط",
+              "المدينة ي"
+            ],
+            "series": [
+              [
+                372,
+                355,
+                331,
+                316,
+                309,
+                298,
+                276,
+                255,
+                240,
+                233
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الإيراد مقابل هامش الربح حسب المنطقة",
+          "type": "scatter",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [المنطقة] AS label, SUM([الإيراد]) AS x, 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS y FROM {sales} GROUP BY [المنطقة]",
+          "sample": {
+            "points": [
+              [
+                "المنطقة أ",
+                384000,
+                27.9
+              ],
+              [
+                "المنطقة ب",
+                361000,
+                27.4
+              ],
+              [
+                "المنطقة ج",
+                338000,
+                27.1
+              ],
+              [
+                "المنطقة د",
+                205000,
+                27.7
+              ],
+              [
+                "المنطقة هـ",
+                96000,
+                26.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المناطق: عدد الصيدليات والإيراد لكل صيدلية",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 [المنطقة] AS [المنطقة], MAX([الدولة]) AS [الدولة], COUNT(DISTINCT [رمز الصيدلية]) AS [عدد الصيدليات], SUM([الإيراد]) AS [الإيراد], SUM([الإيراد]) / NULLIF(COUNT(DISTINCT [رمز الصيدلية]), 0) AS [الإيراد لكل صيدلية], 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح ٪] FROM {sales} GROUP BY [المنطقة] ORDER BY SUM([الإيراد]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "عدد الصيدليات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "الإيراد لكل صيدلية",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة أ",
+                "الدولة ب",
+                "5",
+                "384,000",
+                "76,800",
+                "27.9"
+              ],
+              [
+                "المنطقة ب",
+                "الدولة أ",
+                "6",
+                "361,000",
+                "60,200",
+                "27.4"
+              ],
+              [
+                "المنطقة ج",
+                "الدولة ج",
+                "4",
+                "338,000",
+                "84,500",
+                "27.1"
+              ],
+              [
+                "المنطقة د",
+                "الدولة أ",
+                "3",
+                "322,000",
+                "107,300",
+                "27.5"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "أداء الصيدليات",
+      "widgets": [
+        {
+          "title": "الإيراد حسب نوع الصيدلية",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [نوع الصيدلية] AS label, SUM([الإيراد]) AS value FROM {sales} GROUP BY [نوع الصيدلية] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "حضرية",
+              "ضواحٍ",
+              "ريفية"
+            ],
+            "values": [
+              3.05,
+              2.33,
+              1.04
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "هامش الربح حسب نوع الصيدلية",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [نوع الصيدلية], 100.0 * (SUM([الإيراد]) - SUM([التكلفة])) / NULLIF(SUM([الإيراد]), 0) AS [هامش الربح] FROM {sales} GROUP BY [نوع الصيدلية] ORDER BY [هامش الربح] DESC",
+          "xKey": "نوع الصيدلية",
+          "yKey": "هامش الربح",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حضرية",
+              "ضواحٍ",
+              "ريفية"
+            ],
+            "series": [
+              [
+                27.5,
+                27.2,
+                26.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الوحدات المباعة حسب حجم المتجر",
+          "type": "pie",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT [حجم المتجر] AS label, SUM([الكمية]) AS value FROM {sales} GROUP BY [حجم المتجر] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "متوسط",
+              "كبير",
+              "صغير"
+            ],
+            "values": [
+              151600,
+              134500,
+              66500
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الإيراد حسب نوع الصيدلية وحجم المتجر",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT [نوع الصيدلية], SUM(CASE WHEN [حجم المتجر] = N'صغير' THEN [الإيراد] ELSE 0 END) AS [صغير], SUM(CASE WHEN [حجم المتجر] = N'متوسط' THEN [الإيراد] ELSE 0 END) AS [متوسط], SUM(CASE WHEN [حجم المتجر] = N'كبير' THEN [الإيراد] ELSE 0 END) AS [كبير] FROM {sales} GROUP BY [نوع الصيدلية] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "نوع الصيدلية",
+          "series": [
+            {
+              "key": "صغير",
+              "label": "صغير"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "كبير",
+              "label": "كبير"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "حضرية",
+              "ضواحٍ",
+              "ريفية"
+            ],
+            "series": [
+              [
+                0.58,
+                0.44,
+                0.19
+              ],
+              [
+                1.34,
+                1.03,
+                0.46
+              ],
+              [
+                1.13,
+                0.86,
+                0.39
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب عمر الصيدلية",
+          "type": "bar",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT CASE WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 5 THEN N'أقل من 5 سنوات' WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 10 THEN N'5–9 سنوات' WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 15 THEN N'10–14 سنة' ELSE N'15 سنة فأكثر' END AS [عمر الصيدلية], SUM(s.[الإيراد]) AS [الإيراد] FROM {sales} s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية] CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m WHERE p.[تاريخ الافتتاح] IS NOT NULL GROUP BY CASE WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 5 THEN N'أقل من 5 سنوات' WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 10 THEN N'5–9 سنوات' WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 15 THEN N'10–14 سنة' ELSE N'15 سنة فأكثر' END, CASE WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 5 THEN 1 WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 10 THEN 2 WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 15 THEN 3 ELSE 4 END ORDER BY CASE WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 5 THEN 1 WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 10 THEN 2 WHEN DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) < 15 THEN 3 ELSE 4 END",
+          "xKey": "عمر الصيدلية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 5 سنوات",
+              "5–9 سنوات",
+              "10–14 سنة",
+              "15 سنة فأكثر"
+            ],
+            "series": [
+              [
+                1.12,
+                2.04,
+                1.91,
+                1.35
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أعلى 10 صيدليات حسب الإيراد",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [اسم الصيدلية], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [اسم الصيدلية] ORDER BY SUM([الإيراد]) DESC",
+          "xKey": "اسم الصيدلية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صيدلية الفرع 1",
+              "صيدلية الفرع 2",
+              "صيدلية الفرع 3",
+              "صيدلية الفرع 4",
+              "صيدلية الفرع 5",
+              "صيدلية الفرع 6",
+              "صيدلية الفرع 7",
+              "صيدلية الفرع 8",
+              "صيدلية الفرع 9",
+              "صيدلية الفرع 10"
+            ],
+            "series": [
+              [
+                128,
+                126,
+                124,
+                119,
+                116,
+                113,
+                109,
+                107,
+                105,
+                104
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أدنى 10 صيدليات حسب الإيراد",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [اسم الصيدلية], SUM([الإيراد]) AS [الإيراد] FROM {sales} GROUP BY [اسم الصيدلية] ORDER BY SUM([الإيراد]) ASC",
+          "xKey": "اسم الصيدلية",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صيدلية الفرع 87",
+              "صيدلية الفرع 88",
+              "صيدلية الفرع 89",
+              "صيدلية الفرع 90",
+              "صيدلية الفرع 91",
+              "صيدلية الفرع 92",
+              "صيدلية الفرع 93",
+              "صيدلية الفرع 94",
+              "صيدلية الفرع 95",
+              "صيدلية الفرع 96"
+            ],
+            "series": [
+              [
+                3.1,
+                12.6,
+                14.2,
+                14.8,
+                15.5,
+                16.3,
+                17.0,
+                17.9,
+                18.4,
+                19.2
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "أعلى 10 صيدليات حسب الربح الإجمالي",
+          "type": "bar",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT TOP 10 [اسم الصيدلية], SUM([الإيراد]) - SUM([التكلفة]) AS [الربح الإجمالي] FROM {sales} GROUP BY [اسم الصيدلية] ORDER BY SUM([الإيراد]) - SUM([التكلفة]) DESC",
+          "xKey": "اسم الصيدلية",
+          "yKey": "الربح الإجمالي",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صيدلية الفرع 1",
+              "صيدلية الفرع 2",
+              "صيدلية الفرع 3",
+              "صيدلية الفرع 4",
+              "صيدلية الفرع 5",
+              "صيدلية الفرع 6",
+              "صيدلية الفرع 7",
+              "صيدلية الفرع 8",
+              "صيدلية الفرع 9",
+              "صيدلية الفرع 10"
+            ],
+            "series": [
+              [
+                35.6,
+                34.9,
+                34.1,
+                32.8,
+                31.9,
+                31.0,
+                30.2,
+                29.5,
+                28.9,
+                28.6
+              ]
+            ],
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "عدد الصيدليات حسب سنة الافتتاح",
+          "type": "line",
+          "span": 4,
+          "table": "pharmacies",
+          "sql": "SELECT CAST(YEAR([تاريخ الافتتاح]) AS varchar(4)) AS [سنة الافتتاح], COUNT(*) AS [عدد الصيدليات] FROM {pharmacies} WHERE [تاريخ الافتتاح] IS NOT NULL GROUP BY CAST(YEAR([تاريخ الافتتاح]) AS varchar(4)) ORDER BY CAST(YEAR([تاريخ الافتتاح]) AS varchar(4))",
+          "xKey": "سنة الافتتاح",
+          "yKey": "عدد الصيدليات",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2012",
+              "2013",
+              "2014",
+              "2015",
+              "2016",
+              "2017",
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                5,
+                7,
+                6,
+                8,
+                4,
+                7,
+                6,
+                9,
+                5,
+                8,
+                7,
+                9,
+                8,
+                7
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "أداء الصيدليات وحصتها من الإيراد",
+          "type": "table",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.n AS [الصيدلية], s.reg AS [المنطقة], s.t AS [نوع الصيدلية], s.sz AS [حجم المتجر], DATEDIFF(YEAR, p.[تاريخ الافتتاح], m.d) AS [العمر بالسنوات], s.r AS [الإيراد], 100.0 * s.pr / NULLIF(s.r, 0) AS [هامش الربح ٪], 100.0 * s.r / NULLIF(SUM(s.r) OVER (), 0) AS [الحصة من الإيراد ٪] FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية] CROSS JOIN (SELECT MAX([تاريخ البيع]) AS d FROM {sales}) m ORDER BY s.r DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصيدلية",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "نوع الصيدلية",
+                "text"
+              ],
+              [
+                "حجم المتجر",
+                "text"
+              ],
+              [
+                "العمر بالسنوات",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "الحصة من الإيراد ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "صيدلية الفرع 1",
+                "المنطقة ب",
+                "حضرية",
+                "كبير",
+                "12",
+                "128,000",
+                "27.8",
+                "2.0"
+              ],
+              [
+                "صيدلية الفرع 2",
+                "المنطقة أ",
+                "حضرية",
+                "كبير",
+                "9",
+                "126,000",
+                "27.7",
+                "2.0"
+              ],
+              [
+                "صيدلية الفرع 3",
+                "المنطقة ج",
+                "ضواحٍ",
+                "كبير",
+                "14",
+                "124,000",
+                "27.5",
+                "1.9"
+              ],
+              [
+                "صيدلية الفرع 4",
+                "المنطقة د",
+                "حضرية",
+                "متوسط",
+                "6",
+                "119,000",
+                "27.6",
+                "1.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المستهدفات وصحة الصيدليات",
+      "widgets": [
+        {
+          "title": "متوسط درجة الصحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "pharmacies",
+          "sql": "SELECT N'متوسط درجة الصحة' AS label, AVG([درجة الصحة]) AS value FROM {pharmacies}",
+          "sample": {
+            "value": "88.4"
+          }
+        },
+        {
+          "title": "صيدليات حققت مستهدف المبيعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'صيدليات حققت مستهدف المبيعات' AS label, SUM(CASE WHEN s.r >= p.[مستهدف المبيعات] THEN 1 ELSE 0 END) AS value FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية]",
+          "sample": {
+            "value": "52"
+          }
+        },
+        {
+          "title": "صيدليات حققت مستهدف الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'صيدليات حققت مستهدف الربح' AS label, SUM(CASE WHEN s.pr >= p.[مستهدف الربح] THEN 1 ELSE 0 END) AS value FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية]",
+          "sample": {
+            "value": "55"
+          }
+        },
+        {
+          "title": "صيدليات حققت المستهدفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "sales",
+          "sql": "SELECT N'صيدليات حققت المستهدفين' AS label, SUM(CASE WHEN s.r >= p.[مستهدف المبيعات] AND s.pr >= p.[مستهدف الربح] THEN 1 ELSE 0 END) AS value FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية]",
+          "sample": {
+            "value": "47"
+          }
+        },
+        {
+          "title": "نسبة تحقيق مستهدف المبيعات",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT N'نسبة تحقيق مستهدف المبيعات' AS label, 100.0 * SUM(s.r) / NULLIF(SUM(p.[مستهدف المبيعات]), 0) AS value FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية]",
+          "sample": {
+            "value": 92.7,
+            "target": 100
+          }
+        },
+        {
+          "title": "نسبة تحقيق مستهدف الربح",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "sales",
+          "sql": "SELECT N'نسبة تحقيق مستهدف الربح' AS label, 100.0 * SUM(s.pr) / NULLIF(SUM(p.[مستهدف الربح]), 0) AS value FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية]",
+          "sample": {
+            "value": 93.4,
+            "target": 100
+          }
+        },
+        {
+          "title": "الحالة الصحية للصيدليات",
+          "type": "pie",
+          "span": 4,
+          "table": "pharmacies",
+          "sql": "SELECT a.g AS label, COUNT(*) AS value FROM (SELECT CASE WHEN [درجة الصحة] >= 85 THEN N'ممتاز' WHEN [درجة الصحة] >= 70 THEN N'جيد' WHEN [درجة الصحة] >= 50 THEN N'دون المتوسط' ELSE N'ضعيف' END AS g FROM {pharmacies} WHERE [درجة الصحة] IS NOT NULL) a GROUP BY a.g",
+          "sample": {
+            "x": [
+              "ممتاز",
+              "جيد",
+              "دون المتوسط",
+              "ضعيف"
+            ],
+            "values": [
+              74,
+              15,
+              5,
+              2
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "المبيعات والمستهدف حسب شريحة الصيدلية",
+          "type": "bar",
+          "span": 8,
+          "table": "sales",
+          "sql": "SELECT TOP 20 s.t + N' - ' + s.sz AS [الشريحة], SUM(s.r) AS [الإيراد], SUM(p.[مستهدف المبيعات]) AS [مستهدف المبيعات] FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية] GROUP BY s.t + N' - ' + s.sz ORDER BY SUM(s.r) DESC",
+          "xKey": "الشريحة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "مستهدف المبيعات",
+              "label": "مستهدف المبيعات"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حضرية - متوسط",
+              "ضواحٍ - متوسط",
+              "حضرية - كبير",
+              "حضرية - صغير",
+              "ضواحٍ - كبير",
+              "ضواحٍ - صغير",
+              "ريفية - متوسط",
+              "ريفية - كبير",
+              "ريفية - صغير"
+            ],
+            "series": [
+              [
+                1.34,
+                1.03,
+                1.13,
+                0.58,
+                0.86,
+                0.44,
+                0.46,
+                0.39,
+                0.19
+              ],
+              [
+                1.46,
+                1.1,
+                1.15,
+                0.63,
+                0.87,
+                0.46,
+                0.49,
+                0.4,
+                0.21
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صيدليات تحتاج إلى تدخل",
+          "type": "table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.n AS [الصيدلية], s.t + N' - ' + s.sz AS [الشريحة], p.[درجة الصحة] AS [درجة الصحة], s.r AS [الإيراد], 100.0 * s.r / NULLIF(p.[مستهدف المبيعات], 0) AS [تحقيق المبيعات ٪] FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية] WHERE p.[درجة الصحة] IS NOT NULL ORDER BY p.[درجة الصحة] ASC",
+          "sample": {
+            "columns": [
+              [
+                "الصيدلية",
+                "text"
+              ],
+              [
+                "الشريحة",
+                "text"
+              ],
+              [
+                "درجة الصحة",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "تحقيق المبيعات ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "صيدلية الفرع 96",
+                "حضرية - متوسط",
+                "23",
+                "3,100",
+                "6.2"
+              ],
+              [
+                "صيدلية الفرع 91",
+                "ضواحٍ - متوسط",
+                "41",
+                "16,300",
+                "29.5"
+              ],
+              [
+                "صيدلية الفرع 88",
+                "ضواحٍ - صغير",
+                "45",
+                "14,200",
+                "33.8"
+              ],
+              [
+                "صيدلية الفرع 85",
+                "حضرية - صغير",
+                "49",
+                "19,800",
+                "37.1"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تحقيق المستهدف لكل صيدلية",
+          "type": "progress-table",
+          "span": 6,
+          "table": "sales",
+          "sql": "SELECT TOP 15 s.n AS [الصيدلية], s.t + N' - ' + s.sz AS [الشريحة], s.r AS [الإيراد], p.[مستهدف المبيعات] AS [مستهدف المبيعات], 100.0 * s.r / NULLIF(p.[مستهدف المبيعات], 0) AS [نسبة التحقيق ٪] FROM (SELECT [رمز الصيدلية], MAX([اسم الصيدلية]) AS n, MAX([المنطقة]) AS reg, MAX([نوع الصيدلية]) AS t, MAX([حجم المتجر]) AS sz, SUM([الإيراد]) AS r, SUM([الإيراد]) - SUM([التكلفة]) AS pr FROM {sales} GROUP BY [رمز الصيدلية]) s JOIN {pharmacies} p ON p.[رمز الصيدلية] = s.[رمز الصيدلية] ORDER BY 100.0 * s.r / NULLIF(p.[مستهدف المبيعات], 0) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الصيدلية",
+                "text"
+              ],
+              [
+                "الشريحة",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "مستهدف المبيعات",
+                "number"
+              ],
+              [
+                "نسبة التحقيق ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "صيدلية الفرع 12",
+                "ضواحٍ - صغير",
+                "31,400",
+                "30,800",
+                "101.9"
+              ],
+              [
+                "صيدلية الفرع 7",
+                "حضرية - متوسط",
+                "74,100",
+                "73,500",
+                "100.8"
+              ],
+              [
+                "صيدلية الفرع 23",
+                "ريفية - كبير",
+                "48,900",
+                "49,200",
+                "99.4"
+              ],
+              [
+                "صيدلية الفرع 31",
+                "حضرية - صغير",
+                "26,700",
+                "28,900",
+                "92.4"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

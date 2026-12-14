@@ -1,0 +1,1173 @@
+{
+  "id": "db-business-line-profitability",
+  "category": "finance",
+  "name": "ربحية خطوط الأعمال وقائمة الدخل",
+  "nameEn": "Business Line Profitability and Income Statement",
+  "description": "الإيراد وتكلفة البضاعة والربح الإجمالي والمصروفات التشغيلية والربح التشغيلي وصافي الربح وهوامشها حسب خط الأعمال ومجموعة الإيراد والمصروف والشهر والربع، مع شلال الربح من الإيراد إلى صافي الربح",
+  "descriptionEn": "Revenue, COGS, gross profit, operating expenses, EBIT and net profit with their margins by business line, revenue/expense group, month and quarter, plus a profit waterfall from revenue to net profit",
+  "similar": [
+    "db-monthly-income-statement-targets",
+    "db-expense-structure-analysis"
+  ],
+  "tables": [
+    {
+      "key": "entries",
+      "name": "القيود المالية",
+      "grain": "صف لكل قيد إيراد أو مصروف (خط أعمال × مجموعة × فئة فرعية × تاريخ) كما يصدّره النظام المحاسبي",
+      "columns": [
+        {
+          "name": "رقم القيد",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف القيد في النظام المحاسبي."
+        },
+        {
+          "name": "تاريخ القيد",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ تسجيل القيد (غالبًا آخر يوم في الشهر)."
+        },
+        {
+          "name": "خط الأعمال",
+          "type": "text",
+          "concept": "product",
+          "note": "خط الأعمال أو وحدة النشاط التي يُنسب إليها القيد."
+        },
+        {
+          "name": "نوع البند",
+          "type": "text",
+          "values": [
+            "إيراد",
+            "مصروف"
+          ],
+          "note": "هل القيد إيراد أم مصروف."
+        },
+        {
+          "name": "المجموعة",
+          "type": "text",
+          "values": [
+            "المبيعات",
+            "الخدمات الاستشارية والمهنية",
+            "إيرادات أخرى",
+            "تكلفة البضاعة المباعة",
+            "المصروفات التشغيلية",
+            "الفوائد والضرائب"
+          ],
+          "note": "مجموعة الإيراد أو المصروف في قائمة الدخل."
+        },
+        {
+          "name": "الفئة الفرعية",
+          "type": "text",
+          "values": [
+            "العمالة",
+            "المواد",
+            "التغليف",
+            "الشحن",
+            "عمولات البيع",
+            "الرواتب",
+            "المعدات",
+            "التسويق",
+            "الإيجار",
+            "البحث والتطوير",
+            "الفوائد والضرائب",
+            "أخرى",
+            "مبيعات المنتجات",
+            "خدمات استشارية",
+            "إيرادات متنوعة"
+          ],
+          "note": "البند التفصيلي داخل المجموعة (العمالة، المواد، الرواتب، التسويق…)."
+        },
+        {
+          "name": "المبلغ",
+          "type": "number",
+          "concept": "amount",
+          "note": "قيمة القيد موجبة دائمًا؛ اتجاهه يحدده «نوع البند»."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "خط الأعمال",
+      "table": "entries",
+      "column": "خط الأعمال"
+    },
+    {
+      "label": "تاريخ القيد",
+      "table": "entries",
+      "column": "تاريخ القيد"
+    },
+    {
+      "label": "نوع البند",
+      "table": "entries",
+      "column": "نوع البند"
+    },
+    {
+      "label": "المجموعة",
+      "table": "entries",
+      "column": "المجموعة"
+    },
+    {
+      "label": "الفئة الفرعية",
+      "table": "entries",
+      "column": "الفئة الفرعية"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة على الربحية",
+      "widgets": [
+        {
+          "title": "الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'الإيراد' AS label, SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {entries}",
+          "sample": {
+            "value": "24.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المصروفات",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'المصروفات' AS label, SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS value FROM {entries}",
+          "sample": {
+            "value": "18.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'الربح الإجمالي' AS label, (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) AS value FROM {entries}",
+          "sample": {
+            "value": "15.5",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح التشغيلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'الربح التشغيلي' AS label, (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) AS value FROM {entries}",
+          "sample": {
+            "value": "7.9",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'صافي الربح' AS label, (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS value FROM {entries}",
+          "sample": {
+            "value": "6.5",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش الربح الإجمالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'هامش الربح الإجمالي' AS label, 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {entries}",
+          "sample": {
+            "value": "62.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش الربح التشغيلي",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'هامش الربح التشغيلي' AS label, 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {entries}",
+          "sample": {
+            "value": "31.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هامش صافي الربح",
+          "type": "kpi",
+          "span": 3,
+          "table": "entries",
+          "sql": "SELECT N'هامش صافي الربح' AS label, 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {entries}",
+          "sample": {
+            "value": "26.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تكلفة البضاعة إلى الإيراد",
+          "type": "kpi",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT N'نسبة تكلفة البضاعة إلى الإيراد' AS label, 100.0 * SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {entries}",
+          "sample": {
+            "value": "37.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المصروفات التشغيلية إلى الإيراد",
+          "type": "kpi",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT N'نسبة المصروفات التشغيلية إلى الإيراد' AS label, 100.0 * SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS value FROM {entries}",
+          "sample": {
+            "value": "30.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "من الإيراد إلى صافي الربح",
+          "type": "bar",
+          "span": 12,
+          "table": "entries",
+          "sql": "SELECT v.item AS [البند], SUM(CASE v.ord WHEN 1 THEN CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END WHEN 2 THEN -(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) WHEN 3 THEN (CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - (CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) WHEN 4 THEN -(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) WHEN 5 THEN (CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - (CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - (CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) WHEN 6 THEN -(CASE WHEN [المجموعة] = N'الفوائد والضرائب' THEN [المبلغ] ELSE 0 END) WHEN 7 THEN (CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - (CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END) END) AS [القيمة] FROM {entries} CROSS JOIN (VALUES (1, N'الإيراد'), (2, N'تكلفة البضاعة المباعة'), (3, N'الربح الإجمالي'), (4, N'المصروفات التشغيلية'), (5, N'الربح التشغيلي'), (6, N'الفوائد والضرائب'), (7, N'صافي الربح')) AS v(ord, item) GROUP BY v.ord, v.item ORDER BY v.ord",
+          "xKey": "البند",
+          "yKey": "القيمة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الإيراد",
+              "تكلفة البضاعة المباعة",
+              "الربح الإجمالي",
+              "المصروفات التشغيلية",
+              "الربح التشغيلي",
+              "الفوائد والضرائب",
+              "صافي الربح"
+            ],
+            "series": [
+              [
+                24.8,
+                -9.3,
+                15.5,
+                -7.6,
+                7.9,
+                -1.4,
+                6.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد والمصروفات وصافي الربح شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT CONVERT(char(7), [تاريخ القيد], 126) AS [الشهر], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد], SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح] FROM {entries} GROUP BY CONVERT(char(7), [تاريخ القيد], 126) ORDER BY CONVERT(char(7), [تاريخ القيد], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المصروفات",
+              "label": "المصروفات"
+            },
+            {
+              "key": "صافي الربح",
+              "label": "صافي الربح"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                2.31,
+                1.98,
+                1.87,
+                1.74,
+                2.12,
+                2.26,
+                2.03,
+                1.95,
+                1.81,
+                2.09,
+                2.17,
+                2.47
+              ],
+              [
+                1.57,
+                1.48,
+                1.44,
+                1.43,
+                1.55,
+                1.58,
+                1.5,
+                1.49,
+                1.5,
+                1.53,
+                1.57,
+                1.66
+              ],
+              [
+                0.74,
+                0.5,
+                0.43,
+                0.31,
+                0.57,
+                0.68,
+                0.53,
+                0.46,
+                0.31,
+                0.56,
+                0.6,
+                0.81
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هوامش الربح شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT CONVERT(char(7), [تاريخ القيد], 126) AS [الشهر], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح الإجمالي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح التشغيلي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش صافي الربح] FROM {entries} GROUP BY CONVERT(char(7), [تاريخ القيد], 126) ORDER BY CONVERT(char(7), [تاريخ القيد], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "هامش الربح الإجمالي",
+              "label": "هامش الربح الإجمالي"
+            },
+            {
+              "key": "هامش الربح التشغيلي",
+              "label": "هامش الربح التشغيلي"
+            },
+            {
+              "key": "هامش صافي الربح",
+              "label": "هامش صافي الربح"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                63.6,
+                62.1,
+                61.0,
+                60.3,
+                62.7,
+                63.3,
+                62.1,
+                62.1,
+                60.2,
+                62.7,
+                63.1,
+                65.2
+              ],
+              [
+                37.2,
+                30.8,
+                28.9,
+                24.1,
+                32.5,
+                35.4,
+                31.5,
+                29.2,
+                23.8,
+                32.5,
+                33.2,
+                38.1
+              ],
+              [
+                32.0,
+                25.3,
+                23.0,
+                17.8,
+                26.9,
+                30.1,
+                26.1,
+                23.6,
+                17.1,
+                26.8,
+                27.6,
+                32.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "خطوط الأعمال",
+      "widgets": [
+        {
+          "title": "الإيراد حسب خط الأعمال",
+          "type": "bar",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد] FROM {entries} GROUP BY [خط الأعمال] ORDER BY [الإيراد] DESC",
+          "xKey": "خط الأعمال",
+          "yKey": "الإيراد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال أ",
+              "خط الأعمال ب",
+              "خط الأعمال ج"
+            ],
+            "series": [
+              [
+                12.4,
+                9.1,
+                3.3
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "حصة خطوط الأعمال من الإيراد",
+          "type": "pie",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال] AS label, SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS value FROM {entries} GROUP BY [خط الأعمال] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال أ",
+              "خط الأعمال ب",
+              "خط الأعمال ج"
+            ],
+            "values": [
+              12.4,
+              9.1,
+              3.3
+            ]
+          }
+        },
+        {
+          "title": "المصروفات حسب خط الأعمال والمجموعة",
+          "type": "bar",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال], SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) AS [تكلفة البضاعة المباعة], SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) AS [المصروفات التشغيلية], SUM(CASE WHEN [المجموعة] = N'الفوائد والضرائب' THEN [المبلغ] ELSE 0 END) AS [الفوائد والضرائب] FROM {entries} GROUP BY [خط الأعمال] ORDER BY SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END) DESC",
+          "xKey": "خط الأعمال",
+          "series": [
+            {
+              "key": "تكلفة البضاعة المباعة",
+              "label": "تكلفة البضاعة المباعة"
+            },
+            {
+              "key": "المصروفات التشغيلية",
+              "label": "المصروفات التشغيلية"
+            },
+            {
+              "key": "الفوائد والضرائب",
+              "label": "الفوائد والضرائب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال أ",
+              "خط الأعمال ب",
+              "خط الأعمال ج"
+            ],
+            "series": [
+              [
+                4.6,
+                3.1,
+                1.6
+              ],
+              [
+                3.4,
+                2.5,
+                1.7
+              ],
+              [
+                0.66,
+                0.52,
+                0.22
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الربح الإجمالي والتشغيلي والصافي حسب خط الأعمال",
+          "type": "bar",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) AS [الربح الإجمالي], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) AS [الربح التشغيلي], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح] FROM {entries} GROUP BY [خط الأعمال] ORDER BY [صافي الربح] DESC",
+          "xKey": "خط الأعمال",
+          "series": [
+            {
+              "key": "الربح الإجمالي",
+              "label": "الربح الإجمالي"
+            },
+            {
+              "key": "الربح التشغيلي",
+              "label": "الربح التشغيلي"
+            },
+            {
+              "key": "صافي الربح",
+              "label": "صافي الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال أ",
+              "خط الأعمال ب",
+              "خط الأعمال ج"
+            ],
+            "series": [
+              [
+                7.8,
+                6.0,
+                1.7
+              ],
+              [
+                4.4,
+                3.5,
+                0.0
+              ],
+              [
+                3.74,
+                2.98,
+                -0.22
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هوامش الربح حسب خط الأعمال",
+          "type": "bar",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح الإجمالي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح التشغيلي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش صافي الربح] FROM {entries} GROUP BY [خط الأعمال] ORDER BY [هامش صافي الربح] DESC",
+          "xKey": "خط الأعمال",
+          "series": [
+            {
+              "key": "هامش الربح الإجمالي",
+              "label": "هامش الربح الإجمالي"
+            },
+            {
+              "key": "هامش الربح التشغيلي",
+              "label": "هامش الربح التشغيلي"
+            },
+            {
+              "key": "هامش صافي الربح",
+              "label": "هامش صافي الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال أ",
+              "خط الأعمال ب",
+              "خط الأعمال ج"
+            ],
+            "series": [
+              [
+                62.9,
+                65.9,
+                51.5
+              ],
+              [
+                35.5,
+                38.5,
+                0.0
+              ],
+              [
+                30.2,
+                32.7,
+                -6.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة المصروفات التشغيلية إلى الإيراد حسب خط الأعمال",
+          "type": "bar",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT TOP 20 [خط الأعمال], 100.0 * SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [نسبة المصروفات التشغيلية] FROM {entries} GROUP BY [خط الأعمال] ORDER BY [نسبة المصروفات التشغيلية] DESC",
+          "xKey": "خط الأعمال",
+          "yKey": "نسبة المصروفات التشغيلية",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خط الأعمال ج",
+              "خط الأعمال ب",
+              "خط الأعمال أ"
+            ],
+            "series": [
+              [
+                51.5,
+                27.5,
+                27.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد حسب خط الأعمال ومجموعة الإيراد",
+          "type": "treemap",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT TOP 20 CONCAT([خط الأعمال], N' — ', [المجموعة]) AS label, SUM([المبلغ]) AS value FROM {entries} WHERE [نوع البند] = N'إيراد' GROUP BY [خط الأعمال], [المجموعة] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "خط الأعمال أ — المبيعات",
+              "خط الأعمال ب — المبيعات",
+              "خط الأعمال أ — الخدمات الاستشارية والمهنية",
+              "خط الأعمال ج — المبيعات",
+              "خط الأعمال ب — الخدمات الاستشارية والمهنية",
+              "خط الأعمال أ — إيرادات أخرى",
+              "خط الأعمال ب — إيرادات أخرى",
+              "خط الأعمال ج — الخدمات الاستشارية والمهنية"
+            ],
+            "values": [
+              9.9,
+              7.2,
+              1.9,
+              2.8,
+              1.4,
+              0.6,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "title": "قائمة الدخل حسب خط الأعمال",
+          "type": "table",
+          "span": 12,
+          "table": "entries",
+          "sql": "SELECT TOP 15 [خط الأعمال], COUNT(DISTINCT [رقم القيد]) AS [عدد القيود], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد], SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) AS [تكلفة البضاعة المباعة], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) AS [الربح الإجمالي], SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) AS [المصروفات التشغيلية], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) AS [الربح التشغيلي], SUM(CASE WHEN [المجموعة] = N'الفوائد والضرائب' THEN [المبلغ] ELSE 0 END) AS [الفوائد والضرائب], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش صافي الربح ٪] FROM {entries} GROUP BY [خط الأعمال] ORDER BY [الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "خط الأعمال",
+                "text"
+              ],
+              [
+                "عدد القيود",
+                "number"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "تكلفة البضاعة المباعة",
+                "number"
+              ],
+              [
+                "الربح الإجمالي",
+                "number"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "number"
+              ],
+              [
+                "الربح التشغيلي",
+                "number"
+              ],
+              [
+                "الفوائد والضرائب",
+                "number"
+              ],
+              [
+                "صافي الربح",
+                "number"
+              ],
+              [
+                "هامش صافي الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "خط الأعمال أ",
+                384,
+                "12.4م",
+                "4.6م",
+                "7.8م",
+                "3.4م",
+                "4.4م",
+                "0.66م",
+                "3.74م",
+                "30.2"
+              ],
+              [
+                "خط الأعمال ب",
+                352,
+                "9.1م",
+                "3.1م",
+                "6.0م",
+                "2.5م",
+                "3.5م",
+                "0.52م",
+                "2.98م",
+                "32.7"
+              ],
+              [
+                "خط الأعمال ج",
+                297,
+                "3.3م",
+                "1.6م",
+                "1.7م",
+                "1.7م",
+                "0.0م",
+                "0.22م",
+                "-0.22م",
+                "-6.7"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المجموعات والفترات",
+      "widgets": [
+        {
+          "title": "الإيراد حسب المجموعة",
+          "type": "pie",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT [المجموعة] AS label, SUM([المبلغ]) AS value FROM {entries} WHERE [نوع البند] = N'إيراد' GROUP BY [المجموعة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "الخدمات الاستشارية والمهنية",
+              "إيرادات أخرى"
+            ],
+            "values": [
+              19.9,
+              3.8,
+              1.1
+            ]
+          }
+        },
+        {
+          "title": "المصروفات حسب المجموعة",
+          "type": "pie",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT [المجموعة] AS label, SUM([المبلغ]) AS value FROM {entries} WHERE [نوع البند] = N'مصروف' GROUP BY [المجموعة] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "تكلفة البضاعة المباعة",
+              "المصروفات التشغيلية",
+              "الفوائد والضرائب"
+            ],
+            "values": [
+              9.3,
+              7.6,
+              1.4
+            ]
+          }
+        },
+        {
+          "title": "المصروفات حسب الفئة الفرعية",
+          "type": "bar",
+          "span": 4,
+          "table": "entries",
+          "sql": "SELECT TOP 15 [الفئة الفرعية], SUM([المبلغ]) AS [المصروفات] FROM {entries} WHERE [نوع البند] = N'مصروف' GROUP BY [الفئة الفرعية] ORDER BY [المصروفات] DESC",
+          "xKey": "الفئة الفرعية",
+          "yKey": "المصروفات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العمالة",
+              "الرواتب",
+              "المواد",
+              "المعدات",
+              "التسويق",
+              "الفوائد والضرائب",
+              "الإيجار",
+              "البحث والتطوير",
+              "الشحن",
+              "عمولات البيع",
+              "أخرى",
+              "التغليف"
+            ],
+            "series": [
+              [
+                5.9,
+                2.4,
+                1.6,
+                1.5,
+                1.4,
+                1.4,
+                1.0,
+                0.8,
+                0.6,
+                0.6,
+                0.9,
+                0.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد والمصروفات حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT CONCAT(YEAR([تاريخ القيد]), N'-ر', DATEPART(QUARTER, [تاريخ القيد])) AS [الربع], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد], SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END) AS [المصروفات] FROM {entries} GROUP BY CONCAT(YEAR([تاريخ القيد]), N'-ر', DATEPART(QUARTER, [تاريخ القيد])) ORDER BY [الربع]",
+          "xKey": "الربع",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "المصروفات",
+              "label": "المصروفات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                6.16,
+                6.12,
+                5.79,
+                6.73
+              ],
+              [
+                4.49,
+                4.56,
+                4.49,
+                4.76
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الربح حسب الربع",
+          "type": "bar",
+          "span": 6,
+          "table": "entries",
+          "sql": "SELECT CONCAT(YEAR([تاريخ القيد]), N'-ر', DATEPART(QUARTER, [تاريخ القيد])) AS [الربع], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح] FROM {entries} GROUP BY CONCAT(YEAR([تاريخ القيد]), N'-ر', DATEPART(QUARTER, [تاريخ القيد])) ORDER BY [الربع]",
+          "xKey": "الربع",
+          "yKey": "صافي الربح",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-ر1",
+              "2025-ر2",
+              "2025-ر3",
+              "2025-ر4"
+            ],
+            "series": [
+              [
+                1.67,
+                1.56,
+                1.3,
+                1.97
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الأداء التراكمي خلال الفترة",
+          "type": "line",
+          "span": 12,
+          "table": "entries",
+          "sql": "SELECT CONVERT(char(7), [تاريخ القيد], 126) AS [الشهر], SUM(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [تاريخ القيد], 126)) AS [الإيراد التراكمي], SUM(SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) OVER (ORDER BY CONVERT(char(7), [تاريخ القيد], 126)) AS [المصروفات التراكمية], SUM((SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END))) OVER (ORDER BY CONVERT(char(7), [تاريخ القيد], 126)) AS [صافي الربح التراكمي] FROM {entries} GROUP BY CONVERT(char(7), [تاريخ القيد], 126) ORDER BY CONVERT(char(7), [تاريخ القيد], 126)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد التراكمي",
+              "label": "الإيراد التراكمي"
+            },
+            {
+              "key": "المصروفات التراكمية",
+              "label": "المصروفات التراكمية"
+            },
+            {
+              "key": "صافي الربح التراكمي",
+              "label": "صافي الربح التراكمي"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                2.31,
+                4.29,
+                6.16,
+                7.9,
+                10.02,
+                12.28,
+                14.31,
+                16.26,
+                18.07,
+                20.16,
+                22.33,
+                24.8
+              ],
+              [
+                1.57,
+                3.05,
+                4.49,
+                5.92,
+                7.47,
+                9.05,
+                10.55,
+                12.04,
+                13.54,
+                15.07,
+                16.64,
+                18.3
+              ],
+              [
+                0.74,
+                1.24,
+                1.67,
+                1.98,
+                2.55,
+                3.23,
+                3.76,
+                4.22,
+                4.53,
+                5.09,
+                5.69,
+                6.5
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قائمة الدخل الشهرية",
+          "type": "table",
+          "span": 12,
+          "table": "entries",
+          "sql": "SELECT TOP 15 CONVERT(char(7), [تاريخ القيد], 126) AS [الشهر], SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) AS [الإيراد], SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) AS [تكلفة البضاعة المباعة], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) AS [الربح الإجمالي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح الإجمالي ٪], SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END) AS [المصروفات التشغيلية], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) AS [الربح التشغيلي], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'تكلفة البضاعة المباعة' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [المجموعة] = N'المصروفات التشغيلية' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش الربح التشغيلي ٪], SUM(CASE WHEN [المجموعة] = N'الفوائد والضرائب' THEN [المبلغ] ELSE 0 END) AS [الفوائد والضرائب], (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) AS [صافي الربح], 100.0 * (SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END) - SUM(CASE WHEN [نوع البند] = N'مصروف' THEN [المبلغ] ELSE 0 END)) / NULLIF(SUM(CASE WHEN [نوع البند] = N'إيراد' THEN [المبلغ] ELSE 0 END), 0) AS [هامش صافي الربح ٪] FROM {entries} GROUP BY CONVERT(char(7), [تاريخ القيد], 126) ORDER BY CONVERT(char(7), [تاريخ القيد], 126)",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "الإيراد",
+                "number"
+              ],
+              [
+                "تكلفة البضاعة المباعة",
+                "number"
+              ],
+              [
+                "الربح الإجمالي",
+                "number"
+              ],
+              [
+                "هامش الربح الإجمالي ٪",
+                "number"
+              ],
+              [
+                "المصروفات التشغيلية",
+                "number"
+              ],
+              [
+                "الربح التشغيلي",
+                "number"
+              ],
+              [
+                "هامش الربح التشغيلي ٪",
+                "number"
+              ],
+              [
+                "الفوائد والضرائب",
+                "number"
+              ],
+              [
+                "صافي الربح",
+                "number"
+              ],
+              [
+                "هامش صافي الربح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2025-01",
+                "2.31م",
+                "0.84م",
+                "1.47م",
+                "63.6",
+                "0.61م",
+                "0.86م",
+                "37.2",
+                "0.12م",
+                "0.74م",
+                "32.0"
+              ],
+              [
+                "2025-02",
+                "1.98م",
+                "0.75م",
+                "1.23م",
+                "62.1",
+                "0.62م",
+                "0.61م",
+                "30.8",
+                "0.11م",
+                "0.50م",
+                "25.3"
+              ],
+              [
+                "2025-03",
+                "1.87م",
+                "0.73م",
+                "1.14م",
+                "61.0",
+                "0.60م",
+                "0.54م",
+                "28.9",
+                "0.11م",
+                "0.43م",
+                "23.0"
+              ],
+              [
+                "2025-04",
+                "1.74م",
+                "0.69م",
+                "1.05م",
+                "60.3",
+                "0.63م",
+                "0.42م",
+                "24.1",
+                "0.11م",
+                "0.31م",
+                "17.8"
+              ],
+              [
+                "2025-05",
+                "2.12م",
+                "0.79م",
+                "1.33م",
+                "62.7",
+                "0.64م",
+                "0.69م",
+                "32.5",
+                "0.12م",
+                "0.57م",
+                "26.9"
+              ],
+              [
+                "2025-06",
+                "2.26م",
+                "0.83م",
+                "1.43م",
+                "63.3",
+                "0.63م",
+                "0.80م",
+                "35.4",
+                "0.12م",
+                "0.68م",
+                "30.1"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

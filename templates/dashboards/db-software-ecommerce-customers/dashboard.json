@@ -1,0 +1,950 @@
+{
+  "id": "db-software-ecommerce-customers",
+  "category": "retail",
+  "name": "عملاء متجر البرمجيات الرقمية وولاؤهم",
+  "nameEn": "Digital Software Store Customer Loyalty",
+  "description": "ولاء العملاء وتكرار الشراء: العملاء الموالون ونسبة الولاء ومسار دورة الحياة والأيام حتى الشراء الثاني، حسب الفئة العمرية والشريحة وقناة الاكتساب ومستوى الولاء، وأعلى العملاء والمنتجات التي يشترونها",
+  "descriptionEn": "Customer loyalty and repeat purchasing: loyal customers, loyalty rate, lifecycle funnel and days to second purchase by age band, segment, acquisition channel and loyalty tier, with top customers and their favorite products",
+  "similar": [
+    "db-software-ecommerce-sales",
+    "db-ecommerce-customer-acquisition"
+  ],
+  "tables": [
+    {
+      "key": "events",
+      "name": "مشتريات العملاء",
+      "grain": "صف لكل عملية شراء لمنتج واحد من نظام المتجر",
+      "columns": [
+        {
+          "name": "رقم الحدث",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لحدث الشراء."
+        },
+        {
+          "name": "تاريخ الحدث",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ الشراء."
+        },
+        {
+          "name": "رقم العميل",
+          "type": "text",
+          "concept": "customer",
+          "note": "معرّف العميل."
+        },
+        {
+          "name": "شريحة العميل",
+          "type": "text",
+          "concept": "segment",
+          "values": [
+            "مستهلك",
+            "مكتب منزلي",
+            "منشأة صغيرة ومتوسطة",
+            "مؤسسة"
+          ],
+          "note": "شريحة العميل التجارية."
+        },
+        {
+          "name": "الفئة العمرية",
+          "type": "text",
+          "values": [
+            "18-24",
+            "25-34",
+            "35-44",
+            "45-54",
+            "55+"
+          ],
+          "note": "الفئة العمرية للعميل."
+        },
+        {
+          "name": "قناة الاكتساب",
+          "type": "text",
+          "values": [
+            "بحث طبيعي",
+            "بحث مدفوع",
+            "تواصل اجتماعي",
+            "بريد إلكتروني",
+            "تسويق بالعمولة",
+            "وسائط التجزئة"
+          ],
+          "note": "القناة التي اكتُسب منها العميل."
+        },
+        {
+          "name": "مستوى الولاء",
+          "type": "text",
+          "values": [
+            "ذهبي",
+            "فضي",
+            "برونزي"
+          ],
+          "note": "مستوى برنامج الولاء الذي ينتمي إليه العميل."
+        },
+        {
+          "name": "الدولة",
+          "type": "text",
+          "concept": "country",
+          "note": "دولة العميل."
+        },
+        {
+          "name": "قناة البيع",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "البيع المباشر",
+            "الموزع",
+            "الشريك",
+            "السوق الإلكتروني"
+          ],
+          "note": "القناة التي تم عبرها الشراء."
+        },
+        {
+          "name": "المنتج",
+          "type": "text",
+          "concept": "product",
+          "note": "اسم المنتج أو الخطة المشتراة."
+        },
+        {
+          "name": "دورة الفوترة",
+          "type": "text",
+          "values": [
+            "سنوية",
+            "شهرية",
+            "لمرة واحدة"
+          ],
+          "note": "دورة فوترة الخطة."
+        },
+        {
+          "name": "رمز الخصم",
+          "type": "text",
+          "note": "رمز الخصم المستخدم (فارغ إن لم يُستخدم خصم)."
+        },
+        {
+          "name": "صافي الإيراد",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة الشراء بعد الخصم بالدولار الأمريكي."
+        },
+        {
+          "name": "مسترد",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل استُرد مبلغ هذا الشراء."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الحدث",
+      "table": "events",
+      "column": "تاريخ الحدث"
+    },
+    {
+      "label": "الدولة",
+      "table": "events",
+      "column": "الدولة"
+    },
+    {
+      "label": "شريحة العميل",
+      "table": "events",
+      "column": "شريحة العميل"
+    },
+    {
+      "label": "الفئة العمرية",
+      "table": "events",
+      "column": "الفئة العمرية"
+    },
+    {
+      "label": "قناة الاكتساب",
+      "table": "events",
+      "column": "قناة الاكتساب"
+    },
+    {
+      "label": "مستوى الولاء",
+      "table": "events",
+      "column": "مستوى الولاء"
+    },
+    {
+      "label": "دورة الفوترة",
+      "table": "events",
+      "column": "دورة الفوترة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الولاء وتكرار الشراء",
+      "widgets": [
+        {
+          "title": "العملاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'العملاء' AS label, COUNT(DISTINCT [رقم العميل]) AS value FROM {events}",
+          "sample": {
+            "value": "3,280"
+          }
+        },
+        {
+          "title": "العملاء الموالون",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT N'العملاء الموالون' AS label, SUM(CASE WHEN n >= 5 THEN 1 ELSE 0 END) AS value FROM c",
+          "sample": {
+            "value": "2,410"
+          }
+        },
+        {
+          "title": "نسبة الولاء",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT N'نسبة الولاء' AS label, 100.0 * SUM(CASE WHEN n >= 5 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM c",
+          "sample": {
+            "value": "73.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة تكرار الشراء",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT N'نسبة تكرار الشراء' AS label, 100.0 * SUM(CASE WHEN n >= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM c",
+          "sample": {
+            "value": "91.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط المعاملات لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'متوسط المعاملات لكل عميل' AS label, 1.0 * COUNT(DISTINCT [رقم الحدث]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {events}",
+          "sample": {
+            "value": "11.3"
+          }
+        },
+        {
+          "title": "متوسط الأيام حتى الشراء الثاني",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "WITH r AS (SELECT [رقم العميل], [قناة الاكتساب], [تاريخ الحدث], ROW_NUMBER() OVER (PARTITION BY [رقم العميل] ORDER BY [تاريخ الحدث]) AS rn FROM {events}), s AS (SELECT [رقم العميل], MAX([قناة الاكتساب]) AS [قناة الاكتساب], MIN(CASE WHEN rn = 1 THEN [تاريخ الحدث] END) AS d1, MIN(CASE WHEN rn = 2 THEN [تاريخ الحدث] END) AS d2 FROM r GROUP BY [رقم العميل]) SELECT N'متوسط الأيام حتى الشراء الثاني' AS label, AVG(1.0 * DATEDIFF(day, d1, d2)) AS value FROM s WHERE d2 IS NOT NULL",
+          "sample": {
+            "value": "43.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "صافي الإيراد لكل عميل",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "SELECT N'صافي الإيراد لكل عميل' AS label, SUM([صافي الإيراد]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS value FROM {events}",
+          "sample": {
+            "value": "7,420",
+            "unit": "$"
+          }
+        },
+        {
+          "title": "حصة إيراد العملاء المتكررين",
+          "type": "kpi",
+          "span": 3,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT N'حصة إيراد العملاء المتكررين' AS label, 100.0 * SUM(CASE WHEN n >= 2 THEN rev ELSE 0 END) / NULLIF(SUM(rev), 0) AS value FROM c",
+          "sample": {
+            "value": "96.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "مسار دورة حياة العميل",
+          "type": "funnel",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT label, value FROM (SELECT 1 AS o, N'كل العملاء' AS label, COUNT(*) AS value FROM c UNION ALL SELECT 2, N'أجرى شراءً ثانيًا', SUM(CASE WHEN n >= 2 THEN 1 ELSE 0 END) FROM c UNION ALL SELECT 3, N'موالٍ (5 فأكثر)', SUM(CASE WHEN n >= 5 THEN 1 ELSE 0 END) FROM c UNION ALL SELECT 4, N'بطل (10 فأكثر)', SUM(CASE WHEN n >= 10 THEN 1 ELSE 0 END) FROM c) x ORDER BY o",
+          "sample": {
+            "x": [
+              "كل العملاء",
+              "أجرى شراءً ثانيًا",
+              "موالٍ (5 فأكثر)",
+              "بطل (10 فأكثر)"
+            ],
+            "values": [
+              3280,
+              2998,
+              2410,
+              1460
+            ]
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب نوع العميل",
+          "type": "pie",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT CASE WHEN c.n >= 10 THEN N'بطل (10 فأكثر)' WHEN c.n >= 5 THEN N'موالٍ (5–9)' WHEN c.n >= 2 THEN N'متكرر (2–4)' ELSE N'جديد (شراء واحد)' END AS label, SUM(e.[صافي الإيراد]) AS value FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY CASE WHEN c.n >= 10 THEN N'بطل (10 فأكثر)' WHEN c.n >= 5 THEN N'موالٍ (5–9)' WHEN c.n >= 2 THEN N'متكرر (2–4)' ELSE N'جديد (شراء واحد)' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بطل (10 فأكثر)",
+              "موالٍ (5–9)",
+              "متكرر (2–4)",
+              "جديد (شراء واحد)"
+            ],
+            "values": [
+              14.1,
+              7.9,
+              1.4,
+              0.9
+            ]
+          }
+        },
+        {
+          "title": "إيراد الطلبات الجديدة والمتكررة شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "events",
+          "sql": "WITH f AS (SELECT [رقم العميل], MIN([تاريخ الحدث]) AS d1 FROM {events} GROUP BY [رقم العميل]) SELECT FORMAT(e.[تاريخ الحدث], 'yyyy-MM') AS [الشهر], SUM(CASE WHEN e.[تاريخ الحدث] = f.d1 THEN e.[صافي الإيراد] ELSE 0 END) AS [إيراد الشراء الأول], SUM(CASE WHEN e.[تاريخ الحدث] > f.d1 THEN e.[صافي الإيراد] ELSE 0 END) AS [إيراد الشراء المتكرر] FROM {events} e JOIN f ON f.[رقم العميل] = e.[رقم العميل] GROUP BY FORMAT(e.[تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "إيراد الشراء الأول",
+              "label": "إيراد الشراء الأول"
+            },
+            {
+              "key": "إيراد الشراء المتكرر",
+              "label": "إيراد الشراء المتكرر"
+            }
+          ],
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                0.31,
+                0.24,
+                0.19,
+                0.14,
+                0.11,
+                0.09,
+                0.07,
+                0.05,
+                0.05,
+                0.04,
+                0.04,
+                0.03
+              ],
+              [
+                1.12,
+                1.31,
+                2.14,
+                2.46,
+                2.58,
+                2.47,
+                2.15,
+                1.66,
+                1.39,
+                1.33,
+                1.86,
+                2.61
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "حصة العملاء الموالين من الإيراد شهريًا",
+          "type": "bar",
+          "span": 4,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT FORMAT(e.[تاريخ الحدث], 'yyyy-MM') AS [الشهر], 100.0 * SUM(CASE WHEN c.n >= 5 THEN e.[صافي الإيراد] ELSE 0 END) / NULLIF(SUM(e.[صافي الإيراد]), 0) AS [حصة الموالين] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY FORMAT(e.[تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "حصة الموالين",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                54,
+                57,
+                68,
+                72,
+                74,
+                73,
+                69,
+                62,
+                56,
+                53,
+                61,
+                70
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء الجدد والعائدون شهريًا",
+          "type": "bar",
+          "span": 12,
+          "table": "events",
+          "sql": "WITH f AS (SELECT [رقم العميل], MIN([تاريخ الحدث]) AS d1 FROM {events} GROUP BY [رقم العميل]) SELECT FORMAT(e.[تاريخ الحدث], 'yyyy-MM') AS [الشهر], COUNT(DISTINCT CASE WHEN FORMAT(f.d1, 'yyyy-MM') = FORMAT(e.[تاريخ الحدث], 'yyyy-MM') THEN e.[رقم العميل] END) AS [عملاء جدد], COUNT(DISTINCT CASE WHEN FORMAT(f.d1, 'yyyy-MM') < FORMAT(e.[تاريخ الحدث], 'yyyy-MM') THEN e.[رقم العميل] END) AS [عملاء عائدون] FROM {events} e JOIN f ON f.[رقم العميل] = e.[رقم العميل] GROUP BY FORMAT(e.[تاريخ الحدث], 'yyyy-MM') ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "عملاء جدد",
+              "label": "عملاء جدد"
+            },
+            {
+              "key": "عملاء عائدون",
+              "label": "عملاء عائدون"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2024-05",
+              "2024-06",
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04"
+            ],
+            "series": [
+              [
+                640,
+                520,
+                410,
+                330,
+                270,
+                220,
+                180,
+                140,
+                120,
+                100,
+                90,
+                70
+              ],
+              [
+                410,
+                780,
+                1240,
+                1560,
+                1790,
+                1860,
+                1820,
+                1650,
+                1540,
+                1490,
+                1680,
+                1910
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "خصائص العملاء الموالين",
+      "widgets": [
+        {
+          "title": "العملاء والعملاء الموالون حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT e.[الفئة العمرية] AS [الفئة العمرية], COUNT(DISTINCT e.[رقم العميل]) AS [العملاء], COUNT(DISTINCT CASE WHEN c.n >= 5 THEN e.[رقم العميل] END) AS [العملاء الموالون] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[الفئة العمرية] ORDER BY e.[الفئة العمرية]",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "العملاء",
+              "label": "العملاء"
+            },
+            {
+              "key": "العملاء الموالون",
+              "label": "العملاء الموالون"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "18-24",
+              "25-34",
+              "35-44",
+              "45-54",
+              "55+"
+            ],
+            "series": [
+              [
+                360,
+                1170,
+                890,
+                480,
+                380
+              ],
+              [
+                262,
+                866,
+                650,
+                350,
+                282
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الولاء حسب شريحة العميل",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 20 e.[شريحة العميل] AS [شريحة العميل], 100.0 * COUNT(DISTINCT CASE WHEN c.n >= 5 THEN e.[رقم العميل] END) / NULLIF(COUNT(DISTINCT e.[رقم العميل]), 0) AS [نسبة الولاء] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[شريحة العميل] ORDER BY [نسبة الولاء] DESC",
+          "xKey": "شريحة العميل",
+          "yKey": "نسبة الولاء",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مستهلك",
+              "مكتب منزلي",
+              "منشأة صغيرة ومتوسطة",
+              "مؤسسة"
+            ],
+            "series": [
+              [
+                74.8,
+                72.9,
+                71.6,
+                68.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء الموالون حسب قناة الاكتساب",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 20 e.[قناة الاكتساب] AS [قناة الاكتساب], COUNT(DISTINCT CASE WHEN c.n >= 5 THEN e.[رقم العميل] END) AS [العملاء الموالون] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[قناة الاكتساب] ORDER BY [العملاء الموالون] DESC",
+          "xKey": "قناة الاكتساب",
+          "yKey": "العملاء الموالون",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بحث طبيعي",
+              "بحث مدفوع",
+              "تواصل اجتماعي",
+              "بريد إلكتروني",
+              "تسويق بالعمولة",
+              "وسائط التجزئة"
+            ],
+            "series": [
+              [
+                690,
+                520,
+                420,
+                390,
+                270,
+                120
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الأيام حتى الشراء الثاني حسب قناة الاكتساب",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH r AS (SELECT [رقم العميل], [قناة الاكتساب], [تاريخ الحدث], ROW_NUMBER() OVER (PARTITION BY [رقم العميل] ORDER BY [تاريخ الحدث]) AS rn FROM {events}), s AS (SELECT [رقم العميل], MAX([قناة الاكتساب]) AS [قناة الاكتساب], MIN(CASE WHEN rn = 1 THEN [تاريخ الحدث] END) AS d1, MIN(CASE WHEN rn = 2 THEN [تاريخ الحدث] END) AS d2 FROM r GROUP BY [رقم العميل]) SELECT [قناة الاكتساب] AS [قناة الاكتساب], AVG(1.0 * DATEDIFF(day, d1, d2)) AS [متوسط الأيام] FROM s WHERE d2 IS NOT NULL GROUP BY [قناة الاكتساب] ORDER BY [متوسط الأيام]",
+          "xKey": "قناة الاكتساب",
+          "yKey": "متوسط الأيام",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "بريد إلكتروني",
+              "بحث طبيعي",
+              "تسويق بالعمولة",
+              "بحث مدفوع",
+              "تواصل اجتماعي",
+              "وسائط التجزئة"
+            ],
+            "series": [
+              [
+                38.2,
+                41.5,
+                42.9,
+                44.7,
+                46.3,
+                49.8
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "صافي الإيراد حسب مستوى الولاء",
+          "type": "bar",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT [مستوى الولاء] AS [مستوى الولاء], SUM([صافي الإيراد]) AS [صافي الإيراد] FROM {events} GROUP BY [مستوى الولاء] ORDER BY [صافي الإيراد] DESC",
+          "xKey": "مستوى الولاء",
+          "yKey": "صافي الإيراد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "ذهبي",
+              "فضي",
+              "برونزي"
+            ],
+            "series": [
+              [
+                11.8,
+                9.6,
+                2.9
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "صافي الإيراد لكل عميل حسب دورة الفوترة",
+          "type": "bar",
+          "span": 4,
+          "table": "events",
+          "sql": "SELECT [دورة الفوترة] AS [دورة الفوترة], SUM([صافي الإيراد]) / NULLIF(COUNT(DISTINCT [رقم العميل]), 0) AS [الإيراد لكل عميل] FROM {events} GROUP BY [دورة الفوترة] ORDER BY [الإيراد لكل عميل] DESC",
+          "xKey": "دورة الفوترة",
+          "yKey": "الإيراد لكل عميل",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "سنوية",
+              "لمرة واحدة",
+              "شهرية"
+            ],
+            "series": [
+              [
+                6680,
+                1240,
+                610
+              ]
+            ],
+            "unit": "$"
+          }
+        },
+        {
+          "title": "إيراد العملاء الموالين حسب قناة البيع",
+          "type": "bar",
+          "span": 4,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 20 e.[قناة البيع] AS [قناة البيع], SUM(CASE WHEN c.n >= 5 THEN e.[صافي الإيراد] ELSE 0 END) AS [إيراد الموالين] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[قناة البيع] ORDER BY [إيراد الموالين] DESC",
+          "xKey": "قناة البيع",
+          "yKey": "إيراد الموالين",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "البيع المباشر",
+              "الموزع",
+              "السوق الإلكتروني",
+              "الشريك"
+            ],
+            "series": [
+              [
+                9.6,
+                4.2,
+                2.9,
+                2.2,
+                2.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة تكرار الشراء حسب رمز الخصم",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 10 e.[رمز الخصم] AS [رمز الخصم], 100.0 * COUNT(DISTINCT CASE WHEN c.n >= 2 THEN e.[رقم العميل] END) / NULLIF(COUNT(DISTINCT e.[رقم العميل]), 0) AS [نسبة تكرار الشراء] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] WHERE e.[رمز الخصم] IS NOT NULL GROUP BY e.[رمز الخصم] ORDER BY [نسبة تكرار الشراء] DESC",
+          "xKey": "رمز الخصم",
+          "yKey": "نسبة تكرار الشراء",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "رمز الولاء",
+              "رمز الترحيب",
+              "رمز الموسم",
+              "رمز التوفير",
+              "رمز الطلاب"
+            ],
+            "series": [
+              [
+                94.1,
+                92.6,
+                91.8,
+                90.4,
+                86.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "العملاء الموالون حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 20 e.[الدولة] AS [الدولة], COUNT(DISTINCT CASE WHEN c.n >= 5 THEN e.[رقم العميل] END) AS [العملاء الموالون] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[الدولة] ORDER BY [العملاء الموالون] DESC",
+          "xKey": "الدولة",
+          "yKey": "العملاء الموالون",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                740,
+                380,
+                250,
+                240,
+                190,
+                170
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر المنتجات شراءً لدى العملاء الموالين",
+          "type": "bar",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], COUNT(*) AS n, SUM([صافي الإيراد]) AS rev FROM {events} GROUP BY [رقم العميل]) SELECT TOP 20 e.[المنتج] AS [المنتج], SUM(CASE WHEN c.n >= 5 THEN 1 ELSE 0 END) AS [مرات الشراء] FROM {events} e JOIN c ON c.[رقم العميل] = e.[رقم العميل] GROUP BY e.[المنتج] ORDER BY [مرات الشراء] DESC",
+          "xKey": "المنتج",
+          "yKey": "مرات الشراء",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و",
+              "المنتج ز",
+              "المنتج ح"
+            ],
+            "series": [
+              [
+                412,
+                398,
+                391,
+                377,
+                364,
+                352,
+                341,
+                330
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة العملاء الذين طلبوا استردادًا",
+          "type": "pie",
+          "span": 6,
+          "table": "events",
+          "sql": "WITH c AS (SELECT [رقم العميل], MAX(CASE WHEN [مسترد] = N'نعم' THEN 1 ELSE 0 END) AS rf FROM {events} GROUP BY [رقم العميل]) SELECT CASE WHEN rf = 1 THEN N'طلب استردادًا' ELSE N'لم يطلب استردادًا' END AS label, COUNT(*) AS value FROM c GROUP BY rf ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "لم يطلب استردادًا",
+              "طلب استردادًا"
+            ],
+            "values": [
+              2590,
+              690
+            ]
+          }
+        },
+        {
+          "title": "أعلى العملاء حسب صافي الإيراد",
+          "type": "table",
+          "span": 12,
+          "table": "events",
+          "sql": "SELECT TOP 15 [رقم العميل] AS [العميل], MAX([شريحة العميل]) AS [الشريحة], MAX([الدولة]) AS [الدولة], MAX([مستوى الولاء]) AS [مستوى الولاء], COUNT(*) AS [المعاملات], SUM([صافي الإيراد]) AS [صافي الإيراد], SUM([صافي الإيراد]) / NULLIF(COUNT(*), 0) AS [متوسط قيمة المعاملة], MAX([تاريخ الحدث]) AS [آخر شراء], DATEDIFF(day, MAX([تاريخ الحدث]), (SELECT MAX([تاريخ الحدث]) FROM {events})) AS [أيام منذ آخر شراء] FROM {events} GROUP BY [رقم العميل] ORDER BY [صافي الإيراد] DESC",
+          "sample": {
+            "columns": [
+              [
+                "العميل",
+                "text"
+              ],
+              [
+                "الشريحة",
+                "text"
+              ],
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "مستوى الولاء",
+                "text"
+              ],
+              [
+                "المعاملات",
+                "number"
+              ],
+              [
+                "صافي الإيراد",
+                "number"
+              ],
+              [
+                "متوسط قيمة المعاملة",
+                "number"
+              ],
+              [
+                "آخر شراء",
+                "date"
+              ],
+              [
+                "أيام منذ آخر شراء",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العميل 0142",
+                "مستهلك",
+                "الدولة أ",
+                "ذهبي",
+                "18",
+                "34,620",
+                "1,923",
+                "2025-04-22",
+                "6"
+              ],
+              [
+                "العميل 0871",
+                "مستهلك",
+                "الدولة ج",
+                "ذهبي",
+                "21",
+                "31,480",
+                "1,499",
+                "2025-04-18",
+                "10"
+              ],
+              [
+                "العميل 1305",
+                "منشأة صغيرة ومتوسطة",
+                "الدولة ب",
+                "ذهبي",
+                "16",
+                "29,870",
+                "1,867",
+                "2025-04-09",
+                "19"
+              ],
+              [
+                "العميل 0466",
+                "مكتب منزلي",
+                "الدولة د",
+                "فضي",
+                "14",
+                "27,940",
+                "1,996",
+                "2025-03-30",
+                "29"
+              ],
+              [
+                "العميل 2217",
+                "مستهلك",
+                "الدولة هـ",
+                "فضي",
+                "19",
+                "26,310",
+                "1,385",
+                "2025-04-25",
+                "3"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

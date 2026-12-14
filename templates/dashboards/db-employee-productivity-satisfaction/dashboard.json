@@ -1,0 +1,1267 @@
+{
+  "id": "db-employee-productivity-satisfaction",
+  "category": "hr",
+  "name": "إنتاجية الموظفين ورضاهم وعوامل الأداء",
+  "nameEn": "Employee Productivity, Satisfaction and Performance Drivers",
+  "description": "متوسط درجة الأداء والرضا والمشاريع المنجزة وساعات العمل والعمل الإضافي والتدريب والإجازات المرضية، وأثر الراتب وحجم الفريق والعمل عن بعد وساعات العمل والأقدمية والتعليم والعمر على الأداء والرضا والإنتاجية، والترقيات حسب المسمى",
+  "descriptionEn": "Average performance and satisfaction scores, projects completed, weekly and overtime hours, training and sick days, and how salary, team size, remote work, working hours, tenure, education and age affect performance, satisfaction and output, with promotions by job title",
+  "similar": [
+    "db-employee-performance-engagement"
+  ],
+  "tables": [
+    {
+      "key": "employees",
+      "name": "سجل أداء الموظفين",
+      "grain": "صف لكل موظف بآخر قياس لأدائه ورضاه وعبء عمله",
+      "columns": [
+        {
+          "name": "رقم الموظف",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الموظف في نظام الموارد البشرية."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "concept": "gender",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "أخرى"
+          ],
+          "note": "جنس الموظف."
+        },
+        {
+          "name": "العمر",
+          "type": "number",
+          "note": "عمر الموظف بالسنوات."
+        },
+        {
+          "name": "المؤهل التعليمي",
+          "type": "text",
+          "values": [
+            "ثانوية",
+            "بكالوريوس",
+            "ماجستير",
+            "دكتوراه"
+          ],
+          "note": "أعلى مؤهل دراسي."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "note": "القسم الذي يعمل به الموظف."
+        },
+        {
+          "name": "المسمى الوظيفي",
+          "type": "text",
+          "note": "المسمى الوظيفي الحالي."
+        },
+        {
+          "name": "تاريخ التعيين",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ مباشرة الموظف للعمل."
+        },
+        {
+          "name": "حالة الموظف",
+          "type": "text",
+          "values": [
+            "نشط",
+            "مستقيل"
+          ],
+          "note": "حالة الموظف وقت التصدير."
+        },
+        {
+          "name": "الراتب الشهري",
+          "type": "number",
+          "concept": "cost",
+          "note": "الراتب الشهري الإجمالي بعملة البيانات."
+        },
+        {
+          "name": "درجة الأداء",
+          "type": "number",
+          "note": "آخر تقييم أداء من 1 إلى 5 كما يسجّله نظام التقييم."
+        },
+        {
+          "name": "درجة الرضا",
+          "type": "number",
+          "note": "درجة الرضا الوظيفي من 1 إلى 5 من آخر استبيان."
+        },
+        {
+          "name": "عدد المشاريع المنجزة",
+          "type": "number",
+          "note": "عدد المشاريع التي أنجزها الموظف في فترة القياس."
+        },
+        {
+          "name": "ساعات العمل الأسبوعية",
+          "type": "number",
+          "concept": "hours",
+          "note": "متوسط ساعات العمل في الأسبوع."
+        },
+        {
+          "name": "ساعات العمل الإضافي",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل الإضافي في الشهر."
+        },
+        {
+          "name": "ساعات التدريب",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات التدريب التي حضرها الموظف خلال العام."
+        },
+        {
+          "name": "أيام الإجازة المرضية",
+          "type": "number",
+          "note": "عدد أيام الإجازة المرضية خلال العام."
+        },
+        {
+          "name": "عدد الترقيات",
+          "type": "number",
+          "note": "عدد الترقيات التي حصل عليها الموظف."
+        },
+        {
+          "name": "نسبة العمل عن بعد",
+          "type": "number",
+          "note": "نسبة أيام العمل عن بعد (0 حضوري بالكامل، 100 عن بعد بالكامل)."
+        },
+        {
+          "name": "حجم الفريق",
+          "type": "number",
+          "note": "عدد أعضاء الفريق الذي ينتمي إليه الموظف."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "القسم",
+      "table": "employees",
+      "column": "القسم"
+    },
+    {
+      "label": "المسمى الوظيفي",
+      "table": "employees",
+      "column": "المسمى الوظيفي"
+    },
+    {
+      "label": "المؤهل التعليمي",
+      "table": "employees",
+      "column": "المؤهل التعليمي"
+    },
+    {
+      "label": "الجنس",
+      "table": "employees",
+      "column": "الجنس"
+    },
+    {
+      "label": "حالة الموظف",
+      "table": "employees",
+      "column": "حالة الموظف"
+    },
+    {
+      "label": "تاريخ التعيين",
+      "table": "employees",
+      "column": "تاريخ التعيين"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "عدد الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'عدد الموظفين' AS label, COUNT(DISTINCT [رقم الموظف]) AS value FROM {employees}",
+          "sample": {
+            "value": "4,860"
+          }
+        },
+        {
+          "title": "متوسط درجة الأداء",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط درجة الأداء' AS label, CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "3.12"
+          }
+        },
+        {
+          "title": "متوسط درجة الرضا",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط درجة الرضا' AS label, CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "3.38"
+          }
+        },
+        {
+          "title": "متوسط المشاريع المنجزة",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط المشاريع المنجزة' AS label, CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) AS value FROM {employees}",
+          "sample": {
+            "value": "21.6"
+          }
+        },
+        {
+          "title": "متوسط ساعات العمل الأسبوعية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط ساعات العمل الأسبوعية' AS label, CAST(AVG([ساعات العمل الأسبوعية]) AS decimal(6,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "43.7",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط ساعات العمل الإضافي",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط ساعات العمل الإضافي' AS label, CAST(AVG([ساعات العمل الإضافي]) AS decimal(6,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "11.8",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط ساعات التدريب",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط ساعات التدريب' AS label, CAST(AVG([ساعات التدريب]) AS decimal(6,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "38.4",
+            "unit": "ساعة"
+          }
+        },
+        {
+          "title": "متوسط أيام الإجازة المرضية",
+          "type": "kpi",
+          "span": 3,
+          "table": "employees",
+          "sql": "SELECT N'متوسط أيام الإجازة المرضية' AS label, CAST(AVG([أيام الإجازة المرضية]) AS decimal(6,1)) AS value FROM {employees}",
+          "sample": {
+            "value": "5.6",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "توزيع الموظفين حسب درجة الأداء",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) N'الدرجة ' + CAST(CAST(ROUND([درجة الأداء], 0) AS int) AS nvarchar(10)) AS label, COUNT(*) AS value FROM {employees} GROUP BY CAST(ROUND([درجة الأداء], 0) AS int) ORDER BY CAST(ROUND([درجة الأداء], 0) AS int)",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الدرجة 1",
+              "الدرجة 2",
+              "الدرجة 3",
+              "الدرجة 4",
+              "الدرجة 5"
+            ],
+            "values": [
+              486,
+              874,
+              1505,
+              1293,
+              702
+            ]
+          }
+        },
+        {
+          "title": "توزيع الموظفين حسب مستوى الرضا",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [درجة الرضا] < 2.5 THEN N'منخفض' WHEN [درجة الرضا] < 4 THEN N'متوسط' ELSE N'مرتفع' END AS label, COUNT(*) AS value FROM {employees} GROUP BY CASE WHEN [درجة الرضا] < 2.5 THEN N'منخفض' WHEN [درجة الرضا] < 4 THEN N'متوسط' ELSE N'مرتفع' END ORDER BY MIN([درجة الرضا])",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "منخفض",
+              "متوسط",
+              "مرتفع"
+            ],
+            "values": [
+              1068,
+              2236,
+              1556
+            ]
+          }
+        },
+        {
+          "title": "متوسط الأداء والرضا حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [القسم] AS [القسم], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY [القسم] ORDER BY CAST(AVG([درجة الأداء]) AS decimal(6,2)) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "متوسط الأداء",
+              "label": "متوسط الأداء"
+            },
+            {
+              "key": "متوسط الرضا",
+              "label": "متوسط الرضا"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "العمليات",
+              "تقنية المعلومات",
+              "المالية",
+              "خدمة العملاء",
+              "المبيعات",
+              "التسويق"
+            ],
+            "series": [
+              [
+                3.31,
+                3.24,
+                3.18,
+                3.1,
+                3.05,
+                2.98,
+                2.94
+              ],
+              [
+                3.52,
+                3.41,
+                3.36,
+                3.3,
+                3.22,
+                3.35,
+                3.28
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط درجة الأداء حسب سنة التعيين",
+          "type": "line",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CAST(YEAR([تاريخ التعيين]) AS nvarchar(10)) AS [سنة التعيين], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY YEAR([تاريخ التعيين]) ORDER BY YEAR([تاريخ التعيين])",
+          "xKey": "سنة التعيين",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2018",
+              "2019",
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ],
+            "series": [
+              [
+                3.21,
+                3.17,
+                3.09,
+                3.14,
+                3.11,
+                3.06,
+                3.08
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "ملخص المسميات الوظيفية",
+          "type": "table",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP (15) [المسمى الوظيفي] AS [المسمى الوظيفي], COUNT(*) AS [عدد الموظفين], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا], CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) AS [متوسط المشاريع], CAST(AVG([الراتب الشهري]) AS decimal(12,0)) AS [متوسط الراتب الشهري] FROM {employees} GROUP BY [المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المسمى الوظيفي",
+                "text"
+              ],
+              [
+                "عدد الموظفين",
+                "number"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ],
+              [
+                "متوسط الرضا",
+                "number"
+              ],
+              [
+                "متوسط المشاريع",
+                "number"
+              ],
+              [
+                "متوسط الراتب الشهري",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أخصائي",
+                "742",
+                "3.08",
+                "3.41",
+                "21.2",
+                "6,180"
+              ],
+              [
+                "فني",
+                "718",
+                "3.02",
+                "3.29",
+                "22.4",
+                "5,240"
+              ],
+              [
+                "مهندس",
+                "705",
+                "3.21",
+                "3.36",
+                "21.9",
+                "7,960"
+              ],
+              [
+                "محلل",
+                "694",
+                "3.10",
+                "3.33",
+                "20.8",
+                "5,610"
+              ],
+              [
+                "مطوّر",
+                "681",
+                "3.16",
+                "3.44",
+                "22.1",
+                "6,720"
+              ],
+              [
+                "مستشار",
+                "672",
+                "3.13",
+                "3.39",
+                "21.0",
+                "7,340"
+              ],
+              [
+                "مدير",
+                "648",
+                "3.19",
+                "3.45",
+                "21.7",
+                "8,150"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "محركات الأداء",
+      "widgets": [
+        {
+          "title": "متوسط الأداء حسب فئة الراتب",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [الراتب الشهري] < 5000 THEN N'أقل من 5,000' WHEN [الراتب الشهري] < 6000 THEN N'5,000-5,999' WHEN [الراتب الشهري] < 7500 THEN N'6,000-7,499' ELSE N'7,500 فأكثر' END AS [فئة الراتب], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [الراتب الشهري] < 5000 THEN N'أقل من 5,000' WHEN [الراتب الشهري] < 6000 THEN N'5,000-5,999' WHEN [الراتب الشهري] < 7500 THEN N'6,000-7,499' ELSE N'7,500 فأكثر' END ORDER BY MIN([الراتب الشهري])",
+          "xKey": "فئة الراتب",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 5,000",
+              "5,000-5,999",
+              "6,000-7,499",
+              "7,500 فأكثر"
+            ],
+            "series": [
+              [
+                2.21,
+                2.84,
+                3.29,
+                3.86
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب حجم الفريق",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END AS [حجم الفريق], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END ORDER BY MIN([حجم الفريق])",
+          "xKey": "حجم الفريق",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صغير (1-5)",
+              "متوسط (6-10)",
+              "كبير (11-15)",
+              "كبير جدًا (16+)"
+            ],
+            "series": [
+              [
+                3.19,
+                3.12,
+                3.09,
+                3.04
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب ساعات العمل الأسبوعية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [ساعات العمل الأسبوعية] <= 40 THEN N'40 ساعة فأقل' WHEN [ساعات العمل الأسبوعية] <= 50 THEN N'41-50 ساعة' WHEN [ساعات العمل الأسبوعية] <= 60 THEN N'51-60 ساعة' ELSE N'أكثر من 60 ساعة' END AS [ساعات العمل الأسبوعية], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [ساعات العمل الأسبوعية] <= 40 THEN N'40 ساعة فأقل' WHEN [ساعات العمل الأسبوعية] <= 50 THEN N'41-50 ساعة' WHEN [ساعات العمل الأسبوعية] <= 60 THEN N'51-60 ساعة' ELSE N'أكثر من 60 ساعة' END ORDER BY MIN([ساعات العمل الأسبوعية])",
+          "xKey": "ساعات العمل الأسبوعية",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "40 ساعة فأقل",
+              "41-50 ساعة",
+              "51-60 ساعة",
+              "أكثر من 60 ساعة"
+            ],
+            "series": [
+              [
+                3.17,
+                3.13,
+                3.08,
+                3.01
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب نسبة العمل عن بعد",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [نسبة العمل عن بعد] <= 0 THEN N'حضوري بالكامل' WHEN [نسبة العمل عن بعد] < 50 THEN N'أقل من 50٪' WHEN [نسبة العمل عن بعد] < 100 THEN N'50٪ إلى أقل من 100٪' ELSE N'عن بعد بالكامل' END AS [نسبة العمل عن بعد], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [نسبة العمل عن بعد] <= 0 THEN N'حضوري بالكامل' WHEN [نسبة العمل عن بعد] < 50 THEN N'أقل من 50٪' WHEN [نسبة العمل عن بعد] < 100 THEN N'50٪ إلى أقل من 100٪' ELSE N'عن بعد بالكامل' END ORDER BY MIN([نسبة العمل عن بعد])",
+          "xKey": "نسبة العمل عن بعد",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حضوري بالكامل",
+              "أقل من 50٪",
+              "50٪ إلى أقل من 100٪",
+              "عن بعد بالكامل"
+            ],
+            "series": [
+              [
+                3.09,
+                3.16,
+                3.13,
+                3.06
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب المؤهل التعليمي",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المؤهل التعليمي] AS [المؤهل التعليمي], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY [المؤهل التعليمي] ORDER BY CAST(AVG([درجة الأداء]) AS decimal(6,2)) DESC",
+          "xKey": "المؤهل التعليمي",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ماجستير",
+              "دكتوراه",
+              "بكالوريوس",
+              "ثانوية"
+            ],
+            "series": [
+              [
+                3.22,
+                3.18,
+                3.11,
+                3.03
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END AS [الفئة العمرية], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [العمر] < 31 THEN N'30 فأقل' WHEN [العمر] < 41 THEN N'31-40' WHEN [العمر] < 51 THEN N'41-50' ELSE N'51 فأكثر' END ORDER BY MIN([العمر])",
+          "xKey": "الفئة العمرية",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "30 فأقل",
+              "31-40",
+              "41-50",
+              "51 فأكثر"
+            ],
+            "series": [
+              [
+                3.05,
+                3.14,
+                3.16,
+                3.11
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب ساعات العمل الإضافي",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [ساعات العمل الإضافي] <= 5 THEN N'0-5' WHEN [ساعات العمل الإضافي] <= 10 THEN N'6-10' WHEN [ساعات العمل الإضافي] <= 15 THEN N'11-15' WHEN [ساعات العمل الإضافي] <= 20 THEN N'16-20' WHEN [ساعات العمل الإضافي] <= 25 THEN N'21-25' ELSE N'أكثر من 25' END AS [ساعات العمل الإضافي], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CASE WHEN [ساعات العمل الإضافي] <= 5 THEN N'0-5' WHEN [ساعات العمل الإضافي] <= 10 THEN N'6-10' WHEN [ساعات العمل الإضافي] <= 15 THEN N'11-15' WHEN [ساعات العمل الإضافي] <= 20 THEN N'16-20' WHEN [ساعات العمل الإضافي] <= 25 THEN N'21-25' ELSE N'أكثر من 25' END ORDER BY MIN([ساعات العمل الإضافي])",
+          "xKey": "ساعات العمل الإضافي",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0-5",
+              "6-10",
+              "11-15",
+              "16-20",
+              "21-25",
+              "أكثر من 25"
+            ],
+            "series": [
+              [
+                3.14,
+                3.16,
+                3.12,
+                3.1,
+                3.07,
+                3.02
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب أيام الإجازة المرضية",
+          "type": "line",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CAST(CAST([أيام الإجازة المرضية] AS int) AS nvarchar(10)) AS [أيام الإجازة المرضية], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY CAST([أيام الإجازة المرضية] AS int) ORDER BY CAST([أيام الإجازة المرضية] AS int)",
+          "xKey": "أيام الإجازة المرضية",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "2",
+              "4",
+              "6",
+              "8",
+              "10",
+              "12",
+              "14"
+            ],
+            "series": [
+              [
+                3.24,
+                3.19,
+                3.15,
+                3.12,
+                3.08,
+                3.05,
+                3.01,
+                2.97
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الأداء حسب سنوات الخدمة",
+          "type": "line",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CAST(DATEDIFF(day, [تاريخ التعيين], CAST(GETDATE() AS date)) / 365 AS nvarchar(10)) AS [سنوات الخدمة], CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS [متوسط الأداء] FROM {employees} GROUP BY DATEDIFF(day, [تاريخ التعيين], CAST(GETDATE() AS date)) / 365 ORDER BY DATEDIFF(day, [تاريخ التعيين], CAST(GETDATE() AS date)) / 365",
+          "xKey": "سنوات الخدمة",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ],
+            "series": [
+              [
+                2.96,
+                3.02,
+                3.07,
+                3.1,
+                3.13,
+                3.15,
+                3.18,
+                3.2,
+                3.23
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الراتب الشهري حسب درجة الأداء",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) N'الدرجة ' + CAST(CAST(ROUND([درجة الأداء], 0) AS int) AS nvarchar(10)) AS [درجة الأداء], CAST(AVG([الراتب الشهري]) AS decimal(12,0)) AS [متوسط الراتب الشهري] FROM {employees} GROUP BY CAST(ROUND([درجة الأداء], 0) AS int) ORDER BY CAST(ROUND([درجة الأداء], 0) AS int)",
+          "xKey": "درجة الأداء",
+          "yKey": "متوسط الراتب الشهري",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدرجة 1",
+              "الدرجة 2",
+              "الدرجة 3",
+              "الدرجة 4",
+              "الدرجة 5"
+            ],
+            "series": [
+              [
+                4880,
+                5520,
+                6240,
+                7010,
+                7790
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "التدريب مقابل الأداء حسب المسمى الوظيفي",
+          "type": "scatter",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المسمى الوظيفي] AS label, CAST(AVG([ساعات التدريب]) AS decimal(8,1)) AS x, CAST(AVG([درجة الأداء]) AS decimal(6,2)) AS y FROM {employees} GROUP BY [المسمى الوظيفي] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "أخصائي",
+                36.2,
+                3.08
+              ],
+              [
+                "فني",
+                33.9,
+                3.02
+              ],
+              [
+                "مهندس",
+                41.5,
+                3.21
+              ],
+              [
+                "محلل",
+                35.1,
+                3.1
+              ],
+              [
+                "مطوّر",
+                39.8,
+                3.16
+              ],
+              [
+                "مستشار",
+                37.4,
+                3.13
+              ],
+              [
+                "مدير",
+                42.6,
+                3.19
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الرضا والإنتاجية والترقيات",
+      "widgets": [
+        {
+          "title": "متوسط الرضا حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المسمى الوظيفي] AS [المسمى الوظيفي], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY [المسمى الوظيفي] ORDER BY CAST(AVG([درجة الرضا]) AS decimal(6,2)) DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مدير",
+              "مطوّر",
+              "أخصائي",
+              "مستشار",
+              "مهندس",
+              "محلل",
+              "فني"
+            ],
+            "series": [
+              [
+                3.45,
+                3.44,
+                3.41,
+                3.39,
+                3.36,
+                3.33,
+                3.29
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب نسبة العمل عن بعد",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [نسبة العمل عن بعد] <= 0 THEN N'حضوري بالكامل' WHEN [نسبة العمل عن بعد] < 50 THEN N'أقل من 50٪' WHEN [نسبة العمل عن بعد] < 100 THEN N'50٪ إلى أقل من 100٪' ELSE N'عن بعد بالكامل' END AS [نسبة العمل عن بعد], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY CASE WHEN [نسبة العمل عن بعد] <= 0 THEN N'حضوري بالكامل' WHEN [نسبة العمل عن بعد] < 50 THEN N'أقل من 50٪' WHEN [نسبة العمل عن بعد] < 100 THEN N'50٪ إلى أقل من 100٪' ELSE N'عن بعد بالكامل' END ORDER BY MIN([نسبة العمل عن بعد])",
+          "xKey": "نسبة العمل عن بعد",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "حضوري بالكامل",
+              "أقل من 50٪",
+              "50٪ إلى أقل من 100٪",
+              "عن بعد بالكامل"
+            ],
+            "series": [
+              [
+                3.31,
+                3.44,
+                3.4,
+                3.27
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب ساعات العمل الأسبوعية",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [ساعات العمل الأسبوعية] <= 40 THEN N'40 ساعة فأقل' WHEN [ساعات العمل الأسبوعية] <= 50 THEN N'41-50 ساعة' WHEN [ساعات العمل الأسبوعية] <= 60 THEN N'51-60 ساعة' ELSE N'أكثر من 60 ساعة' END AS [ساعات العمل الأسبوعية], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY CASE WHEN [ساعات العمل الأسبوعية] <= 40 THEN N'40 ساعة فأقل' WHEN [ساعات العمل الأسبوعية] <= 50 THEN N'41-50 ساعة' WHEN [ساعات العمل الأسبوعية] <= 60 THEN N'51-60 ساعة' ELSE N'أكثر من 60 ساعة' END ORDER BY MIN([ساعات العمل الأسبوعية])",
+          "xKey": "ساعات العمل الأسبوعية",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "40 ساعة فأقل",
+              "41-50 ساعة",
+              "51-60 ساعة",
+              "أكثر من 60 ساعة"
+            ],
+            "series": [
+              [
+                3.49,
+                3.4,
+                3.27,
+                3.12
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب فئة الراتب",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [الراتب الشهري] < 5000 THEN N'أقل من 5,000' WHEN [الراتب الشهري] < 6000 THEN N'5,000-5,999' WHEN [الراتب الشهري] < 7500 THEN N'6,000-7,499' ELSE N'7,500 فأكثر' END AS [فئة الراتب], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY CASE WHEN [الراتب الشهري] < 5000 THEN N'أقل من 5,000' WHEN [الراتب الشهري] < 6000 THEN N'5,000-5,999' WHEN [الراتب الشهري] < 7500 THEN N'6,000-7,499' ELSE N'7,500 فأكثر' END ORDER BY MIN([الراتب الشهري])",
+          "xKey": "فئة الراتب",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "أقل من 5,000",
+              "5,000-5,999",
+              "6,000-7,499",
+              "7,500 فأكثر"
+            ],
+            "series": [
+              [
+                3.18,
+                3.31,
+                3.44,
+                3.53
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب حجم الفريق",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END AS [حجم الفريق], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END ORDER BY MIN([حجم الفريق])",
+          "xKey": "حجم الفريق",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صغير (1-5)",
+              "متوسط (6-10)",
+              "كبير (11-15)",
+              "كبير جدًا (16+)"
+            ],
+            "series": [
+              [
+                3.46,
+                3.39,
+                3.34,
+                3.29
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الرضا حسب ساعات العمل الإضافي",
+          "type": "line",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT TOP (31) CAST(CAST([ساعات العمل الإضافي] AS int) AS nvarchar(10)) AS [ساعات العمل الإضافي], CAST(AVG([درجة الرضا]) AS decimal(6,2)) AS [متوسط الرضا] FROM {employees} GROUP BY CAST([ساعات العمل الإضافي] AS int) ORDER BY CAST([ساعات العمل الإضافي] AS int)",
+          "xKey": "ساعات العمل الإضافي",
+          "yKey": "متوسط الرضا",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "5",
+              "10",
+              "15",
+              "20",
+              "25",
+              "30"
+            ],
+            "series": [
+              [
+                3.52,
+                3.47,
+                3.41,
+                3.36,
+                3.29,
+                3.21,
+                3.14
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الموظفون حسب عدد الترقيات",
+          "type": "pie",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT CASE WHEN [عدد الترقيات] = 0 THEN N'بلا ترقية' WHEN [عدد الترقيات] = 1 THEN N'ترقية واحدة' ELSE N'أكثر من ترقية' END AS label, COUNT(*) AS value FROM {employees} GROUP BY CASE WHEN [عدد الترقيات] = 0 THEN N'بلا ترقية' WHEN [عدد الترقيات] = 1 THEN N'ترقية واحدة' ELSE N'أكثر من ترقية' END ORDER BY MIN([عدد الترقيات])",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "بلا ترقية",
+              "ترقية واحدة",
+              "أكثر من ترقية"
+            ],
+            "values": [
+              1734,
+              1702,
+              1424
+            ]
+          }
+        },
+        {
+          "title": "متوسط المشاريع المنجزة حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [القسم] AS [القسم], CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) AS [متوسط المشاريع] FROM {employees} GROUP BY [القسم] ORDER BY CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) DESC",
+          "xKey": "القسم",
+          "yKey": "متوسط المشاريع",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المبيعات",
+              "التسويق",
+              "تقنية المعلومات",
+              "خدمة العملاء",
+              "الهندسة",
+              "المالية",
+              "العمليات"
+            ],
+            "series": [
+              [
+                22.9,
+                22.4,
+                21.9,
+                21.6,
+                21.3,
+                20.8,
+                20.4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط المشاريع المنجزة حسب حجم الفريق",
+          "type": "bar",
+          "span": 6,
+          "table": "employees",
+          "sql": "SELECT TOP (20) CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END AS [حجم الفريق], CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) AS [متوسط المشاريع] FROM {employees} GROUP BY CASE WHEN [حجم الفريق] <= 5 THEN N'صغير (1-5)' WHEN [حجم الفريق] <= 10 THEN N'متوسط (6-10)' WHEN [حجم الفريق] <= 15 THEN N'كبير (11-15)' ELSE N'كبير جدًا (16+)' END ORDER BY MIN([حجم الفريق])",
+          "xKey": "حجم الفريق",
+          "yKey": "متوسط المشاريع",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "صغير (1-5)",
+              "متوسط (6-10)",
+              "كبير (11-15)",
+              "كبير جدًا (16+)"
+            ],
+            "series": [
+              [
+                21.2,
+                21.5,
+                21.9,
+                22.3
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط المشاريع المنجزة حسب عدد الترقيات",
+          "type": "bar",
+          "span": 4,
+          "table": "employees",
+          "sql": "SELECT TOP (10) CAST(CAST([عدد الترقيات] AS int) AS nvarchar(10)) AS [عدد الترقيات], CAST(AVG([عدد المشاريع المنجزة]) AS decimal(8,2)) AS [متوسط المشاريع] FROM {employees} GROUP BY CAST([عدد الترقيات] AS int) ORDER BY CAST([عدد الترقيات] AS int)",
+          "xKey": "عدد الترقيات",
+          "yKey": "متوسط المشاريع",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2"
+            ],
+            "series": [
+              [
+                21.1,
+                21.7,
+                22.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الترقية حسب المسمى الوظيفي",
+          "type": "bar",
+          "span": 8,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [المسمى الوظيفي] AS [المسمى الوظيفي], CAST(100.0 * SUM(CASE WHEN [عدد الترقيات] > 0 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(6,2)) AS [نسبة الترقية] FROM {employees} GROUP BY [المسمى الوظيفي] ORDER BY [نسبة الترقية] DESC",
+          "xKey": "المسمى الوظيفي",
+          "yKey": "نسبة الترقية",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مدير",
+              "مهندس",
+              "مطوّر",
+              "مستشار",
+              "أخصائي",
+              "محلل",
+              "فني"
+            ],
+            "series": [
+              [
+                67.8,
+                66.1,
+                65.4,
+                64.2,
+                63.5,
+                62.9,
+                61.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الأداء للنشطين والمستقيلين حسب القسم",
+          "type": "bar",
+          "span": 12,
+          "table": "employees",
+          "sql": "SELECT TOP (20) [القسم] AS [القسم], CAST(AVG(CASE WHEN [حالة الموظف] = N'نشط' THEN [درجة الأداء] END) AS decimal(6,2)) AS [النشطون], CAST(AVG(CASE WHEN [حالة الموظف] = N'مستقيل' THEN [درجة الأداء] END) AS decimal(6,2)) AS [المستقيلون] FROM {employees} GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "النشطون",
+              "label": "النشطون"
+            },
+            {
+              "key": "المستقيلون",
+              "label": "المستقيلون"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الهندسة",
+              "العمليات",
+              "تقنية المعلومات",
+              "المالية",
+              "خدمة العملاء",
+              "المبيعات",
+              "التسويق"
+            ],
+            "series": [
+              [
+                3.33,
+                3.26,
+                3.2,
+                3.12,
+                3.07,
+                3.01,
+                2.96
+              ],
+              [
+                3.11,
+                3.06,
+                3.02,
+                2.94,
+                2.91,
+                2.8,
+                2.77
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    }
+  ]
+}
