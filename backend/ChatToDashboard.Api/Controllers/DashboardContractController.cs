@@ -241,7 +241,10 @@ public class DashboardContractController : ControllerBase
                 {
                     key = t.Key, linked = s is not null, mode = s?.Mode,
                     sourceTable = s?.SourceTable, sourceName = s?.SourceName,
-                    mapping = s?.Mapping(), rows = s?.Rows ?? 0, filledAt = s?.FilledAt, updatedBy = s?.UpdatedBy,
+                    mapping = s?.Mapping(), rows = s?.Rows ?? 0,
+                    // كل مصادر الجدول (الأول هو sourceTable): صفوف الملفات تجتمع تحت بعضها
+                    allSources = s?.Sources().Select(x => new { sourceTable = x.Table, sourceName = x.Name, mapping = x.Mapping, rows = x.Rows }),
+                    filledAt = s?.FilledAt, updatedBy = s?.UpdatedBy,
                     values = values.GetValueOrDefault(t.Key),
                     suggested = sug is null || sug.SourceTable is null ? null : new { sourceTable = sug.SourceTable, mapping = sug.Mapping, matched = sug.Matched },
                 };
@@ -259,12 +262,11 @@ public class DashboardContractController : ControllerBase
         var terms = ContractValues.Terms(contract);
         foreach (var link in saved.Where(l => !l.IsManual && l.SourceTable is not null && l.TemplateId == contract.Id))
         {
-            var mapping = link.Mapping();
             var maps = link.ValueMaps();
             var list = new List<object>();
             foreach (var ((key, column), set) in terms)
             {
-                if (key != link.TableKey || mapping.GetValueOrDefault(column) is null) continue;
+                if (key != link.TableKey || !link.HasColumn(column)) continue;
                 List<string> present;
                 try { present = await _store.DistinctAsync(link, column, DashboardContractService.MaxValuesPerColumn, ct); }
                 catch (System.Data.Common.DbException) { continue; }
@@ -362,20 +364,8 @@ public class DashboardContractController : ControllerBase
         // اختيار جدول مصدر بلا ربط أعمدة = الربط المقترح على هذا الجدول.
         var requested = request?.Mapping;
         if (source is not null && requested is null) requested = await _apply.SuggestMappingAsync(entry, contract, table, source, ct);
-        var mapping = new Dictionary<string, string?>();
-        foreach (var col in table.Columns)
-        {
-            string? v = null;
-            if (source is not null && requested is not null && requested.TryGetValue(col.Name, out var want) && !string.IsNullOrWhiteSpace(want))
-            {
-                var sc = source.Columns.FirstOrDefault(c => string.Equals(c.Name, want, StringComparison.OrdinalIgnoreCase));
-                if (sc is null) return BadRequest(new { error = $"العمود «{want}» غير موجود في «{source.Name}»." });
-                if (!ContractMatcher.Compatible(col.Type, sc.Kind))
-                    return BadRequest(new { error = $"العمود «{sc.Name}» نصّي ولا يصلح للعمود الرقمي «{col.Name}»." });
-                v = sc.Name;
-            }
-            mapping[col.Name] = v;
-        }
+        var (mapping, mapError) = CleanMapping(table, source, requested);
+        if (mapError is not null) return BadRequest(new { error = mapError });
         var existing = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
         var org = string.IsNullOrWhiteSpace(entry.EntityId) ? null : (await _entities.FindByIdAsync(entry.EntityId!, ct))?.OrganizationId;
         try
@@ -387,9 +377,102 @@ public class DashboardContractController : ControllerBase
             // كل تغيير في صفحة البيانات يعيد حساب عناصر اللوحة منها فورًا.
             var applied = await _apply.ApplyAsync(entry, contract, ct);
             return Ok(new { key, sourceTable = t.SourceTable, sourceName = t.SourceName, mapping = t.Mapping(), rows = t.Rows, filledAt = t.FilledAt,
+                allSources = t.Sources().Select(x => new { sourceTable = x.Table, sourceName = x.Name, mapping = x.Mapping, rows = x.Rows }),
                 valueWarning, apply = ApplyDto(applied) });
         }
         catch (System.Data.Common.DbException ex) { return StatusCode(500, new { error = "تعذّر ملء الجدول من المصدر: " + ex.Message }); }
+    }
+
+    /// <summary>ربط أعمدة العقد بأعمدة مصدر بعد التحقق: العمود موجود في المصدر ونوعه يصلح.</summary>
+    private static (Dictionary<string, string?> Mapping, string? Error) CleanMapping(TemplateDataTable table, ContractSourceTable? source, Dictionary<string, string?>? requested)
+    {
+        var mapping = new Dictionary<string, string?>();
+        foreach (var col in table.Columns)
+        {
+            string? v = null;
+            if (source is not null && requested is not null && requested.TryGetValue(col.Name, out var want) && !string.IsNullOrWhiteSpace(want))
+            {
+                var sc = source.Columns.FirstOrDefault(c => string.Equals(c.Name, want, StringComparison.OrdinalIgnoreCase));
+                if (sc is null) return (mapping, $"العمود «{want}» غير موجود في «{source.Name}».");
+                if (!ContractMatcher.Compatible(col.Type, sc.Kind))
+                    return (mapping, $"العمود «{sc.Name}» نصّي ولا يصلح للعمود الرقمي «{col.Name}».");
+                v = sc.Name;
+            }
+            mapping[col.Name] = v;
+        }
+        return (mapping, null);
+    }
+
+    // ---- أكثر من مصدر لجدول واحد: صفوف الملفات تجتمع تحت بعضها، ولكل ملف ربط أعمدته ----
+
+    /// <summary>يضيف ملفًا مصدرًا آخر لجدول العقد (بربط مقترح إن لم يُرسل) ويعيد الملء من كل المصادر.</summary>
+    [HttpPost("tables/{key}/sources")]
+    public Task<IActionResult> AddSource(string historyId, string key, [FromBody] DashboardContractMapRequest request, CancellationToken ct) =>
+        EditSourcesAsync(historyId, key, ct, async (entry, contract, table, list, candidates) =>
+        {
+            var source = candidates.FirstOrDefault(c => string.Equals(c.Table, request?.SourceTable, StringComparison.OrdinalIgnoreCase));
+            if (source is null) return "جدول المصدر غير متاح لهذه اللوحة.";
+            if (list.Any(x => string.Equals(x.Table, source.Table, StringComparison.OrdinalIgnoreCase))) return $"«{source.Name}» مضاف مصدرًا لهذا الجدول بالفعل.";
+            if (list.Count >= MaxSourcesPerTable) return $"الحد الأقصى {MaxSourcesPerTable} مصادر للجدول الواحد.";
+            var requested = request.Mapping ?? await _apply.SuggestMappingAsync(entry, contract, table, source, ct);
+            var (mapping, err) = CleanMapping(table, source, requested);
+            if (err is not null) return err;
+            list.Add(new ContractTableSource(source.Table, source.Name, mapping));
+            return null;
+        });
+
+    /// <summary>يعدّل ربط أعمدة مصدر بعينه (بترتيبه بين مصادر الجدول، 0 = الأول) ويعيد الملء.</summary>
+    [HttpPut("tables/{key}/sources/{index:int}")]
+    public Task<IActionResult> UpdateSource(string historyId, string key, int index, [FromBody] DashboardContractMapRequest request, CancellationToken ct) =>
+        EditSourcesAsync(historyId, key, ct, (entry, contract, table, list, candidates) =>
+        {
+            if (index < 0 || index >= list.Count) return Task.FromResult<string?>("المصدر غير موجود.");
+            var source = candidates.FirstOrDefault(c => string.Equals(c.Table, list[index].Table, StringComparison.OrdinalIgnoreCase));
+            if (source is null) return Task.FromResult<string?>("الملف لم يعد ضمن مصادر صاحب اللوحة.");
+            var (mapping, err) = CleanMapping(table, source, request?.Mapping ?? new());
+            if (err is not null) return Task.FromResult<string?>(err);
+            list[index] = list[index] with { Mapping = mapping };
+            return Task.FromResult<string?>(null);
+        });
+
+    /// <summary>يحذف مصدرًا من مصادر الجدول (حذف الأول يجعل التالي أولًا؛ حذف الأخير يترك الجدول بلا مصدر).</summary>
+    [HttpDelete("tables/{key}/sources/{index:int}")]
+    public Task<IActionResult> RemoveSource(string historyId, string key, int index, CancellationToken ct) =>
+        EditSourcesAsync(historyId, key, ct, (entry, contract, table, list, candidates) =>
+        {
+            if (index < 0 || index >= list.Count) return Task.FromResult<string?>("المصدر غير موجود.");
+            list.RemoveAt(index);
+            return Task.FromResult<string?>(null);
+        });
+
+    internal const int MaxSourcesPerTable = 10;
+
+    private async Task<IActionResult> EditSourcesAsync(string historyId, string key, CancellationToken ct,
+        Func<DashboardHistoryEntry, TemplateDataContract, TemplateDataTable, List<ContractTableSource>, IReadOnlyList<ContractSourceTable>, Task<string?>> edit)
+    {
+        var (entry, canEdit) = await AccessAsync(historyId, ct);
+        if (entry is null) return NotFound(new { error = "غير موجود" });
+        if (!canEdit) return StatusCode(403, new { error = "لا تملك صلاحية تعديل بيانات هذه اللوحة." });
+        var contract = ContractOf(entry);
+        var table = contract?.Tables.FirstOrDefault(t => t.Key == key);
+        if (contract is null || table is null) return NotFound(new { error = "الجدول غير موجود في صفحة بيانات النموذج." });
+        var existing = (await _store.ListForHistoryAsync(historyId, ct)).FirstOrDefault(x => x.TableKey == key && x.TemplateId == contract.Id);
+        var list = existing?.Sources() ?? new List<ContractTableSource>();
+        var candidates = await _service.CandidateTablesAsync(entry, ct);
+        if (await edit(entry, contract, table, list, candidates) is { } error) return BadRequest(new { error });
+        var org = string.IsNullOrWhiteSpace(entry.EntityId) ? null : (await _entities.FindByIdAsync(entry.EntityId!, ct))?.OrganizationId;
+        try
+        {
+            var first = list.FirstOrDefault();
+            var t = await _store.SaveAndFillAsync(existing, historyId, entry.EntityId, org, contract.Id, table, first?.Table, first?.Name,
+                first?.Mapping ?? new(), await UserNameAsync(ct), ct, list.Skip(1).ToList());
+            var valueWarning = await _apply.MapValuesAsync(entry, contract, t, ct);
+            var applied = await _apply.ApplyAsync(entry, contract, ct);
+            return Ok(new { key, sourceTable = t.SourceTable, sourceName = t.SourceName, mapping = t.Mapping(), rows = t.Rows, filledAt = t.FilledAt,
+                allSources = t.Sources().Select(x => new { sourceTable = x.Table, sourceName = x.Name, mapping = x.Mapping, rows = x.Rows }),
+                valueWarning, apply = ApplyDto(applied) });
+        }
+        catch (System.Data.Common.DbException ex) { return StatusCode(500, new { error = "تعذّر ملء الجدول من المصادر: " + ex.Message }); }
     }
 
     /// <summary>يعيد ملء جدول العقد من مصدره بالربط المحفوظ (بعد تغيّر بيانات المصدر).</summary>

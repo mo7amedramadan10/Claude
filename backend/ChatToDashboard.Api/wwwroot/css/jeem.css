@@ -4726,7 +4726,6 @@ body.ff-full-on { overflow: hidden; }
 .jeem-scope .dd-tpl-applied ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; color: var(--ink-2, var(--ink)); }
 
 /* صفحة بيانات النموذج — الكتابة اليدوية (الخطوة 4) */
-#dash-data-modal .dd-tpl-src select#dd-tpl-upmode { min-height: 32px; min-width: 0; width: auto; max-width: 100%; }
 .jeem-scope .dd-tpl-table td.dd-tpl-edit { padding: 2px 3px; }
 .jeem-scope .dd-tpl-cell { width: 100%; min-width: 96px; min-height: 30px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px;
   background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-sm, 13px); }
@@ -5038,3 +5037,22 @@ body.is-datapage #dash-data-modal .dd-body > * { max-width: 1440px; width: 100%;
 
 /* انتظار حساب أرقام المعاينة التوضيحية (نفس أرقام «ابنِ بأرقام توضيحية») */
 .jeem-scope .gal-demo-wait { min-height: 280px; display: grid; place-items: center; }
+
+/* صفحة بيانات النموذج: أكثر من مصدر لجدول واحد، ونافذة السؤال وقت رفع Excel (2026-12-14) */
+#dash-data-modal .dd-tpl-srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; }
+#dash-data-modal .dd-tpl-srcchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2, var(--surface)); font-size: 13px; max-width: 100%; }
+#dash-data-modal .dd-tpl-srcchip small { color: var(--ink-3); }
+#dash-data-modal .dd-tpl-srcs select { min-width: 0; width: auto; max-width: 100%; min-height: 32px; }
+#dash-data-modal .dd-map-srcs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+#dash-data-modal .dd-map-src { min-height: 34px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; }
+#dash-data-modal .dd-map-src.on { border-color: var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 10%, var(--surface)); color: var(--ink); font-weight: 700; }
+dialog.dd-choice { width: min(460px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: var(--surface); color: var(--ink); font-family: var(--font, inherit); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog.dd-choice::backdrop { background: rgba(15, 23, 42, .45); }
+dialog.dd-choice h3 { margin: 0 0 6px; font-size: 17px; }
+dialog.dd-choice p { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; }
+dialog.dd-choice .dd-choice-opts { display: grid; gap: 8px; }
+dialog.dd-choice .dd-choice-opt { display: grid; gap: 4px; align-content: center; min-height: 0; height: auto; line-height: 1.5; text-align: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+dialog.dd-choice .dd-choice-opt:hover, dialog.dd-choice .dd-choice-opt:focus-visible { border-color: var(--brand-blue); outline: 2px solid color-mix(in srgb, var(--brand-blue) 35%, transparent); outline-offset: 1px; }
+dialog.dd-choice .dd-choice-opt.primary { border-color: var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 8%, var(--surface)); }
+dialog.dd-choice .dd-choice-opt small { color: var(--ink-3); font-size: 12.5px; }
+dialog.dd-choice .dd-choice-foot { display: flex; justify-content: flex-end; margin-top: 14px; }

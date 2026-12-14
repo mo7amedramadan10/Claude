@@ -274,7 +274,7 @@ public class AnalyticsTools
                     foreach (var t in dc)
                     {
                         var name = _contractData.DisplayName(t);
-                        var label = "بيانات النموذج: " + (t.SourceName ?? t.TableKey);
+                        var label = "بيانات النموذج: " + (t.SourceNames ?? t.TableKey);
                         tableFiles[name] = label;
                         tableFileLastUpdated[name] = t.FilledAt ?? t.UpdatedAt;
                         dashboardTables[name] = t.HistoryId;

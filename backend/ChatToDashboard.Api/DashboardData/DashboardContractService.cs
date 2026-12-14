@@ -62,7 +62,7 @@ public class DashboardContractService
             if (source is null) return reports;
             bool Same(string? a) => a is not null && (string.Equals(a, source, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(a[(a.IndexOf('.') + 1)..], source[(source.IndexOf('.') + 1)..], StringComparison.OrdinalIgnoreCase));
-            var links = (await _store.ListForEntityAsync(file.EntityId, ct)).Where(l => !l.IsManual && Same(l.SourceTable)).ToList();
+            var links = (await _store.ListForEntityAsync(file.EntityId, ct)).Where(l => !l.IsManual && l.Sources().Any(x => Same(x.Table))).ToList();
             foreach (var group in links.GroupBy(l => l.HistoryId))
             {
                 var entry = await _history.GetByIdAsync(group.Key, ct);
@@ -79,11 +79,20 @@ public class DashboardContractService
                             "الملف لم يعد ضمن مصادر صاحب اللوحة — بقيت البيانات السابقة.", link.Rows, Array.Empty<string>(), Array.Empty<string>(), 0, 0));
                         continue;
                     }
-                    var (mapping, remapped, lost) = await RemapAsync(entry, contract, table, link, src, file, ct);
+                    // الجدول قد يجمع أكثر من ملف: يُعاد ربط المصدر المطابق للملف وحده، وتبقى بقية المصادر كما هي
+                    var all = link.Sources();
+                    var remapped = new List<string>(); var lost = new List<string>();
+                    for (var i = 0; i < all.Count; i++)
+                    {
+                        if (!Same(all[i].Table)) continue;
+                        var (m, r, l) = await RemapAsync(entry, contract, table, all[i].Mapping, link.FilledAt, src, file, ct);
+                        all[i] = all[i] with { Table = src.Table, Name = src.Name, Mapping = m };
+                        remapped.AddRange(r); lost.AddRange(l);
+                    }
                     try
                     {
-                        var t = await _store.SaveAndFillAsync(link, entry.Id, entry.EntityId, link.OrganizationId, contract.Id, table, src.Table, src.Name,
-                            mapping, $"تحديث الملف «{src.Name}»", ct);
+                        var t = await _store.SaveAndFillAsync(link, entry.Id, entry.EntityId, link.OrganizationId, contract.Id, table, all[0].Table, all[0].Name,
+                            all[0].Mapping, $"تحديث الملف «{src.Name}»", ct, all.Skip(1).ToList());
                         await MapValuesAsync(entry, contract, t, ct);
                         reports.Add(new ContractFollowReport(entry.Id, entry.Question ?? "", table.Name, true, null, t.Rows, remapped, lost, 0, 0));
                     }
@@ -115,14 +124,13 @@ public class DashboardContractService
     /// (لا نداء موديل في التحديث العادي بلا تغيّر أعمدة). يعيد الربط وأسماء أعمدة العقد التي رُبطت من جديد والتي ضاع مقابلها.
     /// </summary>
     private async Task<(Dictionary<string, string?> Mapping, List<string> Remapped, List<string> Lost)> RemapAsync(DashboardHistoryEntry entry,
-        TemplateDataContract contract, TemplateDataTable table, DashboardContractTable link, ContractSourceTable src,
+        TemplateDataContract contract, TemplateDataTable table, Dictionary<string, string?> old, DateTime? filledAt, ContractSourceTable src,
         Repository.RepositoryFile file, CancellationToken ct)
     {
         var have = new HashSet<string>(src.Columns.Select(c => c.Name), StringComparer.OrdinalIgnoreCase);
-        var old = link.Mapping();
         var mapping = table.Columns.ToDictionary(c => c.Name, c => old.GetValueOrDefault(c.Name) is { } v && have.Contains(v) ? v : null);
         var gone = table.Columns.Where(c => old.GetValueOrDefault(c.Name) is { } v && !have.Contains(v)).Select(c => c.Name).ToList();
-        var schemaChanged = file.SchemaChangedAt is { } at && (link.FilledAt is null || at >= link.FilledAt.Value.AddSeconds(-5));
+        var schemaChanged = file.SchemaChangedAt is { } at && (filledAt is null || at >= filledAt.Value.AddSeconds(-5));
         var remapped = new List<string>();
         if (gone.Count > 0 || (schemaChanged && mapping.Values.Any(v => v is null)))
         {
@@ -167,12 +175,11 @@ public class DashboardContractService
         if (link.IsManual || link.SourceTable is null) return null;
         var table = contract.Tables.FirstOrDefault(t => t.Key == link.TableKey);
         if (table is null) return null;
-        var mapping = link.Mapping();
         var maps = link.ValueMaps();
         var ask = new Dictionary<string, (IReadOnlyCollection<string>, IReadOnlyList<string>)>(StringComparer.Ordinal);
         foreach (var ((key, column), terms) in ContractValues.Terms(contract))
         {
-            if (key != link.TableKey || !mapping.TryGetValue(column, out var src) || string.IsNullOrWhiteSpace(src)) continue;
+            if (key != link.TableKey || !link.HasColumn(column)) continue;
             List<string> values;
             try { values = await _store.DistinctAsync(link, column, MaxValuesPerColumn, ct); }
             catch (System.Data.Common.DbException ex) { _logger.LogWarning(ex, "تعذّرت قراءة قيم «{Column}»", column); continue; }
@@ -222,7 +229,7 @@ public class DashboardContractService
             if (link is not null && (link.SourceTable is not null || (link.IsManual && link.Rows > 0)))
             {
                 var mm = link.Mapping();
-                reports.Add(new ContractLinkReport(table.Key, table.Name, link.IsManual ? null : link.SourceName,
+                reports.Add(new ContractLinkReport(table.Key, table.Name, link.IsManual ? null : link.SourceNames,
                     link.IsManual ? table.Columns.Count : mm.Count(kv => kv.Value is not null), table.Columns.Count,
                     link.IsManual ? Array.Empty<string>() : table.Columns.Where(c => mm.GetValueOrDefault(c.Name) is null).Select(c => c.Name).ToList(), link.Rows));
                 continue;
@@ -328,8 +335,7 @@ public class DashboardContractService
         {
             // الجدول المكتوب يدويًا كل أعمدته متاحة للكتابة.
             if (links[key].IsManual) continue;
-            var map = links[key].Mapping();
-            if (!map.TryGetValue(column, out var src) || string.IsNullOrWhiteSpace(src))
+            if (!links[key].HasColumn(column))
             {
                 var name = contract.Tables.First(t => t.Key == key).Name;
                 return $"«{column}» غير موجود في مصدر «{name}» — اختر له عمودًا من «🗄️ البيانات».";
@@ -415,7 +421,7 @@ public class DashboardContractService
             var mainName = contract.Tables.FirstOrDefault(t => t.Key == cw.Table)?.Name ?? cw.Table;
             w["source"] = mainLink.IsManual
                 ? $"من صفحة بيانات النموذج: جدول «{mainName}» المكتوب يدويًا في اللوحة. محسوب بجملة النموذج نفسها بلا موديل."
-                : $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceName}». محسوب بجملة النموذج نفسها بلا موديل.";
+                : $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceNames}». محسوب بجملة النموذج نفسها بلا موديل.";
             w["data"] = JsonSerializer.SerializeToNode(rows.Select(r => ((IDictionary<string, object?>)r)
                 .ToDictionary(kv => kv.Key, kv => kv.Value)).ToList());
             SetOrRemove(w, "xKey", cw.XKey);
@@ -442,7 +448,7 @@ public class DashboardContractService
             if (!links.TryGetValue(f.Table, out var link) || !link.IsReady) continue;
             var col = contract.Tables.FirstOrDefault(t => t.Key == f.Table)?.Columns.FirstOrDefault(c => c.Name == f.Column);
             if (col is null || col.Type is not ("text" or "date" or "number")) continue;
-            if (!link.IsManual && (!link.Mapping().TryGetValue(f.Column, out var src) || string.IsNullOrWhiteSpace(src))) continue;
+            if (!link.HasColumn(f.Column)) continue;
             JsonObject fo;
             if (col.Type == "text")
             {

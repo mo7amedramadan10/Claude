@@ -52,7 +52,42 @@ public class DashboardContractTable
     public Dictionary<string, string?> Mapping() =>
         string.IsNullOrWhiteSpace(MappingJson) ? new() :
         (JsonSerializer.Deserialize<Dictionary<string, string?>>(MappingJson) ?? new());
+
+    /// <summary>JSON: المصادر الإضافية بعد المصدر الأول (جدول العقد قد تجتمع صفوفه من أكثر من ملف) — كل منها بربط أعمدته وعدد صفوفه.</summary>
+    public string? ExtraSourcesJson { get; set; }
+
+    public List<ContractTableSource> ExtraSources()
+    {
+        if (string.IsNullOrWhiteSpace(ExtraSourcesJson)) return new();
+        try { return JsonSerializer.Deserialize<List<ContractTableSource>>(ExtraSourcesJson) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+
+    /// <summary>كل مصادر الجدول بالترتيب (الأول هو المحفوظ في SourceTable)، وصفوف الأول = الإجمالي ناقص صفوف الإضافية.</summary>
+    public List<ContractTableSource> Sources()
+    {
+        var list = new List<ContractTableSource>();
+        if (SourceTable is null || IsManual) return list;
+        var extra = ExtraSources();
+        list.Add(new ContractTableSource(SourceTable, SourceName ?? SourceTable, Mapping(), Math.Max(0, Rows - extra.Sum(e => e.Rows))));
+        list.AddRange(extra);
+        return list;
+    }
+
+    /// <summary>هل لعمود العقد مقابل في أي مصدر (أو الجدول مكتوب يدويًا فكل أعمدته متاحة).</summary>
+    public bool HasColumn(string column) =>
+        IsManual || Sources().Any(s => s.Mapping.TryGetValue(column, out var v) && !string.IsNullOrWhiteSpace(v));
+
+    /// <summary>أسماء المصادر مجتمعة للعرض («المبيعات 2025، المبيعات 2026»).</summary>
+    public string? SourceNames => Sources() is { Count: > 0 } s ? string.Join("، ", s.Select(x => x.Name)) : null;
 }
+
+/// <summary>مصدر واحد من مصادر جدول العقد: جدول الملف واسمه وربط أعمدة العقد بأعمدته، وعدد الصفوف التي جاءت منه في آخر ملء.</summary>
+public record ContractTableSource(
+    [property: System.Text.Json.Serialization.JsonPropertyName("table")] string Table,
+    [property: System.Text.Json.Serialization.JsonPropertyName("name")] string Name,
+    [property: System.Text.Json.Serialization.JsonPropertyName("mapping")] Dictionary<string, string?> Mapping,
+    [property: System.Text.Json.Serialization.JsonPropertyName("rows")] long Rows = 0);
 
 /// <summary>عمود في جدول مصدر مرشّح، بنوعه ومعناه من طبقة المعنى.</summary>
 public record ContractSourceColumn(string Name, string Kind, string? Concept);
@@ -203,6 +238,8 @@ public class DashboardContractStore
                     ALTER TABLE {Meta} ADD Mode NVARCHAR(16) NULL;
                 IF COL_LENGTH('dbo.DashboardContractTables', 'ValueMapJson') IS NULL
                     ALTER TABLE {Meta} ADD ValueMapJson NVARCHAR(MAX) NULL;
+                IF COL_LENGTH('dbo.DashboardContractTables', 'ExtraSourcesJson') IS NULL
+                    ALTER TABLE {Meta} ADD ExtraSourcesJson NVARCHAR(MAX) NULL;
                 """);
             _ready = true;
         }
@@ -261,9 +298,11 @@ public class DashboardContractStore
     /// <summary>يحفظ ربط جدول العقد ويعيد ملأه من المصدر. ربط بلا جدول مصدر = جدول فارغ بأعمدة العقد.</summary>
     public async Task<DashboardContractTable> SaveAndFillAsync(DashboardContractTable? existing, string historyId, string? entityId,
         string? organizationId, string templateId, TemplateDataTable table, string? sourceTable, string? sourceName,
-        Dictionary<string, string?> mapping, string? userName, CancellationToken ct = default)
+        Dictionary<string, string?> mapping, string? userName, CancellationToken ct = default, IReadOnlyList<ContractTableSource>? extras = null)
     {
         await EnsureSchemaAsync(ct);
+        // المصادر الإضافية: null = تبقى كما هي (تغيير المصدر الأول أو إعادة الملء لا تمسحها)؛ فكّ الربط يمسحها كلها.
+        var keep = extras ?? existing?.ExtraSources() ?? new List<ContractTableSource>();
         var t = existing ?? new DashboardContractTable
         {
             Id = Guid.NewGuid().ToString("N")[..12], HistoryId = historyId, EntityId = entityId, OrganizationId = organizationId,
@@ -286,28 +325,44 @@ public class DashboardContractStore
         await c.ExecuteAsync(new CommandDefinition(
             $"CREATE TABLE {Phys(t)} ([__rid] BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY, {cols})", transaction: tx, cancellationToken: ct));
         long rows = 0;
-        var mapped = table.Columns.Where(col => clean[col.Name] is not null).ToList();
-        if (sourceTable is not null && mapped.Count > 0)
+        // كل مصدر يُضاف بصفوفه بربط أعمدته (صفوف الملفات تجتمع تحت بعضها في جدول العقد)
+        async Task<long> FillFrom(string table0, Dictionary<string, string?> map)
         {
+            var mapped = table.Columns.Where(col => map.GetValueOrDefault(col.Name) is not null).ToList();
+            if (mapped.Count == 0) return 0;
             var into = string.Join(", ", mapped.Select(col => Q(col.Name)));
-            var read = string.Join(", ", mapped.Select(col => ContractMatcher.ReadExpr(col.Type, "s." + Q(clean[col.Name]!))));
-            rows = await c.ExecuteAsync(new CommandDefinition(
-                $"INSERT INTO {Phys(t)} ({into}) SELECT TOP ({DashboardDataStore.MaxRows}) {read} FROM {_db.QualifiedTable(sourceTable)} AS s",
+            var read = string.Join(", ", mapped.Select(col => ContractMatcher.ReadExpr(col.Type, "s." + Q(map[col.Name]!))));
+            return await c.ExecuteAsync(new CommandDefinition(
+                $"INSERT INTO {Phys(t)} ({into}) SELECT TOP ({DashboardDataStore.MaxRows}) {read} FROM {_db.QualifiedTable(table0)} AS s",
                 transaction: tx, commandTimeout: 300, cancellationToken: ct));
+        }
+        var extraOut = new List<ContractTableSource>();
+        if (sourceTable is not null)
+        {
+            rows += await FillFrom(sourceTable, clean);
+            foreach (var e in keep)
+            {
+                if (string.Equals(e.Table, sourceTable, StringComparison.OrdinalIgnoreCase) || extraOut.Any(x => string.Equals(x.Table, e.Table, StringComparison.OrdinalIgnoreCase))) continue;
+                var em = table.Columns.ToDictionary(col => col.Name, col => e.Mapping.GetValueOrDefault(col.Name) is { } v && !string.IsNullOrWhiteSpace(v) ? v : null);
+                var n = await FillFrom(e.Table, em);
+                rows += n;
+                extraOut.Add(new ContractTableSource(e.Table, e.Name, em, n));
+            }
             t.FilledAt = DateTime.UtcNow;
         }
         else t.FilledAt = null;
+        t.ExtraSourcesJson = extraOut.Count == 0 ? null : JsonSerializer.Serialize(extraOut);
         t.Rows = rows;
         if (existing is null)
             await c.ExecuteAsync(new CommandDefinition($"""
-                INSERT INTO {Meta} (Id, HistoryId, EntityId, OrganizationId, TemplateId, TableKey, PhysName, SourceTable, SourceName, MappingJson, Rows, FilledAt, UpdatedBy, UpdatedAt, ValueMapJson)
-                VALUES (@Id, @HistoryId, @EntityId, @OrganizationId, @TemplateId, @TableKey, @PhysName, @SourceTable, @SourceName, @MappingJson, @Rows, @FilledAt, @UpdatedBy, @UpdatedAt, @ValueMapJson)
+                INSERT INTO {Meta} (Id, HistoryId, EntityId, OrganizationId, TemplateId, TableKey, PhysName, SourceTable, SourceName, MappingJson, Rows, FilledAt, UpdatedBy, UpdatedAt, ValueMapJson, ExtraSourcesJson)
+                VALUES (@Id, @HistoryId, @EntityId, @OrganizationId, @TemplateId, @TableKey, @PhysName, @SourceTable, @SourceName, @MappingJson, @Rows, @FilledAt, @UpdatedBy, @UpdatedAt, @ValueMapJson, @ExtraSourcesJson)
                 """, t, transaction: tx, cancellationToken: ct));
         else
             await c.ExecuteAsync(new CommandDefinition($"""
                 UPDATE {Meta} SET SourceTable = @SourceTable, SourceName = @SourceName, MappingJson = @MappingJson, Rows = @Rows,
                     FilledAt = @FilledAt, UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, PhysName = @PhysName, Mode = @Mode,
-                    ValueMapJson = @ValueMapJson WHERE Id = @Id
+                    ValueMapJson = @ValueMapJson, ExtraSourcesJson = @ExtraSourcesJson WHERE Id = @Id
                 """, t, transaction: tx, cancellationToken: ct));
         await tx.CommitAsync(ct);
         return t;
@@ -356,7 +411,7 @@ public class DashboardContractStore
             TemplateId = templateId, TableKey = table.Key,
         };
         if (string.IsNullOrWhiteSpace(t.PhysName)) t.PhysName = PhysPrefix + t.Id;
-        t.SourceTable = null; t.SourceName = null; t.Mode = DashboardContractTable.ManualMode;
+        t.SourceTable = null; t.SourceName = null; t.ExtraSourcesJson = null; t.Mode = DashboardContractTable.ManualMode;
         t.MappingJson = JsonSerializer.Serialize(table.Columns.ToDictionary(col => col.Name, _ => (string?)null));
         t.UpdatedBy = userName; t.UpdatedAt = DateTime.UtcNow;
         await using var c = await _db.OpenConnectionAsync(ct);
@@ -374,7 +429,7 @@ public class DashboardContractStore
                 """, t, transaction: tx, cancellationToken: ct));
         else
             await c.ExecuteAsync(new CommandDefinition($"""
-                UPDATE {Meta} SET SourceTable = NULL, SourceName = NULL, MappingJson = @MappingJson, Rows = @Rows,
+                UPDATE {Meta} SET SourceTable = NULL, SourceName = NULL, ExtraSourcesJson = NULL, MappingJson = @MappingJson, Rows = @Rows,
                     UpdatedBy = @UpdatedBy, UpdatedAt = @UpdatedAt, Mode = @Mode WHERE Id = @Id
                 """, t, transaction: tx, cancellationToken: ct));
         await tx.CommitAsync(ct);

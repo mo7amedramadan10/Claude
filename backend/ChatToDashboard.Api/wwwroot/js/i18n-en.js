@@ -3,6 +3,19 @@
 // اشتراط ألا يبقى حرف عربي في الناتج. «المشروع» بمعنى الكيان يُترجم workspace ليصح مع أي نوع كيان.
 // أي نص واجهة جديد بالعربية يُضاف هنا مع ترجمته.
 window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
+  "أضف صفوف الملف إلى الصفوف الحالية": "Add the file rows to the current rows",
+  "لا يُحذف شيء — مثل إضافة بيانات شهر جديد": "Nothing is deleted — e.g. adding a new month of data",
+  "استبدل كل الصفوف بصفوف الملف": "Replace all rows with the file rows",
+  "＋ أضف مصدرًا آخر…": "＋ Add another source…",
+  "إزالة هذا المصدر": "Remove this source",
+  "مصادر الجدول": "Table sources",
+  "ربط أعمدة كل مصدر": "Column mapping per source",
+  "صفوف كل ملف تُضاف تحت بعضها في الجدول؛ اختر مقابل كل عمود في الملف المحدَّد أعلاه.": "Each file's rows are stacked in the table; pick each column's match in the file selected above.",
+  "المصادر": "Sources",
+  "تعذّر حفظ المصادر.": "Could not save the sources.",
+  "جارٍ إضافة المصدر وملء الجدول…": "Adding the source and filling the table…",
+  "جارٍ إعادة ملء الجدول من المصادر…": "Refilling the table from the sources…",
+  "إضافة ملف مصدر آخر": "Add another source file",
   'إضافة مؤشر أو عنصر': 'Add KPI or widget',}, {
   // صفحة البيانات الكاملة ومُدخلو البيانات
   "افتح في تبويب جديد": "Open in a new tab",
@@ -2236,6 +2249,11 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
 
 // قوالب النصوص المركّبة بقيم: كل {} قيمة وقت التشغيل، و{1} {2}… مواضعها في الإنجليزية (تُطابَق على عقدة النص كاملة، بعد القاموس)
 window.JEEM_I18N_EN_PATTERNS = Object.assign(window.JEEM_I18N_EN_PATTERNS || {
+  "رفع «{}»": "Upload “{1}”",
+  "في الجدول {} صف الآن. ماذا تريد أن يحدث لها؟": "The table has {1} rows now. What should happen to them?",
+  "تُحذف الصفوف الحالية ({} صف) ويبقى ما في الملف فقط": "The current {1} rows are deleted and only the file rows remain",
+  "{} ملفات": "{1} files",
+  "الجدول من {} ملفات: {} صف.": "Table from {1} files: {2} rows.",
   "{} مُدخل": "{1} entrant(s)",
   "إزالة {}": "Remove {1}",
   "صفحة البيانات — {}": "Data page — {1}",
