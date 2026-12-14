@@ -3,8 +3,8 @@
   "category": "hospitality",
   "name": "وجهات السفر وعروضها",
   "nameEn": "Travel Destinations and Offers",
-  "description": "مقارنة عروض السفر والوجهات المتاحة بأقل تكلفة للفرد ودرجة الوجهة ونسبة الرحلات المباشرة حسب دولة المنشأ ونوع المسافر والوجهة والإقامة",
-  "descriptionEn": "Compare travel offers and available destinations by lowest cost per person, destination score and direct-flight share across origin country, traveller, destination and accommodation types",
+  "description": "مقارنة عروض السفر والوجهات بالتكلفة للفرد ومكوّنات تكلفة الباقة ودرجة الوجهة وراحة الطقس والضغط السياحي حسب دولة المنشأ ونوع المسافر والوجهة والإقامة",
+  "descriptionEn": "Compare travel offers and destinations by cost per person, package cost components, destination score, weather comfort and tourism pressure across origin, traveller, destination and accommodation types",
   "similar": [],
   "tables": [
     {
@@ -77,6 +77,106 @@
           "name": "مدة الرحلة (دقيقة)",
           "type": "number",
           "note": "مدة رحلة الطيران بالدقائق."
+        },
+        {
+          "name": "مدينة المنشأ",
+          "type": "text",
+          "concept": "city",
+          "note": "المدينة التي ينطلق منها المسافر."
+        },
+        {
+          "name": "تاريخ المغادرة",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ بدء الرحلة."
+        },
+        {
+          "name": "عدد الليالي",
+          "type": "number",
+          "note": "مدة الإقامة بالليالي."
+        },
+        {
+          "name": "مستوى الميزانية",
+          "type": "text",
+          "values": [
+            "اقتصادي",
+            "قياسي",
+            "فاخر"
+          ],
+          "note": "فئة الميزانية التي ينتمي إليها العرض."
+        },
+        {
+          "name": "عدد التوقفات",
+          "type": "number",
+          "note": "عدد توقفات رحلة الطيران (0 للمباشرة)."
+        },
+        {
+          "name": "إجمالي التكلفة التقديرية",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة الكلية التقديرية للباقة (مجموع البنود)."
+        },
+        {
+          "name": "تكلفة الإقامة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة السكن طوال مدة الإقامة."
+        },
+        {
+          "name": "تكلفة الطيران ذهابًا وعودة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة تذاكر الطيران ذهابًا وعودة."
+        },
+        {
+          "name": "تكلفة الطعام",
+          "type": "number",
+          "concept": "cost",
+          "note": "التكلفة التقديرية للوجبات."
+        },
+        {
+          "name": "تكلفة النقل المحلي",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة التنقل داخل الوجهة."
+        },
+        {
+          "name": "تكلفة المعالم والأنشطة",
+          "type": "number",
+          "concept": "cost",
+          "note": "رسوم المعالم والأنشطة السياحية."
+        },
+        {
+          "name": "تكلفة الأمتعة",
+          "type": "number",
+          "concept": "cost",
+          "note": "رسوم الأمتعة الإضافية."
+        },
+        {
+          "name": "رسوم السياحة",
+          "type": "number",
+          "concept": "cost",
+          "note": "ضريبة أو رسوم السياحة في الوجهة."
+        },
+        {
+          "name": "درجة راحة الطقس",
+          "type": "number",
+          "note": "درجة ملاءمة الطقس (0–100) كما يحسبها نظام المصدر."
+        },
+        {
+          "name": "مؤشر الضغط السياحي",
+          "type": "number",
+          "note": "درجة الازدحام السياحي في الوجهة (0–100، الأقل أفضل)."
+        },
+        {
+          "name": "متوسط الحرارة",
+          "type": "number",
+          "note": "متوسط درجة الحرارة المتوقعة في فترة الرحلة (°م)."
+        },
+        {
+          "name": "الأمطار (مم)",
+          "type": "number",
+          "note": "متوسط هطول الأمطار المتوقع في فترة الرحلة بالمليمتر."
         }
       ]
     }
@@ -106,6 +206,21 @@
       "label": "الوجهة",
       "table": "offers",
       "column": "الوجهة"
+    },
+    {
+      "label": "مستوى الميزانية",
+      "table": "offers",
+      "column": "مستوى الميزانية"
+    },
+    {
+      "label": "مدينة المنشأ",
+      "table": "offers",
+      "column": "مدينة المنشأ"
+    },
+    {
+      "label": "تاريخ المغادرة",
+      "table": "offers",
+      "column": "تاريخ المغادرة"
     }
   ],
   "pages": [
@@ -543,6 +658,730 @@
                 "76.1",
                 "84.6",
                 "58"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "مكوّنات التكلفة",
+      "widgets": [
+        {
+          "title": "متوسط إجمالي تكلفة الباقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط إجمالي تكلفة الباقة' AS label, ROUND(AVG(CAST([إجمالي التكلفة التقديرية] AS float)), 0) AS value FROM {offers}",
+          "sample": {
+            "value": "2,610",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الطيران",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط تكلفة الطيران' AS label, ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS value FROM {offers}",
+          "sample": {
+            "value": "690",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الإقامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط تكلفة الإقامة' AS label, ROUND(AVG(CAST([تكلفة الإقامة] AS float)), 0) AS value FROM {offers}",
+          "sample": {
+            "value": "1,120",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "حصة الإقامة من التكلفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'حصة الإقامة من التكلفة' AS label, ROUND(100.0 * SUM([تكلفة الإقامة]) / NULLIF(SUM([إجمالي التكلفة التقديرية]), 0), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "42.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط التكلفة حسب البند",
+          "type": "bar",
+          "span": 8,
+          "table": "offers",
+          "sql": "SELECT v.item AS [البند], ROUND(AVG(CAST(v.val AS float)), 0) AS [متوسط التكلفة] FROM {offers} o CROSS APPLY (VALUES (1, N'الإقامة', o.[تكلفة الإقامة]),(2, N'الطيران', o.[تكلفة الطيران ذهابًا وعودة]),(3, N'الطعام', o.[تكلفة الطعام]),(4, N'النقل المحلي', o.[تكلفة النقل المحلي]),(5, N'المعالم والأنشطة', o.[تكلفة المعالم والأنشطة]),(6, N'الأمتعة', o.[تكلفة الأمتعة]),(7, N'رسوم السياحة', o.[رسوم السياحة])) v(n, item, val) GROUP BY v.n, v.item ORDER BY v.n",
+          "xKey": "البند",
+          "yKey": "متوسط التكلفة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الإقامة",
+              "الطيران",
+              "الطعام",
+              "النقل المحلي",
+              "المعالم والأنشطة",
+              "الأمتعة",
+              "رسوم السياحة"
+            ],
+            "series": [
+              [
+                1120,
+                690,
+                455,
+                85,
+                170,
+                60,
+                30
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "إجمالي التكلفة حسب مستوى الميزانية",
+          "type": "pie",
+          "span": 4,
+          "table": "offers",
+          "sql": "SELECT [مستوى الميزانية] AS label, SUM([إجمالي التكلفة التقديرية]) AS value FROM {offers} GROUP BY [مستوى الميزانية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "فاخر",
+              "قياسي",
+              "اقتصادي"
+            ],
+            "values": [
+              10.4,
+              8.9,
+              2.2
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مكوّنات التكلفة حسب نوع المسافر",
+          "type": "bar",
+          "span": 8,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [نوع المسافر] AS [نوع المسافر], ROUND(AVG(CAST([تكلفة الإقامة] AS float)), 0) AS [الإقامة], ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS [الطيران], ROUND(AVG(CAST([تكلفة الطعام] AS float)), 0) AS [الطعام], ROUND(AVG(CAST([تكلفة النقل المحلي] AS float)), 0) AS [النقل المحلي], ROUND(AVG(CAST([تكلفة المعالم والأنشطة] AS float)), 0) AS [المعالم والأنشطة], ROUND(AVG(CAST([تكلفة الأمتعة] AS float)), 0) AS [الأمتعة], ROUND(AVG(CAST([رسوم السياحة] AS float)), 0) AS [رسوم السياحة] FROM {offers} GROUP BY [نوع المسافر] ORDER BY [نوع المسافر]",
+          "xKey": "نوع المسافر",
+          "series": [
+            {
+              "key": "الإقامة",
+              "label": "الإقامة"
+            },
+            {
+              "key": "الطيران",
+              "label": "الطيران"
+            },
+            {
+              "key": "الطعام",
+              "label": "الطعام"
+            },
+            {
+              "key": "النقل المحلي",
+              "label": "النقل المحلي"
+            },
+            {
+              "key": "المعالم والأنشطة",
+              "label": "المعالم والأنشطة"
+            },
+            {
+              "key": "الأمتعة",
+              "label": "الأمتعة"
+            },
+            {
+              "key": "رسوم السياحة",
+              "label": "رسوم السياحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "عائلة",
+              "زوجان",
+              "فرد",
+              "مجموعة"
+            ],
+            "series": [
+              [
+                1890,
+                1040,
+                520,
+                1460
+              ],
+              [
+                1240,
+                610,
+                330,
+                1180
+              ],
+              [
+                760,
+                410,
+                220,
+                690
+              ],
+              [
+                150,
+                80,
+                45,
+                120
+              ],
+              [
+                290,
+                150,
+                80,
+                230
+              ],
+              [
+                110,
+                55,
+                30,
+                95
+              ],
+              [
+                55,
+                28,
+                14,
+                46
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "متوسط التكلفة للفرد حسب نوع الإقامة",
+          "type": "bar",
+          "span": 4,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [نوع الإقامة] AS [نوع الإقامة], ROUND(AVG(CAST([التكلفة للفرد] AS float)), 0) AS [متوسط التكلفة للفرد] FROM {offers} GROUP BY [نوع الإقامة] ORDER BY [متوسط التكلفة للفرد] DESC",
+          "xKey": "نوع الإقامة",
+          "yKey": "متوسط التكلفة للفرد",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "منتجع",
+              "فندق",
+              "شقة فندقية",
+              "بيت ضيافة"
+            ],
+            "series": [
+              [
+                1780,
+                1210,
+                940,
+                620
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "إجمالي التكلفة حسب شهر المغادرة",
+          "type": "line",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT CONVERT(char(7), [تاريخ المغادرة], 126) AS [الشهر], SUM([إجمالي التكلفة التقديرية]) AS [إجمالي التكلفة] FROM {offers} GROUP BY CONVERT(char(7), [تاريخ المغادرة], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "إجمالي التكلفة",
+          "sample": {
+            "x": [
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                4.6,
+                5.9,
+                6.4,
+                4.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الطيران حسب عدد التوقفات",
+          "type": "bar",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT CAST([عدد التوقفات] AS nvarchar(10)) AS [عدد التوقفات], ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS [متوسط تكلفة الطيران] FROM {offers} GROUP BY [عدد التوقفات] ORDER BY [عدد التوقفات]",
+          "xKey": "عدد التوقفات",
+          "yKey": "متوسط تكلفة الطيران",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2"
+            ],
+            "series": [
+              [
+                640,
+                780,
+                830
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "التكلفة حسب دولة المنشأ",
+          "type": "table",
+          "span": 12,
+          "table": "offers",
+          "sql": "SELECT TOP 15 [دولة المنشأ] AS [دولة المنشأ], COUNT([رقم العرض]) AS [العروض], ROUND(AVG(CAST([التكلفة للفرد] AS float)), 0) AS [متوسط التكلفة للفرد], ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS [متوسط تكلفة الطيران], SUM([إجمالي التكلفة التقديرية]) AS [إجمالي التكلفة] FROM {offers} GROUP BY [دولة المنشأ] ORDER BY [إجمالي التكلفة] DESC",
+          "sample": {
+            "columns": [
+              [
+                "دولة المنشأ",
+                "text"
+              ],
+              [
+                "العروض",
+                "number"
+              ],
+              [
+                "متوسط التكلفة للفرد",
+                "number"
+              ],
+              [
+                "متوسط تكلفة الطيران",
+                "number"
+              ],
+              [
+                "إجمالي التكلفة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "3,820",
+                "1,180",
+                "720",
+                "9,970,000"
+              ],
+              [
+                "الدولة ب",
+                "2,110",
+                "1,150",
+                "655",
+                "5,510,000"
+              ],
+              [
+                "الدولة ج",
+                "1,640",
+                "1,205",
+                "700",
+                "4,280,000"
+              ],
+              [
+                "الدولة د",
+                "1,370",
+                "1,140",
+                "640",
+                "3,580,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الطقس والضغط السياحي",
+      "widgets": [
+        {
+          "title": "متوسط درجة راحة الطقس",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط درجة راحة الطقس' AS label, ROUND(AVG(CAST([درجة راحة الطقس] AS float)), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "88.7"
+          }
+        },
+        {
+          "title": "متوسط مؤشر الضغط السياحي",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط مؤشر الضغط السياحي' AS label, ROUND(AVG(CAST([مؤشر الضغط السياحي] AS float)), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "27.3"
+          }
+        },
+        {
+          "title": "متوسط الحرارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط الحرارة' AS label, ROUND(AVG(CAST([متوسط الحرارة] AS float)), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "25.8",
+            "unit": "°م"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة",
+          "type": "kpi",
+          "span": 3,
+          "table": "offers",
+          "sql": "SELECT N'متوسط مدة الإقامة' AS label, ROUND(AVG(CAST([عدد الليالي] AS float)), 1) AS value FROM {offers}",
+          "sample": {
+            "value": "5.4",
+            "unit": "ليلة"
+          }
+        },
+        {
+          "title": "مؤشر الضغط السياحي حسب الوجهة",
+          "type": "bar",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 15 [الوجهة] AS [الوجهة], ROUND(AVG(CAST([مؤشر الضغط السياحي] AS float)), 1) AS [مؤشر الضغط السياحي] FROM {offers} GROUP BY [الوجهة] ORDER BY [مؤشر الضغط السياحي] DESC",
+          "xKey": "الوجهة",
+          "yKey": "مؤشر الضغط السياحي",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الوجهة ب",
+              "الوجهة هـ",
+              "الوجهة أ",
+              "الوجهة ز",
+              "الوجهة د",
+              "الوجهة ج"
+            ],
+            "series": [
+              [
+                68.2,
+                44.7,
+                36.1,
+                31.4,
+                24.9,
+                17.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "راحة الطقس ودرجة الوجهة حسب الوجهة",
+          "type": "bar",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 12 [الوجهة] AS [الوجهة], ROUND(AVG(CAST([درجة راحة الطقس] AS float)), 1) AS [درجة راحة الطقس], ROUND(AVG(CAST([درجة الوجهة] AS float)), 1) AS [درجة الوجهة] FROM {offers} GROUP BY [الوجهة] ORDER BY [درجة راحة الطقس] DESC",
+          "xKey": "الوجهة",
+          "series": [
+            {
+              "key": "درجة راحة الطقس",
+              "label": "درجة راحة الطقس"
+            },
+            {
+              "key": "درجة الوجهة",
+              "label": "درجة الوجهة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الوجهة ج",
+              "الوجهة أ",
+              "الوجهة هـ",
+              "الوجهة د",
+              "الوجهة ب",
+              "الوجهة و"
+            ],
+            "series": [
+              [
+                95.1,
+                93.6,
+                91.2,
+                89.4,
+                86.8,
+                83.5
+              ],
+              [
+                78.9,
+                84.3,
+                76.1,
+                77.4,
+                80.6,
+                79.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الحرارة حسب شهر المغادرة",
+          "type": "line",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT CONVERT(char(7), [تاريخ المغادرة], 126) AS [الشهر], ROUND(AVG(CAST([متوسط الحرارة] AS float)), 1) AS [متوسط الحرارة] FROM {offers} GROUP BY CONVERT(char(7), [تاريخ المغادرة], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "متوسط الحرارة",
+          "sample": {
+            "x": [
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                24.1,
+                27.3,
+                27.9,
+                23.8
+              ]
+            ],
+            "unit": "°م"
+          }
+        },
+        {
+          "title": "متوسط الأمطار حسب شهر المغادرة",
+          "type": "line",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT CONVERT(char(7), [تاريخ المغادرة], 126) AS [الشهر], ROUND(AVG(CAST([الأمطار (مم)] AS float)), 1) AS [الأمطار] FROM {offers} GROUP BY CONVERT(char(7), [تاريخ المغادرة], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "yKey": "الأمطار",
+          "sample": {
+            "x": [
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                2.3,
+                1.1,
+                1.4,
+                2.9
+              ]
+            ],
+            "unit": "مم"
+          }
+        },
+        {
+          "title": "مدة الرحلة مقابل تكلفة الطيران",
+          "type": "scatter",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT TOP 20 [الوجهة] AS label, ROUND(AVG(CAST([مدة الرحلة (دقيقة)] AS float)), 0) AS x, ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS y FROM {offers} GROUP BY [الوجهة] ORDER BY x",
+          "sample": {
+            "points": [
+              [
+                "الوجهة هـ",
+                95,
+                540
+              ],
+              [
+                "الوجهة ج",
+                120,
+                590
+              ],
+              [
+                "الوجهة د",
+                150,
+                640
+              ],
+              [
+                "الوجهة أ",
+                175,
+                700
+              ],
+              [
+                "الوجهة ب",
+                210,
+                760
+              ],
+              [
+                "الوجهة و",
+                265,
+                850
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التكلفة للفرد حسب الشهر ونوع الوجهة",
+          "type": "bar",
+          "span": 6,
+          "table": "offers",
+          "sql": "SELECT CONVERT(char(7), [تاريخ المغادرة], 126) AS [الشهر], ROUND(AVG(CASE WHEN [نوع الوجهة] = N'مدينة ساحلية' THEN CAST([التكلفة للفرد] AS float) END), 0) AS [مدينة ساحلية], ROUND(AVG(CASE WHEN [نوع الوجهة] = N'مدينة ثقافية' THEN CAST([التكلفة للفرد] AS float) END), 0) AS [مدينة ثقافية], ROUND(AVG(CASE WHEN [نوع الوجهة] = N'مدينة جزرية' THEN CAST([التكلفة للفرد] AS float) END), 0) AS [مدينة جزرية] FROM {offers} GROUP BY CONVERT(char(7), [تاريخ المغادرة], 126) ORDER BY [الشهر]",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "مدينة ساحلية",
+              "label": "مدينة ساحلية"
+            },
+            {
+              "key": "مدينة ثقافية",
+              "label": "مدينة ثقافية"
+            },
+            {
+              "key": "مدينة جزرية",
+              "label": "مدينة جزرية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2026-06",
+              "2026-07",
+              "2026-08",
+              "2026-09"
+            ],
+            "series": [
+              [
+                1090,
+                1240,
+                1290,
+                1060
+              ],
+              [
+                1010,
+                1120,
+                1150,
+                990
+              ],
+              [
+                1180,
+                1330,
+                1370,
+                1150
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "أوفر الباقات حسب الوجهة",
+          "type": "table",
+          "span": 12,
+          "table": "offers",
+          "sql": "SELECT TOP 15 [الوجهة] AS [الوجهة], [نوع الوجهة] AS [نوع الوجهة], ROUND(AVG(CAST([إجمالي التكلفة التقديرية] AS float)), 0) AS [متوسط إجمالي التكلفة], ROUND(AVG(CAST([تكلفة الإقامة] AS float)), 0) AS [الإقامة], ROUND(AVG(CAST([تكلفة الطعام] AS float)), 0) AS [الطعام], ROUND(AVG(CAST([تكلفة الطيران ذهابًا وعودة] AS float)), 0) AS [الطيران], ROUND(AVG(CAST([عدد الليالي] AS float)), 1) AS [متوسط الليالي], ROUND(AVG(CAST([مؤشر الضغط السياحي] AS float)), 1) AS [الضغط السياحي], ROUND(AVG(CAST([درجة راحة الطقس] AS float)), 1) AS [راحة الطقس] FROM {offers} GROUP BY [الوجهة], [نوع الوجهة] ORDER BY [متوسط إجمالي التكلفة] ASC",
+          "sample": {
+            "columns": [
+              [
+                "الوجهة",
+                "text"
+              ],
+              [
+                "نوع الوجهة",
+                "text"
+              ],
+              [
+                "متوسط إجمالي التكلفة",
+                "number"
+              ],
+              [
+                "الإقامة",
+                "number"
+              ],
+              [
+                "الطعام",
+                "number"
+              ],
+              [
+                "الطيران",
+                "number"
+              ],
+              [
+                "متوسط الليالي",
+                "number"
+              ],
+              [
+                "الضغط السياحي",
+                "number"
+              ],
+              [
+                "راحة الطقس",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الوجهة هـ",
+                "مدينة ساحلية",
+                "2,140",
+                "890",
+                "370",
+                "560",
+                "5.2",
+                "24.9",
+                "91.2"
+              ],
+              [
+                "الوجهة ج",
+                "مدينة ثقافية",
+                "2,290",
+                "960",
+                "395",
+                "590",
+                "5.3",
+                "17.6",
+                "95.1"
+              ],
+              [
+                "الوجهة د",
+                "مدينة ساحلية",
+                "2,430",
+                "1,010",
+                "420",
+                "640",
+                "5.4",
+                "31.4",
+                "89.4"
+              ],
+              [
+                "الوجهة أ",
+                "مدينة جزرية",
+                "2,680",
+                "1,150",
+                "460",
+                "700",
+                "5.5",
+                "36.1",
+                "93.6"
+              ],
+              [
+                "الوجهة ب",
+                "مدينة كبرى",
+                "2,910",
+                "1,260",
+                "505",
+                "760",
+                "5.6",
+                "68.2",
+                "86.8"
               ]
             ]
           }

@@ -3,8 +3,8 @@
   "category": "social",
   "name": "أكبر قنوات يوتيوب",
   "nameEn": "Top YouTube Channels",
-  "description": "المشتركون والمشاهدات والمقاطع المرفوعة وأعلى الأرباح السنوية لأكبر القنوات، وتوزيعها حسب الدولة والفئة ونوع القناة وسنة الإنشاء",
-  "descriptionEn": "Subscribers, views, uploads and top yearly earnings of the largest channels, by country, category, channel type and creation year",
+  "description": "المشتركون والمشاهدات والمقاطع المرفوعة والأرباح السنوية والشهرية ونمو آخر 30 يومًا لأكبر القنوات، وتوزيعها حسب الدولة والفئة ونوع القناة وعمرها",
+  "descriptionEn": "Subscribers, views, uploads, yearly and monthly earnings and last-30-day growth of the largest channels by country, category, channel type and channel age",
   "similar": [],
   "tables": [
     {
@@ -73,6 +73,28 @@
           "type": "number",
           "concept": "revenue",
           "note": "أعلى تقدير للأرباح السنوية للقناة من نظام المصدر (بالدولار)."
+        },
+        {
+          "name": "أعلى أرباح شهرية",
+          "type": "number",
+          "concept": "revenue",
+          "note": "أعلى تقدير للأرباح الشهرية للقناة من نظام المصدر (بالدولار)."
+        },
+        {
+          "name": "أدنى أرباح سنوية",
+          "type": "number",
+          "concept": "revenue",
+          "note": "أدنى تقدير للأرباح السنوية للقناة من نظام المصدر (بالدولار)."
+        },
+        {
+          "name": "مشاهدات آخر 30 يومًا",
+          "type": "number",
+          "note": "المشاهدات المضافة خلال آخر 30 يومًا."
+        },
+        {
+          "name": "مشتركون جدد آخر 30 يومًا",
+          "type": "number",
+          "note": "صافي المشتركين الجدد خلال آخر 30 يومًا."
         }
       ]
     }
@@ -828,6 +850,442 @@
               241,
               128,
               169
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأرباح والنمو",
+      "widgets": [
+        {
+          "title": "أعلى أرباح شهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'أعلى أرباح شهرية' AS label, MAX([أعلى أرباح شهرية]) AS value FROM {channels}",
+          "sample": {
+            "value": "12.4",
+            "unit": "مليون دولار"
+          }
+        },
+        {
+          "title": "إجمالي أعلى الأرباح السنوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'إجمالي أعلى الأرباح السنوية' AS label, SUM([أعلى أرباح سنوية]) AS value FROM {channels}",
+          "sample": {
+            "value": "6.1",
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "إجمالي أدنى الأرباح السنوية",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'إجمالي أدنى الأرباح السنوية' AS label, SUM([أدنى أرباح سنوية]) AS value FROM {channels}",
+          "sample": {
+            "value": "0.38",
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "متوسط المشاهدات لكل مقطع",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'متوسط المشاهدات لكل مقطع' AS label, SUM(CAST([المشاهدات] AS float)) / NULLIF(SUM(CAST([المقاطع المرفوعة] AS float)), 0) AS value FROM {channels}",
+          "sample": {
+            "value": "8.3",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "مشاهدات آخر 30 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'مشاهدات آخر 30 يومًا' AS label, SUM([مشاهدات آخر 30 يومًا]) AS value FROM {channels}",
+          "sample": {
+            "value": "162",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "مشتركون جدد آخر 30 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'مشتركون جدد آخر 30 يومًا' AS label, SUM([مشتركون جدد آخر 30 يومًا]) AS value FROM {channels}",
+          "sample": {
+            "value": "214",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط عمر القناة",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'متوسط عمر القناة' AS label, ROUND(AVG(CAST(DATEDIFF(year, [تاريخ الإنشاء], GETDATE()) AS float)), 1) AS value FROM {channels}",
+          "sample": {
+            "value": "11.2",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "نسبة نمو المشتركين خلال 30 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "channels",
+          "sql": "SELECT N'نسبة نمو المشتركين خلال 30 يومًا' AS label, ROUND(100.0 * SUM(CAST([مشتركون جدد آخر 30 يومًا] AS float)) / NULLIF(SUM(CAST([المشتركون] AS float)), 0), 2) AS value FROM {channels}",
+          "sample": {
+            "value": "1.30",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد القنوات حسب سنة الإنشاء",
+          "type": "bar",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT CAST(YEAR([تاريخ الإنشاء]) AS NVARCHAR(4)) AS [سنة الإنشاء], COUNT([معرّف القناة]) AS [القنوات] FROM {channels} WHERE [تاريخ الإنشاء] IS NOT NULL GROUP BY YEAR([تاريخ الإنشاء]) ORDER BY YEAR([تاريخ الإنشاء])",
+          "xKey": "سنة الإنشاء",
+          "yKey": "القنوات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2006",
+              "2008",
+              "2010",
+              "2012",
+              "2014",
+              "2016",
+              "2018",
+              "2020",
+              "2022"
+            ],
+            "series": [
+              [
+                78,
+                63,
+                58,
+                79,
+                92,
+                81,
+                52,
+                34,
+                7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "القنوات حسب عمر القناة",
+          "type": "bar",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT g.grp AS [عمر القناة], COUNT(c.[معرّف القناة]) AS [القنوات] FROM {channels} c CROSS APPLY (SELECT DATEDIFF(year, c.[تاريخ الإنشاء], GETDATE()) AS age) a CROSS APPLY (SELECT CASE WHEN a.age <= 5 THEN 1 WHEN a.age <= 10 THEN 2 WHEN a.age <= 15 THEN 3 ELSE 4 END AS n, CASE WHEN a.age <= 5 THEN N'0–5 سنوات' WHEN a.age <= 10 THEN N'6–10 سنوات' WHEN a.age <= 15 THEN N'11–15 سنة' ELSE N'أكثر من 15 سنة' END AS grp) g WHERE c.[تاريخ الإنشاء] IS NOT NULL GROUP BY g.n, g.grp ORDER BY g.n",
+          "xKey": "عمر القناة",
+          "yKey": "القنوات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0–5 سنوات",
+              "6–10 سنوات",
+              "11–15 سنة",
+              "أكثر من 15 سنة"
+            ],
+            "series": [
+              [
+                121,
+                368,
+                318,
+                193
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى الأرباح السنوية حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [الفئة] AS [الفئة], SUM([أعلى أرباح سنوية]) AS [أعلى الأرباح السنوية] FROM {channels} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY SUM([أعلى أرباح سنوية]) DESC",
+          "xKey": "الفئة",
+          "yKey": "أعلى الأرباح السنوية",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الترفيه",
+              "الموسيقى",
+              "أشخاص ومدونات",
+              "الألعاب",
+              "الكوميديا",
+              "التعليم"
+            ],
+            "series": [
+              [
+                1.62,
+                1.31,
+                0.84,
+                0.52,
+                0.41,
+                0.33
+              ]
+            ],
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "أعلى الأرباح السنوية حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [الدولة] AS [الدولة], SUM([أعلى أرباح سنوية]) AS [أعلى الأرباح السنوية] FROM {channels} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM([أعلى أرباح سنوية]) DESC",
+          "xKey": "الدولة",
+          "yKey": "أعلى الأرباح السنوية",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                2.24,
+                1.38,
+                0.46,
+                0.31,
+                0.24,
+                0.17
+              ]
+            ],
+            "unit": "مليار دولار"
+          }
+        },
+        {
+          "title": "أداء الفئات: المشاهدات مقابل المشتركين",
+          "type": "scatter",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 20 [الفئة] AS label, SUM([المشاهدات]) AS x, SUM([المشتركون]) AS y FROM {channels} WHERE [الفئة] IS NOT NULL GROUP BY [الفئة] ORDER BY y DESC",
+          "sample": {
+            "points": [
+              [
+                "الموسيقى",
+                5010,
+                3.6
+              ],
+              [
+                "الترفيه",
+                4020,
+                3.5
+              ],
+              [
+                "أشخاص ومدونات",
+                1170,
+                2.1
+              ],
+              [
+                "الألعاب",
+                1140,
+                1.4
+              ],
+              [
+                "الكوميديا",
+                2060,
+                1.0
+              ],
+              [
+                "التعليم",
+                880,
+                0.9
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى القنوات في مشاهدات آخر 30 يومًا",
+          "type": "bar",
+          "span": 6,
+          "table": "channels",
+          "sql": "SELECT TOP 10 [اسم القناة] AS [القناة], SUM([مشاهدات آخر 30 يومًا]) AS [مشاهدات آخر 30 يومًا] FROM {channels} GROUP BY [اسم القناة] ORDER BY SUM([مشاهدات آخر 30 يومًا]) DESC",
+          "xKey": "القناة",
+          "yKey": "مشاهدات آخر 30 يومًا",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "القناة ج",
+              "القناة أ",
+              "القناة هـ",
+              "القناة ب",
+              "القناة ز",
+              "القناة د",
+              "القناة ح",
+              "القناة و",
+              "القناة ط",
+              "القناة ي"
+            ],
+            "series": [
+              [
+                7.9,
+                6.4,
+                5.1,
+                4.6,
+                3.8,
+                3.2,
+                2.9,
+                2.4,
+                2.1,
+                1.8
+              ]
+            ],
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "ملخص القنوات حسب عمر القناة",
+          "type": "table",
+          "span": 12,
+          "table": "channels",
+          "sql": "SELECT g.grp AS [عمر القناة], COUNT(c.[معرّف القناة]) AS [القنوات], MIN(c.[ترتيب الاشتراكات]) AS [أعلى ترتيب], ROUND(AVG(CAST(c.[المقاطع المرفوعة] AS float) / NULLIF(DATEDIFF(month, c.[تاريخ الإنشاء], GETDATE()), 0)), 1) AS [متوسط المقاطع شهريًا], ROUND(AVG(CAST(c.[أعلى أرباح شهرية] AS float)), 0) AS [متوسط أعلى أرباح شهرية] FROM {channels} c CROSS APPLY (SELECT DATEDIFF(year, c.[تاريخ الإنشاء], GETDATE()) AS age) a CROSS APPLY (SELECT CASE WHEN a.age <= 5 THEN 1 WHEN a.age <= 10 THEN 2 WHEN a.age <= 15 THEN 3 ELSE 4 END AS n, CASE WHEN a.age <= 5 THEN N'0–5 سنوات' WHEN a.age <= 10 THEN N'6–10 سنوات' WHEN a.age <= 15 THEN N'11–15 سنة' ELSE N'أكثر من 15 سنة' END AS grp) g WHERE c.[تاريخ الإنشاء] IS NOT NULL GROUP BY g.n, g.grp ORDER BY g.n",
+          "sample": {
+            "columns": [
+              [
+                "عمر القناة",
+                "text"
+              ],
+              [
+                "القنوات",
+                "number"
+              ],
+              [
+                "أعلى ترتيب",
+                "number"
+              ],
+              [
+                "متوسط المقاطع شهريًا",
+                "number"
+              ],
+              [
+                "متوسط أعلى أرباح شهرية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "0–5 سنوات",
+                "121",
+                "8",
+                "11.4",
+                "243,000"
+              ],
+              [
+                "6–10 سنوات",
+                "368",
+                "4",
+                "8.7",
+                "198,000"
+              ],
+              [
+                "11–15 سنة",
+                "318",
+                "2",
+                "5.9",
+                "231,000"
+              ],
+              [
+                "أكثر من 15 سنة",
+                "193",
+                "1",
+                "3.8",
+                "176,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "القنوات حسب الدولة",
+          "type": "table",
+          "span": 12,
+          "table": "channels",
+          "sql": "SELECT TOP 15 [الدولة] AS [الدولة], COUNT([معرّف القناة]) AS [القنوات], MIN([ترتيب الاشتراكات]) AS [أعلى ترتيب], SUM([المشتركون]) AS [المشتركون], SUM([أعلى أرباح سنوية]) AS [أعلى الأرباح السنوية] FROM {channels} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY COUNT([معرّف القناة]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "القنوات",
+                "number"
+              ],
+              [
+                "أعلى ترتيب",
+                "number"
+              ],
+              [
+                "المشتركون",
+                "number"
+              ],
+              [
+                "أعلى الأرباح السنوية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الدولة أ",
+                "296",
+                "3",
+                "5,900,000,000",
+                "2,240,000,000"
+              ],
+              [
+                "الدولة ب",
+                "181",
+                "1",
+                "3,700,000,000",
+                "1,380,000,000"
+              ],
+              [
+                "الدولة ج",
+                "58",
+                "21",
+                "2,200,000,000",
+                "460,000,000"
+              ],
+              [
+                "الدولة د",
+                "47",
+                "15",
+                "1,400,000,000",
+                "310,000,000"
+              ],
+              [
+                "الدولة هـ",
+                "36",
+                "64",
+                "1,000,000,000",
+                "240,000,000"
+              ]
             ]
           }
         }
