@@ -17075,17 +17075,23 @@ async function startApp() {
   }
   renderMessages();
   renderDashboard();
+  // شاشة المحادثة نشطة افتراضيًا في index.html (تحتاجها روابط المشاركة والتضمين)؛ هنا تُخفى فورًا حتى تُحسم
+  // شاشة البداية فلا تظهر لثوانٍ ثم تختفي
+  document.getElementById('screen-chat')?.classList.remove('active');
   // يُحسم «بلا كيان» أولًا: مستخدم بلا دور في أي كيان لا تُحمَّل له المصادر ولا الملفات (يرفضها الخادم) بل يرى شاشته فقط
   await loadCurrentEntityNav();
   if (state.noEntity) { showScreen('no-entity'); return; }
   // مستخدم مقيَّد بشاشات لا تشمل الشاشة الافتراضية يبدأ من أول شاشة مسموحة (ولا تُعرض الجولة التعريفية العامة له)؛
   // يُحسم قبل تحميل المصادر لأن حساب «اطلاع فقط» تُرفض له تلك الطلبات فلا ينبغي أن يتعطّل عليها
   const restricted = !screenAllowed(state.currentScreen || 'chat');
+  // الشاشة الافتراضية (المحادثة) مخفية من القائمة: البداية من «التصاميم» فورًا قبل تحميل المصادر (لا بعده)،
+  // ولا جولة تعريفية لأن خطواتها على الشاشات المخفية
+  const hiddenStart = !restricted && NAV_HIDDEN_SCREENS.has(state.currentScreen || 'chat');
   if (restricted) showScreen(firstAllowedScreen());
+  else if (hiddenStart) showScreen(screenAllowed('freeform') ? 'freeform' : firstAllowedScreen());
+  else showScreen(state.currentScreen || 'chat');
   for (const load of [loadSources, loadFiles, loadTemplateCatalog]) { try { await load(); } catch { /* تبقى الحالة كما هي */ } }
-  if (restricted) return;
-  // الشاشة الافتراضية (المحادثة) مخفية من القائمة: البداية من «التصاميم»، ولا جولة تعريفية لأن خطواتها على الشاشات المخفية
-  if (NAV_HIDDEN_SCREENS.has(state.currentScreen || 'chat')) { showScreen(screenAllowed('freeform') ? 'freeform' : firstAllowedScreen()); return; }
+  if (restricted || hiddenStart) return;
   maybeAutoStartTour();
 }
 
