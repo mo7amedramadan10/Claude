@@ -3,8 +3,8 @@
 العقد: `docs/dashboard-template-spec.md` · المدقّق: `python3 tools/dashboard-templates/validate.py templates/dashboards`
 
 ## الملخص
-- الملفات المعالَجة كلها (13 ملفًا مضغوطًا من فرع `raw-images`): Project_Management (55 لوحة)، PMO (1)، CRM (9)، KPI (61)، Marketing (104)، Banking، Customer_Support، Finance، HR، Logistics، Sales (جزءان)، Top165_Dashboards.
-- **النماذج المسلَّمة: 120 نموذجًا، 352 صفحة، 3967 عنصرًا.**
+- الملفات المعالَجة كلها (13 ملفًا مضغوطًا من فرع `raw-images`): Project_Management (55 لوحة)، PMO (1)، CRM (9)، KPI (61)، Marketing (104)، Banking، Customer_Support، Finance، HR، Logistics، Sales (جزءان)، Top165_Dashboards، ومن فرع `raw-images` لاحقًا Other (4 أجزاء، كلٌّ في ملفين).
+- **النماذج المسلَّمة: 130 نموذجًا، 414 صفحة، 4774 عنصرًا.**
 - كل نموذج يمر على المدقّق البنيوي، وكل جملة SQL نُفّذت فعليًا على SQL Server 2022 على جداول فارغة ثم على 300 صف عشوائي مع التحقق من أعمدة الناتج لكل نوع.
 - لا رقم ولا اسم من الصور: أرقام `sample` مختلَقة (وقورنت قيم المؤشرات بأرقام الصور واستُبدل ما تطابق)، والأسماء عامة («العلامة أ»، «المورد أ»، «الدولة أ»).
 - الصور لم تُرفع على هذا الفرع.
@@ -13,8 +13,8 @@
 | المعرّف | الاسم | التصنيف | الصفحات | العناصر | الجداول |
 |---|---|---|---|---|---|
 | `db-accounts-receivable-invoices` | الذمم المدينة والفواتير | finance | 2 | 25 | 1 |
-| `db-airline-flight-delays` | تأخر الرحلات الجوية | ops | 3 | 39 | 1 |
-| `db-animal-shelter-operations` | عمليات مأوى الحيوانات | ops | 4 | 37 | 1 |
+| `db-airline-flight-delays` | تأخر الرحلات الجوية | ops | 4 | 53 | 1 |
+| `db-animal-shelter-operations` | عمليات مأوى الحيوانات | ops | 5 | 50 | 1 |
 | `db-annual-recurring-revenue` | الإيراد السنوي المتكرر | saas | 1 | 10 | 1 |
 | `db-attrition-drivers-exit-reasons` | محركات الاستقالة وأسباب الخروج | hr | 4 | 41 | 1 |
 | `db-b2b-pipeline-rep-activity` | أداء مندوبي مبيعات الشركات وأنشطتهم | sales | 3 | 36 | 3 |
@@ -32,28 +32,31 @@
 | `db-business-line-profitability` | ربحية خطوط الأعمال وقائمة الدخل | finance | 3 | 28 | 1 |
 | `db-christmas-customer-behavior` | سلوك عملاء موسم الميلاد ورضاهم | retail | 3 | 36 | 1 |
 | `db-christmas-sales-trends` | مبيعات موسم الميلاد واتجاهاتها | retail | 3 | 34 | 1 |
-| `db-coffee-reviews` | تقييمات القهوة | cx | 2 | 23 | 1 |
+| `db-city-crime-hotspots-geography` | بؤر الجريمة والتوزيع الجغرافي حسب المناطق الأمنية | gov | 3 | 32 | 1 |
+| `db-city-crime-offenses-resolution` | الجرائم المبلَّغ عنها وزمن حلها | gov | 4 | 43 | 1 |
+| `db-coffee-reviews` | تقييمات القهوة | cx | 3 | 36 | 1 |
 | `db-compensation-bonus-pay-equity` | الرواتب والمكافآت وعدالة الأجور | hr | 3 | 35 | 1 |
 | `db-consumer-complaints-companies-geography` | شكاوى المستهلكين الماليين: أداء الشركات والجغرافيا | cx | 3 | 36 | 1 |
 | `db-consumer-complaints-overview` | شكاوى المستهلكين الماليين: الحجم والمنتجات والاستجابة | cx | 3 | 38 | 1 |
 | `db-credit-risk-portfolio` | مخاطر الائتمان في محفظة القروض | banking | 4 | 47 | 1 |
-| `db-crime-incidents-analysis` | تحليل الجرائم | gov | 3 | 30 | 3 |
+| `db-crime-incidents-analysis` | تحليل الجرائم | gov | 4 | 47 | 3 |
 | `db-crm-sales-pipeline` | خط مبيعات إدارة علاقات العملاء | sales | 4 | 51 | 1 |
-| `db-customer-satisfaction-drivers` | رضا العملاء وولاؤهم ومحركاتهما | cx | 3 | 31 | 1 |
+| `db-customer-satisfaction-drivers` | رضا العملاء وولاؤهم ومحركاتهما | cx | 4 | 41 | 1 |
 | `db-customer-support-ai` | خدمة العملاء والأتمتة بالذكاء الاصطناعي | cx | 4 | 44 | 1 |
-| `db-data-quality-governance` | جودة البيانات وحوكمتها | other | 2 | 29 | 1 |
+| `db-data-governance-audit-issues` | نتائج تدقيق البيانات والمشكلات المفتوحة والعناصر الحرجة | other | 3 | 42 | 1 |
+| `db-data-quality-governance` | جودة البيانات وحوكمتها | other | 4 | 51 | 1 |
 | `db-ecommerce-customer-acquisition` | اكتساب العملاء وتنفيذ الطلبات في المتجر الإلكتروني | retail | 3 | 34 | 1 |
 | `db-ecommerce-customer-metrics` | المقاييس المالية والتسويقية والتشغيلية للمتجر الإلكتروني | retail | 2 | 21 | 1 |
-| `db-ecommerce-profitability` | ربحية متجر إلكتروني | retail | 4 | 39 | 1 |
+| `db-ecommerce-profitability` | ربحية متجر إلكتروني | retail | 6 | 66 | 1 |
 | `db-ecommerce-sales-profit` | مبيعات وأرباح المتجر الإلكتروني | retail | 4 | 48 | 2 |
-| `db-education-student-performance` | أداء الطلاب الأكاديمي | other | 3 | 36 | 1 |
+| `db-education-student-performance` | أداء الطلاب الأكاديمي | other | 4 | 51 | 1 |
 | `db-email-audience-geography` | جمهور حملات البريد وجغرافيتها | marketing | 3 | 31 | 1 |
 | `db-email-campaign-performance` | أداء حملات البريد الإلكتروني | marketing | 3 | 31 | 1 |
 | `db-email-engagement` | تحليل حجم البريد الإلكتروني والتفاعل معه | marketing | 1 | 12 | 1 |
 | `db-employee-demographics-churn` | التركيبة السكانية للموظفين والاستقالات | hr | 3 | 38 | 1 |
 | `db-employee-performance-engagement` | أداء الموظفين وإنتاجيتهم ومشاركتهم | hr | 3 | 33 | 2 |
 | `db-employee-productivity-satisfaction` | إنتاجية الموظفين ورضاهم وعوامل الأداء | hr | 3 | 36 | 1 |
-| `db-energy-operations-kpi` | مؤشرات عمليات الطاقة | ops | 3 | 39 | 1 |
+| `db-energy-operations-kpi` | مؤشرات عمليات الطاقة | ops | 4 | 53 | 1 |
 | `db-executive-customers-workforce-kpi` | العملاء والقوى العاملة والتشغيل | ops | 3 | 37 | 1 |
 | `db-executive-financial-kpi` | الأداء المالي التنفيذي | finance | 3 | 34 | 1 |
 | `db-expense-structure-analysis` | هيكل المصروفات حسب المجموعة والفئة الفرعية | finance | 3 | 25 | 1 |
@@ -62,30 +65,34 @@
 | `db-fintech-project-delivery` | تسليم مشاريع التقنية المالية وحالتها | projects | 4 | 55 | 3 |
 | `db-fintech-project-workforce` | هيكل القوى العاملة وتكلفتها في مشاريع التقنية المالية | hr | 3 | 38 | 2 |
 | `db-fnb-channel-promotion-profitability` | ربحية القنوات والعروض الترويجية في سلسلة إمداد الأغذية | supply | 3 | 35 | 2 |
-| `db-fuel-price-monitoring` | أسعار الوقود ومبيعاته | other | 3 | 31 | 1 |
-| `db-gym-membership-analytics` | العضويات وإيراد النوادي الرياضية | other | 3 | 35 | 1 |
+| `db-fuel-price-monitoring` | أسعار الوقود ومبيعاته | other | 4 | 45 | 1 |
+| `db-gym-membership-analytics` | العضويات وإيراد النوادي الرياضية | other | 4 | 50 | 1 |
 | `db-holiday-omnichannel-retail` | مبيعات موسم الأعياد متعددة القنوات | retail | 4 | 47 | 1 |
-| `db-hospital-admissions-billing` | دخول المستشفيات والفوترة | health | 4 | 49 | 1 |
-| `db-hospital-patient-flow` | الطوارئ وتدفق المرضى | health | 3 | 41 | 2 |
+| `db-holiday-promotion-campaign-roi` | عائد حملات وعروض موسم الأعياد | retail | 3 | 38 | 2 |
+| `db-holiday-returns-delivery` | المرتجعات والتسليم في موسم الأعياد | retail | 4 | 50 | 2 |
+| `db-hospital-admissions-billing` | دخول المستشفيات والفوترة | health | 5 | 63 | 1 |
+| `db-hospital-network-finance-staffing` | الأداء المالي والقوى العاملة لشبكة المستشفيات | health | 4 | 50 | 1 |
+| `db-hospital-patient-flow` | الطوارئ وتدفق المرضى | health | 4 | 55 | 2 |
 | `db-hr-workforce-planning` | تخطيط القوى العاملة والاستقالات | hr | 4 | 52 | 3 |
 | `db-hr-workload-hours` | عبء العمل وساعات الموظفين | hr | 1 | 11 | 1 |
+| `db-internal-email-org-communication` | التواصل الداخلي بالبريد بين الإدارات والمستويات الوظيفية | hr | 4 | 40 | 1 |
 | `db-inventory-stock-health` | صحة المخزون وإعادة التموين | supply | 3 | 45 | 1 |
 | `db-it-helpdesk-resolution-sla` | زمن الحل ومستوى الخدمة في مكتب خدمة تقنية المعلومات | cx | 3 | 32 | 1 |
 | `db-it-helpdesk-ticket-overview` | نظرة عامة على تذاكر مكتب خدمة تقنية المعلومات | cx | 3 | 32 | 1 |
-| `db-law-firm-performance` | أداء مكتب المحاماة | other | 4 | 35 | 3 |
+| `db-law-firm-performance` | أداء مكتب المحاماة | other | 5 | 56 | 3 |
 | `db-merchandise-customers-ratings` | مشترو متجر البضائع وتقييماتهم | retail | 3 | 38 | 1 |
 | `db-merchandise-sales-shipping` | مبيعات البضائع والمنتجات والشحن | retail | 3 | 33 | 1 |
-| `db-mobile-app-market` | تحليل سوق تطبيقات الجوال | other | 4 | 44 | 1 |
+| `db-mobile-app-market` | تحليل سوق تطبيقات الجوال | other | 5 | 57 | 1 |
 | `db-mobile-phone-brand-sales` | مبيعات الهواتف المحمولة حسب العلامة والطراز | retail | 3 | 30 | 1 |
 | `db-mobile-phone-customers-channels` | عملاء وقنوات مبيعات الهواتف المحمولة | retail | 3 | 31 | 1 |
 | `db-monthly-income-statement-targets` | قائمة الدخل الشهرية والتغير والمستهدفات | finance | 3 | 30 | 2 |
 | `db-multi-country-brand-sales` | المبيعات والأرباح حسب الدولة والعلامة التجارية | sales | 2 | 15 | 1 |
 | `db-multi-year-pnl-growth` | الأرباح والخسائر عبر السنوات ونموها | finance | 3 | 30 | 1 |
 | `db-music-streaming-trends` | اتجاهات أغاني البث الموسيقي | other | 2 | 14 | 1 |
-| `db-online-courses-analytics` | تحليل الدورات التعليمية الإلكترونية | other | 3 | 17 | 1 |
+| `db-online-courses-analytics` | تحليل الدورات التعليمية الإلكترونية | other | 4 | 33 | 1 |
 | `db-paid-social-campaign-performance` | الأداء المالي لحملات التواصل المدفوعة | ads | 3 | 35 | 1 |
 | `db-paid-social-channels-audience` | قنوات وجمهور حملات التواصل المدفوعة | ads | 3 | 34 | 1 |
-| `db-paralympic-games-medals` | ميداليات الألعاب البارالمبية | other | 2 | 18 | 1 |
+| `db-paralympic-games-medals` | ميداليات الألعاب البارالمبية | other | 3 | 30 | 1 |
 | `db-pharma-wholesale-sales-volume` | حجم مبيعات الأدوية بالجملة حسب المصنّع | sales | 1 | 14 | 1 |
 | `db-pharmacy-brand-promotion-profitability` | ربحية العلامات والمنتجات والعروض في الصيدليات | retail | 3 | 27 | 1 |
 | `db-pharmacy-network-geography` | شبكة الصيدليات والأداء الجغرافي | retail | 3 | 30 | 2 |
@@ -96,11 +103,13 @@
 | `db-pmo-portfolio-decisions` | قرارات المحفظة والتدخل | projects | 3 | 35 | 2 |
 | `db-pmo-portfolio-executive` | النظرة التنفيذية لمحفظة المشاريع | projects | 4 | 41 | 2 |
 | `db-pmo-resource-capacity` | الموارد والطاقة في محفظة المشاريع | projects | 3 | 34 | 2 |
-| `db-procurement-spend-savings` | الإنفاق والوفورات وأداء الموردين | procurement | 3 | 45 | 1 |
-| `db-product-reviews-sentiment` | مراجعات المنتجات والانطباع | cx | 2 | 20 | 1 |
+| `db-population-urbanization-trends` | السكان والتحضر عبر السنوات | gov | 3 | 42 | 1 |
+| `db-procurement-spend-savings` | الإنفاق والوفورات وأداء الموردين | procurement | 4 | 59 | 1 |
+| `db-product-reviews-sentiment` | مراجعات المنتجات والانطباع | cx | 3 | 34 | 1 |
 | `db-product-sales-distribution` | مبيعات المنتجات وقنوات التوزيع وحصة السوق | retail | 3 | 33 | 1 |
-| `db-real-estate-listings` | سوق العقارات والعروض | other | 2 | 26 | 1 |
-| `db-recruitment-hiring` | التوظيف وجودة التعيين | hr | 3 | 28 | 2 |
+| `db-real-estate-investment-yield-liquidity` | العائد الاستثماري وسيولة سوق العقارات | other | 3 | 37 | 1 |
+| `db-real-estate-listings` | سوق العقارات والعروض | other | 3 | 41 | 1 |
+| `db-recruitment-hiring` | التوظيف وجودة التعيين | hr | 4 | 52 | 2 |
 | `db-retail-superstore-sales-profit` | مبيعات التجزئة وأرباحها والتوصيل والمرتجعات | retail | 3 | 41 | 1 |
 | `db-retail-supply-chain-delivery-returns` | التسليم والمرتجعات في سلسلة إمداد التجزئة | supply | 3 | 49 | 1 |
 | `db-revenue-clients-vendors` | مصادر الإيراد والعملاء والموردون | finance | 3 | 34 | 1 |
@@ -108,16 +117,17 @@
 | `db-sales-inquiries-quotes` | الاستفسارات وعروض الأسعار | sales | 2 | 15 | 1 |
 | `db-sales-revenue-vs-budget` | الإيراد والمبيعات مقابل الموازنة | sales | 2 | 23 | 2 |
 | `db-school-evaluation-levels` | مستويات التقييم في المدارس | other | 2 | 17 | 1 |
+| `db-school-intervention-assessment-costs` | مجموعات التدخل وتكاليف التقييم في المدارس | other | 3 | 36 | 1 |
 | `db-shipment-delivery-performance` | أداء تسليم الشحنات | supply | 3 | 33 | 1 |
 | `db-shipment-partners-fleet` | شركاء الشحن والأسطول والمواد | supply | 3 | 32 | 1 |
 | `db-shipment-routes-geography` | مسارات الشحن وجغرافيتها | supply | 2 | 27 | 1 |
 | `db-shipping-carriers-costs` | ناقلو الشحن وتكاليف النقل | supply | 3 | 35 | 1 |
-| `db-social-media-content` | أداء محتوى التواصل الاجتماعي | social | 3 | 36 | 1 |
+| `db-social-media-content` | أداء محتوى التواصل الاجتماعي | social | 4 | 52 | 1 |
 | `db-software-delivery-quality` | تسليم الإصدارات البرمجية وجودتها | dev | 4 | 47 | 2 |
 | `db-software-ecommerce-customers` | عملاء متجر البرمجيات الرقمية وولاؤهم | retail | 2 | 25 | 1 |
 | `db-software-ecommerce-sales` | مبيعات متجر البرمجيات والاشتراكات الرقمية | retail | 3 | 40 | 1 |
 | `db-software-incidents-downtime` | حوادث الإنتاج وتكلفة التوقف | dev | 3 | 33 | 3 |
-| `db-sports-injury-analytics` | إصابات الرياضيين | health | 3 | 39 | 1 |
+| `db-sports-injury-analytics` | إصابات الرياضيين | health | 4 | 51 | 1 |
 | `db-startup-investment-show` | استثمارات برنامج المستثمرين في الشركات الناشئة | other | 3 | 26 | 3 |
 | `db-store-sales-workforce-outcomes` | أداء المتاجر ونتائج الأعمال المرتبطة بالموظفين | hr | 3 | 38 | 3 |
 | `db-store-workforce-attrition` | القوى العاملة والاستقالات في شبكة المتاجر | hr | 3 | 41 | 1 |
@@ -127,8 +137,8 @@
 | `db-supply-sales-demographics` | مبيعات المنتجات وشرائح العملاء في سلسلة الإمداد | supply | 3 | 34 | 1 |
 | `db-tech-support-sla-agents` | الدعم الفني: الالتزام بمستوى الخدمة ورضا العملاء وأداء الوكلاء | cx | 4 | 46 | 1 |
 | `db-tech-support-ticket-volume` | حجم تذاكر الدعم الفني ومحتواها | cx | 3 | 33 | 1 |
-| `db-top-youtube-channels` | أكبر قنوات يوتيوب | social | 3 | 24 | 1 |
-| `db-travel-destinations-offers` | وجهات السفر وعروضها | hospitality | 2 | 20 | 1 |
+| `db-top-youtube-channels` | أكبر قنوات يوتيوب | social | 4 | 40 | 1 |
+| `db-travel-destinations-offers` | وجهات السفر وعروضها | hospitality | 4 | 42 | 1 |
 | `db-used-car-listings-market` | سوق السيارات المستعملة وإعلاناتها | retail | 3 | 32 | 1 |
 | `db-workforce-diversity-turnover` | تنوع القوى العاملة والتوظيف والاحتفاظ | hr | 3 | 37 | 1 |
 | `db-xmas-gift-sales` | مبيعات هدايا الميلاد حسب المنتج والسوق | retail | 3 | 34 | 1 |
@@ -372,7 +382,141 @@
 - العتبات التي لم تظهر في الصور واخترناها موثّقة في ملاحظة العمود أو الوصف (حالة المخزون، نسبة العيوب العالية، النجاح والتقديرات، المعاملة المشبوهة).
 - قيد معروف: الفلتر يُحقن في WHERE الرئيسية فلا يصل لعناصر بجداول مشتقة (موثّق في وصف النماذج المعنية).
 
+## الجولة 4 (ملف Other — 1629 لوحة)
+مُخطِّط لكل مجموعة موضوعية (9 مجموعات) قارن كل فولدر بالنماذج القائمة: **10 نماذج جديدة** فقط، و1484 فولدرًا مكررًا لنماذج قائمة، ولا مستبعد.
+لأن الفولدرات المكررة أغنى كثيرًا من مصادر بعض النماذج القائمة (نموذج بُني من لوحة إلى أربع لوحات صار له 20–84 لوحة مكررة)، **أُثري 25 نموذجًا قائمًا**: أُضيفت صفحات وعناصر وأعمدة ظهرت في المصادر الجديدة، بلا حذف ولا تغيير لعناصر وأعمدة قائمة.
+
+### المدموج كمكرر (عدد الفولدرات لكل نموذج قائم)
+- `db-hospital-admissions-billing`: 84
+- `db-online-courses-analytics`: 60
+- `db-customer-satisfaction-drivers`: 57
+- `db-sports-injury-analytics`: 56
+- `db-mobile-app-market`: 51
+- `db-fuel-price-monitoring`: 49
+- `db-inventory-stock-health`: 47
+- `db-hospital-patient-flow`: 46
+- `db-crime-incidents-analysis`: 45
+- `db-airline-flight-delays`: 44
+- `db-procurement-spend-savings`: 44
+- `db-social-media-content`: 42
+- `db-ecommerce-sales-profit`: 41
+- `db-product-sales-distribution`: 41
+- `db-law-firm-performance`: 40
+- `db-real-estate-listings`: 39
+- `db-ecommerce-profitability`: 36
+- `db-coffee-reviews`: 34
+- `db-energy-operations-kpi`: 33
+- `db-education-student-performance`: 32
+- `db-product-reviews-sentiment`: 30
+- `db-gym-membership-analytics`: 29
+- `db-recruitment-hiring`: 28
+- `db-animal-shelter-operations`: 28
+- `db-travel-destinations-offers`: 27
+- `db-data-quality-governance`: 21
+- `db-top-youtube-channels`: 21
+- `db-paralympic-games-medals`: 21
+- `db-software-ecommerce-sales`: 21
+- `db-credit-risk-portfolio`: 19
+- `db-music-streaming-trends`: 19
+- `db-supply-chain-performance`: 17
+- `db-christmas-sales-trends`: 16
+- `db-film-industry-insights`: 16
+- `db-mobile-phone-brand-sales`: 16
+- `db-software-delivery-quality`: 15
+- `db-workforce-diversity-turnover`: 14
+- `db-used-car-listings-market`: 13
+- `db-startup-investment-show`: 11
+- `db-retail-supply-chain-delivery-returns`: 11
+- `db-b2b-sales-executive-target`: 10
+- `db-school-evaluation-levels`: 9
+- `db-xmas-gift-sales`: 8
+- `db-software-ecommerce-customers`: 8
+- `db-shipment-delivery-performance`: 8
+- `db-email-engagement`: 8
+- `db-budget-vs-actual-variance`: 8
+- `db-bank-customer-segmentation`: 7
+- `db-retail-superstore-sales-profit`: 7
+- `db-holiday-omnichannel-retail`: 7
+- `db-customer-support-ai`: 6
+- `db-consumer-complaints-overview`: 6
+- `db-employee-productivity-satisfaction`: 6
+- `db-christmas-customer-behavior`: 5
+- `db-supplier-manufacturing-quality`: 5
+- `db-merchandise-sales-shipping`: 5
+- `db-executive-financial-kpi`: 4
+- `db-consumer-complaints-companies-geography`: 4
+- `db-tech-support-sla-agents`: 4
+- `db-employee-demographics-churn`: 4
+- `db-software-incidents-downtime`: 4
+- `db-bank-card-transactions-merchants`: 3
+- `db-bank-transactions-channels`: 3
+- `db-hr-workforce-planning`: 3
+- `db-mobile-phone-customers-channels`: 3
+- `db-bank-cardholder-financial-health`: 3
+- `db-business-line-profitability`: 2
+- `db-email-campaign-performance`: 2
+- `db-bank-fees-revenue-branches`: 2
+- `db-executive-customers-workforce-kpi`: 2
+- `db-tech-support-ticket-volume`: 2
+- `db-compensation-bonus-pay-equity`: 2
+- `db-pharmacy-sales-overview`: 2
+- `db-ecommerce-customer-acquisition`: 1
+- `db-pharmacy-network-geography`: 1
+- `db-monthly-income-statement-targets`: 1
+- `db-fnb-channel-promotion-profitability`: 1
+- `db-shipment-routes-geography`: 1
+- `db-it-helpdesk-ticket-overview`: 1
+- `db-pharma-wholesale-sales-volume`: 1
+- `db-supply-sales-demographics`: 1
+
+### النماذج الجديدة والإثراء: الدمج والعناصر التي لم تُنقل
+### إثراء: db-travel-destinations-offers، db-top-youtube-channels، db-paralympic-games-medals
+- السفر: +2 صفحة و19 عنصرًا (مكوّنات التكلفة، الطقس والضغط السياحي) و17 عمودًا (بنود التكلفة السبعة، الطقس، الازدحام). يوتيوب: +صفحة «الأرباح والنمو» (16 عنصرًا، 4 أعمدة). البارالمبية: +صفحة «تطور الدورات والاستضافة» (11 عنصرًا، 3 أعمدة).
+- لم يُنقل: النصوص السردية وأداة «اختر تفضيلاتك» بأوزان المستخدم، أرقام خارجية بمستوى الوجهة/الدولة (الزوار، الإشغال، السكان، البطالة)، المقارنة بالفترة السابقة (لقطة واحدة)، إجمالي الرياضيين المشاركين (السجل للميداليات فقط).
+
+### إثراء: db-energy-operations-kpi، db-coffee-reviews، db-product-reviews-sentiment، db-animal-shelter-operations
+- الطاقة: +صفحة «المقارنة الجغرافية والكثافة والامتثال» (14 عنصرًا، بطاقة تحقيق المستهدفات للمواقع). القهوة: +صفحة «التقييم والجودة» (13). المراجعات: +صفحة «المنتجات والمصنّعون والمراجِعون» (14، 4 أعمدة). المأوى: +صفحة «خصائص الحيوانات والأنماط الزمنية» (13، الجنس وتاريخ الميلاد والجهة).
+- لم يُنقل: خسارة الإنتاج المقدّرة والشلال (بلا مصدر صفي)، سحب الكلمات والنصوص الحرة وشبكات الربط، تحليلات الوزن والأبعاد (أعمدة غير موحّدة)، النوع الفرعي للنتيجة، الخرائط الحرارية يوم × شهر (صارت رسمين).
+
+### إثراء: db-online-courses-analytics، db-customer-satisfaction-drivers، db-sports-injury-analytics، db-gym-membership-analytics
+- الدورات: +صفحة «المشتركون والمحتوى» (14) + رسما انتشار. الرضا: +صفحة «صافي الترويج ومحركات الرضا» (10، NPS). الإصابات: +صفحة «المواسم والتكاليف» (12، الموسم يوليو–يونيو). النادي: +صفحة «الخصومات والفروع والديموغرافيا» (15). بلا أعمدة جديدة.
+- لم يُنقل: ساعة/يوم النشر (تاريخ بلا وقت)، «العملاء المعرّضون للخطر» وأنماط العملاء (تعريف غير صفي)، معدل الإصابة لكل 1000 ساعة (لا ساعات تعرّض)، الإصابات الممكن تفاديها، مدة الاشتراك وLTV والاحتفاظ بعد 3/6/12 شهرًا (لا أعمدة)، رسوم الجسم البشري، الخرائط.
+
+### إثراء: db-mobile-app-market، db-fuel-price-monitoring، db-airline-flight-delays، db-procurement-spend-savings
+- التطبيقات: +صفحة «المطوّرون وخصائص التطبيقات» (13). الوقود: +صفحة «الأنماط الزمنية والشركات» (14، التقلّب بالانحراف المعياري ومعامل الاختلاف). الرحلات: +صفحة «المواسم والمواقع والاتجاه السنوي» (14) + عمود «موقع المطار». المشتريات: +صفحة «أوامر الشراء والانحرافات» (14) + فئة المورد ونوع أمر الشراء وحالته.
+- لم يُنقل: الأنواع الفرعية (حقل متعدد القيم)، المستخدمون المدفوعون والتنزيلات، معدل التعافي والتأخير المتسلسل (لا بيانات)، حجم المطار، موسم الذروة (تعريفات متضاربة — أربعة فصول بدلًا منه)، الضريبة وكمية البند، الخرائط والنصوص.
+
+### db-hospital-network-finance-staffing (جديد، health) + إثراء db-hospital-patient-flow، db-hospital-admissions-billing
+- الجديد من بيانات الطوارئ نفسها لكن المالية والقوى العاملة والأسرّة بمستوى القسم/المستشفى/الشهر (22 عمودًا، 4 صفحات، 50 عنصرًا)؛ المحتوى السريري يبقى في patient-flow.
+- إثراء: تدفق المرضى +صفحة «أنماط الوصول والجودة» (14، 5 أعمدة)؛ الدخول والفوترة +صفحة «الاتجاهات السنوية والمقارنات» (14).
+- لم يُنقل: الأعلام النصية («خاسر/رابح»)، التوقع مقابل المستهدف، الغياب حسب الوردية (مستوى بيانات مختلف)، مؤشرات الدخل والفقر الإقليمية (خارجية)، الخرائط الحرارية بقيم ثابتة، هدف الأربع ساعات الوطني، شرائح الأجيال.
+
+### db-population-urbanization-trends (جديد، gov)، db-data-governance-audit-issues (جديد، other) + إثراء db-data-quality-governance
+- السكان: جدول دولة × سنة (الريف والكثافة محسوبان)؛ لم يُنقل التوقع حتى 2040، الرسم المتحرك، العاصمة والعملة، «السعادة/التوظيف» (فولدر واحد)، فئات النمو والكثافة (عتبات غير معروفة).
+- تدقيق الحوكمة: المشكلات والتدقيق وأبعاد الجودة الأربعة بمستهدف صريح والمساءلة؛ الغرامات والنضج بقيت في النموذج الآخر. لم يُنقل: مسار السلالة، «أهم 3 إجراءات»، الأعمدة المكررة للمفهوم.
+- إثراء الحوكمة: +صفحتان (محركات المخاطر، التعرض المالي وأولويات المعالجة) و22 عنصرًا؛ لم يُنقل «صافي التوفير» و«الدَّين الحوكمي» (غير معرّفين) والمستهدفات (لا عمود).
+
+### db-city-crime-offenses-resolution، db-city-crime-hotspots-geography (جديدان، gov) + إثراء db-crime-incidents-analysis
+- جدول بلاغات واحد التصميم للنموذجين: الأول للأنواع والطرق والأنماط الزمنية وزمن الحل، والثاني للتقسيم الأمني والجغرافي (الدوائر، القطاعات، الأحياء، الكتل).
+- إثراء الجرائم: +صفحة «الاتجاهات والتفاصيل» (14) و3 عناصر للأشخاص المرتبطين.
+- لم يُنقل: الخرائط النقطية والحرارية، يوم × ساعة (جدول يوم × وردية)، التنبؤ، سنوات شاذة من 1990، البحث بالاسم وقوائم الأشخاص (بيانات أفراد)، الرمز البريدي.
+
+### db-real-estate-investment-yield-liquidity، db-school-intervention-assessment-costs (جديدان) + إثراء db-real-estate-listings، db-education-student-performance
+- العقارات: العائد والنمو والسيولة وشرائح الأسعار في النموذج الجديد، والمرافق والمواقع في إثراء نموذج العروض (+صفحة 15 عنصرًا) بلا تكرار. حُذف عمود «درجة الاستثمار» من جدول الترتيب لأن معادلته لا تظهر في الصور (الترتيب بالعائد بدله).
+- المدارس: الطلاب دون المتوسط ومجموعات التدخل وتكاليف التقييم؛ «حجم مجموعة التدخل» عمود صريح، والتكلفة المتوقعة = طلاب التدخل × تكلفة التقييم للطالب. إثراء أداء الطلاب: +صفحة «الاتجاهات والفئات والمخاطر» (15) + عمود العمر.
+- لم يُنقل: الشبكة والشلال والصندوق، «تحليل ماذا لو»، مقارنات المستهدف، تغيّر المستوى بين الفصول، نسبة الطلاب إلى المعلم (لا عمود)، بطاقات الطالب والمعلم بالصور، «نسبة التحسّن»، سلاسل لكل معلم.
+
+### db-holiday-promotion-campaign-roi، db-holiday-returns-delivery (جديدان، retail) + إثراء db-ecommerce-profitability
+- يكمّلان db-holiday-omnichannel-retail بالأسماء والقيم نفسها: الأول بجدولي سطور الطلبات والعروض (الميزانية والارتفاع المخطط أعمدة صريحة؛ العائد على الميزانية = ربح الحملة ÷ الميزانية المخططة، معلن)، والثاني بجدولي المرتجعات والشحنات (صافي خسارة المرتجعات = الشطب + رسوم إعادة التخزين + شحن الإرجاع).
+- إثراء الربحية: +صفحتان (العملاء والعروض، مراكز التنفيذ ومخاطر الأسطر) و27 عنصرًا و9 أعمدة.
+- لم يُنقل: «الإيراد المتوقع» (بلا حساب صفي)، مصفوفة الفئة × الفئة الفرعية، شجرة التفكيك، الشلال (في النموذج الأصلي)، معدل الإرجاع (يحتاج سطور البيع)، تحليل أعمار الأفواج (لا تاريخ فوج)، نوع الجهاز، المقارنات الشهرية في البطاقات.
+
+### db-internal-email-org-communication (جديد، hr) + إثراء db-social-media-content، db-recruitment-hiring، db-law-firm-performance
+- البريد الداخلي من بيانات db-email-engagement نفسها لكن بالتدفق بين الإدارات والمستويات، والتواصل داخل الإدارة وخارجها، ودرجة التأثير، والانطباع حسب الإدارة والموضوع (مخططات الشبكة صارت جدول «أكبر مسارات التواصل»). قيد: عناصر الإرسال والاستقبال بجدول مشتق (UNION) لا يصلها الفلتر.
+- الإثراء: التواصل الاجتماعي +صفحة «المنصات والدول والوسوم» و3 عناصر توقيت (16)؛ التوظيف +صفحة «الاحتفاظ وجودة التعيين» و7 عناصر (19، 4 أعمدة)؛ المحاماة +صفحة «التحصيل والتعقيد والأولويات» و8 عناصر (20، 7 أعمدة).
+- لم يُنقل: صور الموظفين وسحابة الكلمات، «Users» (لا عمود)، حالات «بانتظار مراجعة 90/180 يومًا»، ساعات فريق التوظيف، الإنفاق حسب الدولة والمستوى (جدول المصروفات بلا هذه الأعمدة)، استغلال المحامين وعبء العمل (لا ساعات متاحة)، منحنى التركّز، مصفوفات بأعمدة متغيّرة، الشلال، سانكي.
+
 ## تصنيفات ناقصة من القائمة
-- **التعليم** (`db-online-courses-analytics`، `db-education-student-performance`، `db-school-evaluation-levels`) — حاليًا `other`.
+- **التعليم** (`db-online-courses-analytics`، `db-education-student-performance`، `db-school-evaluation-levels`، `db-school-intervention-assessment-costs`) — حاليًا `other`.
 - **الإعلام والترفيه** (`db-music-streaming-trends`، `db-film-industry-insights`، `db-top-youtube-channels` تحت `social`) — حاليًا `other`.
-- **الخدمات القانونية/المهنية** (`db-law-firm-performance`)، **الرياضة** (`db-sports-injury-analytics` تحت `health`، `db-paralympic-games-medals`، `db-gym-membership-analytics`)، **العقارات** (`db-real-estate-listings`)، **الطاقة والوقود** (`db-fuel-price-monitoring`) — حاليًا `other`.
+- **الخدمات القانونية/المهنية** (`db-law-firm-performance`)، **الرياضة** (`db-sports-injury-analytics` تحت `health`، `db-paralympic-games-medals`، `db-gym-membership-analytics`)، **العقارات** (`db-real-estate-listings`، `db-real-estate-investment-yield-liquidity`)، **الطاقة والوقود** (`db-fuel-price-monitoring`) — حاليًا `other`.

@@ -1,0 +1,1468 @@
+{
+  "id": "db-school-intervention-assessment-costs",
+  "category": "other",
+  "name": "مجموعات التدخل وتكاليف التقييم في المدارس",
+  "nameEn": "School Intervention Groups & Assessment Costs",
+  "description": "الطلاب دون المتوسط ونسبتهم حسب الفترة والبلدية والمدرسة، وطلاب التدخل من المستويين الثاني والثالث والمعلمون اللازمون لهم، وتكلفة التقييم الإجمالية ولكل طالب حسب الفترة ونوع التقييم ومجموعته، والتكلفة المتوقعة للفصل التالي",
+  "descriptionEn": "Students below average by term, municipality and school, tier 2 and tier 3 intervention students and the support teachers they require, and assessment costs in total and per student by term, test type and skill group, with next-term projected cost",
+  "similar": [
+    "db-school-evaluation-levels"
+  ],
+  "tables": [
+    {
+      "key": "assess",
+      "name": "تقييمات الطلاب",
+      "grain": "تقييم معياري واحد لطالب في فترة لكل صف (من نظام التقييم المدرسي)",
+      "columns": [
+        {
+          "name": "رقم التقييم",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف التقييم في نظام التقييم المدرسي."
+        },
+        {
+          "name": "رقم الطالب",
+          "type": "text",
+          "note": "معرّف الطالب (يتكرر عبر التقييمات والفترات)."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى"
+          ],
+          "note": "جنس الطالب."
+        },
+        {
+          "name": "المدرسة",
+          "type": "text",
+          "note": "اسم المدرسة."
+        },
+        {
+          "name": "البلدية",
+          "type": "text",
+          "concept": "region",
+          "note": "البلدية التي تتبع لها المدرسة."
+        },
+        {
+          "name": "الصف",
+          "type": "text",
+          "note": "الصف الدراسي للطالب وقت التقييم."
+        },
+        {
+          "name": "العام الدراسي",
+          "type": "text",
+          "note": "العام الدراسي بصيغة 2023/2024."
+        },
+        {
+          "name": "الفترة",
+          "type": "text",
+          "values": [
+            "الخريف",
+            "الشتاء",
+            "الربيع"
+          ],
+          "note": "فترة التقييم داخل العام الدراسي."
+        },
+        {
+          "name": "نوع التقييم",
+          "type": "text",
+          "values": [
+            "اختبار الفهم القرائي",
+            "اختبار طلاقة القراءة الصامتة",
+            "اختبار كفاءة قراءة الكلمات"
+          ],
+          "note": "الاختبار المعياري المستخدم."
+        },
+        {
+          "name": "مجموعة التقييم",
+          "type": "text",
+          "values": [
+            "الفهم",
+            "فك الترميز",
+            "الطلاقة"
+          ],
+          "note": "المهارة التي يقيسها الاختبار."
+        },
+        {
+          "name": "مستوى التقييم",
+          "type": "text",
+          "values": [
+            "ضعيف جدًا",
+            "ضعيف",
+            "دون المتوسط",
+            "متوسط",
+            "فوق المتوسط",
+            "جيد",
+            "جيد جدًا"
+          ],
+          "note": "مستوى الأداء الذي صنّفه نظام التقييم."
+        },
+        {
+          "name": "الدرجة المعيارية",
+          "type": "number",
+          "note": "الدرجة المعيارية للطالب في الاختبار."
+        },
+        {
+          "name": "مستوى التدخل",
+          "type": "text",
+          "values": [
+            "لا يحتاج",
+            "المستوى الثاني",
+            "المستوى الثالث"
+          ],
+          "note": "مجموعة الدعم التي أُسند إليها الطالب بناءً على نتيجته."
+        },
+        {
+          "name": "حجم مجموعة التدخل",
+          "type": "number",
+          "note": "عدد الطلاب لكل معلم دعم في مستوى التدخل المسند (سياسة المدرسة، مثل 10 للمستوى الثاني و5 للثالث)."
+        },
+        {
+          "name": "تكلفة التقييم",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة إجراء هذا التقييم بعملة البيانات."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "العام الدراسي",
+      "table": "assess",
+      "column": "العام الدراسي"
+    },
+    {
+      "label": "الفترة",
+      "table": "assess",
+      "column": "الفترة"
+    },
+    {
+      "label": "المدرسة",
+      "table": "assess",
+      "column": "المدرسة"
+    },
+    {
+      "label": "البلدية",
+      "table": "assess",
+      "column": "البلدية"
+    },
+    {
+      "label": "نوع التقييم",
+      "table": "assess",
+      "column": "نوع التقييم"
+    },
+    {
+      "label": "مجموعة التقييم",
+      "table": "assess",
+      "column": "مجموعة التقييم"
+    },
+    {
+      "label": "مستوى التقييم",
+      "table": "assess",
+      "column": "مستوى التقييم"
+    }
+  ],
+  "pages": [
+    {
+      "name": "الطلاب دون المتوسط",
+      "widgets": [
+        {
+          "title": "عدد الطلاب",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'عدد الطلاب' AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {assess}",
+          "sample": {
+            "value": "5,840"
+          }
+        },
+        {
+          "title": "متوسط الدرجة المعيارية",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'متوسط الدرجة المعيارية' AS label, AVG([الدرجة المعيارية] * 1.0) AS value FROM {assess}",
+          "sample": {
+            "value": "92.4"
+          }
+        },
+        {
+          "title": "نسبة الطلاب دون المتوسط",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'نسبة الطلاب دون المتوسط' AS label, 100.0 * COUNT(DISTINCT CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS value FROM {assess}",
+          "sample": {
+            "value": "46.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلاب دون المتوسط",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'الطلاب دون المتوسط' AS label, COUNT(DISTINCT CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN [رقم الطالب] END) AS value FROM {assess}",
+          "sample": {
+            "value": "2,704"
+          }
+        },
+        {
+          "title": "نسبة الطلاب دون المتوسط والمتوسط فأعلى حسب الفترة",
+          "type": "bar",
+          "span": 8,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], 100.0 * COUNT(DISTINCT CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS [دون المتوسط], 100.0 * COUNT(DISTINCT CASE WHEN NOT ([مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا')) THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS [المتوسط فأعلى] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "دون المتوسط",
+              "label": "دون المتوسط"
+            },
+            {
+              "key": "المتوسط فأعلى",
+              "label": "المتوسط فأعلى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                44.1,
+                39.5,
+                35.8,
+                45.2,
+                41.0,
+                37.3,
+                46.3
+              ],
+              [
+                58.6,
+                63.1,
+                66.4,
+                57.9,
+                61.8,
+                65.0,
+                56.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلاب حسب مجموعة المستوى",
+          "type": "pie",
+          "span": 4,
+          "table": "assess",
+          "sql": "SELECT TOP 10 CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN N'دون المتوسط' ELSE N'المتوسط فأعلى' END AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {assess} GROUP BY CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN N'دون المتوسط' ELSE N'المتوسط فأعلى' END ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "المتوسط فأعلى",
+              "دون المتوسط"
+            ],
+            "values": [
+              3136,
+              2704
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "نسبة الطلاب دون المتوسط حسب البلدية",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [البلدية], 100.0 * COUNT(DISTINCT CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS [نسبة دون المتوسط] FROM {assess} GROUP BY [البلدية] ORDER BY [نسبة دون المتوسط] DESC",
+          "xKey": "البلدية",
+          "series": [
+            {
+              "key": "نسبة دون المتوسط",
+              "label": "نسبة دون المتوسط"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البلدية الريفية",
+              "البلدية الشمالية",
+              "البلدية الوسطى",
+              "البلدية الجنوبية"
+            ],
+            "series": [
+              [
+                63.4,
+                48.9,
+                43.2,
+                35.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الطلاب حسب البلدية",
+          "type": "treemap",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 10 [البلدية] AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {assess} GROUP BY [البلدية] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "البلدية الريفية",
+              "البلدية الشمالية",
+              "البلدية الوسطى",
+              "البلدية الجنوبية"
+            ],
+            "values": [
+              2290,
+              1510,
+              1560,
+              480
+            ]
+          }
+        },
+        {
+          "title": "الطلاب حسب مستوى التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [مستوى التقييم], COUNT(DISTINCT [رقم الطالب]) AS [عدد الطلاب] FROM {assess} GROUP BY [مستوى التقييم] ORDER BY CASE [مستوى التقييم] WHEN N'ضعيف جدًا' THEN 1 WHEN N'ضعيف' THEN 2 WHEN N'دون المتوسط' THEN 3 WHEN N'متوسط' THEN 4 WHEN N'فوق المتوسط' THEN 5 WHEN N'جيد' THEN 6 ELSE 7 END",
+          "xKey": "مستوى التقييم",
+          "series": [
+            {
+              "key": "عدد الطلاب",
+              "label": "عدد الطلاب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ضعيف جدًا",
+              "ضعيف",
+              "دون المتوسط",
+              "متوسط",
+              "فوق المتوسط",
+              "جيد",
+              "جيد جدًا"
+            ],
+            "series": [
+              [
+                640,
+                910,
+                1154,
+                1480,
+                820,
+                560,
+                276
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "توزيع مستويات التقييم حسب المدرسة",
+          "type": "bar",
+          "span": 12,
+          "table": "assess",
+          "sql": "SELECT TOP 15 [المدرسة], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'ضعيف جدًا' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [ضعيف جدًا], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'ضعيف' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [ضعيف], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'دون المتوسط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [دون المتوسط], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'متوسط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [متوسط], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'فوق المتوسط' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [فوق المتوسط], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'جيد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [جيد], 100.0 * SUM(CASE WHEN [مستوى التقييم] = N'جيد جدًا' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [جيد جدًا] FROM {assess} GROUP BY [المدرسة] ORDER BY COUNT(*) DESC",
+          "xKey": "المدرسة",
+          "series": [
+            {
+              "key": "ضعيف جدًا",
+              "label": "ضعيف جدًا"
+            },
+            {
+              "key": "ضعيف",
+              "label": "ضعيف"
+            },
+            {
+              "key": "دون المتوسط",
+              "label": "دون المتوسط"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "فوق المتوسط",
+              "label": "فوق المتوسط"
+            },
+            {
+              "key": "جيد",
+              "label": "جيد"
+            },
+            {
+              "key": "جيد جدًا",
+              "label": "جيد جدًا"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المدرسة أ",
+              "المدرسة ب",
+              "المدرسة ج",
+              "المدرسة د",
+              "المدرسة هـ",
+              "المدرسة و",
+              "المدرسة ز",
+              "المدرسة ح"
+            ],
+            "series": [
+              [
+                12,
+                10,
+                13,
+                11,
+                9,
+                14,
+                12,
+                10
+              ],
+              [
+                15,
+                16,
+                14,
+                17,
+                15,
+                13,
+                16,
+                15
+              ],
+              [
+                20,
+                19,
+                21,
+                18,
+                22,
+                20,
+                19,
+                21
+              ],
+              [
+                25,
+                26,
+                24,
+                27,
+                25,
+                26,
+                24,
+                25
+              ],
+              [
+                14,
+                15,
+                14,
+                13,
+                15,
+                14,
+                15,
+                14
+              ],
+              [
+                10,
+                10,
+                9,
+                10,
+                10,
+                9,
+                10,
+                10
+              ],
+              [
+                4,
+                4,
+                5,
+                4,
+                4,
+                4,
+                4,
+                5
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الدرجة المعيارية حسب الفترة",
+          "type": "line",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], AVG([الدرجة المعيارية] * 1.0) AS [متوسط الدرجة المعيارية] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "متوسط الدرجة المعيارية",
+              "label": "متوسط الدرجة المعيارية"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                91.3,
+                93.6,
+                95.2,
+                90.8,
+                93.1,
+                95.0,
+                92.4
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدرجة المعيارية حسب البلدية",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [البلدية], AVG([الدرجة المعيارية] * 1.0) AS [متوسط الدرجة المعيارية] FROM {assess} GROUP BY [البلدية] ORDER BY [متوسط الدرجة المعيارية] DESC",
+          "xKey": "البلدية",
+          "series": [
+            {
+              "key": "متوسط الدرجة المعيارية",
+              "label": "متوسط الدرجة المعيارية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "البلدية الجنوبية",
+              "البلدية الوسطى",
+              "البلدية الشمالية",
+              "البلدية الريفية"
+            ],
+            "series": [
+              [
+                96.1,
+                93.8,
+                92.7,
+                88.9
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الطلاب حسب المدرسة والجنس",
+          "type": "bar",
+          "span": 12,
+          "table": "assess",
+          "sql": "SELECT TOP 15 [المدرسة], COUNT(DISTINCT CASE WHEN [الجنس] = N'أنثى' THEN [رقم الطالب] END) AS [طالبات], COUNT(DISTINCT CASE WHEN [الجنس] = N'ذكر' THEN [رقم الطالب] END) AS [طلاب] FROM {assess} GROUP BY [المدرسة] ORDER BY COUNT(DISTINCT [رقم الطالب]) DESC",
+          "xKey": "المدرسة",
+          "series": [
+            {
+              "key": "طالبات",
+              "label": "طالبات"
+            },
+            {
+              "key": "طلاب",
+              "label": "طلاب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المدرسة أ",
+              "المدرسة ب",
+              "المدرسة ج",
+              "المدرسة د",
+              "المدرسة هـ",
+              "المدرسة و",
+              "المدرسة ز",
+              "المدرسة ح"
+            ],
+            "series": [
+              [
+                371,
+                342,
+                265,
+                198,
+                187,
+                160,
+                118,
+                82
+              ],
+              [
+                388,
+                357,
+                279,
+                206,
+                195,
+                171,
+                124,
+                91
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "مجموعات التدخل",
+      "widgets": [
+        {
+          "title": "طلاب المستوى الثاني",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'طلاب المستوى الثاني' AS label, COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) AS value FROM {assess}",
+          "sample": {
+            "value": "742"
+          }
+        },
+        {
+          "title": "معلمو المستوى الثاني اللازمون",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'معلمو المستوى الثاني اللازمون' AS label, CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS value FROM {assess}",
+          "sample": {
+            "value": "75"
+          }
+        },
+        {
+          "title": "طلاب المستوى الثالث",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'طلاب المستوى الثالث' AS label, COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) AS value FROM {assess}",
+          "sample": {
+            "value": "803"
+          }
+        },
+        {
+          "title": "معلمو المستوى الثالث اللازمون",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'معلمو المستوى الثالث اللازمون' AS label, CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS value FROM {assess}",
+          "sample": {
+            "value": "161"
+          }
+        },
+        {
+          "title": "طلاب التدخل حسب المدرسة",
+          "type": "bar",
+          "span": 8,
+          "table": "assess",
+          "sql": "SELECT TOP 15 [المدرسة], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) AS [المستوى الثاني], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) AS [المستوى الثالث] FROM {assess} GROUP BY [المدرسة] ORDER BY COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) + COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) DESC",
+          "xKey": "المدرسة",
+          "series": [
+            {
+              "key": "المستوى الثاني",
+              "label": "المستوى الثاني"
+            },
+            {
+              "key": "المستوى الثالث",
+              "label": "المستوى الثالث"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المدرسة أ",
+              "المدرسة ب",
+              "المدرسة ج",
+              "المدرسة د",
+              "المدرسة هـ",
+              "المدرسة و",
+              "المدرسة ز",
+              "المدرسة ح"
+            ],
+            "series": [
+              [
+                138,
+                124,
+                101,
+                92,
+                74,
+                66,
+                51,
+                38
+              ],
+              [
+                146,
+                131,
+                112,
+                96,
+                81,
+                72,
+                57,
+                44
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الطلاب حسب مستوى التدخل",
+          "type": "pie",
+          "span": 4,
+          "table": "assess",
+          "sql": "SELECT TOP 10 [مستوى التدخل] AS label, COUNT(DISTINCT [رقم الطالب]) AS value FROM {assess} GROUP BY [مستوى التدخل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "لا يحتاج",
+              "المستوى الثالث",
+              "المستوى الثاني"
+            ],
+            "values": [
+              4295,
+              803,
+              742
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "طلاب المستوى الثاني حسب الفترة",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) AS [طلاب المستوى الثاني] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "طلاب المستوى الثاني",
+              "label": "طلاب المستوى الثاني"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                214,
+                182,
+                166,
+                228,
+                191,
+                170,
+                236
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "طلاب المستوى الثالث حسب الفترة",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) AS [طلاب المستوى الثالث] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "طلاب المستوى الثالث",
+              "label": "طلاب المستوى الثالث"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                640,
+                520,
+                410,
+                655,
+                535,
+                428,
+                672
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المعلمون اللازمون لمجموعات التدخل حسب الفترة",
+          "type": "line",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS [معلمو المستوى الثاني], CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS [معلمو المستوى الثالث] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "معلمو المستوى الثاني",
+              "label": "معلمو المستوى الثاني"
+            },
+            {
+              "key": "معلمو المستوى الثالث",
+              "label": "معلمو المستوى الثالث"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                22,
+                19,
+                17,
+                23,
+                20,
+                17,
+                24
+              ],
+              [
+                128,
+                104,
+                82,
+                131,
+                107,
+                86,
+                135
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "طلاب التدخل حسب الصف",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [الصف], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) AS [المستوى الثاني], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) AS [المستوى الثالث] FROM {assess} GROUP BY [الصف] ORDER BY [الصف]",
+          "xKey": "الصف",
+          "series": [
+            {
+              "key": "المستوى الثاني",
+              "label": "المستوى الثاني"
+            },
+            {
+              "key": "المستوى الثالث",
+              "label": "المستوى الثالث"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الصف 1",
+              "الصف 2",
+              "الصف 3",
+              "الصف 4",
+              "الصف 5",
+              "الصف 6"
+            ],
+            "series": [
+              [
+                118,
+                131,
+                126,
+                124,
+                122,
+                121
+              ],
+              [
+                141,
+                138,
+                132,
+                130,
+                133,
+                129
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "احتياج مجموعات التدخل حسب المدرسة",
+          "type": "table",
+          "span": 12,
+          "table": "assess",
+          "sql": "SELECT TOP 15 [المدرسة] AS [المدرسة], [البلدية] AS [البلدية], COUNT(DISTINCT [رقم الطالب]) AS [عدد الطلاب], 100.0 * COUNT(DISTINCT CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN [رقم الطالب] END) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS [٪ دون المتوسط], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) AS [طلاب المستوى الثاني], CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS [معلمو المستوى الثاني], COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) AS [طلاب المستوى الثالث], CEILING(COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) / NULLIF(AVG(CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [حجم مجموعة التدخل] * 1.0 END), 0)) AS [معلمو المستوى الثالث] FROM {assess} GROUP BY [المدرسة], [البلدية] ORDER BY COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثاني' THEN [رقم الطالب] END) + COUNT(DISTINCT CASE WHEN [مستوى التدخل] = N'المستوى الثالث' THEN [رقم الطالب] END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدرسة",
+                "text"
+              ],
+              [
+                "البلدية",
+                "text"
+              ],
+              [
+                "عدد الطلاب",
+                "number"
+              ],
+              [
+                "٪ دون المتوسط",
+                "number"
+              ],
+              [
+                "طلاب المستوى الثاني",
+                "number"
+              ],
+              [
+                "معلمو المستوى الثاني",
+                "number"
+              ],
+              [
+                "طلاب المستوى الثالث",
+                "number"
+              ],
+              [
+                "معلمو المستوى الثالث",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدرسة أ",
+                "البلدية الوسطى",
+                "759",
+                "47.8",
+                "138",
+                "14",
+                "146",
+                "30"
+              ],
+              [
+                "المدرسة ب",
+                "البلدية الشمالية",
+                "699",
+                "46.1",
+                "124",
+                "13",
+                "131",
+                "27"
+              ],
+              [
+                "المدرسة ج",
+                "البلدية الريفية",
+                "544",
+                "58.2",
+                "101",
+                "11",
+                "112",
+                "23"
+              ],
+              [
+                "المدرسة د",
+                "البلدية الريفية",
+                "404",
+                "61.4",
+                "92",
+                "10",
+                "96",
+                "20"
+              ],
+              [
+                "المدرسة هـ",
+                "البلدية الوسطى",
+                "382",
+                "44.9",
+                "74",
+                "8",
+                "81",
+                "17"
+              ],
+              [
+                "المدرسة و",
+                "البلدية الجنوبية",
+                "331",
+                "38.5",
+                "66",
+                "7",
+                "72",
+                "15"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تكاليف التقييم",
+      "widgets": [
+        {
+          "title": "إجمالي تكلفة التقييم",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'إجمالي تكلفة التقييم' AS label, SUM([تكلفة التقييم]) AS value FROM {assess}",
+          "sample": {
+            "value": "53,810"
+          }
+        },
+        {
+          "title": "تكلفة التقييم لكل طالب",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'تكلفة التقييم لكل طالب' AS label, SUM([تكلفة التقييم]) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS value FROM {assess}",
+          "sample": {
+            "value": "9.21"
+          }
+        },
+        {
+          "title": "متوسط تكلفة التقييم لكل فترة",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'متوسط تكلفة التقييم لكل فترة' AS label, SUM([تكلفة التقييم]) / NULLIF(COUNT(DISTINCT CONCAT([العام الدراسي], N' - ', [الفترة])), 0) AS value FROM {assess}",
+          "sample": {
+            "value": "7,687"
+          }
+        },
+        {
+          "title": "التكلفة المتوقعة لتقييم طلاب التدخل في الفصل التالي",
+          "type": "kpi",
+          "span": 3,
+          "table": "assess",
+          "sql": "SELECT N'التكلفة المتوقعة لتقييم طلاب التدخل في الفصل التالي' AS label, COUNT(DISTINCT CASE WHEN [مستوى التدخل] <> N'لا يحتاج' THEN [رقم الطالب] END) * SUM([تكلفة التقييم]) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS value FROM {assess}",
+          "sample": {
+            "value": "14,230"
+          }
+        },
+        {
+          "title": "تكلفة التقييم حسب الفترة ونوع التقييم",
+          "type": "bar",
+          "span": 8,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], SUM(CASE WHEN [نوع التقييم] = N'اختبار الفهم القرائي' THEN [تكلفة التقييم] ELSE 0 END) AS [اختبار الفهم القرائي], SUM(CASE WHEN [نوع التقييم] = N'اختبار طلاقة القراءة الصامتة' THEN [تكلفة التقييم] ELSE 0 END) AS [اختبار طلاقة القراءة الصامتة], SUM(CASE WHEN [نوع التقييم] = N'اختبار كفاءة قراءة الكلمات' THEN [تكلفة التقييم] ELSE 0 END) AS [اختبار كفاءة قراءة الكلمات] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "اختبار الفهم القرائي",
+              "label": "اختبار الفهم القرائي"
+            },
+            {
+              "key": "اختبار طلاقة القراءة الصامتة",
+              "label": "اختبار طلاقة القراءة الصامتة"
+            },
+            {
+              "key": "اختبار كفاءة قراءة الكلمات",
+              "label": "اختبار كفاءة قراءة الكلمات"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                2180,
+                2210,
+                2150,
+                2240,
+                2190,
+                2230,
+                2260
+              ],
+              [
+                3010,
+                3080,
+                2970,
+                3120,
+                3040,
+                3090,
+                3150
+              ],
+              [
+                2410,
+                2380,
+                2360,
+                2450,
+                2400,
+                2420,
+                2470
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التكلفة حسب نوع التقييم",
+          "type": "pie",
+          "span": 4,
+          "table": "assess",
+          "sql": "SELECT TOP 10 [نوع التقييم] AS label, SUM([تكلفة التقييم]) AS value FROM {assess} GROUP BY [نوع التقييم] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "اختبار طلاقة القراءة الصامتة",
+              "اختبار كفاءة قراءة الكلمات",
+              "اختبار الفهم القرائي"
+            ],
+            "values": [
+              21460,
+              16890,
+              15460
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "تكلفة التقييم لكل طالب حسب الفترة",
+          "type": "line",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], SUM([تكلفة التقييم]) / NULLIF(COUNT(DISTINCT [رقم الطالب]), 0) AS [تكلفة لكل طالب] FROM {assess} GROUP BY [العام الدراسي], [الفترة] ORDER BY [العام الدراسي], CASE [الفترة] WHEN N'الخريف' THEN 1 WHEN N'الشتاء' THEN 2 ELSE 3 END",
+          "xKey": "الفترة",
+          "series": [
+            {
+              "key": "تكلفة لكل طالب",
+              "label": "تكلفة لكل طالب"
+            }
+          ],
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2022/2023 - الخريف",
+              "2022/2023 - الشتاء",
+              "2022/2023 - الربيع",
+              "2023/2024 - الخريف",
+              "2023/2024 - الشتاء",
+              "2023/2024 - الربيع",
+              "2024/2025 - الخريف"
+            ],
+            "series": [
+              [
+                1.31,
+                1.29,
+                1.3,
+                1.33,
+                1.3,
+                1.32,
+                1.34
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التكلفة حسب مجموعة التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [مجموعة التقييم], SUM([تكلفة التقييم]) AS [إجمالي التكلفة] FROM {assess} GROUP BY [مجموعة التقييم] ORDER BY [إجمالي التكلفة] DESC",
+          "xKey": "مجموعة التقييم",
+          "series": [
+            {
+              "key": "إجمالي التكلفة",
+              "label": "إجمالي التكلفة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الطلاقة",
+              "فك الترميز",
+              "الفهم"
+            ],
+            "series": [
+              [
+                21460,
+                16890,
+                15460
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "متوسط الدرجة المعيارية حسب نوع التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [نوع التقييم], AVG([الدرجة المعيارية] * 1.0) AS [متوسط الدرجة المعيارية] FROM {assess} GROUP BY [نوع التقييم] ORDER BY [متوسط الدرجة المعيارية] DESC",
+          "xKey": "نوع التقييم",
+          "series": [
+            {
+              "key": "متوسط الدرجة المعيارية",
+              "label": "متوسط الدرجة المعيارية"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "اختبار طلاقة القراءة الصامتة",
+              "اختبار كفاءة قراءة الكلمات",
+              "اختبار الفهم القرائي"
+            ],
+            "series": [
+              [
+                96.4,
+                93.1,
+                88.2
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "التكلفة حسب مستوى التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 20 [مستوى التقييم], SUM([تكلفة التقييم]) AS [إجمالي التكلفة] FROM {assess} GROUP BY [مستوى التقييم] ORDER BY CASE [مستوى التقييم] WHEN N'ضعيف جدًا' THEN 1 WHEN N'ضعيف' THEN 2 WHEN N'دون المتوسط' THEN 3 WHEN N'متوسط' THEN 4 WHEN N'فوق المتوسط' THEN 5 WHEN N'جيد' THEN 6 ELSE 7 END",
+          "xKey": "مستوى التقييم",
+          "series": [
+            {
+              "key": "إجمالي التكلفة",
+              "label": "إجمالي التكلفة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "ضعيف جدًا",
+              "ضعيف",
+              "دون المتوسط",
+              "متوسط",
+              "فوق المتوسط",
+              "جيد",
+              "جيد جدًا"
+            ],
+            "series": [
+              [
+                5760,
+                8190,
+                10380,
+                14670,
+                7380,
+                5040,
+                2390
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "طلاب التدخل وتكلفة تقييمهم حسب نوع التقييم",
+          "type": "table",
+          "span": 6,
+          "table": "assess",
+          "sql": "SELECT TOP 15 [نوع التقييم] AS [نوع التقييم], COUNT(DISTINCT CASE WHEN [مستوى التدخل] <> N'لا يحتاج' THEN [رقم الطالب] END) AS [طلاب التدخل], SUM(CASE WHEN [مستوى التدخل] <> N'لا يحتاج' THEN [تكلفة التقييم] ELSE 0 END) AS [تكلفة تقييم طلاب التدخل] FROM {assess} GROUP BY [نوع التقييم] ORDER BY [نوع التقييم]",
+          "sample": {
+            "columns": [
+              [
+                "نوع التقييم",
+                "text"
+              ],
+              [
+                "طلاب التدخل",
+                "number"
+              ],
+              [
+                "تكلفة تقييم طلاب التدخل",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "اختبار الفهم القرائي",
+                "1,180",
+                "4,320"
+              ],
+              [
+                "اختبار طلاقة القراءة الصامتة",
+                "820",
+                "5,940"
+              ],
+              [
+                "اختبار كفاءة قراءة الكلمات",
+                "936",
+                "4,610"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل تكاليف التقييم",
+          "type": "table",
+          "span": 12,
+          "table": "assess",
+          "sql": "SELECT TOP 15 CONCAT([العام الدراسي], N' - ', [الفترة]) AS [الفترة], [المدرسة] AS [المدرسة], [مستوى التقييم] AS [مستوى التقييم], CASE WHEN [مستوى التقييم] IN (N'دون المتوسط', N'ضعيف', N'ضعيف جدًا') THEN N'دون المتوسط' ELSE N'المتوسط فأعلى' END AS [مجموعة المستوى], [الصف] AS [الصف], [البلدية] AS [البلدية], COUNT([رقم التقييم]) AS [عدد التقييمات], SUM([تكلفة التقييم]) AS [تكلفة التقييم] FROM {assess} GROUP BY [العام الدراسي], [الفترة], [المدرسة], [مستوى التقييم], [الصف], [البلدية] ORDER BY [تكلفة التقييم] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفترة",
+                "text"
+              ],
+              [
+                "المدرسة",
+                "text"
+              ],
+              [
+                "مستوى التقييم",
+                "text"
+              ],
+              [
+                "مجموعة المستوى",
+                "text"
+              ],
+              [
+                "الصف",
+                "text"
+              ],
+              [
+                "البلدية",
+                "text"
+              ],
+              [
+                "عدد التقييمات",
+                "number"
+              ],
+              [
+                "تكلفة التقييم",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2024/2025 - الخريف",
+                "المدرسة أ",
+                "متوسط",
+                "المتوسط فأعلى",
+                "الصف 4",
+                "البلدية الوسطى",
+                "96",
+                "128"
+              ],
+              [
+                "2024/2025 - الخريف",
+                "المدرسة ب",
+                "دون المتوسط",
+                "دون المتوسط",
+                "الصف 3",
+                "البلدية الشمالية",
+                "81",
+                "109"
+              ],
+              [
+                "2023/2024 - الربيع",
+                "المدرسة ج",
+                "ضعيف",
+                "دون المتوسط",
+                "الصف 2",
+                "البلدية الريفية",
+                "74",
+                "97"
+              ],
+              [
+                "2023/2024 - الشتاء",
+                "المدرسة أ",
+                "فوق المتوسط",
+                "المتوسط فأعلى",
+                "الصف 5",
+                "البلدية الوسطى",
+                "69",
+                "92"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

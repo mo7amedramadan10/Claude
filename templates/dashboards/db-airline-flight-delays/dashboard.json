@@ -42,6 +42,15 @@
           "note": "المنطقة أو الولاية أو الدولة التي يقع فيها المطار."
         },
         {
+          "name": "موقع المطار",
+          "type": "text",
+          "values": [
+            "ساحلي",
+            "داخلي"
+          ],
+          "note": "تصنيف موقع مطار الوصول: ساحلي أو داخلي، كما يصنّفه نظام المصدر."
+        },
+        {
           "name": "حالة الرحلة",
           "type": "text",
           "values": [
@@ -110,6 +119,11 @@
       "label": "حالة الرحلة",
       "table": "flights",
       "column": "حالة الرحلة"
+    },
+    {
+      "label": "موقع المطار",
+      "table": "flights",
+      "column": "موقع المطار"
     }
   ],
   "pages": [
@@ -1442,6 +1456,486 @@
                 "11.9",
                 "12.6",
                 "13.4"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المواسم والمواقع والاتجاه السنوي",
+      "widgets": [
+        {
+          "title": "نسبة التحويل",
+          "type": "kpi",
+          "span": 3,
+          "table": "flights",
+          "sql": "SELECT N'نسبة التحويل' AS label, ROUND(100.0 * SUM(CASE WHEN [حالة الرحلة] = N'محوّلة' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم الرحلة]), 0), 2) AS value FROM {flights}",
+          "sample": {
+            "value": "0.21",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير في الرحلات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "flights",
+          "sql": "SELECT N'التغير في الرحلات عن السنة السابقة' AS label, (SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m THEN 1 ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m - 1 THEN 1 ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m - 1 THEN 1 ELSE 0 END), 0) AS value FROM {flights} CROSS JOIN (SELECT MAX(YEAR([تاريخ الرحلة])) AS m FROM {flights}) y",
+          "sample": {
+            "value": "-11.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التغير في الرحلات المتأخرة عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "flights",
+          "sql": "SELECT N'التغير في الرحلات المتأخرة عن السنة السابقة' AS label, (SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m THEN CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m - 1 THEN CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN YEAR([تاريخ الرحلة]) = y.m - 1 THEN CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END ELSE 0 END), 0) AS value FROM {flights} CROSS JOIN (SELECT MAX(YEAR([تاريخ الرحلة])) AS m FROM {flights}) y",
+          "sample": {
+            "value": "-16.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الرحلات الشهرية",
+          "type": "kpi",
+          "span": 3,
+          "table": "flights",
+          "sql": "SELECT N'متوسط الرحلات الشهرية' AS label, COUNT([رقم الرحلة]) * 1.0 / NULLIF(COUNT(DISTINCT CONVERT(char(7), [تاريخ الرحلة], 126)), 0) AS value FROM {flights}",
+          "sample": {
+            "value": "51,040"
+          }
+        },
+        {
+          "title": "الرحلات والرحلات المتأخرة حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "flights",
+          "sql": "SELECT YEAR([تاريخ الرحلة]) AS [السنة], COUNT([رقم الرحلة]) AS [الرحلات], SUM(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [الرحلات المتأخرة] FROM {flights} WHERE [تاريخ الرحلة] IS NOT NULL GROUP BY YEAR([تاريخ الرحلة]) ORDER BY YEAR([تاريخ الرحلة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "الرحلات",
+              "label": "الرحلات"
+            },
+            {
+              "key": "الرحلات المتأخرة",
+              "label": "الرحلات المتأخرة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                688950,
+                612480
+              ],
+              [
+                141300,
+                118240
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرحلات والرحلات المتأخرة حسب شهر السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "flights",
+          "sql": "SELECT CASE MONTH([تاريخ الرحلة]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END AS [الشهر], COUNT([رقم الرحلة]) AS [الرحلات], SUM(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [الرحلات المتأخرة] FROM {flights} WHERE [تاريخ الرحلة] IS NOT NULL GROUP BY MONTH([تاريخ الرحلة]), CASE MONTH([تاريخ الرحلة]) WHEN 1 THEN N'يناير' WHEN 2 THEN N'فبراير' WHEN 3 THEN N'مارس' WHEN 4 THEN N'أبريل' WHEN 5 THEN N'مايو' WHEN 6 THEN N'يونيو' WHEN 7 THEN N'يوليو' WHEN 8 THEN N'أغسطس' WHEN 9 THEN N'سبتمبر' WHEN 10 THEN N'أكتوبر' WHEN 11 THEN N'نوفمبر' ELSE N'ديسمبر' END ORDER BY MONTH([تاريخ الرحلة])",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الرحلات",
+              "label": "الرحلات"
+            },
+            {
+              "key": "الرحلات المتأخرة",
+              "label": "الرحلات المتأخرة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "أبريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "أغسطس",
+              "سبتمبر",
+              "أكتوبر",
+              "نوفمبر",
+              "ديسمبر"
+            ],
+            "series": [
+              [
+                48200,
+                46100,
+                52300,
+                51800,
+                53400,
+                55100,
+                56900,
+                55800,
+                49700,
+                50600,
+                48400,
+                44180
+              ],
+              [
+                9480,
+                8710,
+                9620,
+                9350,
+                10240,
+                11380,
+                12160,
+                11640,
+                8790,
+                8920,
+                9010,
+                8940
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرحلات حسب الموسم",
+          "type": "pie",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END AS label, COUNT([رقم الرحلة]) AS value FROM {flights} WHERE [تاريخ الرحلة] IS NOT NULL GROUP BY CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN 3 ELSE 4 END, CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END ORDER BY CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN 3 ELSE 4 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الشتاء",
+              "الربيع",
+              "الصيف",
+              "الخريف"
+            ],
+            "values": [
+              138480,
+              157500,
+              167800,
+              148700
+            ]
+          }
+        },
+        {
+          "title": "نسبة التأخير حسب الموسم",
+          "type": "bar",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END AS [الموسم], ROUND(100.0 * SUM(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم الرحلة]), 0), 1) AS [نسبة التأخير] FROM {flights} WHERE [تاريخ الرحلة] IS NOT NULL GROUP BY CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN 3 ELSE 4 END, CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN N'الشتاء' WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN N'الربيع' WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN N'الصيف' ELSE N'الخريف' END ORDER BY CASE WHEN MONTH([تاريخ الرحلة]) IN (12, 1, 2) THEN 1 WHEN MONTH([تاريخ الرحلة]) IN (3, 4, 5) THEN 2 WHEN MONTH([تاريخ الرحلة]) IN (6, 7, 8) THEN 3 ELSE 4 END",
+          "xKey": "الموسم",
+          "yKey": "نسبة التأخير",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الشتاء",
+              "الربيع",
+              "الصيف",
+              "الخريف"
+            ],
+            "series": [
+              [
+                19.1,
+                18.8,
+                20.9,
+                18.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرحلات المتأخرة حسب مدة التأخير",
+          "type": "bar",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT CASE WHEN [دقائق تأخر الوصول] <= 30 THEN N'15–30 دقيقة' WHEN [دقائق تأخر الوصول] <= 60 THEN N'31–60 دقيقة' WHEN [دقائق تأخر الوصول] <= 120 THEN N'61–120 دقيقة' WHEN [دقائق تأخر الوصول] <= 180 THEN N'121–180 دقيقة' ELSE N'أكثر من 180 دقيقة' END AS [مدة التأخير], COUNT([رقم الرحلة]) AS [الرحلات المتأخرة] FROM {flights} WHERE [حالة الرحلة] = N'متأخرة' GROUP BY CASE WHEN [دقائق تأخر الوصول] <= 30 THEN 1 WHEN [دقائق تأخر الوصول] <= 60 THEN 2 WHEN [دقائق تأخر الوصول] <= 120 THEN 3 WHEN [دقائق تأخر الوصول] <= 180 THEN 4 ELSE 5 END, CASE WHEN [دقائق تأخر الوصول] <= 30 THEN N'15–30 دقيقة' WHEN [دقائق تأخر الوصول] <= 60 THEN N'31–60 دقيقة' WHEN [دقائق تأخر الوصول] <= 120 THEN N'61–120 دقيقة' WHEN [دقائق تأخر الوصول] <= 180 THEN N'121–180 دقيقة' ELSE N'أكثر من 180 دقيقة' END ORDER BY CASE WHEN [دقائق تأخر الوصول] <= 30 THEN 1 WHEN [دقائق تأخر الوصول] <= 60 THEN 2 WHEN [دقائق تأخر الوصول] <= 120 THEN 3 WHEN [دقائق تأخر الوصول] <= 180 THEN 4 ELSE 5 END",
+          "xKey": "مدة التأخير",
+          "yKey": "الرحلات المتأخرة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "15–30 دقيقة",
+              "31–60 دقيقة",
+              "61–120 دقيقة",
+              "121–180 دقيقة",
+              "أكثر من 180 دقيقة"
+            ],
+            "series": [
+              [
+                48900,
+                33600,
+                21700,
+                7840,
+                6200
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرحلات حسب موقع المطار",
+          "type": "pie",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT [موقع المطار] AS label, COUNT([رقم الرحلة]) AS value FROM {flights} GROUP BY [موقع المطار] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "داخلي",
+              "ساحلي"
+            ],
+            "values": [
+              444050,
+              168430
+            ]
+          }
+        },
+        {
+          "title": "نسبة التأخير حسب موقع المطار",
+          "type": "bar",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT [موقع المطار], ROUND(100.0 * SUM(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم الرحلة]), 0), 1) AS [نسبة التأخير], ROUND(100.0 * SUM(CASE WHEN [حالة الرحلة] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم الرحلة]), 0), 1) AS [نسبة الالتزام بالموعد] FROM {flights} GROUP BY [موقع المطار] ORDER BY [موقع المطار]",
+          "xKey": "موقع المطار",
+          "series": [
+            {
+              "key": "نسبة التأخير",
+              "label": "نسبة التأخير"
+            },
+            {
+              "key": "نسبة الالتزام بالموعد",
+              "label": "نسبة الالتزام بالموعد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "داخلي",
+              "ساحلي"
+            ],
+            "series": [
+              [
+                18.6,
+                21.2
+              ],
+              [
+                80.1,
+                77.3
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط دقائق التأخير حسب الناقل",
+          "type": "bar",
+          "span": 4,
+          "table": "flights",
+          "sql": "SELECT TOP 10 [الناقل], ROUND(AVG(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN CAST([دقائق تأخر الوصول] AS float) END), 1) AS [متوسط دقائق التأخير] FROM {flights} GROUP BY [الناقل] ORDER BY [متوسط دقائق التأخير] DESC",
+          "xKey": "الناقل",
+          "yKey": "متوسط دقائق التأخير",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الناقل أ",
+              "الناقل ب",
+              "الناقل ج",
+              "الناقل د",
+              "الناقل هـ"
+            ],
+            "series": [
+              [
+                78.4,
+                72.9,
+                69.3,
+                66.1,
+                61.8
+              ]
+            ],
+            "unit": "دقيقة"
+          }
+        },
+        {
+          "title": "أعلى المطارات في الالتزام بالموعد",
+          "type": "bar",
+          "span": 6,
+          "table": "flights",
+          "sql": "SELECT TOP 10 [المطار], ROUND(100.0 * SUM(CASE WHEN [حالة الرحلة] = N'في الموعد' THEN 1 ELSE 0 END) / NULLIF(COUNT([رقم الرحلة]), 0), 1) AS [نسبة الالتزام بالموعد] FROM {flights} GROUP BY [المطار] ORDER BY [نسبة الالتزام بالموعد] DESC",
+          "xKey": "المطار",
+          "yKey": "نسبة الالتزام بالموعد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المطار أ",
+              "المطار ب",
+              "المطار ج",
+              "المطار د",
+              "المطار هـ"
+            ],
+            "series": [
+              [
+                96.8,
+                95.4,
+                93.9,
+                92.7,
+                91.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرحلات المتأخرة حسب المطار والشهر",
+          "type": "table",
+          "span": 12,
+          "table": "flights",
+          "sql": "SELECT TOP 10 [المطار], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 1 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [يناير], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 2 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [فبراير], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 3 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [مارس], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 4 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [أبريل], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 5 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [مايو], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 6 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [يونيو], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 7 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [يوليو], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 8 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [أغسطس], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 9 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [سبتمبر], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 10 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [أكتوبر], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 11 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [نوفمبر], SUM(CASE WHEN MONTH([تاريخ الرحلة]) = 12 AND [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) AS [ديسمبر] FROM {flights} GROUP BY [المطار] ORDER BY SUM(CASE WHEN [حالة الرحلة] = N'متأخرة' THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المطار",
+                "text"
+              ],
+              [
+                "يناير",
+                "number"
+              ],
+              [
+                "فبراير",
+                "number"
+              ],
+              [
+                "مارس",
+                "number"
+              ],
+              [
+                "أبريل",
+                "number"
+              ],
+              [
+                "مايو",
+                "number"
+              ],
+              [
+                "يونيو",
+                "number"
+              ],
+              [
+                "يوليو",
+                "number"
+              ],
+              [
+                "أغسطس",
+                "number"
+              ],
+              [
+                "سبتمبر",
+                "number"
+              ],
+              [
+                "أكتوبر",
+                "number"
+              ],
+              [
+                "نوفمبر",
+                "number"
+              ],
+              [
+                "ديسمبر",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المطار أ",
+                "810",
+                "742",
+                "826",
+                "801",
+                "879",
+                "975",
+                "1,042",
+                "998",
+                "754",
+                "768",
+                "771",
+                "766"
+              ],
+              [
+                "المطار ب",
+                "655",
+                "601",
+                "664",
+                "646",
+                "707",
+                "786",
+                "840",
+                "804",
+                "607",
+                "616",
+                "622",
+                "617"
+              ],
+              [
+                "المطار ج",
+                "540",
+                "496",
+                "548",
+                "533",
+                "583",
+                "648",
+                "693",
+                "663",
+                "501",
+                "508",
+                "513",
+                "509"
+              ],
+              [
+                "المطار د",
+                "472",
+                "433",
+                "479",
+                "466",
+                "510",
+                "567",
+                "606",
+                "580",
+                "438",
+                "444",
+                "449",
+                "445"
               ]
             ]
           }

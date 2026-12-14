@@ -1,0 +1,1369 @@
+{
+  "id": "db-holiday-promotion-campaign-roi",
+  "category": "retail",
+  "name": "عائد حملات وعروض موسم الأعياد",
+  "nameEn": "Holiday Promotion & Campaign ROI",
+  "description": "قياس إيراد الحملات الموسمية وربحها مقابل الميزانية المخططة والارتفاع المستهدف، والعائد على الميزانية لكل عرض، وأثر الخصومات والمرتجعات والشطب حسب نوع الحملة ونوع الخصم والشريحة المستهدفة والقناة",
+  "descriptionEn": "Measure seasonal campaign revenue and profit against planned budget and target lift, return on budget per promotion, and the impact of discounts, returns and write-offs by campaign type, discount type, target segment and channel",
+  "similar": [
+    "db-holiday-omnichannel-retail",
+    "db-holiday-returns-delivery"
+  ],
+  "tables": [
+    {
+      "key": "lines",
+      "name": "أسطر الطلبات",
+      "grain": "صف لكل سطر في طلب (من نظام المبيعات متعدد القنوات)",
+      "columns": [
+        {
+          "name": "رقم السطر",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف سطر الطلب الفريد."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إنشاء الطلب."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "المتجر",
+            "السوق الإلكتروني"
+          ],
+          "note": "قناة البيع."
+        },
+        {
+          "name": "رقم العرض",
+          "type": "text",
+          "note": "العرض الترويجي المطبق على السطر (فارغ إن بيع بلا عرض)، يربط بجدول العروض."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة المنتج."
+        },
+        {
+          "name": "الكمية",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المباعة في السطر."
+        },
+        {
+          "name": "الإيراد قبل الخصم",
+          "type": "number",
+          "concept": "revenue",
+          "note": "قيمة السطر بسعر البيع قبل الخصم."
+        },
+        {
+          "name": "قيمة الخصم",
+          "type": "number",
+          "note": "الخصم المطبق على السطر."
+        },
+        {
+          "name": "التكلفة",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة البضاعة المباعة للسطر."
+        },
+        {
+          "name": "مرتجع",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرجع السطر."
+        },
+        {
+          "name": "قيمة الاسترداد",
+          "type": "number",
+          "note": "المبلغ المسترد للعميل عند الإرجاع (صفر إن لم يُرجع)."
+        },
+        {
+          "name": "نتيجة الإرجاع",
+          "type": "text",
+          "values": [
+            "إعادة بيع",
+            "شطب"
+          ],
+          "note": "ما تم بالمنتج المرتجع."
+        }
+      ]
+    },
+    {
+      "key": "promos",
+      "name": "العروض الترويجية",
+      "grain": "صف لكل عرض ترويجي (من نظام التسويق)",
+      "columns": [
+        {
+          "name": "رقم العرض",
+          "type": "text",
+          "key": true,
+          "note": "معرّف العرض الفريد."
+        },
+        {
+          "name": "اسم العرض",
+          "type": "text",
+          "note": "الاسم المختصر للعرض."
+        },
+        {
+          "name": "نوع الحملة",
+          "type": "text",
+          "values": [
+            "موسم الأعياد",
+            "الجمعة البيضاء",
+            "الاثنين الإلكتروني",
+            "التصفية"
+          ],
+          "note": "الحملة الموسمية التي يتبع لها العرض."
+        },
+        {
+          "name": "نوع الخصم",
+          "type": "text",
+          "values": [
+            "نسبة مئوية",
+            "سعر مخفض",
+            "اشترِ واحدًا واحصل على آخر"
+          ],
+          "note": "آلية الخصم في العرض."
+        },
+        {
+          "name": "الشريحة المستهدفة",
+          "type": "text",
+          "values": [
+            "عملاء الولاء",
+            "عملاء عائدون",
+            "عملاء جدد",
+            "عام"
+          ],
+          "note": "شريحة العملاء التي يستهدفها العرض."
+        },
+        {
+          "name": "الميزانية المخططة",
+          "type": "number",
+          "concept": "budget",
+          "note": "ميزانية العرض المعتمدة في خطة التسويق."
+        },
+        {
+          "name": "نسبة الارتفاع المخطط",
+          "type": "number",
+          "note": "الارتفاع المستهدف في الربح بنسبة من الميزانية (٪) كما في خطة الحملة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الطلب",
+      "table": "lines",
+      "column": "تاريخ الطلب"
+    },
+    {
+      "label": "القناة",
+      "table": "lines",
+      "column": "القناة"
+    },
+    {
+      "label": "الفئة",
+      "table": "lines",
+      "column": "الفئة"
+    },
+    {
+      "label": "نوع الحملة",
+      "table": "promos",
+      "column": "نوع الحملة"
+    },
+    {
+      "label": "نوع الخصم",
+      "table": "promos",
+      "column": "نوع الخصم"
+    },
+    {
+      "label": "الشريحة المستهدفة",
+      "table": "promos",
+      "column": "الشريحة المستهدفة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "ملخص الحملات",
+      "widgets": [
+        {
+          "title": "إيراد الحملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'إيراد الحملات' AS label, SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) AS value FROM {lines} l",
+          "sample": {
+            "value": "32.4",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد الأساسي بلا عرض",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الإيراد الأساسي بلا عرض' AS label, SUM(CASE WHEN l.[رقم العرض] IS NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) AS value FROM {lines} l",
+          "sample": {
+            "value": "3.8",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة إيراد الحملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة إيراد الحملات' AS label, ROUND(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) * 100.0 / NULLIF(SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))), 0), 2) AS value FROM {lines} l",
+          "sample": {
+            "value": "89.5",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ربح الحملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'ربح الحملات' AS label, SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0)) ELSE 0 END) AS value FROM {lines} l",
+          "sample": {
+            "value": "8.1",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'الميزانية المخططة' AS label, SUM(ISNULL(p.[الميزانية المخططة], 0)) AS value FROM {promos} p",
+          "sample": {
+            "value": "29.6",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "العائد على الميزانية",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'العائد على الميزانية' AS label, ROUND(SUM(ISNULL(a.pr, 0)) * 100.0 / NULLIF(SUM(ISNULL(p.[الميزانية المخططة], 0)), 0), 2) AS value FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض]",
+          "sample": {
+            "value": "27.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الارتفاع المخطط",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'متوسط الارتفاع المخطط' AS label, ROUND(AVG(CAST(p.[نسبة الارتفاع المخطط] AS FLOAT)), 2) AS value FROM {promos} p",
+          "sample": {
+            "value": "27.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد العروض",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'عدد العروض' AS label, COUNT(*) AS value FROM {promos} p",
+          "sample": {
+            "value": "54"
+          }
+        },
+        {
+          "title": "الإيراد الصافي والخصم حسب نوع الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS [الإيراد الصافي], SUM(ISNULL(l.[قيمة الخصم], 0)) AS [الخصم] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) DESC",
+          "xKey": "نوع الحملة",
+          "series": [
+            {
+              "key": "الإيراد الصافي",
+              "label": "الإيراد الصافي"
+            },
+            {
+              "key": "الخصم",
+              "label": "الخصم"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "التصفية"
+            ],
+            "series": [
+              [
+                14.6,
+                11.2,
+                3.4,
+                3.2
+              ],
+              [
+                4.3,
+                3.0,
+                0.75,
+                0.95
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد والربح حسب نوع الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS [الإيراد], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [الربح] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) DESC",
+          "xKey": "نوع الحملة",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "الربح",
+              "label": "الربح"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "التصفية"
+            ],
+            "series": [
+              [
+                14.6,
+                11.2,
+                3.4,
+                3.2
+              ],
+              [
+                3.5,
+                2.9,
+                0.92,
+                0.78
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد وربح الحملات الشهري",
+          "type": "line",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT CONVERT(char(7), l.[تاريخ الطلب], 23) AS [الشهر], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS [الإيراد], SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0)) ELSE 0 END) AS [ربح الحملات] FROM {lines} l WHERE l.[تاريخ الطلب] IS NOT NULL GROUP BY CONVERT(char(7), l.[تاريخ الطلب], 23) ORDER BY CONVERT(char(7), l.[تاريخ الطلب], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد",
+              "label": "الإيراد"
+            },
+            {
+              "key": "ربح الحملات",
+              "label": "ربح الحملات"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-11",
+              "2025-12",
+              "2026-01"
+            ],
+            "series": [
+              [
+                15.1,
+                19.4,
+                1.7
+              ],
+              [
+                3.4,
+                4.3,
+                0.4
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الميزانية المخططة والإيراد الصافي حسب نوع الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], SUM(ISNULL(p.[الميزانية المخططة], 0)) AS [الميزانية المخططة], SUM(ISNULL(a.n, 0)) AS [الإيراد الصافي] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM(ISNULL(p.[الميزانية المخططة], 0)) DESC",
+          "xKey": "نوع الحملة",
+          "series": [
+            {
+              "key": "الميزانية المخططة",
+              "label": "الميزانية المخططة"
+            },
+            {
+              "key": "الإيراد الصافي",
+              "label": "الإيراد الصافي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "التصفية"
+            ],
+            "series": [
+              [
+                12.4,
+                9.8,
+                3.6,
+                3.8
+              ],
+              [
+                14.6,
+                11.2,
+                3.4,
+                3.2
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "إيراد الحملات مقابل الإيراد الأساسي",
+          "type": "pie",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT CASE WHEN l.[رقم العرض] IS NULL THEN N'بلا عرض' ELSE N'بعرض ترويجي' END AS label, SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS value FROM {lines} l GROUP BY CASE WHEN l.[رقم العرض] IS NULL THEN N'بلا عرض' ELSE N'بعرض ترويجي' END ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) DESC",
+          "sample": {
+            "x": [
+              "بعرض ترويجي",
+              "بلا عرض"
+            ],
+            "values": [
+              32.4,
+              3.8
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "بطاقة أداء أنواع الحملات",
+          "type": "table",
+          "span": 8,
+          "table": "promos",
+          "sql": "SELECT TOP 15 p.[نوع الحملة] AS [نوع الحملة], COUNT(*) AS [العروض], SUM(ISNULL(p.[الميزانية المخططة], 0)) AS [الميزانية المخططة], SUM(ISNULL(a.n, 0)) AS [الإيراد الصافي], ROUND(SUM(ISNULL(a.d, 0)) * 100.0 / NULLIF(SUM(ISNULL(a.g, 0)), 0), 2) AS [نسبة الخصم ٪], SUM(ISNULL(a.pr, 0)) AS [الربح], ROUND(SUM(ISNULL(a.pr, 0)) * 100.0 / NULLIF(SUM(ISNULL(p.[الميزانية المخططة], 0)), 0), 2) AS [العائد على الميزانية ٪] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM(ISNULL(a.pr, 0)) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الحملة",
+                "text"
+              ],
+              [
+                "العروض",
+                "number"
+              ],
+              [
+                "الميزانية المخططة",
+                "number"
+              ],
+              [
+                "الإيراد الصافي",
+                "number"
+              ],
+              [
+                "نسبة الخصم ٪",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "العائد على الميزانية ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "موسم الأعياد",
+                "19",
+                "12,400,000",
+                "14,600,000",
+                "22.8",
+                "3,500,000",
+                "28.2"
+              ],
+              [
+                "الجمعة البيضاء",
+                "16",
+                "9,800,000",
+                "11,200,000",
+                "21.1",
+                "2,900,000",
+                "29.6"
+              ],
+              [
+                "الاثنين الإلكتروني",
+                "9",
+                "3,600,000",
+                "3,400,000",
+                "18.1",
+                "920,000",
+                "25.6"
+              ],
+              [
+                "التصفية",
+                "10",
+                "3,800,000",
+                "3,200,000",
+                "22.9",
+                "780,000",
+                "20.5"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "العروض والخصومات",
+      "widgets": [
+        {
+          "title": "أسطر بعرض ترويجي",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'أسطر بعرض ترويجي' AS label, COUNT(CASE WHEN l.[رقم العرض] IS NOT NULL THEN l.[رقم السطر] END) AS value FROM {lines} l",
+          "sample": {
+            "value": "39.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الخصومات الترويجية",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'الخصومات الترويجية' AS label, SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN ISNULL(l.[قيمة الخصم], 0) ELSE 0 END) AS value FROM {lines} l",
+          "sample": {
+            "value": "9.0",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة الخصم في أسطر العروض",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة الخصم في أسطر العروض' AS label, ROUND(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN ISNULL(l.[قيمة الخصم], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN ISNULL(l.[الإيراد قبل الخصم], 0) ELSE 0 END), 0), 2) AS value FROM {lines} l",
+          "sample": {
+            "value": "21.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "ربح الوحدة في العروض",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'ربح الوحدة في العروض' AS label, ROUND(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0)) ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN ISNULL(l.[الكمية], 0) ELSE 0 END), 0), 2) AS value FROM {lines} l",
+          "sample": {
+            "value": "32.9",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "العروض حسب نوع الخصم",
+          "type": "pie",
+          "span": 4,
+          "table": "promos",
+          "sql": "SELECT p.[نوع الخصم] AS label, COUNT(*) AS value FROM {promos} p GROUP BY p.[نوع الخصم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "x": [
+              "نسبة مئوية",
+              "سعر مخفض",
+              "اشترِ واحدًا واحصل على آخر"
+            ],
+            "values": [
+              31,
+              13,
+              10
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الربح حسب نوع الخصم",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الخصم] AS [نوع الخصم], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [الربح] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الخصم] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) DESC",
+          "xKey": "نوع الخصم",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "نسبة مئوية",
+              "سعر مخفض",
+              "اشترِ واحدًا واحصل على آخر"
+            ],
+            "series": [
+              [
+                4.6,
+                1.9,
+                1.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "متوسط نسبة الخصم حسب نوع الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], ROUND(SUM(ISNULL(l.[قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL(l.[الإيراد قبل الخصم], 0)), 0), 2) AS [نسبة الخصم ٪] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY ROUND(SUM(ISNULL(l.[قيمة الخصم], 0)) * 100.0 / NULLIF(SUM(ISNULL(l.[الإيراد قبل الخصم], 0)), 0), 2) DESC",
+          "xKey": "نوع الحملة",
+          "yKey": "نسبة الخصم ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التصفية",
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني"
+            ],
+            "series": [
+              [
+                22.9,
+                22.8,
+                21.1,
+                18.1
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى العروض عائدًا على الميزانية",
+          "type": "bar",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 15 p.[اسم العرض] AS [العرض], ROUND(SUM(ISNULL(a.pr, 0)) * 100.0 / NULLIF(SUM(ISNULL(p.[الميزانية المخططة], 0)), 0), 2) AS [العائد على الميزانية ٪] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[اسم العرض] ORDER BY ROUND(SUM(ISNULL(a.pr, 0)) * 100.0 / NULLIF(SUM(ISNULL(p.[الميزانية المخططة], 0)), 0), 2) DESC",
+          "xKey": "العرض",
+          "yKey": "العائد على الميزانية ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العرض 17",
+              "العرض 04",
+              "العرض 31",
+              "العرض 22",
+              "العرض 09",
+              "العرض 40"
+            ],
+            "series": [
+              [
+                412.6,
+                286.3,
+                154.8,
+                97.2,
+                61.5,
+                48.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "أعلى العروض مساهمة في الربح",
+          "type": "bar",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 15 p.[اسم العرض] AS [العرض], SUM(ISNULL(a.pr, 0)) AS [الربح] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[اسم العرض] ORDER BY SUM(ISNULL(a.pr, 0)) DESC",
+          "xKey": "العرض",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العرض 22",
+              "العرض 05",
+              "العرض 13",
+              "العرض 31",
+              "العرض 27",
+              "العرض 08"
+            ],
+            "series": [
+              [
+                341000,
+                322000,
+                305000,
+                288000,
+                271000,
+                259000
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الميزانية المخططة والربح لكل عرض",
+          "type": "scatter",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 100 p.[اسم العرض] AS label, SUM(ISNULL(p.[الميزانية المخططة], 0)) AS x, SUM(ISNULL(a.pr, 0)) AS y FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[اسم العرض]",
+          "sample": {
+            "points": [
+              [
+                "العرض 04",
+                86000,
+                246000
+              ],
+              [
+                "العرض 17",
+                62000,
+                318000
+              ],
+              [
+                "العرض 22",
+                920000,
+                341000
+              ],
+              [
+                "العرض 31",
+                210000,
+                305000
+              ],
+              [
+                "العرض 09",
+                1140000,
+                128000
+              ],
+              [
+                "العرض 40",
+                1310000,
+                96000
+              ]
+            ]
+          }
+        },
+        {
+          "title": "إيراد العروض حسب القناة ونوع الخصم",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 l.[القناة] AS [القناة], SUM(CASE WHEN p.[نوع الخصم] = N'نسبة مئوية' THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) AS [نسبة مئوية], SUM(CASE WHEN p.[نوع الخصم] = N'سعر مخفض' THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) AS [سعر مخفض], SUM(CASE WHEN p.[نوع الخصم] = N'اشترِ واحدًا واحصل على آخر' THEN (ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0)) ELSE 0 END) AS [اشترِ واحدًا واحصل على آخر] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY l.[القناة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "نسبة مئوية",
+              "label": "نسبة مئوية"
+            },
+            {
+              "key": "سعر مخفض",
+              "label": "سعر مخفض"
+            },
+            {
+              "key": "اشترِ واحدًا واحصل على آخر",
+              "label": "اشترِ واحدًا واحصل على آخر"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "المتجر",
+              "السوق الإلكتروني"
+            ],
+            "series": [
+              [
+                11.2,
+                4.6,
+                2.9
+              ],
+              [
+                4.4,
+                1.9,
+                1.2
+              ],
+              [
+                3.7,
+                1.5,
+                1.0
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تفاصيل العروض",
+          "type": "table",
+          "span": 12,
+          "table": "promos",
+          "sql": "SELECT TOP 15 p.[اسم العرض] AS [العرض], p.[نوع الحملة] AS [نوع الحملة], p.[نوع الخصم] AS [نوع الخصم], p.[الشريحة المستهدفة] AS [الشريحة المستهدفة], ISNULL(p.[الميزانية المخططة], 0) AS [الميزانية المخططة], p.[نسبة الارتفاع المخطط] AS [الارتفاع المخطط ٪], ISNULL(a.n, 0) AS [الإيراد الصافي], ISNULL(a.pr, 0) AS [الربح], ROUND(ISNULL(a.pr, 0) * 100.0 / NULLIF(p.[الميزانية المخططة], 0), 2) AS [العائد على الميزانية ٪] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] ORDER BY ISNULL(a.pr, 0) DESC",
+          "sample": {
+            "columns": [
+              [
+                "العرض",
+                "text"
+              ],
+              [
+                "نوع الحملة",
+                "text"
+              ],
+              [
+                "نوع الخصم",
+                "text"
+              ],
+              [
+                "الشريحة المستهدفة",
+                "text"
+              ],
+              [
+                "الميزانية المخططة",
+                "number"
+              ],
+              [
+                "الارتفاع المخطط ٪",
+                "number"
+              ],
+              [
+                "الإيراد الصافي",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "العائد على الميزانية ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العرض 22",
+                "موسم الأعياد",
+                "نسبة مئوية",
+                "عملاء عائدون",
+                "920,000",
+                "34.5",
+                "1,350,000",
+                "341,000",
+                "37.1"
+              ],
+              [
+                "العرض 05",
+                "الجمعة البيضاء",
+                "نسبة مئوية",
+                "عملاء الولاء",
+                "1,080,000",
+                "41.2",
+                "1,290,000",
+                "322,000",
+                "29.8"
+              ],
+              [
+                "العرض 13",
+                "موسم الأعياد",
+                "سعر مخفض",
+                "عام",
+                "640,000",
+                "18.6",
+                "1,210,000",
+                "305,000",
+                "47.7"
+              ],
+              [
+                "العرض 31",
+                "الجمعة البيضاء",
+                "اشترِ واحدًا واحصل على آخر",
+                "عملاء جدد",
+                "210,000",
+                "9.4",
+                "1,160,000",
+                "288,000",
+                "137.1"
+              ],
+              [
+                "العرض 27",
+                "التصفية",
+                "نسبة مئوية",
+                "عام",
+                "770,000",
+                "27.3",
+                "1,090,000",
+                "271,000",
+                "35.2"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الارتفاع والشرائح والمرتجعات",
+      "widgets": [
+        {
+          "title": "قيمة الارتفاع المخطط",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'قيمة الارتفاع المخطط' AS label, SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0) AS value FROM {promos} p",
+          "sample": {
+            "value": "9.33",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "فجوة الارتفاع",
+          "type": "kpi",
+          "span": 3,
+          "table": "promos",
+          "sql": "SELECT N'فجوة الارتفاع' AS label, SUM(ISNULL(a.pr, 0)) - SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0) AS value FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض]",
+          "sample": {
+            "value": "-1.23",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "خسارة شطب مرتجعات الحملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'خسارة شطب مرتجعات الحملات' AS label, SUM(CASE WHEN l.[رقم العرض] IS NOT NULL AND l.[مرتجع] = N'نعم' AND l.[نتيجة الإرجاع] = N'شطب' THEN ISNULL(l.[قيمة الاسترداد], 0) ELSE 0 END) AS value FROM {lines} l",
+          "sample": {
+            "value": "1.62",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة مرتجعات الحملات",
+          "type": "kpi",
+          "span": 3,
+          "table": "lines",
+          "sql": "SELECT N'نسبة مرتجعات الحملات' AS label, ROUND(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL AND l.[مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN l.[رقم العرض] IS NOT NULL THEN 1 ELSE 0 END), 0), 2) AS value FROM {lines} l",
+          "sample": {
+            "value": "11.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الارتفاع المخطط مقابل المحقق حسب نوع الحملة",
+          "type": "table",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 15 p.[نوع الحملة] AS [نوع الحملة], SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0) AS [قيمة الارتفاع المخطط], SUM(ISNULL(a.pr, 0)) AS [الربح الفعلي], SUM(ISNULL(a.pr, 0)) - SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0) AS [فجوة الارتفاع] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM(ISNULL(a.pr, 0)) - SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0)",
+          "sample": {
+            "columns": [
+              [
+                "نوع الحملة",
+                "text"
+              ],
+              [
+                "قيمة الارتفاع المخطط",
+                "number"
+              ],
+              [
+                "الربح الفعلي",
+                "number"
+              ],
+              [
+                "فجوة الارتفاع",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "موسم الأعياد",
+                "4,600,000",
+                "3,500,000",
+                "-1,100,000"
+              ],
+              [
+                "الاثنين الإلكتروني",
+                "1,150,000",
+                "920,000",
+                "-230,000"
+              ],
+              [
+                "التصفية",
+                "980,000",
+                "780,000",
+                "-200,000"
+              ],
+              [
+                "الجمعة البيضاء",
+                "2,600,000",
+                "2,900,000",
+                "300,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "قيمة الارتفاع المخطط والربح حسب الشريحة المستهدفة",
+          "type": "bar",
+          "span": 6,
+          "table": "promos",
+          "sql": "SELECT TOP 20 p.[الشريحة المستهدفة] AS [الشريحة المستهدفة], SUM(ISNULL(p.[الميزانية المخططة], 0) * ISNULL(p.[نسبة الارتفاع المخطط], 0) / 100.0) AS [قيمة الارتفاع المخطط], SUM(ISNULL(a.pr, 0)) AS [الربح الفعلي] FROM {promos} p LEFT JOIN (SELECT [رقم العرض] AS [رقم العرض], SUM(ISNULL([الإيراد قبل الخصم], 0)) AS g, SUM(ISNULL([قيمة الخصم], 0)) AS d, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0)) AS n, SUM(ISNULL([الإيراد قبل الخصم], 0) - ISNULL([قيمة الخصم], 0) - ISNULL([التكلفة], 0)) AS pr FROM {lines} GROUP BY [رقم العرض]) a ON a.[رقم العرض] = p.[رقم العرض] GROUP BY p.[الشريحة المستهدفة] ORDER BY SUM(ISNULL(a.pr, 0)) DESC",
+          "xKey": "الشريحة المستهدفة",
+          "series": [
+            {
+              "key": "قيمة الارتفاع المخطط",
+              "label": "قيمة الارتفاع المخطط"
+            },
+            {
+              "key": "الربح الفعلي",
+              "label": "الربح الفعلي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "عملاء الولاء",
+              "عملاء عائدون",
+              "عملاء جدد",
+              "عام"
+            ],
+            "series": [
+              [
+                2.4,
+                2.9,
+                1.9,
+                2.13
+              ],
+              [
+                2.7,
+                2.6,
+                1.2,
+                1.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "ربح الحملة وخسارة الشطب حسب نوع الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [ربح الحملة], SUM(CASE WHEN l.[مرتجع] = N'نعم' AND l.[نتيجة الإرجاع] = N'شطب' THEN ISNULL(l.[قيمة الاسترداد], 0) ELSE 0 END) AS [خسارة الشطب] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) DESC",
+          "xKey": "نوع الحملة",
+          "series": [
+            {
+              "key": "ربح الحملة",
+              "label": "ربح الحملة"
+            },
+            {
+              "key": "خسارة الشطب",
+              "label": "خسارة الشطب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "التصفية"
+            ],
+            "series": [
+              [
+                3.5,
+                2.9,
+                0.92,
+                0.78
+              ],
+              [
+                0.69,
+                0.52,
+                0.18,
+                0.23
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أداء الشرائح المستهدفة",
+          "type": "table",
+          "span": 6,
+          "table": "lines",
+          "sql": "SELECT TOP 15 p.[الشريحة المستهدفة] AS [الشريحة المستهدفة], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS [الإيراد الصافي], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [الربح], ROUND(SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) * 100.0 / NULLIF(SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))), 0), 2) AS [هامش الربح ٪], SUM(ISNULL(l.[قيمة الاسترداد], 0)) AS [قيمة الاسترداد] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[الشريحة المستهدفة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الشريحة المستهدفة",
+                "text"
+              ],
+              [
+                "الإيراد الصافي",
+                "number"
+              ],
+              [
+                "الربح",
+                "number"
+              ],
+              [
+                "هامش الربح ٪",
+                "number"
+              ],
+              [
+                "قيمة الاسترداد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "عملاء الولاء",
+                "9,600,000",
+                "2,700,000",
+                "28.1",
+                "1,020,000"
+              ],
+              [
+                "عملاء عائدون",
+                "10,100,000",
+                "2,600,000",
+                "25.7",
+                "1,180,000"
+              ],
+              [
+                "عام",
+                "7,300,000",
+                "1,600,000",
+                "21.9",
+                "1,060,000"
+              ],
+              [
+                "عملاء جدد",
+                "5,400,000",
+                "1,200,000",
+                "22.2",
+                "840,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة المرتجعات حسب نوع الحملة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[نوع الحملة] AS [نوع الحملة], ROUND(SUM(CASE WHEN l.[مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة المرتجعات ٪] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[نوع الحملة] ORDER BY ROUND(SUM(CASE WHEN l.[مرتجع] = N'نعم' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "نوع الحملة",
+          "yKey": "نسبة المرتجعات ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "التصفية",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني"
+            ],
+            "series": [
+              [
+                11.9,
+                11.8,
+                11.4,
+                11.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الخصم حسب الشريحة المستهدفة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 p.[الشريحة المستهدفة] AS [الشريحة المستهدفة], SUM(ISNULL(l.[قيمة الخصم], 0)) AS [الخصم] FROM {lines} l INNER JOIN {promos} p ON p.[رقم العرض] = l.[رقم العرض] GROUP BY p.[الشريحة المستهدفة] ORDER BY SUM(ISNULL(l.[قيمة الخصم], 0)) DESC",
+          "xKey": "الشريحة المستهدفة",
+          "yKey": "الخصم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عام",
+              "عملاء عائدون",
+              "عملاء جدد",
+              "عملاء الولاء"
+            ],
+            "series": [
+              [
+                3.1,
+                2.2,
+                2.0,
+                1.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "ربح الحملات حسب الفئة",
+          "type": "bar",
+          "span": 4,
+          "table": "lines",
+          "sql": "SELECT TOP 20 l.[الفئة] AS [الفئة], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [الربح] FROM {lines} l WHERE l.[رقم العرض] IS NOT NULL GROUP BY l.[الفئة] ORDER BY SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) DESC",
+          "xKey": "الفئة",
+          "yKey": "الربح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "البقالة",
+              "المجوهرات",
+              "الرياضة",
+              "الأحذية",
+              "الألعاب",
+              "الإلكترونيات"
+            ],
+            "series": [
+              [
+                0.94,
+                0.88,
+                0.83,
+                0.81,
+                0.8,
+                0.78
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الأداء الأسبوعي للحملات",
+          "type": "table",
+          "span": 12,
+          "table": "lines",
+          "sql": "SELECT TOP 15 CONCAT(DATEPART(year, l.[تاريخ الطلب]), N'-أ', RIGHT(CONCAT('0', DATEPART(week, l.[تاريخ الطلب])), 2)) AS [الأسبوع], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) AS [الإيراد الصافي], SUM(ISNULL(l.[قيمة الاسترداد], 0)) AS [قيمة الاسترداد], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0))) - SUM(ISNULL(l.[قيمة الاسترداد], 0)) AS [الإيراد بعد المرتجعات], SUM((ISNULL(l.[الإيراد قبل الخصم], 0) - ISNULL(l.[قيمة الخصم], 0) - ISNULL(l.[التكلفة], 0))) AS [ربح الحملات], SUM(ISNULL(l.[قيمة الخصم], 0)) AS [الخصم] FROM {lines} l WHERE l.[رقم العرض] IS NOT NULL AND l.[تاريخ الطلب] IS NOT NULL GROUP BY DATEPART(year, l.[تاريخ الطلب]), DATEPART(week, l.[تاريخ الطلب]) ORDER BY DATEPART(year, l.[تاريخ الطلب]) DESC, DATEPART(week, l.[تاريخ الطلب]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الأسبوع",
+                "text"
+              ],
+              [
+                "الإيراد الصافي",
+                "number"
+              ],
+              [
+                "قيمة الاسترداد",
+                "number"
+              ],
+              [
+                "الإيراد بعد المرتجعات",
+                "number"
+              ],
+              [
+                "ربح الحملات",
+                "number"
+              ],
+              [
+                "الخصم",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2025-أ51",
+                "4,050,000",
+                "452,000",
+                "3,598,000",
+                "1,010,000",
+                "1,120,000"
+              ],
+              [
+                "2025-أ50",
+                "4,620,000",
+                "518,000",
+                "4,102,000",
+                "1,160,000",
+                "1,290,000"
+              ],
+              [
+                "2025-أ49",
+                "7,840,000",
+                "905,000",
+                "6,935,000",
+                "1,970,000",
+                "2,180,000"
+              ],
+              [
+                "2025-أ48",
+                "3,710,000",
+                "421,000",
+                "3,289,000",
+                "930,000",
+                "1,030,000"
+              ],
+              [
+                "2025-أ47",
+                "2,960,000",
+                "338,000",
+                "2,622,000",
+                "740,000",
+                "820,000"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

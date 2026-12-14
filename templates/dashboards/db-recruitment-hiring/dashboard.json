@@ -109,6 +109,31 @@
             "لا"
           ],
           "note": "تقييم نجاح التعيين كما يسجله نظام الموارد البشرية (اجتياز التجربة وأداء مرضٍ)."
+        },
+        {
+          "name": "رقم الحملة",
+          "type": "text",
+          "note": "معرّف حملة التوظيف التي تقدّم عليها (يربط المتقدم بمصروفات الحملة)."
+        },
+        {
+          "name": "المستوى الوظيفي",
+          "type": "text",
+          "values": [
+            "مبتدئ",
+            "متوسط",
+            "أول"
+          ],
+          "note": "المستوى الوظيفي للشاغر."
+        },
+        {
+          "name": "عائلة الوظيفة",
+          "type": "text",
+          "note": "عائلة الوظيفة أو مجالها (خدمة، تقنية، مالية…)."
+        },
+        {
+          "name": "درجة الأداء",
+          "type": "number",
+          "note": "تقييم أداء الموظف المعيّن بعد 180 يومًا من 1 إلى 5 (للمقيَّمين فقط)."
         }
       ]
     },
@@ -189,6 +214,11 @@
       "label": "مجموعة القناة",
       "table": "applicants",
       "column": "مجموعة القناة"
+    },
+    {
+      "label": "المستوى الوظيفي",
+      "table": "applicants",
+      "column": "المستوى الوظيفي"
     }
   ],
   "pages": [
@@ -406,6 +436,100 @@
             ],
             "unit": "ألف"
           }
+        },
+        {
+          "title": "التعيينات حسب القسم",
+          "type": "treemap",
+          "span": 5,
+          "sql": "SELECT TOP 20 [القسم] AS label, COUNT(*) AS value FROM {applicants} WHERE [المرحلة الأعلى] = N'تعيين' AND [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "دعم العملاء",
+              "العمليات",
+              "التقنية",
+              "المبيعات",
+              "التسويق",
+              "المالية"
+            ],
+            "values": [
+              52,
+              47,
+              26,
+              23,
+              20,
+              18
+            ]
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "أداء التوظيف حسب الدولة",
+          "type": "table",
+          "span": 7,
+          "sql": "SELECT TOP 15 [الدولة], COUNT(*) AS [المتقدمون], SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END) AS [التعيينات], ROUND(100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS [نسبة التعيين ٪], ROUND(AVG(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN [أيام شغل الوظيفة] END), 1) AS [متوسط زمن الشغل (يوم)], ROUND(100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0), 1) AS [اجتياز التجربة ٪] FROM {applicants} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المتقدمون",
+                "number"
+              ],
+              [
+                "التعيينات",
+                "number"
+              ],
+              [
+                "نسبة التعيين ٪",
+                "number"
+              ],
+              [
+                "متوسط زمن الشغل (يوم)",
+                "number"
+              ],
+              [
+                "اجتياز التجربة ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "2,140",
+                "55",
+                "2.57",
+                "37.2",
+                "87.3"
+              ],
+              [
+                "الإمارات",
+                "1,960",
+                "49",
+                "2.50",
+                "38.6",
+                "85.7"
+              ],
+              [
+                "مصر",
+                "1,820",
+                "44",
+                "2.42",
+                "39.1",
+                "84.1"
+              ],
+              [
+                "الأردن",
+                "1,560",
+                "38",
+                "2.44",
+                "37.4",
+                "86.8"
+              ]
+            ]
+          },
+          "table": "applicants"
         }
       ]
     },
@@ -590,6 +714,151 @@
               ]
             ]
           }
+        },
+        {
+          "title": "نسبة قبول العروض",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'نسبة قبول العروض' AS label, 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] IN (N'عرض', N'تعيين') THEN 1 ELSE 0 END), 0) AS value FROM {applicants}",
+          "sample": {
+            "value": "80.5",
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "المتقدمون لكل تعيين",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'المتقدمون لكل تعيين' AS label, 1.0 * COUNT(*) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS value FROM {applicants}",
+          "sample": {
+            "value": "40.2"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "المتقدمون الشهريون",
+          "type": "line",
+          "span": 6,
+          "sql": "SELECT m.[الشهر], m.[المتقدمون] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ التقديم], 126) AS [الشهر], COUNT(*) AS [المتقدمون] FROM {applicants} WHERE [تاريخ التقديم] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ التقديم], 126) ORDER BY [الشهر] DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "المتقدمون",
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                1180,
+                1310,
+                1150,
+                1390,
+                1270,
+                1180
+              ]
+            ]
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة التحويل من التقديم إلى التعيين حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "sql": "SELECT TOP 15 [القسم], 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة التعيين] FROM {applicants} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [نسبة التعيين] DESC",
+          "xKey": "القسم",
+          "yKey": "نسبة التعيين",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "التسويق",
+              "المالية",
+              "المبيعات",
+              "التقنية",
+              "العمليات",
+              "دعم العملاء"
+            ],
+            "series": [
+              [
+                3.4,
+                3.1,
+                2.9,
+                2.7,
+                2.5,
+                2.1
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة التأهيل حسب القسم والمستوى الوظيفي",
+          "type": "bar",
+          "span": 12,
+          "sql": "SELECT TOP 15 [القسم], 100.0 * SUM(CASE WHEN [المستوى الوظيفي] = N'مبتدئ' AND [المرحلة الأعلى] IN (N'مؤهل', N'مقابلة', N'عرض', N'تعيين') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى الوظيفي] = N'مبتدئ' THEN 1 ELSE 0 END), 0) AS [مبتدئ], 100.0 * SUM(CASE WHEN [المستوى الوظيفي] = N'متوسط' AND [المرحلة الأعلى] IN (N'مؤهل', N'مقابلة', N'عرض', N'تعيين') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى الوظيفي] = N'متوسط' THEN 1 ELSE 0 END), 0) AS [متوسط], 100.0 * SUM(CASE WHEN [المستوى الوظيفي] = N'أول' AND [المرحلة الأعلى] IN (N'مؤهل', N'مقابلة', N'عرض', N'تعيين') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المستوى الوظيفي] = N'أول' THEN 1 ELSE 0 END), 0) AS [أول] FROM {applicants} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY COUNT(*) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "مبتدئ",
+              "label": "مبتدئ"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "أول",
+              "label": "أول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "دعم العملاء",
+              "العمليات",
+              "التقنية",
+              "المبيعات",
+              "التسويق",
+              "المالية"
+            ],
+            "series": [
+              [
+                16.2,
+                18.4,
+                21.7,
+                19.1,
+                20.3,
+                22.6
+              ],
+              [
+                18.9,
+                20.7,
+                23.4,
+                21.2,
+                22.8,
+                24.1
+              ],
+              [
+                21.4,
+                23.1,
+                26.8,
+                23.5,
+                24.9,
+                27.2
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "applicants"
         }
       ]
     },
@@ -782,6 +1051,497 @@
                 "المزوّد و",
                 8600,
                 53
+              ]
+            ]
+          }
+        },
+        {
+          "table": "spend",
+          "title": "الحملات بلا تعيين",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'الحملات بلا تعيين' AS label, COUNT(DISTINCT s.[رقم الحملة]) AS value FROM {spend} s WHERE NOT EXISTS (SELECT 1 FROM {applicants} a WHERE a.[رقم الحملة] = s.[رقم الحملة] AND a.[المرحلة الأعلى] = N'تعيين')",
+          "sample": {
+            "value": "2"
+          }
+        },
+        {
+          "table": "spend",
+          "title": "الإنفاق على حملات بلا تعيين",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'الإنفاق على حملات بلا تعيين' AS label, SUM(s.[المبلغ]) AS value FROM {spend} s WHERE NOT EXISTS (SELECT 1 FROM {applicants} a WHERE a.[رقم الحملة] = s.[رقم الحملة] AND a.[المرحلة الأعلى] = N'تعيين')",
+          "sample": {
+            "value": "21.4",
+            "unit": "ألف"
+          }
+        },
+        {
+          "table": "spend",
+          "title": "متوسط الإنفاق لكل حملة",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'متوسط الإنفاق لكل حملة' AS label, SUM([المبلغ]) / NULLIF(COUNT(DISTINCT [رقم الحملة]), 0) AS value FROM {spend}",
+          "sample": {
+            "value": "17.2",
+            "unit": "ألف"
+          }
+        },
+        {
+          "table": "spend",
+          "title": "الإنفاق حسب نوع المصروف",
+          "type": "pie",
+          "span": 3,
+          "sql": "SELECT [نوع المصروف] AS label, SUM([المبلغ]) AS value FROM {spend} WHERE [نوع المصروف] IS NOT NULL GROUP BY [نوع المصروف] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "رسوم وكالات",
+              "فعاليات وأخرى",
+              "إعلانات"
+            ],
+            "values": [
+              221.9,
+              160.4,
+              30.3
+            ]
+          }
+        },
+        {
+          "table": "spend",
+          "title": "حصة الإنفاق مقابل حصة التعيينات الناجحة حسب مجموعة القناة",
+          "type": "bar",
+          "span": 12,
+          "sql": "SELECT TOP 10 s.[مجموعة القناة], 100.0 * SUM(s.[المبلغ]) / NULLIF((SELECT SUM([المبلغ]) FROM {spend}), 0) AS [حصة الإنفاق], 100.0 * (SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين' AND a.[تعيين ناجح] = N'نعم') / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[المرحلة الأعلى] = N'تعيين' AND a.[تعيين ناجح] = N'نعم'), 0) AS [حصة التعيينات الناجحة] FROM {spend} s WHERE s.[مجموعة القناة] IS NOT NULL GROUP BY s.[مجموعة القناة] ORDER BY SUM(s.[المبلغ]) DESC",
+          "xKey": "مجموعة القناة",
+          "series": [
+            {
+              "key": "حصة الإنفاق",
+              "label": "حصة الإنفاق"
+            },
+            {
+              "key": "حصة التعيينات الناجحة",
+              "label": "حصة التعيينات الناجحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "جهات توظيف خارجية",
+              "الإعلانات المدفوعة",
+              "شبكات الموظفين",
+              "الاستقطاب الداخلي"
+            ],
+            "series": [
+              [
+                47.6,
+                25.4,
+                17.3,
+                9.7
+              ],
+              [
+                12.8,
+                32.0,
+                17.6,
+                37.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاحتفاظ وجودة التعيين",
+      "widgets": [
+        {
+          "title": "نسبة اجتياز فترة التجربة",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'نسبة اجتياز فترة التجربة' AS label, 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS value FROM {applicants}",
+          "sample": {
+            "value": "86.0",
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة الاحتفاظ بعد 180 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'نسبة الاحتفاظ بعد 180 يومًا' AS label, 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [مستمر بعد 180 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS value FROM {applicants}",
+          "sample": {
+            "value": "76.9",
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة التعيين الناجح",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'نسبة التعيين الناجح' AS label, 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [تعيين ناجح] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS value FROM {applicants}",
+          "sample": {
+            "value": "67.2",
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "متوسط درجة الأداء",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'متوسط درجة الأداء' AS label, AVG([درجة الأداء]) AS value FROM {applicants} WHERE [المرحلة الأعلى] = N'تعيين'",
+          "sample": {
+            "value": "3.47",
+            "unit": "من 5"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "مآلات التعيينات حتى 180 يومًا",
+          "type": "bar",
+          "span": 6,
+          "sql": "SELECT o.[المآل], o.[التعيينات] FROM (SELECT 1 AS k, N'غادر قبل نهاية التجربة' AS [المآل], SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'لا' THEN 1 ELSE 0 END) AS [التعيينات] FROM {applicants} UNION ALL SELECT 2 AS k, N'غادر بعد اجتياز التجربة' AS [المآل], SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'نعم' AND [مستمر بعد 180 يومًا] = N'لا' THEN 1 ELSE 0 END) AS [التعيينات] FROM {applicants} UNION ALL SELECT 3 AS k, N'مستمر دون تعيين ناجح' AS [المآل], SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [مستمر بعد 180 يومًا] = N'نعم' AND [تعيين ناجح] = N'لا' THEN 1 ELSE 0 END) AS [التعيينات] FROM {applicants} UNION ALL SELECT 4 AS k, N'تعيين ناجح' AS [المآل], SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [تعيين ناجح] = N'نعم' THEN 1 ELSE 0 END) AS [التعيينات] FROM {applicants}) o ORDER BY o.k",
+          "xKey": "المآل",
+          "yKey": "التعيينات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "غادر قبل نهاية التجربة",
+              "غادر بعد اجتياز التجربة",
+              "مستمر دون تعيين ناجح",
+              "تعيين ناجح"
+            ],
+            "series": [
+              [
+                26,
+                17,
+                18,
+                125
+              ]
+            ]
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة اجتياز التجربة الشهرية",
+          "type": "line",
+          "span": 6,
+          "sql": "SELECT m.[الشهر], m.[نسبة اجتياز التجربة] FROM (SELECT TOP 24 CONVERT(CHAR(7), [تاريخ التقديم], 126) AS [الشهر], 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS [نسبة اجتياز التجربة] FROM {applicants} WHERE [تاريخ التقديم] IS NOT NULL GROUP BY CONVERT(CHAR(7), [تاريخ التقديم], 126) ORDER BY [الشهر] DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "نسبة اجتياز التجربة",
+          "sample": {
+            "x": [
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                85.7,
+                88.9,
+                84.6,
+                87.5,
+                86.2,
+                83.3
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة الاحتفاظ بعد 180 يومًا حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "sql": "SELECT TOP 15 [القسم], 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [مستمر بعد 180 يومًا] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS [نسبة الاحتفاظ] FROM {applicants} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY [نسبة الاحتفاظ] DESC",
+          "xKey": "القسم",
+          "yKey": "نسبة الاحتفاظ",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "التسويق",
+              "العمليات",
+              "المالية",
+              "التقنية",
+              "المبيعات",
+              "دعم العملاء"
+            ],
+            "series": [
+              [
+                85.0,
+                83.0,
+                77.8,
+                76.9,
+                73.9,
+                71.2
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "متوسط درجة الأداء حسب قناة التوظيف",
+          "type": "bar",
+          "span": 4,
+          "sql": "SELECT TOP 10 [قناة التوظيف], AVG([درجة الأداء]) AS [متوسط الأداء] FROM {applicants} WHERE [المرحلة الأعلى] = N'تعيين' AND [قناة التوظيف] IS NOT NULL GROUP BY [قناة التوظيف] ORDER BY [متوسط الأداء] DESC",
+          "xKey": "قناة التوظيف",
+          "yKey": "متوسط الأداء",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "إحالات الموظفين",
+              "الاستقطاب المباشر",
+              "وكالات التوظيف",
+              "موقع الشركة",
+              "مواقع التوظيف",
+              "وسائل التواصل الاجتماعي"
+            ],
+            "series": [
+              [
+                3.68,
+                3.57,
+                3.49,
+                3.44,
+                3.36,
+                3.08
+              ]
+            ]
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "نسبة المغادرة خلال التجربة حسب مجموعة القناة",
+          "type": "bar",
+          "span": 4,
+          "sql": "SELECT TOP 10 [مجموعة القناة], 100.0 * SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' AND [اجتاز فترة التجربة] = N'لا' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [المرحلة الأعلى] = N'تعيين' THEN 1 ELSE 0 END), 0) AS [نسبة المغادرة المبكرة] FROM {applicants} WHERE [مجموعة القناة] IS NOT NULL GROUP BY [مجموعة القناة] ORDER BY [نسبة المغادرة المبكرة] DESC",
+          "xKey": "مجموعة القناة",
+          "yKey": "نسبة المغادرة المبكرة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإعلانات المدفوعة",
+              "جهات توظيف خارجية",
+              "شبكات الموظفين",
+              "الاستقطاب الداخلي"
+            ],
+            "series": [
+              [
+                28.8,
+                14.3,
+                11.1,
+                3.8
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "applicants"
+        },
+        {
+          "title": "التعيينات حسب عائلة الوظيفة والمستوى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "sql": "SELECT TOP 15 [عائلة الوظيفة], SUM(CASE WHEN [المستوى الوظيفي] = N'مبتدئ' THEN 1 ELSE 0 END) AS [مبتدئ], SUM(CASE WHEN [المستوى الوظيفي] = N'متوسط' THEN 1 ELSE 0 END) AS [متوسط], SUM(CASE WHEN [المستوى الوظيفي] = N'أول' THEN 1 ELSE 0 END) AS [أول] FROM {applicants} WHERE [المرحلة الأعلى] = N'تعيين' AND [عائلة الوظيفة] IS NOT NULL GROUP BY [عائلة الوظيفة] ORDER BY COUNT(*) DESC",
+          "xKey": "عائلة الوظيفة",
+          "series": [
+            {
+              "key": "مبتدئ",
+              "label": "مبتدئ"
+            },
+            {
+              "key": "متوسط",
+              "label": "متوسط"
+            },
+            {
+              "key": "أول",
+              "label": "أول"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "خدمة العملاء",
+              "العمليات الميدانية",
+              "التطوير البرمجي",
+              "المبيعات المباشرة",
+              "التسويق الرقمي",
+              "المحاسبة"
+            ],
+            "series": [
+              [
+                30,
+                24,
+                11,
+                12,
+                9,
+                8
+              ],
+              [
+                16,
+                17,
+                10,
+                8,
+                8,
+                7
+              ],
+              [
+                6,
+                6,
+                5,
+                3,
+                3,
+                3
+              ]
+            ]
+          },
+          "table": "applicants"
+        },
+        {
+          "table": "spend",
+          "title": "تكلفة التعيين على مراحل الاحتفاظ حسب مجموعة القناة",
+          "type": "table",
+          "span": 6,
+          "sql": "SELECT TOP 10 s.[مجموعة القناة], ROUND(SUM(s.[المبلغ]) / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين'), 0), 0) AS [تكلفة التعيين], ROUND(SUM(s.[المبلغ]) / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين' AND a.[اجتاز فترة التجربة] = N'نعم'), 0), 0) AS [تكلفة اجتياز التجربة], ROUND(SUM(s.[المبلغ]) / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين' AND a.[تعيين ناجح] = N'نعم'), 0), 0) AS [تكلفة التعيين الناجح] FROM {spend} s WHERE s.[مجموعة القناة] IS NOT NULL GROUP BY s.[مجموعة القناة] ORDER BY SUM(s.[المبلغ]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة القناة",
+                "text"
+              ],
+              [
+                "تكلفة التعيين",
+                "number"
+              ],
+              [
+                "تكلفة اجتياز التجربة",
+                "number"
+              ],
+              [
+                "تكلفة التعيين الناجح",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "جهات توظيف خارجية",
+                "9,350",
+                "10,910",
+                "12,270"
+              ],
+              [
+                "الإعلانات المدفوعة",
+                "1,780",
+                "2,510",
+                "2,620"
+              ],
+              [
+                "شبكات الموظفين",
+                "2,640",
+                "2,920",
+                "3,240"
+              ],
+              [
+                "الاستقطاب الداخلي",
+                "510",
+                "530",
+                "855"
+              ]
+            ]
+          }
+        },
+        {
+          "table": "spend",
+          "title": "بطاقة أداء مجموعات القنوات",
+          "type": "table",
+          "span": 12,
+          "sql": "SELECT TOP 10 s.[مجموعة القناة], (SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين') AS [التعيينات], ROUND(SUM(s.[المبلغ]) / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين'), 0), 0) AS [تكلفة التعيين], ROUND(100.0 * SUM(s.[المبلغ]) / NULLIF((SELECT SUM([المبلغ]) FROM {spend}), 0), 1) AS [حصة الإنفاق ٪], (SELECT ROUND(AVG(a.[أيام شغل الوظيفة]), 1) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين') AS [متوسط زمن الشغل (يوم)], ROUND(100.0 * (SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين' AND a.[مستمر بعد 180 يومًا] = N'نعم') / NULLIF((SELECT COUNT(*) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين'), 0), 1) AS [الاحتفاظ بعد 180 يومًا ٪], (SELECT ROUND(AVG(a.[درجة الأداء]), 2) FROM {applicants} a WHERE a.[مجموعة القناة] = s.[مجموعة القناة] AND a.[المرحلة الأعلى] = N'تعيين') AS [متوسط الأداء] FROM {spend} s WHERE s.[مجموعة القناة] IS NOT NULL GROUP BY s.[مجموعة القناة] ORDER BY SUM(s.[المبلغ]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة القناة",
+                "text"
+              ],
+              [
+                "التعيينات",
+                "number"
+              ],
+              [
+                "تكلفة التعيين",
+                "number"
+              ],
+              [
+                "حصة الإنفاق ٪",
+                "number"
+              ],
+              [
+                "متوسط زمن الشغل (يوم)",
+                "number"
+              ],
+              [
+                "الاحتفاظ بعد 180 يومًا ٪",
+                "number"
+              ],
+              [
+                "متوسط الأداء",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "جهات توظيف خارجية",
+                "21",
+                "9,350",
+                "47.6",
+                "46.8",
+                "76.2",
+                "3.49"
+              ],
+              [
+                "الإعلانات المدفوعة",
+                "59",
+                "1,780",
+                "25.4",
+                "35.2",
+                "61.0",
+                "3.21"
+              ],
+              [
+                "شبكات الموظفين",
+                "27",
+                "2,640",
+                "17.3",
+                "33.9",
+                "85.2",
+                "3.68"
+              ],
+              [
+                "الاستقطاب الداخلي",
+                "79",
+                "510",
+                "9.7",
+                "39.4",
+                "86.1",
+                "3.56"
               ]
             ]
           }

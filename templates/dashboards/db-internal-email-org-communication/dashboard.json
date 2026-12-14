@@ -1,0 +1,1857 @@
+{
+  "id": "db-internal-email-org-communication",
+  "category": "hr",
+  "name": "التواصل الداخلي بالبريد بين الإدارات والمستويات الوظيفية",
+  "nameEn": "Internal Email Communication Across Departments and Levels",
+  "description": "تدفق الرسائل الداخلية بين الإدارات والمستويات الوظيفية والموظفين الأكثر تأثيرًا، وانطباع الرسائل حسب الإدارة والموضوع، وتوقيت الإرسال ونسب الفتح",
+  "descriptionEn": "Internal email flows between departments and seniority levels, most influential employees, message sentiment by department and topic, send timing and open rates",
+  "similar": [
+    "db-email-engagement"
+  ],
+  "tables": [
+    {
+      "key": "emails",
+      "name": "سجل الرسائل الداخلية",
+      "grain": "رسالة واحدة إلى مستقبل واحد لكل صف (من نظام البريد الداخلي)",
+      "columns": [
+        {
+          "name": "رقم الرسالة",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف الرسالة لكل مستقبل في نظام البريد."
+        },
+        {
+          "name": "تاريخ الإرسال",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ إرسال الرسالة."
+        },
+        {
+          "name": "ساعة الإرسال",
+          "type": "number",
+          "note": "ساعة الإرسال من 0 إلى 23."
+        },
+        {
+          "name": "يوم الأسبوع",
+          "type": "text",
+          "values": [
+            "الأحد",
+            "الاثنين",
+            "الثلاثاء",
+            "الأربعاء",
+            "الخميس",
+            "الجمعة",
+            "السبت"
+          ],
+          "note": "يوم الأسبوع الذي أُرسلت فيه الرسالة."
+        },
+        {
+          "name": "ضمن ساعات العمل",
+          "type": "text",
+          "values": [
+            "نعم",
+            "لا"
+          ],
+          "note": "هل أُرسلت ضمن ساعات العمل الرسمية."
+        },
+        {
+          "name": "المرسل",
+          "type": "text",
+          "concept": "owner",
+          "note": "اسم الموظف المرسل."
+        },
+        {
+          "name": "إدارة المرسل",
+          "type": "text",
+          "concept": "department",
+          "note": "الإدارة التي يتبعها المرسل."
+        },
+        {
+          "name": "المستوى الوظيفي للمرسل",
+          "type": "text",
+          "values": [
+            "تنفيذي",
+            "إدارة وسطى",
+            "مختص"
+          ],
+          "note": "المستوى الوظيفي للمرسل."
+        },
+        {
+          "name": "المستقبل",
+          "type": "text",
+          "note": "اسم الموظف المستقبل."
+        },
+        {
+          "name": "إدارة المستقبل",
+          "type": "text",
+          "note": "الإدارة التي يتبعها المستقبل."
+        },
+        {
+          "name": "المستوى الوظيفي للمستقبل",
+          "type": "text",
+          "values": [
+            "تنفيذي",
+            "إدارة وسطى",
+            "مختص"
+          ],
+          "note": "المستوى الوظيفي للمستقبل."
+        },
+        {
+          "name": "الموضوع",
+          "type": "text",
+          "note": "تصنيف موضوع الرسالة (جدولة اجتماعات، تحديثات مشاريع…)."
+        },
+        {
+          "name": "الانطباع",
+          "type": "text",
+          "values": [
+            "إيجابي",
+            "محايد",
+            "سلبي"
+          ],
+          "note": "انطباع نص الرسالة كما يصنّفه نظام تحليل النصوص."
+        },
+        {
+          "name": "الجهاز",
+          "type": "text",
+          "values": [
+            "سطح المكتب",
+            "الجوال"
+          ],
+          "note": "الجهاز الذي فُتحت منه الرسالة."
+        },
+        {
+          "name": "حالة الفتح",
+          "type": "text",
+          "values": [
+            "مفتوحة",
+            "غير مفتوحة"
+          ],
+          "note": "هل فتح المستقبل الرسالة."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإرسال",
+      "table": "emails",
+      "column": "تاريخ الإرسال"
+    },
+    {
+      "label": "إدارة المرسل",
+      "table": "emails",
+      "column": "إدارة المرسل"
+    },
+    {
+      "label": "إدارة المستقبل",
+      "table": "emails",
+      "column": "إدارة المستقبل"
+    },
+    {
+      "label": "المستوى الوظيفي للمرسل",
+      "table": "emails",
+      "column": "المستوى الوظيفي للمرسل"
+    },
+    {
+      "label": "الموضوع",
+      "table": "emails",
+      "column": "الموضوع"
+    },
+    {
+      "label": "الانطباع",
+      "table": "emails",
+      "column": "الانطباع"
+    },
+    {
+      "label": "الجهاز",
+      "table": "emails",
+      "column": "الجهاز"
+    }
+  ],
+  "pages": [
+    {
+      "name": "نظرة عامة",
+      "widgets": [
+        {
+          "title": "إجمالي الرسائل",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'إجمالي الرسائل' AS label, COUNT(DISTINCT [رقم الرسالة]) AS value FROM {emails}",
+          "sample": {
+            "value": "1,286"
+          }
+        },
+        {
+          "title": "نسبة الفتح",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الفتح' AS label, 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": "89.7",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "عدد الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'عدد الموظفين' AS label, COUNT(DISTINCT [المرسل]) AS value FROM {emails}",
+          "sample": {
+            "value": "52"
+          }
+        },
+        {
+          "title": "عدد الإدارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'عدد الإدارات' AS label, COUNT(DISTINCT [إدارة المرسل]) AS value FROM {emails}",
+          "sample": {
+            "value": "9"
+          }
+        },
+        {
+          "title": "حالة فتح الرسائل اليومية",
+          "type": "bar",
+          "span": 8,
+          "table": "emails",
+          "sql": "SELECT d.[اليوم], d.[مفتوحة], d.[غير مفتوحة] FROM (SELECT TOP 31 CONVERT(NVARCHAR(10), CAST([تاريخ الإرسال] AS date), 23) AS [اليوم], SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [حالة الفتح] = N'غير مفتوحة' THEN 1 ELSE 0 END) AS [غير مفتوحة] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL GROUP BY CAST([تاريخ الإرسال] AS date) ORDER BY CAST([تاريخ الإرسال] AS date) DESC) d ORDER BY d.[اليوم]",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            },
+            {
+              "key": "غير مفتوحة",
+              "label": "غير مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14"
+            ],
+            "series": [
+              [
+                42,
+                9,
+                6,
+                44,
+                51,
+                46,
+                53,
+                39,
+                7,
+                5,
+                43,
+                57,
+                57,
+                47
+              ],
+              [
+                4,
+                2,
+                1,
+                5,
+                4,
+                6,
+                5,
+                5,
+                2,
+                1,
+                5,
+                4,
+                6,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب المستوى الوظيفي للمرسل",
+          "type": "pie",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT [المستوى الوظيفي للمرسل] AS label, COUNT(*) AS value FROM {emails} WHERE [المستوى الوظيفي للمرسل] IS NOT NULL GROUP BY [المستوى الوظيفي للمرسل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "مختص",
+              "إدارة وسطى",
+              "تنفيذي"
+            ],
+            "values": [
+              550,
+              402,
+              334
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الرسائل المرسلة والمستلمة حسب الإدارة",
+          "type": "bar",
+          "span": 8,
+          "table": "emails",
+          "sql": "SELECT TOP 20 u.[الإدارة], SUM(u.s) AS [المرسلة], SUM(u.r) AS [المستلمة] FROM (SELECT [إدارة المرسل] AS [الإدارة], 1 AS s, 0 AS r FROM {emails} UNION ALL SELECT [إدارة المستقبل], 0, 1 FROM {emails}) u WHERE u.[الإدارة] IS NOT NULL GROUP BY u.[الإدارة] ORDER BY SUM(u.s) + SUM(u.r) DESC",
+          "xKey": "الإدارة",
+          "series": [
+            {
+              "key": "المرسلة",
+              "label": "المرسلة"
+            },
+            {
+              "key": "المستلمة",
+              "label": "المستلمة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "التسويق",
+              "تطوير المنتجات",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                318,
+                162,
+                151,
+                143,
+                137,
+                129,
+                118,
+                74,
+                54
+              ],
+              [
+                67,
+                185,
+                231,
+                178,
+                172,
+                151,
+                131,
+                102,
+                69
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب الانطباع",
+          "type": "pie",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT [الانطباع] AS label, COUNT(*) AS value FROM {emails} WHERE [الانطباع] IS NOT NULL GROUP BY [الانطباع] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "محايد",
+              "إيجابي",
+              "سلبي"
+            ],
+            "values": [
+              731,
+              412,
+              143
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الرسائل حسب الإدارة والانطباع",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المرسل] AS [الإدارة], SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) AS [إيجابي], SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) AS [محايد], SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) AS [سلبي] FROM {emails} WHERE [إدارة المرسل] IS NOT NULL GROUP BY [إدارة المرسل] ORDER BY COUNT(*) DESC",
+          "xKey": "الإدارة",
+          "series": [
+            {
+              "key": "إيجابي",
+              "label": "إيجابي"
+            },
+            {
+              "key": "محايد",
+              "label": "محايد"
+            },
+            {
+              "key": "سلبي",
+              "label": "سلبي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "التسويق",
+              "تطوير المنتجات",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                95,
+                52,
+                45,
+                45,
+                41,
+                41,
+                35,
+                24,
+                16
+              ],
+              [
+                188,
+                92,
+                89,
+                82,
+                81,
+                74,
+                70,
+                42,
+                32
+              ],
+              [
+                35,
+                18,
+                17,
+                16,
+                15,
+                14,
+                13,
+                8,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر الموضوعات إرسالًا",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 10 [الموضوع], COUNT(*) AS [عدد الرسائل] FROM {emails} WHERE [الموضوع] IS NOT NULL GROUP BY [الموضوع] ORDER BY COUNT(*) DESC",
+          "xKey": "الموضوع",
+          "yKey": "عدد الرسائل",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "جدولة الاجتماعات",
+              "تحديثات المشاريع",
+              "المبيعات والتسويق",
+              "الشؤون القانونية",
+              "القضايا التشغيلية",
+              "الدعم الفني",
+              "تطوير المنتجات",
+              "السياسات والإجراءات الداخلية",
+              "التواصل مع العملاء",
+              "شؤون الموظفين"
+            ],
+            "series": [
+              [
+                152,
+                147,
+                139,
+                131,
+                124,
+                108,
+                97,
+                71,
+                66,
+                59
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "تدفق التواصل",
+      "widgets": [
+        {
+          "title": "الرسائل بين الإدارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الرسائل بين الإدارات' AS label, SUM(CASE WHEN [إدارة المرسل] <> [إدارة المستقبل] THEN 1 ELSE 0 END) AS value FROM {emails}",
+          "sample": {
+            "value": "788"
+          }
+        },
+        {
+          "title": "الرسائل داخل الإدارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الرسائل داخل الإدارة' AS label, SUM(CASE WHEN [إدارة المرسل] = [إدارة المستقبل] THEN 1 ELSE 0 END) AS value FROM {emails}",
+          "sample": {
+            "value": "498"
+          }
+        },
+        {
+          "title": "نسبة الرسائل بين الإدارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الرسائل بين الإدارات' AS label, 100.0 * SUM(CASE WHEN [إدارة المرسل] <> [إدارة المستقبل] THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": "61.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الرسائل الصادرة من المستوى التنفيذي",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الرسائل الصادرة من المستوى التنفيذي' AS label, SUM(CASE WHEN [المستوى الوظيفي للمرسل] = N'تنفيذي' THEN 1 ELSE 0 END) AS value FROM {emails}",
+          "sample": {
+            "value": "334"
+          }
+        },
+        {
+          "title": "التواصل داخل الإدارة ومع الإدارات الأخرى",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المرسل] AS [الإدارة], SUM(CASE WHEN [إدارة المرسل] = [إدارة المستقبل] THEN 1 ELSE 0 END) AS [داخل الإدارة], SUM(CASE WHEN [إدارة المرسل] <> [إدارة المستقبل] THEN 1 ELSE 0 END) AS [مع إدارات أخرى] FROM {emails} WHERE [إدارة المرسل] IS NOT NULL GROUP BY [إدارة المرسل] ORDER BY COUNT(*) DESC",
+          "xKey": "الإدارة",
+          "series": [
+            {
+              "key": "داخل الإدارة",
+              "label": "داخل الإدارة"
+            },
+            {
+              "key": "مع إدارات أخرى",
+              "label": "مع إدارات أخرى"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "التسويق",
+              "تطوير المنتجات",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                34,
+                78,
+                82,
+                60,
+                64,
+                56,
+                74,
+                28,
+                22
+              ],
+              [
+                284,
+                84,
+                69,
+                83,
+                73,
+                73,
+                44,
+                46,
+                32
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب الإدارة المستقبلة",
+          "type": "pie",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المستقبل] AS label, COUNT(*) AS value FROM {emails} WHERE [إدارة المستقبل] IS NOT NULL GROUP BY [إدارة المستقبل] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "تطوير المنتجات",
+              "التسويق",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية",
+              "الإدارة التنفيذية"
+            ],
+            "values": [
+              231,
+              185,
+              178,
+              172,
+              151,
+              131,
+              102,
+              69,
+              67
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "أكبر مسارات التواصل بين الإدارات",
+          "type": "table",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT TOP 15 [إدارة المرسل] AS [الإدارة المرسلة], [إدارة المستقبل] AS [الإدارة المستقبلة], COUNT(*) AS [عدد الرسائل], ROUND(100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الفتح ٪], SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) AS [الرسائل السلبية] FROM {emails} WHERE [إدارة المرسل] IS NOT NULL AND [إدارة المستقبل] IS NOT NULL GROUP BY [إدارة المرسل], [إدارة المستقبل] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الإدارة المرسلة",
+                "text"
+              ],
+              [
+                "الإدارة المستقبلة",
+                "text"
+              ],
+              [
+                "عدد الرسائل",
+                "number"
+              ],
+              [
+                "نسبة الفتح ٪",
+                "number"
+              ],
+              [
+                "الرسائل السلبية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإدارة التنفيذية",
+                "تطوير المنتجات",
+                "74",
+                "93.2",
+                "8"
+              ],
+              [
+                "تطوير المنتجات",
+                "تطوير المنتجات",
+                "72",
+                "90.3",
+                "8"
+              ],
+              [
+                "التسويق",
+                "التسويق",
+                "68",
+                "88.2",
+                "7"
+              ],
+              [
+                "خدمة العملاء",
+                "خدمة العملاء",
+                "66",
+                "87.9",
+                "7"
+              ],
+              [
+                "تقنية المعلومات",
+                "تقنية المعلومات",
+                "61",
+                "91.8",
+                "7"
+              ],
+              [
+                "الشؤون القانونية",
+                "الشؤون القانونية",
+                "52",
+                "86.5",
+                "6"
+              ],
+              [
+                "المبيعات",
+                "المبيعات",
+                "49",
+                "89.8",
+                "5"
+              ],
+              [
+                "الإدارة التنفيذية",
+                "المالية والمحاسبة",
+                "41",
+                "92.7",
+                "5"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تدفق الرسائل بين المستويات الوظيفية",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT [المستوى الوظيفي للمرسل] AS [المستوى المرسل], SUM(CASE WHEN [المستوى الوظيفي للمستقبل] = N'تنفيذي' THEN 1 ELSE 0 END) AS [إلى تنفيذي], SUM(CASE WHEN [المستوى الوظيفي للمستقبل] = N'إدارة وسطى' THEN 1 ELSE 0 END) AS [إلى إدارة وسطى], SUM(CASE WHEN [المستوى الوظيفي للمستقبل] = N'مختص' THEN 1 ELSE 0 END) AS [إلى مختص] FROM {emails} WHERE [المستوى الوظيفي للمرسل] IS NOT NULL GROUP BY [المستوى الوظيفي للمرسل] ORDER BY CASE [المستوى الوظيفي للمرسل] WHEN N'تنفيذي' THEN 1 WHEN N'إدارة وسطى' THEN 2 WHEN N'مختص' THEN 3 END",
+          "xKey": "المستوى المرسل",
+          "series": [
+            {
+              "key": "إلى تنفيذي",
+              "label": "إلى تنفيذي"
+            },
+            {
+              "key": "إلى إدارة وسطى",
+              "label": "إلى إدارة وسطى"
+            },
+            {
+              "key": "إلى مختص",
+              "label": "إلى مختص"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "تنفيذي",
+              "إدارة وسطى",
+              "مختص"
+            ],
+            "series": [
+              [
+                71,
+                44,
+                39
+              ],
+              [
+                98,
+                152,
+                121
+              ],
+              [
+                165,
+                206,
+                390
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب الإدارة والمستوى الوظيفي",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المرسل] AS [الإدارة], SUM(CASE WHEN [المستوى الوظيفي للمرسل] = N'تنفيذي' THEN 1 ELSE 0 END) AS [تنفيذي], SUM(CASE WHEN [المستوى الوظيفي للمرسل] = N'إدارة وسطى' THEN 1 ELSE 0 END) AS [إدارة وسطى], SUM(CASE WHEN [المستوى الوظيفي للمرسل] = N'مختص' THEN 1 ELSE 0 END) AS [مختص] FROM {emails} WHERE [إدارة المرسل] IS NOT NULL GROUP BY [إدارة المرسل] ORDER BY COUNT(*) DESC",
+          "xKey": "الإدارة",
+          "series": [
+            {
+              "key": "تنفيذي",
+              "label": "تنفيذي"
+            },
+            {
+              "key": "إدارة وسطى",
+              "label": "إدارة وسطى"
+            },
+            {
+              "key": "مختص",
+              "label": "مختص"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "التسويق",
+              "تطوير المنتجات",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                190,
+                29,
+                28,
+                25,
+                24,
+                23,
+                21,
+                13,
+                10
+              ],
+              [
+                80,
+                55,
+                51,
+                49,
+                47,
+                44,
+                40,
+                25,
+                18
+              ],
+              [
+                48,
+                78,
+                72,
+                69,
+                66,
+                62,
+                57,
+                36,
+                26
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الفتح حسب الإدارة المستقبلة",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المستقبل] AS [الإدارة], 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [نسبة الفتح] FROM {emails} WHERE [إدارة المستقبل] IS NOT NULL GROUP BY [إدارة المستقبل] ORDER BY 100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) DESC",
+          "xKey": "الإدارة",
+          "yKey": "نسبة الفتح",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "المبيعات",
+              "المالية والمحاسبة",
+              "التسويق",
+              "الموارد البشرية",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "تقنية المعلومات",
+              "تطوير المنتجات"
+            ],
+            "series": [
+              [
+                94.1,
+                93.6,
+                93.2,
+                90.4,
+                89.7,
+                88.9,
+                88.3,
+                87.6,
+                86.2
+              ]
+            ],
+            "unit": "٪"
+          }
+        }
+      ]
+    },
+    {
+      "name": "الموظفون والتأثير",
+      "widgets": [
+        {
+          "title": "متوسط الرسائل المرسلة لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'متوسط الرسائل المرسلة لكل موظف' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT [المرسل]), 0) AS value FROM {emails}",
+          "sample": {
+            "value": "24.7"
+          }
+        },
+        {
+          "title": "متوسط الرسائل المستلمة لكل موظف",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'متوسط الرسائل المستلمة لكل موظف' AS label, 1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT [المستقبل]), 0) AS value FROM {emails}",
+          "sample": {
+            "value": "25.2"
+          }
+        },
+        {
+          "title": "الموظفون المرسلون",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الموظفون المرسلون' AS label, COUNT(DISTINCT [المرسل]) AS value FROM {emails}",
+          "sample": {
+            "value": "52"
+          }
+        },
+        {
+          "title": "الموظفون المستقبلون",
+          "type": "kpi",
+          "span": 3,
+          "table": "emails",
+          "sql": "SELECT N'الموظفون المستقبلون' AS label, COUNT(DISTINCT [المستقبل]) AS value FROM {emails}",
+          "sample": {
+            "value": "51"
+          }
+        },
+        {
+          "title": "نشاط الموظفين ودرجة التأثير",
+          "type": "table",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT TOP 15 x.* FROM (SELECT u.[الموظف], MAX(u.[الإدارة]) AS [الإدارة], SUM(u.s) AS [المرسلة], SUM(u.r) AS [المستلمة], SUM(u.o) AS [المفتوحة من المستلمة], SUM(u.s) + SUM(u.r) AS [درجة التأثير] FROM (SELECT [المرسل] AS [الموظف], [إدارة المرسل] AS [الإدارة], 1 AS s, 0 AS r, 0 AS o FROM {emails} UNION ALL SELECT [المستقبل], [إدارة المستقبل], 0, 1, CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END FROM {emails}) u WHERE u.[الموظف] IS NOT NULL GROUP BY u.[الموظف]) x ORDER BY x.[درجة التأثير] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "الإدارة",
+                "text"
+              ],
+              [
+                "المرسلة",
+                "number"
+              ],
+              [
+                "المستلمة",
+                "number"
+              ],
+              [
+                "المفتوحة من المستلمة",
+                "number"
+              ],
+              [
+                "درجة التأثير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "الإدارة التنفيذية",
+                "131",
+                "12",
+                "11",
+                "143"
+              ],
+              [
+                "خالد منصور",
+                "تطوير المنتجات",
+                "44",
+                "97",
+                "88",
+                "141"
+              ],
+              [
+                "ليلى حسن",
+                "الإدارة التنفيذية",
+                "92",
+                "24",
+                "22",
+                "116"
+              ],
+              [
+                "عمر يوسف",
+                "المبيعات",
+                "57",
+                "49",
+                "45",
+                "106"
+              ],
+              [
+                "نورة سالم",
+                "التسويق",
+                "48",
+                "56",
+                "51",
+                "104"
+              ],
+              [
+                "فهد العلي",
+                "تقنية المعلومات",
+                "39",
+                "61",
+                "55",
+                "100"
+              ],
+              [
+                "ريم عادل",
+                "الشؤون القانونية",
+                "41",
+                "52",
+                "46",
+                "93"
+              ],
+              [
+                "ماجد كريم",
+                "خدمة العملاء",
+                "37",
+                "48",
+                "42",
+                "85"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر الموظفين إرسالًا",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 10 [المرسل] AS [الموظف], COUNT(*) AS [الرسائل المرسلة] FROM {emails} WHERE [المرسل] IS NOT NULL GROUP BY [المرسل] ORDER BY COUNT(*) DESC",
+          "xKey": "الموظف",
+          "yKey": "الرسائل المرسلة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "ليلى حسن",
+              "عمر يوسف",
+              "نورة سالم",
+              "خالد منصور",
+              "ريم عادل",
+              "فهد العلي",
+              "ماجد كريم"
+            ],
+            "series": [
+              [
+                131,
+                92,
+                57,
+                48,
+                44,
+                41,
+                39,
+                37
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أكثر الموظفين استقبالًا",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 10 [المستقبل] AS [الموظف], COUNT(*) AS [الرسائل المستلمة] FROM {emails} WHERE [المستقبل] IS NOT NULL GROUP BY [المستقبل] ORDER BY COUNT(*) DESC",
+          "xKey": "الموظف",
+          "yKey": "الرسائل المستلمة",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خالد منصور",
+              "فهد العلي",
+              "نورة سالم",
+              "ريم عادل",
+              "عمر يوسف",
+              "ماجد كريم",
+              "ليلى حسن",
+              "سارة أحمد"
+            ],
+            "series": [
+              [
+                97,
+                61,
+                56,
+                52,
+                49,
+                48,
+                24,
+                12
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نشاط الإدارات ودرجة التأثير",
+          "type": "table",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 15 x.* FROM (SELECT u.[الإدارة], SUM(u.s) AS [المرسلة], SUM(u.r) AS [المستلمة], SUM(u.o) AS [المفتوحة من المستلمة], SUM(u.s) + SUM(u.r) AS [درجة التأثير] FROM (SELECT [إدارة المرسل] AS [الإدارة], 1 AS s, 0 AS r, 0 AS o FROM {emails} UNION ALL SELECT [إدارة المستقبل], 0, 1, CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END FROM {emails}) u WHERE u.[الإدارة] IS NOT NULL GROUP BY u.[الإدارة]) x ORDER BY x.[درجة التأثير] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الإدارة",
+                "text"
+              ],
+              [
+                "المرسلة",
+                "number"
+              ],
+              [
+                "المستلمة",
+                "number"
+              ],
+              [
+                "المفتوحة من المستلمة",
+                "number"
+              ],
+              [
+                "درجة التأثير",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "الإدارة التنفيذية",
+                "318",
+                "67",
+                "60",
+                "385"
+              ],
+              [
+                "تطوير المنتجات",
+                "151",
+                "231",
+                "207",
+                "382"
+              ],
+              [
+                "التسويق",
+                "162",
+                "185",
+                "166",
+                "347"
+              ],
+              [
+                "المبيعات",
+                "143",
+                "178",
+                "160",
+                "321"
+              ],
+              [
+                "تقنية المعلومات",
+                "137",
+                "172",
+                "154",
+                "309"
+              ],
+              [
+                "الشؤون القانونية",
+                "129",
+                "151",
+                "135",
+                "280"
+              ],
+              [
+                "خدمة العملاء",
+                "118",
+                "131",
+                "118",
+                "249"
+              ],
+              [
+                "المالية والمحاسبة",
+                "74",
+                "102",
+                "91",
+                "176"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "انطباع رسائل الموظفين",
+          "type": "table",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 15 [المرسل] AS [الموظف], MAX([إدارة المرسل]) AS [الإدارة], MAX([المستوى الوظيفي للمرسل]) AS [المستوى الوظيفي], COUNT(*) AS [الرسائل المرسلة], ROUND(100.0 * SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [إيجابي ٪], ROUND(100.0 * SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [محايد ٪], ROUND(100.0 * SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [سلبي ٪], ROUND(100.0 * SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الفتح ٪] FROM {emails} WHERE [المرسل] IS NOT NULL GROUP BY [المرسل] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموظف",
+                "text"
+              ],
+              [
+                "الإدارة",
+                "text"
+              ],
+              [
+                "المستوى الوظيفي",
+                "text"
+              ],
+              [
+                "الرسائل المرسلة",
+                "number"
+              ],
+              [
+                "إيجابي ٪",
+                "number"
+              ],
+              [
+                "محايد ٪",
+                "number"
+              ],
+              [
+                "سلبي ٪",
+                "number"
+              ],
+              [
+                "نسبة الفتح ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "سارة أحمد",
+                "الإدارة التنفيذية",
+                "تنفيذي",
+                "131",
+                "29.8",
+                "62.6",
+                "7.6",
+                "92.4"
+              ],
+              [
+                "ليلى حسن",
+                "الإدارة التنفيذية",
+                "تنفيذي",
+                "92",
+                "35.9",
+                "52.2",
+                "11.9",
+                "89.1"
+              ],
+              [
+                "عمر يوسف",
+                "المبيعات",
+                "إدارة وسطى",
+                "57",
+                "33.3",
+                "54.4",
+                "12.3",
+                "91.2"
+              ],
+              [
+                "نورة سالم",
+                "التسويق",
+                "مختص",
+                "48",
+                "27.1",
+                "60.4",
+                "12.5",
+                "87.5"
+              ],
+              [
+                "خالد منصور",
+                "تطوير المنتجات",
+                "إدارة وسطى",
+                "44",
+                "31.8",
+                "56.8",
+                "11.4",
+                "90.9"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الانطباع والتوقيت",
+      "widgets": [
+        {
+          "title": "نسبة الرسائل الإيجابية",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الرسائل الإيجابية' AS label, 100.0 * SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": 32.0,
+            "target": 40
+          }
+        },
+        {
+          "title": "نسبة الرسائل المحايدة",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الرسائل المحايدة' AS label, 100.0 * SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": 56.8,
+            "target": 60
+          }
+        },
+        {
+          "title": "نسبة الرسائل السلبية",
+          "type": "radial-gauge",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT N'نسبة الرسائل السلبية' AS label, 100.0 * SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {emails}",
+          "sample": {
+            "value": 11.1,
+            "target": 10
+          }
+        },
+        {
+          "title": "الانطباع حسب الموضوع",
+          "type": "bar",
+          "span": 8,
+          "table": "emails",
+          "sql": "SELECT TOP 15 [الموضوع], SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) AS [إيجابي], SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) AS [محايد], SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) AS [سلبي] FROM {emails} WHERE [الموضوع] IS NOT NULL GROUP BY [الموضوع] ORDER BY COUNT(*) DESC",
+          "xKey": "الموضوع",
+          "series": [
+            {
+              "key": "إيجابي",
+              "label": "إيجابي"
+            },
+            {
+              "key": "محايد",
+              "label": "محايد"
+            },
+            {
+              "key": "سلبي",
+              "label": "سلبي"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "جدولة الاجتماعات",
+              "تحديثات المشاريع",
+              "المبيعات والتسويق",
+              "الشؤون القانونية",
+              "القضايا التشغيلية",
+              "الدعم الفني",
+              "تطوير المنتجات",
+              "السياسات والإجراءات الداخلية",
+              "التواصل مع العملاء",
+              "شؤون الموظفين"
+            ],
+            "series": [
+              [
+                46,
+                45,
+                44,
+                42,
+                38,
+                34,
+                31,
+                23,
+                20,
+                18
+              ],
+              [
+                88,
+                84,
+                78,
+                74,
+                71,
+                61,
+                55,
+                40,
+                38,
+                34
+              ],
+              [
+                18,
+                18,
+                17,
+                15,
+                15,
+                13,
+                11,
+                8,
+                8,
+                7
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الانطباع حسب المستوى الوظيفي للمرسل",
+          "type": "bar",
+          "span": 4,
+          "table": "emails",
+          "sql": "SELECT [المستوى الوظيفي للمرسل] AS [المستوى الوظيفي], SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) AS [إيجابي], SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) AS [محايد], SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) AS [سلبي] FROM {emails} WHERE [المستوى الوظيفي للمرسل] IS NOT NULL GROUP BY [المستوى الوظيفي للمرسل] ORDER BY CASE [المستوى الوظيفي للمرسل] WHEN N'تنفيذي' THEN 1 WHEN N'إدارة وسطى' THEN 2 WHEN N'مختص' THEN 3 END",
+          "xKey": "المستوى الوظيفي",
+          "series": [
+            {
+              "key": "إيجابي",
+              "label": "إيجابي"
+            },
+            {
+              "key": "محايد",
+              "label": "محايد"
+            },
+            {
+              "key": "سلبي",
+              "label": "سلبي"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "تنفيذي",
+              "إدارة وسطى",
+              "مختص"
+            ],
+            "series": [
+              [
+                114,
+                125,
+                176
+              ],
+              [
+                187,
+                229,
+                314
+              ],
+              [
+                33,
+                48,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "title": "اتجاه الانطباع اليومي",
+          "type": "line",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT d.[اليوم], d.[إيجابي], d.[محايد], d.[سلبي] FROM (SELECT TOP 31 CONVERT(NVARCHAR(10), CAST([تاريخ الإرسال] AS date), 23) AS [اليوم], SUM(CASE WHEN [الانطباع] = N'إيجابي' THEN 1 ELSE 0 END) AS [إيجابي], SUM(CASE WHEN [الانطباع] = N'محايد' THEN 1 ELSE 0 END) AS [محايد], SUM(CASE WHEN [الانطباع] = N'سلبي' THEN 1 ELSE 0 END) AS [سلبي] FROM {emails} WHERE [تاريخ الإرسال] IS NOT NULL GROUP BY CAST([تاريخ الإرسال] AS date) ORDER BY CAST([تاريخ الإرسال] AS date) DESC) d ORDER BY d.[اليوم]",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "إيجابي",
+              "label": "إيجابي"
+            },
+            {
+              "key": "محايد",
+              "label": "محايد"
+            },
+            {
+              "key": "سلبي",
+              "label": "سلبي"
+            }
+          ],
+          "sample": {
+            "x": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14"
+            ],
+            "series": [
+              [
+                14,
+                4,
+                2,
+                16,
+                17,
+                16,
+                18,
+                13,
+                3,
+                2,
+                15,
+                19,
+                19,
+                16
+              ],
+              [
+                27,
+                6,
+                4,
+                28,
+                32,
+                30,
+                34,
+                26,
+                5,
+                3,
+                28,
+                35,
+                37,
+                31
+              ],
+              [
+                5,
+                1,
+                1,
+                5,
+                6,
+                6,
+                6,
+                5,
+                1,
+                1,
+                5,
+                7,
+                7,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الموضوعات حسب ساعة الإرسال",
+          "type": "table",
+          "span": 12,
+          "table": "emails",
+          "sql": "SELECT TOP 15 [الموضوع], SUM(CASE WHEN [ساعة الإرسال] >= 8 AND [ساعة الإرسال] < 10 THEN 1 ELSE 0 END) AS [8–10], SUM(CASE WHEN [ساعة الإرسال] >= 10 AND [ساعة الإرسال] < 12 THEN 1 ELSE 0 END) AS [10–12], SUM(CASE WHEN [ساعة الإرسال] >= 12 AND [ساعة الإرسال] < 14 THEN 1 ELSE 0 END) AS [12–14], SUM(CASE WHEN [ساعة الإرسال] >= 14 AND [ساعة الإرسال] < 16 THEN 1 ELSE 0 END) AS [14–16], SUM(CASE WHEN [ساعة الإرسال] >= 16 AND [ساعة الإرسال] < 18 THEN 1 ELSE 0 END) AS [16–18], SUM(CASE WHEN [ساعة الإرسال] < 8 OR [ساعة الإرسال] >= 18 THEN 1 ELSE 0 END) AS [خارج 8–18], COUNT(*) AS [الإجمالي] FROM {emails} WHERE [الموضوع] IS NOT NULL GROUP BY [الموضوع] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الموضوع",
+                "text"
+              ],
+              [
+                "8–10",
+                "number"
+              ],
+              [
+                "10–12",
+                "number"
+              ],
+              [
+                "12–14",
+                "number"
+              ],
+              [
+                "14–16",
+                "number"
+              ],
+              [
+                "16–18",
+                "number"
+              ],
+              [
+                "خارج 8–18",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "جدولة الاجتماعات",
+                "28",
+                "33",
+                "23",
+                "30",
+                "25",
+                "13",
+                "152"
+              ],
+              [
+                "تحديثات المشاريع",
+                "28",
+                "32",
+                "22",
+                "29",
+                "24",
+                "12",
+                "147"
+              ],
+              [
+                "المبيعات والتسويق",
+                "25",
+                "30",
+                "21",
+                "28",
+                "23",
+                "12",
+                "139"
+              ],
+              [
+                "الشؤون القانونية",
+                "24",
+                "28",
+                "20",
+                "26",
+                "22",
+                "11",
+                "131"
+              ],
+              [
+                "القضايا التشغيلية",
+                "22",
+                "27",
+                "19",
+                "25",
+                "21",
+                "10",
+                "124"
+              ],
+              [
+                "الدعم الفني",
+                "20",
+                "23",
+                "16",
+                "22",
+                "18",
+                "9",
+                "108"
+              ],
+              [
+                "تطوير المنتجات",
+                "18",
+                "21",
+                "15",
+                "19",
+                "16",
+                "8",
+                "97"
+              ],
+              [
+                "السياسات والإجراءات الداخلية",
+                "13",
+                "15",
+                "11",
+                "14",
+                "12",
+                "6",
+                "71"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل حسب الإدارة وساعات العمل",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT TOP 20 [إدارة المرسل] AS [الإدارة], SUM(CASE WHEN [ضمن ساعات العمل] = N'نعم' THEN 1 ELSE 0 END) AS [ضمن ساعات العمل], SUM(CASE WHEN [ضمن ساعات العمل] = N'لا' THEN 1 ELSE 0 END) AS [خارج ساعات العمل] FROM {emails} WHERE [إدارة المرسل] IS NOT NULL GROUP BY [إدارة المرسل] ORDER BY COUNT(*) DESC",
+          "xKey": "الإدارة",
+          "series": [
+            {
+              "key": "ضمن ساعات العمل",
+              "label": "ضمن ساعات العمل"
+            },
+            {
+              "key": "خارج ساعات العمل",
+              "label": "خارج ساعات العمل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الإدارة التنفيذية",
+              "التسويق",
+              "تطوير المنتجات",
+              "المبيعات",
+              "تقنية المعلومات",
+              "الشؤون القانونية",
+              "خدمة العملاء",
+              "المالية والمحاسبة",
+              "الموارد البشرية"
+            ],
+            "series": [
+              [
+                258,
+                131,
+                122,
+                116,
+                111,
+                104,
+                96,
+                60,
+                44
+              ],
+              [
+                60,
+                31,
+                29,
+                27,
+                26,
+                25,
+                22,
+                14,
+                10
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل المرسلة والمفتوحة حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT [يوم الأسبوع] AS [اليوم], COUNT(*) AS [المرسلة], SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) AS [المفتوحة] FROM {emails} WHERE [يوم الأسبوع] IS NOT NULL GROUP BY [يوم الأسبوع] ORDER BY MIN(CASE [يوم الأسبوع] WHEN N'الأحد' THEN 1 WHEN N'الاثنين' THEN 2 WHEN N'الثلاثاء' THEN 3 WHEN N'الأربعاء' THEN 4 WHEN N'الخميس' THEN 5 WHEN N'الجمعة' THEN 6 WHEN N'السبت' THEN 7 END)",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "المرسلة",
+              "label": "المرسلة"
+            },
+            {
+              "key": "المفتوحة",
+              "label": "المفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت"
+            ],
+            "series": [
+              [
+                238,
+                249,
+                236,
+                228,
+                214,
+                48,
+                73
+              ],
+              [
+                214,
+                227,
+                210,
+                205,
+                190,
+                40,
+                63
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حالة الفتح حسب المستوى الوظيفي للمستقبل",
+          "type": "bar",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT [المستوى الوظيفي للمستقبل] AS [المستوى الوظيفي], SUM(CASE WHEN [حالة الفتح] = N'مفتوحة' THEN 1 ELSE 0 END) AS [مفتوحة], SUM(CASE WHEN [حالة الفتح] = N'غير مفتوحة' THEN 1 ELSE 0 END) AS [غير مفتوحة] FROM {emails} WHERE [المستوى الوظيفي للمستقبل] IS NOT NULL GROUP BY [المستوى الوظيفي للمستقبل] ORDER BY CASE [المستوى الوظيفي للمستقبل] WHEN N'تنفيذي' THEN 1 WHEN N'إدارة وسطى' THEN 2 WHEN N'مختص' THEN 3 END",
+          "xKey": "المستوى الوظيفي",
+          "series": [
+            {
+              "key": "مفتوحة",
+              "label": "مفتوحة"
+            },
+            {
+              "key": "غير مفتوحة",
+              "label": "غير مفتوحة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "تنفيذي",
+              "إدارة وسطى",
+              "مختص"
+            ],
+            "series": [
+              [
+                142,
+                335,
+                676
+              ],
+              [
+                12,
+                36,
+                85
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الرسائل المفتوحة حسب الجهاز",
+          "type": "pie",
+          "span": 6,
+          "table": "emails",
+          "sql": "SELECT [الجهاز] AS label, COUNT(*) AS value FROM {emails} WHERE [حالة الفتح] = N'مفتوحة' AND [الجهاز] IS NOT NULL GROUP BY [الجهاز] ORDER BY value DESC",
+          "sample": {
+            "x": [
+              "سطح المكتب",
+              "الجوال"
+            ],
+            "values": [
+              861,
+              292
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1594 @@
+{
+  "id": "db-holiday-returns-delivery",
+  "category": "retail",
+  "name": "المرتجعات والتسليم في موسم الأعياد",
+  "nameEn": "Holiday Returns & Delivery",
+  "description": "متابعة الوحدات المرتجعة وقيمة الاسترداد والقيمة المستردة بإعادة البيع وخسارة الشطب وتكاليف معالجة المرتجعات حسب السبب وحالة المنتج والتصرف والفئة والحملة، مع أداء التسليم في الموعد والتأخير ومدة التجهيز وتكلفة الشحن حسب شركة الشحن ومستوى الخدمة والمستودع ويوم الأسبوع",
+  "descriptionEn": "Track returned units, refund value, value recovered through resale, write-off loss and return handling costs by reason, product condition, disposition, category and campaign, plus on-time delivery, delays, processing time and shipping cost by carrier, service level, warehouse and weekday",
+  "similar": [
+    "db-holiday-omnichannel-retail",
+    "db-holiday-promotion-campaign-roi"
+  ],
+  "tables": [
+    {
+      "key": "returns",
+      "name": "المرتجعات",
+      "grain": "صف لكل عملية إرجاع لسطر طلب (من نظام إدارة المرتجعات)",
+      "columns": [
+        {
+          "name": "رقم المرتجع",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف عملية الإرجاع الفريد."
+        },
+        {
+          "name": "تاريخ الإرجاع",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ استلام المرتجع."
+        },
+        {
+          "name": "القناة",
+          "type": "text",
+          "concept": "channel",
+          "values": [
+            "الموقع الإلكتروني",
+            "المتجر",
+            "السوق الإلكتروني"
+          ],
+          "note": "قناة البيع الأصلية للسطر المرتجع."
+        },
+        {
+          "name": "الحملة",
+          "type": "text",
+          "values": [
+            "موسم الأعياد",
+            "الجمعة البيضاء",
+            "الاثنين الإلكتروني",
+            "التصفية"
+          ],
+          "note": "الحملة الموسمية التي بيع خلالها السطر."
+        },
+        {
+          "name": "الفئة",
+          "type": "text",
+          "concept": "product",
+          "note": "فئة المنتج المرتجع."
+        },
+        {
+          "name": "شريحة العملاء",
+          "type": "text",
+          "values": [
+            "عملاء الولاء",
+            "عملاء عائدون",
+            "عملاء جدد",
+            "عام"
+          ],
+          "note": "شريحة العميل صاحب المرتجع."
+        },
+        {
+          "name": "سبب الإرجاع",
+          "type": "text",
+          "values": [
+            "مقاس غير مناسب",
+            "تغيير الرأي",
+            "منتج معيب",
+            "تأخر التسليم",
+            "أخرى"
+          ],
+          "note": "السبب المسجل للإرجاع."
+        },
+        {
+          "name": "حالة المنتج",
+          "type": "text",
+          "values": [
+            "جديد",
+            "مفتوح",
+            "تالف"
+          ],
+          "note": "حالة المنتج عند الفحص بعد الإرجاع."
+        },
+        {
+          "name": "التصرف",
+          "type": "text",
+          "values": [
+            "إعادة بيع",
+            "شطب"
+          ],
+          "note": "قرار التصرف في المنتج المرتجع."
+        },
+        {
+          "name": "الكمية المرتجعة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الوحدات المرتجعة."
+        },
+        {
+          "name": "قيمة الاسترداد",
+          "type": "number",
+          "note": "المبلغ المسترد للعميل."
+        },
+        {
+          "name": "رسوم إعادة التخزين",
+          "type": "number",
+          "note": "تكلفة فحص المنتج وإعادته إلى المخزون."
+        },
+        {
+          "name": "تكلفة شحن المرتجع",
+          "type": "number",
+          "note": "تكلفة شحن المرتجع من العميل إلى المستودع."
+        }
+      ]
+    },
+    {
+      "key": "shipments",
+      "name": "الشحنات",
+      "grain": "صف لكل شحنة طلب (من نظام التنفيذ والشحن)",
+      "columns": [
+        {
+          "name": "رقم الشحنة",
+          "type": "text",
+          "key": true,
+          "note": "معرّف الشحنة الفريد."
+        },
+        {
+          "name": "تاريخ الطلب",
+          "type": "date",
+          "note": "تاريخ إنشاء الطلب."
+        },
+        {
+          "name": "تاريخ الشحن",
+          "type": "date",
+          "concept": "date",
+          "note": "تاريخ خروج الشحنة من المستودع."
+        },
+        {
+          "name": "تاريخ التسليم المتوقع",
+          "type": "date",
+          "note": "تاريخ التسليم الموعود للعميل."
+        },
+        {
+          "name": "تاريخ التسليم الفعلي",
+          "type": "date",
+          "note": "تاريخ وصول الشحنة فعلًا."
+        },
+        {
+          "name": "شركة الشحن",
+          "type": "text",
+          "note": "شركة الشحن الناقلة."
+        },
+        {
+          "name": "مستوى الخدمة",
+          "type": "text",
+          "values": [
+            "قياسي",
+            "سريع",
+            "ليلة واحدة",
+            "استلام من المتجر"
+          ],
+          "note": "مستوى خدمة التوصيل المختار."
+        },
+        {
+          "name": "المستودع",
+          "type": "text",
+          "note": "المستودع الذي جُهّزت منه الشحنة."
+        },
+        {
+          "name": "مرحلة الموسم",
+          "type": "text",
+          "values": [
+            "قبل الذروة",
+            "الذروة",
+            "بعد الذروة"
+          ],
+          "note": "موقع تاريخ الشحن من ذروة موسم الأعياد."
+        },
+        {
+          "name": "حالة التسليم",
+          "type": "text",
+          "values": [
+            "في الموعد",
+            "متأخر"
+          ],
+          "note": "هل وصلت الشحنة في الموعد الموعود."
+        },
+        {
+          "name": "تكلفة الشحن",
+          "type": "number",
+          "concept": "cost",
+          "note": "تكلفة شحن الطلب."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "تاريخ الإرجاع",
+      "table": "returns",
+      "column": "تاريخ الإرجاع"
+    },
+    {
+      "label": "الفئة",
+      "table": "returns",
+      "column": "الفئة"
+    },
+    {
+      "label": "الحملة",
+      "table": "returns",
+      "column": "الحملة"
+    },
+    {
+      "label": "التصرف",
+      "table": "returns",
+      "column": "التصرف"
+    },
+    {
+      "label": "تاريخ الشحن",
+      "table": "shipments",
+      "column": "تاريخ الشحن"
+    },
+    {
+      "label": "شركة الشحن",
+      "table": "shipments",
+      "column": "شركة الشحن"
+    },
+    {
+      "label": "المستودع",
+      "table": "shipments",
+      "column": "المستودع"
+    },
+    {
+      "label": "مستوى الخدمة",
+      "table": "shipments",
+      "column": "مستوى الخدمة"
+    }
+  ],
+  "pages": [
+    {
+      "name": "المرتجعات والاسترداد",
+      "widgets": [
+        {
+          "title": "الوحدات المرتجعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'الوحدات المرتجعة' AS label, SUM(ISNULL([الكمية المرتجعة], 0)) AS value FROM {returns}",
+          "sample": {
+            "value": "21.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "قيمة الاسترداد",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'قيمة الاسترداد' AS label, SUM(ISNULL([قيمة الاسترداد], 0)) AS value FROM {returns}",
+          "sample": {
+            "value": "4.86",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "القيمة المستردة بإعادة البيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'القيمة المستردة بإعادة البيع' AS label, SUM(CASE WHEN [التصرف] = N'إعادة بيع' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS value FROM {returns}",
+          "sample": {
+            "value": "2.92",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "خسارة الشطب",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'خسارة الشطب' AS label, SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS value FROM {returns}",
+          "sample": {
+            "value": "1.94",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "نسبة إعادة البيع",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'نسبة إعادة البيع' AS label, ROUND(SUM(CASE WHEN [التصرف] = N'إعادة بيع' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(ISNULL([الكمية المرتجعة], 0)), 0), 2) AS value FROM {returns}",
+          "sample": {
+            "value": "60.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "رسوم إعادة التخزين",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'رسوم إعادة التخزين' AS label, SUM(ISNULL([رسوم إعادة التخزين], 0)) AS value FROM {returns}",
+          "sample": {
+            "value": "104",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "تكلفة شحن المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'تكلفة شحن المرتجعات' AS label, SUM(ISNULL([تكلفة شحن المرتجع], 0)) AS value FROM {returns}",
+          "sample": {
+            "value": "112",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "صافي خسارة المرتجعات",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'صافي خسارة المرتجعات' AS label, SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END + ISNULL([رسوم إعادة التخزين], 0) + ISNULL([تكلفة شحن المرتجع], 0)) AS value FROM {returns}",
+          "sample": {
+            "value": "2.16",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "التكلفة الكلية للمرتجعات حسب السبب",
+          "type": "bar",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [سبب الإرجاع] AS [سبب الإرجاع], SUM(ISNULL([قيمة الاسترداد], 0) + ISNULL([رسوم إعادة التخزين], 0) + ISNULL([تكلفة شحن المرتجع], 0)) AS [التكلفة الكلية] FROM {returns} GROUP BY [سبب الإرجاع] ORDER BY SUM(ISNULL([قيمة الاسترداد], 0) + ISNULL([رسوم إعادة التخزين], 0) + ISNULL([تكلفة شحن المرتجع], 0)) DESC",
+          "xKey": "سبب الإرجاع",
+          "yKey": "التكلفة الكلية",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "مقاس غير مناسب",
+              "تغيير الرأي",
+              "منتج معيب",
+              "تأخر التسليم",
+              "أخرى"
+            ],
+            "series": [
+              [
+                1.46,
+                1.24,
+                1.0,
+                0.75,
+                0.63
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "قيمة الاسترداد حسب التصرف",
+          "type": "pie",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT [التصرف] AS label, SUM(ISNULL([قيمة الاسترداد], 0)) AS value FROM {returns} GROUP BY [التصرف] ORDER BY SUM(ISNULL([قيمة الاسترداد], 0)) DESC",
+          "sample": {
+            "x": [
+              "إعادة بيع",
+              "شطب"
+            ],
+            "values": [
+              2.92,
+              1.94
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "الوحدات المرتجعة حسب حالة المنتج",
+          "type": "pie",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT [حالة المنتج] AS label, SUM(ISNULL([الكمية المرتجعة], 0)) AS value FROM {returns} GROUP BY [حالة المنتج] ORDER BY SUM(ISNULL([الكمية المرتجعة], 0)) DESC",
+          "sample": {
+            "x": [
+              "جديد",
+              "مفتوح",
+              "تالف"
+            ],
+            "values": [
+              12900,
+              6300,
+              2100
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "قيمة الاسترداد حسب حالة المنتج والتصرف",
+          "type": "bar",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [حالة المنتج] AS [حالة المنتج], SUM(CASE WHEN [التصرف] = N'إعادة بيع' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS [إعادة بيع], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS [شطب] FROM {returns} GROUP BY [حالة المنتج] ORDER BY SUM(ISNULL([قيمة الاسترداد], 0)) DESC",
+          "xKey": "حالة المنتج",
+          "series": [
+            {
+              "key": "إعادة بيع",
+              "label": "إعادة بيع"
+            },
+            {
+              "key": "شطب",
+              "label": "شطب"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "جديد",
+              "مفتوح",
+              "تالف"
+            ],
+            "series": [
+              [
+                2.0,
+                0.8,
+                0.12
+              ],
+              [
+                0.95,
+                0.62,
+                0.37
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "خسارة الشطب حسب الفئة",
+          "type": "bar",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [الفئة] AS [الفئة], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS [خسارة الشطب] FROM {returns} GROUP BY [الفئة] ORDER BY SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) DESC",
+          "xKey": "الفئة",
+          "yKey": "خسارة الشطب",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "البقالة",
+              "الأحذية",
+              "الرياضة",
+              "المجوهرات",
+              "الألعاب",
+              "الجمال"
+            ],
+            "series": [
+              [
+                214000,
+                203000,
+                199000,
+                196000,
+                192000,
+                188000
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "خسارة الشطب حسب الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS [خسارة الشطب] FROM {returns} GROUP BY [الحملة] ORDER BY SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) DESC",
+          "xKey": "الحملة",
+          "yKey": "خسارة الشطب",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "التصفية",
+              "الاثنين الإلكتروني"
+            ],
+            "series": [
+              [
+                0.8,
+                0.62,
+                0.27,
+                0.25
+              ]
+            ],
+            "unit": "مليون"
+          }
+        }
+      ]
+    },
+    {
+      "name": "تحليل المرتجعات",
+      "widgets": [
+        {
+          "title": "طلبات الإرجاع",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'طلبات الإرجاع' AS label, COUNT(*) AS value FROM {returns}",
+          "sample": {
+            "value": "20.1",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط الاسترداد للوحدة",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'متوسط الاسترداد للوحدة' AS label, ROUND(SUM(ISNULL([قيمة الاسترداد], 0)) * 1.0 / NULLIF(SUM(ISNULL([الكمية المرتجعة], 0)), 0), 2) AS value FROM {returns}",
+          "sample": {
+            "value": "228",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الوحدات المشطوبة",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'الوحدات المشطوبة' AS label, SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) AS value FROM {returns}",
+          "sample": {
+            "value": "8.35",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة الوحدات التالفة",
+          "type": "kpi",
+          "span": 3,
+          "table": "returns",
+          "sql": "SELECT N'نسبة الوحدات التالفة' AS label, ROUND(SUM(CASE WHEN [حالة المنتج] = N'تالف' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) * 100.0 / NULLIF(SUM(ISNULL([الكمية المرتجعة], 0)), 0), 2) AS value FROM {returns}",
+          "sample": {
+            "value": "9.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "قيمة الاسترداد الشهرية",
+          "type": "line",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT CONVERT(char(7), [تاريخ الإرجاع], 23) AS [الشهر], SUM(ISNULL([قيمة الاسترداد], 0)) AS [قيمة الاسترداد] FROM {returns} WHERE [تاريخ الإرجاع] IS NOT NULL GROUP BY CONVERT(char(7), [تاريخ الإرجاع], 23) ORDER BY CONVERT(char(7), [تاريخ الإرجاع], 23)",
+          "xKey": "الشهر",
+          "yKey": "قيمة الاسترداد",
+          "sample": {
+            "x": [
+              "2025-11",
+              "2025-12",
+              "2026-01"
+            ],
+            "series": [
+              [
+                2.15,
+                2.48,
+                0.23
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الوحدات المرتجعة حسب الحملة",
+          "type": "bar",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [الحملة] AS [الحملة], SUM(ISNULL([الكمية المرتجعة], 0)) AS [الوحدات المرتجعة] FROM {returns} GROUP BY [الحملة] ORDER BY SUM(ISNULL([الكمية المرتجعة], 0)) DESC",
+          "xKey": "الحملة",
+          "yKey": "الوحدات المرتجعة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "موسم الأعياد",
+              "الجمعة البيضاء",
+              "الاثنين الإلكتروني",
+              "التصفية"
+            ],
+            "series": [
+              [
+                8400,
+                6900,
+                3000,
+                3000
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "قيمة الاسترداد حسب شريحة العملاء",
+          "type": "bar",
+          "span": 4,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [شريحة العملاء] AS [شريحة العملاء], SUM(ISNULL([قيمة الاسترداد], 0)) AS [قيمة الاسترداد] FROM {returns} GROUP BY [شريحة العملاء] ORDER BY SUM(ISNULL([قيمة الاسترداد], 0)) DESC",
+          "xKey": "شريحة العملاء",
+          "yKey": "قيمة الاسترداد",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "عملاء عائدون",
+              "عام",
+              "عملاء الولاء",
+              "عملاء جدد"
+            ],
+            "series": [
+              [
+                1.32,
+                1.25,
+                1.16,
+                1.13
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "تكلفة معالجة المرتجعات حسب القناة",
+          "type": "bar",
+          "span": 4,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [القناة] AS [القناة], SUM(ISNULL([رسوم إعادة التخزين], 0)) AS [رسوم إعادة التخزين], SUM(ISNULL([تكلفة شحن المرتجع], 0)) AS [تكلفة شحن المرتجع] FROM {returns} GROUP BY [القناة] ORDER BY SUM(ISNULL([رسوم إعادة التخزين], 0) + ISNULL([تكلفة شحن المرتجع], 0)) DESC",
+          "xKey": "القناة",
+          "series": [
+            {
+              "key": "رسوم إعادة التخزين",
+              "label": "رسوم إعادة التخزين"
+            },
+            {
+              "key": "تكلفة شحن المرتجع",
+              "label": "تكلفة شحن المرتجع"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "الموقع الإلكتروني",
+              "المتجر",
+              "السوق الإلكتروني"
+            ],
+            "series": [
+              [
+                62000,
+                27000,
+                15000
+              ],
+              [
+                68000,
+                28000,
+                16000
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "المرتجعات حسب السبب والتصرف",
+          "type": "bar",
+          "span": 4,
+          "table": "returns",
+          "sql": "SELECT TOP 20 [سبب الإرجاع] AS [سبب الإرجاع], SUM(CASE WHEN [التصرف] = N'إعادة بيع' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) AS [وحدات أعيد بيعها], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) AS [وحدات مشطوبة] FROM {returns} GROUP BY [سبب الإرجاع] ORDER BY SUM(ISNULL([الكمية المرتجعة], 0)) DESC",
+          "xKey": "سبب الإرجاع",
+          "series": [
+            {
+              "key": "وحدات أعيد بيعها",
+              "label": "وحدات أعيد بيعها"
+            },
+            {
+              "key": "وحدات مشطوبة",
+              "label": "وحدات مشطوبة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "مقاس غير مناسب",
+              "تغيير الرأي",
+              "منتج معيب",
+              "تأخر التسليم",
+              "أخرى"
+            ],
+            "series": [
+              [
+                3800,
+                3150,
+                2350,
+                1950,
+                1700
+              ],
+              [
+                2050,
+                1980,
+                1700,
+                1400,
+                1220
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "المنتجات الأكثر شطبًا حسب الفئة والسبب",
+          "type": "table",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 15 [الفئة] AS [الفئة], [سبب الإرجاع] AS [سبب الإرجاع], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([الكمية المرتجعة], 0) ELSE 0 END) AS [الوحدات المشطوبة], SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) AS [خسارة الشطب] FROM {returns} GROUP BY [الفئة], [سبب الإرجاع] ORDER BY SUM(CASE WHEN [التصرف] = N'شطب' THEN ISNULL([قيمة الاسترداد], 0) ELSE 0 END) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "سبب الإرجاع",
+                "text"
+              ],
+              [
+                "الوحدات المشطوبة",
+                "number"
+              ],
+              [
+                "خسارة الشطب",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "البقالة",
+                "مقاس غير مناسب",
+                "268",
+                "62,400"
+              ],
+              [
+                "الأحذية",
+                "مقاس غير مناسب",
+                "251",
+                "58,900"
+              ],
+              [
+                "الرياضة",
+                "تغيير الرأي",
+                "236",
+                "55,100"
+              ],
+              [
+                "المجوهرات",
+                "منتج معيب",
+                "221",
+                "53,700"
+              ],
+              [
+                "الألعاب",
+                "تغيير الرأي",
+                "214",
+                "50,200"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى المرتجعات قيمة",
+          "type": "table",
+          "span": 6,
+          "table": "returns",
+          "sql": "SELECT TOP 15 [رقم المرتجع] AS [رقم المرتجع], [تاريخ الإرجاع] AS [تاريخ الإرجاع], [الفئة] AS [الفئة], [سبب الإرجاع] AS [سبب الإرجاع], [حالة المنتج] AS [حالة المنتج], [التصرف] AS [التصرف], ISNULL([قيمة الاسترداد], 0) AS [قيمة الاسترداد] FROM {returns} ORDER BY ISNULL([قيمة الاسترداد], 0) DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم المرتجع",
+                "text"
+              ],
+              [
+                "تاريخ الإرجاع",
+                "text"
+              ],
+              [
+                "الفئة",
+                "text"
+              ],
+              [
+                "سبب الإرجاع",
+                "text"
+              ],
+              [
+                "حالة المنتج",
+                "text"
+              ],
+              [
+                "التصرف",
+                "text"
+              ],
+              [
+                "قيمة الاسترداد",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "م-10482",
+                "2025-12-21",
+                "الإلكترونيات",
+                "مقاس غير مناسب",
+                "جديد",
+                "إعادة بيع",
+                "1,462"
+              ],
+              [
+                "م-08817",
+                "2025-12-17",
+                "المجوهرات",
+                "منتج معيب",
+                "تالف",
+                "شطب",
+                "1,418"
+              ],
+              [
+                "م-12290",
+                "2026-01-03",
+                "المنزل",
+                "تأخر التسليم",
+                "مفتوح",
+                "إعادة بيع",
+                "1,395"
+              ],
+              [
+                "م-07954",
+                "2025-12-09",
+                "الرياضة",
+                "تغيير الرأي",
+                "جديد",
+                "إعادة بيع",
+                "1,371"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التسليم في الموعد",
+      "widgets": [
+        {
+          "title": "إجمالي الشحنات",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'إجمالي الشحنات' AS label, COUNT(*) AS value FROM {shipments}",
+          "sample": {
+            "value": "41.6",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الشحنات المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'الشحنات المتأخرة' AS label, SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS value FROM {shipments}",
+          "sample": {
+            "value": "28.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "الشحنات في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'الشحنات في الموعد' AS label, SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS value FROM {shipments}",
+          "sample": {
+            "value": "13.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'نسبة التسليم في الموعد' AS label, ROUND(SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "32.0",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط أيام التأخير' AS label, ROUND(AVG(CAST(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) END AS FLOAT)), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "1.8",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط مدة التجهيز",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط مدة التجهيز' AS label, ROUND(AVG(CAST(DATEDIFF(day, [تاريخ الطلب], [تاريخ الشحن]) AS FLOAT)), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "1.1",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "تكلفة الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'تكلفة الشحن' AS label, SUM(ISNULL([تكلفة الشحن], 0)) AS value FROM {shipments}",
+          "sample": {
+            "value": "470",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط تكلفة الشحنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط تكلفة الشحنة' AS label, ROUND(AVG(CAST([تكلفة الشحن] AS FLOAT)), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "11.3",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "حالة التسليم حسب مستوى الخدمة",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [مستوى الخدمة] AS [مستوى الخدمة], ROUND(SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [في الموعد ٪], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [متأخر ٪] FROM {shipments} GROUP BY [مستوى الخدمة] ORDER BY ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "مستوى الخدمة",
+          "series": [
+            {
+              "key": "في الموعد ٪",
+              "label": "في الموعد ٪"
+            },
+            {
+              "key": "متأخر ٪",
+              "label": "متأخر ٪"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "قياسي",
+              "سريع",
+              "ليلة واحدة",
+              "استلام من المتجر"
+            ],
+            "series": [
+              [
+                26.4,
+                44.8,
+                33.9,
+                35.2
+              ],
+              [
+                73.6,
+                55.2,
+                66.1,
+                64.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حالة التسليم حسب شركة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], ROUND(SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [في الموعد ٪], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [متأخر ٪] FROM {shipments} GROUP BY [شركة الشحن] ORDER BY ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) DESC",
+          "xKey": "شركة الشحن",
+          "series": [
+            {
+              "key": "في الموعد ٪",
+              "label": "في الموعد ٪"
+            },
+            {
+              "key": "متأخر ٪",
+              "label": "متأخر ٪"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج",
+              "شركة الشحن د"
+            ],
+            "series": [
+              [
+                30.4,
+                31.8,
+                32.6,
+                33.2
+              ],
+              [
+                69.6,
+                68.2,
+                67.4,
+                66.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الشحنات اليومية في الموعد والمتأخرة",
+          "type": "line",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CONVERT(char(10), [تاريخ التسليم الفعلي], 23) AS [اليوم], SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) AS [في الموعد], SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS [متأخرة] FROM {shipments} WHERE [تاريخ التسليم الفعلي] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ التسليم الفعلي], 23) ORDER BY CONVERT(char(10), [تاريخ التسليم الفعلي], 23)",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "في الموعد",
+              "label": "في الموعد"
+            },
+            {
+              "key": "متأخرة",
+              "label": "متأخرة"
+            }
+          ],
+          "look": {
+            "area": true,
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-28",
+              "2025-12-01",
+              "2025-12-08",
+              "2025-12-15",
+              "2025-12-22",
+              "2026-01-05"
+            ],
+            "series": [
+              [
+                150,
+                240,
+                210,
+                330,
+                410,
+                280,
+                120
+              ],
+              [
+                300,
+                520,
+                470,
+                760,
+                1130,
+                690,
+                260
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "مدة التسليم المتوقعة والفعلية يوميًا",
+          "type": "line",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT CONVERT(char(10), [تاريخ الشحن], 23) AS [اليوم], ROUND(AVG(CAST(DATEDIFF(day, [تاريخ الشحن], [تاريخ التسليم المتوقع]) AS FLOAT)), 2) AS [المدة المتوقعة], ROUND(AVG(CAST(DATEDIFF(day, [تاريخ الشحن], [تاريخ التسليم الفعلي]) AS FLOAT)), 2) AS [المدة الفعلية] FROM {shipments} WHERE [تاريخ الشحن] IS NOT NULL GROUP BY CONVERT(char(10), [تاريخ الشحن], 23) ORDER BY CONVERT(char(10), [تاريخ الشحن], 23)",
+          "xKey": "اليوم",
+          "series": [
+            {
+              "key": "المدة المتوقعة",
+              "label": "المدة المتوقعة"
+            },
+            {
+              "key": "المدة الفعلية",
+              "label": "المدة الفعلية"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-11-24",
+              "2025-11-28",
+              "2025-12-01",
+              "2025-12-08",
+              "2025-12-15",
+              "2025-12-22",
+              "2026-01-05"
+            ],
+            "series": [
+              [
+                2.9,
+                2.8,
+                2.9,
+                2.8,
+                2.7,
+                2.9,
+                2.8
+              ],
+              [
+                3.9,
+                4.3,
+                4.0,
+                4.4,
+                4.8,
+                4.2,
+                4.6
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "نسبة التسليم في الموعد حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 CASE (DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], ROUND(SUM(CASE WHEN [حالة التسليم] = N'في الموعد' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [في الموعد ٪] FROM {shipments} WHERE [تاريخ الشحن] IS NOT NULL GROUP BY (DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) ORDER BY ((DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) + 2) % 7",
+          "xKey": "اليوم",
+          "yKey": "في الموعد ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "السبت",
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة"
+            ],
+            "series": [
+              [
+                29.1,
+                27.4,
+                30.8,
+                33.6,
+                31.2,
+                32.9,
+                29.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الشحنات حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 CASE (DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [الشحنات] FROM {shipments} WHERE [تاريخ الشحن] IS NOT NULL GROUP BY (DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) ORDER BY ((DATEDIFF(day, '19000101', [تاريخ الشحن]) % 7) + 2) % 7",
+          "xKey": "اليوم",
+          "yKey": "الشحنات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "السبت",
+              "الأحد",
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة"
+            ],
+            "series": [
+              [
+                5480,
+                6320,
+                6010,
+                5870,
+                6450,
+                5940,
+                5530
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "شركات الشحن والمستودعات",
+      "widgets": [
+        {
+          "title": "الشحنات المتأخرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'الشحنات المتأخرة' AS label, SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) AS value FROM {shipments}",
+          "sample": {
+            "value": "28.3",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "متوسط أيام التأخير",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'متوسط أيام التأخير' AS label, ROUND(AVG(CAST(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) END AS FLOAT)), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "1.8",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "تكلفة الشحن",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'تكلفة الشحن' AS label, SUM(ISNULL([تكلفة الشحن], 0)) AS value FROM {shipments}",
+          "sample": {
+            "value": "470",
+            "unit": "ألف"
+          }
+        },
+        {
+          "title": "نسبة التأخر في الذروة",
+          "type": "kpi",
+          "span": 3,
+          "table": "shipments",
+          "sql": "SELECT N'نسبة التأخر في الذروة' AS label, ROUND(SUM(CASE WHEN [مرحلة الموسم] = N'الذروة' THEN CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END ELSE 0 END) * 100.0 / NULLIF(SUM(CASE WHEN [مرحلة الموسم] = N'الذروة' THEN 1 ELSE 0 END), 0), 2) AS value FROM {shipments}",
+          "sample": {
+            "value": "71.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة التأخر حسب مرحلة الموسم",
+          "type": "bar",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [مرحلة الموسم] AS [مرحلة الموسم], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة التأخر ٪] FROM {shipments} GROUP BY [مرحلة الموسم] ORDER BY CASE [مرحلة الموسم] WHEN N'قبل الذروة' THEN 1 WHEN N'الذروة' THEN 2 ELSE 3 END",
+          "xKey": "مرحلة الموسم",
+          "yKey": "نسبة التأخر ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "قبل الذروة",
+              "الذروة",
+              "بعد الذروة"
+            ],
+            "series": [
+              [
+                63.8,
+                71.4,
+                66.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط مدة التجهيز حسب المستودع",
+          "type": "bar",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [المستودع] AS [المستودع], ROUND(AVG(CAST(DATEDIFF(day, [تاريخ الطلب], [تاريخ الشحن]) AS FLOAT)), 2) AS [متوسط مدة التجهيز] FROM {shipments} GROUP BY [المستودع] ORDER BY ROUND(AVG(CAST(DATEDIFF(day, [تاريخ الطلب], [تاريخ الشحن]) AS FLOAT)), 2) DESC",
+          "xKey": "المستودع",
+          "yKey": "متوسط مدة التجهيز",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستودع 2",
+              "المستودع 5",
+              "المستودع 1",
+              "المستودع 4",
+              "المستودع 3"
+            ],
+            "series": [
+              [
+                1.18,
+                1.14,
+                1.09,
+                1.07,
+                1.03
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "الشحنات حسب شركة الشحن",
+          "type": "pie",
+          "span": 4,
+          "table": "shipments",
+          "sql": "SELECT [شركة الشحن] AS label, COUNT(*) AS value FROM {shipments} GROUP BY [شركة الشحن] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج",
+              "شركة الشحن د"
+            ],
+            "values": [
+              10600,
+              10500,
+              10300,
+              10200
+            ]
+          },
+          "look": {
+            "donut": true
+          }
+        },
+        {
+          "title": "تكلفة الشحن حسب شركة الشحن",
+          "type": "bar",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 20 [شركة الشحن] AS [شركة الشحن], SUM(ISNULL([تكلفة الشحن], 0)) AS [تكلفة الشحن] FROM {shipments} GROUP BY [شركة الشحن] ORDER BY SUM(ISNULL([تكلفة الشحن], 0)) DESC",
+          "xKey": "شركة الشحن",
+          "yKey": "تكلفة الشحن",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "شركة الشحن أ",
+              "شركة الشحن ب",
+              "شركة الشحن ج",
+              "شركة الشحن د"
+            ],
+            "series": [
+              [
+                121000,
+                118000,
+                116000,
+                115000
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "حجم الشحنات ونسبة التأخر لكل شركة شحن",
+          "type": "scatter",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 50 [شركة الشحن] AS label, COUNT(*) AS x, ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS y FROM {shipments} GROUP BY [شركة الشحن]",
+          "sample": {
+            "points": [
+              [
+                "شركة الشحن أ",
+                10600,
+                69.6
+              ],
+              [
+                "شركة الشحن ب",
+                10500,
+                68.2
+              ],
+              [
+                "شركة الشحن ج",
+                10300,
+                67.4
+              ],
+              [
+                "شركة الشحن د",
+                10200,
+                66.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء المستودعات وشركات الشحن",
+          "type": "table",
+          "span": 6,
+          "table": "shipments",
+          "sql": "SELECT TOP 15 [المستودع] AS [المستودع], [شركة الشحن] AS [شركة الشحن], COUNT(*) AS [الشحنات], ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS [نسبة التأخر ٪], ROUND(AVG(CAST(CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) END AS FLOAT)), 2) AS [متوسط أيام التأخير], SUM(ISNULL([تكلفة الشحن], 0)) AS [تكلفة الشحن] FROM {shipments} GROUP BY [المستودع], [شركة الشحن] ORDER BY ROUND(SUM(CASE WHEN [حالة التسليم] = N'متأخر' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستودع",
+                "text"
+              ],
+              [
+                "شركة الشحن",
+                "text"
+              ],
+              [
+                "الشحنات",
+                "number"
+              ],
+              [
+                "نسبة التأخر ٪",
+                "number"
+              ],
+              [
+                "متوسط أيام التأخير",
+                "number"
+              ],
+              [
+                "تكلفة الشحن",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستودع 2",
+                "شركة الشحن أ",
+                "2,140",
+                "70.8",
+                "1.9",
+                "24,600"
+              ],
+              [
+                "المستودع 5",
+                "شركة الشحن ب",
+                "2,090",
+                "70.1",
+                "1.8",
+                "23,900"
+              ],
+              [
+                "المستودع 1",
+                "شركة الشحن أ",
+                "2,120",
+                "69.9",
+                "1.8",
+                "24,200"
+              ],
+              [
+                "المستودع 3",
+                "شركة الشحن ج",
+                "2,060",
+                "68.7",
+                "1.7",
+                "23,300"
+              ],
+              [
+                "المستودع 4",
+                "شركة الشحن د",
+                "2,030",
+                "66.2",
+                "1.7",
+                "22,800"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تفاصيل الشحنات الأكثر تأخرًا",
+          "type": "table",
+          "span": 12,
+          "table": "shipments",
+          "sql": "SELECT TOP 15 [رقم الشحنة] AS [رقم الشحنة], [تاريخ الشحن] AS [تاريخ الشحن], [تاريخ التسليم المتوقع] AS [التسليم المتوقع], [تاريخ التسليم الفعلي] AS [التسليم الفعلي], [شركة الشحن] AS [شركة الشحن], [مستوى الخدمة] AS [مستوى الخدمة], [المستودع] AS [المستودع], CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) END AS [أيام التأخير], [تكلفة الشحن] AS [تكلفة الشحن] FROM {shipments} WHERE [حالة التسليم] = N'متأخر' ORDER BY CASE WHEN [تاريخ التسليم الفعلي] > [تاريخ التسليم المتوقع] THEN DATEDIFF(day, [تاريخ التسليم المتوقع], [تاريخ التسليم الفعلي]) END DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الشحنة",
+                "text"
+              ],
+              [
+                "تاريخ الشحن",
+                "text"
+              ],
+              [
+                "التسليم المتوقع",
+                "text"
+              ],
+              [
+                "التسليم الفعلي",
+                "text"
+              ],
+              [
+                "شركة الشحن",
+                "text"
+              ],
+              [
+                "مستوى الخدمة",
+                "text"
+              ],
+              [
+                "المستودع",
+                "text"
+              ],
+              [
+                "أيام التأخير",
+                "number"
+              ],
+              [
+                "تكلفة الشحن",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "ش-20417",
+                "2025-12-14",
+                "2025-12-17",
+                "2025-12-24",
+                "شركة الشحن ب",
+                "قياسي",
+                "المستودع 2",
+                "7",
+                "9.40"
+              ],
+              [
+                "ش-18302",
+                "2025-12-10",
+                "2025-12-12",
+                "2025-12-18",
+                "شركة الشحن أ",
+                "سريع",
+                "المستودع 5",
+                "6",
+                "14.80"
+              ],
+              [
+                "ش-22951",
+                "2025-12-19",
+                "2025-12-22",
+                "2025-12-28",
+                "شركة الشحن ج",
+                "قياسي",
+                "المستودع 1",
+                "6",
+                "8.70"
+              ],
+              [
+                "ش-15876",
+                "2025-12-03",
+                "2025-12-04",
+                "2025-12-09",
+                "شركة الشحن د",
+                "ليلة واحدة",
+                "المستودع 3",
+                "5",
+                "21.30"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

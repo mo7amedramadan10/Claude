@@ -1,0 +1,1825 @@
+{
+  "id": "db-hospital-network-finance-staffing",
+  "category": "health",
+  "name": "الأداء المالي والقوى العاملة لشبكة المستشفيات",
+  "nameEn": "Hospital Network Finance and Workforce Performance",
+  "description": "إيراد شبكة المستشفيات مقابل الموازنة والتكاليف التشغيلية وهامش التشغيل حسب المستشفى والمنطقة ومجموعة الرعاية وجهة التشغيل، مع الكوادر وتكلفة التوظيف والغياب والاحتراق الوظيفي والأسرّة وعلاقة الإشغال بالربحية",
+  "descriptionEn": "Hospital network revenue versus budget, operating costs and margin by hospital, region, care group and operator type, with staffing levels, staffing cost, absence, burnout, bed capacity and the link between occupancy and profitability",
+  "similar": [
+    "db-hospital-patient-flow"
+  ],
+  "tables": [
+    {
+      "key": "finance",
+      "name": "السجل المالي والتشغيلي الشهري للأقسام",
+      "grain": "صف لكل قسم في مستشفى في كل شهر (من الأنظمة المالية والموارد البشرية وإدارة الأسرّة)",
+      "columns": [
+        {
+          "name": "رقم السجل",
+          "type": "text",
+          "concept": "record_id",
+          "key": true,
+          "note": "معرّف فريد لسجل القسم الشهري."
+        },
+        {
+          "name": "المستشفى",
+          "type": "text",
+          "concept": "location",
+          "note": "اسم المستشفى في الشبكة."
+        },
+        {
+          "name": "المنطقة",
+          "type": "text",
+          "concept": "region",
+          "note": "المنطقة الجغرافية للمستشفى."
+        },
+        {
+          "name": "مجموعة الرعاية",
+          "type": "text",
+          "values": [
+            "حادة",
+            "مجتمعية",
+            "تخصصية"
+          ],
+          "note": "مجموعة الرعاية التي يتبعها المستشفى."
+        },
+        {
+          "name": "جهة التشغيل",
+          "type": "text",
+          "values": [
+            "حكومية",
+            "مؤسسة حكومية مستقلة",
+            "خاصة"
+          ],
+          "note": "نوع الجهة المشغّلة للمستشفى ومصدر تمويلها الأساسي."
+        },
+        {
+          "name": "القسم",
+          "type": "text",
+          "concept": "department",
+          "values": [
+            "الطوارئ",
+            "العناية المركزة",
+            "الباطنة العامة",
+            "الجراحة",
+            "القلب",
+            "الأطفال",
+            "الأورام",
+            "العظام",
+            "الأعصاب",
+            "الجهاز التنفسي"
+          ],
+          "note": "القسم السريري."
+        },
+        {
+          "name": "الشهر",
+          "type": "date",
+          "concept": "date",
+          "note": "أول يوم في شهر السجل."
+        },
+        {
+          "name": "الإيراد الفعلي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "إيراد القسم الفعلي في الشهر بعملة البيانات."
+        },
+        {
+          "name": "الإيراد المخطط",
+          "type": "number",
+          "concept": "budget",
+          "note": "إيراد القسم في الموازنة المعتمدة للشهر."
+        },
+        {
+          "name": "التمويل الحكومي",
+          "type": "number",
+          "concept": "revenue",
+          "note": "الجزء من الإيراد الممول بدعم حكومي مباشر."
+        },
+        {
+          "name": "التكلفة التشغيلية",
+          "type": "number",
+          "concept": "cost",
+          "note": "إجمالي التكلفة التشغيلية للقسم في الشهر."
+        },
+        {
+          "name": "تكلفة التوظيف",
+          "type": "number",
+          "concept": "cost",
+          "note": "رواتب ومزايا الكوادر ضمن التكلفة التشغيلية."
+        },
+        {
+          "name": "عدد الزيارات",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد زيارات المرضى التي خدمها القسم في الشهر."
+        },
+        {
+          "name": "عدد الكوادر",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد الموظفين الفعلي في القسم خلال الشهر (مكافئ دوام كامل)."
+        },
+        {
+          "name": "الكوادر المعتمدة",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد الكوادر المعتمد في موازنة القوى العاملة للقسم."
+        },
+        {
+          "name": "عدد الأطباء",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد الأطباء ضمن كوادر القسم."
+        },
+        {
+          "name": "عدد الممرضين",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد الممرضين ضمن كوادر القسم."
+        },
+        {
+          "name": "أيام غياب الموظفين",
+          "type": "number",
+          "concept": "count",
+          "note": "أيام الغياب غير المخطط لموظفي القسم في الشهر."
+        },
+        {
+          "name": "ساعات العمل الإضافي",
+          "type": "number",
+          "concept": "hours",
+          "note": "ساعات العمل الإضافي المدفوعة في الشهر."
+        },
+        {
+          "name": "مؤشر الاحتراق الوظيفي",
+          "type": "number",
+          "concept": "score",
+          "note": "متوسط مؤشر الاحتراق الوظيفي لموظفي القسم من 0 إلى 1 (من استبيان الموظفين)."
+        },
+        {
+          "name": "عدد الأسرّة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "عدد الأسرّة المتاحة في القسم خلال الشهر."
+        },
+        {
+          "name": "أيام الأسرّة المشغولة",
+          "type": "number",
+          "concept": "quantity",
+          "note": "مجموع أيام شغل الأسرّة في القسم خلال الشهر."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "label": "المنطقة",
+      "table": "finance",
+      "column": "المنطقة"
+    },
+    {
+      "label": "المستشفى",
+      "table": "finance",
+      "column": "المستشفى"
+    },
+    {
+      "label": "مجموعة الرعاية",
+      "table": "finance",
+      "column": "مجموعة الرعاية"
+    },
+    {
+      "label": "جهة التشغيل",
+      "table": "finance",
+      "column": "جهة التشغيل"
+    },
+    {
+      "label": "القسم",
+      "table": "finance",
+      "column": "القسم"
+    },
+    {
+      "label": "الشهر",
+      "table": "finance",
+      "column": "الشهر"
+    }
+  ],
+  "pages": [
+    {
+      "name": "النظرة المالية",
+      "widgets": [
+        {
+          "title": "إجمالي الإيراد",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'إجمالي الإيراد' AS label, SUM([الإيراد الفعلي]) AS value FROM {finance}",
+          "sample": {
+            "value": "3.84",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "الانحراف عن الموازنة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'الانحراف عن الموازنة' AS label, CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط])) / NULLIF(SUM([الإيراد المخطط]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "-5.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "التكلفة التشغيلية",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'التكلفة التشغيلية' AS label, SUM([التكلفة التشغيلية]) AS value FROM {finance}",
+          "sample": {
+            "value": "3.12",
+            "unit": "مليار"
+          }
+        },
+        {
+          "title": "هامش التشغيل",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'هامش التشغيل' AS label, CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "18.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الإيراد عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'نمو الإيراد عن السنة السابقة' AS label, CAST(100.0 * (SUM(CASE WHEN YEAR(f.[الشهر]) = y.yr THEN f.[الإيراد الفعلي] END) - SUM(CASE WHEN YEAR(f.[الشهر]) = y.yr - 1 THEN f.[الإيراد الفعلي] END)) / NULLIF(SUM(CASE WHEN YEAR(f.[الشهر]) = y.yr - 1 THEN f.[الإيراد الفعلي] END), 0) AS DECIMAL(12,1)) AS value FROM {finance} f CROSS JOIN (SELECT MAX(YEAR([الشهر])) AS yr FROM {finance}) y GROUP BY y.yr",
+          "sample": {
+            "value": "6.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الاعتماد على التمويل الحكومي",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'نسبة الاعتماد على التمويل الحكومي' AS label, CAST(100.0 * SUM([التمويل الحكومي]) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "9.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الإيراد الفعلي والمخطط شهريًا",
+          "type": "line",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM([الإيراد الفعلي]) AS [الإيراد الفعلي], SUM([الإيراد المخطط]) AS [الإيراد المخطط] FROM {finance} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "الإيراد المخطط",
+              "label": "الإيراد المخطط"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                171,
+                168,
+                166,
+                152,
+                149,
+                151,
+                158,
+                160,
+                155,
+                162,
+                167,
+                174
+              ],
+              [
+                178,
+                176,
+                174,
+                162,
+                159,
+                160,
+                166,
+                168,
+                165,
+                170,
+                175,
+                181
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة حسب مجموعة الرعاية",
+          "type": "bar",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [مجموعة الرعاية] AS [مجموعة الرعاية], SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) AS [الانحراف عن الموازنة] FROM {finance} WHERE [مجموعة الرعاية] IS NOT NULL GROUP BY [مجموعة الرعاية] ORDER BY SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) DESC",
+          "xKey": "مجموعة الرعاية",
+          "series": [
+            {
+              "key": "الانحراف عن الموازنة",
+              "label": "الانحراف عن الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "حادة",
+              "تخصصية",
+              "مجتمعية"
+            ],
+            "series": [
+              [
+                -38.4,
+                -71.2,
+                -101.6
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة حسب المستشفى",
+          "type": "bar",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [المستشفى] AS [المستشفى], SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) AS [الانحراف عن الموازنة] FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) DESC",
+          "xKey": "المستشفى",
+          "series": [
+            {
+              "key": "الانحراف عن الموازنة",
+              "label": "الانحراف عن الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و"
+            ],
+            "series": [
+              [
+                62.5,
+                31.8,
+                -14.6,
+                -48.9,
+                -82.3,
+                -159.7
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد حسب مجموعة الرعاية",
+          "type": "pie",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT [مجموعة الرعاية] AS label, SUM([الإيراد الفعلي]) AS value FROM {finance} WHERE [مجموعة الرعاية] IS NOT NULL GROUP BY [مجموعة الرعاية] ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "حادة",
+              "تخصصية",
+              "مجتمعية"
+            ],
+            "values": [
+              1960,
+              1150,
+              730
+            ]
+          }
+        },
+        {
+          "title": "الإيراد حسب المنطقة وجهة التشغيل",
+          "type": "bar",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المنطقة] AS [المنطقة], SUM(CASE WHEN [جهة التشغيل] = N'حكومية' THEN [الإيراد الفعلي] ELSE 0 END) AS [حكومية], SUM(CASE WHEN [جهة التشغيل] = N'مؤسسة حكومية مستقلة' THEN [الإيراد الفعلي] ELSE 0 END) AS [مؤسسة حكومية مستقلة], SUM(CASE WHEN [جهة التشغيل] = N'خاصة' THEN [الإيراد الفعلي] ELSE 0 END) AS [خاصة] FROM {finance} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([الإيراد الفعلي]) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "حكومية",
+              "label": "حكومية"
+            },
+            {
+              "key": "مؤسسة حكومية مستقلة",
+              "label": "مؤسسة حكومية مستقلة"
+            },
+            {
+              "key": "خاصة",
+              "label": "خاصة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                610,
+                520,
+                380,
+                240,
+                190
+              ],
+              [
+                340,
+                290,
+                210,
+                150,
+                120
+              ],
+              [
+                230,
+                190,
+                160,
+                80,
+                90
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش التشغيل شهريًا",
+          "type": "line",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [هامش التشغيل] FROM {finance} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "هامش التشغيل",
+              "label": "هامش التشغيل"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                21.4,
+                20.8,
+                19.9,
+                16.2,
+                15.7,
+                16.4,
+                18.1,
+                18.6,
+                17.4,
+                19.2,
+                20.1,
+                21.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الأداء المالي حسب المستشفى",
+          "type": "table",
+          "span": 12,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [المستشفى], SUM([الإيراد الفعلي]) AS [الإيراد الفعلي], SUM([الإيراد المخطط]) AS [الإيراد المخطط], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط])) / NULLIF(SUM([الإيراد المخطط]), 0) AS DECIMAL(12,1)) AS [الانحراف عن الموازنة ٪], SUM([التكلفة التشغيلية]) AS [التكلفة التشغيلية], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [هامش التشغيل ٪], CAST(100.0 * SUM([التمويل الحكومي]) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [التمويل الحكومي ٪], COUNT([رقم السجل]) AS [سجلات الأقسام الشهرية] FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM([الإيراد الفعلي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "الإيراد المخطط",
+                "number"
+              ],
+              [
+                "الانحراف عن الموازنة ٪",
+                "number"
+              ],
+              [
+                "التكلفة التشغيلية",
+                "number"
+              ],
+              [
+                "هامش التشغيل ٪",
+                "number"
+              ],
+              [
+                "التمويل الحكومي ٪",
+                "number"
+              ],
+              [
+                "سجلات الأقسام الشهرية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "812,400,000",
+                "749,900,000",
+                "8.3",
+                "651,300,000",
+                "19.8",
+                "7.4",
+                "240"
+              ],
+              [
+                "المستشفى ب",
+                "736,100,000",
+                "704,300,000",
+                "4.5",
+                "598,700,000",
+                "18.7",
+                "8.9",
+                "240"
+              ],
+              [
+                "المستشفى ج",
+                "655,800,000",
+                "670,400,000",
+                "-2.2",
+                "541,200,000",
+                "17.5",
+                "9.8",
+                "216"
+              ],
+              [
+                "المستشفى د",
+                "601,300,000",
+                "650,200,000",
+                "-7.5",
+                "478,600,000",
+                "20.4",
+                "10.6",
+                "216"
+              ],
+              [
+                "المستشفى هـ",
+                "548,700,000",
+                "631,000,000",
+                "-13.0",
+                "455,900,000",
+                "16.9",
+                "11.3",
+                "192"
+              ],
+              [
+                "المستشفى و",
+                "485,700,000",
+                "645,400,000",
+                "-24.7",
+                "394,300,000",
+                "18.8",
+                "12.7",
+                "192"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "التكاليف ومحركات الأداء",
+      "widgets": [
+        {
+          "title": "تكلفة الزيارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'تكلفة الزيارة' AS label, CAST(SUM([التكلفة التشغيلية]) / NULLIF(SUM([عدد الزيارات]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "18,140",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الإيراد لكل زيارة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'الإيراد لكل زيارة' AS label, CAST(SUM([الإيراد الفعلي]) / NULLIF(SUM([عدد الزيارات]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "22,330",
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "حصة تكلفة التوظيف",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'حصة تكلفة التوظيف' AS label, CAST(100.0 * SUM([تكلفة التوظيف]) / NULLIF(SUM([التكلفة التشغيلية]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "13.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "حصة تكلفة العناية المركزة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'حصة تكلفة العناية المركزة' AS label, CAST(100.0 * SUM(CASE WHEN [القسم] = N'العناية المركزة' THEN [التكلفة التشغيلية] ELSE 0 END) / NULLIF(SUM([التكلفة التشغيلية]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "8.1",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "هيكل التكلفة التشغيلية حسب القسم",
+          "type": "pie",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT x.label AS label, SUM(x.c) AS value FROM (SELECT CASE WHEN [القسم] IN (N'الطوارئ', N'العناية المركزة') THEN [القسم] ELSE N'الأقسام الأخرى' END AS label, [التكلفة التشغيلية] AS c FROM {finance}) x GROUP BY x.label ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الأقسام الأخرى",
+              "الطوارئ",
+              "العناية المركزة"
+            ],
+            "values": [
+              1640,
+              1230,
+              250
+            ]
+          }
+        },
+        {
+          "title": "أقل 5 أقسام في انحراف الإيراد",
+          "type": "bar",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 5 [القسم] AS [القسم], SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) AS [الانحراف عن الموازنة] FROM {finance} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) ASC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "الانحراف عن الموازنة",
+              "label": "الانحراف عن الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الطوارئ",
+              "الباطنة العامة",
+              "القلب",
+              "العناية المركزة",
+              "العظام"
+            ],
+            "series": [
+              [
+                -96.4,
+                -41.8,
+                -28.3,
+                -22.7,
+                -15.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "انحراف الإيراد عن الموازنة حسب المنطقة",
+          "type": "bar",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المنطقة] AS [المنطقة], SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) AS [الانحراف عن الموازنة] FROM {finance} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط]) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الانحراف عن الموازنة",
+              "label": "الانحراف عن الموازنة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                48.2,
+                21.6,
+                -39.7,
+                -97.5,
+                -143.8
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "الإيراد والتكلفة التشغيلية حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المنطقة] AS [المنطقة], SUM([الإيراد الفعلي]) AS [الإيراد الفعلي], SUM([التكلفة التشغيلية]) AS [التكلفة التشغيلية] FROM {finance} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([الإيراد الفعلي]) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الإيراد الفعلي",
+              "label": "الإيراد الفعلي"
+            },
+            {
+              "key": "التكلفة التشغيلية",
+              "label": "التكلفة التشغيلية"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنطقة الوسطى",
+              "المنطقة الشرقية",
+              "المنطقة الغربية",
+              "المنطقة الشمالية",
+              "المنطقة الجنوبية"
+            ],
+            "series": [
+              [
+                1180,
+                1000,
+                750,
+                470,
+                400
+              ],
+              [
+                952,
+                813,
+                612,
+                383,
+                330
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "هامش التشغيل حسب مجموعة الرعاية",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [مجموعة الرعاية] AS [مجموعة الرعاية], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [هامش التشغيل] FROM {finance} WHERE [مجموعة الرعاية] IS NOT NULL GROUP BY [مجموعة الرعاية] ORDER BY CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) DESC",
+          "xKey": "مجموعة الرعاية",
+          "series": [
+            {
+              "key": "هامش التشغيل",
+              "label": "هامش التشغيل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "تخصصية",
+              "حادة",
+              "مجتمعية"
+            ],
+            "series": [
+              [
+                21.3,
+                19.1,
+                13.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المستشفيات: تكلفة الزيارة مقابل هامش التشغيل",
+          "type": "scatter",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المستشفى] AS label, CAST(SUM([التكلفة التشغيلية]) / NULLIF(SUM([عدد الزيارات]), 0) AS DECIMAL(12,1)) AS x, CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS y FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "المستشفى أ",
+                19820,
+                19.8
+              ],
+              [
+                "المستشفى ب",
+                18710,
+                18.7
+              ],
+              [
+                "المستشفى ج",
+                18240,
+                17.5
+              ],
+              [
+                "المستشفى د",
+                17460,
+                20.4
+              ],
+              [
+                "المستشفى هـ",
+                16980,
+                16.9
+              ],
+              [
+                "المستشفى و",
+                16230,
+                18.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "حصة تكلفة العناية المركزة حسب جهة التشغيل",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [جهة التشغيل] AS [جهة التشغيل], CAST(100.0 * SUM(CASE WHEN [القسم] = N'العناية المركزة' THEN [التكلفة التشغيلية] ELSE 0 END) / NULLIF(SUM([التكلفة التشغيلية]), 0) AS DECIMAL(12,1)) AS [حصة تكلفة العناية المركزة] FROM {finance} WHERE [جهة التشغيل] IS NOT NULL GROUP BY [جهة التشغيل] ORDER BY CAST(100.0 * SUM(CASE WHEN [القسم] = N'العناية المركزة' THEN [التكلفة التشغيلية] ELSE 0 END) / NULLIF(SUM([التكلفة التشغيلية]), 0) AS DECIMAL(12,1)) DESC",
+          "xKey": "جهة التشغيل",
+          "series": [
+            {
+              "key": "حصة تكلفة العناية المركزة",
+              "label": "حصة تكلفة العناية المركزة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "خاصة",
+              "حكومية",
+              "مؤسسة حكومية مستقلة"
+            ],
+            "series": [
+              [
+                8.9,
+                8.2,
+                7.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الأداء حسب المنطقة",
+          "type": "table",
+          "span": 12,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [المنطقة], SUM([الإيراد الفعلي]) AS [الإيراد الفعلي], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([الإيراد المخطط])) / NULLIF(SUM([الإيراد المخطط]), 0) AS DECIMAL(12,1)) AS [الانحراف عن الموازنة ٪], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [هامش التشغيل ٪], CAST(SUM([التكلفة التشغيلية]) / NULLIF(SUM([عدد الزيارات]), 0) AS DECIMAL(12,1)) AS [تكلفة الزيارة], CAST(SUM([الإيراد الفعلي]) / NULLIF(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0), 0) AS DECIMAL(12,1)) AS [الإيراد لكل موظف] FROM {finance} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([الإيراد الفعلي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "الانحراف عن الموازنة ٪",
+                "number"
+              ],
+              [
+                "هامش التشغيل ٪",
+                "number"
+              ],
+              [
+                "تكلفة الزيارة",
+                "number"
+              ],
+              [
+                "الإيراد لكل موظف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنطقة الوسطى",
+                "1,180,000,000",
+                "4.3",
+                "19.3",
+                "18,420",
+                "3,210,000"
+              ],
+              [
+                "المنطقة الشرقية",
+                "1,000,000,000",
+                "2.2",
+                "18.7",
+                "18,110",
+                "3,340,000"
+              ],
+              [
+                "المنطقة الغربية",
+                "750,000,000",
+                "-5.0",
+                "18.4",
+                "17,960",
+                "3,180,000"
+              ],
+              [
+                "المنطقة الشمالية",
+                "470,000,000",
+                "-17.2",
+                "18.5",
+                "18,330",
+                "3,050,000"
+              ],
+              [
+                "المنطقة الجنوبية",
+                "400,000,000",
+                "-26.4",
+                "17.6",
+                "17,870",
+                "3,120,000"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "القوى العاملة",
+      "widgets": [
+        {
+          "title": "متوسط الكوادر الشهري",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط الكوادر الشهري' AS label, CAST(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "1,180"
+          }
+        },
+        {
+          "title": "انحراف الكوادر عن المعتمد",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'انحراف الكوادر عن المعتمد' AS label, CAST(100.0 * (SUM([عدد الكوادر]) - SUM([الكوادر المعتمدة])) / NULLIF(SUM([الكوادر المعتمدة]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "-2.9",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الأطباء الشهري",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط الأطباء الشهري' AS label, CAST(SUM([عدد الأطباء]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "236"
+          }
+        },
+        {
+          "title": "متوسط الممرضين الشهري",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط الممرضين الشهري' AS label, CAST(SUM([عدد الممرضين]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "612"
+          }
+        },
+        {
+          "title": "تكلفة التوظيف",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'تكلفة التوظيف' AS label, SUM([تكلفة التوظيف]) AS value FROM {finance}",
+          "sample": {
+            "value": "412",
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أيام غياب الموظفين",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'أيام غياب الموظفين' AS label, SUM([أيام غياب الموظفين]) AS value FROM {finance}",
+          "sample": {
+            "value": "18,740",
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "ساعات العمل الإضافي",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'ساعات العمل الإضافي' AS label, SUM([ساعات العمل الإضافي]) AS value FROM {finance}",
+          "sample": {
+            "value": "28.6",
+            "unit": "ألف ساعة"
+          }
+        },
+        {
+          "title": "متوسط مؤشر الاحتراق الوظيفي",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط مؤشر الاحتراق الوظيفي' AS label, CAST(AVG([مؤشر الاحتراق الوظيفي]) AS DECIMAL(12,2)) AS value FROM {finance}",
+          "sample": {
+            "value": "0.55"
+          }
+        },
+        {
+          "title": "متوسط الكوادر الشهري حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], CAST(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS [متوسط الكوادر] FROM {finance} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY SUM([عدد الكوادر]) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "متوسط الكوادر",
+              "label": "متوسط الكوادر"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الطوارئ",
+              "العناية المركزة",
+              "الجراحة",
+              "الباطنة العامة",
+              "القلب",
+              "الأطفال"
+            ],
+            "series": [
+              [
+                214,
+                178,
+                152,
+                141,
+                118,
+                96
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الإيراد لكل موظف حسب المنطقة",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المنطقة] AS [المنطقة], CAST(SUM([الإيراد الفعلي]) / NULLIF(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0), 0) AS DECIMAL(12,1)) AS [الإيراد لكل موظف] FROM {finance} WHERE [المنطقة] IS NOT NULL GROUP BY [المنطقة] ORDER BY SUM([الإيراد الفعلي]) / NULLIF(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0), 0) DESC",
+          "xKey": "المنطقة",
+          "series": [
+            {
+              "key": "الإيراد لكل موظف",
+              "label": "الإيراد لكل موظف"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنطقة الشرقية",
+              "المنطقة الوسطى",
+              "المنطقة الغربية",
+              "المنطقة الجنوبية",
+              "المنطقة الشمالية"
+            ],
+            "series": [
+              [
+                3.34,
+                3.21,
+                3.18,
+                3.12,
+                3.05
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "المستشفيات: متوسط الكوادر مقابل الزيارات لكل موظف",
+          "type": "scatter",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المستشفى] AS label, CAST(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS x, CAST(SUM([عدد الزيارات]) / NULLIF(SUM([عدد الكوادر]), 0) AS DECIMAL(12,2)) AS y FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "المستشفى أ",
+                246,
+                12.4
+              ],
+              [
+                "المستشفى ب",
+                221,
+                11.8
+              ],
+              [
+                "المستشفى ج",
+                204,
+                12.9
+              ],
+              [
+                "المستشفى د",
+                188,
+                13.6
+              ],
+              [
+                "المستشفى هـ",
+                172,
+                11.2
+              ],
+              [
+                "المستشفى و",
+                149,
+                12.1
+              ]
+            ]
+          }
+        },
+        {
+          "title": "تكلفة التوظيف شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], SUM([تكلفة التوظيف]) AS [تكلفة التوظيف] FROM {finance} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "تكلفة التوظيف",
+              "label": "تكلفة التوظيف"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                16.8,
+                16.9,
+                17.1,
+                16.6,
+                16.4,
+                16.7,
+                17.2,
+                17.4,
+                17.0,
+                17.3,
+                17.6,
+                18.1
+              ]
+            ],
+            "unit": "مليون"
+          }
+        },
+        {
+          "title": "أيام الغياب حسب القسم",
+          "type": "bar",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], SUM([أيام غياب الموظفين]) AS [أيام الغياب] FROM {finance} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY SUM([أيام غياب الموظفين]) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "أيام الغياب",
+              "label": "أيام الغياب"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الطوارئ",
+              "العناية المركزة",
+              "الباطنة العامة",
+              "الجراحة",
+              "القلب",
+              "الأطفال"
+            ],
+            "series": [
+              [
+                3420,
+                2980,
+                2410,
+                2260,
+                1870,
+                1640
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "القوى العاملة حسب المستشفى",
+          "type": "table",
+          "span": 12,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [المستشفى], CAST(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS [متوسط الكوادر], CAST(SUM([عدد الأطباء]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS [متوسط الأطباء], SUM([أيام غياب الموظفين]) AS [أيام الغياب], SUM([ساعات العمل الإضافي]) AS [ساعات العمل الإضافي], CAST(AVG([مؤشر الاحتراق الوظيفي]) AS DECIMAL(12,2)) AS [مؤشر الاحتراق], SUM([تكلفة التوظيف]) AS [تكلفة التوظيف] FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY SUM([ساعات العمل الإضافي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "متوسط الكوادر",
+                "number"
+              ],
+              [
+                "متوسط الأطباء",
+                "number"
+              ],
+              [
+                "أيام الغياب",
+                "number"
+              ],
+              [
+                "ساعات العمل الإضافي",
+                "number"
+              ],
+              [
+                "مؤشر الاحتراق",
+                "number"
+              ],
+              [
+                "تكلفة التوظيف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "246",
+                "49",
+                "3,910",
+                "5,840",
+                "0.58",
+                "86,100,000"
+              ],
+              [
+                "المستشفى ب",
+                "221",
+                "44",
+                "3,470",
+                "5,260",
+                "0.57",
+                "77,400,000"
+              ],
+              [
+                "المستشفى ج",
+                "204",
+                "41",
+                "3,180",
+                "4,910",
+                "0.55",
+                "71,500,000"
+              ],
+              [
+                "المستشفى د",
+                "188",
+                "38",
+                "2,960",
+                "4,630",
+                "0.54",
+                "65,800,000"
+              ],
+              [
+                "المستشفى هـ",
+                "172",
+                "35",
+                "2,840",
+                "4,170",
+                "0.56",
+                "59,900,000"
+              ],
+              [
+                "المستشفى و",
+                "149",
+                "29",
+                "2,380",
+                "3,790",
+                "0.52",
+                "51,300,000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أداء مجموعات الرعاية",
+          "type": "table",
+          "span": 12,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [مجموعة الرعاية], CAST(100.0 * (SUM([عدد الكوادر]) - SUM([الكوادر المعتمدة])) / NULLIF(SUM([الكوادر المعتمدة]), 0) AS DECIMAL(12,1)) AS [انحراف الكوادر ٪], CAST(SUM([الإيراد الفعلي]) / NULLIF(SUM([عدد الكوادر]) / NULLIF(COUNT(DISTINCT [الشهر]), 0), 0) AS DECIMAL(12,1)) AS [الإيراد لكل موظف], SUM([الإيراد الفعلي]) AS [الإيراد الفعلي], CAST(SUM([التكلفة التشغيلية]) / NULLIF(SUM([عدد الزيارات]), 0) AS DECIMAL(12,1)) AS [تكلفة الزيارة] FROM {finance} WHERE [مجموعة الرعاية] IS NOT NULL GROUP BY [مجموعة الرعاية] ORDER BY SUM([الإيراد الفعلي]) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مجموعة الرعاية",
+                "text"
+              ],
+              [
+                "انحراف الكوادر ٪",
+                "number"
+              ],
+              [
+                "الإيراد لكل موظف",
+                "number"
+              ],
+              [
+                "الإيراد الفعلي",
+                "number"
+              ],
+              [
+                "تكلفة الزيارة",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "حادة",
+                "-1.8",
+                "3,280,000",
+                "1,960,000,000",
+                "18,520"
+              ],
+              [
+                "تخصصية",
+                "-3.1",
+                "3,410,000",
+                "1,150,000,000",
+                "18,060"
+              ],
+              [
+                "مجتمعية",
+                "-5.4",
+                "2,930,000",
+                "730,000,000",
+                "17,310"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الأسرّة والإشغال والربحية",
+      "widgets": [
+        {
+          "title": "متوسط الأسرّة المتاحة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط الأسرّة المتاحة' AS label, CAST(SUM([عدد الأسرّة]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "3,950"
+          }
+        },
+        {
+          "title": "متوسط أسرّة العناية المركزة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط أسرّة العناية المركزة' AS label, CAST(SUM(CASE WHEN [القسم] = N'العناية المركزة' THEN [عدد الأسرّة] ELSE 0 END) / NULLIF(COUNT(DISTINCT [الشهر]), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "540"
+          }
+        },
+        {
+          "title": "نسبة إشغال الأسرّة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'نسبة إشغال الأسرّة' AS label, CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "58.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الأسرّة الشاغرة",
+          "type": "kpi",
+          "span": 3,
+          "table": "finance",
+          "sql": "SELECT N'متوسط الأسرّة الشاغرة' AS label, CAST(SUM([عدد الأسرّة]) / NULLIF(COUNT(DISTINCT [الشهر]), 0) * (1 - SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0)) AS DECIMAL(12,1)) AS value FROM {finance}",
+          "sample": {
+            "value": "1,647"
+          }
+        },
+        {
+          "title": "نسبة الإشغال وهامش التشغيل شهريًا",
+          "type": "bar",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) AS [نسبة الإشغال], CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS [هامش التشغيل] FROM {finance} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "نسبة الإشغال",
+              "label": "نسبة الإشغال"
+            },
+            {
+              "key": "هامش التشغيل",
+              "label": "هامش التشغيل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                74.6,
+                71.9,
+                62.3,
+                49.8,
+                48.1,
+                50.6,
+                53.4,
+                55.2,
+                52.7,
+                56.9,
+                61.4,
+                66.8
+              ],
+              [
+                21.4,
+                20.8,
+                19.9,
+                16.2,
+                15.7,
+                16.4,
+                18.1,
+                18.6,
+                17.4,
+                19.2,
+                20.1,
+                21.9
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الإشغال حسب جهة التشغيل",
+          "type": "bar",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [جهة التشغيل] AS [جهة التشغيل], CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) AS [نسبة الإشغال] FROM {finance} WHERE [جهة التشغيل] IS NOT NULL GROUP BY [جهة التشغيل] ORDER BY CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) DESC",
+          "xKey": "جهة التشغيل",
+          "series": [
+            {
+              "key": "نسبة الإشغال",
+              "label": "نسبة الإشغال"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "حكومية",
+              "مؤسسة حكومية مستقلة",
+              "خاصة"
+            ],
+            "series": [
+              [
+                61.2,
+                57.8,
+                52.4
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الأسرّة المشغولة والشاغرة شهريًا",
+          "type": "bar",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 36 CONVERT(NVARCHAR(7), [الشهر], 23) AS [الشهر], CAST(SUM([أيام الأسرّة المشغولة]) / NULLIF(MAX(DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,0)) AS [الأسرّة المشغولة], CAST(SUM([عدد الأسرّة]) - SUM([أيام الأسرّة المشغولة]) / NULLIF(MAX(DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,0)) AS [الأسرّة الشاغرة] FROM {finance} WHERE [الشهر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [الشهر], 23) ORDER BY CONVERT(NVARCHAR(7), [الشهر], 23)",
+          "xKey": "الشهر",
+          "series": [
+            {
+              "key": "الأسرّة المشغولة",
+              "label": "الأسرّة المشغولة"
+            },
+            {
+              "key": "الأسرّة الشاغرة",
+              "label": "الأسرّة الشاغرة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                2947,
+                2840,
+                2461,
+                1967,
+                1900,
+                1999,
+                2109,
+                2180,
+                2082,
+                2248,
+                2425,
+                2639
+              ],
+              [
+                1003,
+                1110,
+                1489,
+                1983,
+                2050,
+                1951,
+                1841,
+                1770,
+                1868,
+                1702,
+                1525,
+                1311
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الإشغال حسب القسم",
+          "type": "bar",
+          "span": 4,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [القسم] AS [القسم], CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) AS [نسبة الإشغال] FROM {finance} WHERE [القسم] IS NOT NULL GROUP BY [القسم] ORDER BY CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) DESC",
+          "xKey": "القسم",
+          "series": [
+            {
+              "key": "نسبة الإشغال",
+              "label": "نسبة الإشغال"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العناية المركزة",
+              "الطوارئ",
+              "الباطنة العامة",
+              "القلب",
+              "الجراحة",
+              "الأورام"
+            ],
+            "series": [
+              [
+                81.6,
+                74.2,
+                63.5,
+                58.9,
+                54.1,
+                49.7
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "المستشفيات: نسبة الإشغال مقابل هامش التشغيل",
+          "type": "scatter",
+          "span": 6,
+          "table": "finance",
+          "sql": "SELECT TOP 20 [المستشفى] AS label, CAST(100.0 * SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) AS DECIMAL(12,1)) AS x, CAST(100.0 * (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) AS DECIMAL(12,1)) AS y FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY x DESC",
+          "sample": {
+            "points": [
+              [
+                "المستشفى أ",
+                66.4,
+                19.8
+              ],
+              [
+                "المستشفى ب",
+                62.1,
+                18.7
+              ],
+              [
+                "المستشفى ج",
+                59.3,
+                17.5
+              ],
+              [
+                "المستشفى د",
+                56.8,
+                20.4
+              ],
+              [
+                "المستشفى هـ",
+                53.2,
+                16.9
+              ],
+              [
+                "المستشفى و",
+                50.7,
+                18.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ترتيب المستشفيات في الإشغال والربحية والإنتاجية",
+          "type": "table",
+          "span": 8,
+          "table": "finance",
+          "sql": "SELECT TOP 15 [المستشفى], RANK() OVER (ORDER BY SUM([أيام الأسرّة المشغولة]) / NULLIF(SUM([عدد الأسرّة] * DAY(EOMONTH([الشهر]))), 0) DESC) AS [ترتيب الإشغال], RANK() OVER (ORDER BY (SUM([الإيراد الفعلي]) - SUM([التكلفة التشغيلية])) / NULLIF(SUM([الإيراد الفعلي]), 0) DESC) AS [ترتيب هامش التشغيل], RANK() OVER (ORDER BY SUM([التكلفة التشغيلية]) / NULLIF(SUM([عدد الزيارات]), 0) ASC) AS [ترتيب تكلفة الزيارة], RANK() OVER (ORDER BY SUM([عدد الزيارات]) / NULLIF(SUM([عدد الكوادر]), 0) DESC) AS [ترتيب الزيارات لكل موظف] FROM {finance} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY [المستشفى]",
+          "sample": {
+            "columns": [
+              [
+                "المستشفى",
+                "text"
+              ],
+              [
+                "ترتيب الإشغال",
+                "number"
+              ],
+              [
+                "ترتيب هامش التشغيل",
+                "number"
+              ],
+              [
+                "ترتيب تكلفة الزيارة",
+                "number"
+              ],
+              [
+                "ترتيب الزيارات لكل موظف",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المستشفى أ",
+                "1",
+                "2",
+                "6",
+                "3"
+              ],
+              [
+                "المستشفى ب",
+                "2",
+                "4",
+                "5",
+                "5"
+              ],
+              [
+                "المستشفى ج",
+                "3",
+                "5",
+                "4",
+                "2"
+              ],
+              [
+                "المستشفى د",
+                "4",
+                "1",
+                "3",
+                "1"
+              ],
+              [
+                "المستشفى هـ",
+                "5",
+                "6",
+                "2",
+                "6"
+              ],
+              [
+                "المستشفى و",
+                "6",
+                "3",
+                "1",
+                "4"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

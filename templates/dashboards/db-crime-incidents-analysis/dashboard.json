@@ -3,8 +3,8 @@
   "category": "gov",
   "name": "تحليل الجرائم",
   "nameEn": "Crime Incidents Analysis",
-  "description": "متابعة عدد الجرائم والمحلولة منها ونسبة الحل ومعدل الجريمة لكل 100 ألف نسمة حسب النوع والمنطقة والموسم والشهر واليوم والساعة، مع الأشخاص المرتبطين حسب الدور والجنس والعمر والأصل العرقي",
-  "descriptionEn": "Track crime counts, solved cases, clearance rate and crime rate per 100k residents by type, area, season, month, weekday and hour, with involved persons by role, gender, age and ethnicity",
+  "description": "متابعة عدد الجرائم والمحلولة منها ونسبة الحل ومعدل الجريمة لكل 100 ألف نسمة حسب النوع والمنطقة والموسم والشهر واليوم والساعة وفترة اليوم، مع اتجاهات الحل السنوية والشهرية وأحدث الجرائم، والأشخاص المرتبطين حسب الدور والجنس والعمر والأصل العرقي",
+  "descriptionEn": "Track crimes, resolved cases, resolution rate and crime rate per 100,000 residents by type, area, season, month, weekday, hour and time of day, with yearly and monthly resolution trends, latest crimes, and involved persons by role, gender, age and ethnicity",
   "similar": [],
   "tables": [
     {
@@ -1007,6 +1007,852 @@
               ]
             ],
             "unit": ""
+          }
+        },
+        {
+          "title": "الأشخاص حسب الدور والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "persons",
+          "sql": "SELECT [الدور] AS [الدور], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {persons} WHERE [الدور] IS NOT NULL GROUP BY [الدور] ORDER BY COUNT(*) DESC",
+          "xKey": "الدور",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "جانٍ",
+              "ضحية",
+              "شريك",
+              "مبلّغ",
+              "شاهد"
+            ],
+            "series": [
+              [
+                2290,
+                2030,
+                410,
+                370,
+                370
+              ],
+              [
+                830,
+                1030,
+                180,
+                190,
+                180
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الأشخاص حسب الفئة العمرية والجنس",
+          "type": "bar",
+          "span": 6,
+          "table": "persons",
+          "sql": "SELECT CASE WHEN [العمر] <= 24 THEN N'24 فأقل' WHEN [العمر] <= 30 THEN N'25-30' WHEN [العمر] <= 40 THEN N'31-40' WHEN [العمر] <= 50 THEN N'41-50' WHEN [العمر] <= 60 THEN N'51-60' ELSE N'أكثر من 60' END AS [الفئة العمرية], SUM(CASE WHEN [الجنس] = N'ذكر' THEN 1 ELSE 0 END) AS [ذكر], SUM(CASE WHEN [الجنس] = N'أنثى' THEN 1 ELSE 0 END) AS [أنثى] FROM {persons} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] <= 24 THEN N'24 فأقل' WHEN [العمر] <= 30 THEN N'25-30' WHEN [العمر] <= 40 THEN N'31-40' WHEN [العمر] <= 50 THEN N'41-50' WHEN [العمر] <= 60 THEN N'51-60' ELSE N'أكثر من 60' END, CASE WHEN [العمر] <= 24 THEN 1 WHEN [العمر] <= 30 THEN 2 WHEN [العمر] <= 40 THEN 3 WHEN [العمر] <= 50 THEN 4 WHEN [العمر] <= 60 THEN 5 ELSE 6 END ORDER BY CASE WHEN [العمر] <= 24 THEN 1 WHEN [العمر] <= 30 THEN 2 WHEN [العمر] <= 40 THEN 3 WHEN [العمر] <= 50 THEN 4 WHEN [العمر] <= 60 THEN 5 ELSE 6 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "ذكر",
+              "label": "ذكر"
+            },
+            {
+              "key": "أنثى",
+              "label": "أنثى"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "24 فأقل",
+              "25-30",
+              "31-40",
+              "41-50",
+              "51-60",
+              "أكثر من 60"
+            ],
+            "series": [
+              [
+                180,
+                820,
+                1380,
+                1390,
+                1290,
+                410
+              ],
+              [
+                80,
+                360,
+                610,
+                620,
+                570,
+                170
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "الأشخاص حسب نوع الجريمة والدور",
+          "type": "bar",
+          "span": 12,
+          "table": "persons",
+          "sql": "SELECT TOP 15 c.[نوع الجريمة] AS [نوع الجريمة], SUM(CASE WHEN p.[الدور] = N'جانٍ' THEN 1 ELSE 0 END) AS [جانٍ], SUM(CASE WHEN p.[الدور] = N'ضحية' THEN 1 ELSE 0 END) AS [ضحية], SUM(CASE WHEN p.[الدور] = N'مبلّغ' THEN 1 ELSE 0 END) AS [مبلّغ], SUM(CASE WHEN p.[الدور] = N'شريك' THEN 1 ELSE 0 END) AS [شريك], SUM(CASE WHEN p.[الدور] = N'شاهد' THEN 1 ELSE 0 END) AS [شاهد] FROM {persons} p JOIN {crimes} c ON c.[رقم الجريمة] = p.[رقم الجريمة] WHERE c.[نوع الجريمة] IS NOT NULL GROUP BY c.[نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "series": [
+            {
+              "key": "جانٍ",
+              "label": "جانٍ"
+            },
+            {
+              "key": "ضحية",
+              "label": "ضحية"
+            },
+            {
+              "key": "مبلّغ",
+              "label": "مبلّغ"
+            },
+            {
+              "key": "شريك",
+              "label": "شريك"
+            },
+            {
+              "key": "شاهد",
+              "label": "شاهد"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العنف والجرائم الجنسية",
+              "السلوك المخل بالأمن",
+              "الإخلال بالنظام العام",
+              "الإتلاف والحرق العمد",
+              "جرائم المركبات",
+              "السرقة من المتاجر"
+            ],
+            "series": [
+              [
+                1130,
+                640,
+                285,
+                245,
+                205,
+                196
+              ],
+              [
+                1110,
+                625,
+                280,
+                240,
+                200,
+                192
+              ],
+              [
+                205,
+                115,
+                52,
+                44,
+                38,
+                36
+              ],
+              [
+                215,
+                120,
+                53,
+                45,
+                40,
+                37
+              ],
+              [
+                200,
+                110,
+                50,
+                41,
+                37,
+                34
+              ]
+            ],
+            "unit": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "الاتجاهات والتفاصيل",
+      "widgets": [
+        {
+          "title": "الجرائم في آخر 30 يومًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'الجرائم في آخر 30 يومًا' AS label, SUM(CASE WHEN c.[تاريخ الجريمة] > DATEADD(DAY, -30, m.d) THEN 1 ELSE 0 END) AS value FROM {crimes} c CROSS JOIN (SELECT MAX([تاريخ الجريمة]) AS d FROM {crimes}) m",
+          "sample": {
+            "value": "84"
+          }
+        },
+        {
+          "title": "متوسط الجرائم شهريًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'متوسط الجرائم شهريًا' AS label, ROUND(COUNT(*) * 1.0 / NULLIF(COUNT(DISTINCT FORMAT([تاريخ الجريمة], 'yyyy-MM')), 0), 1) AS value FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL",
+          "sample": {
+            "value": "101.5"
+          }
+        },
+        {
+          "title": "أعلى عدد جرائم في يوم",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'أعلى عدد جرائم في يوم' AS label, MAX(x.n) AS value FROM (SELECT COUNT(*) AS n FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY [تاريخ الجريمة]) x",
+          "sample": {
+            "value": "11"
+          }
+        },
+        {
+          "title": "التغير عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "crimes",
+          "sql": "SELECT N'التغير عن السنة السابقة' AS label, ROUND(100.0 * (SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy THEN 1 ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy - 1 THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy - 1 THEN 1 ELSE 0 END), 0), 1) AS value FROM {crimes} CROSS JOIN (SELECT MAX(YEAR([تاريخ الجريمة])) AS cy FROM {crimes}) y",
+          "sample": {
+            "value": "-23.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم المحلولة وغير المحلولة حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT YEAR([تاريخ الجريمة]) AS [السنة], SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS [محلولة], SUM(CASE WHEN [حالة الحل] = N'غير محلولة' THEN 1 ELSE 0 END) AS [غير محلولة] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY YEAR([تاريخ الجريمة]) ORDER BY YEAR([تاريخ الجريمة])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "محلولة",
+              "label": "محلولة"
+            },
+            {
+              "key": "غير محلولة",
+              "label": "غير محلولة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2021",
+              "2022",
+              "2023"
+            ],
+            "series": [
+              [
+                312,
+                860,
+                650
+              ],
+              [
+                138,
+                380,
+                300
+              ]
+            ],
+            "unit": ""
+          }
+        },
+        {
+          "title": "نسبة الحل شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT FORMAT([تاريخ الجريمة], 'yyyy-MM') AS [الشهر], ROUND(100.0 * SUM(CASE WHEN [حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY FORMAT([تاريخ الجريمة], 'yyyy-MM') ORDER BY FORMAT([تاريخ الجريمة], 'yyyy-MM')",
+          "xKey": "الشهر",
+          "yKey": "نسبة الحل",
+          "look": {
+            "area": false
+          },
+          "sample": {
+            "x": [
+              "2023-03",
+              "2023-04",
+              "2023-05",
+              "2023-06",
+              "2023-07",
+              "2023-08",
+              "2023-09",
+              "2023-10"
+            ],
+            "series": [
+              [
+                67.4,
+                70.2,
+                68.9,
+                72.1,
+                69.5,
+                71.3,
+                66.8,
+                70.6
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم حسب فترة اليوم",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END AS label, COUNT(*) AS value FROM {crimes} WHERE [ساعة الوقوع] IS NOT NULL GROUP BY CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END, CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN 1 WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN 2 WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN 3 WHEN [ساعة الوقوع] >= 22 THEN 4 ELSE 5 END ORDER BY CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN 1 WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN 2 WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN 3 WHEN [ساعة الوقوع] >= 22 THEN 4 ELSE 5 END",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "الصباح",
+              "بعد الظهر",
+              "المساء",
+              "الليل",
+              "بعد منتصف الليل"
+            ],
+            "values": [
+              390,
+              410,
+              950,
+              330,
+              560
+            ]
+          }
+        },
+        {
+          "title": "أيام العمل مقابل عطلة نهاية الأسبوع",
+          "type": "pie",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) IN (5, 6) THEN N'عطلة نهاية الأسبوع' ELSE N'أيام العمل' END AS label, COUNT(*) AS value FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) IN (5, 6) THEN N'عطلة نهاية الأسبوع' ELSE N'أيام العمل' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أيام العمل",
+              "عطلة نهاية الأسبوع"
+            ],
+            "values": [
+              1840,
+              800
+            ]
+          }
+        },
+        {
+          "title": "نمو الجرائم عن السنة السابقة حسب النوع",
+          "type": "bar",
+          "span": 4,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [نوع الجريمة] AS [نوع الجريمة], ROUND(100.0 * (SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy THEN 1 ELSE 0 END) - SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy - 1 THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN YEAR([تاريخ الجريمة]) = y.cy - 1 THEN 1 ELSE 0 END), 0), 1) AS [نسبة التغير] FROM {crimes} CROSS JOIN (SELECT MAX(YEAR([تاريخ الجريمة])) AS cy FROM {crimes}) y WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "xKey": "نوع الجريمة",
+          "yKey": "نسبة التغير",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "العنف والجرائم الجنسية",
+              "السلوك المخل بالأمن",
+              "الإخلال بالنظام العام",
+              "الإتلاف والحرق العمد",
+              "جرائم المركبات",
+              "السرقة من المتاجر"
+            ],
+            "series": [
+              [
+                -18.2,
+                -26.5,
+                -31.7,
+                -21.9,
+                -15.4,
+                -29.8
+              ]
+            ],
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "الجرائم حسب النوع وفترة اليوم",
+          "type": "table",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [نوع الجريمة] AS [نوع الجريمة], SUM(CASE WHEN CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END = N'الصباح' THEN 1 ELSE 0 END) AS [الصباح], SUM(CASE WHEN CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END = N'بعد الظهر' THEN 1 ELSE 0 END) AS [بعد الظهر], SUM(CASE WHEN CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END = N'المساء' THEN 1 ELSE 0 END) AS [المساء], SUM(CASE WHEN CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END = N'الليل' THEN 1 ELSE 0 END) AS [الليل], SUM(CASE WHEN CASE WHEN [ساعة الوقوع] >= 6 AND [ساعة الوقوع] < 12 THEN N'الصباح' WHEN [ساعة الوقوع] >= 12 AND [ساعة الوقوع] < 17 THEN N'بعد الظهر' WHEN [ساعة الوقوع] >= 17 AND [ساعة الوقوع] < 22 THEN N'المساء' WHEN [ساعة الوقوع] >= 22 THEN N'الليل' ELSE N'بعد منتصف الليل' END = N'بعد منتصف الليل' THEN 1 ELSE 0 END) AS [بعد منتصف الليل], COUNT(*) AS [الإجمالي] FROM {crimes} WHERE [نوع الجريمة] IS NOT NULL GROUP BY [نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الجريمة",
+                "text"
+              ],
+              [
+                "الصباح",
+                "number"
+              ],
+              [
+                "بعد الظهر",
+                "number"
+              ],
+              [
+                "المساء",
+                "number"
+              ],
+              [
+                "الليل",
+                "number"
+              ],
+              [
+                "بعد منتصف الليل",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العنف والجرائم الجنسية",
+                "141",
+                "149",
+                "344",
+                "120",
+                "202",
+                "956"
+              ],
+              [
+                "السلوك المخل بالأمن",
+                "80",
+                "84",
+                "194",
+                "67",
+                "114",
+                "539"
+              ],
+              [
+                "الإخلال بالنظام العام",
+                "35",
+                "37",
+                "86",
+                "30",
+                "52",
+                "240"
+              ],
+              [
+                "الإتلاف والحرق العمد",
+                "30",
+                "32",
+                "74",
+                "26",
+                "44",
+                "206"
+              ],
+              [
+                "جرائم المركبات",
+                "26",
+                "27",
+                "63",
+                "22",
+                "36",
+                "174"
+              ],
+              [
+                "السرقة من المتاجر",
+                "25",
+                "26",
+                "60",
+                "21",
+                "34",
+                "166"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الجرائم حسب الشهر ويوم الأسبوع",
+          "type": "table",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT MONTH([تاريخ الجريمة]) AS [الشهر], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 0 THEN 1 ELSE 0 END) AS [الاثنين], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 1 THEN 1 ELSE 0 END) AS [الثلاثاء], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 2 THEN 1 ELSE 0 END) AS [الأربعاء], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 3 THEN 1 ELSE 0 END) AS [الخميس], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 4 THEN 1 ELSE 0 END) AS [الجمعة], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 5 THEN 1 ELSE 0 END) AS [السبت], SUM(CASE WHEN (DATEDIFF(DAY, '19000101', [تاريخ الجريمة]) % 7) = 6 THEN 1 ELSE 0 END) AS [الأحد], COUNT(*) AS [الإجمالي] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY MONTH([تاريخ الجريمة]) ORDER BY MONTH([تاريخ الجريمة])",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "number"
+              ],
+              [
+                "الاثنين",
+                "number"
+              ],
+              [
+                "الثلاثاء",
+                "number"
+              ],
+              [
+                "الأربعاء",
+                "number"
+              ],
+              [
+                "الخميس",
+                "number"
+              ],
+              [
+                "الجمعة",
+                "number"
+              ],
+              [
+                "السبت",
+                "number"
+              ],
+              [
+                "الأحد",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "1",
+                "29",
+                "30",
+                "28",
+                "31",
+                "33",
+                "35",
+                "31",
+                "217"
+              ],
+              [
+                "2",
+                "27",
+                "28",
+                "27",
+                "29",
+                "31",
+                "33",
+                "29",
+                "204"
+              ],
+              [
+                "3",
+                "30",
+                "31",
+                "29",
+                "32",
+                "34",
+                "36",
+                "32",
+                "224"
+              ],
+              [
+                "4",
+                "28",
+                "29",
+                "28",
+                "30",
+                "32",
+                "34",
+                "30",
+                "211"
+              ],
+              [
+                "5",
+                "30",
+                "30",
+                "29",
+                "32",
+                "34",
+                "37",
+                "32",
+                "224"
+              ],
+              [
+                "6",
+                "29",
+                "30",
+                "28",
+                "31",
+                "34",
+                "35",
+                "31",
+                "218"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط الجرائم اليومي وأعلى يوم حسب الشهر",
+          "type": "table",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 x.[الشهر] AS [الشهر], SUM(x.n) AS [عدد الجرائم], ROUND(AVG(x.n * 1.0), 2) AS [متوسط الجرائم يوميًا], MAX(x.n) AS [أعلى عدد في يوم] FROM (SELECT FORMAT([تاريخ الجريمة], 'yyyy-MM') AS [الشهر], [تاريخ الجريمة] AS [اليوم], COUNT(*) AS n FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL GROUP BY FORMAT([تاريخ الجريمة], 'yyyy-MM'), [تاريخ الجريمة]) x GROUP BY x.[الشهر] ORDER BY x.[الشهر] DESC",
+          "sample": {
+            "columns": [
+              [
+                "الشهر",
+                "text"
+              ],
+              [
+                "عدد الجرائم",
+                "number"
+              ],
+              [
+                "متوسط الجرائم يوميًا",
+                "number"
+              ],
+              [
+                "أعلى عدد في يوم",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2023-10",
+                "96",
+                "3.43",
+                "9"
+              ],
+              [
+                "2023-09",
+                "103",
+                "3.55",
+                "10"
+              ],
+              [
+                "2023-08",
+                "108",
+                "3.60",
+                "11"
+              ],
+              [
+                "2023-07",
+                "99",
+                "3.30",
+                "8"
+              ],
+              [
+                "2023-06",
+                "94",
+                "3.24",
+                "9"
+              ],
+              [
+                "2023-05",
+                "101",
+                "3.37",
+                "10"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "ملخص أنواع الجرائم",
+          "type": "table",
+          "span": 6,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 c.[نوع الجريمة] AS [نوع الجريمة], COUNT(*) AS [عدد الجرائم], SUM(CASE WHEN c.[حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) AS [المحلولة], SUM(CASE WHEN c.[حالة الحل] = N'غير محلولة' THEN 1 ELSE 0 END) AS [غير المحلولة], ROUND(100.0 * SUM(CASE WHEN c.[حالة الحل] = N'محلولة' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS [نسبة الحل], SUM(ISNULL(p.n, 0)) AS [الأشخاص المرتبطون] FROM {crimes} c LEFT JOIN (SELECT [رقم الجريمة], COUNT(*) AS n FROM {persons} GROUP BY [رقم الجريمة]) p ON p.[رقم الجريمة] = c.[رقم الجريمة] WHERE c.[نوع الجريمة] IS NOT NULL GROUP BY c.[نوع الجريمة] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع الجريمة",
+                "text"
+              ],
+              [
+                "عدد الجرائم",
+                "number"
+              ],
+              [
+                "المحلولة",
+                "number"
+              ],
+              [
+                "غير المحلولة",
+                "number"
+              ],
+              [
+                "نسبة الحل",
+                "number"
+              ],
+              [
+                "الأشخاص المرتبطون",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "العنف والجرائم الجنسية",
+                "956",
+                "688",
+                "268",
+                "72.0",
+                "2,860"
+              ],
+              [
+                "السلوك المخل بالأمن",
+                "539",
+                "366",
+                "173",
+                "67.9",
+                "1,610"
+              ],
+              [
+                "الإخلال بالنظام العام",
+                "240",
+                "171",
+                "69",
+                "71.3",
+                "720"
+              ],
+              [
+                "الإتلاف والحرق العمد",
+                "206",
+                "136",
+                "70",
+                "66.0",
+                "615"
+              ],
+              [
+                "جرائم المركبات",
+                "174",
+                "120",
+                "54",
+                "69.0",
+                "520"
+              ],
+              [
+                "السرقة من المتاجر",
+                "166",
+                "121",
+                "45",
+                "72.9",
+                "495"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أحدث الجرائم المسجلة",
+          "type": "table",
+          "span": 12,
+          "table": "crimes",
+          "sql": "SELECT TOP 15 [رقم الجريمة] AS [رقم الجريمة], [تاريخ الجريمة] AS [تاريخ الجريمة], [ساعة الوقوع] AS [الساعة], [نوع الجريمة] AS [نوع الجريمة], [المنطقة] AS [المنطقة], [النطاق] AS [النطاق], [حالة الحل] AS [حالة الحل] FROM {crimes} WHERE [تاريخ الجريمة] IS NOT NULL ORDER BY [تاريخ الجريمة] DESC, [ساعة الوقوع] DESC",
+          "sample": {
+            "columns": [
+              [
+                "رقم الجريمة",
+                "text"
+              ],
+              [
+                "تاريخ الجريمة",
+                "text"
+              ],
+              [
+                "الساعة",
+                "number"
+              ],
+              [
+                "نوع الجريمة",
+                "text"
+              ],
+              [
+                "المنطقة",
+                "text"
+              ],
+              [
+                "النطاق",
+                "text"
+              ],
+              [
+                "حالة الحل",
+                "text"
+              ]
+            ],
+            "rows": [
+              [
+                "C-24811",
+                "2023-10-31",
+                "22",
+                "العنف والجرائم الجنسية",
+                "المنطقة أ",
+                "الوسط",
+                "غير محلولة"
+              ],
+              [
+                "C-24806",
+                "2023-10-31",
+                "17",
+                "جرائم المركبات",
+                "المنطقة ج",
+                "الجنوب",
+                "غير محلولة"
+              ],
+              [
+                "C-24799",
+                "2023-10-30",
+                "9",
+                "السرقة من المتاجر",
+                "المنطقة ب",
+                "الوسط",
+                "محلولة"
+              ],
+              [
+                "C-24790",
+                "2023-10-30",
+                "1",
+                "السلوك المخل بالأمن",
+                "المنطقة د",
+                "الشرق",
+                "محلولة"
+              ],
+              [
+                "C-24782",
+                "2023-10-29",
+                "20",
+                "الإتلاف والحرق العمد",
+                "المنطقة هـ",
+                "الشمال",
+                "غير محلولة"
+              ],
+              [
+                "C-24775",
+                "2023-10-29",
+                "14",
+                "الإخلال بالنظام العام",
+                "المنطقة و",
+                "الغرب",
+                "محلولة"
+              ]
+            ]
           }
         }
       ]
