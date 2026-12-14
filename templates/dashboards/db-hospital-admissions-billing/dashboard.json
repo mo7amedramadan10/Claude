@@ -2069,6 +2069,666 @@
           }
         }
       ]
+    },
+    {
+      "name": "الاتجاهات السنوية والمقارنات",
+      "widgets": [
+        {
+          "title": "نمو الزيارات عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'نمو الزيارات عن السنة السابقة' AS label, CAST(100.0 * (SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr THEN 1 END) - SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr - 1 THEN 1 END)) / NULLIF(SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr - 1 THEN 1 END), 0) AS decimal(10,1)) AS value FROM {admissions} a CROSS JOIN (SELECT MAX(YEAR([تاريخ الدخول])) AS yr FROM {admissions}) y GROUP BY y.yr",
+          "sample": {
+            "value": "4.8",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نمو الفوترة عن السنة السابقة",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'نمو الفوترة عن السنة السابقة' AS label, CAST(100.0 * (SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr THEN a.[مبلغ الفاتورة] END) - SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr - 1 THEN a.[مبلغ الفاتورة] END)) / NULLIF(SUM(CASE WHEN YEAR(a.[تاريخ الدخول]) = y.yr - 1 THEN a.[مبلغ الفاتورة] END), 0) AS decimal(10,1)) AS value FROM {admissions} a CROSS JOIN (SELECT MAX(YEAR([تاريخ الدخول])) AS yr FROM {admissions}) y GROUP BY y.yr",
+          "sample": {
+            "value": "6.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط الزيارات لكل طبيب",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'متوسط الزيارات لكل طبيب' AS label, CAST(1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT [الطبيب]), 0) AS decimal(10,2)) AS value FROM {admissions}",
+          "sample": {
+            "value": "1.53"
+          }
+        },
+        {
+          "title": "عدد مزودي التأمين",
+          "type": "kpi",
+          "span": 3,
+          "table": "admissions",
+          "sql": "SELECT N'عدد مزودي التأمين' AS label, COUNT(DISTINCT [مزود التأمين]) AS value FROM {admissions}",
+          "sample": {
+            "value": "4"
+          }
+        },
+        {
+          "title": "الزيارات حسب السنة ونوع الدخول",
+          "type": "bar",
+          "span": 8,
+          "table": "admissions",
+          "sql": "SELECT CAST(YEAR([تاريخ الدخول]) AS varchar(4)) AS [السنة], SUM(CASE WHEN [نوع الدخول] = N'طارئ' THEN 1 ELSE 0 END) AS [طارئ], SUM(CASE WHEN [نوع الدخول] = N'اختياري' THEN 1 ELSE 0 END) AS [اختياري], SUM(CASE WHEN [نوع الدخول] = N'عاجل' THEN 1 ELSE 0 END) AS [عاجل] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY YEAR([تاريخ الدخول]) ORDER BY YEAR([تاريخ الدخول])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "طارئ",
+              "label": "طارئ"
+            },
+            {
+              "key": "اختياري",
+              "label": "اختياري"
+            },
+            {
+              "key": "عاجل",
+              "label": "عاجل"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                2281,
+                3301,
+                3205,
+                3246,
+                3274,
+                1129
+              ],
+              [
+                2241,
+                3243,
+                3149,
+                3189,
+                3216,
+                1109
+              ],
+              [
+                2168,
+                3136,
+                3046,
+                3085,
+                3110,
+                1072
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة حسب نوع الدخول",
+          "type": "bar",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT [نوع الدخول] AS [نوع الدخول], CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS [متوسط مدة الإقامة] FROM {admissions} WHERE [نوع الدخول] IS NOT NULL GROUP BY [نوع الدخول] ORDER BY AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) DESC",
+          "xKey": "نوع الدخول",
+          "series": [
+            {
+              "key": "متوسط مدة الإقامة",
+              "label": "متوسط مدة الإقامة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "عاجل",
+              "طارئ",
+              "اختياري"
+            ],
+            "series": [
+              [
+                14.93,
+                14.81,
+                14.66
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط مدة الإقامة حسب السنة",
+          "type": "line",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT CAST(YEAR([تاريخ الدخول]) AS varchar(4)) AS [السنة], CAST(AVG(CAST(DATEDIFF(DAY, [تاريخ الدخول], [تاريخ الخروج]) AS float)) AS decimal(10,2)) AS [متوسط مدة الإقامة] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY YEAR([تاريخ الدخول]) ORDER BY YEAR([تاريخ الدخول])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "متوسط مدة الإقامة",
+              "label": "متوسط مدة الإقامة"
+            }
+          ],
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                14.62,
+                14.88,
+                14.71,
+                14.79,
+                14.84,
+                15.12
+              ]
+            ],
+            "unit": "يوم"
+          }
+        },
+        {
+          "title": "متوسط الفاتورة حسب السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT CAST(YEAR([تاريخ الدخول]) AS varchar(4)) AS [السنة], CAST(AVG([مبلغ الفاتورة]) AS decimal(12,0)) AS [متوسط الفاتورة] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY YEAR([تاريخ الدخول]) ORDER BY YEAR([تاريخ الدخول])",
+          "xKey": "السنة",
+          "series": [
+            {
+              "key": "متوسط الفاتورة",
+              "label": "متوسط الفاتورة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "2020",
+              "2021",
+              "2022",
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "series": [
+              [
+                25110,
+                25100,
+                25110,
+                25110,
+                25100,
+                25080
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "نتيجة الفحص حسب الفئة العمرية",
+          "type": "bar",
+          "span": 8,
+          "table": "admissions",
+          "sql": "SELECT MIN(CASE WHEN [العمر] < 20 THEN N'أقل من 20' WHEN [العمر] < 30 THEN N'20-29' WHEN [العمر] < 40 THEN N'30-39' WHEN [العمر] < 50 THEN N'40-49' WHEN [العمر] < 60 THEN N'50-59' WHEN [العمر] < 70 THEN N'60-69' WHEN [العمر] < 80 THEN N'70-79' ELSE N'80 فأكثر' END) AS [الفئة العمرية], SUM(CASE WHEN [نتيجة الفحص] = N'طبيعية' THEN 1 ELSE 0 END) AS [طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير طبيعية' THEN 1 ELSE 0 END) AS [غير طبيعية], SUM(CASE WHEN [نتيجة الفحص] = N'غير حاسمة' THEN 1 ELSE 0 END) AS [غير حاسمة] FROM {admissions} WHERE [العمر] IS NOT NULL GROUP BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END ORDER BY CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END",
+          "xKey": "الفئة العمرية",
+          "series": [
+            {
+              "key": "طبيعية",
+              "label": "طبيعية"
+            },
+            {
+              "key": "غير طبيعية",
+              "label": "غير طبيعية"
+            },
+            {
+              "key": "غير حاسمة",
+              "label": "غير حاسمة"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "أقل من 20",
+              "20-29",
+              "30-39",
+              "40-49",
+              "50-59",
+              "60-69",
+              "70-79",
+              "80 فأكثر"
+            ],
+            "series": [
+              [
+                390,
+                2090,
+                2110,
+                2080,
+                2150,
+                2110,
+                2080,
+                1440
+              ],
+              [
+                500,
+                2690,
+                2710,
+                2670,
+                2760,
+                2710,
+                2680,
+                1890
+              ],
+              [
+                400,
+                2180,
+                2200,
+                2170,
+                2240,
+                2190,
+                2170,
+                1590
+              ]
+            ]
+          }
+        },
+        {
+          "title": "عدد الأطباء حسب المستشفى",
+          "type": "bar",
+          "span": 4,
+          "table": "admissions",
+          "sql": "SELECT TOP 15 [المستشفى] AS [المستشفى], COUNT(DISTINCT [الطبيب]) AS [عدد الأطباء] FROM {admissions} WHERE [المستشفى] IS NOT NULL GROUP BY [المستشفى] ORDER BY COUNT(DISTINCT [الطبيب]) DESC",
+          "xKey": "المستشفى",
+          "series": [
+            {
+              "key": "عدد الأطباء",
+              "label": "عدد الأطباء"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المستشفى أ",
+              "المستشفى ب",
+              "المستشفى ج",
+              "المستشفى د",
+              "المستشفى هـ",
+              "المستشفى و"
+            ],
+            "series": [
+              [
+                12820,
+                7310,
+                4350,
+                2460,
+                2420,
+                2390
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى 10 أطباء حسب الفوترة",
+          "type": "bar",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT TOP 10 [الطبيب] AS [الطبيب], SUM([مبلغ الفاتورة]) AS [الفوترة] FROM {admissions} WHERE [الطبيب] IS NOT NULL GROUP BY [الطبيب] ORDER BY SUM([مبلغ الفاتورة]) DESC",
+          "xKey": "الطبيب",
+          "series": [
+            {
+              "key": "الفوترة",
+              "label": "الفوترة"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "سارة أحمد",
+              "خالد محمود",
+              "ريم علي",
+              "عمر حسن",
+              "نورة سالم",
+              "فهد عبدالله"
+            ],
+            "series": [
+              [
+                712400,
+                648900,
+                601300,
+                587200,
+                544800,
+                521600
+              ]
+            ],
+            "unit": "ر.س"
+          }
+        },
+        {
+          "title": "الزيارات حسب فصيلة الدم ونوع الدخول",
+          "type": "table",
+          "span": 6,
+          "table": "admissions",
+          "sql": "SELECT TOP 15 [فصيلة الدم] AS [فصيلة الدم], SUM(CASE WHEN [نوع الدخول] = N'طارئ' THEN 1 ELSE 0 END) AS [طارئ], SUM(CASE WHEN [نوع الدخول] = N'اختياري' THEN 1 ELSE 0 END) AS [اختياري], SUM(CASE WHEN [نوع الدخول] = N'عاجل' THEN 1 ELSE 0 END) AS [عاجل], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [فصيلة الدم] IS NOT NULL GROUP BY [فصيلة الدم] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "فصيلة الدم",
+                "text"
+              ],
+              [
+                "طارئ",
+                "number"
+              ],
+              [
+                "اختياري",
+                "number"
+              ],
+              [
+                "عاجل",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "A+",
+                "5,750",
+                "5,650",
+                "5,460",
+                "16,860"
+              ],
+              [
+                "O+",
+                "4,110",
+                "4,040",
+                "3,910",
+                "12,060"
+              ],
+              [
+                "O-",
+                "2,470",
+                "2,420",
+                "2,340",
+                "7,230"
+              ],
+              [
+                "B+",
+                "820",
+                "810",
+                "780",
+                "2,410"
+              ],
+              [
+                "A-",
+                "820",
+                "800",
+                "780",
+                "2,400"
+              ],
+              [
+                "AB+",
+                "820",
+                "800",
+                "780",
+                "2,400"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الزيارات حسب مزود التأمين والفئة العمرية",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT TOP 15 [مزود التأمين] AS [مزود التأمين], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 1 THEN 1 ELSE 0 END) AS [أقل من 20], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 2 THEN 1 ELSE 0 END) AS [20-29], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 3 THEN 1 ELSE 0 END) AS [30-39], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 4 THEN 1 ELSE 0 END) AS [40-49], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 5 THEN 1 ELSE 0 END) AS [50-59], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 6 THEN 1 ELSE 0 END) AS [60-69], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 7 THEN 1 ELSE 0 END) AS [70-79], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 8 THEN 1 ELSE 0 END) AS [80 فأكثر], COUNT(*) AS [الإجمالي] FROM {admissions} WHERE [مزود التأمين] IS NOT NULL GROUP BY [مزود التأمين] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "مزود التأمين",
+                "text"
+              ],
+              [
+                "أقل من 20",
+                "number"
+              ],
+              [
+                "20-29",
+                "number"
+              ],
+              [
+                "30-39",
+                "number"
+              ],
+              [
+                "40-49",
+                "number"
+              ],
+              [
+                "50-59",
+                "number"
+              ],
+              [
+                "60-69",
+                "number"
+              ],
+              [
+                "70-79",
+                "number"
+              ],
+              [
+                "80 فأكثر",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "التأمين الحكومي",
+                "650",
+                "3,470",
+                "3,500",
+                "3,450",
+                "3,570",
+                "3,510",
+                "3,460",
+                "2,450",
+                "24,060"
+              ],
+              [
+                "شركة التأمين أ",
+                "390",
+                "2,090",
+                "2,110",
+                "2,070",
+                "2,150",
+                "2,110",
+                "2,080",
+                "1,480",
+                "14,480"
+              ],
+              [
+                "شركة التأمين ب",
+                "130",
+                "700",
+                "700",
+                "690",
+                "720",
+                "700",
+                "690",
+                "510",
+                "4,840"
+              ],
+              [
+                "شركة التأمين ج",
+                "120",
+                "700",
+                "710",
+                "690",
+                "720",
+                "700",
+                "690",
+                "490",
+                "4,820"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الفوترة حسب السنة والفئة العمرية",
+          "type": "table",
+          "span": 12,
+          "table": "admissions",
+          "sql": "SELECT CAST(YEAR([تاريخ الدخول]) AS varchar(4)) AS [السنة], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 1 THEN [مبلغ الفاتورة] ELSE 0 END) AS [أقل من 20], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 2 THEN [مبلغ الفاتورة] ELSE 0 END) AS [20-29], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 3 THEN [مبلغ الفاتورة] ELSE 0 END) AS [30-39], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 4 THEN [مبلغ الفاتورة] ELSE 0 END) AS [40-49], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 5 THEN [مبلغ الفاتورة] ELSE 0 END) AS [50-59], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 6 THEN [مبلغ الفاتورة] ELSE 0 END) AS [60-69], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 7 THEN [مبلغ الفاتورة] ELSE 0 END) AS [70-79], SUM(CASE WHEN CASE WHEN [العمر] < 20 THEN 1 WHEN [العمر] < 30 THEN 2 WHEN [العمر] < 40 THEN 3 WHEN [العمر] < 50 THEN 4 WHEN [العمر] < 60 THEN 5 WHEN [العمر] < 70 THEN 6 WHEN [العمر] < 80 THEN 7 ELSE 8 END = 8 THEN [مبلغ الفاتورة] ELSE 0 END) AS [80 فأكثر], SUM([مبلغ الفاتورة]) AS [الإجمالي] FROM {admissions} WHERE [تاريخ الدخول] IS NOT NULL GROUP BY YEAR([تاريخ الدخول]) ORDER BY YEAR([تاريخ الدخول])",
+          "sample": {
+            "columns": [
+              [
+                "السنة",
+                "text"
+              ],
+              [
+                "أقل من 20",
+                "number"
+              ],
+              [
+                "20-29",
+                "number"
+              ],
+              [
+                "30-39",
+                "number"
+              ],
+              [
+                "40-49",
+                "number"
+              ],
+              [
+                "50-59",
+                "number"
+              ],
+              [
+                "60-69",
+                "number"
+              ],
+              [
+                "70-79",
+                "number"
+              ],
+              [
+                "80 فأكثر",
+                "number"
+              ],
+              [
+                "الإجمالي",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "2020",
+                "7,896,000",
+                "21,000,000",
+                "21,168,000",
+                "21,000,000",
+                "21,672,000",
+                "21,168,000",
+                "21,000,000",
+                "33,096,000",
+                "168,000,000"
+              ],
+              [
+                "2021",
+                "11,421,000",
+                "30,375,000",
+                "30,618,000",
+                "30,375,000",
+                "31,347,000",
+                "30,618,000",
+                "30,375,000",
+                "47,871,000",
+                "243,000,000"
+              ],
+              [
+                "2022",
+                "11,092,000",
+                "29,500,000",
+                "29,736,000",
+                "29,500,000",
+                "30,444,000",
+                "29,736,000",
+                "29,500,000",
+                "46,492,000",
+                "236,000,000"
+              ],
+              [
+                "2023",
+                "11,233,000",
+                "29,875,000",
+                "30,114,000",
+                "29,875,000",
+                "30,831,000",
+                "30,114,000",
+                "29,875,000",
+                "47,083,000",
+                "239,000,000"
+              ],
+              [
+                "2024",
+                "11,327,000",
+                "30,125,000",
+                "30,366,000",
+                "30,125,000",
+                "31,089,000",
+                "30,366,000",
+                "30,125,000",
+                "47,477,000",
+                "241,000,000"
+              ],
+              [
+                "2025",
+                "3,901,000",
+                "10,375,000",
+                "10,458,000",
+                "10,375,000",
+                "10,707,000",
+                "10,458,000",
+                "10,375,000",
+                "16,351,000",
+                "83,000,000"
+              ]
+            ]
+          }
+        }
+      ]
     }
   ]
 }
