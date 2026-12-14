@@ -164,6 +164,15 @@ public class DashboardContractService
         return sug.SourceTable == source.Table ? sug.Mapping : ContractMatcher.MapColumns(table, source).Mapping;
     }
 
+    /// <summary>ربط ملف إضافي لجدول له مصادر: الموديل يرى قيم الملف الجديد وربط الملفات السابقة وقيمها مرجعًا.</summary>
+    public async Task<Dictionary<string, string?>> SuggestExtraMappingAsync(DashboardHistoryEntry entry, TemplateDataContract contract,
+        TemplateDataTable table, ContractSourceTable source, IReadOnlyList<(ContractSourceTable Src, Dictionary<string, string?> Mapping)> references,
+        CancellationToken ct)
+    {
+        var (m, _) = await _columns.SuggestExtraAsync($"{contract.Id} — {table.Name}", entry.EntityId, table, source, references, ct);
+        return m;
+    }
+
     private readonly Semantics.ColumnSemanticsService _semantics;
 
     /// <summary>

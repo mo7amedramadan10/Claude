@@ -414,7 +414,16 @@ public class DashboardContractController : ControllerBase
             if (source is null) return "جدول المصدر غير متاح لهذه اللوحة.";
             if (list.Any(x => string.Equals(x.Table, source.Table, StringComparison.OrdinalIgnoreCase))) return $"«{source.Name}» مضاف مصدرًا لهذا الجدول بالفعل.";
             if (list.Count >= MaxSourcesPerTable) return $"الحد الأقصى {MaxSourcesPerTable} مصادر للجدول الواحد.";
-            var requested = request.Mapping ?? await _apply.SuggestMappingAsync(entry, contract, table, source, ct);
+            Dictionary<string, string?>? requested = request.Mapping;
+            if (requested is null)
+            {
+                // الملفات المضافة سلفًا مرجع: قيم أعمدتها المربوطة تدل على المقابل في الملف الجديد.
+                var refs = list.Select(x => (Src: candidates.FirstOrDefault(c => string.Equals(c.Table, x.Table, StringComparison.OrdinalIgnoreCase)), x.Mapping))
+                    .Where(x => x.Src is not null).Select(x => (x.Src!, x.Mapping)).ToList();
+                requested = refs.Count > 0
+                    ? await _apply.SuggestExtraMappingAsync(entry, contract, table, source, refs, ct)
+                    : await _apply.SuggestMappingAsync(entry, contract, table, source, ct);
+            }
             var (mapping, err) = CleanMapping(table, source, requested);
             if (err is not null) return err;
             list.Add(new ContractTableSource(source.Table, source.Name, mapping));

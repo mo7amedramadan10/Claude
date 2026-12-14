@@ -74,6 +74,99 @@ public class ContractColumnMatcher
         }
     }
 
+    /// <summary>
+    /// ربط ملف <b>إضافي</b> لجدول مربوط سلفًا بملف أو أكثر: الموديل يرى قيم الملف الجديد ومعها كيف رُبط كل عمود في الملفات
+    /// السابقة وقيمه (مرجع)، فيختار العمود الذي يحمل المعنى نفسه ولو اختلف الاسم واللغة. بلا موديل أو عند فشله: الأسماء ثم
+    /// مطابقة القيم الحتمية (<see cref="ContractValueMatch"/>). يعيد الربط وتحذيرًا إن تعذّر الموديل.
+    /// </summary>
+    public async Task<(Dictionary<string, string?> Mapping, string? Warning)> SuggestExtraAsync(string label, string? entityId,
+        TemplateDataTable table, ContractSourceTable source, IReadOnlyList<(ContractSourceTable Src, Dictionary<string, string?> Mapping)> references,
+        CancellationToken ct)
+    {
+        async Task<ProfiledTable?> Profile(string t)
+        {
+            try { return await _profiles.ProfileOneAsync(t, entityId, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "تعذّر فحص «{Table}» لربط الأعمدة", t); return null; }
+        }
+        var profile = await Profile(source.Table);
+        var refProfiles = new List<(ContractSourceTable Src, Dictionary<string, string?> Mapping, ProfiledTable? Profile)>();
+        foreach (var r in references) refProfiles.Add((r.Src, r.Mapping, await Profile(r.Src.Table)));
+
+        var refs = new Dictionary<string, ContractValueMatch.Reference>(StringComparer.Ordinal);
+        foreach (var c in table.Columns)
+        {
+            var cols = refProfiles.Select(r => r.Mapping.TryGetValue(c.Name, out var m) && m is not null
+                    ? r.Profile?.Columns.FirstOrDefault(x => string.Equals(x.Name, m, StringComparison.OrdinalIgnoreCase)) : null)
+                .Where(x => x is not null).Cast<ProfiledColumn>().ToList();
+            var vals = c.Values ?? new List<string>();
+            if (cols.Count > 0 || vals.Count > 0) refs[c.Name] = new(cols, vals);
+        }
+        var fallback = ContractValueMatch.Complete(table, source, profile, ContractMatcher.MapColumns(table, source).Mapping, refs);
+
+        try
+        {
+            var resolved = await _router.ResolveSemanticsStagedAsync(ct);
+            if (resolved is null) return (fallback, null);
+            var selection = new SourceSelection { SystemsUnset = true, FilesUnset = true, EntityId = entityId, IsAdmin = true };
+            var context = await _tools.DescribeSourcesAsync(selection, ct);
+            var prompt = BuildPrompt(table, new[] { (source, profile) }) + BuildReferences(table, refProfiles);
+            var call = new StagedCall($"[ربط الأعمدة] {label} — مصدر إضافي", SystemPrompt + ExtraRule, prompt, null, context, 2, false, null, resolved.Value.Model);
+            var result = await resolved.Value.Llm.RunStagedAsync(call, ct);
+            var parsed = ParseExtra(result.Json, table, source);
+            return (parsed ?? fallback, null);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "تعذّر ربط أعمدة {Label} بالموديل", label);
+            return (fallback, "تعذّر ربط الأعمدة بالموديل فرُبطت بالأسماء والقيم — راجع الربط.");
+        }
+    }
+
+    internal const string ExtraRule = """
+
+        هذا ملف إضافي لجدول مربوط سلفًا بملفات أخرى: قسم «# المرجع» يذكر لكل عمود في النموذج العمود الذي رُبط به في الملفات السابقة
+        وقيمه. اختر من الملف الجديد العمود الذي يحمل البيانات نفسها (قيم مشتركة، أو صيغة القيم نفسها مثل ORD-1 وORD-1001، أو مدى أرقام
+        وتواريخ متقارب) حتى لو اختلف الاسم أو اللغة. الملف هنا هو الملف الوحيد المعروض فاكتب معرّفه في "file".
+        """;
+
+    internal static string BuildReferences(TemplateDataTable table,
+        IReadOnlyList<(ContractSourceTable Src, Dictionary<string, string?> Mapping, ProfiledTable? Profile)> refs)
+    {
+        if (refs.Count == 0) return "";
+        var sb = new StringBuilder("# المرجع: كيف رُبطت أعمدة النموذج في الملفات السابقة\n");
+        foreach (var c in table.Columns)
+        {
+            var parts = new List<string>();
+            foreach (var r in refs)
+            {
+                if (!r.Mapping.TryGetValue(c.Name, out var m) || m is null) continue;
+                var pc = r.Profile?.Columns.FirstOrDefault(x => string.Equals(x.Name, m, StringComparison.OrdinalIgnoreCase));
+                var sample = SampleOf(pc, r.Profile, m);
+                parts.Add($"«{m}» في «{r.Src.Name}»" + (sample.Length > 0 ? $" — {sample}" : ""));
+            }
+            if (parts.Count > 0) sb.AppendLine($"- «{c.Name}» ← " + string.Join("؛ ", parts));
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>رد الموديل لملف إضافي: الملف معروف سلفًا، فلا حد أدنى لعدد الأعمدة ولا يُرفض الرد لاسم الملف.</summary>
+    internal static Dictionary<string, string?>? ParseExtra(JsonObject? json, TemplateDataTable table, ContractSourceTable source)
+    {
+        if (json?["columns"] is not JsonObject answers) return null;
+        var mapping = table.Columns.ToDictionary(c => c.Name, _ => (string?)null);
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var c in table.Columns)
+        {
+            var a = answers[c.Name] is JsonValue av && av.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s.Trim() : null;
+            if (a is null) continue;
+            var col = source.Columns.FirstOrDefault(x => string.Equals(x.Name, a, StringComparison.OrdinalIgnoreCase));
+            if (col is null || !ContractMatcher.Compatible(c.Type, col.Kind) || !used.Add(col.Name)) continue;
+            mapping[c.Name] = col.Name;
+        }
+        return mapping.Values.Any(v => v is not null) ? mapping : null;
+    }
+
     internal const string SystemPrompt = """
         تربط أعمدة جدول في «صفحة بيانات» نموذج لوحة بأعمدة ملف بيانات العميل. لكل عمود في جدول النموذج اختر عمود الملف الذي
         يحمل المعنى نفسه، معتمدًا على <قيم> العمود وعيّنته أكثر من اسمه: عمود اسمه Owner وقيمه أسماء جهات أو شركات هو «الجهة»
