@@ -5237,9 +5237,6 @@ function openDashGalPreview(d) {
           ? d.sources.map(s => `<span class="src-tag"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>${esc(s)}</span>`).join('')
           : `<span class="src-tag"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg>حسب مصادر مشروعك المتاحة</span>`}</div>
         ${dashGalFeasHint(d)}
-        ${d.renderKind ? '' : `
-        <h4>عناصر اللوحة (${d.widgets.length.toLocaleString('en-US')})</h4>
-        <ol class="pv-list">${d.widgets.map(w => `<li><span class="pv-ic">${DASH_GAL_GLYPH[w.type] || DASH_GAL_GLYPH.kpi}</span>${esc(w.title)}</li>`).join('')}</ol>`}
         <div class="pv-actions">
           <button type="button" class="btn btn-primary" id="gal-use-btn">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج
