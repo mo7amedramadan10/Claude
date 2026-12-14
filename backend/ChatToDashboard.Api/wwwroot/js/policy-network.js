@@ -50,16 +50,20 @@ window.JEEM_NETWORK_CONFIG = {
     stats: (n, u) => [['الشكاوى', u.nf(n.c)]].concat(n.t !== 'complaint' ? [['الامتثال', n.cm + '%']] : []),
     sent: { title: 'الرأي العام', neg: 'سلبي', pos: 'إيجابي' },
     linkVal: (o, u) => o.t === 'complaint' ? u.nf(o.c) : '',
+    /* كل الرسوم من قيم العقد الظاهرة نفسها (لا أرقام مولَّدة): الشكاوى حسب السنة والجهة، امتثال الجهات، وتوزيع العناصر حسب النوع */
     widgets: (n, u) => {
-      const nm = n ? n.n : 'كل الأنظمة', base = n ? n.c : 2900;
-      const ents = (n ? [...n.nb].map(x => u.byId[x]).filter(o => o.t === 'entity') : u.N.filter(o => o.t === 'entity')).filter(u.vis).sort((a, b) => b.c - a.c).slice(0, 6).map(o => o.n);
+      const nm = n ? n.n : 'كل الأنظمة';
+      const pool = (n ? [n, ...[...n.nb].map(x => u.byId[x])] : u.N).filter(u.vis);
+      const ents = pool.filter(o => o.t === 'entity').sort((a, b) => b.c - a.c).slice(0, 6);
+      const comp = pool.filter(o => o.t === 'complaint'), years = [...new Set(comp.map(o => o.y))].sort((a, b) => a - b);
+      const byType = Object.keys(u.T).map(t => [u.T[t].pl, pool.filter(o => o.t === t).length]).filter(x => x[1]);
       return [
-        { t: 'line', ti: 'الشكاوى الشهرية', su: nm, x: 'M12', b: Math.max(4, base / 12), ly: 1, sp: 6 },
-        n && n.t === 'complaint'
-          ? { t: 'donut', ti: 'حالة الشكاوى', su: nm, x: ['قيد المعالجة', 'مغلقة بالحل', 'محالة للجنة', 'مرفوضة'], tot: u.nf(n.c), sp: 6 }
-          : { t: 'line', ti: 'نسبة الامتثال الشهرية', su: nm, x: 'M12', b: n ? n.cm || 80 : 81, k: 'pct', vol: .03, tr: .004, tg: 85, sp: 6 },
-        { t: 'hbars', ti: 'الشكاوى حسب الجهة', su: ents.length ? 'الجهات المرتبطة مباشرة' : '', x: ents.length ? ents : ['لا توجد جهات مرتبطة'], b: Math.max(10, base / 3), sp: 6 },
-        { t: 'donut', ti: 'مصادر الرأي العام', su: nm, x: ['منصات التواصل', 'منصات الشكاوى', 'الأخبار', 'الاستبيانات'], sp: 6 }
+        years.length ? { t: 'bars', ti: 'الشكاوى حسب سنة الرصد', su: nm, x: years.map(String), vals: years.map(y => comp.filter(o => o.y === y).reduce((a, o) => a + o.c, 0)), sp: 6 }
+          : { t: 'note', ti: 'الشكاوى حسب سنة الرصد', su: nm, tx: ['لا توجد مجموعات شكاوى مرتبطة.'], sp: 6 },
+        ents.length ? { t: 'hbars', ti: 'امتثال الجهات', su: nm, x: ents.map(o => o.n), vals: ents.map(o => o.cm), k: 'pct', ns: 1, tg: 85, sp: 6 }
+          : { t: 'note', ti: 'امتثال الجهات', su: nm, tx: ['لا توجد جهات مرتبطة.'], sp: 6 },
+        { t: 'hbars', ti: 'الشكاوى حسب الجهة', su: ents.length ? (n ? 'الجهات المرتبطة مباشرة' : 'أعلى الجهات') : '', x: ents.length ? ents.map(o => o.n) : ['لا توجد جهات مرتبطة'], vals: ents.length ? ents.map(o => o.c) : [0], ns: 1, sp: 6 },
+        { t: 'donut', ti: 'العناصر حسب النوع', su: nm, x: byType.map(x => x[0]), vals: byType.map(x => x[1]), tot: u.nf(pool.length), sp: 6 }
       ];
     },
     cols: [['الشكاوى', (n, u) => u.nf(n.c)], ['الامتثال', n => n.t === 'complaint' ? '—' : n.cm + '%'], ['الرأي العام', n => (n.s > 0 ? '+' : '') + n.s], ['السنة', n => n.y]],

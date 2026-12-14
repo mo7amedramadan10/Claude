@@ -27,7 +27,7 @@
   const CL = Object.fromEntries(M.clients.map(c => [c.id, c])), TY = Object.fromEntries(M.types.map(t => [t.id, t])), SU = Object.fromEntries(M.suppliers.map(v => [v.id, v]));
   const SINK = { WAIT: { id: 'WAIT', n: 'بانتظار عروض الموردين', short: 'بانتظار العروض' }, CANC: { id: 'CANC', n: 'ملغى قبل الترسية', short: 'ملغى' } };
   const ST = M.status, STK = Object.keys(ST);
-  const dayLabel = d => { const m = Math.min(8, Math.floor(d / 30.4)); return `${Math.round(d - m * 30.4) + 1} ${M.months[m]}`; };
+  const dayLabel = d => { const m = Math.max(0, Math.min(M.months.length - 1, Math.floor(d / 30.4))); return `${Math.max(1, Math.round(d - m * 30.4) + 1)} ${M.months[m]}`; };
 
   /* ---------- الحالة ---------- */
   const S = { t: M.today, sel: null, on: new Set(STK), view: 'flow', hl: null };
@@ -157,12 +157,12 @@
     const L = f ? L0.filter(f) : L0, c = k => L.filter(x => x.st === k).length;
     const fin = L.filter(x => x.st === 'done'), onTime = fin.length ? Math.round(fin.filter(x => x.r.actual <= x.r.sla).length / fin.length * 100) : 0;
     const w = [
-      { t: 'kpi', ti: 'إجمالي الطلبات', v: nf(L.length), d: '+14%', g: true, n: sar(L.reduce((a, x) => a + x.r.value, 0)) + ' ر.س', ic: 'file' },
+      { t: 'kpi', ti: 'إجمالي الطلبات', v: nf(L.length), d: '', n: sar(L.reduce((a, x) => a + x.r.value, 0)) + ' ر.س', ic: 'file' },
       { t: 'kpi', ti: 'العملاء', v: String(new Set(L.map(x => x.r.client)).size), d: '', n: 'يطلبون عبر المنصة', ic: 'users' },
       { t: 'kpi', ti: 'الموردون', v: String(new Set(L.filter(x => SU[x.to]).map(x => x.to)).size), d: '', n: 'يلبّون الطلبات', ic: 'briefcase' },
       { t: 'kpi', ti: 'بانتظار العروض', v: String(c('wait')), d: '', n: 'لم تُرسَ بعد', ic: 'clock' },
-      { t: 'kpi', ti: 'متأخرة', v: String(c('late')), d: '+2', g: false, n: L.length ? `${nf(c('late') / L.length * 100)}% من الطلبات` : '', ic: 'bell', hl: 1 },
-      { t: 'kpi', ti: 'مكتملة في الموعد', v: onTime + '%', d: '+3 نقاط', g: true, n: `من ${pl(fin.length, 'طلبات', 'طلبًا', 'طلب واحد', 'طلبين')} مكتملة`, ic: 'check' }
+      { t: 'kpi', ti: 'متأخرة', v: String(c('late')), d: '', n: L.length ? `${nf(c('late') / L.length * 100)}% من الطلبات` : '', ic: 'bell', hl: 1 },
+      { t: 'kpi', ti: 'مكتملة في الموعد', v: onTime + '%', d: '', n: `من ${pl(fin.length, 'طلبات', 'طلبًا', 'طلب واحد', 'طلبين')} مكتملة`, ic: 'check' }
     ];
     $('#pgKpis').innerHTML = JR.renderPage({ id: 'mk' }, { n: 'k', w }, JSON.stringify(S.sel) + S.t);
   }

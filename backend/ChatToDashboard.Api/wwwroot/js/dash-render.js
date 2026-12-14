@@ -93,7 +93,9 @@
   const linePath = (vals, min, max, h = SVGH) => vals.map((v, i) => `${(SVGW - i * SVGW / Math.max(1, vals.length - 1)).toFixed(1)},${(h - 8 - (v - min) / (max - min || 1) * (h - 24)).toFixed(1)}`);
   function lineChart(w, r, { area = false, cum = false } = {}) {
     const x = dim(w.x || 'M12'), names = w.s || (w.ly ? ['هذا العام', 'العام السابق'] : [w.ti]);
-    const series = names.map((_, i) => { let v = walk(r, x.length, (w.b || 100) * (1 - i * .12), w.vol || .1, w.tr ?? .015); if (cum) { let s = 0; v = v.map(y => (s += y)); } return v; });
+    /* w.vals: قيم فعلية بدل التجريبية — مصفوفة لسلسلة واحدة أو مصفوفة سلاسل */
+    const given = w.vals ? (Array.isArray(w.vals[0]) ? w.vals : [w.vals]) : null;
+    const series = names.map((_, i) => { let v = given ? x.map((_, j) => +((given[i] || [])[j] ?? 0)) : walk(r, x.length, (w.b || 100) * (1 - i * .12), w.vol || .1, w.tr ?? .015); if (cum) { let s = 0; v = v.map(y => (s += y)); } return v; });
     const all = series.flat(), max = Math.max(...all) * 1.05, min = area || cum ? 0 : Math.min(...all) * .9;
     const paths = series.map((v, i) => { const p = linePath(v, min, max); const col = i === 1 && w.ly ? OTHER : C[i];
       return (area && i === 0 ? `<path d="M${p.join(' L')} L0,${SVGH} L${SVGW},${SVGH}Z" fill="${col}" opacity=".12"/>` : '') +
@@ -146,7 +148,8 @@
   /* دائرة توزيع: 4 فئات كحد أقصى + «أخرى» */
   function donut(w, r) {
     let x = dim(w.x || 'CH:4'); let p = parts(r, x.length);
-    if (x.length > 5) { p = p.slice(0, 4).concat([p.slice(4).reduce((a, b) => a + b, 0)]); x = x.slice(0, 4).concat(['أخرى']); }
+    if (w.vals) { const sum = w.vals.reduce((a, b) => a + (+b || 0), 0) || 1; p = x.map((_, i) => (+w.vals[i] || 0) / sum * 100); } /* قيم فعلية */
+    if (x.length > C.length) { p = p.slice(0, C.length).concat([p.slice(C.length).reduce((a, b) => a + b, 0)]); x = x.slice(0, C.length).concat(['أخرى']); }
     const cols = x.map((n, i) => n === 'أخرى' ? OTHER : C[i]); const R = 40, L = 2 * Math.PI * R; let acc = 0;
     const segs = p.map((v, i) => { const len = v / 100 * L - 2; const s = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${cols[i]}" stroke-width="14" stroke-dasharray="${Math.max(0, len).toFixed(2)} ${L}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"${tip(x[i], nf(v, 1) + '%')}/>`; acc += v / 100 * L; return s; }).join('');
     const tot = w.tot || (w.b ? fmt(w.b, w.k) : '');
@@ -168,8 +171,8 @@
       return `<div class="jr-g"${tip(lab, `${nf(v, 1)}% · المستهدف ${tg}%`)}><svg viewBox="0 0 100 58"><path d="M10,50 A40,40 0 0 1 90,50" fill="none" stroke="var(--line-2)" stroke-width="10"/><path d="M10,50 A40,40 0 0 1 ${arc(a)}" fill="none" stroke="${v >= tg ? 'var(--ok)' : C[0]}" stroke-width="10"/><line x1="${(50 + 33 * Math.cos(tA)).toFixed(1)}" y1="${(50 - 33 * Math.sin(tA)).toFixed(1)}" x2="${(50 + 47 * Math.cos(tA)).toFixed(1)}" y2="${(50 - 47 * Math.sin(tA)).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/></svg><b class="num">${nf(v, 1)}%</b><span>${esc(lab)}</span></div>`; }).join('')}</div>`;
   }
   function funnel(w, r) {
-    const x = dim(w.x); let v = w.b || 1000; const vals = x.map((_, i) => i ? (v = v * (.48 + r() * .35)) : v).map(y => w.int ? Math.max(1, Math.round(y)) : y);
-    return `<div class="jr-funnel">${x.map((lab, i) => `<div class="fr"${tip(lab, fmt(vals[i], w.k))}><span class="fb" style="width:${Math.max(18, vals[i] / vals[0] * 100).toFixed(1)}%;${i === x.length - 1 ? 'background:var(--chart-2)' : ''}"><b class="num">${fmt(vals[i], w.k)}</b></span><span class="fl">${esc(lab)}${i ? `<small class="num">${nf(vals[i] / vals[i - 1] * 100, 0)}%</small>` : ''}</span></div>`).join('')}</div>`;
+    const x = dim(w.x); let v = w.b || 1000; const vals = w.vals ? x.map((_, i) => +w.vals[i] || 0) /* قيم فعلية */ : x.map((_, i) => i ? (v = v * (.48 + r() * .35)) : v).map(y => w.int ? Math.max(1, Math.round(y)) : y);
+    return `<div class="jr-funnel">${x.map((lab, i) => `<div class="fr"${tip(lab, fmt(vals[i], w.k))}><span class="fb" style="width:${Math.max(18, vals[i] / (vals[0] || 1) * 100).toFixed(1)}%;${i === x.length - 1 ? 'background:var(--chart-2)' : ''}"><b class="num">${fmt(vals[i], w.k)}</b></span><span class="fl">${esc(lab)}${i ? `<small class="num">${nf(vals[i - 1] ? vals[i] / vals[i - 1] * 100 : 0, 0)}%</small>` : ''}</span></div>`).join('')}</div>`;
   }
   /* خريطة حرارية / مصفوفة أرقام */
   function heat(w, r) {

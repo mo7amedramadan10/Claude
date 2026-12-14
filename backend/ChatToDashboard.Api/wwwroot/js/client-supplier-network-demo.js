@@ -8,10 +8,12 @@
      platform  المنصة (في المركز)       client  عميل (يمين)       supplier  مورد (يسار)
      deal      مشروع: علاقة عميل بمورد باسم مشروع (عدد طلباته وحالاتها)     type  نوع طلب     issue  تأخير لدى مورد
    ========================================================== */
+/* JEEM_CS_NET_BUILD(M): تبني الشبكة من أي بيانات بشكل منصة المشتريات — التوضيحية (JEEM_MARKET) هنا، أو الحقيقية
+   من موفّر البيانات (ClientSupplierNetworkDataProvider) في app.js's mountInteractiveDashboard. */
 (function () {
-  const M = window.JEEM_MARKET; if (!M) return;
-  const T = M.today, MONTHS = M.months.concat(['أكتوبر']);
-  const mon = d => Math.min(9, Math.floor(d / 30.4) + 1);
+window.JEEM_CS_NET_BUILD = function (M) {
+  const T = M.today, MONTHS = M.months.slice(), NM = MONTHS.length;
+  const mon = d => Math.max(1, Math.min(NM, Math.floor(d / 30.4) + 1));
   const stat = r => { if (r.cancelAt != null) return T < r.cancelAt ? 'wait' : 'canc'; const m = r.created + r.offerDays; if (T < m) return 'wait'; const e = T - m; return e >= r.actual ? 'done' : e > r.sla ? 'late' : 'prog'; };
   const R = M.requests.map(r => Object.assign({ st: stat(r) }, r));
   const SN = Object.fromEntries(Object.entries(M.status).map(([k, v]) => [k, v.n]));
@@ -33,9 +35,10 @@
     T4: ['التحول الرقمي', 'البنية التحتية التقنية', 'تحديث الأنظمة'],
     T5: ['الدراسات والاستشارات', 'مكتب إدارة المشاريع', 'التطوير المؤسسي']
   };
-  const SITE = { C1: 'مستشفيات التجمع', C2: 'الأمانة', C3: 'الجامعة', C4: 'الهيئة الملكية', C5: 'شبكات المياه', C6: 'المستشفى التخصصي' };
+  const SITE0 = { C1: 'مستشفيات التجمع', C2: 'الأمانة', C3: 'الجامعة', C4: 'الهيئة الملكية', C5: 'شبكات المياه', C6: 'المستشفى التخصصي' };
+  const SITE = new Proxy(SITE0, { get: (o, k) => o[k] || (M.clients.find(c => c.id === k) || {}).short || '' });
   const usedStem = {};
-  const projectName = (c, L) => { const tc = {}; L.forEach(r => tc[r.type] = (tc[r.type] || 0) + 1); const t = Object.entries(tc).sort((a, b) => b[1] - a[1])[0][0], k = c + t, i = usedStem[k] = (usedStem[k] ?? -1) + 1; return { name: `مشروع ${STEM[t][i % 3]} · ${SITE[c]}`, main: t }; };
+  const projectName = (c, L) => { const tc = {}; L.forEach(r => tc[r.type] = (tc[r.type] || 0) + 1); const t = Object.entries(tc).sort((a, b) => b[1] - a[1])[0][0], k = c + t, i = usedStem[k] = (usedStem[k] ?? -1) + 1; return { name: STEM[t] ? `مشروع ${STEM[t][i % 3]} · ${SITE[c]}` : `${(M.types.find(x => x.id === t) || {}).n || 'مشروع'} · ${SITE[c]}${i ? ' ' + (i + 1) : ''}`, main: t }; };
   const pairs = {};
   R.filter(r => r.supplier && r.st !== 'wait').forEach(r => (pairs[r.client + '|' + r.supplier] = pairs[r.client + '|' + r.supplier] || []).push(r));
   Object.entries(pairs).forEach(([k, L], i) => {
@@ -78,8 +81,8 @@
       springK: { offers: .08, asks: .06, serves: .06, kind: .006, cause: .03, hits: .01 },
       dashed: ['cause', 'hits'], far: ['kind'],
       radius: n => n.t === 'deal' ? Math.min(9, n.cnt * 1.2) : n.t === 'supplier' || n.t === 'client' ? Math.min(10, n.cnt / 4) : n.t === 'issue' ? Math.min(6, n.cnt * 1.5) : n.t === 'type' ? Math.min(6, n.cnt / 9) : 0,
-      time: { min: 1, max: 9, ticks: M.months.map(m => m.slice(0, 3)), out: m => MONTHS[m - 1], play: 'تشغيل نمو المشاريع شهرًا بشهر' },
-      since: n => n.t === 'deal' ? 'بدأ بأول طلب في ' + MONTHS[n.y - 1] : n.t === 'issue' ? 'بدأ في ' + MONTHS[n.y - 1] : 'منذ يناير',
+      time: { min: 1, max: NM, ticks: M.months.map(m => m.slice(0, 3)), out: m => MONTHS[m - 1], play: 'تشغيل نمو المشاريع شهرًا بشهر' },
+      since: n => n.t === 'deal' ? 'بدأ بأول طلب في ' + MONTHS[n.y - 1] : n.t === 'issue' ? 'بدأ في ' + MONTHS[n.y - 1] : 'منذ ' + MONTHS[0],
       scopeAll: 'كل العملاء والموردين',
       /* عند تحديد عميل أو مورد: تتنوّر مشاريعه والطرف المقابل في كل مشروع (بدون أنواع الطلبات حتى لا تتشتت) */
       focus: (n, u) => { const s = new Set([n.id, ...n.nb]); if (n.t === 'client' || n.t === 'supplier') [...n.nb].forEach(x => { const d = u.byId[x]; if (d.t === 'deal') d.nb.forEach(y => { const t = u.byId[y].t; if (t === 'client' || t === 'supplier' || t === 'issue') s.add(y); }); }); if (n.t === 'deal') [...n.nb].forEach(x => s.add(x)); return s; },
@@ -93,10 +96,10 @@
         return [
           { t: 'kpi', ti: 'العملاء', v: String(L.filter(n => n.t === 'client').length), d: '', n: 'يطلبون عبر المنصة', ic: 'users' },
           { t: 'kpi', ti: 'الموردون', v: String(L.filter(n => n.t === 'supplier').length), d: '', n: 'يلبّون الطلبات', ic: 'briefcase' },
-          { t: 'kpi', ti: 'المشاريع', v: String(D.length), d: '+5', g: true, n: 'بين عملاء وموردين', ic: 'share' },
-          { t: 'kpi', ti: 'الطلبات المرساة', v: String(sum('cnt')), d: '+14%', g: true, n: sar(sum('val')) + ' ر.س', ic: 'file' },
-          { t: 'kpi', ti: 'متأخرة الآن', v: String(sum('late')), d: '+2', g: false, n: `${stc('prog')} قيد التنفيذ`, ic: 'bell', hl: 1 },
-          { t: 'kpi', ti: 'مكتملة في الموعد', v: (fin ? Math.round(on / fin * 100) : 0) + '%', d: '+3 نقاط', g: true, n: `من ${fin} مكتملة`, ic: 'check' }
+          { t: 'kpi', ti: 'المشاريع', v: String(D.length), d: '', n: 'بين عملاء وموردين', ic: 'share' },
+          { t: 'kpi', ti: 'الطلبات المرساة', v: String(sum('cnt')), d: '', n: sar(sum('val')) + ' ر.س', ic: 'file' },
+          { t: 'kpi', ti: 'متأخرة الآن', v: String(sum('late')), d: '', n: `${stc('prog')} قيد التنفيذ`, ic: 'bell', hl: 1 },
+          { t: 'kpi', ti: 'مكتملة في الموعد', v: (fin ? Math.round(on / fin * 100) : 0) + '%', d: '', n: `من ${fin} مكتملة`, ic: 'check' }
         ];
       },
       issueTitle: 'التأخيرات حسب المورد', issueVal: n => n.cnt, issueFmt: n => String(n.cnt),
@@ -130,6 +133,7 @@
   const lateDeals = deals.filter(d => d.late), lateCl = {}; lateDeals.forEach(d => edges.filter(e => e.b === d.id && e.r === 'asks').forEach(e => lateCl[e.a] = (lateCl[e.a] || 0) + d.late));
   const wc = Object.entries(lateCl).sort((a, b) => b[1] - a[1])[0];
   const supsOf = c => edges.filter(e => e.a === c && e.r === 'asks').map(e => edges.find(x => x.a === e.b && x.r === 'serves').b);
+  try {
   G.asks = [
     { q: 'أي الموردين يخدمون أكبر عدد من العملاء؟', ids: [reach.id, ...edges.filter(e => e.b === reach.id && e.r === 'serves').map(e => e.a), ...edges.filter(e => e.r === 'asks' && edges.some(x => x.a === e.b && x.b === reach.id)).map(e => e.a)], a: `«${reach.n}» يخدم ${reach.nCl} عملاء بـ${pl(reach.cnt, 'طلبات', 'طلبًا')}، والتزامه بالمواعيد ${reach.onTime ?? '—'}%.` },
     { q: 'أين تتركز الطلبات المتأخرة؟', ids: [...iss.map(n => n.id), ...lateDeals.map(d => d.id), ...iss.map(n => edges.find(e => e.a === n.id && e.r === 'cause').b)], a: wi ? `${pl(iss.reduce((a, n) => a + n.cnt, 0), 'طلبات', 'طلبًا')} متأخرة الآن لدى ${pl(iss.length, 'موردين', 'موردًا', 'مورد واحد', 'موردين')}، أكثرها «${wi.n}» (${wi.cnt}). والعميل الأكثر تأثرًا «${cls.find(c => c.id === wc[0]).n}» (${wc[1]}).` : 'لا توجد طلبات متأخرة.' },
@@ -137,7 +141,11 @@
     { q: 'أي العملاء يعتمدون على مورد واحد أكثر من غيره؟', ids: (() => { const c = [...cls].sort((a, b) => Math.max(...deals.filter(d => edges.some(e => e.a === b.id && e.b === d.id)).map(d => d.cnt / b.cnt)) - Math.max(...deals.filter(d => edges.some(e => e.a === a.id && e.b === d.id)).map(d => d.cnt / a.cnt)))[0]; return [c.id, ...supsOf(c.id), ...edges.filter(e => e.a === c.id).map(e => e.b)]; })(),
       a: (() => { let best = null; cls.forEach(c => deals.filter(d => edges.some(e => e.a === c.id && e.b === d.id)).forEach(d => { const r = d.cnt / c.cnt; if (!best || r > best.r) best = { c, d, r }; })); return `«${best.c.n}» يعتمد على مورد واحد («${best.d.supplier}» في ${best.d.n}) في ${Math.round(best.r * 100)}% من طلباته المرساة، وهذا تركّز يستحق تنويع الموردين.`; })() }
   ];
+  } catch { G.asks = []; }
 
+  return G;
+};
+  if (!window.JEEM_MARKET) return;
   window.JEEM_NETWORK_LIBRARY = window.JEEM_NETWORK_LIBRARY || [];
-  window.JEEM_NETWORK_LIBRARY.push(Object.assign({ id: 'client-supplier-network' }, G));
+  window.JEEM_NETWORK_LIBRARY.push(Object.assign({ id: 'client-supplier-network' }, window.JEEM_CS_NET_BUILD(window.JEEM_MARKET)));
 })();

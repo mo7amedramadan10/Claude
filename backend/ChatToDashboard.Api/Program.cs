@@ -161,26 +161,14 @@ builder.Services.AddSingleton<ChatToDashboard.Api.Analyst.AnalystStore>();
 builder.Services.AddSingleton<ChatToDashboard.Api.Graph.GraphStore>();
 builder.Services.AddSingleton<LiveChannelHub>();
 
-// Interactive (RenderKind) templates' real-data providers — see Interactive/
-// InteractiveDataModels.cs. Stubs for the 5 pre-existing network/workflow/marketplace
-// templates (their real per-project SQL mapping isn't part of this task's assigned scope,
-// §4.16-§4.24 — see StubInteractiveDataProvider's own doc comment); §4.16+ templates get
-// their own real IInteractiveDataProvider registered here as each is built.
-builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider>(
-    new ChatToDashboard.Api.Interactive.StubInteractiveDataProvider("policy-network",
-        new[] { "اللوائح والأنظمة", "الجهات والمنصات", "الشكاوى" }));
-builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider>(
-    new ChatToDashboard.Api.Interactive.StubInteractiveDataProvider("procurement-network",
-        new[] { "طلبات الشراء", "الموردون", "أوامر الشراء" }));
-builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider>(
-    new ChatToDashboard.Api.Interactive.StubInteractiveDataProvider("client-supplier-network",
-        new[] { "العملاء", "الموردون", "المشاريع المشتركة" }));
-builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider>(
-    new ChatToDashboard.Api.Interactive.StubInteractiveDataProvider("procurement-workflow",
-        new[] { "أحداث مراحل الطلبات", "مدة الخدمة لكل مرحلة" }));
-builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider>(
-    new ChatToDashboard.Api.Interactive.StubInteractiveDataProvider("procurement-marketplace",
-        new[] { "طلبات المنصة", "العملاء", "الموردون" }));
+// Interactive (RenderKind) templates' real-data providers — see Interactive/InteractiveDataModels.cs.
+// النماذج الخمسة الأولى (الشبكات الثلاث، سير عمل المشتريات، منصة المشتريات) صار لها موفّرون حقيقيون بعقود بيانات
+// (Interactive/ProcurementSuiteDataProviders.cs) بدل الموفّر الفارغ، فتعمل لوحتها وصفحة بياناتها كباقي النماذج التفاعلية.
+builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.PolicyNetworkDataProvider>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.ProcurementNetworkDataProvider>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.ClientSupplierNetworkDataProvider>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.ProcurementWorkflowDataProvider>();
+builder.Services.AddSingleton<ChatToDashboard.Api.Interactive.IInteractiveDataProvider, ChatToDashboard.Api.Interactive.ProcurementMarketplaceDataProvider>();
 // Real SQL matching (§4.16-4.21 Phase-1 templates) — see InteractiveContractMatcher.cs
 // (LLM-assisted logical->real table/column matching, re-verified against the project's own
 // catalog before trusting it). Converted one at a time, starting with the simplest data

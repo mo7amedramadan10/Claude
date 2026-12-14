@@ -23,10 +23,12 @@
   const NS = 'http://www.w3.org/2000/svg', mk = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ST = Object.fromEntries(W.stages.map(s => [s.id, s])), TERM = Object.fromEntries(W.terminals.map(t => [t.id, t]));
+  /* مرحلة التوريد التي يُقاس عليها التزام الموردين: من البيانات (deliveryStage) وإلا S8 كما في المعاينة، وإلا آخر مرحلة */
+  const DS = W.deliveryStage && ST[W.deliveryStage] ? W.deliveryStage : ST.S8 ? 'S8' : W.stages[W.stages.length - 1].id;
   const CL = Object.fromEntries(W.clients.map(c => [c.id, c])), SU = Object.fromEntries(W.suppliers.map(s => [s.id, s]));
   const RQ = Object.fromEntries(W.requests.map(r => [r.id, r]));
   const STATUS = { ok: { n: 'ضمن المدة', icon: 'check', shape: 'circle' }, warn: { n: 'معرض للتأخر', icon: 'clock', shape: 'square' }, bad: { n: 'متجاوز للمدة', icon: 'x', shape: 'diamond' } };
-  const dayLabel = d => { const m = Math.min(8, Math.floor(d / 30.4)); return `${Math.round(d - m * 30.4) + 1} ${W.months[m]}`; };
+  const dayLabel = d => { const m = Math.max(0, Math.min(W.months.length - 1, Math.floor(d / 30.4))); return `${Math.max(1, Math.round(d - m * 30.4) + 1)} ${W.months[m]}`; };
   const CW = 168, CH = 112;
   /* جمع العدد العربي: 3–10 بالجمع، وغير ذلك بالمفرد المنصوب */
   const pl = (n, few, many, one, two) => n === 1 && one ? one : n === 2 && two ? two : `${n} ${n >= 3 && n <= 10 ? few : many}`;
@@ -228,7 +230,7 @@
   }
   function supStats(id) {
     const mine = W.requests.filter(r => r.supplier === id && inScope(r)); let n = 0, ok = 0, active = 0, late = [];
-    mine.forEach(r => { let f = r.start; r.visits.forEach(([s, d]) => { if (s === 'S8') { if (f + d <= S.t) { n++; if (d <= ST.S8.sla) ok++; else late.push({ r, d }); } else if (f <= S.t) active++; } f += d; }); });
+    mine.forEach(r => { let f = r.start; r.visits.forEach(([s, d]) => { if (s === DS) { if (f + d <= S.t) { n++; if (d <= ST[DS].sla) ok++; else late.push({ r, d }); } else if (f <= S.t) active++; } f += d; }); });
     return { n, ok, active, pct: n ? Math.round(ok / n * 100) : 0, late, mine };
   }
 
@@ -254,11 +256,11 @@
     const rew = W.requests.filter(r => inScope(r) && r.start <= S.t), rw = rew.filter(r => new Set(r.visits.map(v => v[0])).size < r.visits.length).length;
     const w = [
       { t: 'kpi', ti: 'قيد التنفيذ', v: String(act.length), d: '', n: `${ok} ضمن المدة`, ic: 'layers' },
-      { t: 'kpi', ti: 'متجاوزة للمدة الآن', v: String(bad), d: '+3', g: false, n: act.length ? `${Math.round(bad / act.length * 100)}% من المفتوحة` : '', ic: 'bell', hl: 1 },
-      { t: 'kpi', ti: 'المكتملة في الموعد', v: onTime + '%', d: '+4 نقاط', g: true, n: `من ${done.length} طلبًا مكتملًا`, ic: 'check' },
-      { t: 'kpi', ti: 'متوسط زمن الدورة', v: nf(cyc), u: 'يومًا', d: '-6', g: true, n: 'من الاستلام للإغلاق', ic: 'clock' },
+      { t: 'kpi', ti: 'متجاوزة للمدة الآن', v: String(bad), d: '', n: act.length ? `${Math.round(bad / act.length * 100)}% من المفتوحة` : '', ic: 'bell', hl: 1 },
+      { t: 'kpi', ti: 'المكتملة في الموعد', v: onTime + '%', d: '', n: `من ${done.length} طلبًا مكتملًا`, ic: 'check' },
+      { t: 'kpi', ti: 'متوسط زمن الدورة', v: nf(cyc), u: 'يومًا', d: '', n: 'من الاستلام للإغلاق', ic: 'clock' },
       { t: 'kpi', ti: 'عنق الزجاجة', v: per.s.n, d: '', n: `الفعلي ${nf(per.r * 100)}% من المدة`, ic: 'filter' },
-      { t: 'kpi', ti: 'نسبة الإعادة', v: (rew.length ? Math.round(rw / rew.length * 100) : 0) + '%', d: '-2 نقطة', g: true, n: 'طلبات أُعيدت لمرحلة سابقة', ic: 'history' }
+      { t: 'kpi', ti: 'نسبة الإعادة', v: (rew.length ? Math.round(rw / rew.length * 100) : 0) + '%', d: '', n: 'طلبات أُعيدت لمرحلة سابقة', ic: 'history' }
     ];
     $('#pgKpis').innerHTML = JR.renderPage({ id: 'wf' }, { n: 'k', w }, S.client + S.t);
   }
@@ -300,8 +302,8 @@
       P.innerHTML = head(`${ic('users')}عميل`, c.n, '') + `<div class="pg-stats"><div><small>مفتوحة</small><b class="num">${mine.length}</b></div><div><small>متجاوزة</small><b class="num">${mine.filter(x => x.a.st === 'bad').length}</b></div><div><small>مكتملة في الموعد</small><b class="num">${on}%</b></div></div>
         <h3 class="pg-p-sec">طلباته المفتوحة</h3><ul class="wf-reqs">${mine.map(reqRow).join('') || '<li class="muted">لا توجد طلبات مفتوحة.</li>'}</ul>`;
     } else if (k === 'sup') {
-      const v = SU[S.sel.id], st = supStats(v.id), act8 = act.filter(x => x.r.supplier === v.id && x.a.stage === 'S8');
-      P.innerHTML = head(`${ic('briefcase')}مورد`, v.n, `مدة التوريد المستهدفة ${ST.S8.sla} يومًا`) + `<div class="pg-stats"><div><small>قيد التوريد</small><b class="num">${st.active}</b></div><div><small>تسليمات مكتملة</small><b class="num">${st.n}</b></div><div><small>في الموعد</small><b class="num">${st.pct}%</b></div></div>
+      const v = SU[S.sel.id], st = supStats(v.id), act8 = act.filter(x => x.r.supplier === v.id && x.a.stage === DS);
+      P.innerHTML = head(`${ic('briefcase')}مورد`, v.n, `مدة التوريد المستهدفة ${ST[DS].sla} يومًا`) + `<div class="pg-stats"><div><small>قيد التوريد</small><b class="num">${st.active}</b></div><div><small>تسليمات مكتملة</small><b class="num">${st.n}</b></div><div><small>في الموعد</small><b class="num">${st.pct}%</b></div></div>
         <h3 class="pg-p-sec">قيد التوريد الآن</h3><ul class="wf-reqs">${act8.map(reqRow).join('') || '<li class="muted">لا توجد توريدات جارية.</li>'}</ul>
         <h3 class="pg-p-sec">تسليمات متأخرة سابقة</h3><ul class="wf-why">${st.late.map(l => `<li><button type="button" class="link" data-req="${l.r.id}">${esc(l.r.n)}</button> · ${nf(l.d)} يومًا</li>`).join('') || '<li class="muted">لا يوجد.</li>'}</ul>`;
     } else if (k === 'flow') {
@@ -319,7 +321,7 @@
     const sups = W.suppliers.map(v => ({ v, st: supStats(v.id) })).filter(x => x.st.n).sort((a, b) => a.st.pct - b.st.pct);
     const w = [
       { t: 'bullet', ti: 'الوقت الفعلي مقابل مدة الخدمة لكل مرحلة', su: `متوسط الأيام للمراحل المكتملة حتى ${dayLabel(S.t)} · الخط = المدة المستهدفة`, it: per.map(p => [p.s.n, p.avg, p.s.sla, p.s.id]), risk: W.risk, sp: 6 },
-      { t: 'hbars', ti: 'التزام الموردين بمدة التوريد', su: `نسبة التسليمات خلال ${ST.S8.sla} يومًا`, x: sups.length ? sups.map(x => x.v.short) : ['لا تسليمات بعد'], vals: sups.length ? sups.map(x => x.st.pct) : [0], k: 'pct', ns: 1, tg: 80, sp: 6 },
+      { t: 'hbars', ti: 'التزام الموردين بمدة التوريد', su: `نسبة التسليمات خلال ${ST[DS].sla} يومًا`, x: sups.length ? sups.map(x => x.v.short) : ['لا تسليمات بعد'], vals: sups.length ? sups.map(x => x.st.pct) : [0], k: 'pct', ns: 1, tg: 80, sp: 6 },
       { t: 'hbars', ti: 'الطلبات المتجاوزة للمدة حسب العميل', su: 'المفتوحة الآن', x: clients.map(c => c.short), vals: clients.map(c => act.filter(x => x.r.client === c.id && x.a.st === 'bad').length), ns: 1, sp: 4 },
       late.length
         ? { t: 'table', ti: 'الطلبات المتجاوزة للمدة الآن', su: 'مرتبة بنسبة التجاوز', rows: late.map(x => x.r.n), c: [['الطلب', 'l'], ['الرقم', 'id'], ['العميل', 'l'], ['المرحلة', 'l'], ['الأيام', 'n'], ['المدة', 'n'], ['الحالة', 'st']], sts: [[STATUS.bad.n, 'bad']], vals: late.map(x => [null, x.r.code, CL[x.r.client].short, ST[x.a.stage].n, nf(x.a.inDays, 1), ST[x.a.stage].sla, STATUS.bad.n]), n: late.length, sp: 8 }
@@ -431,7 +433,7 @@
       const L = W.suppliers.map(v => ({ v, s: supStats(v.id) })).filter(x => x.s.n).sort((p, q2) => p.s.pct - q2.s.pct), w0 = L[0];
       if (!w0) return say('لا توجد تسليمات مكتملة بعد.');
       select({ k: 'sup', id: w0.v.id });
-      say(`الأقل التزامًا «${w0.v.n}»: ${w0.s.pct}% فقط من تسليماته خلال ${ST.S8.sla} يومًا، ولديه ${pl(w0.s.active, 'توريدات', 'توريدًا', 'توريد واحد', 'توريدان')} جارية. يليه «${L[1] ? L[1].v.short : '—'}» (${L[1] ? L[1].s.pct : 0}%).`);
+      say(`الأقل التزامًا «${w0.v.n}»: ${w0.s.pct}% فقط من تسليماته خلال ${ST[DS].sla} يومًا، ولديه ${pl(w0.s.active, 'توريدات', 'توريدًا', 'توريد واحد', 'توريدان')} جارية. يليه «${L[1] ? L[1].v.short : '—'}» (${L[1] ? L[1].s.pct : 0}%).`);
     } else if (a.kind === 'client') {
       const L = W.clients.map(c => ({ c, n: act.filter(x => x.r.client === c.id && x.a.st === 'bad').length, o: act.filter(x => x.r.client === c.id).length })).sort((p, q2) => q2.n - p.n), c0 = L[0];
       select({ k: 'client', id: c0.c.id });

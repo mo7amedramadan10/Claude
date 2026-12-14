@@ -64,20 +64,47 @@
     ['K8', 'تجاوز مدة الدراسة الفنية', 'الدراسة الفنية تجاوزت مدة مستوى الخدمة (14 يومًا).', 8, ['R05', 'R14'], null]
   ];
 
+  /* بيانات المعاينة التوضيحية بالشكل نفسه الذي يعيده موفّر البيانات الحقيقي (ProcurementNetworkDataProvider) */
+  const DEMO = {
+    months: MONTHS, clients, cats, suppliers,
+    requests: R.map(([id, n, c, g, v, st, age, y, offers, win], i) => ({ id, n, code: 'PR-' + (2040 + i), client: c, cat: g, v, st, age, y, offers, win, pri: i % 3 ? 'اعتيادي' : 'مستعجل',
+      po: win ? { id: 'P' + id.slice(1), n: 'أمر شراء PO-' + (5100 + i), v: Math.round(v * (.86 + (i % 5) * .03)), done: st === 'done' ? 100 : 30 + (i * 13) % 60 } : null })),
+    issues: K.map(([id, n, d, y, reqs, by]) => ({ id, n, d, y, reqs, by: [].concat(by || []) })),
+    frames: [{ id: 'PF1', n: 'اتفاقية إطارية للمستهلكات الطبية', d: 'اتفاقية سنوية بأسعار ثابتة يطلب منها التجمع حسب الحاجة.', y: 1, v: 3800000, done: 64, client: 'C1', supplier: 'S2', cat: 'G6' }],
+    hubPos: { C1: [-380, -200], C2: [380, -200], C3: [-380, 230], C4: [380, 230] },
+    hubLabel: c => c.n.replace('الهيئة الملكية لمدينة الرياض', 'الهيئة الملكية').replace('تجمع الرياض الصحي الأول', 'التجمع الصحي الأول'),
+    asks: [
+      { q: 'أي العملاء لديهم أكثر طلبات متعثرة؟', ids: ['C1', 'R01', 'R02', 'R03', 'R05', 'R06', 'K1', 'K2', 'K4', 'K5', 'K7'], a: 'تجمع الرياض الصحي الأول لديه 5 طلبات متعثرة أو متأثرة بتعثر بقيمة 11.7 م ر.س، أقدمها أجهزة التنفس الصناعي (96 يومًا) بسبب مواصفات غير مكتملة ورفض فني للعينات.' },
+      { q: 'ما الطلبات العالقة بانتظار الاعتماد المالي؟', ids: ['K1', 'R03', 'R12', 'R18', 'C1', 'C3', 'C4'], a: '3 طلبات بقيمة 8.5 م ر.س بانتظار الاعتماد منذ 44 إلى 58 يومًا، أكبرها تجهيز مختبر الذكاء الاصطناعي لجامعة الملك سعود.' },
+      { q: 'أي الموردين يتأخرون في التوريد؟', ids: ['K4', 'S9', 'S6', 'R02', 'R07', 'P02', 'P07', 'C1', 'C2'], a: 'أمرا شراء تأخرا في التوريد: مستهلكات غسيل الكلى مع شركة المستهلكات الوطنية (التزام 69%)، وصيانة الحدائق مع مؤسسة الخليج للتشغيل (77%).' },
+      { q: 'طلبات جامعة الملك سعود وحالتها', ids: ['C3', 'R11', 'R12', 'R13', 'R14', 'P11', 'S3', 'S4', 'S7', 'K6'], a: 'للجامعة 4 طلبات بقيمة 12.7 م ر.س: طلب مُرسى، وطلب بانتظار الاعتماد، وطلب مطروح، وطلب قيد الدراسة الفنية. طلبا المختبر والخوادم مهددان بتجاوز الميزانية.' }
+    ],
+  };
+
+/* JEEM_PROC_NET_BUILD(D): تبني الشبكة من بيانات الطلبات — التوضيحية (DEMO) أو الحقيقية من موفّر البيانات في app.js. */
+function build(D) {
+  const MONTHS = D.months, NM = Math.max(1, MONTHS.length), clients = D.clients, cats = D.cats, suppliers = D.suppliers;
+  const nx = y => Math.min(NM, y + 1);
   const nodes = [], edges = [];
-  clients.forEach(c => nodes.push({ id: c.id, t: 'client', n: c.n, d: c.d, y: 1, s: c.s, sla: c.sla }));
+  clients.forEach(c => nodes.push({ id: c.id, t: 'client', n: c.n, d: c.d || 'جهة تقدّم طلبات الشراء.', y: 1, s: c.s || 0, sla: c.sla }));
   cats.forEach(c => nodes.push({ id: c.id, t: 'category', n: c.n, d: 'فئة مشتريات يُصنَّف تحتها الطلب.', y: 1 }));
-  suppliers.forEach(s => { nodes.push({ id: s.id, t: 'supplier', n: s.n, d: 'مورد مؤهل في فئات: ' + s.g.map(g => cats.find(c => c.id === g).n).join('، ') + '.', y: 1, s: s.s, sla: s.sla });  });
-  R.forEach(([id, n, c, g, v, st, age, y, offers, win], i) => {
-    nodes.push({ id, t: 'request', n, code: 'PR-' + (2040 + i), d: `طلب ${['مستعجل', 'اعتيادي'][i % 3 ? 1 : 0]} من «${clients.find(x => x.id === c).n}» بقيمة تقديرية ${v.toLocaleString('en-US')} ر.س.`, y, v, st, age });
-    edges.push({ a: c, b: id, r: 'req' }, { a: id, b: g, r: 'cat' });
-    offers.forEach(s => edges.push({ a: s, b: id, r: 'offer', y: Math.min(9, y + 1) }));
-    if (win) { const po = 'P' + id.slice(1); nodes.push({ id: po, t: 'po', n: 'أمر شراء PO-' + (5100 + i), d: `صادر لطلب «${n}» مع «${suppliers.find(x => x.id === win).n}».`, y: Math.min(9, y + 1), v: Math.round(v * (.86 + (i % 5) * .03)), done: st === 'done' ? 100 : 30 + (i * 13) % 60 }); edges.push({ a: id, b: po, r: 'award', y: Math.min(9, y + 1) }, { a: po, b: win, r: 'with', y: Math.min(9, y + 1) }); }
+  suppliers.forEach(s => { nodes.push({ id: s.id, t: 'supplier', n: s.n, d: (s.g || []).length ? 'مورد في فئات: ' + s.g.map(g => (cats.find(c => c.id === g) || {}).n).filter(Boolean).join('، ') + '.' : 'مورد.', y: 1, s: s.s || 0, sla: s.sla }); });
+  D.requests.forEach(q => {
+    const cl = clients.find(x => x.id === q.client) || { n: '' };
+    nodes.push({ id: q.id, t: 'request', n: q.n, code: q.code, d: `طلب ${q.pri || 'اعتيادي'} من «${cl.n}»${q.v ? ` بقيمة تقديرية ${Number(q.v).toLocaleString('en-US')} ر.س` : ''}.`, y: q.y, v: q.v || 0, st: q.st, age: q.age });
+    edges.push({ a: q.client, b: q.id, r: 'req' }, { a: q.id, b: q.cat, r: 'cat' });
+    (q.offers || []).forEach(s => edges.push({ a: s, b: q.id, r: 'offer', y: nx(q.y) }));
+    if (q.po && q.win) {
+      const po = q.po.id || 'P' + q.id.slice(1), sup = suppliers.find(x => x.id === q.win) || { n: '' };
+      nodes.push({ id: po, t: 'po', n: q.po.n, d: `صادر لطلب «${q.n}» مع «${sup.n}».`, y: nx(q.y), v: q.po.v || 0, done: q.po.done || 0 });
+      edges.push({ a: q.id, b: po, r: 'award', y: nx(q.y) }, { a: po, b: q.win, r: 'with', y: nx(q.y) });
+    }
   });
-  K.forEach(([id, n, d, y, reqs, by]) => { nodes.push({ id, t: 'issue', n, d, y }); reqs.forEach(r => edges.push({ a: id, b: r, r: 'hits', y })); [].concat(by || []).forEach(b => edges.push({ a: id, b, r: 'cause', y })); });
-  /* اتفاقية إطارية للمستهلكات مع التجمع الصحي */
-  nodes.push({ id: 'PF1', t: 'po', n: 'اتفاقية إطارية للمستهلكات الطبية', d: 'اتفاقية سنوية بأسعار ثابتة يطلب منها التجمع حسب الحاجة.', y: 1, v: 3800000, done: 64 });
-  edges.push({ a: 'C1', b: 'PF1', r: 'frame' }, { a: 'PF1', b: 'S2', r: 'with' }, { a: 'PF1', b: 'G6', r: 'cat' });
+  (D.issues || []).forEach(k => { nodes.push({ id: k.id, t: 'issue', n: k.n, d: k.d, y: k.y }); k.reqs.forEach(r => edges.push({ a: k.id, b: r, r: 'hits', y: k.y })); (k.by || []).forEach(b => edges.push({ a: k.id, b, r: 'cause', y: k.y })); });
+  (D.frames || []).forEach(f => { nodes.push({ id: f.id, t: 'po', n: f.n, d: f.d, y: f.y, v: f.v, done: f.done }); edges.push({ a: f.client, b: f.id, r: 'frame' }, { a: f.id, b: f.supplier, r: 'with' }, { a: f.id, b: f.cat, r: 'cat' }); });
+  /* مواضع العملاء (المحاور) على دائرة إن لم تُحدَّد */
+  const hubPos = D.hubPos || Object.fromEntries(clients.map((c, i) => { const a = i / Math.max(1, clients.length) * Math.PI * 2 - Math.PI / 2; return [c.id, [Math.round(Math.cos(a) * 400), Math.round(Math.sin(a) * 260)]]; }));
+  const hubLabel = D.hubLabel || (c => c.n.length > 24 ? c.n.slice(0, 22) + '…' : c.n);
 
   const reqsOf = (n, u) => n.t === 'request' ? [n] : [...n.nb].map(x => u.byId[x]).filter(o => o.t === 'request' && u.vis(o));
   const sumV = L => L.reduce((a, r) => a + r.v, 0);
@@ -95,22 +122,17 @@
     },
     rels: { req: 'قدّم طلب', cat: 'ضمن فئة', offer: 'قدّم عرضًا لـ', award: 'صدر عنه', with: 'مع المورد', frame: 'اتفاقية إطارية', hits: 'يعطّل', cause: 'بسبب', serves: 'مؤهل في فئة' },
     nodes, edges,
-    asks: [
-      { q: 'أي العملاء لديهم أكثر طلبات متعثرة؟', ids: ['C1', 'R01', 'R02', 'R03', 'R05', 'R06', 'K1', 'K2', 'K4', 'K5', 'K7'], a: 'تجمع الرياض الصحي الأول لديه 5 طلبات متعثرة أو متأثرة بتعثر بقيمة 11.7 م ر.س، أقدمها أجهزة التنفس الصناعي (96 يومًا) بسبب مواصفات غير مكتملة ورفض فني للعينات.' },
-      { q: 'ما الطلبات العالقة بانتظار الاعتماد المالي؟', ids: ['K1', 'R03', 'R12', 'R18', 'C1', 'C3', 'C4'], a: '3 طلبات بقيمة 8.5 م ر.س بانتظار الاعتماد منذ 44 إلى 58 يومًا، أكبرها تجهيز مختبر الذكاء الاصطناعي لجامعة الملك سعود.' },
-      { q: 'أي الموردين يتأخرون في التوريد؟', ids: ['K4', 'S9', 'S6', 'R02', 'R07', 'P02', 'P07', 'C1', 'C2'], a: 'أمرا شراء تأخرا في التوريد: مستهلكات غسيل الكلى مع شركة المستهلكات الوطنية (التزام 69%)، وصيانة الحدائق مع مؤسسة الخليج للتشغيل (77%).' },
-      { q: 'طلبات جامعة الملك سعود وحالتها', ids: ['C3', 'R11', 'R12', 'R13', 'R14', 'P11', 'S3', 'S4', 'S7', 'K6'], a: 'للجامعة 4 طلبات بقيمة 12.7 م ر.س: طلب مُرسى، وطلب بانتظار الاعتماد، وطلب مطروح، وطلب قيد الدراسة الفنية. طلبا المختبر والخوادم مهددان بتجاوز الميزانية.' }
-    ],
+    asks: D.asks || [],
     cfg: {
       hub: 'client', issue: 'issue',
-      hubs: clients.map(c => ({ id: c.id, label: c.n.replace('الهيئة الملكية لمدينة الرياض', 'الهيئة الملكية').replace('تجمع الرياض الصحي الأول', 'التجمع الصحي الأول') })), hubsAll: 'كل العملاء',
-      hubPos: { C1: [-380, -200], C2: [380, -200], C3: [-380, 230], C4: [380, 230] }, anchor: .06,
+      hubs: clients.map(c => ({ id: c.id, label: hubLabel(c) })), hubsAll: 'كل العملاء',
+      hubPos, anchor: .06,
       springs: { req: 120, cat: 150, offer: 130, award: 70, with: 110, hits: 95, cause: 170, serves: 150, frame: 90 },
       springK: { req: .09, cat: .012, offer: .02, cause: .015 },
       dashed: ['hits', 'cause'], far: ['serves'],
       radius: n => n.t === 'request' ? Math.min(7, n.v / 9e5) : n.t === 'supplier' ? Math.min(5, n.deg * .6) : 0,
-      time: { min: 1, max: 9, ticks: MONTHS.map(m => m.slice(0, 3)), out: m => MONTHS[m - 1], play: 'تشغيل تدفق الطلبات شهرًا بشهر' },
-      since: n => n.t === 'request' ? `${n.code} · ${MONTHS[n.y - 1]}` : n.t === 'issue' ? 'رُصد في ' + MONTHS[n.y - 1] : 'منذ يناير',
+      time: { min: 1, max: NM, ticks: MONTHS.map(m => m.slice(0, 3)), out: m => MONTHS[m - 1], play: 'تشغيل تدفق الطلبات شهرًا بشهر' },
+      since: n => n.t === 'request' ? `${n.code} · ${MONTHS[n.y - 1]}` : n.t === 'issue' ? 'رُصد في ' + MONTHS[n.y - 1] : 'منذ ' + MONTHS[0],
       scopeAll: 'كل العملاء والطلبات',
       /* نطاق المؤشرات عند تحديد عقدة: العقدة وجيرانها، ولعميل: طلباته فقط وما يرتبط بها مباشرة */
       scope: (n, u) => { const s = new Set([n.id, ...n.nb]); if (n.t === 'client') [...n.nb].map(x => u.byId[x]).filter(o => o.t === 'request').forEach(r => r.nb.forEach(x => { if (u.byId[x].t !== 'client') s.add(x); })); return s; },
@@ -127,12 +149,12 @@
         const age = open.length ? Math.round(open.reduce((a, r) => a + r.age, 0) / open.length) : 0;
         const sat = cl.length ? Math.round(cl.reduce((a, n) => a + n.s, 0) / cl.length) : 0;
         return [
-          { t: 'kpi', ti: 'الطلبات المفتوحة', v: String(open.length), d: '+3', g: false, n: `من ${R.length} طلبًا`, ic: 'file' },
-          { t: 'kpi', ti: 'قيمة الطلبات المفتوحة', v: sar(sumV(open)), u: 'ر.س', d: '+12.6%', g: true, ic: 'wallet' },
-          { t: 'kpi', ti: 'الطلبات المتعثرة', v: String(stuck.length), d: '+2', g: false, n: `${sar(sumV(stuck))} ر.س معرضة للتأخير`, ic: 'bell', hl: 1 },
-          { t: 'kpi', ti: 'متوسط عمر الطلب المفتوح', v: String(age), u: 'يومًا', d: '-4', g: true, ic: 'clock' },
-          { t: 'kpi', ti: 'الالتزام بمدة الخدمة', v: (sla || 81) + '%', d: '+2.4 نقطة', g: true, n: 'المستهدف 85%', ic: 'target' },
-          { t: 'kpi', ti: 'صافي رضا العملاء', v: (sat > 0 ? '+' : '') + sat, d: sat >= 0 ? '+5' : '-7', g: sat >= 0, n: 'من −100 إلى +100', ic: 'star' }
+          { t: 'kpi', ti: 'الطلبات المفتوحة', v: String(open.length), d: '', n: `من ${R.length} طلبًا`, ic: 'file' },
+          { t: 'kpi', ti: 'قيمة الطلبات المفتوحة', v: sar(sumV(open)), u: 'ر.س', d: '', ic: 'wallet' },
+          { t: 'kpi', ti: 'الطلبات المتعثرة', v: String(stuck.length), d: '', n: `${sar(sumV(stuck))} ر.س معرضة للتأخير`, ic: 'bell', hl: 1 },
+          { t: 'kpi', ti: 'متوسط عمر الطلب المفتوح', v: String(age), u: 'يومًا', d: '', ic: 'clock' },
+          { t: 'kpi', ti: 'الالتزام بمدة الخدمة', v: sla ? sla + '%' : '—', d: '', n: sla ? 'المستهدف 85%' : 'غير متاح في البيانات', ic: 'target' },
+          { t: 'kpi', ti: 'صافي رضا العملاء', v: (sat > 0 ? '+' : '') + sat, d: '', n: 'من −100 إلى +100', ic: 'star' }
         ];
       },
       issueTitle: 'التعثرات الأكثر تأثيرًا (بالقيمة)', issueVal: (n, u) => [...n.nb].map(x => u.byId[x]).filter(o => o.t === 'request').reduce((a, r) => a + r.v, 0),
@@ -152,13 +174,14 @@
         const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k]) => k);
         const rows = [...L].sort((a, b) => b.age - a.age).slice(0, 8);
         return [
-          { t: 'funnel', ti: 'مراحل الطلبات', su: nm, x: ['مقدَّمة', 'اجتازت الدراسة الفنية', 'معتمدة ماليًا', 'مُرساة', 'مُسلَّمة'], b: tot, int: 1, sp: 4 },
-          { t: 'line', ti: 'الطلبات الجديدة شهريًا', su: nm, x: MONTHS, b: Math.max(1, tot / 6), ly: 1, sp: 8 },
-          { t: 'hbars', ti: 'قيمة الطلبات حسب الفئة', su: nm, x: cats.length ? cats : ['لا توجد طلبات'], b: Math.max(4e5, sumV(L) / Math.max(1, cats.length) * 1.4), k: 'sar', sp: 5 },
-          { t: 'line', ti: 'الالتزام بمدة الخدمة شهريًا', su: 'المستهدف 85%', x: MONTHS, b: n && n.sla ? n.sla : 80, k: 'pct', vol: .04, tr: .006, tg: 85, sp: 7 },
+          /* كل الرسوم من الطلبات الظاهرة نفسها (لا أرقام مولَّدة) */
+          { t: 'funnel', ti: 'مراحل الطلبات', su: nm, x: ['مقدَّمة', 'اجتازت الدراسة الفنية', 'معتمدة ماليًا', 'مُرساة', 'مُسلَّمة'], vals: [L.length, L.filter(r => !['new', 'tech'].includes(r.st)).length, L.filter(r => ['rfq', 'award', 'done'].includes(r.st)).length, L.filter(r => ['award', 'done'].includes(r.st)).length, L.filter(r => r.st === 'done').length], int: 1, sp: 4 },
+          { t: 'line', ti: 'الطلبات الجديدة شهريًا', su: nm, x: MONTHS, vals: MONTHS.map((_, i) => L.filter(r => r.y === i + 1).length), sp: 8 },
+          { t: 'hbars', ti: 'قيمة الطلبات حسب الفئة', su: nm, x: cats.length ? cats : ['لا توجد طلبات'], vals: cats.length ? cats.map(k => byCat[k]) : [0], ns: 1, k: 'sar', sp: 5 },
+          { t: 'hbars', ti: 'الطلبات حسب الحالة', su: nm, x: Object.keys(ST).filter(k => L.some(r => r.st === k)).map(k => ST[k]), vals: Object.keys(ST).filter(k => L.some(r => r.st === k)).map(k => L.filter(r => r.st === k).length), ns: 1, sp: 7 },
           rows.length > 1
             ? { t: 'table', ti: 'الطلبات الأقدم عمرًا', su: nm, rows: rows.map(r => r.n), c: [['الطلب', 'l'], ['الرقم', 'id'], ['الحالة', 'st'], ['القيمة (ر.س)', 'sar'], ['العمر (يوم)', 'n'], ['التعثرات', 'n']], vals: rows.map(r => [null, r.code, ST[r.st], sar(r.v), r.age, [...r.nb].filter(x => u.byId[x].t === 'issue').length || '—']), sts: [...new Set(rows.map(r => r.st))].map(s => [ST[s], STONE[s]]), n: rows.length, sp: 12 }
-            : { t: 'donut', ti: 'توزيع وقت الطلب على المراحل', su: nm, x: ['الدراسة الفنية', 'الاعتماد المالي', 'الطرح والعروض', 'الترسية والتعاقد'], sp: 12 }
+            : { t: 'note', ti: 'الطلبات الأقدم عمرًا', su: nm, tx: [L.length ? `طلب واحد: «${L[0].n}» — ${ST[L[0].st]}، عمره ${L[0].age} يومًا.` : 'لا توجد طلبات ظاهرة.'], sp: 12 }
         ];
       },
       cols: [['الحالة', n => n.st ? ST[n.st] : '—'], ['القيمة (ر.س)', n => n.v ? sar(n.v) : '—'], ['العمر', n => n.age != null ? n.age + ' يومًا' : '—'], ['الالتزام بالمدة', n => n.sla ? n.sla + '%' : '—'], ['الشهر', n => MONTHS[n.y - 1]]],
@@ -171,6 +194,9 @@
     }
   };
 
+  return G;
+}
+  window.JEEM_PROC_NET_BUILD = build;
   window.JEEM_NETWORK_LIBRARY = window.JEEM_NETWORK_LIBRARY || [];
-  window.JEEM_NETWORK_LIBRARY.push(Object.assign({ id: 'procurement-network' }, G));
+  window.JEEM_NETWORK_LIBRARY.push(Object.assign({ id: 'procurement-network' }, build(DEMO)));
 })();

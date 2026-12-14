@@ -3030,7 +3030,7 @@ function renameDashboardPage(oldName, newName) {
 // built; network/workflow/marketplace are wired now so this path already works end to end
 // once each gets a real (non-stub) data provider on the backend.
 function interactiveNetworkSkeletonHtml(d) {
-  return `<main class="canvas pg-canvas" id="pgRoot">
+  return `<main class="canvas pg-canvas jr-host" id="pgRoot">
       <section class="pg-head">
         <div><div class="dg-title"><h1>${esc(d.name || '')}</h1></div><p>${esc(d.summary || '')}</p><span class="sr-only" id="pgScope"></span></div>
         <div class="pg-law" role="group" aria-label="اختر النظام"></div>
@@ -3076,7 +3076,7 @@ function interactiveNetworkSkeletonHtml(d) {
     </main>`;
 }
 function interactiveWorkflowSkeletonHtml(d) {
-  return `<main class="canvas pg-canvas" id="wfRoot">
+  return `<main class="canvas pg-canvas jr-host" id="wfRoot">
       <section class="pg-head">
         <div><div class="dg-title"><h1>${esc(d.name || '')}</h1></div><p>${esc(d.summary || '')}</p><span class="sr-only" id="pgScope"></span></div>
         <div class="pg-law" role="group" aria-label="اختر العميل"></div>
@@ -3114,7 +3114,7 @@ function interactiveWorkflowSkeletonHtml(d) {
     </main>`;
 }
 function interactiveMarketplaceSkeletonHtml(d) {
-  return `<main class="canvas pg-canvas" id="mkRoot">
+  return `<main class="canvas pg-canvas jr-host" id="mkRoot">
       <section class="pg-head">
         <div><div class="dg-title"><h1>${esc(d.name || '')}</h1></div><p>${esc(d.summary || '')}</p><span class="sr-only" id="pgScope"></span></div>
         <div class="pg-law" role="group" aria-label="اختر العميل"></div>
@@ -3678,6 +3678,23 @@ function applyInteractiveViewerGuard(isViewer) {
   }, true);
 }
 
+// بيانات الشبكة من موفّر البيانات الحقيقي ← كائن الشبكة الكامل الذي يرسمه المحرك (الأنواع والعلاقات والإعداد من ملفات المجال):
+// «العملاء والموردين» تُبنى من بيانات منصة المشتريات، و«طلبات الشراء» من الطلبات والتعثرات، و«الأنظمة واللوائح» عقد وعلاقات مباشرة.
+function interactiveNetworkG(templateId, data) {
+  if (templateId === 'client-supplier-network' && window.JEEM_CS_NET_BUILD) return window.JEEM_CS_NET_BUILD(Object.assign({ status: window.JEEM_MARKET?.status }, data));
+  if (templateId === 'procurement-network' && window.JEEM_PROC_NET_BUILD) return window.JEEM_PROC_NET_BUILD(data);
+  const CFG = window.JEEM_NETWORK_CONFIG;
+  if (!CFG || !data?.nodes) return data;
+  const years = data.nodes.map(n => n.y).filter(Boolean), min = Math.min(...years), max = Math.max(...years, min);
+  const ticks = []; for (let y = min; y <= max; y++) ticks.push(y);
+  const laws = data.nodes.filter(n => n.t === CFG.cfg.hub).slice(0, 8);
+  const hubPos = Object.fromEntries(laws.map((n, i) => { const a = i / Math.max(1, laws.length) * Math.PI * 2 - Math.PI / 2; return [n.id, laws.length === 1 ? [0, 0] : [Math.round(Math.cos(a) * 340), Math.round(Math.sin(a) * 200)]]; }));
+  return {
+    types: CFG.types, rels: CFG.rels, asks: [], nodes: data.nodes, edges: data.edges || [],
+    cfg: Object.assign({}, CFG.cfg, { hubs: laws.map(n => ({ id: n.id, label: n.n.length > 24 ? n.n.slice(0, 22) + '…' : n.n })), hubPos,
+      time: Object.assign({}, CFG.cfg.time, { min, max, ticks: ticks.length > 12 ? ticks.filter((_, i) => i % Math.ceil(ticks.length / 12) === 0) : ticks }) }),
+  };
+}
 async function mountInteractiveDashboard(d) {
   // دور المستخدم على اللوحة (وفي وضع التضمين من «اللوحات المنشورة» دائمًا «مشاهد»).
   applyInteractiveViewerGuard(state.dashboardRole === 'viewer');
@@ -3700,13 +3717,14 @@ async function mountInteractiveDashboard(d) {
   if (d.renderKind === 'network' && window.JEEM_NET_MOUNT) {
     el.dash.innerHTML = interactiveNetworkSkeletonHtml(d);
     window.JEEM_DRILL_INIT?.();
-    window.JEEM_NET_MOUNT(body.data);
+    window.JEEM_NET_MOUNT(interactiveNetworkG(d.templateId, body.data));
   } else if (d.renderKind === 'workflow' && window.JEEM_WORKFLOW_MOUNT) {
     el.dash.innerHTML = interactiveWorkflowSkeletonHtml(d);
     window.JEEM_WORKFLOW_MOUNT(body.data);
   } else if (d.renderKind === 'marketplace' && window.JEEM_MARKETPLACE_MOUNT) {
     el.dash.innerHTML = interactiveMarketplaceSkeletonHtml(d);
-    window.JEEM_MARKETPLACE_MOUNT(body.data);
+    // الحالات وأسئلة «اسأل جيم» مفردات ثابتة في المجال (marketplace-data.js)، والبيانات من الموفّر
+    window.JEEM_MARKETPLACE_MOUNT(Object.assign({ status: window.JEEM_MARKET?.status, asks: window.JEEM_MARKET?.asks || [] }, body.data));
   } else if (d.renderKind === 'warehouse' && window.JEEM_WAREHOUSE_MOUNT) {
     el.dash.innerHTML = interactiveWarehouseSkeletonHtml(d);
     window.JEEM_WAREHOUSE_MOUNT(el.dash.querySelector('#whRoot'), body.data, {
@@ -5402,7 +5420,7 @@ function openNetworkGalDemo(d) {
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج
       </button>
     </div>
-    <main class="canvas pg-canvas" id="pgRoot">
+    <main class="canvas pg-canvas jr-host" id="pgRoot">
       <section class="pg-head">
         <div>
           <div class="dg-title"><h1>${esc(d.name)}</h1></div>
@@ -5484,7 +5502,7 @@ function openWorkflowGalDemo(d) {
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج
       </button>
     </div>
-    <main class="canvas pg-canvas" id="wfRoot">
+    <main class="canvas pg-canvas jr-host" id="wfRoot">
       <section class="pg-head">
         <div>
           <div class="dg-title"><h1>${esc(d.name)}</h1></div>
@@ -5557,7 +5575,7 @@ function openMarketplaceGalDemo(d) {
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج
       </button>
     </div>
-    <main class="canvas pg-canvas" id="mkRoot">
+    <main class="canvas pg-canvas jr-host" id="mkRoot">
       <section class="pg-head">
         <div>
           <div class="dg-title"><h1>${esc(d.name)}</h1></div>
