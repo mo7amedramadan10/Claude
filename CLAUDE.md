@@ -3612,7 +3612,7 @@ naming policy تلقائية في السيريلايزر.
   `templates/dashboards/<db-…>/dashboard.json` (بطاقة الكتالوج + جداول صفحة البيانات + فلاتر + صفحات وعناصر بجمل T-SQL بصيغة `Templates/Contracts`
   + `sample` بأرقام توضيحية للمعاينة). **لا أرقام ولا أسماء من الصور.** مدقّق بنيوي بلا قاعدة بيانات `tools/dashboard-templates/validate.py`، ومثال
   مرجعي يمر عليه `tools/dashboard-templates/example/db-project-analytics/`.
-- **المحمِّل ✅ والدفعتان الأوليان (36 لوحة) مدموجتان** (2026-12-13): المجلدات تبقى في `templates/dashboards/` بجذر المستودع — مسار تسليم الثريد
+- **المحمِّل ✅ و120 لوحة مدموجة** (الدفعتان الأوليان 36 في 2026-12-13، والثالثة 84 في 2026-12-14): المجلدات تبقى في `templates/dashboards/` بجذر المستودع — مسار تسليم الثريد
   المستقلة كما هو (قرار المستخدم: لا تغيير عليها؛ ما يلزم يُعدَّل هنا)، فالدمج من `dashboards/batch-1` بلا تعارض. الـ csproj يضمّها `Content` بـ`Link`
   إلى `Templates/Dashboards/` في ناتج البناء والنشر (`DashboardTemplatesDir`)، والـ Dockerfile ينسخها إلى `/templates/dashboards/`). `Templates/DashboardFolderTemplates.cs` يقرأها عند
   أول استخدام: يتحقق (المعرّف = اسم المجلد بصيغة `db-…`، التصنيف والأنواع، عناوين فريدة في الصفحة، ثم `TemplateDataContracts.Validate`)، والمرفوض
@@ -3621,7 +3621,7 @@ naming policy تلقائية في السيريلايزر.
   (`build-from-template`) كأي نموذج له عقد. **المعاينة التوضيحية تُحمَّل عند الطلب**: الكتالوج يعيد `preview: true`، و`GET /api/templates/{id}/preview`
   يحوّل `sample` إلى بند بصيغة `dash-library.js` (`PreviewEntry`/`PreviewWidget`: kpi، bars/hbars، grouped/stacked، line/area، donut، funnel، ring،
   scatter، table؛ فلاتر نصية من القيم المعتمدة أو عيّنات العناصر؛ بلا SQL)، و`openDashGalDemo` يجلبه مرة ويضيفه إلى `JEEM_DASH_LIBRARY`.
-  اختبارات `DashboardFolderTemplateTests` 517/517؛ Playwright للمعاينة الـ14 (1400، 390، الإنجليزية) بلا أخطاء ولا تمرير أفقي. الكتالوج 281 (حُدِّث
-  في `home.html`). **لم يُجرَّب**: الإقلاع الحقيقي على SQL Server والبناء من نموذج مجلد بملف حقيقي (الجمل نفّذتها الثريد الأخرى على SQL Server).
+  اختبارات `DashboardFolderTemplateTests` 517/517؛ Playwright للمعاينة الـ14 (1400، 390، الإنجليزية) بلا أخطاء ولا تمرير أفقي. الكتالوج 365 (حُدِّث
+  في `home.html`)؛ والمعاينات الـ120 مفحوصة بالطريقة نفسها. **لم يُجرَّب**: الإقلاع الحقيقي على SQL Server والبناء من نموذج مجلد بملف حقيقي (الجمل نفّذتها الثريد الأخرى على SQL Server).
   باقٍ: مقارنة الدفعات القادمة بالكتالوج لإسقاط المكرر (تفعلها الثريد الأخرى في `REPORT.md`). ما خُفِّف هنا لتسليمها: مفتاح جدول من حرف واحد
   مقبول (`{0,30}`)، واختبار «كل عمود مستخدم» لا يسري على نماذج المجلدات (العمود غير المستخدم تُسقطه صفحة البيانات).
