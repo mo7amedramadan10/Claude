@@ -105,6 +105,29 @@
             "إعادة للبيئة البرية"
           ],
           "note": "طريقة خروج الحيوان من المأوى (فارغ إن ما زال فيه). القتل الرحيم والنفوق مخرجات غير حية، وما عداها حية."
+        },
+        {
+          "name": "الجنس",
+          "type": "text",
+          "values": [
+            "ذكر",
+            "أنثى",
+            "ذكر مخصي",
+            "أنثى معقّمة",
+            "غير معروف"
+          ],
+          "note": "جنس الحيوان وحالة التعقيم عند الاستقبال."
+        },
+        {
+          "name": "تاريخ الميلاد",
+          "type": "date",
+          "note": "تاريخ ميلاد الحيوان المسجّل أو المقدَّر (فارغ إن لم يُعرف)."
+        },
+        {
+          "name": "الجهة",
+          "type": "text",
+          "concept": "region",
+          "note": "الجهة أو المنطقة الإدارية التي جاء منها الحيوان."
         }
       ]
     }
@@ -134,6 +157,16 @@
       "label": "نوع المخرج",
       "table": "stays",
       "column": "نوع المخرج"
+    },
+    {
+      "label": "الجنس",
+      "table": "stays",
+      "column": "الجنس"
+    },
+    {
+      "label": "الجهة",
+      "table": "stays",
+      "column": "الجهة"
     }
   ],
   "pages": [
@@ -1182,6 +1215,344 @@
                 "70.3",
                 "79.8",
                 "40"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "خصائص الحيوانات والأنماط الزمنية",
+      "widgets": [
+        {
+          "title": "الحيوانات في المأوى حاليًا",
+          "type": "kpi",
+          "span": 3,
+          "table": "stays",
+          "sql": "SELECT N'الحيوانات في المأوى حاليًا' AS label, SUM(CASE WHEN [تاريخ الخروج] IS NULL THEN 1 ELSE 0 END) AS value FROM {stays}",
+          "sample": {
+            "value": "450"
+          }
+        },
+        {
+          "title": "نسبة القتل الرحيم",
+          "type": "kpi",
+          "span": 3,
+          "table": "stays",
+          "sql": "SELECT N'نسبة القتل الرحيم' AS label, CAST(100.0 * SUM(CASE WHEN [نوع المخرج] = N'قتل رحيم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع المخرج] IS NOT NULL THEN 1 ELSE 0 END), 0) AS decimal(10,1)) AS value FROM {stays}",
+          "sample": {
+            "value": "16.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة الاستقبال الضال",
+          "type": "kpi",
+          "span": 3,
+          "table": "stays",
+          "sql": "SELECT N'نسبة الاستقبال الضال' AS label, CAST(100.0 * SUM(CASE WHEN [نوع الاستقبال] = N'ضال' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS decimal(10,1)) AS value FROM {stays}",
+          "sample": {
+            "value": "69.4",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط العمر عند الاستقبال",
+          "type": "kpi",
+          "span": 3,
+          "table": "stays",
+          "sql": "SELECT N'متوسط العمر عند الاستقبال' AS label, CAST(AVG(DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25) AS decimal(10,1)) AS value FROM {stays} WHERE [تاريخ الميلاد] IS NOT NULL AND [تاريخ الاستقبال] IS NOT NULL",
+          "sample": {
+            "value": "2.6",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "الاستقبال حسب الجنس",
+          "type": "pie",
+          "span": 4,
+          "table": "stays",
+          "sql": "SELECT [الجنس] AS label, COUNT(*) AS value FROM {stays} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY COUNT(*) DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ذكر مخصي",
+              "أنثى معقّمة",
+              "ذكر",
+              "أنثى",
+              "غير معروف"
+            ],
+            "values": [
+              10920,
+              10410,
+              9650,
+              8870,
+              6950
+            ]
+          }
+        },
+        {
+          "title": "نسبة الخروج حيًّا حسب الجنس",
+          "type": "bar",
+          "span": 4,
+          "table": "stays",
+          "sql": "SELECT [الجنس] AS [الجنس], CAST(100.0 * SUM(CASE WHEN [نوع المخرج] IN (N'إنقاذ', N'تبنٍّ', N'نقل', N'إعادة للمالك', N'تعقيم وإعادة', N'قطط مجتمعية', N'ترحيل', N'إعادة للبيئة البرية') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع المخرج] IS NOT NULL THEN 1 ELSE 0 END), 0) AS decimal(10,1)) AS [نسبة الخروج حيًّا ٪] FROM {stays} WHERE [الجنس] IS NOT NULL GROUP BY [الجنس] ORDER BY [نسبة الخروج حيًّا ٪] DESC",
+          "xKey": "الجنس",
+          "yKey": "نسبة الخروج حيًّا ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "أنثى معقّمة",
+              "ذكر مخصي",
+              "أنثى",
+              "ذكر",
+              "غير معروف"
+            ],
+            "series": [
+              [
+                95.8,
+                94.1,
+                77.3,
+                75.9,
+                48.2
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاستقبال حسب الفئة العمرية",
+          "type": "bar",
+          "span": 4,
+          "table": "stays",
+          "sql": "SELECT CASE WHEN [تاريخ الميلاد] IS NULL THEN N'غير معروف' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN N'1–3 سنوات' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN N'4–7 سنوات' ELSE N'8 سنوات فأكثر' END AS [الفئة العمرية], COUNT(*) AS [الحيوانات] FROM {stays} WHERE [تاريخ الاستقبال] IS NOT NULL GROUP BY CASE WHEN [تاريخ الميلاد] IS NULL THEN 5 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN 3 ELSE 4 END, CASE WHEN [تاريخ الميلاد] IS NULL THEN N'غير معروف' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN N'1–3 سنوات' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN N'4–7 سنوات' ELSE N'8 سنوات فأكثر' END ORDER BY CASE WHEN [تاريخ الميلاد] IS NULL THEN 5 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN 3 ELSE 4 END",
+          "xKey": "الفئة العمرية",
+          "yKey": "الحيوانات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من سنة",
+              "1–3 سنوات",
+              "4–7 سنوات",
+              "8 سنوات فأكثر",
+              "غير معروف"
+            ],
+            "series": [
+              [
+                21340,
+                12180,
+                7060,
+                3510,
+                2710
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة الخروج حيًّا حسب الفئة العمرية",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT CASE WHEN [تاريخ الميلاد] IS NULL THEN N'غير معروف' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN N'1–3 سنوات' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN N'4–7 سنوات' ELSE N'8 سنوات فأكثر' END AS [الفئة العمرية], CAST(100.0 * SUM(CASE WHEN [نوع المخرج] IN (N'إنقاذ', N'تبنٍّ', N'نقل', N'إعادة للمالك', N'تعقيم وإعادة', N'قطط مجتمعية', N'ترحيل', N'إعادة للبيئة البرية') THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع المخرج] IS NOT NULL THEN 1 ELSE 0 END), 0) AS decimal(10,1)) AS [نسبة الخروج حيًّا ٪] FROM {stays} WHERE [تاريخ الاستقبال] IS NOT NULL GROUP BY CASE WHEN [تاريخ الميلاد] IS NULL THEN 5 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN 3 ELSE 4 END, CASE WHEN [تاريخ الميلاد] IS NULL THEN N'غير معروف' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN N'أقل من سنة' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN N'1–3 سنوات' WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN N'4–7 سنوات' ELSE N'8 سنوات فأكثر' END ORDER BY CASE WHEN [تاريخ الميلاد] IS NULL THEN 5 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 1 THEN 1 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 4 THEN 2 WHEN DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25 < 8 THEN 3 ELSE 4 END",
+          "xKey": "الفئة العمرية",
+          "yKey": "نسبة الخروج حيًّا ٪",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "أقل من سنة",
+              "1–3 سنوات",
+              "4–7 سنوات",
+              "8 سنوات فأكثر",
+              "غير معروف"
+            ],
+            "series": [
+              [
+                76.4,
+                85.9,
+                84.2,
+                79.1,
+                72.6
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط العمر عند الاستقبال حسب النوع",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT [النوع] AS [النوع], CAST(AVG(DATEDIFF(DAY, [تاريخ الميلاد], [تاريخ الاستقبال]) / 365.25) AS decimal(10,1)) AS [متوسط العمر بالسنوات] FROM {stays} WHERE [النوع] IS NOT NULL AND [تاريخ الميلاد] IS NOT NULL GROUP BY [النوع] ORDER BY [متوسط العمر بالسنوات] DESC",
+          "xKey": "النوع",
+          "yKey": "متوسط العمر بالسنوات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "ماشية",
+              "زواحف",
+              "كلاب",
+              "أرانب",
+              "قطط",
+              "طيور",
+              "حيوانات برية"
+            ],
+            "series": [
+              [
+                6.8,
+                4.1,
+                3.6,
+                1.6,
+                1.4,
+                1.1,
+                0.8
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاستقبال حسب شهر السنة",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT RIGHT('0' + CAST(MONTH([تاريخ الاستقبال]) AS varchar(2)), 2) AS [الشهر], COUNT(*) AS [الحيوانات] FROM {stays} WHERE [تاريخ الاستقبال] IS NOT NULL GROUP BY RIGHT('0' + CAST(MONTH([تاريخ الاستقبال]) AS varchar(2)), 2) ORDER BY RIGHT('0' + CAST(MONTH([تاريخ الاستقبال]) AS varchar(2)), 2)",
+          "xKey": "الشهر",
+          "yKey": "الحيوانات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "10",
+              "11",
+              "12"
+            ],
+            "series": [
+              [
+                3310,
+                3180,
+                3720,
+                4080,
+                4610,
+                4890,
+                4560,
+                4420,
+                4010,
+                3790,
+                3260,
+                2970
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاستقبال حسب يوم الأسبوع",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT CASE DATEDIFF(DAY, '19000101', [تاريخ الاستقبال]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END AS [اليوم], COUNT(*) AS [الحيوانات] FROM {stays} WHERE [تاريخ الاستقبال] IS NOT NULL GROUP BY DATEDIFF(DAY, '19000101', [تاريخ الاستقبال]) % 7, CASE DATEDIFF(DAY, '19000101', [تاريخ الاستقبال]) % 7 WHEN 0 THEN N'الاثنين' WHEN 1 THEN N'الثلاثاء' WHEN 2 THEN N'الأربعاء' WHEN 3 THEN N'الخميس' WHEN 4 THEN N'الجمعة' WHEN 5 THEN N'السبت' ELSE N'الأحد' END ORDER BY DATEDIFF(DAY, '19000101', [تاريخ الاستقبال]) % 7",
+          "xKey": "اليوم",
+          "yKey": "الحيوانات",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "الاثنين",
+              "الثلاثاء",
+              "الأربعاء",
+              "الخميس",
+              "الجمعة",
+              "السبت",
+              "الأحد"
+            ],
+            "series": [
+              [
+                7260,
+                7410,
+                7180,
+                7030,
+                6850,
+                5810,
+                5260
+              ]
+            ]
+          }
+        },
+        {
+          "title": "الاستقبال حسب الجهة",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT TOP 15 [الجهة] AS [الجهة], COUNT(*) AS [الحيوانات] FROM {stays} WHERE [الجهة] IS NOT NULL GROUP BY [الجهة] ORDER BY [الحيوانات] DESC",
+          "xKey": "الجهة",
+          "yKey": "الحيوانات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الجهة أ",
+              "الجهة ب",
+              "الجهة ج",
+              "الجهة د",
+              "الجهة هـ"
+            ],
+            "series": [
+              [
+                38920,
+                3610,
+                2140,
+                1290,
+                840
+              ]
+            ]
+          }
+        },
+        {
+          "title": "نسبة القتل الرحيم حسب النوع",
+          "type": "bar",
+          "span": 6,
+          "table": "stays",
+          "sql": "SELECT [النوع] AS [النوع], CAST(100.0 * SUM(CASE WHEN [نوع المخرج] = N'قتل رحيم' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN [نوع المخرج] IS NOT NULL THEN 1 ELSE 0 END), 0) AS decimal(10,1)) AS [نسبة القتل الرحيم ٪] FROM {stays} WHERE [النوع] IS NOT NULL GROUP BY [النوع] ORDER BY [نسبة القتل الرحيم ٪] DESC",
+          "xKey": "النوع",
+          "yKey": "نسبة القتل الرحيم ٪",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "حيوانات برية",
+              "طيور",
+              "قطط",
+              "كلاب",
+              "أرانب",
+              "زواحف"
+            ],
+            "series": [
+              [
+                58.7,
+                27.4,
+                15.1,
+                8.6,
+                7.2,
+                6.4
               ]
             ]
           }

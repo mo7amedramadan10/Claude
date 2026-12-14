@@ -93,6 +93,29 @@
             "لا"
           ],
           "note": "هل صوّت قرّاء على المراجعة بأنها مفيدة."
+        },
+        {
+          "name": "الشركة المصنّعة",
+          "type": "text",
+          "concept": "manufacturer",
+          "note": "الشركة المصنّعة للمنتج (قد تختلف عن العلامة التجارية)."
+        },
+        {
+          "name": "اللون",
+          "type": "text",
+          "note": "لون المنتج أو مجموعة ألوانه كما في بطاقة المنتج."
+        },
+        {
+          "name": "المراجِع",
+          "type": "text",
+          "concept": "customer",
+          "note": "اسم المستخدم أو معرّف كاتب المراجعة."
+        },
+        {
+          "name": "عدد أصوات الإفادة",
+          "type": "number",
+          "concept": "count",
+          "note": "عدد القرّاء الذين صوّتوا بأن المراجعة مفيدة."
         }
       ]
     }
@@ -132,6 +155,11 @@
       "label": "تاريخ المراجعة",
       "table": "reviews",
       "column": "تاريخ المراجعة"
+    },
+    {
+      "label": "الشركة المصنّعة",
+      "table": "reviews",
+      "column": "الشركة المصنّعة"
     }
   ],
   "pages": [
@@ -813,6 +841,544 @@
                 "0.40",
                 "0.53",
                 "317"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "المنتجات والمصنّعون والمراجِعون",
+      "widgets": [
+        {
+          "title": "عدد المنتجات",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد المنتجات' AS label, COUNT(DISTINCT [المنتج]) AS value FROM {reviews}",
+          "sample": {
+            "value": "46"
+          }
+        },
+        {
+          "title": "عدد الشركات المصنّعة",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد الشركات المصنّعة' AS label, COUNT(DISTINCT [الشركة المصنّعة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "21"
+          }
+        },
+        {
+          "title": "عدد المراجِعين",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'عدد المراجِعين' AS label, COUNT(DISTINCT [المراجِع]) AS value FROM {reviews}",
+          "sample": {
+            "value": "5,112"
+          }
+        },
+        {
+          "title": "إجمالي أصوات الإفادة",
+          "type": "kpi",
+          "span": 3,
+          "table": "reviews",
+          "sql": "SELECT N'إجمالي أصوات الإفادة' AS label, SUM([عدد أصوات الإفادة]) AS value FROM {reviews}",
+          "sample": {
+            "value": "4,936"
+          }
+        },
+        {
+          "title": "أكثر المنتجات مراجعةً",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [المنتج] AS [المنتج], COUNT(*) AS [عدد المراجعات] FROM {reviews} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "المنتج",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "المنتج أ",
+              "المنتج ب",
+              "المنتج ج",
+              "المنتج د",
+              "المنتج هـ",
+              "المنتج و"
+            ],
+            "series": [
+              [
+                1312,
+                874,
+                612,
+                455,
+                381,
+                296
+              ]
+            ]
+          }
+        },
+        {
+          "title": "أعلى العلامات التجارية تقييمًا",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [العلامة التجارية] AS [العلامة التجارية], CAST(AVG(CAST([التقييم] AS FLOAT)) AS DECIMAL(9,2)) AS [متوسط التقييم] FROM {reviews} WHERE [العلامة التجارية] IS NOT NULL GROUP BY [العلامة التجارية] HAVING COUNT(*) >= 5 ORDER BY [متوسط التقييم] DESC",
+          "xKey": "العلامة التجارية",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "العلامة و",
+              "العلامة ز",
+              "العلامة ج",
+              "العلامة ب",
+              "العلامة هـ",
+              "العلامة أ"
+            ],
+            "series": [
+              [
+                4.86,
+                4.79,
+                4.41,
+                4.38,
+                4.27,
+                4.12
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب الشركة المصنّعة",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [الشركة المصنّعة] AS [الشركة المصنّعة], COUNT(*) AS [عدد المراجعات] FROM {reviews} WHERE [الشركة المصنّعة] IS NOT NULL GROUP BY [الشركة المصنّعة] ORDER BY [عدد المراجعات] DESC",
+          "xKey": "الشركة المصنّعة",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "الشركة أ",
+              "الشركة ب",
+              "الشركة ج",
+              "الشركة د",
+              "الشركة هـ"
+            ],
+            "series": [
+              [
+                1544,
+                1018,
+                702,
+                463,
+                339
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط التقييم حسب فئة المنتج",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [فئة المنتج] AS [فئة المنتج], CAST(AVG(CAST([التقييم] AS FLOAT)) AS DECIMAL(9,2)) AS [متوسط التقييم] FROM {reviews} WHERE [فئة المنتج] IS NOT NULL GROUP BY [فئة المنتج] ORDER BY [متوسط التقييم] DESC",
+          "xKey": "فئة المنتج",
+          "yKey": "متوسط التقييم",
+          "look": {
+            "orientation": "horizontal"
+          },
+          "sample": {
+            "x": [
+              "فئة و",
+              "فئة ج",
+              "فئة أ",
+              "فئة هـ",
+              "فئة ب",
+              "فئة د"
+            ],
+            "series": [
+              [
+                4.71,
+                4.52,
+                4.36,
+                4.29,
+                4.18,
+                3.94
+              ]
+            ]
+          }
+        },
+        {
+          "title": "متوسط أصوات الإفادة حسب التقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [التقييم] AS [التقييم], CAST(AVG(CAST([عدد أصوات الإفادة] AS FLOAT)) AS DECIMAL(9,2)) AS [متوسط أصوات الإفادة] FROM {reviews} WHERE [التقييم] IS NOT NULL GROUP BY [التقييم] ORDER BY [التقييم]",
+          "xKey": "التقييم",
+          "yKey": "متوسط أصوات الإفادة",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                1.94,
+                1.62,
+                1.21,
+                0.97,
+                0.78,
+                0.81
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب التقييم وحالة التوصية",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT [التقييم] AS [التقييم], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) AS [يوصي], SUM(CASE WHEN [حالة التوصية] = N'لا يوصي' THEN 1 ELSE 0 END) AS [لا يوصي], SUM(CASE WHEN [حالة التوصية] = N'غير محدد' THEN 1 ELSE 0 END) AS [غير محدد] FROM {reviews} WHERE [التقييم] IS NOT NULL GROUP BY [التقييم] ORDER BY [التقييم]",
+          "xKey": "التقييم",
+          "series": [
+            {
+              "key": "يوصي",
+              "label": "يوصي"
+            },
+            {
+              "key": "لا يوصي",
+              "label": "لا يوصي"
+            },
+            {
+              "key": "غير محدد",
+              "label": "غير محدد"
+            }
+          ],
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "series": [
+              [
+                2,
+                9,
+                21,
+                148,
+                1031,
+                2987
+              ],
+              [
+                71,
+                203,
+                148,
+                203,
+                92,
+                101
+              ],
+              [
+                15,
+                28,
+                24,
+                59,
+                163,
+                541
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات حسب العلامة التجارية والتقييم",
+          "type": "bar",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT TOP 10 [العلامة التجارية] AS [العلامة التجارية], SUM(CASE WHEN [التقييم] >= 5 THEN 1 ELSE 0 END) AS [5 نجوم], SUM(CASE WHEN [التقييم] >= 4 AND [التقييم] < 5 THEN 1 ELSE 0 END) AS [4 نجوم], SUM(CASE WHEN [التقييم] >= 3 AND [التقييم] < 4 THEN 1 ELSE 0 END) AS [3 نجوم], SUM(CASE WHEN [التقييم] < 3 THEN 1 ELSE 0 END) AS [أقل من 3] FROM {reviews} WHERE [العلامة التجارية] IS NOT NULL GROUP BY [العلامة التجارية] ORDER BY COUNT(*) DESC",
+          "xKey": "العلامة التجارية",
+          "series": [
+            {
+              "key": "5 نجوم",
+              "label": "5 نجوم"
+            },
+            {
+              "key": "4 نجوم",
+              "label": "4 نجوم"
+            },
+            {
+              "key": "3 نجوم",
+              "label": "3 نجوم"
+            },
+            {
+              "key": "أقل من 3",
+              "label": "أقل من 3"
+            }
+          ],
+          "look": {
+            "orientation": "horizontal",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "العلامة أ",
+              "العلامة ب",
+              "العلامة ج",
+              "العلامة د",
+              "العلامة هـ"
+            ],
+            "series": [
+              [
+                842,
+                601,
+                323,
+                231,
+                198
+              ],
+              [
+                331,
+                197,
+                103,
+                96,
+                74
+              ],
+              [
+                124,
+                72,
+                37,
+                41,
+                25
+              ],
+              [
+                123,
+                61,
+                25,
+                34,
+                20
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المراجعات شهريًا",
+          "type": "line",
+          "span": 6,
+          "table": "reviews",
+          "sql": "SELECT m.[الشهر] AS [الشهر], m.[عدد المراجعات] AS [عدد المراجعات] FROM (SELECT TOP 36 CONVERT(NVARCHAR(7), [تاريخ المراجعة], 23) AS [الشهر], COUNT(*) AS [عدد المراجعات] FROM {reviews} WHERE [تاريخ المراجعة] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ المراجعة], 23) ORDER BY CONVERT(NVARCHAR(7), [تاريخ المراجعة], 23) DESC) m ORDER BY m.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "عدد المراجعات",
+          "look": {
+            "area": true
+          },
+          "sample": {
+            "x": [
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06",
+              "2025-07",
+              "2025-08",
+              "2025-09",
+              "2025-10",
+              "2025-11",
+              "2025-12"
+            ],
+            "series": [
+              [
+                104,
+                97,
+                121,
+                113,
+                126,
+                118,
+                109,
+                131,
+                124,
+                117,
+                102,
+                104
+              ]
+            ]
+          }
+        },
+        {
+          "title": "التقييم والتوصية حسب اللون",
+          "type": "table",
+          "span": 12,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [اللون] AS [اللون], COUNT(*) AS [عدد المراجعات], CAST(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0) AS DECIMAL(9,2)) AS [النسبة من المراجعات ٪], CAST(AVG(CAST([التقييم] AS FLOAT)) AS DECIMAL(9,2)) AS [متوسط التقييم], SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) AS [المراجعات الموصية] FROM {reviews} WHERE [اللون] IS NOT NULL GROUP BY [اللون] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "اللون",
+                "text"
+              ],
+              [
+                "عدد المراجعات",
+                "number"
+              ],
+              [
+                "النسبة من المراجعات ٪",
+                "number"
+              ],
+              [
+                "متوسط التقييم",
+                "number"
+              ],
+              [
+                "المراجعات الموصية",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "أسود",
+                "2,214",
+                "37.87",
+                "4.24",
+                "1,602"
+              ],
+              [
+                "غير محدد",
+                "1,486",
+                "25.42",
+                "4.31",
+                "1,071"
+              ],
+              [
+                "متعدد الألوان",
+                "712",
+                "12.18",
+                "4.47",
+                "538"
+              ],
+              [
+                "أبيض",
+                "604",
+                "10.33",
+                "4.19",
+                "421"
+              ],
+              [
+                "رمادي",
+                "448",
+                "7.66",
+                "4.08",
+                "308"
+              ],
+              [
+                "أزرق",
+                "382",
+                "6.53",
+                "4.36",
+                "258"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "المنتجات الأعلى تقييمًا",
+          "type": "table",
+          "span": 12,
+          "table": "reviews",
+          "sql": "SELECT TOP 15 [المنتج] AS [المنتج], [العلامة التجارية] AS [العلامة التجارية], [فئة المنتج] AS [فئة المنتج], COUNT(*) AS [عدد المراجعات], CAST(AVG(CAST([التقييم] AS FLOAT)) AS DECIMAL(9,2)) AS [متوسط التقييم], CAST(100.0 * SUM(CASE WHEN [حالة التوصية] = N'يوصي' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(9,2)) AS [نسبة التوصية ٪] FROM {reviews} WHERE [المنتج] IS NOT NULL GROUP BY [المنتج], [العلامة التجارية], [فئة المنتج] HAVING COUNT(*) >= 3 ORDER BY [متوسط التقييم] DESC, [عدد المراجعات] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنتج",
+                "text"
+              ],
+              [
+                "العلامة التجارية",
+                "text"
+              ],
+              [
+                "فئة المنتج",
+                "text"
+              ],
+              [
+                "عدد المراجعات",
+                "number"
+              ],
+              [
+                "متوسط التقييم",
+                "number"
+              ],
+              [
+                "نسبة التوصية ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنتج ح",
+                "العلامة و",
+                "فئة و",
+                "14",
+                "4.93",
+                "92.86"
+              ],
+              [
+                "المنتج ط",
+                "العلامة ز",
+                "فئة ج",
+                "27",
+                "4.81",
+                "88.89"
+              ],
+              [
+                "المنتج هـ",
+                "العلامة ب",
+                "فئة أ",
+                "381",
+                "4.62",
+                "84.51"
+              ],
+              [
+                "المنتج ج",
+                "العلامة ج",
+                "فئة ج",
+                "612",
+                "4.55",
+                "81.37"
+              ],
+              [
+                "المنتج ي",
+                "العلامة هـ",
+                "فئة هـ",
+                "58",
+                "4.47",
+                "79.31"
+              ],
+              [
+                "المنتج أ",
+                "العلامة أ",
+                "فئة ب",
+                "1,312",
+                "4.21",
+                "70.73"
               ]
             ]
           }
