@@ -1264,6 +1264,815 @@
             ],
             "unit": "مليون"
           }
+        },
+        {
+          "title": "المنشورات حسب فترة اليوم",
+          "type": "pie",
+          "span": 4,
+          "sql": "SELECT CASE WHEN [ساعة النشر] < 12 THEN N'صباحًا' WHEN [ساعة النشر] < 17 THEN N'ظهرًا' ELSE N'مساءً' END AS label, COUNT(*) AS value FROM {posts} WHERE [ساعة النشر] IS NOT NULL GROUP BY CASE WHEN [ساعة النشر] < 12 THEN N'صباحًا' WHEN [ساعة النشر] < 17 THEN N'ظهرًا' ELSE N'مساءً' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "ظهرًا",
+              "صباحًا",
+              "مساءً"
+            ],
+            "values": [
+              1690,
+              1610,
+              1520
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "التفاعل حسب فترة اليوم وفئة المحتوى",
+          "type": "table",
+          "span": 8,
+          "sql": "SELECT CASE WHEN [ساعة النشر] < 12 THEN N'صباحًا' WHEN [ساعة النشر] < 17 THEN N'ظهرًا' ELSE N'مساءً' END AS [فترة اليوم], ROUND(SUM(CASE WHEN [فئة المحتوى] = N'تعليمي' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [تعليمي (مليون)], ROUND(SUM(CASE WHEN [فئة المحتوى] = N'ترويج منتج' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [ترويج منتج (مليون)], ROUND(SUM(CASE WHEN [فئة المحتوى] = N'ترفيهي' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [ترفيهي (مليون)], ROUND(SUM(CASE WHEN [فئة المحتوى] = N'قصة عميل' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [قصة عميل (مليون)], ROUND(SUM(CASE WHEN [فئة المحتوى] = N'فعالية أو ندوة' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [فعالية أو ندوة (مليون)] FROM {posts} WHERE [ساعة النشر] IS NOT NULL GROUP BY CASE WHEN [ساعة النشر] < 12 THEN N'صباحًا' WHEN [ساعة النشر] < 17 THEN N'ظهرًا' ELSE N'مساءً' END ORDER BY MIN([ساعة النشر])",
+          "sample": {
+            "columns": [
+              [
+                "فترة اليوم",
+                "text"
+              ],
+              [
+                "تعليمي (مليون)",
+                "number"
+              ],
+              [
+                "ترويج منتج (مليون)",
+                "number"
+              ],
+              [
+                "ترفيهي (مليون)",
+                "number"
+              ],
+              [
+                "قصة عميل (مليون)",
+                "number"
+              ],
+              [
+                "فعالية أو ندوة (مليون)",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "صباحًا",
+                "63.1",
+                "42.4",
+                "31.9",
+                "24.6",
+                "17.3"
+              ],
+              [
+                "ظهرًا",
+                "66.8",
+                "44.2",
+                "33.1",
+                "25.8",
+                "18.1"
+              ],
+              [
+                "مساءً",
+                "60.2",
+                "40.1",
+                "29.7",
+                "23.2",
+                "17.5"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "التفاعل حسب يوم النشر وساعته",
+          "type": "table",
+          "span": 12,
+          "sql": "SELECT [يوم النشر], ROUND(SUM(CASE WHEN [ساعة النشر] < 10 THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [قبل 10 (مليون)], ROUND(SUM(CASE WHEN [ساعة النشر] >= 10 AND [ساعة النشر] < 13 THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [10–13 (مليون)], ROUND(SUM(CASE WHEN [ساعة النشر] >= 13 AND [ساعة النشر] < 15 THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [13–15 (مليون)], ROUND(SUM(CASE WHEN [ساعة النشر] >= 15 AND [ساعة النشر] < 18 THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [15–18 (مليون)], ROUND(SUM(CASE WHEN [ساعة النشر] >= 18 THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) / 1000000.0, 1) AS [بعد 18 (مليون)], ROUND(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / 1000000.0, 1) AS [الإجمالي (مليون)] FROM {posts} WHERE [يوم النشر] IS NOT NULL GROUP BY [يوم النشر] ORDER BY MIN(CASE [يوم النشر] WHEN N'السبت' THEN 1 WHEN N'الأحد' THEN 2 WHEN N'الاثنين' THEN 3 WHEN N'الثلاثاء' THEN 4 WHEN N'الأربعاء' THEN 5 WHEN N'الخميس' THEN 6 WHEN N'الجمعة' THEN 7 END)",
+          "sample": {
+            "columns": [
+              [
+                "يوم النشر",
+                "text"
+              ],
+              [
+                "قبل 10 (مليون)",
+                "number"
+              ],
+              [
+                "10–13 (مليون)",
+                "number"
+              ],
+              [
+                "13–15 (مليون)",
+                "number"
+              ],
+              [
+                "15–18 (مليون)",
+                "number"
+              ],
+              [
+                "بعد 18 (مليون)",
+                "number"
+              ],
+              [
+                "الإجمالي (مليون)",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السبت",
+                "5.1",
+                "27.2",
+                "4.6",
+                "27.8",
+                "10.3",
+                "75.0"
+              ],
+              [
+                "الأحد",
+                "5.6",
+                "28.5",
+                "4.9",
+                "29.0",
+                "11.0",
+                "79.0"
+              ],
+              [
+                "الاثنين",
+                "5.4",
+                "28.0",
+                "4.8",
+                "28.6",
+                "10.2",
+                "77.0"
+              ],
+              [
+                "الثلاثاء",
+                "5.3",
+                "27.7",
+                "4.7",
+                "28.3",
+                "10.0",
+                "76.0"
+              ],
+              [
+                "الأربعاء",
+                "5.6",
+                "28.6",
+                "5.0",
+                "29.1",
+                "10.7",
+                "79.0"
+              ],
+              [
+                "الخميس",
+                "5.2",
+                "27.3",
+                "4.6",
+                "27.9",
+                "10.0",
+                "75.0"
+              ],
+              [
+                "الجمعة",
+                "5.3",
+                "27.6",
+                "4.7",
+                "28.2",
+                "11.2",
+                "77.0"
+              ]
+            ]
+          },
+          "table": "posts"
+        }
+      ]
+    },
+    {
+      "name": "المنصات والدول والوسوم",
+      "widgets": [
+        {
+          "title": "النقرات لكل منشور",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'النقرات لكل منشور' AS label, 1.0 * SUM([النقرات]) / NULLIF(COUNT(DISTINCT [رقم المنشور]), 0) AS value FROM {posts}",
+          "sample": {
+            "value": "5.8",
+            "unit": "ألف"
+          },
+          "table": "posts"
+        },
+        {
+          "title": "التفاعل لكل منشور",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'التفاعل لكل منشور' AS label, 1.0 * SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / NULLIF(COUNT(DISTINCT [رقم المنشور]), 0) AS value FROM {posts}",
+          "sample": {
+            "value": "111.6",
+            "unit": "ألف"
+          },
+          "table": "posts"
+        },
+        {
+          "title": "المشاهدات لكل منشور",
+          "type": "kpi",
+          "span": 3,
+          "sql": "SELECT N'المشاهدات لكل منشور' AS label, 1.0 * SUM([المشاهدات]) / NULLIF(COUNT(DISTINCT [رقم المنشور]), 0) AS value FROM {posts}",
+          "sample": {
+            "value": "850.6",
+            "unit": "ألف"
+          },
+          "table": "posts"
+        },
+        {
+          "title": "المنشورات: أيام الأسبوع مقابل نهاية الأسبوع",
+          "type": "pie",
+          "span": 3,
+          "sql": "SELECT CASE WHEN [يوم النشر] IN (N'الجمعة', N'السبت') THEN N'نهاية الأسبوع' ELSE N'أيام الأسبوع' END AS label, COUNT(*) AS value FROM {posts} WHERE [يوم النشر] IS NOT NULL GROUP BY CASE WHEN [يوم النشر] IN (N'الجمعة', N'السبت') THEN N'نهاية الأسبوع' ELSE N'أيام الأسبوع' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "أيام الأسبوع",
+              "نهاية الأسبوع"
+            ],
+            "values": [
+              3445,
+              1375
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "مسار التحويل من الظهور إلى النقر",
+          "type": "funnel",
+          "span": 6,
+          "sql": "SELECT f.label, f.value FROM (SELECT 1 AS o, N'الظهور' AS label, SUM([الظهور]) AS value FROM {posts} UNION ALL SELECT 2 AS o, N'المشاهدات' AS label, SUM([المشاهدات]) AS value FROM {posts} UNION ALL SELECT 3 AS o, N'الإعجابات' AS label, SUM([الإعجابات]) AS value FROM {posts} UNION ALL SELECT 4 AS o, N'المشاركات' AS label, SUM([المشاركات]) AS value FROM {posts} UNION ALL SELECT 5 AS o, N'التعليقات' AS label, SUM([التعليقات]) AS value FROM {posts} UNION ALL SELECT 6 AS o, N'النقرات' AS label, SUM([النقرات]) AS value FROM {posts}) f ORDER BY f.o",
+          "sample": {
+            "x": [
+              "الظهور",
+              "المشاهدات",
+              "الإعجابات",
+              "المشاركات",
+              "التعليقات",
+              "النقرات"
+            ],
+            "values": [
+              4900,
+              4100,
+              318,
+              124,
+              96,
+              28
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "نسبة النقر حسب المنصة",
+          "type": "bar",
+          "span": 6,
+          "sql": "SELECT TOP 20 [المنصة], ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [نسبة النقر] FROM {posts} WHERE [المنصة] IS NOT NULL GROUP BY [المنصة] ORDER BY ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) DESC",
+          "xKey": "المنصة",
+          "yKey": "نسبة النقر",
+          "look": {
+            "orientation": "vertical"
+          },
+          "sample": {
+            "x": [
+              "المنصة أ",
+              "المنصة ب",
+              "المنصة ج",
+              "المنصة د",
+              "المنصة هـ",
+              "المنصة و"
+            ],
+            "series": [
+              [
+                0.61,
+                0.58,
+                0.57,
+                0.55,
+                0.49,
+                0.44
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "posts"
+        },
+        {
+          "title": "معدل التفاعل الشهري",
+          "type": "line",
+          "span": 12,
+          "sql": "SELECT d.[الشهر], d.[معدل التفاعل] FROM (SELECT TOP 24 CONVERT(NVARCHAR(7), [تاريخ النشر], 120) AS [الشهر], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل] FROM {posts} WHERE [تاريخ النشر] IS NOT NULL GROUP BY CONVERT(NVARCHAR(7), [تاريخ النشر], 120) ORDER BY CONVERT(NVARCHAR(7), [تاريخ النشر], 120) DESC) d ORDER BY d.[الشهر]",
+          "xKey": "الشهر",
+          "yKey": "معدل التفاعل",
+          "sample": {
+            "x": [
+              "2024-07",
+              "2024-08",
+              "2024-09",
+              "2024-10",
+              "2024-11",
+              "2024-12",
+              "2025-01",
+              "2025-02",
+              "2025-03",
+              "2025-04",
+              "2025-05",
+              "2025-06"
+            ],
+            "series": [
+              [
+                11.2,
+                10.9,
+                11.1,
+                10.8,
+                11.0,
+                11.3,
+                10.9,
+                10.7,
+                11.0,
+                10.8,
+                11.1,
+                10.6
+              ]
+            ],
+            "unit": "٪"
+          },
+          "table": "posts"
+        },
+        {
+          "title": "مقارنة أداء المنصات",
+          "type": "table",
+          "span": 12,
+          "sql": "SELECT TOP 15 [المنصة], COUNT(*) AS [المنشورات], ROUND(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / 1000000.0, 1) AS [التفاعل (مليون)], ROUND(SUM([الظهور]) / 1000000.0, 1) AS [الظهور (مليون)], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪], ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [نسبة النقر ٪] FROM {posts} WHERE [المنصة] IS NOT NULL GROUP BY [المنصة] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنصة",
+                "text"
+              ],
+              [
+                "المنشورات",
+                "number"
+              ],
+              [
+                "التفاعل (مليون)",
+                "number"
+              ],
+              [
+                "الظهور (مليون)",
+                "number"
+              ],
+              [
+                "معدل التفاعل ٪",
+                "number"
+              ],
+              [
+                "نسبة النقر ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنصة أ",
+                "1,105",
+                "148",
+                "1180",
+                "12.54",
+                "0.61"
+              ],
+              [
+                "المنصة ب",
+                "1,040",
+                "129",
+                "1090",
+                "11.83",
+                "0.58"
+              ],
+              [
+                "المنصة ج",
+                "990",
+                "115",
+                "1010",
+                "11.39",
+                "0.55"
+              ],
+              [
+                "المنصة د",
+                "860",
+                "95",
+                "880",
+                "10.80",
+                "0.57"
+              ],
+              [
+                "المنصة هـ",
+                "470",
+                "31",
+                "420",
+                "7.38",
+                "0.49"
+              ],
+              [
+                "المنصة و",
+                "355",
+                "20",
+                "320",
+                "6.25",
+                "0.44"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "معدل التفاعل حسب المنصة ونوع المنشور",
+          "type": "table",
+          "span": 12,
+          "sql": "SELECT TOP 15 [المنصة], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'فيديو' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'فيديو' THEN [الظهور] ELSE 0 END), 0), 2) AS [فيديو ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'صورة' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'صورة' THEN [الظهور] ELSE 0 END), 0), 2) AS [صورة ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'بث مباشر' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'بث مباشر' THEN [الظهور] ELSE 0 END), 0), 2) AS [بث مباشر ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'نص' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'نص' THEN [الظهور] ELSE 0 END), 0), 2) AS [نص ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'مقال' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'مقال' THEN [الظهور] ELSE 0 END), 0), 2) AS [مقال ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'عرض شرائح' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'عرض شرائح' THEN [الظهور] ELSE 0 END), 0), 2) AS [عرض شرائح ٪], ROUND(CAST(SUM(CASE WHEN [نوع المنشور] = N'ملف PDF' THEN (ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0)) ELSE 0 END) AS FLOAT) * 100 / NULLIF(SUM(CASE WHEN [نوع المنشور] = N'ملف PDF' THEN [الظهور] ELSE 0 END), 0), 2) AS [ملف PDF ٪] FROM {posts} WHERE [المنصة] IS NOT NULL GROUP BY [المنصة] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "المنصة",
+                "text"
+              ],
+              [
+                "فيديو ٪",
+                "number"
+              ],
+              [
+                "صورة ٪",
+                "number"
+              ],
+              [
+                "بث مباشر ٪",
+                "number"
+              ],
+              [
+                "نص ٪",
+                "number"
+              ],
+              [
+                "مقال ٪",
+                "number"
+              ],
+              [
+                "عرض شرائح ٪",
+                "number"
+              ],
+              [
+                "ملف PDF ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المنصة أ",
+                "13.6",
+                "11.9",
+                "11.4",
+                "9.8",
+                "9.1",
+                "8.3",
+                "6.9"
+              ],
+              [
+                "المنصة ب",
+                "13.2",
+                "11.7",
+                "11.1",
+                "9.5",
+                "8.8",
+                "8.0",
+                "6.6"
+              ],
+              [
+                "المنصة ج",
+                "13.5",
+                "12.0",
+                "11.3",
+                "9.7",
+                "9.0",
+                "8.2",
+                "6.8"
+              ],
+              [
+                "المنصة د",
+                "13.1",
+                "11.6",
+                "11.0",
+                "9.4",
+                "8.7",
+                "7.9",
+                "6.5"
+              ],
+              [
+                "المنصة هـ",
+                "12.4",
+                "10.9",
+                "10.3",
+                "8.8",
+                "8.2",
+                "7.4",
+                "6.1"
+              ],
+              [
+                "المنصة و",
+                "11.9",
+                "10.4",
+                "9.8",
+                "8.4",
+                "7.8",
+                "7.0",
+                "5.8"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "أداء المحتوى العضوي مقابل الممول",
+          "type": "table",
+          "span": 6,
+          "sql": "SELECT [نوع المحتوى], COUNT(*) AS [المنشورات], ROUND(1.0 * SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / NULLIF(COUNT(*), 0) / 1000.0, 1) AS [التفاعل لكل منشور (ألف)], ROUND(1.0 * SUM([المشاهدات]) / NULLIF(COUNT(*), 0) / 1000.0, 1) AS [المشاهدات لكل منشور (ألف)], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪], ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [نسبة النقر ٪] FROM {posts} WHERE [نوع المحتوى] IS NOT NULL GROUP BY [نوع المحتوى] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "columns": [
+              [
+                "نوع المحتوى",
+                "text"
+              ],
+              [
+                "المنشورات",
+                "number"
+              ],
+              [
+                "التفاعل لكل منشور (ألف)",
+                "number"
+              ],
+              [
+                "المشاهدات لكل منشور (ألف)",
+                "number"
+              ],
+              [
+                "معدل التفاعل ٪",
+                "number"
+              ],
+              [
+                "نسبة النقر ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "عضوي",
+                "3,980",
+                "108.3",
+                "821.4",
+                "11.1",
+                "0.55"
+              ],
+              [
+                "ممول",
+                "840",
+                "127.4",
+                "989.0",
+                "10.8",
+                "0.66"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "مؤشرات الأداء حسب الدولة",
+          "type": "table",
+          "span": 6,
+          "sql": "SELECT TOP 15 [الدولة], COUNT(*) AS [المنشورات], ROUND(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / 1000000.0, 1) AS [التفاعل (مليون)], ROUND(SUM([الظهور]) / 1000000.0, 1) AS [الظهور (مليون)], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪], ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [نسبة النقر ٪] FROM {posts} WHERE [الدولة] IS NOT NULL GROUP BY [الدولة] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الدولة",
+                "text"
+              ],
+              [
+                "المنشورات",
+                "number"
+              ],
+              [
+                "التفاعل (مليون)",
+                "number"
+              ],
+              [
+                "الظهور (مليون)",
+                "number"
+              ],
+              [
+                "معدل التفاعل ٪",
+                "number"
+              ],
+              [
+                "نسبة النقر ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "السعودية",
+                "640",
+                "78",
+                "702",
+                "11.1",
+                "0.59"
+              ],
+              [
+                "مصر",
+                "612",
+                "74",
+                "671",
+                "11.0",
+                "0.56"
+              ],
+              [
+                "الإمارات",
+                "588",
+                "71",
+                "645",
+                "11.0",
+                "0.58"
+              ],
+              [
+                "المغرب",
+                "571",
+                "69",
+                "628",
+                "11.0",
+                "0.54"
+              ],
+              [
+                "الأردن",
+                "545",
+                "66",
+                "601",
+                "11.0",
+                "0.57"
+              ],
+              [
+                "الكويت",
+                "520",
+                "63",
+                "574",
+                "11.0",
+                "0.55"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "فعالية الوسوم",
+          "type": "table",
+          "span": 6,
+          "sql": "SELECT TOP 15 [الوسم الرئيسي] AS [الوسم], COUNT(*) AS [المنشورات], ROUND(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) / 1000000.0, 1) AS [التفاعل (مليون)], ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [معدل التفاعل ٪], ROUND(SUM([النقرات]) / 1000000.0, 2) AS [النقرات (مليون)], ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS [نسبة النقر ٪] FROM {posts} WHERE [الوسم الرئيسي] IS NOT NULL GROUP BY [الوسم الرئيسي] ORDER BY SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) DESC",
+          "sample": {
+            "columns": [
+              [
+                "الوسم",
+                "text"
+              ],
+              [
+                "المنشورات",
+                "number"
+              ],
+              [
+                "التفاعل (مليون)",
+                "number"
+              ],
+              [
+                "معدل التفاعل ٪",
+                "number"
+              ],
+              [
+                "النقرات (مليون)",
+                "number"
+              ],
+              [
+                "نسبة النقر ٪",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "#وسم_أ",
+                "1,460",
+                "142",
+                "11.0",
+                "7.42",
+                "0.57"
+              ],
+              [
+                "#وسم_ب",
+                "1,120",
+                "108",
+                "11.6",
+                "5.31",
+                "0.57"
+              ],
+              [
+                "#وسم_ج",
+                "905",
+                "86",
+                "11.3",
+                "4.18",
+                "0.55"
+              ],
+              [
+                "#وسم_د",
+                "610",
+                "61",
+                "12.4",
+                "2.95",
+                "0.60"
+              ],
+              [
+                "#وسم_هـ",
+                "440",
+                "47",
+                "21.9",
+                "1.33",
+                "0.62"
+              ],
+              [
+                "#وسم_و",
+                "385",
+                "38",
+                "21.1",
+                "1.12",
+                "0.62"
+              ]
+            ]
+          },
+          "table": "posts"
+        },
+        {
+          "title": "معدل التفاعل مقابل نسبة النقر حسب الوسم",
+          "type": "scatter",
+          "span": 6,
+          "sql": "SELECT TOP 20 [الوسم الرئيسي] AS label, ROUND(CAST(SUM((ISNULL([الإعجابات], 0) + ISNULL([التعليقات], 0) + ISNULL([المشاركات], 0))) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS x, ROUND(CAST(SUM([النقرات]) AS FLOAT) * 100 / NULLIF(SUM([الظهور]), 0), 2) AS y FROM {posts} WHERE [الوسم الرئيسي] IS NOT NULL GROUP BY [الوسم الرئيسي] ORDER BY COUNT(*) DESC",
+          "sample": {
+            "points": [
+              [
+                "#وسم_أ",
+                11.0,
+                0.57
+              ],
+              [
+                "#وسم_ب",
+                11.6,
+                0.57
+              ],
+              [
+                "#وسم_ج",
+                11.3,
+                0.55
+              ],
+              [
+                "#وسم_د",
+                12.4,
+                0.6
+              ],
+              [
+                "#وسم_هـ",
+                21.9,
+                0.62
+              ],
+              [
+                "#وسم_و",
+                21.1,
+                0.62
+              ],
+              [
+                "#وسم_ز",
+                9.8,
+                0.31
+              ],
+              [
+                "#وسم_ح",
+                8.7,
+                0.28
+              ]
+            ]
+          },
+          "table": "posts"
         }
       ]
     }
