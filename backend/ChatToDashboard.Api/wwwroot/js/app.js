@@ -3612,7 +3612,7 @@ async function galBuildSample(d, btn) {
   if (r?.error) alert(r.error);
 }
 async function startBlankFromTemplate(d) {
-  closeDashGallery(); setChatMode('dashboard'); showScreen('chat');
+  closeDashGallery(); if (typeof closeFfGallery === 'function' && !el('ff-gallery-modal')?.classList.contains('hidden')) closeFfGallery();
   el.dash.innerHTML = dashLoadingHtml('جارٍ إنشاء اللوحة من النموذج', 'لوحة بلا بيانات — تكتب بياناتها بنفسك في صفحة البيانات.');
   let res, json;
   try {
@@ -3632,7 +3632,7 @@ async function startBlankFromTemplate(d) {
   }
   // اللوحة الجديدة تُفتح من رد الإنشاء مباشرة (تحميل «السجل» كاملًا قد يطول)، والسجل يُحدَّث في الخلفية.
   state.history = [json, ...(state.history || []).filter(h => h.id !== json.id)];
-  openHistoryEntry(json.id);
+  openBuiltDashboard(json.id);
   loadHistory().catch(() => {});
   // صفحة البيانات تُفتح فوق اللوحة بعد رسمها.
   for (let i = 0; i < 50 && !(state.currentHistoryId === json.id && state.dashboard?.templateKey); i++) await new Promise(r => setTimeout(r, 100));
@@ -15467,6 +15467,16 @@ function ddTplBindGalleryBuild(T) {
   });
 }
 // ينادي واجهة البناء، ثم يفتح اللوحة الجديدة (تُغلق صفحة البيانات والمعرض) ويعرض تقرير الجداول في المحادثة؛ يعيد {error} عند الفشل.
+// اللوحة المبنية من نموذج تُفتح داخل «التصاميم» (لوحات المتابعة) لا في شاشة المحادثة المخفية من القائمة.
+function openBuiltDashboard(id) {
+  if (typeof ffOpenTrack === 'function' && screenAllowed('freeform')) {
+    if (FF.track) ffTrackUnmount();
+    ffOpenTrack(id); // يركّب اللوحة في «التصاميم» أولًا فيجد loadFreeformScreen وضع لوحات المتابعة
+    showScreen('freeform');
+    return;
+  }
+  setChatMode('dashboard'); showScreen('chat'); openHistoryEntry(id);
+}
 async function buildTemplateDashboard(url, init) {
   let res, json;
   try { res = await fetch(url, init); json = await res.json().catch(() => null); } catch { res = null; }
@@ -15474,9 +15484,8 @@ async function buildTemplateDashboard(url, init) {
   const entry = json.entry;
   el('dash-data-modal').classList.add('hidden');
   closeDashGallery(); if (typeof closeFfGallery === 'function' && !el('ff-gallery-modal')?.classList.contains('hidden')) closeFfGallery();
-  setChatMode('dashboard'); showScreen('chat');
   state.history = [entry, ...(state.history || []).filter(h => h.id !== entry.id)];
-  openHistoryEntry(entry.id);
+  openBuiltDashboard(entry.id);
   loadHistory().catch(() => {});
   const bad = (json.tables || []).filter(t => t.rejected);
   if (bad.length) state.messages.push({ role: 'assistant', text: 'قيم لم تُقبل في الملف: ' + bad.map(t => `«${t.table}» ${t.rejected} صف (أولها ${t.firstRejected})`).join('، ') + ' — صحّحها من «🗄️ البيانات».' });
