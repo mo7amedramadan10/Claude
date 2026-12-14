@@ -3,8 +3,8 @@
   "category": "other",
   "name": "سوق العقارات والعروض",
   "nameEn": "Real Estate Listings Market",
-  "description": "عدد العروض العقارية ومتوسط سعر البيع والإيجار وسعر المتر، والعروض حسب الدولة والسنة ونوع العقار والتأثيث وغرف النوم والحمامات وتصنيف الطاقة، وأثر المرافق والطابق والموقف على سعر المتر",
-  "descriptionEn": "Property listing counts, average sale price, rent and price per square meter, listings by country, year, property type, furnishing, bedrooms, bathrooms and energy rating, and how amenities, floor and parking affect price per square meter",
+  "description": "عدد العروض العقارية ومتوسط سعر البيع والإيجار وسعر المتر، والعروض حسب الدولة والسنة ونوع العقار والتأثيث وغرف النوم والحمامات وتصنيف الطاقة، وأثر المرافق والطابق والموقف على سعر المتر، وسعر المتر حسب المدينة والدولة، وعلاوة كل مرفق ومستوى المرافق، وفئات عمر المبنى والطابق، وملف المدن",
+  "descriptionEn": "Property listing counts, average sale price, rent and price per square meter, listings by country, year, property type, furnishing, bedrooms, bathrooms and energy rating, and how amenities, floor and parking affect price per square meter, price per sqm by city and country, amenity premiums and amenity tiers, building-age and floor bands, and a city profile",
   "similar": [],
   "tables": [
     {
@@ -955,6 +955,506 @@
                 "1,615,680",
                 "97",
                 "2015"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "الخصائص والمواقع",
+      "widgets": [
+        {
+          "title": "نسبة العروض بمصعد",
+          "type": "kpi",
+          "span": 3,
+          "table": "listings",
+          "sql": "SELECT N'نسبة العروض بمصعد' AS label, 100.0 * SUM(CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {listings}",
+          "sample": {
+            "value": "54.3",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة العروض بموقف سيارات",
+          "type": "kpi",
+          "span": 3,
+          "table": "listings",
+          "sql": "SELECT N'نسبة العروض بموقف سيارات' AS label, 100.0 * SUM(CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {listings}",
+          "sample": {
+            "value": "78.6",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "نسبة العروض بمسبح",
+          "type": "kpi",
+          "span": 3,
+          "table": "listings",
+          "sql": "SELECT N'نسبة العروض بمسبح' AS label, 100.0 * SUM(CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS value FROM {listings}",
+          "sample": {
+            "value": "14.2",
+            "unit": "٪"
+          }
+        },
+        {
+          "title": "متوسط عمر المبنى",
+          "type": "kpi",
+          "span": 3,
+          "table": "listings",
+          "sql": "SELECT N'متوسط عمر المبنى' AS label, AVG(YEAR(GETDATE()) - [سنة البناء] * 1.0) AS value FROM {listings}",
+          "sample": {
+            "value": "52",
+            "unit": "سنة"
+          }
+        },
+        {
+          "title": "سعر المتر للبيع حسب المدينة",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT TOP 20 [المدينة], SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [المساحة] END), 0) AS [سعر المتر] FROM {listings} GROUP BY [المدينة] ORDER BY [سعر المتر] DESC",
+          "xKey": "المدينة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح"
+            ],
+            "series": [
+              [
+                8240,
+                7510,
+                5360,
+                4980,
+                4630,
+                4410,
+                3720,
+                2950
+              ]
+            ],
+            "unit": "€"
+          },
+          "yKey": "سعر المتر"
+        },
+        {
+          "title": "سعر المتر للبيع حسب الدولة",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT TOP 20 [الدولة], SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [المساحة] END), 0) AS [سعر المتر] FROM {listings} GROUP BY [الدولة] ORDER BY [سعر المتر] DESC",
+          "xKey": "الدولة",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "الدولة أ",
+              "الدولة ب",
+              "الدولة ج",
+              "الدولة د",
+              "الدولة هـ",
+              "الدولة و"
+            ],
+            "series": [
+              [
+                8810,
+                7640,
+                5480,
+                4720,
+                4130,
+                3310
+              ]
+            ],
+            "unit": "€"
+          },
+          "yKey": "سعر المتر"
+        },
+        {
+          "title": "العروض حسب المدينة ونوع العرض",
+          "type": "bar",
+          "span": 12,
+          "table": "listings",
+          "sql": "SELECT TOP 20 [المدينة], SUM(CASE WHEN [نوع العرض] = N'بيع' THEN 1 ELSE 0 END) AS [بيع], SUM(CASE WHEN [نوع العرض] = N'إيجار' THEN 1 ELSE 0 END) AS [إيجار] FROM {listings} GROUP BY [المدينة] ORDER BY COUNT(*) DESC",
+          "xKey": "المدينة",
+          "look": {
+            "orientation": "vertical",
+            "stacked": true
+          },
+          "sample": {
+            "x": [
+              "المدينة أ",
+              "المدينة ب",
+              "المدينة ج",
+              "المدينة د",
+              "المدينة هـ",
+              "المدينة و",
+              "المدينة ز",
+              "المدينة ح"
+            ],
+            "series": [
+              [
+                438,
+                362,
+                331,
+                318,
+                306,
+                281,
+                214,
+                183
+              ],
+              [
+                281,
+                236,
+                219,
+                207,
+                198,
+                183,
+                141,
+                121
+              ]
+            ]
+          },
+          "series": [
+            {
+              "key": "بيع",
+              "label": "بيع"
+            },
+            {
+              "key": "إيجار",
+              "label": "إيجار"
+            }
+          ]
+        },
+        {
+          "title": "متوسط سعر البيع حسب نوع العقار",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT TOP 20 [نوع العقار], AVG(CASE WHEN [نوع العرض] = N'بيع' THEN [السعر المطلوب] * 1.0 END) AS [متوسط سعر البيع] FROM {listings} GROUP BY [نوع العقار] ORDER BY [متوسط سعر البيع] DESC",
+          "xKey": "نوع العقار",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مكتب",
+              "محل تجاري",
+              "متعدد الاستخدام",
+              "فيلا",
+              "تاون هاوس",
+              "شقة"
+            ],
+            "series": [
+              [
+                1780000,
+                1720000,
+                1690000,
+                744000,
+                561000,
+                548000
+              ]
+            ],
+            "unit": "€"
+          },
+          "yKey": "متوسط سعر البيع"
+        },
+        {
+          "title": "متوسط الإيجار الشهري حسب نوع العقار",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT TOP 20 [نوع العقار], AVG(CASE WHEN [نوع العرض] = N'إيجار' THEN [السعر المطلوب] * 1.0 END) AS [متوسط الإيجار الشهري] FROM {listings} GROUP BY [نوع العقار] ORDER BY [متوسط الإيجار الشهري] DESC",
+          "xKey": "نوع العقار",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مكتب",
+              "محل تجاري",
+              "متعدد الاستخدام",
+              "فيلا",
+              "تاون هاوس",
+              "شقة"
+            ],
+            "series": [
+              [
+                6240,
+                5810,
+                5470,
+                2620,
+                2390,
+                2280
+              ]
+            ],
+            "unit": "€"
+          },
+          "yKey": "متوسط الإيجار الشهري"
+        },
+        {
+          "title": "علاوة سعر المتر لكل مرفق",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT N'مصعد' AS [المرفق], 100.0 * (SUM(CASE WHEN [مصعد] = N'نعم' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مصعد] = N'نعم' THEN [المساحة] END), 0) - SUM(CASE WHEN [مصعد] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مصعد] = N'لا' THEN [المساحة] END), 0)) / NULLIF(SUM(CASE WHEN [مصعد] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مصعد] = N'لا' THEN [المساحة] END), 0), 0) AS [علاوة سعر المتر] FROM {listings} WHERE [نوع العرض] = N'بيع' UNION ALL SELECT N'موقف سيارات' AS [المرفق], 100.0 * (SUM(CASE WHEN [موقف سيارات] = N'نعم' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [موقف سيارات] = N'نعم' THEN [المساحة] END), 0) - SUM(CASE WHEN [موقف سيارات] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [موقف سيارات] = N'لا' THEN [المساحة] END), 0)) / NULLIF(SUM(CASE WHEN [موقف سيارات] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [موقف سيارات] = N'لا' THEN [المساحة] END), 0), 0) AS [علاوة سعر المتر] FROM {listings} WHERE [نوع العرض] = N'بيع' UNION ALL SELECT N'صالة رياضية' AS [المرفق], 100.0 * (SUM(CASE WHEN [صالة رياضية] = N'نعم' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [صالة رياضية] = N'نعم' THEN [المساحة] END), 0) - SUM(CASE WHEN [صالة رياضية] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [صالة رياضية] = N'لا' THEN [المساحة] END), 0)) / NULLIF(SUM(CASE WHEN [صالة رياضية] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [صالة رياضية] = N'لا' THEN [المساحة] END), 0), 0) AS [علاوة سعر المتر] FROM {listings} WHERE [نوع العرض] = N'بيع' UNION ALL SELECT N'مسبح' AS [المرفق], 100.0 * (SUM(CASE WHEN [مسبح] = N'نعم' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مسبح] = N'نعم' THEN [المساحة] END), 0) - SUM(CASE WHEN [مسبح] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مسبح] = N'لا' THEN [المساحة] END), 0)) / NULLIF(SUM(CASE WHEN [مسبح] = N'لا' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [مسبح] = N'لا' THEN [المساحة] END), 0), 0) AS [علاوة سعر المتر] FROM {listings} WHERE [نوع العرض] = N'بيع'",
+          "xKey": "المرفق",
+          "look": {
+            "orientation": "horizontal",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "مصعد",
+              "موقف سيارات",
+              "صالة رياضية",
+              "مسبح"
+            ],
+            "series": [
+              [
+                9.6,
+                16.4,
+                -0.8,
+                1.3
+              ]
+            ],
+            "unit": "٪"
+          },
+          "yKey": "علاوة سعر المتر"
+        },
+        {
+          "title": "سعر المتر حسب مستوى المرافق",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT CASE WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 0 THEN N'1 - بلا مرافق' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 1 THEN N'2 - أساسي (مرفق واحد)' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 2 THEN N'3 - قياسي (مرفقان)' ELSE N'4 - مميز (3 مرافق فأكثر)' END AS [مستوى المرافق], SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [المساحة] END), 0) AS [سعر المتر] FROM {listings} GROUP BY CASE WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 0 THEN N'1 - بلا مرافق' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 1 THEN N'2 - أساسي (مرفق واحد)' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 2 THEN N'3 - قياسي (مرفقان)' ELSE N'4 - مميز (3 مرافق فأكثر)' END ORDER BY CASE WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 0 THEN N'1 - بلا مرافق' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 1 THEN N'2 - أساسي (مرفق واحد)' WHEN (CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [موقف سيارات] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END + CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) = 2 THEN N'3 - قياسي (مرفقان)' ELSE N'4 - مميز (3 مرافق فأكثر)' END",
+          "xKey": "مستوى المرافق",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1 - بلا مرافق",
+              "2 - أساسي (مرفق واحد)",
+              "3 - قياسي (مرفقان)",
+              "4 - مميز (3 مرافق فأكثر)"
+            ],
+            "series": [
+              [
+                4410,
+                5720,
+                6080,
+                6390
+              ]
+            ],
+            "unit": "€"
+          },
+          "yKey": "سعر المتر"
+        },
+        {
+          "title": "العروض حسب فئة عمر المبنى",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT CASE WHEN YEAR(GETDATE()) - [سنة البناء] <= 5 THEN N'1 - جديد (حتى 5 سنوات)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 20 THEN N'2 - حديث (6–20 سنة)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 60 THEN N'3 - قديم (21–60 سنة)' ELSE N'4 - قديم جدًا (أكثر من 60 سنة)' END AS [فئة عمر المبنى], COUNT(DISTINCT [رقم العقار]) AS [عدد العروض] FROM {listings} WHERE [سنة البناء] IS NOT NULL GROUP BY CASE WHEN YEAR(GETDATE()) - [سنة البناء] <= 5 THEN N'1 - جديد (حتى 5 سنوات)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 20 THEN N'2 - حديث (6–20 سنة)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 60 THEN N'3 - قديم (21–60 سنة)' ELSE N'4 - قديم جدًا (أكثر من 60 سنة)' END ORDER BY CASE WHEN YEAR(GETDATE()) - [سنة البناء] <= 5 THEN N'1 - جديد (حتى 5 سنوات)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 20 THEN N'2 - حديث (6–20 سنة)' WHEN YEAR(GETDATE()) - [سنة البناء] <= 60 THEN N'3 - قديم (21–60 سنة)' ELSE N'4 - قديم جدًا (أكثر من 60 سنة)' END",
+          "xKey": "فئة عمر المبنى",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1 - جديد (حتى 5 سنوات)",
+              "2 - حديث (6–20 سنة)",
+              "3 - قديم (21–60 سنة)",
+              "4 - قديم جدًا (أكثر من 60 سنة)"
+            ],
+            "series": [
+              [
+                36,
+                388,
+                1910,
+                2486
+              ]
+            ]
+          },
+          "yKey": "عدد العروض"
+        },
+        {
+          "title": "العروض حسب فئة الطابق",
+          "type": "bar",
+          "span": 6,
+          "table": "listings",
+          "sql": "SELECT CASE WHEN [الطابق] IS NULL OR [الطابق] <= 0 THEN N'1 - أرضي' WHEN [الطابق] <= 5 THEN N'2 - منخفض (1–5)' WHEN [الطابق] <= 13 THEN N'3 - متوسط (6–13)' ELSE N'4 - مرتفع (14 فأكثر)' END AS [فئة الطابق], COUNT(DISTINCT [رقم العقار]) AS [عدد العروض] FROM {listings} GROUP BY CASE WHEN [الطابق] IS NULL OR [الطابق] <= 0 THEN N'1 - أرضي' WHEN [الطابق] <= 5 THEN N'2 - منخفض (1–5)' WHEN [الطابق] <= 13 THEN N'3 - متوسط (6–13)' ELSE N'4 - مرتفع (14 فأكثر)' END ORDER BY CASE WHEN [الطابق] IS NULL OR [الطابق] <= 0 THEN N'1 - أرضي' WHEN [الطابق] <= 5 THEN N'2 - منخفض (1–5)' WHEN [الطابق] <= 13 THEN N'3 - متوسط (6–13)' ELSE N'4 - مرتفع (14 فأكثر)' END",
+          "xKey": "فئة الطابق",
+          "look": {
+            "orientation": "vertical",
+            "stacked": false
+          },
+          "sample": {
+            "x": [
+              "1 - أرضي",
+              "2 - منخفض (1–5)",
+              "3 - متوسط (6–13)",
+              "4 - مرتفع (14 فأكثر)"
+            ],
+            "series": [
+              [
+                512,
+                1874,
+                1698,
+                736
+              ]
+            ]
+          },
+          "yKey": "عدد العروض"
+        },
+        {
+          "title": "العروض حسب فئة العقار",
+          "type": "pie",
+          "span": 4,
+          "table": "listings",
+          "sql": "SELECT CASE WHEN [نوع العقار] IN (N'شقة', N'فيلا', N'تاون هاوس') THEN N'سكني' WHEN [نوع العقار] IN (N'مكتب', N'محل تجاري') THEN N'تجاري' ELSE N'أخرى' END AS label, COUNT(DISTINCT [رقم العقار]) AS value FROM {listings} GROUP BY CASE WHEN [نوع العقار] IN (N'شقة', N'فيلا', N'تاون هاوس') THEN N'سكني' WHEN [نوع العقار] IN (N'مكتب', N'محل تجاري') THEN N'تجاري' ELSE N'أخرى' END ORDER BY value DESC",
+          "look": {
+            "donut": true
+          },
+          "sample": {
+            "x": [
+              "سكني",
+              "تجاري",
+              "أخرى"
+            ],
+            "values": [
+              3160,
+              1150,
+              510
+            ]
+          }
+        },
+        {
+          "title": "ملف المدن: الخصائص والأسعار",
+          "type": "table",
+          "span": 8,
+          "table": "listings",
+          "sql": "SELECT TOP 15 [المدينة] AS [المدينة], COUNT(DISTINCT [رقم العقار]) AS [عدد العروض], AVG([المساحة] * 1.0) AS [متوسط المساحة م²], AVG([عدد غرف النوم] * 1.0) AS [متوسط غرف النوم], 100.0 * SUM(CASE WHEN [مصعد] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [٪ بمصعد], 100.0 * SUM(CASE WHEN [مسبح] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [٪ بمسبح], 100.0 * SUM(CASE WHEN [صالة رياضية] = N'نعم' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS [٪ بصالة رياضية], AVG([الطابق] * 1.0) AS [متوسط الطابق], SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [السعر المطلوب] END) * 1.0 / NULLIF(SUM(CASE WHEN [نوع العرض] = N'بيع' THEN [المساحة] END), 0) AS [سعر المتر للبيع] FROM {listings} GROUP BY [المدينة] ORDER BY [عدد العروض] DESC",
+          "sample": {
+            "columns": [
+              [
+                "المدينة",
+                "text"
+              ],
+              [
+                "عدد العروض",
+                "number"
+              ],
+              [
+                "متوسط المساحة م²",
+                "number"
+              ],
+              [
+                "متوسط غرف النوم",
+                "number"
+              ],
+              [
+                "٪ بمصعد",
+                "number"
+              ],
+              [
+                "٪ بمسبح",
+                "number"
+              ],
+              [
+                "٪ بصالة رياضية",
+                "number"
+              ],
+              [
+                "متوسط الطابق",
+                "number"
+              ],
+              [
+                "سعر المتر للبيع",
+                "number"
+              ]
+            ],
+            "rows": [
+              [
+                "المدينة أ",
+                "719",
+                "181",
+                "1.8",
+                "51",
+                "13",
+                "16",
+                "6.4",
+                "8,240"
+              ],
+              [
+                "المدينة ب",
+                "598",
+                "177",
+                "1.7",
+                "63",
+                "15",
+                "14",
+                "6.1",
+                "7,510"
+              ],
+              [
+                "المدينة ج",
+                "550",
+                "189",
+                "1.8",
+                "58",
+                "12",
+                "15",
+                "6.6",
+                "5,360"
+              ],
+              [
+                "المدينة د",
+                "525",
+                "185",
+                "1.9",
+                "47",
+                "16",
+                "13",
+                "5.9",
+                "4,980"
+              ],
+              [
+                "المدينة هـ",
+                "504",
+                "192",
+                "1.7",
+                "55",
+                "14",
+                "15",
+                "6.2",
+                "4,630"
+              ],
+              [
+                "المدينة و",
+                "464",
+                "176",
+                "1.8",
+                "49",
+                "13",
+                "17",
+                "6.0",
+                "4,410"
               ]
             ]
           }
