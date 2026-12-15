@@ -5,7 +5,9 @@
    (يصير جدولًا في «المصادر» تُبنى عليه لوحة متابعة)، والملفات تُرفع بـ jeem.files(<المجموعة>) ويُحفظ اسمها في السجل.
    اسم كل حقل في السجل = نص تسميته الظاهر (أو السمة data-field إن وُجدت)، والقيمة = النص الظاهر للخيار المختار لا قيمته
    الداخلية، والأرقام أرقام. سمات اختيارية على النموذج: data-success (رسالة النجاح)، data-keep (لا يُفرَّغ بعد الإرسال).
-   حقل باسم يبدأ بـ «_» أو عليه data-jeem-skip لا يُحفظ. */
+   حقل باسم يبدأ بـ «_» أو عليه data-jeem-skip لا يُحفظ.
+   وضع المراقبة (data-jeem-mode="observe") لنموذج له سكربته الخاص في التحقق وشاشة النجاح: لا يُمنع الإرسال ولا يُتحقق،
+   بل تُلتقط القيم لحظة الإرسال ثم تُحفظ حين تظهر شاشة النجاح (data-jeem-success، افتراضيًا [data-success]) أو يختفي النموذج. */
 (function () {
   'use strict';
   if (window.jeemForms) return;
@@ -56,8 +58,13 @@
       const first = [...fs.querySelectorAll('label')].find(l => !l.htmlFor && !l.querySelector('input'));
       if (first && textOf(first)) return textOf(first);
     }
-    let n = (el.closest('.options,.scale,.check,.rating,.stars') || el).previousElementSibling;
-    while (n) { if (n.tagName === 'LABEL' && !n.htmlFor && !n.querySelector('input')) return textOf(n); n = n.previousElementSibling; }
+    // نصعد من الخيار حتى أربعة مستويات ونبحث في الإخوة السابقين عن نص سؤال لا يحوي حقولًا
+    const isQ = n => !n.querySelector('input,select,textarea,button') && !n.htmlFor
+      && (/^(LABEL|LEGEND|H[2-6])$/.test(n.tagName) || (/^(P|SPAN|DIV)$/.test(n.tagName) && textOf(n).length > 1 && textOf(n).length <= 120));
+    let node = el.closest('.options,.scale,.check,.rating,.stars') || el.closest('label') || el;
+    for (let up = 0; node && node !== form && up < 5; up++, node = node.parentElement) {
+      for (let n = node.previousElementSibling; n; n = n.previousElementSibling) if (isQ(n) && textOf(n)) return textOf(n);
+    }
     return clean(el.name || T('اختيار', 'Choice'));
   }
   const optionText = (form, el) => {
@@ -97,7 +104,7 @@
   }
 
   function statusBox(form) {
-    let s = form.querySelector('.jeem-form-status');
+    let s = form.querySelector(':scope > .jeem-form-status');
     if (!s) {
       s = document.createElement('div'); s.className = 'jeem-form-status'; s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite'); s.hidden = true;
       form.appendChild(s);
@@ -144,9 +151,47 @@
     }
   }
 
+  const shown = el => !!el && el.isConnected && !el.closest('[hidden]') && el.getClientRects().length > 0;
+
+  // يحفظ لقطة القيم بعد أن يعلن سكربت النموذج نجاحه؛ الخطأ يظهر في شاشة النجاح أو بعد النموذج
+  async function save(form, snap, where) {
+    const col = form.dataset.jeemForm;
+    const box = where || form;
+    try {
+      if (!window.jeem || !window.jeem.records) throw new Error(T('تعذّر الاتصال بجيم: الملف /js/jeem-page.js غير محمَّل.', 'Cannot reach Jeem: /js/jeem-page.js is not loaded.'));
+      const { data, files } = snap;
+      for (const f of files) {
+        const names = [];
+        for (const file of f.list) { const up = await window.jeem.files(col).upload(file, { [T('الحقل', 'Field')]: f.key }); names.push(up && up.name || file.name); }
+        data[f.key] = names.join(AR() ? '، ' : ', ');
+      }
+      await window.jeem.records(col).add(data);
+      const old = box.querySelector(':scope > .jeem-form-status'); if (old) old.hidden = true;
+      form.dispatchEvent(new CustomEvent('jeem:submitted', { bubbles: true, detail: { collection: col, data } }));
+    } catch (e) {
+      show(box, 'err', (MSG[e && e.code] ? MSG[e.code]() : (e && e.message)) || T('تعذّر حفظ الإرسال، حاول مرة أخرى.', 'Could not save the submission — please try again.'));
+    }
+  }
+  function observe(form) {
+    const sel = form.dataset.jeemSuccess || '[data-success]';
+    const root = form.closest('section,main,body') || document.body;
+    form.addEventListener('submit', () => {
+      if (document.body.classList.contains('ff-edit-on')) return;
+      const snap = collect(form), id = (form.__jeemTry = (form.__jeemTry || 0) + 1), t0 = Date.now();
+      const tick = () => {
+        if (form.__jeemTry !== id) return; // إرسال أحدث يحل محله (نماذج متعددة الخطوات)
+        const ok = [...root.querySelectorAll(sel)].find(shown);
+        if (ok || !shown(form)) { form.__jeemTry = 0; save(form, snap, ok || form.parentElement); return; }
+        if (Date.now() - t0 < 6000) setTimeout(tick, 120);
+      };
+      setTimeout(tick, 60);
+    }, true);
+  }
+
   function bind(form) {
     if (!form || form.__jeemBound || !form.dataset.jeemForm) return;
     form.__jeemBound = true; css();
+    if (form.dataset.jeemMode === 'observe') { observe(form); return; }
     form.removeAttribute('action'); form.setAttribute('novalidate', ''); // التحقق بـ reportValidity عند الإرسال
     form.addEventListener('submit', ev => submit(form, ev));
   }
