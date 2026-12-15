@@ -4064,6 +4064,7 @@ html[dir="ltr"] .jeem-scope .ff-nav-ch { display: inline-block; transform: scale
 .jeem-scope .ffd-btn.ffd-danger svg { color: var(--danger, #C0392B); }
 .jeem-scope .ffd-btn.ffd-danger:hover { background: color-mix(in srgb, var(--danger, #C0392B) 10%, transparent); }
 .jeem-scope .ffd-btn:focus-visible { outline: 2px solid var(--brand, #2A78D6); outline-offset: 1px; }
+.jeem-scope .ffd-btn:disabled { opacity: .38; cursor: default; background: transparent; }
 .jeem-scope .ffd-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--brand, #2A78D6) 14%, transparent); color: var(--brand, #2A78D6); }
 .jeem-scope .ffd-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .jeem-scope .ffd-caret { font-size: 10px; color: var(--ink-3); }

@@ -10271,7 +10271,7 @@ const FF_NAV_KIT = '<script id="ff-nav-kit">(' + ffNavKit.toString() + ')()<\/sc
 // (إطار بنفسجي) وإرسال خصائصه للأم {type:'d-sel'}، وتنفيذ أوامرها {type:'d-op'}: تنسيق، إدراج نص/صورة/جدول/شكل، عمليات الجدول،
 // حذف/تكرار/العنصر الأعلى، تراجع، وتعليم العنصر لطلب تعديله من الموديل. العناصر المُدرجة في شريحة تُوضع مطلقة (data-jeem-free) وتُسحب.
 function ffDesignKit() {
-  var on = false, sel = null, undo = [], dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
+  var on = false, sel = null, undo = [], redo = [], replaying = false, dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
   var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar,.jp-close';
   var st = document.createElement('style'); st.id = 'ff-design-style';
   st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-embed]::after{content:"";position:absolute;inset:0;z-index:3}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
@@ -10556,7 +10556,29 @@ function ffDesignKit() {
     region = sel && nextRegion && nextRegion.svg === sel ? nextRegion : null; nextRegion = null; if (region) sel.removeAttribute('data-ff-sel'); markRegion();
     post(info());
   }
-  function changed() { dirty++; post({ type: 'd-dirty', count: dirty }); }
+  function changed() { dirty++; if (!replaying) redo = []; post({ type: 'd-dirty', count: dirty, undo: undo.length, redo: redo.length }); }
+  // الإعادة بعد التراجع: تُسجَّل تغييرات DOM التي يُحدثها التراجع ثم تُعكس عند الإعادة (والعكس) — فتعمل مع كل عمليات التراجع بلا كود خاص لكل عملية
+  function recorded(fn) {
+    var mo = new MutationObserver(function () {}), recs;
+    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true, characterDataOldValue: true });
+    try { fn(); } finally { recs = mo.takeRecords(); mo.disconnect(); }
+    return recs.filter(function (r) { return !(r.type === 'attributes' && /^(data-ff-|contenteditable$|data-jp-rt|data-jeem-fit)/.test(r.attributeName)) && !(r.target.closest && r.target.closest('#jeem-strip,#ff-region-mark')) && !(r.target.parentNode && r.target.parentNode.closest && r.target.parentNode.closest('#jeem-strip')); });
+  }
+  function inverse(recs) {
+    return function () {
+      for (var i = recs.length - 1; i >= 0; i--) {
+        var r = recs[i], t = r.target;
+        if (r.type === 'attributes') { if (r.oldValue == null) t.removeAttribute(r.attributeName); else t.setAttribute(r.attributeName, r.oldValue); }
+        else if (r.type === 'characterData') t.data = r.oldValue;
+        else {
+          for (var a = r.addedNodes.length - 1; a >= 0; a--) { var n = r.addedNodes[a]; if (n.parentNode === t) t.removeChild(n); }
+          for (var d = 0; d < r.removedNodes.length; d++) t.insertBefore(r.removedNodes[d], r.nextSibling && r.nextSibling.parentNode === t ? r.nextSibling : null);
+        }
+      }
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+    };
+  }
+  function afterHistory() { post({ type: 'd-dirty', count: dirty, undo: undo.length, redo: redo.length }); if (sel && !document.contains(sel)) select(null); else post(info()); }
   // ---- إضافة شريحة بعد الشريحة الظاهرة: فارغة بتصميم العرض، أو نسخة من شريحة فيه، أو شريحة مستوردة من نموذج آخر بأنماطها المعزولة ----
   function topSlides() { return [].slice.call(document.querySelectorAll('section.slide, .slide, [data-slide]')).filter(function (x) { return !x.closest('#jeem-strip') && !(x.parentElement && x.parentElement.closest('section.slide, .slide, [data-slide]')); }); }
   function cleanSlide(c) {
@@ -10985,7 +11007,8 @@ function ffDesignKit() {
   }
   function op(m) {
     if (m.op === 'insert') return insert(m.kind, m.kind === 'shape' ? m.shape : m);
-    if (m.op === 'undo') { var f = undo.pop(); if (f) { f(); dirty = Math.max(0, dirty - 1); post({ type: 'd-dirty', count: dirty }); if (sel && !document.contains(sel)) select(null); else post(info()); } return; }
+    if (m.op === 'undo') { var f = undo.pop(); if (f) { replaying = true; try { redo.push(inverse(recorded(f))); } finally { replaying = false; } dirty = Math.max(0, dirty - 1); afterHistory(); } return; }
+    if (m.op === 'redo') { var g = redo.pop(); if (g) { replaying = true; try { undo.push(inverse(recorded(g))); } finally { replaying = false; } dirty++; afterHistory(); } return; }
     if (m.op === 'palette') { var prg = m.bind === 'chart' && region && sel === region.svg, ph = !prg && m.bind === 'chart' && sel ? chartHost(sel) : null, hc = prg ? colorsFrom(region.els) : ph ? colorsOf(ph) : [];
       ensureBlocks(function () { post({ type: 'd-palette', colors: hc.length >= 2 ? hc : (window.JEEM_BLOCKS ? window.JEEM_BLOCKS.palette((sel && slideOf(sel)) || visibleSlide() || document.body) : []) }); }); return; }
     if (m.op === 'deselect') return select(null);
@@ -11041,6 +11064,7 @@ function ffDesignKit() {
   function onClick(e) { if (suppress) { suppress = false; e.preventDefault(); e.stopImmediatePropagation(); } }
   function onKey(e) {
     if (!on || editingNow()) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); op({ op: 'redo' }); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); op({ op: 'undo' }); return; }
     if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); op({ op: 'delete' }); return; }
     if (sel && e.key === 'Escape') { select(null); }
@@ -11685,7 +11709,7 @@ el('ff-refresh-rebuild').addEventListener('click', () => { el('ff-refresh-panel'
 // ---------- تعديل النص مباشرة من مساحة العمل: وضع ✏️ على إطار المعاينة، والحفظ إصدار جديد عبر PUT ----------
 FF.edit = { on: false, dirty: 0, imgDirty: 0, designDirty: 0, pending: null };
 function ffEditSetMode(on, silent) {
-  FF.edit.on = on; if (!on) { FFD.popups = null; el('ff-popup-bar').classList.add('hidden'); } FF.edit.dirty = 0; FF.edit.imgDirty = 0; FF.edit.designDirty = 0; if (!on) el('ff-img-modal').classList.add('hidden'); ffdShow(on); if (!on) ffEditFull(false);
+  FF.edit.on = on; el('ffd-undo').disabled = true; el('ffd-redo').disabled = true; if (!on) { FFD.popups = null; el('ff-popup-bar').classList.add('hidden'); } FF.edit.dirty = 0; FF.edit.imgDirty = 0; FF.edit.designDirty = 0; if (!on) el('ff-img-modal').classList.add('hidden'); ffdShow(on); if (!on) ffEditFull(false);
   el('ff-edit-text').setAttribute('aria-pressed', on ? 'true' : 'false'); el('ff-edit-bar').classList.toggle('hidden', !on); el('ff-preview-wrap').classList.toggle('editing', on);
   el('ff-edit-save').disabled = true; el('ff-edit-count').textContent = 'لا تعديلات بعد';
   const w = el('ff-preview').contentWindow; if (w && !silent) w.postMessage({ jeemEdit: 1, type: on ? 'enable' : 'disable' }, '*');
@@ -13211,6 +13235,7 @@ el('ffd-shape-menu').querySelectorAll('[data-shape]').forEach(b => b.addEventLis
 el('ffd-shape-menu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); el('ffd-shape-menu').classList.add('hidden'); el('ffd-shape-btn').setAttribute('aria-expanded', 'false'); el('ffd-shape-btn').focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('.ffd-shapes')) { el('ffd-shape-menu').classList.add('hidden'); el('ffd-shape-btn').setAttribute('aria-expanded', 'false'); } });
 el('ffd-undo').addEventListener('click', () => ffdPost({ op: 'undo' }));
+el('ffd-redo').addEventListener('click', () => ffdPost({ op: 'redo' }));
 // النافذة المنبثقة: العنصر المحدد يصير زرًّا يفتح نافذة بتصميم الشريحة (أو تُفتح نافذته إن كان مربوطًا)
 el('ffd-popup').addEventListener('click', () => {
   const i = FFD.info;
@@ -13252,7 +13277,7 @@ window.addEventListener('message', e => {
   if (m.type === 'd-sel') { FFD.info = m.none ? null : m; FFD.popups = m.popups || null; ffdRenderInsp(); ffpRenderBar(); return; }
   if (m.type === 'd-slide') { const r = FFMO.slideWait; FFMO.slideWait = null; if (r) r(m); return; }
   if (m.type === 'd-palette') { FFDM.pagePal = Array.isArray(m.colors) && m.colors.length ? m.colors : null; if (!el('ff-data-modal').classList.contains('hidden')) ffdmShowPreview(); return; }
-  if (m.type === 'd-dirty') { FF.edit.designDirty = m.count || 0; ffEditCountText(); return; }
+  if (m.type === 'd-dirty') { FF.edit.designDirty = m.count || 0; if (m.undo != null) { el('ffd-undo').disabled = !m.undo; el('ffd-redo').disabled = !m.redo; } ffEditCountText(); return; }
   if (m.type === 'html' && m.purpose === 'ask' && FFD.ask) {
     const a = FFD.ask; FFD.ask = null; ffEditSetMode(false, true);
     // العنصر المحدد نطاقٌ مستقل: الخادم يرسل للموديل هذا العنصر وحده ويركّبه مكانه؛ بلا تحديد يُطبَّق نطاق المحادثة الحالي

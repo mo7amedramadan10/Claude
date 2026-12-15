@@ -1761,6 +1761,8 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
   "اختر نوع المخرج أولًا من بطاقات «اصنع شيئًا جديدًا» (مستند، شرائح، تصميم، لوحة، حركة) ثم نموذجًا أو «تصميم حر بلا نموذج».": "First choose an output type from the \"Make something new\" cards (document, slides, design, dashboard, motion), then a template or \"Freeform design without a template\".",
   "· استخدمت بيانات المشروع": "· Used workspace data",
   "— لم يتغيّر شيء في الصفحة.": "— nothing changed on the page.",
+  "تراجع (Ctrl+Z)": "Undo (Ctrl+Z)",
+  "إعادة (Ctrl+Y)": "Redo (Ctrl+Y)",
   "↶ تراجع عن هذا التعديل": "↶ Undo this edit",
   "تعذّر التصميم:": "Design failed:",
   "جارٍ الرفع…": "Uploading…",
