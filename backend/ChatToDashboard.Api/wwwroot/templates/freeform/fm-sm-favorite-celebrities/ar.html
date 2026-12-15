@@ -45,6 +45,8 @@ legend.qt{display:flex;float:inline-start;width:100%}fieldset.q>legend+*{clear:b
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{
  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfcfd;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px;transition:border-color .2s,background .2s}
 textarea{min-height:120px;resize:vertical}
+.file{width:100%;font:inherit;font-size:14px;padding:14px;border:1.5px dashed var(--acc-20);border-radius:12px;background:var(--acc-10);cursor:pointer}
+.file::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:8px 14px;margin-inline-end:12px;background:var(--acc);color:#fff;cursor:pointer}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:#fff}
 input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b42318}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
@@ -106,11 +108,11 @@ input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b4231
 </aside>
 <section class="card">
 <form data-jeem-form="نموذج_المشاهير_المفضلين" data-success="شكرًا لك! وصلنا ردّك بنجاح.">
-<div class="q" data-q><label class="qt" for="q1"><span class="qn">1</span><span>من أكثر المشاهير إعجابًا لديك؟ </span></label><input type="text" id="q1" name="q1"></div>
-<div class="q" data-q><label class="qt" for="q2"><span class="qn">2</span><span>أي المشاهير تتمنى أن يكون صديقًا لك؟ </span></label><input type="text" id="q2" name="q2"></div>
-<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>من الثنائي المفضل لديك من المشاهير؟ </span></label><input type="text" id="q3" name="q3"></div>
-<div class="q" data-q><label class="qt" for="q4"><span class="qn">4</span><span>من برأيك أكثر النجمات جاذبية؟ </span></label><input type="text" id="q4" name="q4"></div>
-<div class="q" data-q><label class="qt" for="q5"><span class="qn">5</span><span>من الأم المفضلة لديك من المشاهير؟ </span></label><input type="text" id="q5" name="q5"></div>
+<div class="q" data-q><label class="qt" for="q1"><span class="qn">1</span><span>من أكثر المشاهير إعجابًا لديك؟ </span></label><input type="text" id="q1" name="q1" data-jeem-field="من أكثر المشاهير إعجابًا لديك؟"></div>
+<div class="q" data-q><label class="qt" for="q2"><span class="qn">2</span><span>أي المشاهير تتمنى أن يكون صديقًا لك؟ </span></label><input type="text" id="q2" name="q2" data-jeem-field="أي المشاهير تتمنى أن يكون صديقًا لك؟"></div>
+<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>من الثنائي المفضل لديك من المشاهير؟ </span></label><input type="text" id="q3" name="q3" data-jeem-field="من الثنائي المفضل لديك من المشاهير؟"></div>
+<div class="q" data-q><label class="qt" for="q4"><span class="qn">4</span><span>من برأيك أكثر النجمات جاذبية؟ </span></label><input type="text" id="q4" name="q4" data-jeem-field="من برأيك أكثر النجمات جاذبية؟"></div>
+<div class="q" data-q><label class="qt" for="q5"><span class="qn">5</span><span>من الأم المفضلة لديك من المشاهير؟ </span></label><input type="text" id="q5" name="q5" data-jeem-field="من الأم المفضلة لديك من المشاهير؟"></div>
 <fieldset class="q" data-q data-field="هل يقول لك الناس إنك تشبه أحد المشاهير؟ إن كانت الإجابة نعم، فمن هو؟" style="margin:0 0 14px"><legend class="qt"><span class="qn">6</span><span>هل يقول لك الناس إنك تشبه أحد المشاهير؟ إن كانت الإجابة نعم، فمن هو؟ </span></legend><div class="chips"><label class="chip"><input type="radio" name="q6" id="q6_0"><span class="mk" aria-hidden="true"></span><span>لا، لا يقولون ذلك</span></label><label class="chip"><input type="radio" name="q6" id="q6_1"><span class="mk" aria-hidden="true"></span><span>أخرى (يُرجى التحديد)</span></label></div><input type="text" class="other" data-other="q6_1" data-jeem-field="هل يقول لك الناس إنك تشبه أحد المشاهير؟ إن كانت الإجابة نعم، فمن هو؟ — أخرى (يُرجى التحديد)" aria-label="هل يقول لك الناس إنك تشبه أحد المشاهير؟ إن كانت الإجابة نعم، فمن هو؟ — أخرى (يُرجى التحديد)"></fieldset>
 <div class="actions"><button type="submit" class="btn">إرسال <span aria-hidden="true">←</span></button><p class="hint">الحقول المعلَّمة بـ * مطلوبة</p></div>
 </form>

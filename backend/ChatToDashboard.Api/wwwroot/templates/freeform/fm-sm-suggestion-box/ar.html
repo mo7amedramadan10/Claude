@@ -45,6 +45,8 @@ legend.qt{display:flex;float:inline-start;width:100%}fieldset.q>legend+*{clear:b
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{
  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfcfd;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px;transition:border-color .2s,background .2s}
 textarea{min-height:120px;resize:vertical}
+.file{width:100%;font:inherit;font-size:14px;padding:14px;border:1.5px dashed var(--acc-20);border-radius:12px;background:var(--acc-10);cursor:pointer}
+.file::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:8px 14px;margin-inline-end:12px;background:var(--acc);color:#fff;cursor:pointer}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:#fff}
 input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b42318}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
@@ -106,9 +108,9 @@ input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b4231
 </aside>
 <section class="card">
 <form data-jeem-form="نموذج_صندوق_الاقتراحات" data-success="شكرًا لك! وصلنا ردّك بنجاح.">
-<div class="q" data-q><label class="qt" for="q1"><span class="qn">1</span><span>الاقتراحات <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><textarea id="q1" name="q1" required></textarea></div>
+<div class="q" data-q><label class="qt" for="q1"><span class="qn">1</span><span>الاقتراحات <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><textarea id="q1" name="q1" data-jeem-field="الاقتراحات" required></textarea></div>
 <fieldset class="q" data-q style="margin:0 0 14px"><legend class="qt"><span class="qn">2</span><span>الاسم (اختياري) <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></legend><div class="grid"><div><label for="q2_0">الاسم الأول</label><input type="text" id="q2_0" name="q2_0" data-jeem-field="الاسم الأول" required></div><div><label for="q2_1">اسم العائلة</label><input type="text" id="q2_1" name="q2_1" data-jeem-field="اسم العائلة" required></div></div></fieldset>
-<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>البريد الإلكتروني (اختياري) <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="email" id="q3" name="q3" autocomplete="email" required></div>
+<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>البريد الإلكتروني (اختياري) <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="email" id="q3" name="q3" data-jeem-field="البريد الإلكتروني (اختياري)" autocomplete="email" required></div>
 <div class="actions"><button type="submit" class="btn">إرسال <span aria-hidden="true">←</span></button><p class="hint">الحقول المعلَّمة بـ * مطلوبة</p></div>
 </form>
 <div class="thanks" hidden><div class="ok" aria-hidden="true">✓</div><h2 tabindex="-1">تم الإرسال</h2><p>شكرًا لك! وصلنا ردّك بنجاح.</p><button type="button" class="ghost">إرسال رد آخر</button></div>

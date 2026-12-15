@@ -45,6 +45,8 @@ legend.qt{display:flex;float:inline-start;width:100%}fieldset.q>legend+*{clear:b
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{
  width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfcfd;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px;transition:border-color .2s,background .2s}
 textarea{min-height:120px;resize:vertical}
+.file{width:100%;font:inherit;font-size:14px;padding:14px;border:1.5px dashed var(--acc-20);border-radius:12px;background:var(--acc-10);cursor:pointer}
+.file::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:8px 14px;margin-inline-end:12px;background:var(--acc);color:#fff;cursor:pointer}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:#fff}
 input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b42318}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
@@ -107,10 +109,10 @@ input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#b4231
 <section class="card">
 <form data-jeem-form="نموذج_تقرير_استرداد_المصروفات" data-success="شكرًا لك! وصلنا ردّك بنجاح.">
 <fieldset class="q" data-q style="margin:0 0 14px"><legend class="qt"><span class="qn">1</span><span>يُرجى إدخال معلوماتك الشخصية: </span></legend><div class="grid"><div><label for="q1_0">الاسم الأول</label><input type="text" id="q1_0" name="q1_0" data-jeem-field="الاسم الأول"></div><div><label for="q1_1">اسم العائلة</label><input type="text" id="q1_1" name="q1_1" data-jeem-field="اسم العائلة"></div><div><label for="q1_2">البريد الإلكتروني</label><input type="email" id="q1_2" name="q1_2" data-jeem-field="البريد الإلكتروني"></div></div></fieldset>
-<div class="q" data-q><label class="qt" for="q2"><span class="qn">2</span><span>في أي إدارة تعمل؟ <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q2" name="q2" required></div>
-<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>يُرجى وصف ما تطلب استرداده: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q3" name="q3" required></div>
-<div class="q" data-q><label class="qt" for="q4"><span class="qn">4</span><span>يُرجى إدخال إجمالي المبلغ الذي تطلب استرداده: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q4" name="q4" required></div>
-<div class="q" data-q><label class="qt" for="q5"><span class="qn">5</span><span>يُرجى رفع الإيصالات المتعلقة بتقرير المصروفات هذا: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q5" name="q5" required></div>
+<div class="q" data-q><label class="qt" for="q2"><span class="qn">2</span><span>في أي إدارة تعمل؟ <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q2" name="q2" data-jeem-field="في أي إدارة تعمل؟" required></div>
+<div class="q" data-q><label class="qt" for="q3"><span class="qn">3</span><span>يُرجى وصف ما تطلب استرداده: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q3" name="q3" data-jeem-field="يُرجى وصف ما تطلب استرداده" required></div>
+<div class="q" data-q><label class="qt" for="q4"><span class="qn">4</span><span>يُرجى إدخال إجمالي المبلغ الذي تطلب استرداده: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="text" id="q4" name="q4" data-jeem-field="يُرجى إدخال إجمالي المبلغ الذي تطلب استرداده" required></div>
+<div class="q" data-q><label class="qt" for="q5"><span class="qn">5</span><span>يُرجى رفع الإيصالات المتعلقة بتقرير المصروفات هذا: <span class="req" aria-hidden="true">*</span><span class="sr">(مطلوب)</span></span></label><input type="file" class="file" id="q5" name="q5" data-jeem-field="يُرجى رفع الإيصالات المتعلقة بتقرير المصروفات هذا" multiple required></div>
 <div class="actions"><button type="submit" class="btn">إرسال <span aria-hidden="true">←</span></button><p class="hint">الحقول المعلَّمة بـ * مطلوبة</p></div>
 </form>
 <div class="thanks" hidden><div class="ok" aria-hidden="true">✓</div><h2 tabindex="-1">تم الإرسال</h2><p>شكرًا لك! وصلنا ردّك بنجاح.</p><button type="button" class="ghost">إرسال رد آخر</button></div>
