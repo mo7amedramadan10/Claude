@@ -1,0 +1,29 @@
+{
+  "key": "fm-product-review",
+  "kind": "design",
+  "category": "forms",
+  "icon": "💬",
+  "name": "تقييم منتج",
+  "nameEn": "Product Review",
+  "description": "نموذج آراء جاهز (5 حقول)؛ كل إرسال يُحفظ سجلًا في «تقييمات المنتجات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 5 fields; every submission is saved as a record in “product_reviews” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "المنتج",
+      "titleEn": "Product"
+    },
+    {
+      "title": "التقييم العام",
+      "titleEn": "Overall rating"
+    },
+    {
+      "title": "ما الذي أعجبك؟",
+      "titleEn": "What did you like?"
+    },
+    {
+      "title": "ما الذي يمكن تحسينه؟",
+      "titleEn": "What could be better?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

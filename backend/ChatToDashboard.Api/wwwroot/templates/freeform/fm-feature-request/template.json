@@ -1,0 +1,29 @@
+{
+  "key": "fm-feature-request",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🛠️",
+  "name": "طلب ميزة",
+  "nameEn": "Feature Request",
+  "description": "نموذج دعم جاهز (4 حقول)؛ كل إرسال يُحفظ سجلًا في «طلبات الميزات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 4 fields; every submission is saved as a record in “feature_requests” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "بريدك الإلكتروني",
+      "titleEn": "Your email"
+    },
+    {
+      "title": "عنوان الميزة",
+      "titleEn": "Feature title"
+    },
+    {
+      "title": "صِف الميزة وكيف تفيد",
+      "titleEn": "Describe the feature and why it helps"
+    },
+    {
+      "title": "ما مدى أهمية هذا بالنسبة إليك؟",
+      "titleEn": "How important is this to you?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,29 @@
+{
+  "key": "fm-event-registration",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🎉",
+  "name": "التسجيل في فعالية",
+  "nameEn": "Event Registration",
+  "description": "نموذج فعاليات جاهز (4 حقول)؛ كل إرسال يُحفظ سجلًا في «التسجيل في الفعاليات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 4 fields; every submission is saved as a record in “event_registrations” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "نوع التذكرة",
+      "titleEn": "Ticket type"
+    },
+    {
+      "title": "المتطلبات الغذائية",
+      "titleEn": "Dietary requirements"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

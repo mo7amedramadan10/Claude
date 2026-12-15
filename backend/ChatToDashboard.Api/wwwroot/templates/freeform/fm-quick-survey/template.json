@@ -1,0 +1,25 @@
+{
+  "key": "fm-quick-survey",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📊",
+  "name": "استبيان سريع",
+  "nameEn": "Quick Survey",
+  "description": "نموذج استبيان جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «ردود الاستبيان السريع» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “survey” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى رضاك عمومًا؟",
+      "titleEn": "How satisfied are you overall?"
+    },
+    {
+      "title": "كم مرة تستخدم منتجنا؟",
+      "titleEn": "How often do you use our product?"
+    },
+    {
+      "title": "هل هناك ما تودّ إضافته؟",
+      "titleEn": "Anything else you'd like to share?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

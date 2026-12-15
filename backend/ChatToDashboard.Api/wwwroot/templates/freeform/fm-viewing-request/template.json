@@ -1,0 +1,37 @@
+{
+  "key": "fm-viewing-request",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🏠",
+  "name": "طلب معاينة عقار",
+  "nameEn": "Viewing Request",
+  "description": "نموذج عقارات جاهز (6 حقول)؛ كل إرسال يُحفظ سجلًا في «طلبات المعاينة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 6 fields; every submission is saved as a record in “viewing_requests” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "العقار (العنوان أو الرقم المرجعي)",
+      "titleEn": "Property (address or reference)"
+    },
+    {
+      "title": "التاريخ المفضل",
+      "titleEn": "Preferred date"
+    },
+    {
+      "title": "الوقت المفضل",
+      "titleEn": "Preferred time"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

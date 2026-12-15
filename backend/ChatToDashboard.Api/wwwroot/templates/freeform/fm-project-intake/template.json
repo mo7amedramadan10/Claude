@@ -1,0 +1,37 @@
+{
+  "key": "fm-project-intake",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📋",
+  "name": "استمارة طلب مشروع",
+  "nameEn": "Project Intake",
+  "description": "نموذج استمارة جاهز (6 حقول)؛ كل إرسال يُحفظ سجلًا في «طلبات المشاريع» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 6 fields; every submission is saved as a record in “project_intake” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسمك",
+      "titleEn": "Your name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "اسم المشروع",
+      "titleEn": "Project name"
+    },
+    {
+      "title": "الجدول الزمني المستهدف",
+      "titleEn": "Target timeline"
+    },
+    {
+      "title": "الميزانية",
+      "titleEn": "Budget"
+    },
+    {
+      "title": "النطاق والمخرجات",
+      "titleEn": "Scope & deliverables"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

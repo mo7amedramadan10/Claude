@@ -14084,8 +14084,9 @@ const DK_CATS = [
   ['projects', 'المشاريع', 'layers'], ['finance', 'المالية', 'sheet'], ['hr', 'الموارد البشرية', 'users'],
   ['marketing', 'التسويق', 'target'], ['ops', 'العمليات والإمداد', 'server'], ['cx', 'خدمة العملاء', 'headset'], ['general', 'عام', 'more'],
 ];
-// تصنيفات نماذج تصميم حر الإضافية (لا تخص منشئ العروض): «نماذج ثقة» لقوالب الهوية الرسمية، تُعرض أول التصنيفات
-const FF_EXTRA_CATS = [['thiqah', 'نماذج ثقة', 'briefcase']];
+// تصنيفات نماذج تصميم حر الإضافية (لا تخص منشئ العروض): «نماذج ثقة» لقوالب الهوية الرسمية، و«النماذج والاستمارات»
+// لنماذج الإدخال الجاهزة (تحفظ كل إرسال سجلًا عبر jeem-forms.js)؛ تُعرض أول التصنيفات
+const FF_EXTRA_CATS = [['thiqah', 'نماذج ثقة', 'briefcase'], ['forms', 'النماذج والاستمارات', 'sheet']];
 const DK_GLYPH = { title: '🏷️', section: '➖', bullets: '•', 'two-column': '⫴', kpis: '🔢', chart: '📊', table: '▦', image: '🖼️', quote: '❝', tasks: '☑' };
 let dkGalCat = 'all', dkGalQuery = '';
 function dkDemoSpec(t) { const spec = window.JEEM_DECK_DEMO ? JEEM_DECK_DEMO.build(t) : null; if (spec) { spec.brand = DK.brand || null; spec.template = DK.template || null; } return spec; }

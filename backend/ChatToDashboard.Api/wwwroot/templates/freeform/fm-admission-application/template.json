@@ -1,0 +1,33 @@
+{
+  "key": "fm-admission-application",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🎓",
+  "name": "طلب قبول",
+  "nameEn": "Admission Application",
+  "description": "نموذج تعليم جاهز (5 حقول)؛ كل إرسال يُحفظ سجلًا في «طلبات القبول» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 5 fields; every submission is saved as a record in “admission_applications” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل لمقدّم الطلب",
+      "titleEn": "Applicant full name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of birth"
+    },
+    {
+      "title": "البرنامج المطلوب",
+      "titleEn": "Program of interest"
+    },
+    {
+      "title": "بيان شخصي",
+      "titleEn": "Personal statement"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

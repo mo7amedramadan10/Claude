@@ -1,0 +1,29 @@
+{
+  "key": "fm-photo-release",
+  "kind": "design",
+  "category": "forms",
+  "icon": "✍️",
+  "name": "إذن استخدام الصور والوسائط",
+  "nameEn": "Photo & Media Release",
+  "description": "نموذج موافقة جاهز (5 حقول)؛ كل إرسال يُحفظ سجلًا في «أذونات الصور» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 5 fields; every submission is saved as a record in “photo_releases” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الاستخدام المسموح",
+      "titleEn": "Permitted use"
+    },
+    {
+      "title": "اكتب اسمك الكامل توقيعًا",
+      "titleEn": "Type your full name as signature"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

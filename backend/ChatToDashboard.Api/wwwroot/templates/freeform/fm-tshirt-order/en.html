@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order your t-shirt</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0fdfa; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1.5rem; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06); padding: 2rem; width: 100%; max-width: 480px; }
+    h1 { font-size: 1.5rem; margin-bottom: .5rem; color: #111827; }
+    .intro { font-size: .9375rem; color: #6b7280; margin-bottom: 1.5rem; }
+    h1:last-child, h1:only-child { margin-bottom: 1.5rem; }
+    label { display: block; font-size: .875rem; font-weight: 500; color: #374151; margin-bottom: .25rem; }
+    input, textarea, select { width: 100%; padding: .625rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; margin-bottom: 1rem; color: #111827; background: #fff; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+    textarea { resize: vertical; }
+    .row { display: flex; gap: 1rem; }
+    .row > div { flex: 1; }
+    .check { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; }
+    .check input { width: auto; margin: .15rem 0 0; }
+    .check label { margin-bottom: 0; font-weight: 400; color: #4b5563; }
+    fieldset { border: none; margin-bottom: 1rem; }
+    fieldset > label { margin-bottom: .5rem; }
+    .options { display: flex; flex-direction: column; gap: .5rem; }
+    button { width: 100%; padding: .75rem; background: #0d9488; color: #fff; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; font-size: .875rem; }
+    button:hover { background: #0f766e; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Order your t-shirt</h1>
+    <form data-jeem-form="tshirt_orders">
+      <div class="row">
+        <div>
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required />
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="size">Size</label>
+          <select id="size" name="size" required>
+            <option value="">Size</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        </div>
+        <div>
+          <label for="color">Color</label>
+          <select id="color" name="color" required>
+            <option value="">Color</option>
+            <option value="black">Black</option>
+            <option value="white">White</option>
+            <option value="navy">Navy</option>
+            <option value="heather">Heather grey</option>
+          </select>
+        </div>
+      </div>
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" name="quantity" min="1" value="1" required />
+      <label for="address">Shipping address</label>
+      <textarea id="address" name="address" rows="3" required></textarea>
+      <button type="submit">Place Order</button>
+    </form>
+  </div>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

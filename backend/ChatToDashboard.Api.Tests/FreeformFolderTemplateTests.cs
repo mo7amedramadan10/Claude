@@ -24,7 +24,7 @@ public class FreeformFolderTemplateTests
         Assert.Equal(r.Templates.Count, r.Templates.Select(t => t.Key).Distinct().Count());
         foreach (var t in r.Templates)
         {
-            Assert.Equal("slides", t.Kind);
+            Assert.Equal(t.Key.StartsWith("fm-") ? "design" : "slides", t.Kind);
             Assert.True(t.HasEn, $"{t.Key} بلا ترجمة كاملة");
             Assert.NotNull(t.PageEn);
             Assert.True(File.Exists(Path.Combine(root, t.Page!)), t.Page);
