@@ -11298,7 +11298,7 @@ function renderFfGalGrid() {
       </span>
     </button>`; }).join('');
   el('ffgal-empty').classList.toggle('hidden', items.length > 0);
-  el('ffgal-grid').querySelectorAll('[data-tpl]').forEach(card => card.addEventListener('click', () => openFfGalPreview(items.find(x => x.key === card.dataset.tpl))));
+  el('ffgal-grid').querySelectorAll('[data-tpl]').forEach(card => card.addEventListener('click', () => openFfGalDirect(items.find(x => x.key === card.dataset.tpl))));
   // معاينات النماذج الجاهزة كسولة: كل إطار يُحمَّل عند اقتراب بطاقته من الظهور (عشرات النماذج بصورها لا تُحمَّل دفعة واحدة)
   const liveHolders = [...el('ffgal-grid').querySelectorAll('[data-live]')];
   const fill = h => { if (!h.dataset.loaded) { h.dataset.loaded = '1'; ffLiveInto(h, items.find(x => x.key === h.dataset.live)); } };
@@ -11370,22 +11370,37 @@ function ffLiveInto(holder, t) {
   if (t.page) ffTemplatePageHtml(t).then(html => { if (html) f.srcdoc = ffSandboxHtml(html, false, null, true); });
   else f.srcdoc = ffSandboxHtml(JEEM_FF_DEMO.build(t, ffGalLangNow()), false, null, true);
 }
+// النقر على بطاقة نموذج في معرض «التصاميم» يفتح العرض الكامل للنموذج مباشرة (كما في نماذج لوحات المتابعة)،
+// و«كل النماذج» يعيد إلى القائمة، و«تفاصيل النموذج» يفتح صفحة الأقسام. النموذج بلا عرض يفتح صفحة التفاصيل كما كان.
+function openFfGalDirect(t) {
+  if (!t) return;
+  if (window.JEEM_FF_DEMO || t.page) openFfGalDemo(t, true); else openFfGalPreview(t);
+}
 // معاينة تفاعلية كاملة ببيانات تجريبية — الصفحة في إطار معزول بحجمها الطبيعي مع شريط يوضّح أن الأرقام توضيحية
-function openFfGalDemo(t) {
+function openFfGalDemo(t, direct) {
   el('ffgal-view-demo').innerHTML = `
-    <button type="button" class="btn btn-ghost btn-sm gal-back" id="ffgal-demo-back-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chev-left"/></svg><span>رجوع للمعاينة</span></button>
+    <button type="button" class="btn btn-ghost btn-sm gal-back" id="ffgal-demo-back-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chev-left"/></svg><span>${direct ? 'كل النماذج' : 'رجوع للمعاينة'}</span></button>
     <div class="gal-demo-banner"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
       ${t.page ? 'هذه هي الشرائح الجاهزة نفسها بنصوص توضيحية. اضغط «استخدم هذا النموذج» لتُفتح نسخة لك تعدّلها مباشرة أو بالمحادثة.' : 'بيانات تجريبية توضيحية فقط لعرض شكل النموذج وتفاعله — ليست من مشروعك. لبناء الصفحة الفعلية بهوية مشروعك وبياناته، اضغط «استخدم هذا النموذج» ثم اكتب طلبك.'}</div>
     <div class="gal-demo-top">
       <div class="gal-demo-title"><h3>${esc(t.icon)} ${esc(ffTplName(t))}</h3><span class="muted" style="font-size:var(--fs-xs)">${(FF_KINDS[t.kind] || FF_KINDS.design).label} · ${t.total.toLocaleString('en-US')} أقسام${t.dataSections ? ` · ${t.dataSections.toLocaleString('en-US')} منها من بياناتك` : ''}</span></div>
-      <button type="button" class="btn btn-primary" id="ffgal-demo-use-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج</button>
+      <div class="gal-demo-acts">
+        ${direct ? ffLangToggleHtml(t) : ''}
+        <button type="button" class="btn btn-primary" id="ffgal-demo-use-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>استخدم هذا النموذج</button>
+        ${direct ? '<button type="button" class="btn btn-soft" id="ffgal-demo-info-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>تفاصيل النموذج</button>' : ''}
+      </div>
     </div>
     <iframe class="ffgal-demo-frame" id="ffgal-demo-frame" title="معاينة تفاعلية: ${esc(t.name)}" sandbox="allow-scripts allow-modals"></iframe>`;
   if (t.page) ffTemplatePageHtml(t).then(html => { if (html) el('ffgal-demo-frame').srcdoc = ffSandboxHtml(html, false, t.kind); });
   else el('ffgal-demo-frame').srcdoc = ffSandboxHtml(JEEM_FF_DEMO.build(t, ffGalLangNow()), false, t.kind);
-  el('ffgal-demo-back-btn').addEventListener('click', () => { el('ffgal-view-demo').classList.add('hidden'); el('ffgal-view-preview').classList.remove('hidden'); });
+  el('ffgal-demo-back-btn').addEventListener('click', () => { el('ffgal-view-demo').classList.add('hidden'); el(direct ? 'ffgal-view-list' : 'ffgal-view-preview').classList.remove('hidden'); });
   el('ffgal-demo-use-btn').addEventListener('click', () => ffUseTemplate(t));
-  el('ffgal-view-preview').classList.add('hidden'); el('ffgal-view-demo').classList.remove('hidden');
+  if (direct) {
+    el('ffgal-demo-info-btn').addEventListener('click', () => openFfGalPreview(t));
+    el('ffgal-view-demo').querySelectorAll('.ff-lang [data-lang]').forEach(b => b.addEventListener('click', () => { ffGalLang = b.dataset.lang; openFfGalDemo(t, true); }));
+    if (ffGalFitMode() && ffFitLevel(t) === 'none') { const b = el('ffgal-demo-use-btn'); b.disabled = true; b.title = t.dashFit.reason; b.lastChild.textContent = 'غير مناسب لتحويل لوحة'; }
+  }
+  el('ffgal-view-list').classList.add('hidden'); el('ffgal-view-preview').classList.add('hidden'); el('ffgal-view-demo').classList.remove('hidden');
 }
 el('ffgal-close').addEventListener('click', closeFfGallery);
 el('ff-gallery-modal').addEventListener('click', e => { if (e.target === el('ff-gallery-modal')) closeFfGallery(); });

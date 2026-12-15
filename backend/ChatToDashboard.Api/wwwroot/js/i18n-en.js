@@ -2726,6 +2726,7 @@ Object.assign(window.JEEM_I18N_EN, {
   'حذف النافذة المنبثقة وكل محتواها؟ يمكنك التراجع بعدها.': 'Delete the popup and all its content? You can undo afterwards.',
   'حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».': 'First select the element that should open the popup when clicked (a button, text, image or card), then press “Popup”.',
   'أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.': 'You are inside a popup: close it first, then select an element on the page.',
+  'تفاصيل النموذج': 'Template details',
 });
 Object.assign(window.JEEM_I18N_EN_PATTERNS, {
   'النقر على هذا العنصر في العرض يفتح النافذة «{}» فوق الصفحة.': 'Clicking this element in the presentation opens the popup “{1}” over the page.',
