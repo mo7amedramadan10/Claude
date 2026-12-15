@@ -5,8 +5,8 @@
   "icon": "✉️",
   "name": "تواصل معنا (Pico)",
   "nameEn": "Contact Us (Pico)",
-  "description": "نموذج تواصل جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «رسائل التواصل» ويصير جدولًا في «المصادر»",
-  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “contact_messages” and becomes a table in Sources",
+  "description": "نموذج تواصل جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «رسائل تواصل Pico» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “contact_pico_messages” and becomes a table in Sources",
   "sections": [
     {
       "title": "الاسم",

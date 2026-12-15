@@ -5,8 +5,8 @@
   "icon": "✉️",
   "name": "تواصل معنا (Tailwind)",
   "nameEn": "Contact Us (Tailwind)",
-  "description": "نموذج تواصل جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «رسائل التواصل» ويصير جدولًا في «المصادر»",
-  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “contact_messages” and becomes a table in Sources",
+  "description": "نموذج تواصل جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «رسائل تواصل Tailwind» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “contact_tailwind_messages” and becomes a table in Sources",
   "sections": [
     {
       "title": "الاسم",
