@@ -2727,7 +2727,20 @@ Object.assign(window.JEEM_I18N_EN, {
   'حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».': 'First select the element that should open the popup when clicked (a button, text, image or card), then press “Popup”.',
   'أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.': 'You are inside a popup: close it first, then select an element on the page.',
   'تفاصيل النموذج': 'Template details',
+  'محتوى النافذة المنبثقة': 'Popup content',
+  'اختر الشريحة التي تظهر نافذةً منبثقة عند النقر على العنصر المحدد، أو ابدأ بنافذة فارغة بتصميم الشريحة الحالية.': 'Choose the slide that appears as a popup when the selected element is clicked, or start with a blank popup in the current slide design.',
+  'نافذة فارغة': 'Blank popup',
+  'شريحة من هذا العرض': 'A slide from this deck',
+  'نافذة فارغة بتصميم الشريحة الحالية': 'Blank popup in the current slide design',
+  'بالخلفية والزخارف نفسها، وعنوان وفقرة جاهزان للكتابة؛ تضيف إليها نصًّا أو جدولًا أو صورة أو رسمة من بياناتك.': 'Same background and decorations, with a title and paragraph ready to type; add text, a table, an image or a chart from your data.',
+  'انقلها من تسلسل العرض': 'Move it out of the slide sequence',
+  '— لا تظهر بعدها شريحة عادية، وتظهر في النافذة فقط (يُحفظ فورًا إصدارًا جديدًا). بدون التحديد تبقى في مكانها وتُنسخ إلى النافذة.': '— it no longer appears as a regular slide, only in the popup (saved right away as a new version). Unchecked, it stays in place and is copied into the popup.',
+  'العنصر الذي يفتح النافذة موجود في الشريحة نفسها؛ لا يمكن نقلها. اختر «نسخة» أو عنصرًا في شريحة أخرى.': 'The element that opens the popup is on that same slide, so it cannot be moved. Copy it instead, or pick an element on another slide.',
+  'لم تُعثر على الشريحة المختارة.': 'The selected slide was not found.',
+  'لا يمكن نقل الشريحة الوحيدة في العرض.': 'The only slide in the deck cannot be moved.',
 });
 Object.assign(window.JEEM_I18N_EN_PATTERNS, {
+  'اضغط الشريحة التي تريدها نافذةً منبثقة. الشريحة الحالية ({}) هي التي فيها العنصر المحدد.': 'Click the slide you want as a popup. The current slide ({1}) holds the selected element.',
+  'نُقلت الشريحة {} إلى نافذة منبثقة': 'Slide {1} moved into a popup',
   'النقر على هذا العنصر في العرض يفتح النافذة «{}» فوق الصفحة.': 'Clicking this element in the presentation opens the popup “{1}” over the page.',
 });

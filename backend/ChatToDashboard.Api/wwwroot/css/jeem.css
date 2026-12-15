@@ -4233,6 +4233,9 @@ body.ff-full-on { overflow: hidden; }
 #ff-slide-modal .ffsl-body { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 2px; }
 #ff-slide-modal .ffsl-status { min-height: 20px; font-size: var(--fs-sm); margin-top: 8px; }
 #ff-slide-modal .ffsl-hint { margin: 0 0 8px; font-size: var(--fs-sm); }
+#ff-slide-modal .ffsl-pop-move { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, #F7F8FA); font-size: var(--fs-sm); line-height: 1.6; cursor: pointer; }
+#ff-slide-modal .ffsl-pop-move input { margin-top: 4px; flex: none; }
+#ff-slide-modal .ffsl-thumb.ffsl-cur { outline: 2px dashed var(--brand, #127DBD); outline-offset: 2px; }
 #ff-slide-modal .ffsl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; }
 #ff-slide-modal .ffsl-thumb { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; text-align: start; font: inherit; min-width: 0; }
 #ff-slide-modal .ffsl-thumb:hover, #ff-slide-modal .ffsl-thumb:focus-visible { border-color: var(--brand-600, #127DBD); box-shadow: 0 0 0 3px rgb(18 125 189 / .15); outline: none; }

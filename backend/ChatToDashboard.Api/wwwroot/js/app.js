@@ -10782,11 +10782,21 @@ function ffDesignKit() {
   function triggerOf(e) { return e && e.closest ? e.closest('[data-jeem-open]') : null; }
   function showPopup(id) { ensurePopup(function () { if (window.JEEM_POPUP) window.JEEM_POPUP.open(id, { instant: true }); select(null); post(info()); }); }
   // محتوى النافذة: نسخة فارغة من الشريحة الظاهرة بتصميمها (الخلفية والزخارف والخط) وعنوان وفقرة؛ وفي صفحة بلا شرائح بطاقة بخط الصفحة وألوانها
-  function popupFrom(id) {
-    var en = document.documentElement.lang === 'en', s = (sel && slideOf(sel)) || visibleSlide();
+  // نسخة كاملة من شريحة لتصير محتوى نافذة: المعرّفات المكررة تُعاد تسميتها، والرسوم المرسومة على canvas تُثبَّت صورًا
+  function slideCopy(s) {
+    var c = cleanSlide(s.cloneNode(true)), tag = '-p' + Date.now().toString(36).slice(-4);
+    [].slice.call(c.querySelectorAll('[id]')).forEach(function (e) { if (document.getElementById(e.id)) e.id = e.id + tag; });
+    var srcCv = s.querySelectorAll('canvas'), cv = c.querySelectorAll('canvas');
+    [].slice.call(cv).forEach(function (k, i) { var o = srcCv[i]; if (!o) return; try { var img = document.createElement('img'); img.src = o.toDataURL('image/png'); img.alt = ''; img.style.cssText = (o.getAttribute('style') || '') + ';width:' + (o.offsetWidth || o.width) + 'px;height:' + (o.offsetHeight || o.height) + 'px;display:block'; if (o.className) img.className = o.className; k.parentNode.replaceChild(img, k); } catch (e) { } });
+    [].slice.call(c.querySelectorAll('.jm-bar,#jeem-strip')).forEach(function (x) { x.parentNode.removeChild(x); });
+    c.removeAttribute('data-slide'); c.removeAttribute('data-jeem-fit');
+    return c;
+  }
+  function popupFrom(id, from) {
+    var en = document.documentElement.lang === 'en', s = from || (sel && slideOf(sel)) || visibleSlide();
     var p = document.createElement('section'); p.setAttribute('data-jeem-popup', ''); p.id = id;
     if (s) {
-      var c = blankFrom(s), fr = c.querySelector('.frame'), src = s.querySelector('.frame') || s;
+      var c = from ? slideCopy(s) : blankFrom(s), fr = c.querySelector('.frame'), src = s.querySelector('.frame') || s;
       var w = src.offsetWidth || 1280, h = src.offsetHeight || 720, cs = getComputedStyle(s), fcs = getComputedStyle(src);
       (c.getAttribute('class') || '').split(/\s+/).forEach(function (x) { if (x && !/^(slide|active|on|current|is-active)$/.test(x)) p.classList.add(x); });
       p.setAttribute('data-w', String(w)); p.setAttribute('data-h', String(h));
@@ -10805,16 +10815,30 @@ function ffDesignKit() {
       var b = document.createElement('p'); b.textContent = en ? 'Write the details here.' : 'اكتب التفاصيل هنا.'; b.style.fontSize = '18px'; b.style.lineHeight = '1.7'; b.style.margin = '0';
       p.appendChild(t); p.appendChild(b);
     }
+    if (from) { var fh = p.querySelector('h1,h2,h3'); if (fh && fh.textContent.trim()) p.setAttribute('aria-label', fh.textContent.trim().slice(0, 80)); return p; } // شريحة كما هي بمحتواها
     // العنوان والفقرة اللذان أضافهما blankFrom آخر ابنين في حاوية الشريحة؛ ونص زخارف القالب الباقي (مثل «شعار شركتك هنا») يبقى كما في الشريحة
     var made = p.querySelectorAll('[data-jeem-free]'), hd = made.length >= 2 ? made[made.length - 2] : p.querySelector('h2'), pp = made.length >= 2 ? made[made.length - 1] : p.querySelector('p');
     if (hd) hd.textContent = en ? 'Popup title' : 'عنوان النافذة';
     if (pp) pp.textContent = en ? 'Write the details here: text, a table, an image or a chart from your data.' : 'اكتب التفاصيل هنا: نصًّا أو جدولًا أو صورة أو رسمة من بياناتك.';
     return p;
   }
-  function popupNew() {
+  // m.slide: رقم شريحة في العرض تصير محتوى النافذة؛ m.move: وتُحذف من تسلسل الشرائح (يُحفظ فورًا لأن سكربتات القوالب تحفظ قائمة شرائحها)
+  function popupNew(m) {
+    m = m || {};
     var tr = sel; if (!tr || tr.closest('[data-jeem-popup]') && tr.closest('[data-jeem-popup]') === tr) return;
-    var id = 'jp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), p = popupFrom(id), old = tr.getAttribute('data-jeem-open');
+    var list = topSlides(), from = m.slide != null ? list[m.slide] : null;
+    if (m.slide != null && !from) { post({ type: 'popup-made', error: 'لم تُعثر على الشريحة المختارة.' }); return; }
+    if (from && m.move) {
+      if (from.contains(tr)) { post({ type: 'popup-made', error: 'العنصر الذي يفتح النافذة موجود في الشريحة نفسها؛ لا يمكن نقلها. اختر «نسخة» أو عنصرًا في شريحة أخرى.' }); return; }
+      if (list.length < 2) { post({ type: 'popup-made', error: 'لا يمكن نقل الشريحة الوحيدة في العرض.' }); return; }
+    }
+    var id = 'jp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), p = popupFrom(id, from), old = tr.getAttribute('data-jeem-open');
     document.body.appendChild(p); tr.setAttribute('data-jeem-open', id);
+    if (from && m.move) {
+      var at = list.indexOf(from); from.parentNode.removeChild(from); changed();
+      var trSlide = slideOf(tr), idx = trSlide ? topSlides().indexOf(trSlide) : -1;
+      post({ type: 'popup-made', moved: true, index: at, nav: idx }); return;
+    }
     undo.push(function () { if (window.JEEM_POPUP && window.JEEM_POPUP.current() === id) window.JEEM_POPUP.close(true); if (p.parentNode) p.parentNode.removeChild(p); if (old == null) tr.removeAttribute('data-jeem-open'); else tr.setAttribute('data-jeem-open', old); select(tr); });
     changed(); showPopup(id);
   }
@@ -10822,7 +10846,7 @@ function ffDesignKit() {
     if (m.op === 'popup-close') { if (window.JEEM_POPUP) window.JEEM_POPUP.close(true); select(null); post(info()); return; }
     if (m.op === 'popup-open') { var o = m.id || (sel && sel.getAttribute('data-jeem-open')); if (o && document.getElementById(o)) showPopup(o); return; }
     if (!sel) return;
-    if (m.op === 'popup-new') return popupNew();
+    if (m.op === 'popup-new') return popupNew(m);
     var tr = triggerOf(sel) || sel, old = tr.getAttribute('data-jeem-open');
     if (m.op === 'popup-link' && m.id && document.getElementById(m.id)) { tr.setAttribute('data-jeem-open', m.id); undo.push(function () { if (old == null) tr.removeAttribute('data-jeem-open'); else tr.setAttribute('data-jeem-open', old); select(tr); }); changed(); post(info()); return; }
     if (m.op === 'popup-unlink' && old != null) { tr.removeAttribute('data-jeem-open'); undo.push(function () { tr.setAttribute('data-jeem-open', old); select(tr); }); changed(); post(info()); return; }
@@ -11706,10 +11730,11 @@ window.addEventListener('message', async e => {
       `<button type="button" class="ff-undo-msg ff-shorten-msg" data-i="${+m.i || 0}">✂️ اختصره</button>`);
     return;
   }
-  if (m.type === 'nav-state' && FF.reEdit && FF.navRestore == null) { FF.reEdit = false; setTimeout(() => { if (FF.design && !FF.edit.on) ffEditSetMode(true); }, 150); }
+  if (m.type === 'nav-state' && FF.reEdit && (FF.navRestore == null || FF.navRestore === +m.i || (+m.n || 0) < 2 || FF.navRestore >= (+m.n || 0))) { FF.reEdit = false; setTimeout(() => { if (FF.design && !FF.edit.on) ffEditSetMode(true); }, 150); }
   if (m.type === 'nav-state') { const n = +m.n || 0, i = +m.i || 0; if (FF.navRestore != null && n >= 2 && FF.navRestore !== i && FF.navRestore < n) { const to = FF.navRestore; FF.navRestore = null; e.source.postMessage({ jeemEdit: 1, type: 'nav', index: to }, '*'); return; } FF.navRestore = null; FF.nav = { i, n }; ffRenderScope(); if (FF.overflowCheck) { FF.overflowCheck = false; const src = e.source; setTimeout(() => src.postMessage({ jeemEdit: 1, type: 'check-overflow' }, '*'), 600); } el('ff-slide-nav').classList.toggle('hidden', n < 2); const go = el('ff-nav-go'); if (document.activeElement !== go) go.value = i + 1; el('ff-nav-total').textContent = n.toLocaleString('en-US'); el('ff-nav-prev').disabled = i <= 0; el('ff-nav-next').disabled = i >= n - 1; return; }
   if (m.type === 'slide-added') { ffslAdded(m); return; }
   if (m.type === 'slide-removed') { ffslRemoved(m); return; }
+  if (m.type === 'popup-made') { ffpMade(m); return; }
   if (m.type === 'html' && FF.edit.pending && m.purpose !== 'ask') {
     FF.edit.pending = null; const html = m.html || '';
     try {
@@ -11719,7 +11744,8 @@ window.addEventListener('message', async e => {
       const slideNote = FF.edit.slideNote, removed = FF.edit.slideRemoved; FF.edit.slideNote = null; FF.edit.slideRemoved = false;
       ffEditSetMode(false, true); if (slideNote) FF.reEdit = true; ffRender();
       const ver = d.version ? ` (الإصدار ${d.version})` : '';
-      ffPushMsg('bot', slideNote ? (removed ? `🗑 ${slideNote}${ver}.` : `➕ ${slideNote}${ver} — عدّل نصوصها وصورها مباشرة.`) : `حُفظ تعديلك المباشر${ver}.`, slideNote && d.version > 1 ? `<button type="button" class="ff-undo-msg" data-undo="${d.version - 1}" data-from="${d.version}">↶ تراجع عن ${removed ? 'حذف' : 'إضافة'} الشريحة</button>` : undefined);
+      const moved = removed === 'popup';
+      ffPushMsg('bot', slideNote ? (moved ? `🪟 ${slideNote}${ver} — اضغط العنصر في العرض لتظهر النافذة.` : removed ? `🗑 ${slideNote}${ver}.` : `➕ ${slideNote}${ver} — عدّل نصوصها وصورها مباشرة.`) : `حُفظ تعديلك المباشر${ver}.`, slideNote && d.version > 1 ? `<button type="button" class="ff-undo-msg" data-undo="${d.version - 1}" data-from="${d.version}">↶ تراجع عن ${moved ? 'نقل الشريحة إلى النافذة' : removed ? 'حذف الشريحة' : 'إضافة الشريحة'}</button>` : undefined);
     } catch (err) { FF.edit.slideNote = null; FF.edit.slideRemoved = false; FF.navTarget = null; ffPushMsg('err', 'تعذّر حفظ التعديل: ' + err.message); el('ff-edit-save').disabled = false; }
     finally { el('ff-edit-save').textContent = 'حفظ كإصدار جديد'; }
   }
@@ -12505,6 +12531,19 @@ function ffslLoadTplThumbs(all) {
 async function ffslRender() {
   document.querySelectorAll('[data-ffsl-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.ffslTab === FFSL.tab ? 'true' : 'false'));
   const body = el('ffsl-body'); el('ffsl-status').textContent = '';
+  if (FFSL.popup && FFSL.tab === 'blank') {
+    body.innerHTML = `<button type="button" class="ffsl-blank" id="ffsl-blank-go"><span class="ffsl-tv ffsl-tv-blank"><b>Aa</b><i></i><i></i></span><span><b>نافذة فارغة بتصميم الشريحة الحالية</b><small class="muted">بالخلفية والزخارف نفسها، وعنوان وفقرة جاهزان للكتابة؛ تضيف إليها نصًّا أو جدولًا أو صورة أو رسمة من بياناتك.</small></span></button>`;
+    el('ffsl-blank-go').addEventListener('click', () => ffpMake(null));
+    return;
+  }
+  if (FFSL.popup && FFSL.tab === 'current') {
+    const n = ffslCount(FF.html), cur = FF.nav && FF.nav.i || 0;
+    body.innerHTML = n ? `<p class="ffsl-hint muted">اضغط الشريحة التي تريدها نافذةً منبثقة. الشريحة الحالية (${cur + 1}) هي التي فيها العنصر المحدد.</p>
+      <label class="ffsl-pop-move"><input type="checkbox" id="ffsl-pop-move"> <span><b>انقلها من تسلسل العرض</b> — لا تظهر بعدها شريحة عادية، وتظهر في النافذة فقط (يُحفظ فورًا إصدارًا جديدًا). بدون التحديد تبقى في مكانها وتُنسخ إلى النافذة.</span></label>
+      ${ffslThumbsHtml(n, 'pop')}` : '<p class="muted">لا شرائح في هذا العرض.</p>';
+    body.querySelectorAll('[data-ffsl-pop]').forEach(b => { const i = +b.dataset.ffslPop; if (i === cur) b.classList.add('ffsl-cur'); b.addEventListener('click', () => ffpMake(i)); });
+    ffslLoadThumbs(FF.html); return;
+  }
   if (FFSL.tab === 'blank') {
     body.innerHTML = `<button type="button" class="ffsl-blank" id="ffsl-blank-go"><span class="ffsl-tv ffsl-tv-blank"><b>Aa</b><i></i><i></i></span><span><b>شريحة فارغة بتصميم هذا العرض</b><small class="muted">بالخلفية والزخارف والشعار نفسها من الشريحة الحالية، وعنوان وفقرة جاهزان للكتابة.</small></span></button>`;
     el('ffsl-blank-go').addEventListener('click', () => ffslInsert({ mode: 'blank' }, 'أُضيفت شريحة فارغة بتصميم العرض'));
@@ -12809,12 +12848,21 @@ el('ffmo-q').addEventListener('input', () => { FFMO.q = el('ffmo-q').value; ffmo
 el('ff-motion-modal').addEventListener('click', e => { if (e.target === el('ff-motion-modal')) closeFfMotionModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('ff-motion-modal').classList.contains('hidden')) { e.stopPropagation(); closeFfMotionModal(); el('ffd-motion').focus(); } }, true);
 
-function openFfSlideModal() { if (!FF.design || !FF.edit.on) return; FFSL.tab = 'blank'; FFSL.tpl = null; FFSL.q = ''; FFSL.cat = 'all'; FFSL.busy = false; el('ff-slide-modal').classList.remove('hidden'); ffslRender(); el('ffsl-close').focus(); }
-function closeFfSlideModal() { FFSL.gen = (FFSL.gen || 0) + 1; el('ff-slide-modal').classList.add('hidden'); el('ffsl-body').innerHTML = ''; }
-el('ffd-slide').addEventListener('click', openFfSlideModal);
-el('ffsl-close').addEventListener('click', () => { closeFfSlideModal(); el('ffd-slide').focus(); });
+function openFfSlideModal() {
+  if (!FF.design || !FF.edit.on) { FFSL.popup = false; return; }
+  const pop = !!FFSL.popup;
+  FFSL.tab = pop ? 'current' : 'blank'; FFSL.tpl = null; FFSL.q = ''; FFSL.cat = 'all'; FFSL.busy = false;
+  el('ffsl-heading').textContent = pop ? 'محتوى النافذة المنبثقة' : 'إضافة شريحة';
+  el('ff-slide-modal').querySelector('.modal-note').textContent = pop ? 'اختر الشريحة التي تظهر نافذةً منبثقة عند النقر على العنصر المحدد، أو ابدأ بنافذة فارغة بتصميم الشريحة الحالية.' : 'تُضاف الشريحة بعد الشريحة الحالية وتُحفظ إصدارًا جديدًا، ثم تعدّل نصوصها وصورها مباشرة.';
+  const tabs = el('ff-slide-modal').querySelectorAll('[data-ffsl-tab]');
+  tabs.forEach(b => { b.hidden = pop && b.dataset.ffslTab === 'templates'; if (b.dataset.ffslTab === 'blank') b.textContent = pop ? 'نافذة فارغة' : 'شريحة فارغة'; if (b.dataset.ffslTab === 'current') b.textContent = pop ? 'شريحة من هذا العرض' : 'من هذا العرض'; });
+  el('ff-slide-modal').classList.remove('hidden'); ffslRender(); el('ffsl-close').focus();
+}
+function closeFfSlideModal() { FFSL.gen = (FFSL.gen || 0) + 1; el('ff-slide-modal').classList.add('hidden'); el('ffsl-body').innerHTML = ''; FFSL.popup = false; }
+el('ffd-slide').addEventListener('click', () => { FFSL.popup = false; openFfSlideModal(); });
+el('ffsl-close').addEventListener('click', () => { const f = FFSL.popup ? el('ffd-popup') : el('ffd-slide'); closeFfSlideModal(); f.focus(); });
 el('ff-slide-modal').addEventListener('click', e => { if (e.target === el('ff-slide-modal')) closeFfSlideModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('ff-slide-modal').classList.contains('hidden')) { e.stopPropagation(); closeFfSlideModal(); el('ffd-slide').focus(); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('ff-slide-modal').classList.contains('hidden')) { e.stopPropagation(); const f = FFSL.popup ? el('ffd-popup') : el('ffd-slide'); closeFfSlideModal(); f.focus(); } }, true);
 document.querySelectorAll('[data-ffsl-tab]').forEach(b => b.addEventListener('click', () => { FFSL.tab = b.dataset.ffslTab; FFSL.tpl = null; ffslRender(); }));
 function ffdPost(m) { const w = el('ff-preview').contentWindow; if (w) w.postMessage(Object.assign({ jeemEdit: 1, type: 'd-op' }, m), '*'); }
 function ffdShow(on) {
@@ -12927,6 +12975,7 @@ function ffdRenderInsp() {
     if (a === 'data-bind') { ffdmOpen('bind'); return; }
     if (a === 'motion-replace') { openFfMotionModal(); return; }
     if (a === 'popup-delete' && !confirm('حذف النافذة المنبثقة وكل محتواها؟ يمكنك التراجع بعدها.')) return;
+    if (a === 'popup-new') { ffpChoose(); return; }
     if (a === 'close') { if (matchMedia('(max-width: 640px)').matches) { FFD.insp = false; el('ffd-insp-btn').setAttribute('aria-pressed', 'false'); ffdRenderInsp(); } else ffdPost({ op: 'deselect' }); return; }
     if (a === 'nofill') { ffdPost({ op: 'style', props: { 'background-color': 'transparent', 'background-image': 'none' } }); return; }
     ffdPost({ op: a });
@@ -12944,8 +12993,26 @@ el('ffd-popup').addEventListener('click', () => {
   if (!i) { ffEditNote('حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».'); return; }
   if (i.popup && i.popup.linked) { ffdPost({ op: 'popup-open' }); return; }
   if (i.popup && i.popup.inside && !i.popup.linked) { ffEditNote('أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.'); return; }
-  ffdPost({ op: 'popup-new' });
+  ffpChoose();
 });
+// محتوى النافذة الجديدة: فارغة بتصميم الشريحة، أو أي شريحة من العرض (نسخة، أو نقلها من التسلسل). صفحة بلا شرائح: فارغة مباشرة.
+function ffpChoose() {
+  if (!(FF.nav && FF.nav.n >= 2)) { ffdPost({ op: 'popup-new' }); return; }
+  FFSL.popup = true; openFfSlideModal();
+}
+function ffpMake(slide) {
+  const move = !!(el('ffsl-pop-move') && el('ffsl-pop-move').checked);
+  if (slide != null && move) { if (FF.edit.pending) return; FF.edit.slideNote = `نُقلت الشريحة ${slide + 1} إلى نافذة منبثقة`; FF.edit.slideRemoved = 'popup'; }
+  closeFfSlideModal();
+  ffdPost(slide == null ? { op: 'popup-new' } : { op: 'popup-new', slide, move });
+}
+function ffpMade(m) {
+  if (m.error) { FF.edit.slideNote = null; FF.edit.slideRemoved = false; ffEditNote(m.error); ffPushMsg('err', m.error); return; }
+  if (!m.moved) return;
+  FF.navTarget = m.nav >= 0 ? m.nav : null; // شريحة العنصر الذي يفتح النافذة بعد إزالة المنقولة
+  el('ff-edit-save').disabled = true; el('ff-edit-save').textContent = 'يحفظ…'; FF.edit.pending = Date.now();
+  el('ff-preview').contentWindow.postMessage({ jeemEdit: 1, type: 'get' }, '*');
+}
 function ffpRenderBar() {
   const st = FFD.popups, open = st && st.open && FF.edit.on;
   el('ff-popup-bar').classList.toggle('hidden', !open);
