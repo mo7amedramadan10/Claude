@@ -10274,7 +10274,7 @@ function ffDesignKit() {
   var on = false, sel = null, undo = [], redo = [], replaying = false, dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
   var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar,.jp-close';
   var st = document.createElement('style'); st.id = 'ff-design-style';
-  st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-embed]::after{content:"";position:absolute;inset:0;z-index:3}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
+  st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-embed]::after{content:"";position:absolute;inset:0;z-index:3}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}body.ff-edit-on [data-jeem-hotspot]{outline:2px dashed #7C3AED!important;outline-offset:0;background-image:linear-gradient(rgba(124,58,237,.10),rgba(124,58,237,.10))!important}body.ff-edit-on [data-jeem-hotspot]::after{content:"منطقة نقر";position:absolute;top:6px;inset-inline-start:8px;font:600 12px/1.2 system-ui,sans-serif;color:#5B21B6;background:#fff;padding:2px 6px;border-radius:6px;pointer-events:none}';
   function post(m) { m.jeemEdit = 1; parent.postMessage(m, '*'); }
   function hex(c) { var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || ''); if (!m || m[4] === '0') return ''; return '#' + [m[1], m[2], m[3]].map(function (v) { return (+v).toString(16).padStart(2, '0'); }).join(''); }
   function px(v) { return Math.round(parseFloat(v) || 0); }
@@ -10654,6 +10654,8 @@ function ffDesignKit() {
   function pushStyle(e) { var old = e.getAttribute('style'); undo.push(function () { if (old == null) e.removeAttribute('style'); else e.setAttribute('style', old); }); }
   function snap(t) { var html = t.outerHTML; undo.push(function () { var tpl = document.createElement('template'); tpl.innerHTML = html; var n = tpl.content.firstElementChild; if (t.parentNode) t.parentNode.replaceChild(n, t); select(n); }); }
   var DEF = {
+    // منطقة نقر: صندوق شفاف يضعه المستخدم في أي مكان على الشريحة فيفتح نافذة منبثقة — بلا ربط بعنصر موجود
+    hotspot: function () { var e = document.createElement('div'); e.setAttribute('data-jeem-hotspot', ''); e.setAttribute('aria-label', 'افتح التفاصيل'); e.style.cssText = 'width:240px;height:150px;background:transparent;border-radius:10px'; return e; },
     text: function () { var e = document.createElement('p'); e.textContent = 'نص جديد — اضغط لتعديله'; e.style.cssText = 'margin:0;font-size:28px;font-weight:600;line-height:1.4;color:#1E1E1E'; return e; },
     image: function () { var e = document.createElement('div'); e.className = 'photo-ph'; e.setAttribute('data-jeem-photo', ''); e.textContent = 'صورة — اضغط لاختيارها'; e.style.cssText = 'width:320px;height:200px;background:#E8ECF0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5A6B77;font-size:14px'; return e; },
     table: function () {
@@ -13239,11 +13241,17 @@ el('ffd-redo').addEventListener('click', () => ffdPost({ op: 'redo' }));
 // النافذة المنبثقة: العنصر المحدد يصير زرًّا يفتح نافذة بتصميم الشريحة (أو تُفتح نافذته إن كان مربوطًا)
 el('ffd-popup').addEventListener('click', () => {
   const i = FFD.info;
-  if (!i) { ffEditNote('حدد أولًا العنصر الذي تريد أن يفتح النافذة عند النقر عليه (زر، نص، صورة، بطاقة)، ثم اضغط «نافذة منبثقة».'); return; }
+  // بلا تحديد (أو داخل نافذة مفتوحة): منطقة نقر جديدة في الشريحة يحرّكها المستخدم ويضبط مقاسها، ثم تُنشأ لها النافذة
+  if (!i || (i.popup && i.popup.inside && !i.popup.linked)) { ffpHotspot(); return; }
   if (i.popup && i.popup.linked) { ffdPost({ op: 'popup-open' }); return; }
-  if (i.popup && i.popup.inside && !i.popup.linked) { ffEditNote('أنت داخل نافذة منبثقة: أغلقها أولًا ثم حدد عنصرًا في الصفحة.'); return; }
   ffpChoose();
 });
+function ffpHotspot() {
+  ffdPost({ op: 'popup-close' });
+  ffdPost({ op: 'insert', kind: 'hotspot' });
+  ffEditNote('أُضيفت «منطقة نقر» في منتصف الشريحة: اسحبها إلى المكان الذي تريده وغيّر مقاسها من «التخطيط». في العرض تكون شفافة وتفتح النافذة عند النقر عليها.');
+  ffpChoose();
+}
 // محتوى النافذة الجديدة: فارغة بتصميم الشريحة، أو أي شريحة من العرض (نسخة، أو نقلها من التسلسل). صفحة بلا شرائح: فارغة مباشرة.
 function ffpChoose() {
   if (!(FF.nav && FF.nav.n >= 2)) { ffdPost({ op: 'popup-new' }); return; }
