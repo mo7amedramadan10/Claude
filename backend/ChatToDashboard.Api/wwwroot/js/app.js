@@ -11025,7 +11025,8 @@ function ffDesignKit() {
     var blkSel = t.closest('[data-jeem-chart]'); if (blkSel) t = blkSel;
     var mo = motionOf(t); if (mo && !t.isContentEditable) t = mo; // الحركة تُحدَّد كبلوك واحد (نصوصها تُعدَّل بالنقر كالمعتاد)
     // رسمة قالب لا يصلها النقر (SVG بحجم الشريحة أو pointer-events:none): تُحدَّد بموضع النقر
-    if (!blkSel && !mo && !t.isContentEditable) { var rg = regionAt(e, t); if (rg && rg.whole) t = rg.whole; else if (rg) { nextRegion = rg; select(rg.svg); suppress = true; setTimeout(function () { suppress = false; }, 400); return; } }
+    // عنصر حر أدرجه المستخدم (شكل، صورة، نص، صندوق) يُحدَّد ويُسحب هو — لا رسمة القالب التي تحته
+    if (!blkSel && !mo && !t.isContentEditable && !t.closest('[data-jeem-free]')) { var rg = regionAt(e, t); if (rg && rg.whole) t = rg.whole; else if (rg) { nextRegion = rg; select(rg.svg); suppress = true; setTimeout(function () { suppress = false; }, 400); return; } }
     if (sel !== t && !(sel && sel.contains(t) && sel.hasAttribute('data-jeem-free'))) select(t);
     var free = t.closest('[data-jeem-free]');
     if (free && !free.isContentEditable && !e.target.isContentEditable) { var r = free.getBoundingClientRect(); drag = { el: free, x: e.clientX, y: e.clientY, l: px(free.style.left), t: px(free.style.top), k: (r.width / (free.offsetWidth || 1)) || 1, moved: false }; }
