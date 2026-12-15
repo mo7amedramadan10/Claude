@@ -10706,7 +10706,7 @@ function ffDesignKit() {
       b.setAttribute('data-jeem-free', ''); b.style.cssText += ';position:absolute;z-index:5;left:' + Math.round((z.r.left - pr.left) / pk) + 'px;top:' + Math.round((z.r.top - pr.top) / pk) + 'px;width:' + Math.round(z.w) + 'px;height:' + Math.round(z.h) + 'px';
       host.appendChild(b); slot.setAttribute('data-jeem-replaced', ''); slot.style.setProperty('display', 'none', 'important');
     } else {
-      var s = (sel && slideOf(sel)) || visibleSlide();
+      var pop = openPopupEl(), s = pop ? (pop.hasAttribute('data-w') ? pop : null) : (sel && slideOf(sel)) || visibleSlide(); // النافذة المنبثقة المفتوحة أولًا
       if (s) {
         if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
         var fr = s.querySelector('.frame') || s, w = Math.min(640, Math.round((fr.offsetWidth || 1066) * 0.6)), h = Math.round(w * 9 / 16);
@@ -10715,7 +10715,8 @@ function ffDesignKit() {
       } else {
         var anchor = sel; while (anchor && anchor.parentElement && !/^(BODY|MAIN|ARTICLE|SECTION)$/.test(anchor.parentElement.tagName)) anchor = anchor.parentElement;
         b.style.cssText += ';width:720px;max-width:100%;aspect-ratio:16/9;margin:16px auto';
-        if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(b);
+        if (pop) { if (anchor && pop.contains(anchor) && anchor !== pop) anchor.parentElement.insertBefore(b, anchor.nextSibling); else pop.appendChild(b); }
+        else if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(b);
       }
     }
     undo.push(function () {
@@ -10738,7 +10739,7 @@ function ffDesignKit() {
       b.setAttribute('data-jeem-free', ''); b.style.cssText += ';position:absolute;z-index:5;left:' + Math.round((z.r.left - pr.left) / pk) + 'px;top:' + Math.round((z.r.top - pr.top) / pk) + 'px;width:' + Math.round(z.w) + 'px;height:' + Math.round(z.h) + 'px';
       host.appendChild(b); slot.setAttribute('data-jeem-replaced', ''); slot.style.setProperty('display', 'none', 'important');
     } else {
-      var s = (sel && slideOf(sel)) || visibleSlide();
+      var pop = openPopupEl(), s = pop ? (pop.hasAttribute('data-w') ? pop : null) : (sel && slideOf(sel)) || visibleSlide(); // النافذة المنبثقة المفتوحة أولًا
       if (s) {
         if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
         var fr = s.querySelector('.frame') || s, fw = fr.offsetWidth || 1280, fh = fr.offsetHeight || 720, w = Math.round(fw * 0.9), h = Math.round(fh * 0.84);
@@ -10747,7 +10748,8 @@ function ffDesignKit() {
       } else {
         var anchor = sel; while (anchor && anchor.parentElement && !/^(BODY|MAIN|ARTICLE|SECTION)$/.test(anchor.parentElement.tagName)) anchor = anchor.parentElement;
         b.setAttribute('data-flow', ''); b.style.cssText += ';width:100%;max-width:1200px;margin:24px auto';
-        if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(b);
+        if (pop) { if (anchor && pop.contains(anchor) && anchor !== pop) anchor.parentElement.insertBefore(b, anchor.nextSibling); else pop.appendChild(b); }
+        else if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(b);
       }
     }
     undo.push(function () {
