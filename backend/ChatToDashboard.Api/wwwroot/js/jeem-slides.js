@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   if (window.__jeemSlides) return; window.__jeemSlides = true;
+  // صفحة مُضمَّنة داخل تصميم آخر («إدراج تصميم كامل»): لا شريط مصغّرات داخل الصندوق
+  if (/jeem-embed/.test(location.hash) || document.querySelector('meta[name="jeem-embed"]')) return;
   var ACTIVE = /^(on|active|current|is-active|show|visible|selected)$/;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function slides() { var s = document.querySelectorAll('section.slide, .slide, [data-slide]'); if (s.length < 2) s = document.querySelectorAll('main > section, body > section'); return Array.prototype.slice.call(s); }

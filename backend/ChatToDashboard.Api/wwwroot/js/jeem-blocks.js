@@ -3,11 +3,14 @@
      الأنواع: bar | line | pie | donut | funnel | treemap | scatter؛ و"y" مصفوفة أعمدة = سلاسل متعددة (bar/line، "stacked": true).
    - قيمة: <span data-jeem-value="q2.الإجمالي" data-fmt="currency|percent|number|compact" data-prefix="$" data-unit="…" data-agg="sum|avg|min|max|count" data-row="0">—</span>
    الأرقام من window.JEEM_DATA (نتائج الاستعلامات المسجَّلة) لا من الموديل، فتتحدّث مع «تحديث البيانات» والصفحة المنشورة الحيّة
-   (حدث jeem:data). الرسم بمحرّك المنصة نفسه (jeem-viz.js) بألوان القالب: data-colors أو متغيّرات الصفحة (--primary/--accent…). */
+   (حدث jeem:data). الرسم بمحرّك المنصة نفسه (jeem-viz.js) بألوان القالب: data-colors أو متغيّرات الصفحة (--primary/--accent…).
+   - تضمين كامل: <div data-jeem-embed='{"kind":"design|dashboard",…}' data-w="1280" [data-h="720"]><div class="jeem-embed-in">…</div></div>
+     تصميم آخر (إطار) أو لوحة متابعة كاملة (بلوكات) بعرض افتراضي ثابت تُصغَّر لتملأ الصندوق (fitEmbeds)؛ الصندوق بلا ارتفاع صريح
+     (data-flow) يأخذ ارتفاع المحتوى المصغَّر. */
 (function () {
   'use strict';
   if (window.__jeemBlocks) return; window.__jeemBlocks = true;
-  var CSS = '[data-jeem-replaced]{display:none!important}.jb-table{flex:1;min-height:0;overflow:auto}.jb-table table{width:100%;border-collapse:collapse;font-size:13px}.jb-table th{text-align:start;font-weight:700;padding:7px 9px;border-bottom:2px solid rgba(0,0,0,.12);position:sticky;top:0;background:inherit}.jb-table td{padding:6px 9px;border-bottom:1px solid rgba(0,0,0,.07)}.jb-table td.n{font-variant-numeric:tabular-nums;white-space:nowrap}[data-jeem-chart]{display:flex;flex-direction:column;min-height:180px;min-width:0}'
+  var CSS = '[data-jeem-replaced]{display:none!important}[data-jeem-embed]{position:relative;overflow:hidden}[data-jeem-embed]>.jeem-embed-in{position:absolute;top:0;left:0;transform-origin:0 0;box-sizing:border-box}.jb-table{flex:1;min-height:0;overflow:auto}.jb-table table{width:100%;border-collapse:collapse;font-size:13px}.jb-table th{text-align:start;font-weight:700;padding:7px 9px;border-bottom:2px solid rgba(0,0,0,.12);position:sticky;top:0;background:inherit}.jb-table td{padding:6px 9px;border-bottom:1px solid rgba(0,0,0,.07)}.jb-table td.n{font-variant-numeric:tabular-nums;white-space:nowrap}[data-jeem-chart]{display:flex;flex-direction:column;min-height:180px;min-width:0}'
     + '[data-jeem-chart]>.jb-title{font-weight:700;font-size:.95em;margin:0 0 6px}'
     + '[data-jeem-chart]>.jb-plot{flex:1 1 auto;min-height:160px;position:relative}'
     + '[data-jeem-chart]>.jb-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1.5px dashed currentColor;border-radius:10px;opacity:.55;font-size:.85em}'
@@ -226,6 +229,7 @@
       if (slide.parentElement && slide.parentElement.closest('.slide,[data-slide],#jeem-strip')) return;
       var sr = slide.getBoundingClientRect(); if (sr.width < 1 || sr.height < 1) return; // مخفية: تُعالج عند ظهورها
       [].forEach.call(slide.querySelectorAll('[data-jeem-chart],[data-jeem-value]'), function (b) {
+        if (b.closest('[data-jeem-embed]')) return; // داخل تضمين: يُصغَّر بآلية التضمين
         var clip = clipOf(b, slide), host = hostOf(b, clip);
         if (!host || host === b && b.matches('[data-jeem-value]') || hosts.some(function (h) { return h.el === host; })) return;
         hosts.push({ el: host, clip: clip });
@@ -244,19 +248,39 @@
     fitCss.textContent = rules.join('\n');
   }
 
+  // ---- التضمين الكامل: المحتوى بعرضه الافتراضي (data-w) يُصغَّر ليملأ الصندوق ويتوسّطه ----
+  var embedRo = null, embedTimer = 0;
+  function fitEmbedsSoon() { if (embedTimer) return; embedTimer = setTimeout(function () { embedTimer = 0; fitEmbeds(); }, 30); }
+  function fitEmbeds() {
+    [].forEach.call(document.querySelectorAll('[data-jeem-embed]'), function (box) {
+      var inner = box.querySelector(':scope>.jeem-embed-in'); if (!inner) return;
+      var W = +box.getAttribute('data-w') || 1280; inner.style.width = W + 'px';
+      var H = +box.getAttribute('data-h') || inner.offsetHeight || 1;
+      if (box.getAttribute('data-h')) inner.style.height = H + 'px';
+      var bw = box.clientWidth; if (bw < 2) return; // مخفي: يُعاد عند ظهوره
+      var flow = box.hasAttribute('data-flow'), s, bh;
+      if (flow) { s = Math.min(1, bw / W); box.style.height = Math.ceil(H * s) + 'px'; bh = H * s; }
+      else { bh = box.clientHeight || H; s = Math.min(bw / W, bh / H); }
+      inner.style.transform = 'translate(' + Math.round((bw - W * s) / 2) + 'px,' + Math.round(Math.max(0, bh - H * s) / 2) + 'px) scale(' + s.toFixed(4) + ')';
+      if (embedRo && !box.__jeemRo) { box.__jeemRo = true; embedRo.observe(box); embedRo.observe(inner); }
+    });
+  }
+  try { embedRo = new ResizeObserver(fitEmbedsSoon); } catch (e) { embedRo = null; }
+
   function renderAll() {
     ensureCss(); hideRegions();
     [].forEach.call(document.querySelectorAll('[data-jeem-chart]'), function (el) { if (!el.closest('#jeem-strip')) renderChart(el); });
     [].forEach.call(document.querySelectorAll('[data-jeem-value]'), renderValue);
-    fitSoon();
+    fitSoon(); fitEmbeds();
   }
-  window.JEEM_BLOCKS = { render: renderAll, renderChart: renderChart, renderValue: renderValue, spec: specOf, table: tableOf, format: fmtNum, fit: fitSlides, palette: function (el, cfg) { return palette(el || document.body, cfg || {}); } };
+  window.JEEM_BLOCKS = { render: renderAll, renderChart: renderChart, renderValue: renderValue, spec: specOf, table: tableOf, format: fmtNum, fit: fitSlides, fitEmbeds: fitEmbeds, palette: function (el, cfg) { return palette(el || document.body, cfg || {}); } };
   if (document.getElementById('app-shell')) return; // داخل المنصة نفسها: الواجهة البرمجية فقط (معاينة نافذة «رسمة من بياناتي»)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAll); else renderAll();
   document.addEventListener('jeem:data', renderAll);
   window.addEventListener('jeem:slide', hideSoon);
   window.addEventListener('jeem:slide', fitSoon); document.addEventListener('jeem:slide', fitSoon);
-  window.addEventListener('resize', fitSoon);
+  window.addEventListener('resize', fitSoon); window.addEventListener('resize', fitEmbedsSoon);
+  window.addEventListener('jeem:slide', fitEmbedsSoon); document.addEventListener('jeem:slide', fitEmbedsSoon);
   try { new MutationObserver(fitSoon).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] }); } catch (e) { /* بلا مراقبة */ }
   window.addEventListener('load', function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderAll); });
 })();

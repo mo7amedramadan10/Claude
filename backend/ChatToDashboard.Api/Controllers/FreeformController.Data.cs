@@ -103,6 +103,50 @@ public partial class FreeformController
         return Ok(new { key, sql = sql.Trim(), result, rows, rowCount = rows.Count, columns, x, y, widgetType, title, widget = widgetMeta });
     }
 
+    /// <summary>«لوحة متابعة كاملة» من شريط أدوات التصميم: ينفّذ استعلام كل عنصر في لوحة محفوظة يحق للمستخدم رؤيتها (بلا موديل)،
+    /// ويسجّل الاستعلامات في التصميم (فتتحدّث مع «تحديث البيانات» والصفحة المنشورة الحيّة)، ويعيد مواصفة بلوك لكل عنصر بشكله في اللوحة.</summary>
+    [HttpPost("{id}/data/dashboard")]
+    public async Task<IActionResult> DataDashboard(string id, [FromBody] FreeformDataDashboardRequest request, [FromServices] HistoryStore history, CancellationToken ct)
+    {
+        var cur = await CurrentAsync(ct); if (cur is null) return Unauthorized();
+        var (user, selection) = cur.Value;
+        var (d, _, err) = await LoadAsync(id, user, selection, FreeformAccess.Edit, ct); if (err is not null) return err;
+        if (StoredSources(d) is { } storedSel) selection = (await CurrentAsync(ct, storedSel))!.Value.Selection;
+        selection = InDesignEntity(selection, d!);
+        var context = await _tools.DescribeSourcesAsync(selection, ct);
+        var h = (await history.ListAsync(user.Id, selection.EntityId, 200, ct)).FirstOrDefault(e => e.Id == request.HistoryId);
+        if (h is null) return NotFound(new { error = "اللوحة غير موجودة أو لا تملك الوصول إليها." });
+        JsonArray arr; try { arr = JsonNode.Parse(h.WidgetsJson) as JsonArray ?? new JsonArray(); } catch (JsonException) { arr = new JsonArray(); }
+        var stored = (await _store.QueriesAsync(id, ct)).ToList();
+        if (stored.Count == 0) stored = FreeformDataBlock.Parse(d!.Html);
+        var taken = stored.Select(q => q.Key).Concat(FreeformDataBlock.Parse(d!.Html).Select(q => q.Key)).Concat(request.Keys ?? new List<string>())
+            .Select(k => new FreeformQuery(k, "", null)).ToList();
+        var wanted = request.Indexes is { Count: > 0 } ? request.Indexes.ToHashSet() : null;
+        var entries = new List<object>(); var items = new List<object>(); var skipped = new List<string>();
+        for (var i = 0; i < arr.Count && items.Count < 40; i++)
+        {
+            if (arr[i] is not JsonObject w || (wanted is not null && !wanted.Contains(i))) continue;
+            var title = w["title"]?.GetValue<string>() ?? $"عنصر {i + 1}";
+            var sql = w["query"]?["sql"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(sql)) { skipped.Add(title); continue; }
+            var (res, isError) = await _tools.RunReadOnlyQueryAsync(sql, context, ct);
+            if (isError) { skipped.Add(title); continue; }
+            JsonNode? node; try { node = JsonNode.Parse(res); } catch (JsonException) { skipped.Add(title); continue; }
+            if (node?["rows"] is not JsonArray rows || rows.Count == 0) { skipped.Add(title); continue; }
+            var key = FreeformDataBlock.NextKey(taken);
+            taken.Add(new FreeformQuery(key, "", null));
+            stored.Add(new FreeformQuery(key, sql.Trim(), null));
+            using var doc = JsonDocument.Parse(w.ToJsonString());
+            var sp = FreeformDashboardBlocks.Describe(doc.RootElement, key, rows);
+            entries.Add(new { key, sql = sql.Trim(), result = node });
+            items.Add(new { index = i, page = w["page"]?.GetValue<string>(), kind = sp.Kind, type = sp.Type, title = sp.Title, @ref = sp.Ref, cfg = sp.Cfg });
+        }
+        if (items.Count == 0) return BadRequest(new { error = "لا توجد في هذه اللوحة عناصر لها بيانات يمكن إدراجها.", skipped });
+        await _store.SetQueriesAsync(id, stored, d!.DataRefreshedAt ?? DateTime.UtcNow, await _fingerprints.ComputeAsync(stored.Select(q => q.Sql), selection.EntityId, ct), ct);
+        if (d.PresentationId is not null) _live.Invalidate(d.PresentationId);
+        return Ok(new { historyId = h.Id, title = string.IsNullOrWhiteSpace(h.Question) ? "لوحة متابعة" : h.Question, entries, items, skipped });
+    }
+
     // العناصر المبنية بالموديل تُحفظ في الذاكرة 30 دقيقة بمفتاح المستخدم والتصميم: الإدراج يشير إليها بمعرّف فلا يُقبل SQL من المتصفح
     private static readonly MemoryCache BuiltWidgets = new(new MemoryCacheOptions { SizeLimit = 2000 });
     private static string BuildKey(string userId, string designId, string buildId) => $"{userId}|{designId}|{buildId}";
@@ -152,6 +196,13 @@ public partial class FreeformController
         BuiltWidgets.Set(BuildKey(user.Id, id, buildId), node, new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) });
         return Ok(new { buildId, title = widget.Title, type = widget.Type });
     }
+}
+
+public class FreeformDataDashboardRequest
+{
+    [System.Text.Json.Serialization.JsonPropertyName("historyId")] public string? HistoryId { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("indexes")] public List<int>? Indexes { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("keys")] public List<string>? Keys { get; set; }
 }
 
 public class FreeformDataBuildRequest

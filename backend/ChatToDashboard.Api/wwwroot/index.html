@@ -1047,6 +1047,30 @@
   </div>
 </div>
 
+<!-- إدراج تصميم كامل أو لوحة متابعة كاملة داخل التصميم المفتوح (شريط أدوات التصميم) -->
+<div id="ff-embed-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ffeb-heading">
+  <div class="modal share-modal-box ffmo-box">
+    <div class="ffmo-head"><h3 id="ffeb-heading">إدراج تصميم كامل</h3><button type="button" class="ffmo-x" id="ffeb-close" aria-label="إغلاق">✕</button></div>
+    <p class="modal-note" id="ffeb-note"></p>
+    <label class="sr-only" for="ffeb-q">بحث</label>
+    <input id="ffeb-q" class="ffmo-q" type="search" placeholder="ابحث بالعنوان…" autocomplete="off">
+    <div id="ffeb-body" class="ffmo-body"></div>
+    <div id="ffeb-widgets" class="ffeb-widgets" hidden></div>
+    <div class="ffmo-foot">
+      <fieldset id="ffeb-link" class="ffmo-place" hidden><legend>المحتوى</legend>
+        <label><input type="radio" name="ffeb-link" value="live" checked> مرتبط بالنسخة المنشورة (يتحدّث معها)</label>
+        <label><input type="radio" name="ffeb-link" value="copy"> نسخة ثابتة من الإصدار الحالي</label>
+      </fieldset>
+      <fieldset id="ffeb-place" class="ffmo-place"><legend>المكان</legend>
+        <label><input type="radio" name="ffeb-place" value="inline" checked> <span id="ffeb-place-inline">داخل الشريحة الحالية</span></label>
+        <label id="ffeb-place-slot-wrap" hidden><input type="radio" name="ffeb-place" value="slot"> <span id="ffeb-place-slot">مكان العنصر المحدد</span></label>
+      </fieldset>
+      <span id="ffeb-status" class="ffmo-status muted" role="status"></span>
+      <button type="button" id="ffeb-insert" class="btn btn-primary" disabled>إدراج</button>
+    </div>
+  </div>
+</div>
+
 <!-- سجلات الإدخال: ما تحفظه صفحة التصميم عبر jeem.records — جدول لكل مجموعة، تصدير CSV، وسياسة الإدخال في الرابط المنشور -->
 <div id="ff-rec-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ffr-heading">
   <div class="modal share-modal-box ffr-box">
@@ -1680,6 +1704,8 @@
           <button type="button" class="ffd-btn" data-ins="table" title="إدراج جدول" aria-label="إدراج جدول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg></button>
           <button type="button" class="ffd-btn" id="ffd-chart" title="رسمة أو رقم من بياناتي" aria-label="رسمة أو رقم من بياناتي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
           <button type="button" class="ffd-btn" id="ffd-motion" title="حركة من تصاميمك" aria-label="إدراج حركة من تصاميم «حركة»"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button>
+          <button type="button" class="ffd-btn" id="ffd-embed-design" title="تصميم كامل من تصاميمك" aria-label="إدراج تصميم كامل من تصاميمك"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19"/><circle cx="5.5" cy="6.3" r=".6"/><path d="M6.5 12h6M6.5 15.5h9"/></svg></button>
+          <button type="button" class="ffd-btn" id="ffd-embed-dash" title="لوحة متابعة كاملة" aria-label="إدراج لوحة متابعة كاملة"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="3" width="8" height="10" rx="1.5"/><rect x="3" y="11" width="8" height="10" rx="1.5"/><rect x="13" y="15" width="8" height="6" rx="1.5"/></svg></button>
           <button type="button" class="ffd-btn" id="ffd-popup" title="نافذة منبثقة: تُفتح عند النقر على العنصر المحدد" aria-label="نافذة منبثقة تُفتح عند النقر على العنصر المحدد"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="2" opacity=".45"/><rect x="6.5" y="7.5" width="11" height="9" rx="1.5"/><path d="M15 9.5l1.5 1.5M16.5 9.5L15 11"/></svg></button>
           <div class="ffd-shapes">
             <button type="button" class="ffd-btn" id="ffd-shape-btn" aria-haspopup="true" aria-expanded="false" title="إدراج شكل" aria-label="إدراج شكل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5"/><rect x="11" y="11" width="9" height="9" rx="1"/></svg><span class="ffd-caret" aria-hidden="true">▾</span></button>
@@ -1694,8 +1720,6 @@
           <span class="ffd-sep" aria-hidden="true"></span>
           <button type="button" class="ffd-btn" id="ffd-undo" title="تراجع (Ctrl+Z)" aria-label="تراجع">↶</button>
           <button type="button" class="ffd-btn" id="ffd-insp-btn" aria-pressed="true" aria-controls="ff-insp" title="لوحة الخصائص" aria-label="لوحة الخصائص"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-          <span class="ffd-sep" aria-hidden="true"></span>
-          <form id="ffd-ask" class="ffd-ask"><label class="sr-only" for="ffd-ask-q">اطلب من جيم</label><input id="ffd-ask-q" type="text" placeholder="اطلب من جيم…" autocomplete="off"></form>
         </div>
         <aside id="ff-insp" class="ff-insp hidden" aria-label="خصائص العنصر المحدد"></aside>
         <!-- التنقّل بين الشرائح خارج الصفحة: أزرار تنقّل الصفحة نفسها تُخفى في المعاينة فتبقى كل نصوصها وأزرارها قابلة للتعديل -->

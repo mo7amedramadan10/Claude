@@ -10274,7 +10274,7 @@ function ffDesignKit() {
   var on = false, sel = null, undo = [], dirty = 0, drag = null, suppress = false, region = null, nextRegion = null;
   var LIVE = 'input,select,textarea,#jeem-strip,#ff-img-badge,.jm-bar,.jp-close';
   var st = document.createElement('style'); st.id = 'ff-design-style';
-  st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
+  st.textContent = 'body.ff-edit-on [data-ff-sel]{outline:2px solid #7C3AED!important;outline-offset:3px}body.ff-edit-on [data-jeem-free]{cursor:move}body.ff-edit-on [data-jeem-embed]::after{content:"";position:absolute;inset:0;z-index:3}body.ff-edit-on [data-jeem-free][contenteditable]{cursor:text}';
   function post(m) { m.jeemEdit = 1; parent.postMessage(m, '*'); }
   function hex(c) { var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || ''); if (!m || m[4] === '0') return ''; return '#' + [m[1], m[2], m[3]].map(function (v) { return (+v).toString(16).padStart(2, '0'); }).join(''); }
   function px(v) { return Math.round(parseFloat(v) || 0); }
@@ -10535,9 +10535,11 @@ function ffDesignKit() {
     out.slot = !me && slotOf(sel) ? true : false;
     var cb = sel.closest('[data-jeem-chart]');
     if (cb) { try { out.chart = JSON.parse(cb.getAttribute('data-jeem-chart') || '{}'); } catch (e2) { out.chart = {}; } var dd = (window.JEEM_DATA || {})[out.chart.q]; out.chartCols = dd && dd.rows && dd.rows[0] ? Object.keys(dd.rows[0]) : []; out.label = 'رسمة من البيانات'; }
-    var vb = sel.closest('[data-jeem-value]') || sel.querySelector('[data-jeem-value]');
+    var eb = sel.closest('[data-jeem-embed]');
+    if (eb) { var em = {}; try { em = JSON.parse(eb.getAttribute('data-jeem-embed') || '{}'); } catch (e4) { em = {}; } out.embed = { kind: em.kind || '', title: em.title || '', live: !!em.live }; out.label = em.kind === 'dashboard' ? 'لوحة متابعة مُدرجة' : 'تصميم مُدرج'; out.slot = false; }
+    var vb = eb ? null : sel.closest('[data-jeem-value]') || sel.querySelector('[data-jeem-value]');
     if (vb && !cb) { out.value = { ref: vb.getAttribute('data-jeem-value') || '', fmt: vb.getAttribute('data-fmt') || '', agg: vb.getAttribute('data-agg') || '', prefix: vb.getAttribute('data-prefix') || '', unit: vb.getAttribute('data-unit') || '' }; var vd = (window.JEEM_DATA || {})[out.value.ref.split('.')[0]]; out.valueCols = vd && vd.rows && vd.rows[0] ? Object.keys(vd.rows[0]) : []; }
-    if (!cb && !vb && !me) {
+    if (!cb && !vb && !me && !eb) {
       var rg = region && sel === region.svg ? region : null, nh = rg ? null : numTarget(sel), ch = nh || rg ? null : chartHost(sel);
       if (rg) { var rk = scaleOf(rg.svg.parentElement || rg.svg); out.bind = { kind: 'chart', w: Math.round(rg.width / rk), h: Math.round(rg.height / rk), type: regionType(rg) }; out.label = 'رسمة من القالب'; out.inSvg = true; out.region = true; }
       if (nh) out.bind = { kind: 'value', text: (nh.textContent || '').trim(), fmt: fmtOf(nh.textContent || '') };
@@ -10723,6 +10725,38 @@ function ffDesignKit() {
       select(old || slot || null);
     });
     select(b); changed(); mountMotion(b);
+  }
+  // ---- تضمين كامل: تصميم آخر (إطار) أو لوحة متابعة (بلوكات بيانات) في صندوق يُصغَّر محتواه ليملأه (fitEmbeds في jeem-blocks.js) ----
+  function insertEmbed(m) {
+    var tpl = document.createElement('template'); tpl.innerHTML = m.html || ''; var b = tpl.content.firstElementChild; if (!b) return;
+    (m.entries || []).forEach(addData);
+    var slot = m.replace ? slotOf(sel) : null, slotStyle = slot ? slot.getAttribute('style') : null, host = null, hostPos = null;
+    if (slot) {
+      var z = sizeOf(slot); host = slot.parentElement; hostPos = host.style.position;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      var pr = host.getBoundingClientRect(), pk = scaleOf(host);
+      b.setAttribute('data-jeem-free', ''); b.style.cssText += ';position:absolute;z-index:5;left:' + Math.round((z.r.left - pr.left) / pk) + 'px;top:' + Math.round((z.r.top - pr.top) / pk) + 'px;width:' + Math.round(z.w) + 'px;height:' + Math.round(z.h) + 'px';
+      host.appendChild(b); slot.setAttribute('data-jeem-replaced', ''); slot.style.setProperty('display', 'none', 'important');
+    } else {
+      var s = (sel && slideOf(sel)) || visibleSlide();
+      if (s) {
+        if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
+        var fr = s.querySelector('.frame') || s, fw = fr.offsetWidth || 1280, fh = fr.offsetHeight || 720, w = Math.round(fw * 0.9), h = Math.round(fh * 0.84);
+        b.setAttribute('data-jeem-free', ''); b.style.cssText += ';position:absolute;z-index:5;width:' + w + 'px;height:' + h + 'px';
+        fr.appendChild(b); b.style.left = Math.round((fw - w) / 2) + 'px'; b.style.top = Math.round((fh - h) / 2) + 'px';
+      } else {
+        var anchor = sel; while (anchor && anchor.parentElement && !/^(BODY|MAIN|ARTICLE|SECTION)$/.test(anchor.parentElement.tagName)) anchor = anchor.parentElement;
+        b.setAttribute('data-flow', ''); b.style.cssText += ';width:100%;max-width:1200px;margin:24px auto';
+        if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(b, anchor.nextSibling); else (document.querySelector('main') || document.body).appendChild(b);
+      }
+    }
+    undo.push(function () {
+      if (b.parentNode) b.parentNode.removeChild(b);
+      if (slot) { slot.removeAttribute('data-jeem-replaced'); if (slotStyle == null) slot.removeAttribute('style'); else slot.setAttribute('style', slotStyle); if (host) host.style.position = hostPos || ''; }
+      select(slot || null);
+    });
+    select(b); changed();
+    ensureBlocks(function () { if (window.JEEM_BLOCKS) { window.JEEM_BLOCKS.render(); setTimeout(function () { window.JEEM_BLOCKS.fitEmbeds(); }, 200); } });
   }
   // محتوى الشريحة الظاهرة لـ«اطلب من جيم حركة لهذه الشريحة»: النص (بلا الحركات المُضمَّنة) والعنوان والألوان الأكثر حضورًا والخط
   function slideInfo() {
@@ -10920,6 +10954,7 @@ function ffDesignKit() {
     if (m.op === 'slide-add') return slideAdd(m);
     if (m.op === 'slide-remove') return slideRemove();
     if (m.op === 'motion') return insertMotion(m);
+    if (m.op === 'embed') return insertEmbed(m);
     if (m.op === 'slide-info') return slideInfo();
     if (!sel) return;
     if (m.op === 'motion-cfg') return motionCfg(m);
@@ -10985,7 +11020,7 @@ function ffSandboxHtml(html, withEditor, kind, quiet) {
   if (!html) return html; let add = html.includes('ff-anchor-fix') ? '' : FF_ANCHOR_FIX;
   if (quiet && !html.includes('ff-thumb-quiet')) { const i = html.search(/<head[^>]*>/i); if (i >= 0) { const j = html.indexOf('>', i) + 1; html = html.slice(0, j) + FF_THUMB_QUIET + html.slice(j); } else add = FF_THUMB_QUIET + add; }
   if (kind === 'slides' && !/jeem-slides\.js/.test(html)) add += '<script id="ff-slides-kit" src="/js/jeem-slides.js"></script>'; // شريط مصغّرات الشرائح (يُحقن عند النشر أيضًا)
-  if (/data-jeem-(chart|value)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script id="ff-viz-kit" src="/js/jeem-viz.js"></script><script id="ff-blocks-kit" src="/js/jeem-blocks.js"></script>'; // بلوكات البيانات (رسوم وقيم من JEEM_DATA)
+  if (/data-jeem-(chart|value|embed)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script id="ff-viz-kit" src="/js/jeem-viz.js"></script><script id="ff-blocks-kit" src="/js/jeem-blocks.js"></script>'; // بلوكات البيانات (رسوم وقيم من JEEM_DATA)
   if (FF_MOTION_RX.test(html) && !/jeem-motion\.js/.test(html)) add += '<script id="ff-motion-kit" src="/js/jeem-motion.js"></script>'; // محرّك المشاهد المتحركة (قبل عدّة التنقّل لتراه شرائح)
   if (/data-jeem-(popup|open)\b/.test(html) && !/jeem-popup\.js/.test(html)) add += '<script id="ff-popup-kit" src="/js/jeem-popup.js"></script>'; // النوافذ المنبثقة
   if (withEditor && !html.includes('ff-edit-kit')) add += FF_EDIT_KIT + FF_DESIGN_KIT + FF_IMG_KIT + FF_NAV_KIT; if (!add) return html; return ffInsertBeforeBodyEnd(html, add);
@@ -12851,6 +12886,146 @@ el('ffmo-q').addEventListener('input', () => { FFMO.q = el('ffmo-q').value; ffmo
 el('ff-motion-modal').addEventListener('click', e => { if (e.target === el('ff-motion-modal')) closeFfMotionModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('ff-motion-modal').classList.contains('hidden')) { e.stopPropagation(); closeFfMotionModal(); el('ffd-motion').focus(); } }, true);
 
+// ---------- إدراج تصميم كامل أو لوحة متابعة كاملة داخل التصميم المفتوح ----------
+// التصميم: صفحته في إطار داخل صندوق يُصغَّر ليملأه — مرتبط بنسخته المنشورة (يتحدّث معها) أو نسخة ثابتة من إصداره الحالي.
+// لوحة المتابعة: يُنفَّذ استعلام كل عنصر على الخادم ويُسجَّل في التصميم (data/dashboard) وتُرسم العناصر بلوكات بيانات بشكلها في اللوحة
+// داخل شبكة مؤشرات ورسوم، فتتحدّث مع «تحديث البيانات» والرابط المنشور الحيّ.
+const FFEB = { mode: 'design', list: [], dash: [], sel: null, q: '', busy: false, gen: 0, widgets: null };
+function ffebContentUrl(pub) {
+  const m = /^\/p\/([^/?#]+)(?:\/([^/?#]+))?/.exec(pub || ''); if (!m) return null;
+  return m[2] ? `/api/presentations/by/${m[1]}/${m[2]}/content` : `/api/presentations/${m[1]}/content`;
+}
+async function openFfEmbedModal(mode) {
+  if (!FF.design || !FF.edit.on) return;
+  const gen = ++FFEB.gen; FFEB.mode = mode; FFEB.sel = null; FFEB.q = ''; FFEB.widgets = null; el('ffeb-q').value = '';
+  const slides = !!(FF.design && (FF.design.kind === 'slides' || FF.design.kind === 'motion' || (FF.nav && FF.nav.n >= 2)));
+  const slot = !!(FFD.info && FFD.info.slot);
+  el('ffeb-heading').textContent = mode === 'dash' ? 'إدراج لوحة متابعة كاملة' : 'إدراج تصميم كامل';
+  el('ffeb-note').textContent = mode === 'dash'
+    ? 'اختر لوحة من لوحاتك. تُنفَّذ استعلامات عناصرها على بياناتك وتُرسم داخل التصميم بشكلها في اللوحة، وتتحدّث مع «تحديث البيانات» وفي الرابط المنشور.'
+    : 'اختر تصميمًا من تصاميم المشروع ليظهر كاملًا داخل صندوق يمكنك تحريكه وتغيير مقاسه. التصميم المنشور يمكن ربطه بنسخته المنشورة فيتحدّث معها.';
+  el('ffeb-place-inline').textContent = slides ? 'داخل الشريحة الحالية' : 'بعد العنصر المحدد في الصفحة';
+  el('ffeb-place-slot-wrap').hidden = !slot; el('ffeb-place-slot').textContent = `مكان «${FFD.info ? FFD.info.label : 'العنصر'}» المحدد`;
+  document.querySelector(`input[name="ffeb-place"][value="${slot ? 'slot' : 'inline'}"]`).checked = true;
+  el('ffeb-link').hidden = true; el('ffeb-widgets').hidden = true; el('ffeb-widgets').innerHTML = '';
+  el('ffeb-status').textContent = ''; el('ffeb-insert').disabled = true;
+  el('ff-embed-modal').classList.remove('hidden'); el('ffeb-body').innerHTML = '<p class="muted">جارٍ التحميل…</p>'; el('ffeb-q').focus();
+  try {
+    if (mode === 'dash') {
+      const r = await fetch(`/api/freeform/${encodeURIComponent(FF.design.id)}/data/catalog`); const j = r.ok ? await r.json() : {};
+      FFEB.dash = Array.isArray(j.dashboards) ? j.dashboards : [];
+    } else {
+      const r = await fetch('/api/freeform'); const j = r.ok ? await r.json() : [];
+      FFEB.list = (Array.isArray(j) ? j : []).filter(d => d && !d.track && String(d.id) !== String(FF.design.id));
+    }
+  } catch { FFEB.dash = []; FFEB.list = []; }
+  if (gen !== FFEB.gen) return;
+  ffebRender();
+}
+function ffebRender() {
+  const body = el('ffeb-body'), q = FFEB.q.trim().toLowerCase();
+  if (FFEB.mode === 'dash') {
+    const items = FFEB.dash.filter(d => !q || String(d.title || '').toLowerCase().includes(q));
+    if (!FFEB.dash.length) { body.innerHTML = '<div class="ffmo-empty">لا توجد لوحات متابعة لها بيانات في هذا المشروع بعد.<br>ابنِ لوحة من «اصنع شيئًا جديدًا ← لوحات المتابعة» ثم عد إلى هنا.</div>'; return; }
+    if (!items.length) { body.innerHTML = '<div class="ffmo-empty">لا نتائج لهذا البحث.</div>'; return; }
+    body.innerHTML = `<div class="ffmo-grid">${items.map(d => `<button type="button" class="ffmo-card ffeb-dash" data-ffeb="${esc(String(d.historyId))}" aria-pressed="${FFEB.sel === String(d.historyId) ? 'true' : 'false'}">
+      ${dashGalThumb({ widgets: (d.widgets || []).map(w => ({ type: w.type, title: w.title })) })}
+      <span class="ffmo-t">${esc(d.title || 'لوحة')}</span><span class="ffmo-m">${(d.widgets || []).length.toLocaleString(uiLocale())} عنصر</span></button>`).join('')}</div>`;
+    body.querySelectorAll('[data-ffeb]').forEach(b => b.addEventListener('click', () => ffebPick(b)));
+    return;
+  }
+  const items = FFEB.list.filter(d => !q || String(d.title || '').toLowerCase().includes(q));
+  if (!FFEB.list.length) { body.innerHTML = '<div class="ffmo-empty">لا توجد تصاميم أخرى في هذا المشروع بعد.</div>'; return; }
+  if (!items.length) { body.innerHTML = '<div class="ffmo-empty">لا نتائج لهذا البحث.</div>'; return; }
+  body.innerHTML = `<div class="ffmo-grid">${items.map(d => `<button type="button" class="ffmo-card" data-ffeb="${esc(String(d.id))}" aria-pressed="${FFEB.sel === String(d.id) ? 'true' : 'false'}">
+    <span class="ffmo-tv"><iframe tabindex="-1" aria-hidden="true" sandbox="allow-scripts" title=""></iframe></span>
+    <span class="ffmo-t">${esc(d.title || 'بلا عنوان')}</span><span class="ffmo-m">${esc((FF_KINDS[d.kind] || {}).label || '')}${d.publishedUrl && d.publishedActive ? ' · <span class="ffeb-badge">🔗 منشور</span>' : ''}</span></button>`).join('')}</div>`;
+  body.querySelectorAll('[data-ffeb]').forEach(b => {
+    b.addEventListener('click', () => ffebPick(b));
+    const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); ffebThumb(b); } }, { root: body, rootMargin: '200px' }); io.observe(b);
+  });
+}
+async function ffebThumb(b) {
+  const d = FFEB.list.find(x => String(x.id) === b.dataset.ffeb); if (!d) return;
+  const { html } = await ffmoHtml(d.id); if (!b.isConnected || !html) return;
+  const f = b.querySelector('iframe'); f.srcdoc = ffSandboxHtml(html, false, d.kind, true);
+  f.style.setProperty('--ffmo-k', (b.querySelector('.ffmo-tv').clientWidth || 240) / 1280);
+}
+function ffebPick(b) {
+  FFEB.sel = b.dataset.ffeb;
+  el('ffeb-body').querySelectorAll('[data-ffeb]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  el('ffeb-insert').disabled = false; el('ffeb-status').textContent = '';
+  if (FFEB.mode === 'dash') {
+    const d = FFEB.dash.find(x => String(x.historyId) === FFEB.sel), box = el('ffeb-widgets');
+    box.hidden = false;
+    box.innerHTML = `<div class="ffeb-widgets-h"><span>العناصر المدرجة</span><span><button type="button" data-ffeb-all="1">تحديد الكل</button><button type="button" data-ffeb-all="0">إلغاء الكل</button></span></div>
+      <div class="ffeb-wlist">${(d.widgets || []).map(w => `<label><input type="checkbox" value="${w.index}" checked><span>${esc(w.title)}</span><span class="muted">${esc(FFDM_WTYPE_AR[w.type] || w.type || '')}</span></label>`).join('')}</div>`;
+    box.querySelectorAll('[data-ffeb-all]').forEach(x => x.addEventListener('click', () => box.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = x.dataset.ffebAll === '1'; })));
+  } else {
+    const d = FFEB.list.find(x => String(x.id) === FFEB.sel), live = !!(d && d.publishedUrl && d.publishedActive && ffebContentUrl(d.publishedUrl));
+    el('ffeb-link').hidden = !live; document.querySelector(`input[name="ffeb-link"][value="${live ? 'live' : 'copy'}"]`).checked = true;
+  }
+}
+function ffebPlace() { const r = document.querySelector('input[name="ffeb-place"]:checked'); const v = r ? r.value : 'inline'; return v === 'slot' && el('ffeb-place-slot-wrap').hidden ? 'inline' : v; }
+// شبكة لوحة المتابعة داخل الصندوق: صف مؤشرات ثم الرسوم عمودين (الجدول بعرض الصف)؛ الألوان من لون نص الصفحة فتلائم أي قالب
+function ffebDashMarkup(title, items, hid) {
+  const card = 'background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:14px 16px;min-width:0';
+  const attr = v => esc(JSON.stringify(v)).replace(/'/g, '&#39;');
+  const kpis = items.filter(x => x.kind === 'kpi'), charts = items.filter(x => x.kind !== 'kpi');
+  const k = kpis.map(x => `<div style="${card}"><div style="font-size:14px;opacity:.75;margin-bottom:6px">${esc(x.title)}</div><div style="font-size:32px;font-weight:800;line-height:1.15"><span data-jeem-value="${esc(x.ref)}" data-fmt="compact"></span></div></div>`).join('');
+  const c = charts.map(x => `<div style="${card}${x.kind === 'table' ? ';grid-column:1/-1' : ''}"><div style="font-weight:700;font-size:15px;margin-bottom:8px">${esc(x.title)}</div><div data-jeem-chart='${attr(x.cfg)}' style="height:${x.kind === 'table' ? 300 : 260}px"></div></div>`).join('');
+  return `<div class="jeem-embed" data-jeem-embed='${attr({ kind: 'dashboard', id: hid, title })}' data-w="1160"><div class="jeem-embed-in" style="padding:20px;background:#F5F7FA;color:#1B2430;border-radius:18px;font-family:inherit">`
+    + `<div style="font-size:26px;font-weight:800;margin:0 0 14px">${esc(title)}</div>`
+    + (k ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(4, kpis.length)},minmax(0,1fr));gap:12px;margin-bottom:12px">${k}</div>` : '')
+    + (c ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${c}</div>` : '')
+    + `</div></div>`;
+}
+async function ffebInsert() {
+  if (FFEB.busy || FFEB.sel == null || !FF.design) return;
+  FFEB.busy = true; el('ffeb-insert').disabled = true;
+  const place = ffebPlace();
+  try {
+    if (FFEB.mode === 'dash') {
+      const idx = [...el('ffeb-widgets').querySelectorAll('input[type=checkbox]:checked')].map(c => +c.value);
+      if (!idx.length) throw new Error('اختر عنصرًا واحدًا على الأقل.');
+      el('ffeb-status').textContent = 'جارٍ تنفيذ استعلامات اللوحة على بياناتك…';
+      const r = await fetch(`/api/freeform/${encodeURIComponent(FF.design.id)}/data/dashboard`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ historyId: FFEB.sel, indexes: idx }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'تعذّر تجهيز اللوحة.');
+      ffdPost({ op: 'embed', html: ffebDashMarkup(j.title, j.items, j.historyId), entries: j.entries, replace: place === 'slot' });
+      closeFfEmbedModal(); el('ffd-embed-dash').focus();
+      ffPushMsg('assistant', `📊 أُدرجت لوحة «${j.title}» (${j.items.length.toLocaleString(uiLocale())} عنصر بأرقامك الحالية)${j.skipped && j.skipped.length ? ` — تُخطّي ${j.skipped.length.toLocaleString(uiLocale())} عنصر بلا بيانات` : ''}. تتحدّث مع «🔄 تحديث البيانات»؛ اضغط «حفظ كإصدار جديد» لتثبيتها.`);
+    } else {
+      const d = FFEB.list.find(x => String(x.id) === FFEB.sel); if (!d) throw new Error('اختر تصميمًا.');
+      const live = !el('ffeb-link').hidden && (document.querySelector('input[name="ffeb-link"]:checked') || {}).value === 'live';
+      const box = d.kind === 'slides' || d.kind === 'motion' ? { w: 1280, h: 720 } : { w: 1280, h: 800 };
+      let frame;
+      if (live) frame = `src="${esc(ffebContentUrl(d.publishedUrl) + '#jeem-embed')}"`;
+      else {
+        el('ffeb-status').textContent = 'جارٍ تجهيز التصميم…';
+        const { html } = await ffmoHtml(d.id); if (!html) throw new Error('تعذّر تحميل التصميم.');
+        let page = ffWithRuntimeKits(html, d.kind === 'slides' ? 'embed' : d.kind);
+        const hi = page.search(/<head[^>]*>/i); page = hi >= 0 ? page.slice(0, page.indexOf('>', hi) + 1) + '<meta name="jeem-embed" content="1">' + page.slice(page.indexOf('>', hi) + 1) : '<meta name="jeem-embed" content="1">' + page;
+        frame = `srcdoc="${esc(page)}"`;
+      }
+      const meta = esc(JSON.stringify({ kind: 'design', id: d.id, title: d.title || '', live })).replace(/'/g, '&#39;');
+      const html = `<div class="jeem-embed" data-jeem-embed='${meta}' data-w="${box.w}" data-h="${box.h}"><div class="jeem-embed-in"><iframe title="${esc(d.title || 'تصميم')}" sandbox="allow-scripts allow-popups allow-forms" ${frame} style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe></div></div>`;
+      ffdPost({ op: 'embed', html, replace: place === 'slot' });
+      closeFfEmbedModal(); el('ffd-embed-design').focus();
+      ffPushMsg('assistant', `🖼️ أُدرج التصميم «${d.title || 'بلا عنوان'}» ${live ? 'مرتبطًا بنسخته المنشورة (يتحدّث كلما حدّثت نشره)' : 'نسخةً ثابتة من إصداره الحالي'}. اسحب الصندوق لتحريكه وغيّر مقاسه من لوحة الخصائص، ثم «حفظ كإصدار جديد».`);
+    }
+  } catch (e) { el('ffeb-status').textContent = e.message || 'تعذّر الإدراج.'; el('ffeb-insert').disabled = false; }
+  finally { FFEB.busy = false; }
+}
+function closeFfEmbedModal() { FFEB.gen++; el('ff-embed-modal').classList.add('hidden'); el('ffeb-body').innerHTML = ''; }
+el('ffd-embed-design').addEventListener('click', () => openFfEmbedModal('design'));
+el('ffd-embed-dash').addEventListener('click', () => openFfEmbedModal('dash'));
+el('ffeb-close').addEventListener('click', () => { const m = FFEB.mode; closeFfEmbedModal(); el(m === 'dash' ? 'ffd-embed-dash' : 'ffd-embed-design').focus(); });
+el('ffeb-insert').addEventListener('click', ffebInsert);
+el('ffeb-q').addEventListener('input', () => { FFEB.q = el('ffeb-q').value; ffebRender(); });
+el('ff-embed-modal').addEventListener('click', e => { if (e.target === el('ff-embed-modal')) closeFfEmbedModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('ff-embed-modal').classList.contains('hidden')) { e.stopPropagation(); const m = FFEB.mode; closeFfEmbedModal(); el(m === 'dash' ? 'ffd-embed-dash' : 'ffd-embed-design').focus(); } }, true);
+
 function openFfSlideModal() {
   if (!FF.design || !FF.edit.on) { FFSL.popup = false; return; }
   const pop = !!FFSL.popup;
@@ -12895,6 +13070,10 @@ function ffdRenderInsp() {
       ${c.type !== 'table' ? ffdRow('الألوان', `<select data-cpal aria-label="ألوان الرسمة"><option value="page"${c.palette !== 'dashboard' ? ' selected' : ''}>ألوان العرض</option><option value="dashboard"${c.palette === 'dashboard' ? ' selected' : ''}>ألوان اللوحة</option></select>`) : ''}
       ${ffdRow('التنسيق', `<select data-c="fmt" aria-label="تنسيق الأرقام">${[['compact', 'مختصر (3.7M)'], ['number', 'رقم كامل'], ['currency', 'عملة'], ['percent', 'نسبة']].map(([k, l]) => `<option value="${k}"${(c.fmt || 'compact') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
       <button type="button" class="ffi-wide" data-a="data-source">📊 تغيير مصدر البيانات…</button></section>`;
+  }
+  if (i.embed) {
+    const em = i.embed;
+    h += `<section><h4>${em.kind === 'dashboard' ? 'لوحة متابعة مُدرجة' : 'تصميم مُدرج'}</h4><div class="ffi-sub">«${esc(em.title || '')}» — ${em.kind === 'dashboard' ? 'أرقامها من بياناتك وتتحدّث مع «🔄 تحديث البيانات» وفي الرابط المنشور.' : em.live ? 'مرتبط بنسخته المنشورة: يتحدّث كلما حدّثت نشر ذلك التصميم.' : 'نسخة ثابتة من إصداره وقت الإدراج.'} اسحبه لتحريكه وغيّر مقاسه من «التخطيط».</div></section>`;
   }
   if (i.motion) {
     const mo = i.motion, ck = (k, l) => `<label class="ffi-check"><input type="checkbox" data-mo="${k}"${mo[k] ? ' checked' : ''}> ${l}</label>`;
@@ -13026,13 +13205,6 @@ el('ff-popup-del').addEventListener('click', () => { const st = FFD.popups; if (
 function ffEditNote(t) { const c = el('ff-edit-count'); if (!c) return; const old = c.dataset.note ? c.dataset.prev : c.textContent; c.dataset.prev = old; c.dataset.note = '1'; c.textContent = t; c.classList.add('ff-note'); clearTimeout(ffEditNote.tm); ffEditNote.tm = setTimeout(() => { c.textContent = c.dataset.prev; delete c.dataset.note; c.classList.remove('ff-note'); }, 5000); }
 el('ff-insp').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); ffdPost({ op: 'deselect' }); el('ffd-insp-btn').focus(); } });
 el('ffd-insp-btn').addEventListener('click', () => { FFD.insp = !FFD.insp; el('ffd-insp-btn').setAttribute('aria-pressed', FFD.insp ? 'true' : 'false'); ffdRenderInsp(); });
-// «اطلب من جيم» على العنصر المحدد: تُرسل الصفحة كما هي الآن (بتعديلاتك غير المحفوظة) والعنصر معلَّم بـ data-jeem-target ليعدّله الموديل وحده
-el('ffd-ask').addEventListener('submit', e => {
-  e.preventDefault(); const q = el('ffd-ask-q').value.trim(); if (!q || FF.busy) return;
-  FFD.ask = { text: q, label: FFD.info ? FFD.info.label : null }; el('ffd-ask-q').value = '';
-  if (FFD.info) ffdPost({ op: 'mark' });
-  el('ff-preview').contentWindow?.postMessage({ jeemEdit: 1, type: 'get', keepTarget: !!FFD.info, purpose: 'ask' }, '*');
-});
 window.addEventListener('message', e => {
   const m = e.data; if (!m || m.jeemEdit !== 1 || e.source !== el('ff-preview').contentWindow) return;
   if (m.type === 'd-sel') { FFD.info = m.none ? null : m; FFD.popups = m.popups || null; ffdRenderInsp(); ffpRenderBar(); return; }
@@ -14046,7 +14218,7 @@ el('ff-title').addEventListener('blur', async () => {
 function ffWithRuntimeKits(html, kind) {
   let add = '';
   if (kind === 'slides' && /class=["'][^"']*\bslide\b/i.test(html) && !/jeem-slides\.js/.test(html)) add += '<script src="/js/jeem-slides.js"></script>';
-  if (/data-jeem-(chart|value)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script src="/js/jeem-viz.js"></script><script src="/js/jeem-blocks.js"></script>';
+  if (/data-jeem-(chart|value|embed)\b/.test(html) && !/jeem-blocks\.js/.test(html)) add += '<script src="/js/jeem-viz.js"></script><script src="/js/jeem-blocks.js"></script>';
   if (FF_MOTION_RX.test(html) && !/jeem-motion\.js/.test(html)) add += '<script src="/js/jeem-motion.js"></script>';
   if (/data-jeem-popup\b/.test(html) && !/jeem-popup\.js/.test(html)) add += '<script src="/js/jeem-popup.js"></script>';
   return add ? ffInsertBeforeBodyEnd(html, add) : html;
