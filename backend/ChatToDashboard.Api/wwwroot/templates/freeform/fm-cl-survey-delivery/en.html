@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Feedback</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-delivery/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey01-demo">
+    <section class="cl-survey01" aria-labelledby="cl-survey01-title">
+      <header class="cl-survey01__head">
+        <span class="cl-survey01__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>
+        </span>
+        <div>
+          <p class="cl-survey01__eyebrow">Harbor &amp; Pine Coffee &middot; Order #HP-20931</p>
+          <h1 class="cl-survey01__title" id="cl-survey01-title">How was your delivery?</h1>
+          <p class="cl-survey01__intro">Three quick questions about the beans that arrived on 22 September. It takes under a minute.</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="delivery_feedback" data-jeem-mode="observe" class="cl-survey01__form" data-form novalidate>
+        <fieldset class="cl-survey01__group" data-field>
+          <legend class="cl-survey01__legend">Rate your order overall <span class="cl-survey01__req">Required</span></legend>
+          <div class="cl-survey01__rating">
+            <div class="cl-survey01__stars" data-stars>
+              <label class="cl-survey01__star"><input class="cl-survey01__vh" type="radio" name="rating" value="1" required aria-describedby="cl-survey01-rating-err"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z"/></svg><span class="cl-survey01__vh">1 star, poor</span></label>
+              <label class="cl-survey01__star"><input class="cl-survey01__vh" type="radio" name="rating" value="2" aria-describedby="cl-survey01-rating-err"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z"/></svg><span class="cl-survey01__vh">2 stars, fair</span></label>
+              <label class="cl-survey01__star"><input class="cl-survey01__vh" type="radio" name="rating" value="3" aria-describedby="cl-survey01-rating-err"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z"/></svg><span class="cl-survey01__vh">3 stars, good</span></label>
+              <label class="cl-survey01__star"><input class="cl-survey01__vh" type="radio" name="rating" value="4" aria-describedby="cl-survey01-rating-err"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z"/></svg><span class="cl-survey01__vh">4 stars, great</span></label>
+              <label class="cl-survey01__star"><input class="cl-survey01__vh" type="radio" name="rating" value="5" aria-describedby="cl-survey01-rating-err"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z"/></svg><span class="cl-survey01__vh">5 stars, excellent</span></label>
+            </div>
+            <p class="cl-survey01__rating-word" data-rating-word aria-hidden="true">Tap a star</p>
+          </div>
+          <p class="cl-survey01__error" id="cl-survey01-rating-err" data-error></p>
+        </fieldset>
+
+        <fieldset class="cl-survey01__group" data-field>
+          <legend class="cl-survey01__legend">How likely are you to recommend us to a friend? <span class="cl-survey01__req">Required</span></legend>
+          <div class="cl-survey01__nps">
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="0" required aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>0</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="1" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>1</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="2" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>2</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="3" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>3</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="4" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>4</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="5" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>5</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="6" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>6</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="7" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>7</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="8" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>8</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="9" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>9</span></label>
+            <label class="cl-survey01__nps-opt"><input class="cl-survey01__vh" type="radio" name="nps" value="10" aria-describedby="cl-survey01-nps-hint cl-survey01-nps-err"><span>10</span></label>
+          </div>
+          <p class="cl-survey01__scale" id="cl-survey01-nps-hint"><span>0 = Not at all likely</span><span>10 = Extremely likely</span></p>
+          <p class="cl-survey01__error" id="cl-survey01-nps-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-survey01__group" data-field>
+          <label class="cl-survey01__legend" for="cl-survey01-comments">Anything we could do better? <span class="cl-survey01__opt">Optional</span></label>
+          <textarea class="cl-survey01__textarea" id="cl-survey01-comments" name="comments" rows="4" maxlength="500" placeholder="Grind size, packaging, delivery time&hellip;" aria-describedby="cl-survey01-count"></textarea>
+          <p class="cl-survey01__count" id="cl-survey01-count" data-count>0 / 500</p>
+        </div>
+
+        <div class="cl-survey01__actions">
+          <button class="cl-survey01__submit" type="submit">Send feedback</button>
+          <p class="cl-survey01__fine">Your submission is saved securely.</p>
+        </div>
+        <p class="cl-survey01__live" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey01__done" data-success tabindex="-1" hidden>
+        <span class="cl-survey01__done-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </span>
+        <h2 class="cl-survey01__done-title">Thanks, that helps a lot</h2>
+        <p class="cl-survey01__done-text">You rated this order <strong data-summary>5 stars</strong>. As a thank-you, code <strong>PINE10</strong> takes 10% off your next bag.</p>
+        <button class="cl-survey01__again" type="button" data-reset>Edit my answers</button>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-delivery/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

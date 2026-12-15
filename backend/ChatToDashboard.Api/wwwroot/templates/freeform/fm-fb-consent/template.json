@@ -1,0 +1,53 @@
+{
+  "key": "fm-fb-consent",
+  "kind": "design",
+  "category": "forms",
+  "icon": "✍️",
+  "name": "نموذج موافقة",
+  "nameEn": "Consent Form",
+  "description": "نموذج موافقة جاهز (14 حقلًا)؛ كل إرسال يُحفظ سجلًا في «الموافقات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 14 fields; every submission is saved as a record in “consents” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "العمر",
+      "titleEn": "Age"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of Birth"
+    },
+    {
+      "title": "الجنس",
+      "titleEn": "Gender"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "الرمز البريدي",
+      "titleEn": "Post / ZIP Code"
+    },
+    {
+      "title": "المدينة",
+      "titleEn": "City"
+    },
+    {
+      "title": "ارفع التوقيع",
+      "titleEn": "Upload Signature"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

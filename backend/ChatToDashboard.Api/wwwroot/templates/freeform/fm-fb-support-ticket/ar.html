@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support Ticket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">تذكرة دعم</h1>
+
+  <form data-jeem-form="تذاكر_الدعم"
+  class="flex flex-col gap-8"
+>
+  <div class="flex flex-col gap-4">
+    <!-- Contact details -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="name" class="text-sm font-medium text-gray-700">الاسم الكامل<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="name" id="name" placeholder="Jane Cooper" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">البريد الإلكتروني<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="email" name="email" id="email" placeholder="you@example.com" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <!-- Topic -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="category" class="text-sm font-medium text-gray-700">الفئة<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="category" id="category" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">اختر موضوعًا</option>
+          <option value="Billing">الفوترة</option>
+          <option value="Technical issue">مشكلة تقنية</option>
+          <option value="Account access">الوصول إلى الحساب</option>
+          <option value="Feature question">سؤال عن ميزة</option>
+          <option value="Other">أخرى</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="account_id" class="text-sm font-medium text-gray-700">رقم الطلب أو الحساب <span class="font-normal text-gray-500">(اختياري)</span></label>
+        <input type="text" name="account_id" id="account_id" placeholder="ACME-10234" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Priority -->
+    <div class="flex flex-col gap-2">
+      <span class="text-sm font-medium text-gray-700">الأولوية<span class="ms-0.5 font-medium text-red-500">*</span></span>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <label for="priority-low" class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <input type="radio" name="priority" id="priority-low" value="Low" class="size-4 border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10" required />
+          منخفضة
+        </label>
+        <label for="priority-normal" class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <input type="radio" name="priority" id="priority-normal" value="Normal" class="size-4 border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10" />
+          عادية
+        </label>
+        <label for="priority-urgent" class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <input type="radio" name="priority" id="priority-urgent" value="Urgent" class="size-4 border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10" />
+          عاجل
+        </label>
+      </div>
+    </div>
+
+    <!-- Subject -->
+    <div class="flex flex-col gap-2">
+      <label for="subject" class="text-sm font-medium text-gray-700">الموضوع<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <input type="text" name="subject" id="subject" placeholder="ملخص قصير للمشكلة" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+    </div>
+
+    <!-- Message -->
+    <div class="flex flex-col gap-2">
+      <label for="message" class="text-sm font-medium text-gray-700">صِف المشكلة<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <textarea rows="5" name="message" id="message" placeholder="أخبرنا بما كنت تحاول فعله وما الذي حدث خطأ" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required></textarea>
+    </div>
+
+    <!-- Attachment -->
+    <div class="flex flex-col gap-2">
+      <label for="attachment" class="text-sm font-medium text-gray-700">مرفق <span class="font-normal text-gray-500">(اختياري)</span></label>
+      <input type="file" name="attachment" id="attachment" class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]">افتح تذكرة</button>
+</form>
+
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

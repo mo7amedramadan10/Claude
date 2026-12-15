@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restaurant Job Application</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-job-restaurant/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-jobapp09-demo">
+    <section class="cl-jobapp09" aria-labelledby="cl-jobapp09-title">
+      <header class="cl-jobapp09__hero">
+        <img class="cl-jobapp09__photo" src="/templates/freeform/fm-cl-job-restaurant/assets/images/kitchen.jpg" alt="Dining room with wooden tables and brass screens, set for dinner service" width="1200" height="520">
+        <div class="cl-jobapp09__hero-text">
+          <p class="cl-jobapp09__sticker">Now hiring</p>
+          <h1 class="cl-jobapp09__title" id="cl-jobapp09-title">Join the crew at Salt &amp; Ember</h1>
+          <p class="cl-jobapp09__sub">Wood-fired kitchen &middot; 214 Harbor Street &middot; From $19.50/hour plus tips, free staff meal every shift</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="restaurant_job_applications" data-jeem-mode="observe" class="cl-jobapp09__form" data-form novalidate>
+        <div class="cl-jobapp09__cols">
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-name">Full name</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-name" name="name" type="text" autocomplete="name" required data-msg="Enter your name." aria-describedby="cl-jobapp09-name-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-phone">Phone</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(555) 014-2280" data-msg="Enter a phone number. We call or text to book a trial shift." aria-describedby="cl-jobapp09-phone-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-phone-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-email">Email <span class="cl-jobapp09__opt">Optional</span></label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-email" name="email" type="email" autocomplete="email" aria-describedby="cl-jobapp09-email-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-email-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-position">Position</label>
+            <select class="cl-jobapp09__input" id="cl-jobapp09-position" name="position" required data-msg="Pick the job you are applying for." aria-describedby="cl-jobapp09-position-err">
+              <option value="">Choose a position</option>
+              <option>Server</option>
+              <option>Host</option>
+              <option>Line cook</option>
+              <option>Dishwasher</option>
+              <option>Barback</option>
+            </select>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-position-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp09__field cl-jobapp09__set" data-field data-group data-msg="Pick at least one shift you could work.">
+          <legend class="cl-jobapp09__label">Which shifts suit you? <span class="cl-jobapp09__opt">Pick all that apply</span></legend>
+          <div class="cl-jobapp09__shifts">
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Brunch" aria-describedby="cl-jobapp09-shifts-err"><span><b>Brunch</b>Sat&ndash;Sun 8&ndash;3</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Lunch" aria-describedby="cl-jobapp09-shifts-err"><span><b>Lunch</b>Tue&ndash;Fri 11&ndash;4</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Dinner" aria-describedby="cl-jobapp09-shifts-err"><span><b>Dinner</b>Tue&ndash;Sun 4&ndash;11</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Late close" aria-describedby="cl-jobapp09-shifts-err"><span><b>Late close</b>Fri&ndash;Sat to 1am</span></label>
+          </div>
+          <p class="cl-jobapp09__error" id="cl-jobapp09-shifts-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp09__cols">
+          <fieldset class="cl-jobapp09__field cl-jobapp09__set" data-field data-group data-msg="Choose how many hours you want.">
+            <legend class="cl-jobapp09__label">Hours per week</legend>
+            <div class="cl-jobapp09__seg">
+              <label><input type="radio" name="hours" value="Under 15" aria-describedby="cl-jobapp09-hours-err"><span>&lt;15</span></label>
+              <label><input type="radio" name="hours" value="15-25" aria-describedby="cl-jobapp09-hours-err"><span>15&ndash;25</span></label>
+              <label><input type="radio" name="hours" value="25-35" aria-describedby="cl-jobapp09-hours-err"><span>25&ndash;35</span></label>
+              <label><input type="radio" name="hours" value="35+" aria-describedby="cl-jobapp09-hours-err"><span>35+</span></label>
+            </div>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-hours-err" data-error></p>
+          </fieldset>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-start">Earliest start date</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-start" name="start" type="date" required data-msg="Pick the first day you could start." aria-describedby="cl-jobapp09-start-err" data-date>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-start-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp09__field cl-jobapp09__set cl-jobapp09__rtw" data-field data-group data-msg="Please answer the right-to-work question.">
+          <legend class="cl-jobapp09__label">Are you legally allowed to work in the United States?</legend>
+          <div class="cl-jobapp09__yn">
+            <label><input type="radio" name="rtw" value="Yes" aria-describedby="cl-jobapp09-rtw-err cl-jobapp09-rtw-note"><span>Yes</span></label>
+            <label><input type="radio" name="rtw" value="No" aria-describedby="cl-jobapp09-rtw-err cl-jobapp09-rtw-note"><span>No</span></label>
+          </div>
+          <p class="cl-jobapp09__note" id="cl-jobapp09-rtw-note" data-rtw-note hidden>Thanks for being upfront. We can&rsquo;t sponsor work visas for hourly roles, but you can still send this and we will keep it on file if that changes.</p>
+          <p class="cl-jobapp09__error" id="cl-jobapp09-rtw-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp09__foot">
+          <button class="cl-jobapp09__submit" type="submit">Apply for a trial shift</button>
+          <p class="cl-jobapp09__opt">Takes 2 minutes. No CV needed. Your submission is saved securely.</p>
+        </div>
+        <p class="cl-jobapp09__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp09__done" data-success tabindex="-1" hidden>
+        <p class="cl-jobapp09__sticker">Order up!</p>
+        <h2 class="cl-jobapp09__title">We&rsquo;ve got your application</h2>
+        <p class="cl-jobapp09__sub" data-done-text>Our floor manager calls back within two days.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-job-restaurant/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@ public class FreeformFormTemplateTests
     {
         var root = WebRoot();
         var forms = FreeformFolderTemplates.Load(root).Templates.Where(t => t.Key.StartsWith("fm-")).ToList();
-        Assert.True(forms.Count >= 82, $"عدد نماذج الإدخال {forms.Count}");
+        Assert.True(forms.Count >= 147, $"عدد نماذج الإدخال {forms.Count}"); // 82 StaticForms + 35 Formbold + 30 Colorlib
         Assert.True(File.Exists(Path.Combine(root, "js", "jeem-forms.js")));
         foreach (var t in forms)
         {
@@ -30,6 +30,12 @@ public class FreeformFormTemplateTests
                 var html = File.ReadAllText(Path.Combine(root, page));
                 Assert.DoesNotContain("staticforms", html, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotContain("YOUR_API_KEY", html);
+                Assert.DoesNotContain("formbold.com", html, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("nothing is sent", html, StringComparison.OrdinalIgnoreCase);
+                // الأصول المحلية (Colorlib) موجودة فعلًا، ونموذج المراقبة له سكربته الخاص
+                foreach (Match a in Regex.Matches(html, "(?:href|src)=\"(/templates/freeform/[^\"]+)\""))
+                    Assert.True(File.Exists(Path.Combine(root, a.Groups[1].Value.TrimStart('/'))), a.Groups[1].Value);
+                if (html.Contains("data-jeem-mode=\"observe\"")) Assert.Contains("/assets/js/snippet", html);
                 Assert.DoesNotMatch(new Regex(@"<form[^>]*\baction="), html);
                 var col = Regex.Match(html, "<form[^>]*data-jeem-form=\"([^\"]+)\"");
                 Assert.True(col.Success, page);

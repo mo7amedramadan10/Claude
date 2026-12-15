@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مؤشر صافي الترويج (NPS)</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-nps/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey02-demo">
+    <section class="cl-survey02" aria-labelledby="cl-survey02-title" data-tone="none">
+      <div class="cl-survey02__brand">
+        <span class="cl-survey02__mark" aria-hidden="true">N</span>
+        <span>Northwind Ledger</span>
+        <span class="cl-survey02__pill">سؤال واحد</span>
+      </div>
+
+      <form data-jeem-form="ردود_مؤشر_الترويج" data-jeem-mode="observe" class="cl-survey02__form" data-form novalidate>
+        <fieldset class="cl-survey02__field" data-field>
+          <legend class="cl-survey02__title" id="cl-survey02-title">ما مدى احتمال أن توصي بـ Northwind Ledger لزميل؟</legend>
+          <div class="cl-survey02__scale" data-scale>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="0" required aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>0</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="1" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>1</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="2" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>2</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="3" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>3</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="4" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>4</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="5" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>5</span></label>
+            <label class="cl-survey02__score cl-survey02__score--low"><input class="cl-survey02__vh" type="radio" name="score" value="6" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>6</span></label>
+            <label class="cl-survey02__score cl-survey02__score--mid"><input class="cl-survey02__vh" type="radio" name="score" value="7" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>7</span></label>
+            <label class="cl-survey02__score cl-survey02__score--mid"><input class="cl-survey02__vh" type="radio" name="score" value="8" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>8</span></label>
+            <label class="cl-survey02__score cl-survey02__score--high"><input class="cl-survey02__vh" type="radio" name="score" value="9" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>9</span></label>
+            <label class="cl-survey02__score cl-survey02__score--high"><input class="cl-survey02__vh" type="radio" name="score" value="10" aria-describedby="cl-survey02-ends cl-survey02-score-err"><span>10</span></label>
+          </div>
+          <p class="cl-survey02__ends" id="cl-survey02-ends"><span>0 &middot; غير مرجّح</span><span>10 &middot; مرجّح جدًا</span></p>
+          <p class="cl-survey02__error" id="cl-survey02-score-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-survey02__follow" data-follow hidden>
+          <p class="cl-survey02__tag" data-tag>مروّج</p>
+          <div class="cl-survey02__field" data-field>
+            <label class="cl-survey02__q" for="cl-survey02-why" data-question>ما الذي تقدّره أكثر؟</label>
+            <textarea class="cl-survey02__input cl-survey02__input--area" id="cl-survey02-why" name="why" data-jeem-field="سبب التقييم" rows="3" data-answer></textarea>
+          </div>
+          <div class="cl-survey02__field" data-field>
+            <label class="cl-survey02__q cl-survey02__q--small" for="cl-survey02-email">بريدك الإلكتروني، إن رغبت أن نرد عليك <span>اختياري</span></label>
+            <input class="cl-survey02__input" id="cl-survey02-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="cl-survey02-email-err">
+            <p class="cl-survey02__error" id="cl-survey02-email-err" data-error></p>
+          </div>
+        </div>
+
+        <div class="cl-survey02__foot">
+          <p class="cl-survey02__note">تذهب إجابتك إلى فريق المنتج. حُفظ إرسالك بأمان.</p>
+          <button class="cl-survey02__submit" type="submit">إرسال</button>
+        </div>
+        <p class="cl-survey02__vh" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey02__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey02__big" data-done-score aria-hidden="true">9</p>
+        <h2 class="cl-survey02__done-title" data-done-title>شكرًا لك!</h2>
+        <p class="cl-survey02__done-text" data-done-text>نقرأ كل رد. سترى هذا الاستبيان مجددًا بعد نحو ثلاثة أشهر.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-nps/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

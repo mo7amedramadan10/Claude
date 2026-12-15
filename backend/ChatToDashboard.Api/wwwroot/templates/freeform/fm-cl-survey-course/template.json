@@ -1,0 +1,37 @@
+{
+  "key": "fm-cl-survey-course",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📊",
+  "name": "تقييم مقرر دراسي",
+  "nameEn": "Course Evaluation Survey",
+  "description": "نموذج استبيان جاهز (6 حقول)؛ كل إرسال يُحفظ سجلًا في «تقييمات المقررات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 6 fields; every submission is saved as a record in “course_evaluation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "إجمالًا، كيف تقيّم هذه الدورة؟",
+      "titleEn": "Overall, how would you rate this course?"
+    },
+    {
+      "title": "الساعات الأسبوعية خارج المحاضرات",
+      "titleEn": "Hours per week spent outside class"
+    },
+    {
+      "title": "كيف كانت وتيرة المحاضرات؟",
+      "titleEn": "How was the pace of lectures?"
+    },
+    {
+      "title": "ما مدى فائدة الملاحظات على مقالاتك؟",
+      "titleEn": "How useful was feedback on your essays?"
+    },
+    {
+      "title": "ما الذي ساعد تعلّمك أكثر؟",
+      "titleEn": "What helped your learning most?"
+    },
+    {
+      "title": "ما الذي ينبغي أن يتغيّر في الفصل القادم؟",
+      "titleEn": "What should change next term?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط. هذا النموذج له سكربته الخاص في التحقق وشاشة النجاح (data-jeem-mode=\"observe\"): أبقِ السمة data-jeem-mode وعنصر data-success وسكربت assets/js، والحفظ يتم تلقائيًا حين تظهر شاشة النجاح."
+}

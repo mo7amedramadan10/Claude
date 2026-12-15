@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hiring Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Hiring Form</h1>
+
+  <form data-jeem-form="job_candidates"
+      class="flex flex-col gap-8"
+    >
+      <!-- Personal Details -->
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="fullname" class="text-sm font-medium text-gray-700">
+            Full Name <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="fullname"
+            id="fullname"
+            placeholder="Enter your full name"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Email Address <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="you@example.com"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="phone" class="text-sm font-medium text-gray-700">
+            Phone Number <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="Enter your phone number"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="location" class="text-sm font-medium text-gray-700">
+            Current Location
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="location"
+            id="location"
+            placeholder="City, State / Region, Country"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Resume -->
+        <div class="flex flex-col gap-2">
+          <label for="resume" class="text-sm font-medium text-gray-700">
+            Upload Resume
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="file"
+            name="resume"
+            id="resume"
+            accept=".pdf,.doc,.docx"
+            class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="coverletter" class="text-sm font-medium text-gray-700">
+            Cover Letter / Portfolio Link
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            name="coverletter"
+            id="coverletter"
+            placeholder="Enter a cover letter or portfolio URL"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="linkedin" class="text-sm font-medium text-gray-700">
+            LinkedIn Profile
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="url"
+            name="linkedin"
+            id="linkedin"
+            placeholder="https://linkedin.com/in/your-profile"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Job Role -->
+        <div class="flex flex-col gap-2">
+          <label for="role" class="text-sm font-medium text-gray-700">
+            Role Applying For
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <select
+            name="role"
+            id="role"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          >
+            <option value="designer">Designer / UX Specialist</option>
+            <option value="developer">Developer / Engineer</option>
+            <option value="manager">Project Manager</option>
+            <option value="hr">HR Specialist</option>
+          </select>
+        </div>
+
+        <!-- Tech-Specific Fields -->
+        <div id="tech-fields" class="hidden flex flex-col gap-6">
+          <div class="flex flex-col gap-2">
+            <label for="languages" class="text-sm font-medium text-gray-700">
+              Programming Languages
+              <span class="font-normal text-gray-500">(Optional)</span>
+            </label>
+            <input
+              type="text"
+              name="languages"
+              id="languages"
+              placeholder="e.g. JavaScript, TypeScript, Python"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="tools" class="text-sm font-medium text-gray-700">
+              Tools & Frameworks
+              <span class="font-normal text-gray-500">(Optional)</span>
+            </label>
+            <input
+              type="text"
+              name="tools"
+              id="tools"
+              placeholder="e.g. React, Next.js, Git, Figma"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Salary & Availability -->
+        <div class="flex flex-col gap-2">
+          <label for="salary" class="text-sm font-medium text-gray-700">
+            Expected Salary
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="salary"
+            id="salary"
+            placeholder="Enter your expected salary"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="startdate" class="text-sm font-medium text-gray-700">
+            Available Start Date
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            name="startdate"
+            id="startdate"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="worktype" class="text-sm font-medium text-gray-700">
+            Preferred Work Type
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <select
+            name="worktype"
+            id="worktype"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          >
+            <option value="full-time">Full-time</option>
+            <option value="part-time">Part-time</option>
+            <option value="contract">Contract</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="experience" class="text-sm font-medium text-gray-700">
+            Experience (Years)
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="number"
+            name="experience"
+            id="experience"
+            min="0"
+            step="0.1"
+            placeholder="e.g. 3"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Consent -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="consent"
+            id="consentCheckbox"
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+            required
+          />
+          <label
+            for="consentCheckbox"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            I agree to the
+            <a href="#" class="font-medium text-[#5750f1] hover:underline">
+              data policy
+            </a>
+            and
+            <a href="#" class="font-medium text-[#5750f1] hover:underline">
+              terms & conditions </a
+            >.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        Submit Application
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

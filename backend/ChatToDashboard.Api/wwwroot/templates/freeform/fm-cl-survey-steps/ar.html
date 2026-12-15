@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>استبيان سؤال بسؤال</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-steps/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey08-demo">
+    <section class="cl-survey08" aria-labelledby="cl-survey08-title">
+      <div class="cl-survey08__bar" role="progressbar" aria-label="تقدّم الاستبيان" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="0 of 5 answered" data-progress><span class="cl-survey08__bar-fill" data-fill></span></div>
+      <header class="cl-survey08__head">
+        <p class="cl-survey08__brand" id="cl-survey08-title">Quillhouse &middot; تسجيل حضور الورشة</p>
+        <p class="cl-survey08__keys" aria-hidden="true">الصحافة <kbd>إدخال</kbd> للمتابعة</p>
+      </header>
+
+      <svg class="cl-survey08__art" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false">
+        <circle cx="100" cy="100" r="92" fill="#f6e4d3"/>
+        <circle cx="100" cy="100" r="64" fill="none" stroke="#e8c7aa" stroke-width="1.5" stroke-dasharray="4 6"/>
+        <path d="M142 40c-40 6-70 34-82 78l-6 30 22-22c30-6 52-30 66-86Z" fill="#b3401a"/>
+        <path d="M142 40 64 140" stroke="#fffaf3" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M54 148c-6 8-14 12-24 12" fill="none" stroke="#2a1a10" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <form data-jeem-form="ردود_الاستبيان_المتتابع" data-jeem-mode="observe" class="cl-survey08__form" data-form novalidate>
+        <!-- 1 -->
+        <div class="cl-survey08__step" data-step data-kind="text">
+          <p class="cl-survey08__num" aria-hidden="true">1 <span>&larr;</span></p>
+          <label class="cl-survey08__q" for="cl-survey08-name">أولًا، بماذا نناديك؟</label>
+          <p class="cl-survey08__help" id="cl-survey08-name-help">اسمك الأول يكفي.</p>
+          <input class="cl-survey08__text" id="cl-survey08-name" name="name" type="text" autocomplete="given-name" required maxlength="40" placeholder="اكتب إجابتك هنا&hellip;" aria-describedby="cl-survey08-name-help cl-survey08-name-err">
+          <p class="cl-survey08__error" id="cl-survey08-name-err" data-error></p>
+        </div>
+
+        <!-- 2 -->
+        <fieldset class="cl-survey08__step" data-step data-kind="single" hidden>
+          <p class="cl-survey08__num" aria-hidden="true">2 <span>&larr;</span></p>
+          <legend class="cl-survey08__q"><span data-greet>سعدنا بلقائك.</span> كيف عرفت عن الورشة؟</legend>
+          <p class="cl-survey08__help" id="cl-survey08-src-help">اضغط مفتاح حرف أو انقر للاختيار.</p>
+          <div class="cl-survey08__choices">
+            <label class="cl-survey08__choice"><input type="radio" name="source" value="A friend or colleague" required aria-keyshortcuts="A" aria-describedby="cl-survey08-src-help cl-survey08-src-err"><kbd aria-hidden="true">أ</kbd><span>صديق أو زميل</span></label>
+            <label class="cl-survey08__choice"><input type="radio" name="source" value="Our newsletter" aria-keyshortcuts="B" aria-describedby="cl-survey08-src-help cl-survey08-src-err"><kbd aria-hidden="true">ب</kbd><span>نشرتنا البريدية</span></label>
+            <label class="cl-survey08__choice"><input type="radio" name="source" value="Social media" aria-keyshortcuts="C" aria-describedby="cl-survey08-src-help cl-survey08-src-err"><kbd aria-hidden="true">C</kbd><span>وسائل التواصل الاجتماعي</span></label>
+            <label class="cl-survey08__choice"><input type="radio" name="source" value="Local library poster" aria-keyshortcuts="D" aria-describedby="cl-survey08-src-help cl-survey08-src-err"><kbd aria-hidden="true">د</kbd><span>ملصق المكتبة المحلية</span></label>
+          </div>
+          <p class="cl-survey08__error" id="cl-survey08-src-err" data-error></p>
+        </fieldset>
+
+        <!-- 3 -->
+        <fieldset class="cl-survey08__step" data-step data-kind="multi" hidden>
+          <p class="cl-survey08__num" aria-hidden="true">3 <span>&larr;</span></p>
+          <legend class="cl-survey08__q">ماذا تكتب غالبًا؟</legend>
+          <p class="cl-survey08__help" id="cl-survey08-genre-help">اختر ما تشاء.</p>
+          <div class="cl-survey08__choices">
+            <label class="cl-survey08__choice"><input type="checkbox" name="genre" value="Short fiction" aria-keyshortcuts="A" aria-describedby="cl-survey08-genre-help cl-survey08-genre-err"><kbd aria-hidden="true">أ</kbd><span>قصص قصيرة</span></label>
+            <label class="cl-survey08__choice"><input type="checkbox" name="genre" value="Poetry" aria-keyshortcuts="B" aria-describedby="cl-survey08-genre-help cl-survey08-genre-err"><kbd aria-hidden="true">ب</kbd><span>الشعر</span></label>
+            <label class="cl-survey08__choice"><input type="checkbox" name="genre" value="Memoir and essays" aria-keyshortcuts="C" aria-describedby="cl-survey08-genre-help cl-survey08-genre-err"><kbd aria-hidden="true">C</kbd><span>سيرة ذاتية ومقالات</span></label>
+            <label class="cl-survey08__choice"><input type="checkbox" name="genre" value="A novel in progress" aria-keyshortcuts="D" aria-describedby="cl-survey08-genre-help cl-survey08-genre-err"><kbd aria-hidden="true">د</kbd><span>رواية قيد الكتابة</span></label>
+          </div>
+          <p class="cl-survey08__error" id="cl-survey08-genre-err" data-error></p>
+        </fieldset>
+
+        <!-- 4 -->
+        <fieldset class="cl-survey08__step" data-step data-kind="single" hidden>
+          <p class="cl-survey08__num" aria-hidden="true">4 <span>&larr;</span></p>
+          <legend class="cl-survey08__q">كيف تسير أول جلستين؟</legend>
+          <p class="cl-survey08__help" id="cl-survey08-rate-help">اضغط من 1 إلى 5 أو انقر.</p>
+          <div class="cl-survey08__scale">
+            <label class="cl-survey08__choice cl-survey08__choice--num"><input type="radio" name="rating" value="1" required aria-keyshortcuts="1" aria-describedby="cl-survey08-rate-help cl-survey08-rate-err"><span>1</span><small>لا يناسبني</small></label>
+            <label class="cl-survey08__choice cl-survey08__choice--num"><input type="radio" name="rating" value="2" aria-keyshortcuts="2" aria-describedby="cl-survey08-rate-help cl-survey08-rate-err"><span>2</span></label>
+            <label class="cl-survey08__choice cl-survey08__choice--num"><input type="radio" name="rating" value="3" aria-keyshortcuts="3" aria-describedby="cl-survey08-rate-help cl-survey08-rate-err"><span>3</span></label>
+            <label class="cl-survey08__choice cl-survey08__choice--num"><input type="radio" name="rating" value="4" aria-keyshortcuts="4" aria-describedby="cl-survey08-rate-help cl-survey08-rate-err"><span>4</span></label>
+            <label class="cl-survey08__choice cl-survey08__choice--num"><input type="radio" name="rating" value="5" aria-keyshortcuts="5" aria-describedby="cl-survey08-rate-help cl-survey08-rate-err"><span>5</span><small>أحبه</small></label>
+          </div>
+          <p class="cl-survey08__error" id="cl-survey08-rate-err" data-error></p>
+        </fieldset>
+
+        <!-- 5 -->
+        <div class="cl-survey08__step" data-step data-kind="long" hidden>
+          <p class="cl-survey08__num" aria-hidden="true">5 <span>&larr;</span></p>
+          <label class="cl-survey08__q" for="cl-survey08-note">هل من شيء تودّ أن يعرفه المدرّس قبل الخميس؟</label>
+          <p class="cl-survey08__help" id="cl-survey08-note-help">اختياري. <kbd>المناوبة</kbd> + <kbd>إدخال</kbd> لسطر جديد.</p>
+          <textarea class="cl-survey08__text cl-survey08__text--area" id="cl-survey08-note" name="note" rows="2" maxlength="400" placeholder="اكتب إجابتك هنا&hellip;" aria-describedby="cl-survey08-note-help"></textarea>
+        </div>
+
+        <div class="cl-survey08__actions">
+          <button class="cl-survey08__ok" type="button" data-next>حسنًا
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          </button>
+          <button class="cl-survey08__ok" type="submit" data-submit hidden>إرسال</button>
+          <span class="cl-survey08__hint" aria-hidden="true">اضغط <b>إدخال &crarr;</b></span>
+          <span class="cl-survey08__nav">
+            <button class="cl-survey08__arrow" type="button" data-prev aria-label="السؤال السابق" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+            </button>
+            <button class="cl-survey08__arrow" type="button" data-next-arrow aria-label="السؤال التالي">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </span>
+        </div>
+        <p class="cl-survey08__vh" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey08__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey08__num" aria-hidden="true">&#10022;</p>
+        <h2 class="cl-survey08__q" data-done-title>شكرًا لك.</h2>
+        <p class="cl-survey08__help">ستقرأ مدرّستك Mara هذا قبل جلسة الخميس الساعة 18:30. حُفظ إرسالك بأمان.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-steps/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>التطوع بساعات أسبوعية</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-volunteer-shifts/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-jobapp08-demo">
+    <section class="cl-jobapp08" aria-labelledby="cl-jobapp08-title">
+      <header class="cl-jobapp08__head">
+        <svg class="cl-jobapp08__mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2f6b3f"/><path d="M24 36c-7-4-11-8.5-11-13a6 6 0 0 1 11-3.3A6 6 0 0 1 35 23c0 4.5-4 9-11 13Z" fill="#f6c453"/></svg>
+        <div>
+          <p class="cl-jobapp08__org">Riverside Community Pantry &middot; المتطوعون</p>
+          <h1 class="cl-jobapp08__title" id="cl-jobapp08-title">امنح بضع ساعات، وأطعم حيًّا</h1>
+          <p class="cl-jobapp08__lead">نعبّئ ونوصل 600 سلة غذائية أسبوعيًا. أخبرنا متى تكون متاحًا وسنطابقك مع مناوبة &mdash; لا تلزم خبرة.</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="تطوع_بالساعات" data-jeem-mode="observe" class="cl-jobapp08__form" data-form novalidate>
+        <div class="cl-jobapp08__cols">
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-name">اسمك</label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-name" name="name" type="text" autocomplete="name" required data-msg="Please tell us your name." aria-describedby="cl-jobapp08-name-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-email">البريد الإلكتروني</label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-email" name="email" type="email" autocomplete="email" required data-msg="We need an email to send your rota." aria-describedby="cl-jobapp08-email-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-email-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-phone">الجوال <span class="cl-jobapp08__muted">اختياري، لتذكيرات المناوبات</span></label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="cl-jobapp08-phone-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-phone-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-age">الفئة العمرية</label>
+            <select class="cl-jobapp08__input" id="cl-jobapp08-age" name="age" required data-msg="Choose your age group." aria-describedby="cl-jobapp08-age-hint cl-jobapp08-age-err">
+              <option value="">اختر</option>
+              <option>16–17 (بموافقة ولي الأمر)</option>
+              <option>18–24</option>
+              <option>25–64</option>
+              <option>65 فأكثر</option>
+            </select>
+            <p class="cl-jobapp08__muted cl-jobapp08__small" id="cl-jobapp08-age-hint">يجب ألا يقل عمر السائقين عن 21 عامًا.</p>
+            <p class="cl-jobapp08__error" id="cl-jobapp08-age-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp08__field cl-jobapp08__set" data-field data-group data-msg="Pick at least one way you would like to help.">
+          <legend class="cl-jobapp08__label">كيف تودّ المساعدة؟</legend>
+          <div class="cl-jobapp08__roles">
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Sorting and packing" aria-describedby="cl-jobapp08-roles-err"><span>الفرز والتعبئة<small>مستودع، عمل وقوفًا</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Delivery driver" aria-describedby="cl-jobapp08-roles-err"><span>سائق توصيل<small>سيارة خاصة ورخصة كاملة</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Welcome desk" aria-describedby="cl-jobapp08-roles-err"><span>مكتب الاستقبال<small>الترحيب وتسجيل الدخول</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Events and collections" aria-describedby="cl-jobapp08-roles-err"><span>الفعاليات والمجموعات<small>حملات المتاجر الكبرى</small></span></label>
+          </div>
+          <p class="cl-jobapp08__error" id="cl-jobapp08-roles-err" data-error></p>
+        </fieldset>
+
+        <fieldset class="cl-jobapp08__field cl-jobapp08__set" data-field data-slots data-msg="Tick at least one morning or afternoon you could do.">
+          <legend class="cl-jobapp08__label">متى تكون متفرغًا عادةً؟</legend>
+          <div class="cl-jobapp08__avail">
+            <table class="cl-jobapp08__grid" aria-describedby="cl-jobapp08-slots-err">
+              <caption class="cl-jobapp08__vh">التوفر الأسبوعي، علّم كل فترة تستطيعها</caption>
+              <thead>
+                <tr><td></td><th scope="col">صباحًا<span>9:00–12:30</span></th><th scope="col">بعد الظهر<span>13:30–17:00</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">الإثنين</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="mon-am" aria-label="الإثنين صباحًا" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="mon-pm" aria-label="الإثنين مساءً" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">الثلاثاء</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="tue-am" aria-label="الثلاثاء صباحًا" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="tue-pm" aria-label="الثلاثاء مساءً" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">الأربعاء</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="wed-am" aria-label="الأربعاء صباحًا" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="wed-pm" aria-label="الأربعاء مساءً" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">الخميس</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="thu-am" aria-label="الخميس صباحًا" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="thu-pm" aria-label="الخميس مساءً" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">الجمعة</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="fri-am" aria-label="الجمعة صباحًا" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="fri-pm" aria-label="الجمعة بعد الظهر" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">السبت</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sat-am" aria-label="السبت صباحًا" data-part="am" data-weekend><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sat-pm" aria-label="السبت مساءً" data-part="pm" data-weekend><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">الأحد</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sun-am" aria-label="الأحد صباحًا" data-part="am" data-weekend><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sun-pm" aria-label="الأحد مساءً" data-part="pm" data-weekend><span aria-hidden="true"></span></label></td></tr>
+              </tbody>
+            </table>
+            <div class="cl-jobapp08__side">
+              <p class="cl-jobapp08__tally" data-tally>لا مواعيد بعد</p>
+              <p class="cl-jobapp08__muted cl-jobapp08__small">اختيارات سريعة</p>
+              <div class="cl-jobapp08__quick">
+                <button class="cl-jobapp08__pick" type="button" data-pick="weekday-am">صباحات أيام الأسبوع</button>
+                <button class="cl-jobapp08__pick" type="button" data-pick="weekend">عطلة نهاية الأسبوع</button>
+                <button class="cl-jobapp08__pick" type="button" data-pick="clear">امسح الكل</button>
+              </div>
+            </div>
+          </div>
+          <p class="cl-jobapp08__error" id="cl-jobapp08-slots-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp08__foot">
+          <button class="cl-jobapp08__submit" type="submit">سجّلني</button>
+          <p class="cl-jobapp08__muted">سنرسل إليك حزمة ترحيب ومناوبتك الأولى بالبريد. حُفظ إرسالك بأمان.</p>
+        </div>
+        <p class="cl-jobapp08__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp08__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-jobapp08__title">شكرًا لتسجيلك!</h2>
+        <p class="cl-jobapp08__lead" data-done-text>سيتواصل معك منسق المتطوعين خلال ثلاثة أيام.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-volunteer-shifts/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

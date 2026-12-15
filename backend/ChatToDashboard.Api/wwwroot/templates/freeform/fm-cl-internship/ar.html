@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلب تدريب صيفي</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-internship/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-jobapp05-demo">
+    <section class="cl-jobapp05" aria-labelledby="cl-jobapp05-title">
+      <header class="cl-jobapp05__hero">
+        <div class="cl-jobapp05__shapes" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="cl-jobapp05__tag">مدفوع &middot; 10 أسابيع &middot; يونيو&ndash;أغسطس 2027</p>
+        <h1 class="cl-jobapp05__title" id="cl-jobapp05-title">تدريب صيفي في Pollen &amp; Co.</h1>
+        <p class="cl-jobapp05__lead">للطلاب المتخرجين في 2027 أو بعدها. 11,000 ر.س شهريًا، ومرشد من اليوم الأول، ومشروع حقيقي يصل إلى المستخدمين.</p>
+      </header>
+
+      <form data-jeem-form="طلبات_التدريب_الصيفي" data-jeem-mode="observe" class="cl-jobapp05__form" data-form novalidate>
+        <div class="cl-jobapp05__grid">
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-name">الاسم الكامل</label>
+            <input class="cl-jobapp05__input" id="cl-jobapp05-name" name="name" type="text" autocomplete="name" required data-msg="Enter your full name." aria-describedby="cl-jobapp05-name-err">
+            <p class="cl-jobapp05__error" id="cl-jobapp05-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-email">البريد الإلكتروني</label>
+            <input class="cl-jobapp05__input" id="cl-jobapp05-email" name="email" type="email" autocomplete="email" required data-msg="Enter your email address." aria-describedby="cl-jobapp05-email-err">
+            <p class="cl-jobapp05__error" id="cl-jobapp05-email-err" data-error></p>
+          </div>
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-uni">الجامعة أو الكلية</label>
+            <input class="cl-jobapp05__input" id="cl-jobapp05-uni" name="university" type="text" list="cl-jobapp05-unis" autocomplete="organization" required data-msg="Enter where you study." aria-describedby="cl-jobapp05-uni-err">
+            <datalist id="cl-jobapp05-unis">
+              <option value="Northbridge University"></option>
+              <option value="University of Westmoor"></option>
+              <option value="Calder Institute of Technology"></option>
+              <option value="St Aldric&rsquo;s College"></option>
+            </datalist>
+            <p class="cl-jobapp05__error" id="cl-jobapp05-uni-err" data-error></p>
+          </div>
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-course">الدورة</label>
+            <input class="cl-jobapp05__input" id="cl-jobapp05-course" name="course" type="text" required placeholder="مثال: بكالوريوس علوم الحاسب" data-msg="Enter your course." aria-describedby="cl-jobapp05-course-err">
+            <p class="cl-jobapp05__error" id="cl-jobapp05-course-err" data-error></p>
+          </div>
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-grad">سنة التخرج</label>
+            <select class="cl-jobapp05__input" id="cl-jobapp05-grad" name="grad" required data-msg="Choose your graduation year." aria-describedby="cl-jobapp05-grad-err">
+              <option value="">اختر السنة</option>
+              <option>2027</option>
+              <option>2028</option>
+              <option>2029</option>
+              <option>2030</option>
+            </select>
+            <p class="cl-jobapp05__error" id="cl-jobapp05-grad-err" data-error></p>
+          </div>
+          <div class="cl-jobapp05__field" data-field>
+            <label class="cl-jobapp05__label" for="cl-jobapp05-link">رابط معرض الأعمال أو الكود</label>
+            <input class="cl-jobapp05__input" id="cl-jobapp05-link" name="portfolio" type="url" inputmode="url" autocomplete="url" required placeholder="https://" data-msg="Add a link to your work." aria-describedby="cl-jobapp05-link-hint cl-jobapp05-link-err" data-url>
+            <p class="cl-jobapp05__hint" id="cl-jobapp05-link-hint" data-url-hint>ملف أعمال أو مستودع كود أو صفحة مشروع.</p>
+            <p class="cl-jobapp05__error" id="cl-jobapp05-link-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp05__field cl-jobapp05__set" data-field data-group data-msg="Pick the team you would most like to join.">
+          <legend class="cl-jobapp05__label">إلى أي فريق تود الانضمام؟</legend>
+          <div class="cl-jobapp05__teams">
+            <label class="cl-jobapp05__team" style="--cl-jobapp05-t:#ffe1d8">
+              <input type="radio" name="team" value="Product design" aria-describedby="cl-jobapp05-team-err">
+              <span class="cl-jobapp05__team-box">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3Z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><circle cx="11" cy="11" r="2"/></svg>
+                <strong>تصميم المنتجات</strong><small>Figma، أبحاث، نماذج أولية</small>
+              </span>
+            </label>
+            <label class="cl-jobapp05__team" style="--cl-jobapp05-t:#d8f5e9">
+              <input type="radio" name="team" value="Engineering" aria-describedby="cl-jobapp05-team-err">
+              <span class="cl-jobapp05__team-box">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+                <strong>الهندسة</strong><small>تطبيق الويب والواجهات البرمجية</small>
+              </span>
+            </label>
+            <label class="cl-jobapp05__team" style="--cl-jobapp05-t:#e4e4ff">
+              <input type="radio" name="team" value="Data" aria-describedby="cl-jobapp05-team-err">
+              <span class="cl-jobapp05__team-box">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                <strong>البيانات</strong><small>التحليل والتجارب</small>
+              </span>
+            </label>
+            <label class="cl-jobapp05__team" style="--cl-jobapp05-t:#fff3c4">
+              <input type="radio" name="team" value="Marketing" aria-describedby="cl-jobapp05-team-err">
+              <span class="cl-jobapp05__team-box">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1ZM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>
+                <strong>التسويق</strong><small>المحتوى والمجتمع</small>
+              </span>
+            </label>
+          </div>
+          <p class="cl-jobapp05__error" id="cl-jobapp05-team-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp05__field" data-field>
+          <label class="cl-jobapp05__label" for="cl-jobapp05-pitch">حدّثنا عن شيء صنعته وتفخر به</label>
+          <textarea class="cl-jobapp05__input cl-jobapp05__input--area" id="cl-jobapp05-pitch" name="pitch" rows="4" required data-msg="Tell us about one thing you made." data-words="120" aria-describedby="cl-jobapp05-pitch-count cl-jobapp05-pitch-err"></textarea>
+          <p class="cl-jobapp05__hint" id="cl-jobapp05-pitch-count" data-word-count>0 من 120 كلمة</p>
+          <p class="cl-jobapp05__error" id="cl-jobapp05-pitch-err" data-error></p>
+        </div>
+
+        <div class="cl-jobapp05__foot">
+          <button class="cl-jobapp05__submit" type="submit">أرسل طلبي
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="cl-jobapp05__hint">يُغلق التقديم في 30 نوفمبر. يُحفظ إرسالك بأمان.</p>
+        </div>
+        <p class="cl-jobapp05__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp05__done" data-success tabindex="-1" hidden>
+        <svg class="cl-jobapp05__big" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M32 4l6 12 13-4-4 13 12 7-12 7 4 13-13-4-6 12-6-12-13 4 4-13-12-7 12-7-4-13 13 4 6-12Z" fill="#ff6b4a"/><path d="m22 33 7 7 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="cl-jobapp05__title">أصبحت ضمن المتقدمين!</h2>
+        <p class="cl-jobapp05__lead" data-done-text>نراجع طلبات التدريب في ديسمبر.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-internship/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

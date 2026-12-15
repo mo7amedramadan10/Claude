@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تقديم سريع على وظيفة</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-job-quick/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-jobapp06-demo">
+    <p class="cl-jobapp06-demo__board">Workfield &middot; لوحة وظائف عن بُعد &middot; <span>1,204 وظيفة شاغرة</span></p>
+
+    <article class="cl-jobapp06" aria-labelledby="cl-jobapp06-title">
+      <header class="cl-jobapp06__job">
+        <span class="cl-jobapp06__logo" aria-hidden="true">LF</span>
+        <div class="cl-jobapp06__job-main">
+          <p class="cl-jobapp06__org">Loomfield &middot; نُشرت قبل يومين</p>
+          <h1 class="cl-jobapp06__title" id="cl-jobapp06-title">قائد نجاح العملاء</h1>
+          <ul class="cl-jobapp06__tags" aria-label="تفاصيل الوظيفة">
+            <li>عن بُعد، أوروبا</li>
+            <li>دوام كامل</li>
+            <li class="cl-jobapp06__tag--pay">240–270 ألف ر.س</li>
+          </ul>
+        </div>
+        <button class="cl-jobapp06__toggle" type="button" aria-expanded="true" aria-controls="cl-jobapp06-panel" data-toggle>
+          <span data-toggle-text>أخفِ التقديم السريع</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+      </header>
+
+      <div class="cl-jobapp06__panel" id="cl-jobapp06-panel" data-panel>
+        <form data-jeem-form="طلبات_التقديم_السريع" data-jeem-mode="observe" class="cl-jobapp06__form" data-form novalidate aria-label="تقديم سريع لوظيفة قائد نجاح العملاء">
+          <p class="cl-jobapp06__intro">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+            تقديم سريع &middot; 4 حقول، أقل من دقيقة
+          </p>
+          <div class="cl-jobapp06__grid">
+            <div class="cl-jobapp06__field" data-field>
+              <label class="cl-jobapp06__label" for="cl-jobapp06-name">الاسم الكامل</label>
+              <input class="cl-jobapp06__input" id="cl-jobapp06-name" name="name" type="text" autocomplete="name" required data-msg="Enter your name." aria-describedby="cl-jobapp06-name-err">
+              <p class="cl-jobapp06__error" id="cl-jobapp06-name-err" data-error></p>
+            </div>
+            <div class="cl-jobapp06__field" data-field>
+              <label class="cl-jobapp06__label" for="cl-jobapp06-email">البريد الإلكتروني</label>
+              <input class="cl-jobapp06__input" id="cl-jobapp06-email" name="email" type="email" autocomplete="email" required data-msg="Enter your email." aria-describedby="cl-jobapp06-email-err">
+              <p class="cl-jobapp06__error" id="cl-jobapp06-email-err" data-error></p>
+            </div>
+            <div class="cl-jobapp06__field" data-field>
+              <label class="cl-jobapp06__label" for="cl-jobapp06-profile">رابط الملف المهني</label>
+              <input class="cl-jobapp06__input" id="cl-jobapp06-profile" name="profile" type="url" inputmode="url" autocomplete="url" required placeholder="https://profiles.example.com/you" data-msg="Paste a link to your professional profile." aria-describedby="cl-jobapp06-profile-err">
+              <p class="cl-jobapp06__error" id="cl-jobapp06-profile-err" data-error></p>
+            </div>
+            <div class="cl-jobapp06__field" data-field>
+              <span class="cl-jobapp06__label" id="cl-jobapp06-cv-label">السيرة الذاتية <span class="cl-jobapp06__muted">PDF أو Word، بحد أقصى 8 MB</span></span>
+              <div class="cl-jobapp06__file">
+                <input class="cl-jobapp06__vh" id="cl-jobapp06-cv" name="cv" data-jeem-field="السيرة الذاتية" type="file" accept=".pdf,.doc,.docx" required aria-labelledby="cl-jobapp06-cv-label cl-jobapp06-cv-btn" aria-describedby="cl-jobapp06-cv-err" data-file>
+                <label class="cl-jobapp06__file-btn" for="cl-jobapp06-cv" id="cl-jobapp06-cv-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5 12.6 21a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 8.5"/></svg>
+                  <span data-file-name>أرفق السيرة الذاتية</span>
+                </label>
+              </div>
+              <p class="cl-jobapp06__error" id="cl-jobapp06-cv-err" data-error></p>
+            </div>
+          </div>
+          <div class="cl-jobapp06__actions">
+            <button class="cl-jobapp06__submit" type="submit">قدّم الآن</button>
+            <p class="cl-jobapp06__fine">يرى Loomfield اسمك وبريدك وملفك وسيرتك الذاتية. يُحفظ إرسالك بأمان.</p>
+          </div>
+          <p class="cl-jobapp06__vh" role="status" aria-live="polite" data-live></p>
+        </form>
+
+        <div class="cl-jobapp06__done" data-success tabindex="-1" hidden>
+          <span class="cl-jobapp06__done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+          <div>
+            <h2 class="cl-jobapp06__done-title">تقدّمت إلى Loomfield</h2>
+            <p class="cl-jobapp06__fine" data-done-text>سنُعلمك حين يُطَّلع على طلبك.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <section class="cl-jobapp06-demo__similar" aria-label="وظائف مشابهة">
+      <h2 class="cl-jobapp06-demo__h">وظائف مشابهة</h2>
+      <div class="cl-jobapp06-demo__row"><span class="cl-jobapp06-demo__mini" aria-hidden="true">HB</span><span><strong>مدير حسابات</strong><br>Hearthbeam &middot; عن بُعد، المملكة المتحدة &middot; 225 ألف ر.س</span></div>
+      <div class="cl-jobapp06-demo__row"><span class="cl-jobapp06-demo__mini cl-jobapp06-demo__mini--b" aria-hidden="true">OT</span><span><strong>أخصائي تهيئة الموظفين</strong><br>Orbitally &middot; عن بُعد، أوروبا &middot; 190 ألف ر.س</span></div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-job-quick/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

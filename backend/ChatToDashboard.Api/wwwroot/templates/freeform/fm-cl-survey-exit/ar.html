@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سبب عدم إتمام الطلب</title>
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-exit/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey10-demo">
+    <div class="cl-survey10-demo__page">
+      <header class="cl-survey10-demo__bar">
+        <span class="cl-survey10-demo__logo">Lumen Desk</span>
+        <span class="cl-survey10-demo__step">الدفع &middot; الخطوة 2 من 3</span>
+      </header>
+      <div class="cl-survey10-demo__layout">
+        <section class="cl-survey10-demo__panel" aria-label="ملخص الطلب">
+          <h1 class="cl-survey10-demo__h">طلبك</h1>
+          <div class="cl-survey10-demo__line"><span>مكتب وقوف من خشب البلوط، 140 سم</span><span>$649.00</span></div>
+          <div class="cl-survey10-demo__line"><span>حامل كابلات</span><span>$39.00</span></div>
+          <div class="cl-survey10-demo__line"><span>التوصيل والتركيب</span><span>$89.00</span></div>
+          <div class="cl-survey10-demo__line cl-survey10-demo__line--total"><span>الإجمالي</span><span>$777.00</span></div>
+          <p class="cl-survey10-demo__hint">حرّك المؤشر إلى أعلى النافذة، أو استخدم الزر، لإظهار بطاقة الملاحظات.</p>
+          <button class="cl-survey10-demo__trigger" type="button" data-trigger>محاكاة مغادرة الصفحة</button>
+        </section>
+        <div class="cl-survey10-demo__ghost" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <aside class="cl-survey10" aria-labelledby="cl-survey10-title" data-card>
+      <button class="cl-survey10__close" type="button" aria-label="أغلق الملاحظات" data-close>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <form data-jeem-form="ردود_ترك_السلة" data-jeem-mode="observe" class="cl-survey10__form" data-form novalidate>
+        <h2 class="cl-survey10__title" id="cl-survey10-title" tabindex="-1">قبل أن تغادر &mdash; ما الذي أوقفك اليوم؟</h2>
+        <p class="cl-survey10__sub">نقرة واحدة تساعدنا على إصلاحه. تستغرق خمس ثوانٍ.</p>
+        <fieldset class="cl-survey10__set" data-field>
+          <legend class="cl-survey10__vh">الأسباب، اختر ما شئت</legend>
+          <div class="cl-survey10__chips">
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="price" aria-describedby="cl-survey10-err"><span>مكلف جدًا</span></label>
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="delivery" aria-describedby="cl-survey10-err"><span>تكلفة التوصيل</span></label>
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="browsing" aria-describedby="cl-survey10-err"><span>أتصفّح فقط</span></label>
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="size" aria-describedby="cl-survey10-err"><span>لست متأكدًا من المقاس</span></label>
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="compare" aria-describedby="cl-survey10-err"><span>أقارن بين الخيارات</span></label>
+            <label class="cl-survey10__chip"><input type="checkbox" name="reason" value="checkout" aria-describedby="cl-survey10-err"><span>عملية الدفع مربكة</span></label>
+          </div>
+        </fieldset>
+        <label class="cl-survey10__label" for="cl-survey10-note">شيء آخر؟ <span>اختياري</span></label>
+        <textarea class="cl-survey10__note" id="cl-survey10-note" name="note" rows="2" maxlength="280" placeholder="مثال: أحتاجه قبل 10 أكتوبر" aria-describedby="cl-survey10-err"></textarea>
+        <p class="cl-survey10__error" id="cl-survey10-err" data-error></p>
+        <div class="cl-survey10__actions">
+          <button class="cl-survey10__send" type="submit">إرسال</button>
+          <button class="cl-survey10__skip" type="button" data-close>لا، شكرًا</button>
+        </div>
+        <p class="cl-survey10__fine">حُفظ إرسالك بأمان.</p>
+      </form>
+
+      <div class="cl-survey10__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey10__title">شكرًا، سُجّلت ملاحظتك.</p>
+        <p class="cl-survey10__sub">سلّتك محفوظة 7 أيام. إن كان السعر هو العائق، فالرمز <strong>STAY10</strong> يمنحك خصم 10% اليوم.</p>
+        <button class="cl-survey10__skip" type="button" data-close>العودة إلى الدفع</button>
+      </div>
+      <p class="cl-survey10__vh" role="status" aria-live="polite" data-live></p>
+    </aside>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-exit/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

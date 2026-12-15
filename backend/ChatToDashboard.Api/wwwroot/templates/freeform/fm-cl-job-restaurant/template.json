@@ -1,0 +1,45 @@
+{
+  "key": "fm-cl-job-restaurant",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🧑‍💼",
+  "name": "طلب عمل في مطعم",
+  "nameEn": "Restaurant Job Application",
+  "description": "نموذج توظيف جاهز (8 حقول)؛ كل إرسال يُحفظ سجلًا في «طلبات عمل المطعم» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 8 fields; every submission is saved as a record in “restaurant_job_applications” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full name"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الوظيفة",
+      "titleEn": "Position"
+    },
+    {
+      "title": "ما المناوبات التي تناسبك؟ اختر كل ما ينطبق",
+      "titleEn": "Which shifts suit you? Pick all that apply"
+    },
+    {
+      "title": "ساعات في الأسبوع",
+      "titleEn": "Hours per week"
+    },
+    {
+      "title": "أقرب تاريخ للبدء",
+      "titleEn": "Earliest start date"
+    },
+    {
+      "title": "هل يحق لك قانونيًا العمل في الولايات المتحدة؟",
+      "titleEn": "Are you legally allowed to work in the United States?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط. هذا النموذج له سكربته الخاص في التحقق وشاشة النجاح (data-jeem-mode=\"observe\"): أبقِ السمة data-jeem-mode وعنصر data-success وسكربت assets/js، والحفظ يتم تلقائيًا حين تظهر شاشة النجاح."
+}

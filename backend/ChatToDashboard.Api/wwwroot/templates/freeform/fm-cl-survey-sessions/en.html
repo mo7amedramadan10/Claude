@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Session Ratings</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-sessions/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey05-demo">
+    <section class="cl-survey05" aria-labelledby="cl-survey05-title">
+      <header class="cl-survey05__hero">
+        <img class="cl-survey05__photo" src="/templates/freeform/fm-cl-survey-sessions/assets/images/venue.jpg" alt="Audience seated in a darkened conference hall" width="1200" height="500">
+        <div class="cl-survey05__hero-text">
+          <p class="cl-survey05__kicker">Lakeshore Web Summit &middot; 18&ndash;19 September 2026</p>
+          <h1 class="cl-survey05__title" id="cl-survey05-title">Rate the sessions you joined</h1>
+        </div>
+      </header>
+
+      <form data-jeem-form="session_ratings" data-jeem-mode="observe" class="cl-survey05__form" data-form novalidate>
+        <p class="cl-survey05__intro">Rate each session on day one. Choose <strong>Didn&rsquo;t attend</strong> for the ones you skipped &mdash; speakers only see ratings from people who were in the room.</p>
+
+        <div class="cl-survey05__matrix" data-matrix>
+          <div class="cl-survey05__heads" aria-hidden="true">
+            <span></span><span>Poor</span><span>Fair</span><span>Good</span><span>Great</span><span>Didn&rsquo;t attend</span>
+          </div>
+          <fieldset class="cl-survey05__row" data-field data-row="Opening keynote">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Opening keynote</span> <span class="cl-survey05__q-sub">&ldquo;The quiet web&rdquo; &middot; Main hall, 09:30</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="1" required aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="2" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="3" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="4" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="keynote" value="0" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-keynote-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Design systems workshop">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Design systems workshop</span> <span class="cl-survey05__q-sub">Room B &middot; 11:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="1" required aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="2" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="3" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="4" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="systems" value="0" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-systems-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Performance panel">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Performance panel</span> <span class="cl-survey05__q-sub">Main hall &middot; 13:30</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="1" required aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="2" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="3" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="4" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="perf" value="0" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-perf-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Accessibility clinic">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Accessibility clinic</span> <span class="cl-survey05__q-sub">Room C &middot; 14:45</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="1" required aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="2" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="3" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="4" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="a11y" value="0" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-a11y-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Lightning talks">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Lightning talks</span> <span class="cl-survey05__q-sub">Main hall &middot; 16:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="1" required aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="2" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="3" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="4" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="lightning" value="0" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-lightning-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Evening social">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">Evening social</span> <span class="cl-survey05__q-sub">Harbour Terrace &middot; 19:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="1" required aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Poor</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="2" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Fair</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="3" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Good</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="4" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Great</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="social" value="0" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">Didn&rsquo;t attend</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-social-err" data-error></p>
+          </fieldset>
+        </div>
+        <p class="cl-survey05__tally" data-tally aria-hidden="true">0 of 6 rated</p>
+
+        <div class="cl-survey05__grid2">
+          <fieldset class="cl-survey05__block" data-field>
+            <legend class="cl-survey05__label">Will you come back in 2027?</legend>
+            <div class="cl-survey05__pills">
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="Yes" required aria-describedby="cl-survey05-return-err"><span>Yes</span></label>
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="Maybe" aria-describedby="cl-survey05-return-err"><span>Maybe</span></label>
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="No" aria-describedby="cl-survey05-return-err"><span>No</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-return-err" data-error></p>
+          </fieldset>
+          <div class="cl-survey05__block">
+            <label class="cl-survey05__label" for="cl-survey05-best">Best moment of the day <span class="cl-survey05__muted">Optional</span></label>
+            <input class="cl-survey05__input" id="cl-survey05-best" name="best" type="text" maxlength="120" autocomplete="off" placeholder="e.g. the live CSS debugging in the panel">
+          </div>
+        </div>
+
+        <div class="cl-survey05__foot">
+          <button class="cl-survey05__submit" type="submit">Submit ratings
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="cl-survey05__muted">Anonymous &middot; Your submission is saved securely.</p>
+        </div>
+        <p class="cl-survey05__live" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey05__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey05__kicker">Ratings saved</p>
+        <h2 class="cl-survey05__done-title" data-done-title>Thanks for your ratings</h2>
+        <p>Slides and recordings arrive in your inbox on 26 September. See you on day two &mdash; doors open at 08:30.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-sessions/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

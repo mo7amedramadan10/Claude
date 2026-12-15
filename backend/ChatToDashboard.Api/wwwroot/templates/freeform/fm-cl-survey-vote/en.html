@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature Vote</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-vote/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey07-demo">
+    <article class="cl-survey07-demo__article">
+      <p class="cl-survey07-demo__kicker">Tidepool Changelog &middot; Issue 48</p>
+      <h1 class="cl-survey07-demo__h">Offline mode is here, and you pick what comes next</h1>
+      <p class="cl-survey07-demo__p">Since last week every note, checklist and sketch in Tidepool syncs when you get back online, even if you edited it on two devices at once. Conflicts show side by side so nothing is overwritten.</p>
+      <p class="cl-survey07-demo__p">With offline mode out of the way, the team has room for one big feature before the winter release. We have narrowed it down to four. Vote in the poll &mdash; the result goes straight onto our public roadmap.</p>
+    </article>
+
+    <aside class="cl-survey07" aria-labelledby="cl-survey07-q">
+      <div class="cl-survey07__top">
+        <span class="cl-survey07__tag">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+          Reader poll
+        </span>
+        <span class="cl-survey07__closes">Closes in 3 days</span>
+      </div>
+
+      <form data-jeem-form="feature_votes" data-jeem-mode="observe" class="cl-survey07__form" data-form novalidate>
+        <fieldset class="cl-survey07__set" data-field>
+          <legend class="cl-survey07__q" id="cl-survey07-q">Which feature should we build next?</legend>
+          <div class="cl-survey07__options">
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="calendar" required aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">Calendar view for tasks</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="share" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">Shared notebooks with comments</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="voice" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">Voice notes with transcripts</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="web" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">Web clipper for the browser</span></label>
+          </div>
+          <p class="cl-survey07__error" id="cl-survey07-err" data-error></p>
+        </fieldset>
+        <button class="cl-survey07__vote" type="submit">Vote</button>
+        <p class="cl-survey07__fine"><span data-total-before>1,283</span> votes so far &middot; Your submission is saved securely.</p>
+      </form>
+
+      <div class="cl-survey07__results" data-success tabindex="-1" hidden aria-labelledby="cl-survey07-rtitle" role="region">
+        <h2 class="cl-survey07__rtitle" id="cl-survey07-rtitle">Thanks for voting! Current results</h2>
+        <ul class="cl-survey07__bars" data-bars></ul>
+        <p class="cl-survey07__fine" data-total>1,284 votes</p>
+      </div>
+      <p class="cl-survey07__vh" role="status" aria-live="polite" data-live></p>
+    </aside>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-vote/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

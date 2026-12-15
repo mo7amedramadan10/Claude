@@ -1,0 +1,69 @@
+{
+  "key": "fm-fb-hiring",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🧑‍💼",
+  "name": "نموذج التوظيف",
+  "nameEn": "Hiring Form",
+  "description": "نموذج توظيف جاهز (15 حقلًا)؛ كل إرسال يُحفظ سجلًا في «المتقدمون للوظائف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 15 fields; every submission is saved as a record in “job_candidates” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email Address"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone Number"
+    },
+    {
+      "title": "الموقع الحالي",
+      "titleEn": "Current Location"
+    },
+    {
+      "title": "ارفع السيرة الذاتية",
+      "titleEn": "Upload Resume"
+    },
+    {
+      "title": "خطاب التقديم / رابط ملف الأعمال",
+      "titleEn": "Cover Letter / Portfolio Link"
+    },
+    {
+      "title": "ملف LinkedIn",
+      "titleEn": "LinkedIn Profile"
+    },
+    {
+      "title": "الوظيفة المتقدَّم إليها",
+      "titleEn": "Role Applying For"
+    },
+    {
+      "title": "لغات البرمجة",
+      "titleEn": "Programming Languages"
+    },
+    {
+      "title": "الأدوات وأطر العمل",
+      "titleEn": "Tools & Frameworks"
+    },
+    {
+      "title": "الراتب المتوقع",
+      "titleEn": "Expected Salary"
+    },
+    {
+      "title": "تاريخ البدء المتاح",
+      "titleEn": "Available Start Date"
+    },
+    {
+      "title": "نوع العمل المفضّل",
+      "titleEn": "Preferred Work Type"
+    },
+    {
+      "title": "الخبرة (بالسنوات)",
+      "titleEn": "Experience (Years)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

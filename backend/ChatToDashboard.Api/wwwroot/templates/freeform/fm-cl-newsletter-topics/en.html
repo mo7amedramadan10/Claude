@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsletter Topic Preferences</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-newsletter-topics/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-newsletter03-demo">
+    <section class="cl-newsletter03" aria-labelledby="cl-newsletter03-title">
+      <header class="cl-newsletter03__head">
+        <span class="cl-newsletter03__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 6.5h16v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 7l7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <h1 class="cl-newsletter03__title" id="cl-newsletter03-title">Choose what lands in your inbox</h1>
+          <p class="cl-newsletter03__sub">Fernhill Studio sends short, useful emails. Pick the topics you care about and skip the rest.</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="newsletter_preferences" data-jeem-mode="observe" class="cl-newsletter03__form" novalidate data-form>
+        <fieldset class="cl-newsletter03__topics" aria-describedby="cl-newsletter03-topics-error" data-topics>
+          <legend class="cl-newsletter03__legend">Topics <span class="cl-newsletter03__req">(pick at least one)</span></legend>
+          <div class="cl-newsletter03__toolbar">
+            <label class="cl-newsletter03__all">
+              <input type="checkbox" data-all>
+              <span>Select all</span>
+            </label>
+            <p class="cl-newsletter03__count" data-count>0 of 6 selected</p>
+          </div>
+
+          <div class="cl-newsletter03__grid">
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#e7efff;--cl-newsletter03-tone:#2f5bd3">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Product updates" data-freq="1" checked>
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l7 4v10l-7 4-7-4V7z M5 7l7 4 7-4 M12 11v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Product updates</span>
+              <span class="cl-newsletter03__tile-text">New features and fixes, once a month.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#fdeaf2;--cl-newsletter03-tone:#b8326b">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Design tips" data-freq="4">
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Design tips</span>
+              <span class="cl-newsletter03__tile-text">One layout or type tip every Tuesday.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#e5f6ee;--cl-newsletter03-tone:#1c7a52">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Case studies" data-freq="2">
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 4h10l4 4v12H5z M15 4v4h4 M8.5 13h7 M8.5 16.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Case studies</span>
+              <span class="cl-newsletter03__tile-text">How real projects went, numbers included.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#fff1dc;--cl-newsletter03-tone:#a35a00">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Events &amp; webinars" data-freq="1">
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 6h16v14H4z M4 10h16 M8.5 3.5v4 M15.5 3.5v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Events &amp; webinars</span>
+              <span class="cl-newsletter03__tile-text">Invites to live sessions and studio meetups.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#efe9ff;--cl-newsletter03-tone:#6a3fd0">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Job board" data-freq="2">
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 8h16v11H4z M9 8V5h6v3 M4 13h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Job board</span>
+              <span class="cl-newsletter03__tile-text">Hand-picked design and dev roles.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+            <label class="cl-newsletter03__tile" style="--cl-newsletter03-tint:#e3f5f8;--cl-newsletter03-tone:#12707f">
+              <input class="cl-newsletter03__check" type="checkbox" name="topics" value="Freebies &amp; resources" data-freq="1">
+              <span class="cl-newsletter03__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 10h16v10H4z M3 7h18v3H3z M12 7v13 M12 7c-1.5-3-5-3.5-5-1s3 1 5 1c2 0 5 1.5 5-1s-3.5-2-5 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+              <span class="cl-newsletter03__tile-title">Freebies &amp; resources</span>
+              <span class="cl-newsletter03__tile-text">Templates, icon sets and checklists.</span>
+              <span class="cl-newsletter03__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </label>
+          </div>
+          <p class="cl-newsletter03__error" id="cl-newsletter03-topics-error" data-topics-error hidden></p>
+        </fieldset>
+
+        <div class="cl-newsletter03__bottom">
+          <div class="cl-newsletter03__email">
+            <label class="cl-newsletter03__label" for="cl-newsletter03-email">Email address</label>
+            <input class="cl-newsletter03__input" id="cl-newsletter03-email" name="email" type="email" required autocomplete="email" placeholder="alex@example.com" aria-describedby="cl-newsletter03-email-error">
+            <p class="cl-newsletter03__error" id="cl-newsletter03-email-error" data-email-error hidden></p>
+          </div>
+          <button class="cl-newsletter03__submit" type="submit" data-submit>Save my preferences</button>
+        </div>
+        <p class="cl-newsletter03__freq" data-freq-hint>
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v4.3l2.8 1.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span data-freq-text>About 1 email a month.</span> Change topics or unsubscribe from any email.
+        </p>
+      </form>
+
+      <div class="cl-newsletter03__success" tabindex="-1" data-success hidden>
+        <span class="cl-newsletter03__success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h2 class="cl-newsletter03__success-title">Preferences saved</h2>
+        <p class="cl-newsletter03__success-text">We'll send these to <strong data-echo></strong>:</p>
+        <ul class="cl-newsletter03__chosen" data-chosen></ul>
+        <p class="cl-newsletter03__demo-note">Your submission is saved securely.</p>
+        <button class="cl-newsletter03__back" type="button" data-back>Edit my topics</button>
+      </div>
+
+      <p class="cl-newsletter03__sr" role="status" aria-live="polite" data-live></p>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-newsletter-topics/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

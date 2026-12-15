@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلب توظيف مع أعمال سابقة</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-portfolio/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-jobapp07-demo">
+    <section class="cl-jobapp07" aria-labelledby="cl-jobapp07-title">
+      <header class="cl-jobapp07__head">
+        <p class="cl-jobapp07__studio"><span aria-hidden="true">&#9679;</span> Studio Kinetik &mdash; نوظّف</p>
+        <h1 class="cl-jobapp07__title" id="cl-jobapp07-title">الحركة<br>مصمم</h1>
+        <p class="cl-jobapp07__meta">لشبونة أو عن بُعد &middot; من العمل الحر إلى الدائم &middot; أرنا أعمالك، ولا حاجة لخطاب تقديم.</p>
+      </header>
+
+      <form data-jeem-form="طلبات_بأعمال_سابقة" data-jeem-mode="observe" class="cl-jobapp07__form" data-form novalidate>
+        <div class="cl-jobapp07__pair">
+          <div class="cl-jobapp07__field" data-field>
+            <label class="cl-jobapp07__label" for="cl-jobapp07-name">الاسم</label>
+            <input class="cl-jobapp07__input" id="cl-jobapp07-name" name="name" type="text" autocomplete="name" required data-msg="Tell us your name." aria-describedby="cl-jobapp07-name-err">
+            <p class="cl-jobapp07__error" id="cl-jobapp07-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp07__field" data-field>
+            <label class="cl-jobapp07__label" for="cl-jobapp07-email">البريد الإلكتروني</label>
+            <input class="cl-jobapp07__input" id="cl-jobapp07-email" name="email" type="email" autocomplete="email" required data-msg="We need an email to reply." aria-describedby="cl-jobapp07-email-err">
+            <p class="cl-jobapp07__error" id="cl-jobapp07-email-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp07__set">
+          <legend class="cl-jobapp07__label">روابط معرض الأعمال <span class="cl-jobapp07__muted">عرض أعمال، موقع، دراسات حالة &middot; حتى 4</span></legend>
+          <ol class="cl-jobapp07__links" data-links></ol>
+          <button class="cl-jobapp07__ghost" type="button" data-add-link>+ أضف رابطًا</button>
+        </fieldset>
+
+        <div class="cl-jobapp07__field" data-field data-drop-field>
+          <span class="cl-jobapp07__label" id="cl-jobapp07-files-label">نماذج من الأعمال</span>
+          <input class="cl-jobapp07__vh" id="cl-jobapp07-files" data-jeem-field="نماذج الأعمال" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.mp4,.mov,.zip" aria-labelledby="cl-jobapp07-files-label cl-jobapp07-drop-text" aria-describedby="cl-jobapp07-files-hint cl-jobapp07-files-err" data-file>
+          <label class="cl-jobapp07__drop" for="cl-jobapp07-files" data-drop>
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 32V10M15 19l9-9 9 9"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/></svg>
+            <span class="cl-jobapp07__drop-text" id="cl-jobapp07-drop-text"><strong>أفلت الملفات هنا</strong> أو انقر للاستعراض</span>
+            <span class="cl-jobapp07__drop-hint" id="cl-jobapp07-files-hint">PDF أو صور أو MP4 أو MOV أو ZIP &middot; حتى 5 ملفات، 25 MB لكل ملف</span>
+          </label>
+          <ul class="cl-jobapp07__files" data-file-list aria-label="نماذج الأعمال المرفقة"></ul>
+          <p class="cl-jobapp07__error" id="cl-jobapp07-files-err" data-error></p>
+        </div>
+
+        <div class="cl-jobapp07__field" data-field>
+          <label class="cl-jobapp07__label" for="cl-jobapp07-oneliner">عملك في سطر واحد <span class="cl-jobapp07__muted">اختياري</span></label>
+          <input class="cl-jobapp07__input" id="cl-jobapp07-oneliner" name="oneliner" type="text" maxlength="120" placeholder="مثال: حلقات تجعل إطلاق المنتجات ملموسًا">
+        </div>
+
+        <div class="cl-jobapp07__foot">
+          <button class="cl-jobapp07__submit" type="submit">أرسل
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </button>
+          <p class="cl-jobapp07__muted">حُفظ إرسالك بأمان.</p>
+        </div>
+        <p class="cl-jobapp07__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp07__done" data-success tabindex="-1" hidden>
+        <p class="cl-jobapp07__title cl-jobapp07__title--small">تم.</p>
+        <p class="cl-jobapp07__meta" data-done-text>نشاهد كل عرض أعمال. توقّع ردًا خلال أسبوعين.</p>
+      </div>
+
+      <template data-link-template>
+        <li class="cl-jobapp07__link-row" data-link-row>
+          <span class="cl-jobapp07__num" aria-hidden="true">01</span>
+          <div class="cl-jobapp07__link-field" data-field>
+            <label class="cl-jobapp07__vh" data-link-label>رابط معرض الأعمال 1</label>
+            <input class="cl-jobapp07__input" type="url" inputmode="url" placeholder="https://" data-link-input>
+            <p class="cl-jobapp07__error" data-error></p>
+          </div>
+          <button class="cl-jobapp07__x" type="button" data-remove-link>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </li>
+      </template>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-portfolio/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

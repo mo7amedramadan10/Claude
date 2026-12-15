@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rental Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">طلب استئجار</h1>
+
+  <form data-jeem-form="طلبات_الاستئجار"
+  class="flex flex-col gap-8"
+>
+  <div class="flex flex-col gap-4">
+    <!-- Applicant -->
+    <h3 class="text-base font-semibold text-gray-900 sm:text-lg">المتقدّم</h3>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="full_name" class="text-sm font-medium text-gray-700">الاسم القانوني الكامل<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="full_name" id="full_name" placeholder="Jane Cooper" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="date_of_birth" class="text-sm font-medium text-gray-700">تاريخ الميلاد<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="date" name="date_of_birth" id="date_of_birth" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">البريد الإلكتروني<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="email" name="email" id="email" placeholder="you@example.com" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="phone" class="text-sm font-medium text-gray-700">الهاتف<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="tel" name="phone" id="phone" placeholder="+1 (555) 000-0000" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <!-- Property -->
+    <h3 class="text-base font-semibold text-gray-900 sm:text-lg">العقار</h3>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="property" class="text-sm font-medium text-gray-700">عنوان العقار أو رقم الإعلان<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="property" id="property" placeholder="45 شارع البلوط، وحدة 2B" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="move_in" class="text-sm font-medium text-gray-700">تاريخ الانتقال المرغوب<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="date" name="move_in" id="move_in" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="current_address" class="text-sm font-medium text-gray-700">العنوان الحالي<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <input type="text" name="current_address" id="current_address" placeholder="الشارع، المدينة، الرمز البريدي" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+    </div>
+
+    <!-- Income and household -->
+    <h3 class="text-base font-semibold text-gray-900 sm:text-lg">الدخل والأسرة</h3>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="employer" class="text-sm font-medium text-gray-700">جهة العمل<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="employer" id="employer" placeholder="اسم الشركة" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="monthly_income" class="text-sm font-medium text-gray-700">الدخل الشهري (ر.س)<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="number" name="monthly_income" id="monthly_income" placeholder="4500" min="0" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="occupants" class="text-sm font-medium text-gray-700">عدد المقيمين<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="number" name="occupants" id="occupants" placeholder="2" min="1" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="pets" class="text-sm font-medium text-gray-700">الحيوانات الأليفة<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="pets" id="pets" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">اختر</option>
+          <option value="No pets">لا حيوانات أليفة</option>
+          <option value="Cat">قطة</option>
+          <option value="Dog">كلب</option>
+          <option value="Other">أخرى</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- References -->
+    <div class="flex flex-col gap-2">
+      <label for="references" class="text-sm font-medium text-gray-700">المعرّفون <span class="font-normal text-gray-500">(اختياري)</span></label>
+      <textarea rows="3" name="references" id="references" placeholder="المؤجّر أو صاحب العمل السابق، مع الهاتف أو البريد" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"></textarea>
+    </div>
+
+    <!-- Documents -->
+    <div class="flex flex-col gap-2">
+      <label for="id_document" class="text-sm font-medium text-gray-700">هوية بصورة أو إثبات دخل<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <input type="file" name="id_document" id="id_document" accept=".pdf,.jpg,.jpeg,.png" class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+    </div>
+
+    <!-- Consent -->
+    <div class="flex items-start gap-3">
+      <input type="checkbox" name="screening_consent" id="screening_consent" value="Yes" class="mt-0.5 size-4 shrink-0 border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10" required />
+      <label for="screening_consent" class="text-sm leading-5 text-gray-700">أؤكد أن المعلومات أعلاه دقيقة وأفوّض بإجراء فحص ائتماني وفحص للخلفية.</label>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]">أرسل الطلب</button>
+</form>
+
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

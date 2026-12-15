@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quote Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Quote Request</h1>
+
+  <form data-jeem-form="quote_requests"
+  class="flex flex-col gap-8"
+>
+  <div class="flex flex-col gap-4">
+    <!-- Name and company -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="name" class="text-sm font-medium text-gray-700">Full name<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="name" id="name" placeholder="Jane Cooper" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="company" class="text-sm font-medium text-gray-700">Company <span class="font-normal text-gray-500">(Optional)</span></label>
+        <input type="text" name="company" id="company" placeholder="Acme Inc." class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Contact details -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">Email<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="email" name="email" id="email" placeholder="you@example.com" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="phone" class="text-sm font-medium text-gray-700">Phone <span class="font-normal text-gray-500">(Optional)</span></label>
+        <input type="tel" name="phone" id="phone" placeholder="+1 (555) 000-0000" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Service -->
+    <div class="flex flex-col gap-2">
+      <label for="service" class="text-sm font-medium text-gray-700">Service needed<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <select name="service" id="service" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+        <option value="">Select a service</option>
+        <option value="Website design">Website design</option>
+        <option value="Web development">Web development</option>
+        <option value="Branding">Branding</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Maintenance and support">Maintenance and support</option>
+        <option value="Something else">Something else</option>
+      </select>
+    </div>
+
+    <!-- Budget and timeline -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="budget" class="text-sm font-medium text-gray-700">Estimated budget<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="budget" id="budget" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">Select a range</option>
+          <option value="Under $1,000">Under $1,000</option>
+          <option value="$1,000 to $5,000">$1,000 to $5,000</option>
+          <option value="$5,000 to $15,000">$5,000 to $15,000</option>
+          <option value="$15,000 to $50,000">$15,000 to $50,000</option>
+          <option value="Over $50,000">Over $50,000</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="timeline" class="text-sm font-medium text-gray-700">Timeline<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="timeline" id="timeline" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">When do you need it?</option>
+          <option value="As soon as possible">As soon as possible</option>
+          <option value="Within 1 month">Within 1 month</option>
+          <option value="1 to 3 months">1 to 3 months</option>
+          <option value="3 months or more">3 months or more</option>
+          <option value="Not sure yet">Not sure yet</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Project details -->
+    <div class="flex flex-col gap-2">
+      <label for="details" class="text-sm font-medium text-gray-700">Project details<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <textarea rows="5" name="details" id="details" placeholder="Scope, goals, links to examples and anything else we should know" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]">Request a quote</button>
+</form>
+
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

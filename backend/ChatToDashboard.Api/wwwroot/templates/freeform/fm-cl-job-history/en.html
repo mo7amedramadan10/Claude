@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work History</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-job-history/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-jobapp04-demo">
+    <section class="cl-jobapp04" aria-labelledby="cl-jobapp04-title">
+      <header class="cl-jobapp04__head">
+        <p class="cl-jobapp04__eyebrow">Northlight Health &middot; Clinical Operations</p>
+        <h1 class="cl-jobapp04__title" id="cl-jobapp04-title">Operations Manager &mdash; your work history</h1>
+        <p class="cl-jobapp04__lead">Add the roles most relevant to this job, newest first. Up to five.</p>
+      </header>
+
+      <form data-jeem-form="work_histories" data-jeem-mode="observe" class="cl-jobapp04__form" data-form novalidate>
+        <div class="cl-jobapp04__row">
+          <div class="cl-jobapp04__field" data-field>
+            <label class="cl-jobapp04__label" for="cl-jobapp04-name">Full name</label>
+            <input class="cl-jobapp04__input" id="cl-jobapp04-name" name="name" type="text" autocomplete="name" required data-msg="Enter your full name." aria-describedby="cl-jobapp04-name-err">
+            <p class="cl-jobapp04__error" id="cl-jobapp04-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp04__field" data-field>
+            <label class="cl-jobapp04__label" for="cl-jobapp04-email">Email</label>
+            <input class="cl-jobapp04__input" id="cl-jobapp04-email" name="email" type="email" autocomplete="email" required data-msg="Enter your email address." aria-describedby="cl-jobapp04-email-err">
+            <p class="cl-jobapp04__error" id="cl-jobapp04-email-err" data-error></p>
+          </div>
+        </div>
+
+        <div class="cl-jobapp04__bar">
+          <h2 class="cl-jobapp04__h2">Work experience</h2>
+          <p class="cl-jobapp04__total" data-total>1 role</p>
+        </div>
+
+        <div class="cl-jobapp04__list" data-list></div>
+
+        <div class="cl-jobapp04__add-row">
+          <button class="cl-jobapp04__add" type="button" data-add>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Add another role
+          </button>
+          <p class="cl-jobapp04__limit" data-limit hidden>That&rsquo;s the maximum of five roles.</p>
+        </div>
+
+        <div class="cl-jobapp04__foot">
+          <button class="cl-jobapp04__submit" type="submit">Save and continue</button>
+          <p class="cl-jobapp04__fine">Step 2 of 3 &middot; Your submission is saved securely.</p>
+        </div>
+        <p class="cl-jobapp04__summary" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp04__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-jobapp04__h2">Work history saved</h2>
+        <p class="cl-jobapp04__lead" data-done-text>We have your roles.</p>
+      </div>
+
+      <template data-template>
+        <fieldset class="cl-jobapp04__entry" data-entry>
+          <legend class="cl-jobapp04__legend"><span class="cl-jobapp04__dot" aria-hidden="true"></span><span data-legend>Role 1</span></legend>
+          <button class="cl-jobapp04__remove" type="button" data-remove>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            <span>Remove</span>
+          </button>
+          <div class="cl-jobapp04__row">
+            <div class="cl-jobapp04__field" data-field>
+              <label class="cl-jobapp04__label" data-for="title">Job title</label>
+              <input class="cl-jobapp04__input" data-id="title" name="title" type="text" autocomplete="organization-title" required data-msg="Enter the job title." data-first>
+              <p class="cl-jobapp04__error" data-error></p>
+            </div>
+            <div class="cl-jobapp04__field" data-field>
+              <label class="cl-jobapp04__label" data-for="employer">Employer</label>
+              <input class="cl-jobapp04__input" data-id="employer" name="employer" type="text" autocomplete="organization" required data-msg="Enter the employer.">
+              <p class="cl-jobapp04__error" data-error></p>
+            </div>
+            <div class="cl-jobapp04__field" data-field>
+              <label class="cl-jobapp04__label" data-for="start">Started</label>
+              <input class="cl-jobapp04__input" data-id="start" name="start" type="month" placeholder="YYYY-MM" pattern="[0-9]{4}-[0-9]{2}" required data-msg="Choose the month you started." data-start>
+              <p class="cl-jobapp04__error" data-error></p>
+            </div>
+            <div class="cl-jobapp04__field" data-field>
+              <label class="cl-jobapp04__label" data-for="end">Finished</label>
+              <input class="cl-jobapp04__input" data-id="end" name="end" type="month" placeholder="YYYY-MM" pattern="[0-9]{4}-[0-9]{2}" required data-msg="Choose the month you finished, or tick I work here now." data-end>
+              <p class="cl-jobapp04__error" data-error></p>
+            </div>
+          </div>
+          <label class="cl-jobapp04__check"><input type="checkbox" name="current" data-current><span>I work here now</span></label>
+          <div class="cl-jobapp04__field">
+            <label class="cl-jobapp04__label" data-for="notes">Key responsibilities <span class="cl-jobapp04__muted">Optional</span></label>
+            <textarea class="cl-jobapp04__input cl-jobapp04__input--area" data-id="notes" name="notes" rows="2" maxlength="500" placeholder="e.g. Ran rota planning for 3 outpatient clinics, 42 staff"></textarea>
+          </div>
+        </fieldset>
+      </template>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-job-history/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

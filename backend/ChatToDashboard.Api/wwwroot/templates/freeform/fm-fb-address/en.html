@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Address Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Address Form</h1>
+
+  <form data-jeem-form="addresses"
+      class="flex flex-col gap-6"
+    >
+      <div class="flex flex-col gap-4">
+        <!-- Full Name -->
+        <div class="flex flex-col gap-2">
+          <label for="fullname" class="text-sm font-medium text-gray-700">
+            Full Name<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="fullname"
+            id="fullname"
+            placeholder="Full Name"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Email -->
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Email Address
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Enter your email"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Phone -->
+        <div class="flex flex-col gap-2">
+          <label for="phone" class="text-sm font-medium text-gray-700">
+            Phone Number
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+
+          <input
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="Enter your phone number"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Street Address Line 1 -->
+        <div class="flex flex-col gap-2">
+          <label for="address-line-1" class="text-sm font-medium text-gray-700">
+            Street Address (Line 1)
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="address-line-1"
+            id="address-line-1"
+            placeholder="House No., Road Name, etc."
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Street Address Line 2 -->
+        <div class="flex flex-col gap-2">
+          <label for="address-line-2" class="text-sm font-medium text-gray-700">
+            Street Address (Line 2)
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+
+          <input
+            type="text"
+            name="address-line-2"
+            id="address-line-2"
+            placeholder="Apartment, Suite, Floor, etc."
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- City -->
+        <div class="flex flex-col gap-2">
+          <label for="city" class="text-sm font-medium text-gray-700">
+            City / Town<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="city"
+            id="city"
+            placeholder="City or Town"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- State -->
+        <div class="flex flex-col gap-2">
+          <label for="state" class="text-sm font-medium text-gray-700">
+            State / Province / Region
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="state"
+            id="state"
+            placeholder="State, Province, or Region"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Postal Code -->
+        <div class="flex flex-col gap-2">
+          <label for="postal-code" class="text-sm font-medium text-gray-700">
+            Postal / ZIP Code<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+
+          <input
+            type="text"
+            name="postal-code"
+            id="postal-code"
+            placeholder="Postal or ZIP Code"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Country -->
+        <div class="flex flex-col gap-2">
+          <label for="country" class="text-sm font-medium text-gray-700">
+            Country<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+
+          <select
+            name="country"
+            id="country"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          >
+            <option value="India">India</option>
+            <option value="USA">United States</option>
+            <option value="UK">United Kingdom</option>
+            <option value="Canada">Canada</option>
+            <option value="Australia">Australia</option>
+          </select>
+        </div>
+
+        <!-- Purpose -->
+        <div class="flex flex-col gap-2">
+          <label for="purpose" class="text-sm font-medium text-gray-700">
+            Purpose of Form
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+
+          <select
+            name="purpose"
+            id="purpose"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          >
+            <option value="new-address">New Address</option>
+            <option value="address-update">Address Update</option>
+            <option value="delivery-address">Delivery Address</option>
+            <option value="billing-address">Billing Address</option>
+            <option value="permanent-address">Permanent Address</option>
+          </select>
+        </div>
+
+        <!-- Proof of Address -->
+        <div class="flex flex-col gap-2">
+          <label
+            for="proof-of-address"
+            class="text-sm font-medium text-gray-700"
+          >
+            Proof of Address
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+
+          <input
+            type="file"
+            name="proof-of-address"
+            id="proof-of-address"
+            accept=".pdf,.jpg,.jpeg,.png"
+            class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Declaration -->
+        <div class="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="declaration"
+            id="declaration"
+            class="mt-0.5 size-4 shrink-0 border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+            required
+          />
+
+          <label for="declaration" class="text-sm leading-5 text-gray-700">
+            I confirm this address is accurate and updated to the best of my
+            knowledge.
+          </label>
+        </div>
+      </div>
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]"
+      >
+        Submit Address
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

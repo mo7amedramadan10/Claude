@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Feature Feedback</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-product/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey04-demo">
+    <section class="cl-survey04" aria-labelledby="cl-survey04-title">
+      <header class="cl-survey04__head">
+        <p class="cl-survey04__badge">Pixelmint 4.2 &middot; Beta feedback</p>
+        <h1 class="cl-survey04__title" id="cl-survey04-title">How&rsquo;s the new editor treating you?</h1>
+        <p class="cl-survey04__intro">You have used the redesigned editor for 9 days. Your reaction decides what we polish before the public release.</p>
+      </header>
+
+      <form data-jeem-form="feature_feedback" data-jeem-mode="observe" class="cl-survey04__form" data-form novalidate>
+        <fieldset class="cl-survey04__field" data-field>
+          <legend class="cl-survey04__label">Your overall reaction</legend>
+          <div class="cl-survey04__faces">
+            <label class="cl-survey04__face" style="--cl-survey04-c:#fee2e2;--cl-survey04-d:#b91c1c">
+              <input class="cl-survey04__vh" type="radio" name="reaction" value="Frustrated" required aria-describedby="cl-survey04-reaction-err">
+              <span class="cl-survey04__face-box">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fca5a5"/><path d="M14 17l6 3M34 17l-6 3" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="24" r="2.4" fill="#7f1d1d"/><circle cx="30" cy="24" r="2.4" fill="#7f1d1d"/><path d="M16 35c4-5 12-5 16 0" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <span class="cl-survey04__face-name">Frustrated</span>
+              </span>
+            </label>
+            <label class="cl-survey04__face" style="--cl-survey04-c:#ffedd5;--cl-survey04-d:#c2410c">
+              <input class="cl-survey04__vh" type="radio" name="reaction" value="Unhappy" aria-describedby="cl-survey04-reaction-err">
+              <span class="cl-survey04__face-box">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fdba74"/><circle cx="18" cy="21" r="2.4" fill="#7c2d12"/><circle cx="30" cy="21" r="2.4" fill="#7c2d12"/><path d="M17 33c4-3 10-3 14 0" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <span class="cl-survey04__face-name">Unhappy</span>
+              </span>
+            </label>
+            <label class="cl-survey04__face" style="--cl-survey04-c:#fef9c3;--cl-survey04-d:#854d0e">
+              <input class="cl-survey04__vh" type="radio" name="reaction" value="Neutral" aria-describedby="cl-survey04-reaction-err">
+              <span class="cl-survey04__face-box">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fde047"/><circle cx="18" cy="21" r="2.4" fill="#713f12"/><circle cx="30" cy="21" r="2.4" fill="#713f12"/><path d="M17 31h14" stroke="#713f12" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <span class="cl-survey04__face-name">Neutral</span>
+              </span>
+            </label>
+            <label class="cl-survey04__face" style="--cl-survey04-c:#dcfce7;--cl-survey04-d:#15803d">
+              <input class="cl-survey04__vh" type="radio" name="reaction" value="Happy" aria-describedby="cl-survey04-reaction-err">
+              <span class="cl-survey04__face-box">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#86efac"/><circle cx="18" cy="21" r="2.4" fill="#14532d"/><circle cx="30" cy="21" r="2.4" fill="#14532d"/><path d="M16 29c4 5 12 5 16 0" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <span class="cl-survey04__face-name">Happy</span>
+              </span>
+            </label>
+            <label class="cl-survey04__face" style="--cl-survey04-c:#f3e8ff;--cl-survey04-d:#7e22ce">
+              <input class="cl-survey04__vh" type="radio" name="reaction" value="Love it" aria-describedby="cl-survey04-reaction-err">
+              <span class="cl-survey04__face-box">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#d8b4fe"/><path d="M18 23.5l-3.6-3.4a2.2 2.2 0 1 1 3.6-2.5 2.2 2.2 0 1 1 3.6 2.5L18 23.5ZM30 23.5l-3.6-3.4a2.2 2.2 0 1 1 3.6-2.5 2.2 2.2 0 1 1 3.6 2.5L30 23.5Z" fill="#6b21a8"/><path d="M15 28c3 8 15 8 18 0Z" fill="#6b21a8"/></svg>
+                <span class="cl-survey04__face-name">Love it</span>
+              </span>
+            </label>
+          </div>
+          <p class="cl-survey04__error" id="cl-survey04-reaction-err" data-error></p>
+        </fieldset>
+
+        <fieldset class="cl-survey04__field">
+          <legend class="cl-survey04__label">Which features did you try? <span class="cl-survey04__muted">Optional</span></legend>
+          <div class="cl-survey04__features">
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Smart crop"><span>Smart crop</span></label>
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Batch export"><span>Batch export</span></label>
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Colour presets"><span>Colour presets</span></label>
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Layers panel"><span>Layers panel</span></label>
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Background remover"><span>Background remover</span></label>
+            <label class="cl-survey04__feature"><input type="checkbox" name="features" value="Shortcuts"><span>Keyboard shortcuts</span></label>
+          </div>
+        </fieldset>
+
+        <div class="cl-survey04__field" data-field>
+          <label class="cl-survey04__label" for="cl-survey04-more">What should we fix or keep? <span class="cl-survey04__muted">Optional</span></label>
+          <textarea class="cl-survey04__input" id="cl-survey04-more" name="more" rows="3" placeholder="The crop handles are hard to grab on a trackpad&hellip;"></textarea>
+        </div>
+
+        <div class="cl-survey04__field" data-field data-file-field>
+          <span class="cl-survey04__label" id="cl-survey04-shot-label">Screenshot <span class="cl-survey04__muted">Optional &middot; PNG, JPG or WebP up to 5 MB</span></span>
+          <div class="cl-survey04__upload" data-upload>
+            <input class="cl-survey04__vh" id="cl-survey04-shot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="cl-survey04-shot-label cl-survey04-shot-btn" aria-describedby="cl-survey04-shot-err" data-file>
+            <label class="cl-survey04__pick" for="cl-survey04-shot" id="cl-survey04-shot-btn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+              Attach a screenshot
+            </label>
+            <div class="cl-survey04__preview" data-preview hidden>
+              <img class="cl-survey04__thumb" data-thumb alt="" width="56" height="56">
+              <span class="cl-survey04__file" data-file-name></span>
+              <button class="cl-survey04__remove" type="button" data-remove>Remove</button>
+            </div>
+          </div>
+          <p class="cl-survey04__error" id="cl-survey04-shot-err" data-error></p>
+        </div>
+
+        <div class="cl-survey04__actions">
+          <button class="cl-survey04__submit" type="submit">Send feedback</button>
+          <span class="cl-survey04__muted">Your submission is saved securely.</span>
+        </div>
+        <p class="cl-survey04__vh" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey04__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey04__confetti" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></p>
+        <h2 class="cl-survey04__title">Feedback received</h2>
+        <p class="cl-survey04__intro" data-done-text>Thanks! The editor team reviews beta feedback every Tuesday.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-product/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bug Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Bug Report</h1>
+
+  <form data-jeem-form="bug_reports"
+  class="flex flex-col gap-8"
+>
+  <div class="flex flex-col gap-4">
+    <!-- Reporter -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="name" class="text-sm font-medium text-gray-700">Your name <span class="font-normal text-gray-500">(Optional)</span></label>
+        <input type="text" name="name" id="name" placeholder="Jane Cooper" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">Email<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="email" name="email" id="email" placeholder="you@example.com" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+    </div>
+
+    <!-- Where it happened -->
+    <div class="flex flex-col gap-2">
+      <label for="page_url" class="text-sm font-medium text-gray-700">Page URL <span class="font-normal text-gray-500">(Optional)</span></label>
+      <input type="url" name="page_url" id="page_url" placeholder="https://example.com/checkout" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+    </div>
+
+    <!-- Severity and environment -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="severity" class="text-sm font-medium text-gray-700">Severity<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="severity" id="severity" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">Select severity</option>
+          <option value="Low: cosmetic issue">Low: cosmetic issue</option>
+          <option value="Medium: something is hard to use">Medium: something is hard to use</option>
+          <option value="High: a feature is broken">High: a feature is broken</option>
+          <option value="Critical: site or app is down">Critical: site or app is down</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="environment" class="text-sm font-medium text-gray-700">Browser and device <span class="font-normal text-gray-500">(Optional)</span></label>
+        <input type="text" name="environment" id="environment" placeholder="Chrome 130 on macOS" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Steps to reproduce -->
+    <div class="flex flex-col gap-2">
+      <label for="steps" class="text-sm font-medium text-gray-700">Steps to reproduce<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <textarea rows="4" name="steps" id="steps" placeholder="1. Go to the page  2. Click the button  3. See the error" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required></textarea>
+    </div>
+
+    <!-- Expected vs actual -->
+    <div class="flex flex-col gap-2">
+      <label for="expected_vs_actual" class="text-sm font-medium text-gray-700">What did you expect, and what happened instead?<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <textarea rows="3" name="expected_vs_actual" id="expected_vs_actual" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required></textarea>
+    </div>
+
+    <!-- Attachment -->
+    <div class="flex flex-col gap-2">
+      <label for="screenshot" class="text-sm font-medium text-gray-700">Screenshot or recording <span class="font-normal text-gray-500">(Optional)</span></label>
+      <input type="file" name="screenshot" id="screenshot" accept="image/*,video/*" class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]">Submit bug report</button>
+</form>
+
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

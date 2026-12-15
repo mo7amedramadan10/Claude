@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تصويت على الميزة القادمة</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-vote/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey07-demo">
+    <article class="cl-survey07-demo__article">
+      <p class="cl-survey07-demo__kicker">سجل تغييرات Tidepool &middot; العدد 48</p>
+      <h1 class="cl-survey07-demo__h">وضع العمل دون اتصال وصل، واختر أنت ما يأتي بعده</h1>
+      <p class="cl-survey07-demo__p">منذ الأسبوع الماضي، كل ملاحظة وقائمة ورسم في Tidepool يُزامَن حين تعود إلى الاتصال، حتى لو عدّلته على جهازين معًا. التعارضات تظهر جنبًا إلى جنب فلا يُستبدل شيء.</p>
+      <p class="cl-survey07-demo__p">بعد الانتهاء من وضع العمل دون اتصال، لدى الفريق متسع لميزة كبيرة واحدة قبل إصدار الشتاء. حصرناها في أربع. صوّت في الاستطلاع &mdash; النتيجة تذهب مباشرة إلى خارطة طريقنا العامة.</p>
+    </article>
+
+    <aside class="cl-survey07" aria-labelledby="cl-survey07-q">
+      <div class="cl-survey07__top">
+        <span class="cl-survey07__tag">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+          استطلاع القرّاء
+        </span>
+        <span class="cl-survey07__closes">يُغلق خلال 3 أيام</span>
+      </div>
+
+      <form data-jeem-form="أصوات_الميزات" data-jeem-mode="observe" class="cl-survey07__form" data-form novalidate>
+        <fieldset class="cl-survey07__set" data-field>
+          <legend class="cl-survey07__q" id="cl-survey07-q">ما الميزة التي نبنيها تاليًا؟</legend>
+          <div class="cl-survey07__options">
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="calendar" required aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">عرض التقويم للمهام</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="share" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">دفاتر مشتركة مع تعليقات</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="voice" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">ملاحظات صوتية مع نصوصها</span></label>
+            <label class="cl-survey07__opt"><input type="radio" name="vote" value="web" aria-describedby="cl-survey07-err"><span class="cl-survey07__radio" aria-hidden="true"></span><span class="cl-survey07__opt-text">أداة قص الويب للمتصفح</span></label>
+          </div>
+          <p class="cl-survey07__error" id="cl-survey07-err" data-error></p>
+        </fieldset>
+        <button class="cl-survey07__vote" type="submit">صوّت</button>
+        <p class="cl-survey07__fine"><span data-total-before>1,283</span> صوتًا حتى الآن &middot; حُفظ إرسالك بأمان.</p>
+      </form>
+
+      <div class="cl-survey07__results" data-success tabindex="-1" hidden aria-labelledby="cl-survey07-rtitle" role="region">
+        <h2 class="cl-survey07__rtitle" id="cl-survey07-rtitle">شكرًا لتصويتك! النتائج الحالية</h2>
+        <ul class="cl-survey07__bars" data-bars></ul>
+        <p class="cl-survey07__fine" data-total>1,284 صوتًا</p>
+      </div>
+      <p class="cl-survey07__vh" role="status" aria-live="polite" data-live></p>
+    </aside>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-vote/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

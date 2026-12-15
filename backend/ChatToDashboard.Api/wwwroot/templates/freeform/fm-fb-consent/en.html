@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Consent Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Consent Form</h1>
+
+  <form data-jeem-form="consents"
+      class="flex flex-col gap-8"
+    >
+      <!-- Main Fields -->
+      <div class="flex flex-col gap-4">
+        <!-- Name -->
+        <div class="flex flex-col gap-2">
+          <label for="firstname" class="text-sm font-medium text-gray-700">
+            Name
+          </label>
+
+          <div class="flex flex-col gap-6 sm:flex-row">
+            <input
+              type="text"
+              name="firstname"
+              id="firstname"
+              placeholder="First name"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none sm:w-1/2"
+            />
+
+            <input
+              type="text"
+              name="lastname"
+              id="lastname"
+              placeholder="Last name"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none sm:w-1/2"
+            />
+          </div>
+        </div>
+
+        <!-- Age -->
+        <div class="flex flex-col gap-2">
+          <label for="age" class="text-sm font-medium text-gray-700">
+            Age
+          </label>
+          <input
+            type="number"
+            name="age"
+            id="age"
+            placeholder="e.g. 25"
+            min="0"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="flex flex-col gap-2">
+          <label for="dob" class="text-sm font-medium text-gray-700">
+            Date of Birth
+          </label>
+          <input
+            type="date"
+            name="dob"
+            id="dob"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Gender -->
+        <div class="flex flex-col gap-2">
+          <label for="gender" class="text-sm font-medium text-gray-700">
+            Gender
+          </label>
+
+          <select
+            name="gender"
+            id="gender"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          >
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="others">Others</option>
+          </select>
+        </div>
+
+        <!-- Email -->
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Email
+          </label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="example@email.com"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Address -->
+        <div class="flex flex-col gap-2">
+          <label for="address" class="text-sm font-medium text-gray-700">
+            Address
+          </label>
+
+          <div class="flex flex-col gap-4">
+            <input
+              type="text"
+              name="address"
+              id="address"
+              placeholder="Street address"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+
+            <input
+              type="text"
+              name="address2"
+              id="address2"
+              placeholder="Street address line 2"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="flex flex-col gap-2">
+          <label for="phone" class="text-sm font-medium text-gray-700">
+            Phone
+          </label>
+
+          <div class="flex flex-col gap-6 sm:flex-row">
+            <input
+              type="text"
+              name="areacode"
+              id="areacode"
+              placeholder="Area code"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none sm:w-1/3"
+            />
+
+            <input
+              type="tel"
+              name="phone"
+              id="phone"
+              placeholder="Phone number"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none sm:w-2/3"
+            />
+          </div>
+        </div>
+
+        <!-- Post Code & City -->
+        <div class="flex flex-col gap-6 sm:flex-row">
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="post" class="text-sm font-medium text-gray-700">
+              Post / ZIP Code
+            </label>
+            <input
+              type="text"
+              name="post"
+              id="post"
+              placeholder="e.g. 8976"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="city" class="text-sm font-medium text-gray-700">
+              City
+            </label>
+            <input
+              type="text"
+              name="city"
+              id="city"
+              placeholder="e.g. New York"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- File Upload -->
+        <div class="flex flex-col gap-2">
+          <label for="upload" class="text-sm font-medium text-gray-700">
+            Upload Signature
+          </label>
+
+          <input
+            type="file"
+            name="upload"
+            id="upload"
+            class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="terms"
+            id="supportCheckbox"
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+            required
+          />
+
+          <label
+            for="supportCheckbox"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            I agree to the defined
+            <a href="#" class="font-medium text-[#5750f1] hover:underline">
+              terms, conditions, and policies </a
+            >.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        Submit
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

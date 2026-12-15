@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quote Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">طلب عرض سعر</h1>
+
+  <form data-jeem-form="طلبات_عروض_الأسعار"
+  class="flex flex-col gap-8"
+>
+  <div class="flex flex-col gap-4">
+    <!-- Name and company -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="name" class="text-sm font-medium text-gray-700">الاسم الكامل<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="text" name="name" id="name" placeholder="Jane Cooper" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="company" class="text-sm font-medium text-gray-700">الشركة <span class="font-normal text-gray-500">(اختياري)</span></label>
+        <input type="text" name="company" id="company" placeholder="Acme Inc." class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Contact details -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium text-gray-700">البريد الإلكتروني<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <input type="email" name="email" id="email" placeholder="you@example.com" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="phone" class="text-sm font-medium text-gray-700">الهاتف <span class="font-normal text-gray-500">(اختياري)</span></label>
+        <input type="tel" name="phone" id="phone" placeholder="+1 (555) 000-0000" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Service -->
+    <div class="flex flex-col gap-2">
+      <label for="service" class="text-sm font-medium text-gray-700">الخدمة المطلوبة<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <select name="service" id="service" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+        <option value="">اختر خدمة</option>
+        <option value="Website design">تصميم المواقع</option>
+        <option value="Web development">تطوير الويب</option>
+        <option value="Branding">الهوية التجارية</option>
+        <option value="Marketing">التسويق</option>
+        <option value="Maintenance and support">الصيانة والدعم</option>
+        <option value="Something else">أمر آخر</option>
+      </select>
+    </div>
+
+    <!-- Budget and timeline -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="budget" class="text-sm font-medium text-gray-700">الميزانية التقديرية<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="budget" id="budget" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">اختر نطاقًا</option>
+          <option value="Under $1,000">أقل من 1,000 ر.س</option>
+          <option value="$1,000 to $5,000">من 4,000 إلى 19,000 ر.س</option>
+          <option value="$5,000 to $15,000">من 19,000 إلى 56,000 ر.س</option>
+          <option value="$15,000 to $50,000">من 56,000 إلى 190,000 ر.س</option>
+          <option value="Over $50,000">أكثر من 190 ألف ر.س</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="timeline" class="text-sm font-medium text-gray-700">الجدول الزمني<span class="ms-0.5 font-medium text-red-500">*</span></label>
+        <select name="timeline" id="timeline" class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required>
+          <option value="">متى تحتاجه؟</option>
+          <option value="As soon as possible">في أقرب وقت ممكن</option>
+          <option value="Within 1 month">خلال شهر</option>
+          <option value="1 to 3 months">من 1 إلى 3 أشهر</option>
+          <option value="3 months or more">3 أشهر أو أكثر</option>
+          <option value="Not sure yet">لست متأكدًا بعد</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Project details -->
+    <div class="flex flex-col gap-2">
+      <label for="details" class="text-sm font-medium text-gray-700">تفاصيل المشروع<span class="ms-0.5 font-medium text-red-500">*</span></label>
+      <textarea rows="5" name="details" id="details" placeholder="النطاق والأهداف وروابط أمثلة وأي شيء آخر ينبغي أن نعرفه" class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none" required></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]">اطلب عرض سعر</button>
+</form>
+
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

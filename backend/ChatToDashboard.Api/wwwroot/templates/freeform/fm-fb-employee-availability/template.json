@@ -1,0 +1,69 @@
+{
+  "key": "fm-fb-employee-availability",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🗂️",
+  "name": "أوقات توفّر الموظف",
+  "nameEn": "Employee Availability",
+  "description": "نموذج موارد بشرية جاهز (15 حقلًا)؛ كل إرسال يُحفظ سجلًا في «توفر الموظفين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 15 fields; every submission is saved as a record in “employee_availability” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full Name"
+    },
+    {
+      "title": "الرقم الوظيفي",
+      "titleEn": "Employee ID"
+    },
+    {
+      "title": "القسم / الفريق",
+      "titleEn": "Department / Team"
+    },
+    {
+      "title": "بريد التواصل",
+      "titleEn": "Contact Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone Number"
+    },
+    {
+      "title": "أيام التوفّر",
+      "titleEn": "Days of Availability"
+    },
+    {
+      "title": "المواعيد المتاحة",
+      "titleEn": "Available Time Slots"
+    },
+    {
+      "title": "المناوبة المفضّلة",
+      "titleEn": "Preferred Shift"
+    },
+    {
+      "title": "تاريخ بدء التوفر",
+      "titleEn": "Start Date of Availability"
+    },
+    {
+      "title": "تاريخ الانتهاء (إن كان مؤقتًا)",
+      "titleEn": "End Date (if temporary)"
+    },
+    {
+      "title": "هل التوفّر متكرر؟",
+      "titleEn": "Is Availability Recurring?"
+    },
+    {
+      "title": "إجمالي الساعات الأسبوعية المفضّلة",
+      "titleEn": "Total Weekly Hours Preferred"
+    },
+    {
+      "title": "ملاحظات أو قيود",
+      "titleEn": "Notes or Constraints"
+    },
+    {
+      "title": "تعليق على المرونة",
+      "titleEn": "Flexibility Comment"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

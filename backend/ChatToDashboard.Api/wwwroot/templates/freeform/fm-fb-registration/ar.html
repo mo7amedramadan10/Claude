@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registration Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">إنشاء حساب</h1>
+
+  <form data-jeem-form="التسجيلات"
+      class="flex flex-col gap-8"
+    >
+      <!-- Personal Details -->
+      <div class="flex flex-col gap-4">
+        <!-- First Name & Last Name -->
+        <div class="flex flex-col gap-6 sm:flex-row">
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="firstname" class="text-sm font-medium text-gray-700">
+              الاسم الأول
+            </label>
+            <input
+              type="text"
+              name="firstname"
+              id="firstname"
+              placeholder="أدخل اسمك الأول"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="lastname" class="text-sm font-medium text-gray-700">
+              اسم العائلة
+            </label>
+            <input
+              type="text"
+              name="lastname"
+              id="lastname"
+              placeholder="أدخل اسم العائلة"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Email & Phone -->
+        <div class="flex flex-col gap-6 sm:flex-row">
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="email" class="text-sm font-medium text-gray-700">
+              البريد الإلكتروني
+            </label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              placeholder="you@example.com"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="phone" class="text-sm font-medium text-gray-700">
+              رقم الهاتف
+            </label>
+            <input
+              type="tel"
+              name="phone"
+              id="phone"
+              placeholder="أدخل رقم هاتفك"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="flex flex-col gap-2">
+          <label for="address" class="text-sm font-medium text-gray-700">
+            عنوان الشارع
+          </label>
+          <input
+            type="text"
+            name="address"
+            id="address"
+            placeholder="أدخل عنوان الشارع"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="address2" class="text-sm font-medium text-gray-700">
+            عنوان الشارع، السطر 2
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <input
+            type="text"
+            name="address2"
+            id="address2"
+            placeholder="شقة، جناح، وحدة، إلخ."
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- State & Country -->
+        <div class="flex flex-col gap-6 sm:flex-row">
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="state" class="text-sm font-medium text-gray-700">
+              الولاية / المقاطعة
+            </label>
+            <input
+              type="text"
+              name="state"
+              id="state"
+              placeholder="أدخل الولاية أو المقاطعة"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="country" class="text-sm font-medium text-gray-700">
+              الدولة
+            </label>
+            <input
+              type="text"
+              name="country"
+              id="country"
+              placeholder="أدخل دولتك"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Postal & Area Code -->
+        <div class="flex flex-col gap-6 sm:flex-row">
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="post" class="text-sm font-medium text-gray-700">
+              الرمز البريدي
+            </label>
+            <input
+              type="text"
+              name="post"
+              id="post"
+              placeholder="أدخل الرمز البريدي"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex w-full flex-col gap-2 sm:w-1/2">
+            <label for="area" class="text-sm font-medium text-gray-700">
+              رمز المنطقة
+              <span class="font-normal text-gray-500">(اختياري)</span>
+            </label>
+            <input
+              type="text"
+              name="area"
+              id="area"
+              placeholder="أدخل رمز المنطقة"
+              class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="terms"
+            id="supportCheckbox"
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+            required
+          />
+          <label
+            for="supportCheckbox"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            أوافق على
+            <a href="#" class="font-medium text-[#5750f1] hover:underline">
+              الشروط والأحكام والسياسات </a
+            >.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        سجّل الآن
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

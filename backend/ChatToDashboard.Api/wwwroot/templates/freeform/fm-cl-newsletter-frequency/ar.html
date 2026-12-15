@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اشتراك باختيار التكرار</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-newsletter-frequency/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-newsletter08-demo">
+    <section class="cl-newsletter08" aria-labelledby="cl-newsletter08-title">
+      <div class="cl-newsletter08__panel">
+        <p class="cl-newsletter08__brand">
+          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 18c3-3 5-3 8 0s5 3 8 0 5-3 6-1M7 23c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 5-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tidewater Brief
+        </p>
+        <h1 class="cl-newsletter08__title" id="cl-newsletter08-title">علوم المحيطات، مشروحة قبل أن تبرد قهوتك.</h1>
+        <p class="cl-newsletter08__pitch">يختار علماء الأحياء البحرية ومهندسو السواحل أهم أبحاث الأسبوع ويشرحون معناها للشواطئ ومصايد الأسماك والطقس. بلا مصطلحات معقّدة ولا تشاؤم.</p>
+        <ul class="cl-newsletter08__points">
+          <li>ثلاث قصص، كلٌّ منها أقل من 200 كلمة</li>
+          <li>«ملاحظة ميدانية» من باحث ممارس</li>
+          <li>رسم بياني واحد كل أسبوع، مرسوم باليد</li>
+        </ul>
+        <dl class="cl-newsletter08__stats">
+          <div class="cl-newsletter08__stat"><dt>القرّاء</dt><dd>41,300</dd></div>
+          <div class="cl-newsletter08__stat"><dt>معدل الفتح</dt><dd>63%</dd></div>
+          <div class="cl-newsletter08__stat"><dt>الأعداد المرسلة</dt><dd>312</dd></div>
+        </dl>
+      </div>
+
+      <div class="cl-newsletter08__body">
+        <div data-view="form">
+          <h2 class="cl-newsletter08__form-title">اختر عدد مرات المراسلة</h2>
+          <p class="cl-newsletter08__form-sub">يمكنك تغيير هذا لاحقًا من أي عدد.</p>
+
+          <form data-jeem-form="مشتركو_نشرة_بالتكرار" data-jeem-mode="observe" class="cl-newsletter08__form" novalidate data-form>
+            <div class="cl-newsletter08__summary" role="alert" data-summary hidden></div>
+
+            <div class="cl-newsletter08__grid">
+              <div class="cl-newsletter08__field">
+                <label class="cl-newsletter08__label" for="cl-newsletter08-name">الاسم الأول</label>
+                <input class="cl-newsletter08__input" id="cl-newsletter08-name" name="first_name" type="text" required minlength="2" maxlength="40" autocomplete="given-name" placeholder="Ada" aria-describedby="cl-newsletter08-name-error" data-validate>
+                <p class="cl-newsletter08__error" id="cl-newsletter08-name-error" data-error-for="cl-newsletter08-name" hidden></p>
+              </div>
+              <div class="cl-newsletter08__field">
+                <label class="cl-newsletter08__label" for="cl-newsletter08-email">البريد الإلكتروني</label>
+                <input class="cl-newsletter08__input" id="cl-newsletter08-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="ada@example.com" aria-describedby="cl-newsletter08-email-error" data-validate>
+                <p class="cl-newsletter08__error" id="cl-newsletter08-email-error" data-error-for="cl-newsletter08-email" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="cl-newsletter08__group" id="cl-newsletter08-freq" aria-describedby="cl-newsletter08-freq-error" data-group>
+              <legend class="cl-newsletter08__legend">التكرار</legend>
+              <div class="cl-newsletter08__options">
+                <label class="cl-newsletter08__option">
+                  <input class="cl-newsletter08__radio" type="radio" name="frequency" value="Daily" data-label="Daily" required>
+                  <span class="cl-newsletter08__option-body">
+                    <span class="cl-newsletter08__option-name">يومي</span>
+                    <span class="cl-newsletter08__option-desc">أيام الأسبوع، 7 صباحًا. قصة واحدة، دقيقتان للقراءة</span>
+                  </span>
+                </label>
+                <label class="cl-newsletter08__option">
+                  <input class="cl-newsletter08__radio" type="radio" name="frequency" value="Weekly" data-label="Weekly">
+                  <span class="cl-newsletter08__option-body">
+                    <span class="cl-newsletter08__option-name">أسبوعيًا <span class="cl-newsletter08__pill">الأكثر شيوعًا</span></span>
+                    <span class="cl-newsletter08__option-desc">ملخص الأحد، نحو 5 دقائق للقراءة</span>
+                  </span>
+                </label>
+                <label class="cl-newsletter08__option">
+                  <input class="cl-newsletter08__radio" type="radio" name="frequency" value="Monthly" data-label="Monthly">
+                  <span class="cl-newsletter08__option-body">
+                    <span class="cl-newsletter08__option-name">شهري</span>
+                    <span class="cl-newsletter08__option-desc">أول جمعة، القراءة المطوّلة، 12 دقيقة</span>
+                  </span>
+                </label>
+              </div>
+              <p class="cl-newsletter08__error" id="cl-newsletter08-freq-error" data-error-for="cl-newsletter08-freq" hidden></p>
+            </fieldset>
+
+            <fieldset class="cl-newsletter08__group cl-newsletter08__group--inline">
+              <legend class="cl-newsletter08__legend">صيغة البريد</legend>
+              <div class="cl-newsletter08__segment">
+                <label class="cl-newsletter08__seg">
+                  <input class="cl-newsletter08__seg-input" type="radio" name="format" value="HTML" checked>
+                  <span>منسّق (HTML)</span>
+                </label>
+                <label class="cl-newsletter08__seg">
+                  <input class="cl-newsletter08__seg-input" type="radio" name="format" value="Plain text">
+                  <span>نص عادي</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button class="cl-newsletter08__submit" type="submit" data-submit>ابدأ اشتراكي</button>
+            <p class="cl-newsletter08__fine">مجاني دائمًا. لا نشارك عنوانك أبدًا. يُحفظ إرسالك بأمان.</p>
+          </form>
+        </div>
+
+        <div class="cl-newsletter08__done" data-view="done" hidden>
+          <span class="cl-newsletter08__done-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h2 class="cl-newsletter08__form-title" tabindex="-1" data-done-heading>أهلًا بك معنا، <span data-echo="name"></span>.</h2>
+          <p class="cl-newsletter08__form-sub">هذا ما اشتركت فيه:</p>
+          <dl class="cl-newsletter08__receipt">
+            <div><dt>البريد الإلكتروني</dt><dd data-echo="email"></dd></div>
+            <div><dt>التكرار</dt><dd data-echo="frequency"></dd></div>
+            <div><dt>الصيغة</dt><dd data-echo="format"></dd></div>
+          </dl>
+          <p class="cl-newsletter08__fine">عددك الأول في الطريق. حُفظ إرسالك بأمان.</p>
+          <button class="cl-newsletter08__back" type="button" data-back>غيّر اختياراتي</button>
+        </div>
+
+        <p class="cl-newsletter08__sr" role="status" aria-live="polite" data-live></p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-newsletter-frequency/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Tips Newsletter</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-newsletter-tips/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-newsletter01-demo">
+    <section class="cl-newsletter01" aria-labelledby="cl-newsletter01-title">
+      <div class="cl-newsletter01__inner">
+        <div class="cl-newsletter01__copy">
+          <p class="cl-newsletter01__eyebrow">
+            <span class="cl-newsletter01__dot" aria-hidden="true"></span>
+            Free weekly newsletter
+          </p>
+          <h1 class="cl-newsletter01__title" id="cl-newsletter01-title">The Friday Build: one practical front-end tip every week</h1>
+          <p class="cl-newsletter01__lead">Short, tested techniques for CSS, accessibility and browser APIs. Five minutes to read, useful on Monday morning.</p>
+
+          <div class="cl-newsletter01__panel" data-panel>
+            <form data-jeem-form="weekly_tips_subscribers" data-jeem-mode="observe" class="cl-newsletter01__form" novalidate data-form>
+              <label class="cl-newsletter01__label" for="cl-newsletter01-email">Your email address</label>
+              <div class="cl-newsletter01__row">
+                <div class="cl-newsletter01__field">
+                  <svg class="cl-newsletter01__field-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14v9H3z M3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  <input class="cl-newsletter01__input" id="cl-newsletter01-email" name="email" type="email" required autocomplete="email" placeholder="you@studio.dev" aria-describedby="cl-newsletter01-error cl-newsletter01-hint">
+                </div>
+                <button class="cl-newsletter01__submit" type="submit" data-submit>
+                  <span data-submit-label>Get the Friday tip</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <p class="cl-newsletter01__error" id="cl-newsletter01-error" data-error hidden></p>
+              <p class="cl-newsletter01__hint" id="cl-newsletter01-hint">One email a week. Unsubscribe in one click.</p>
+            </form>
+
+            <div class="cl-newsletter01__success" tabindex="-1" data-success hidden>
+              <span class="cl-newsletter01__success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <h2 class="cl-newsletter01__success-title">You're on the list</h2>
+                <p class="cl-newsletter01__success-text">The next issue lands in <strong data-echo></strong> this Friday at 9:00. Check your inbox for a welcome note with the three most-read tips.</p>
+                <p class="cl-newsletter01__demo-note">Your submission is saved securely.</p>
+                <button class="cl-newsletter01__again" type="button" data-again>Use a different email</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cl-newsletter01__proof">
+            <span class="cl-newsletter01__avatars" aria-hidden="true">
+              <span style="--cl-newsletter01-av:#6d5dfc">MR</span>
+              <span style="--cl-newsletter01-av:#0b7285">JT</span>
+              <span style="--cl-newsletter01-av:#c2255c">AO</span>
+              <span style="--cl-newsletter01-av:#b45309">LK</span>
+            </span>
+            <p>Join <strong>18,400</strong> developers reading every Friday</p>
+          </div>
+
+          <h2 class="cl-newsletter01__benefits-title">What you get</h2>
+          <ul class="cl-newsletter01__benefits">
+            <li><span class="cl-newsletter01__check" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>One focused tip with a copy-ready snippet</li>
+            <li><span class="cl-newsletter01__check" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Browser support notes, so no surprises in production</li>
+            <li><span class="cl-newsletter01__check" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>A live demo link for every technique</li>
+            <li><span class="cl-newsletter01__check" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>No sponsors, no tracking pixels</li>
+          </ul>
+        </div>
+
+        <aside class="cl-newsletter01__preview" aria-label="Sample issue">
+          <div class="cl-newsletter01__mail">
+            <div class="cl-newsletter01__mail-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="cl-newsletter01__mail-head">
+              <span class="cl-newsletter01__logo" aria-hidden="true">FB</span>
+              <div>
+                <p class="cl-newsletter01__mail-from">The Friday Build</p>
+                <p class="cl-newsletter01__mail-meta">Issue #212 &middot; 4 min read</p>
+              </div>
+            </div>
+            <p class="cl-newsletter01__mail-subject">Stop fighting z-index: use <code>isolation: isolate</code></p>
+            <p class="cl-newsletter01__mail-body">A new stacking context keeps a component's layers to itself. Here's the one-line fix for dropdowns that slip under sticky headers.</p>
+            <pre class="cl-newsletter01__code"><code><span class="cl-newsletter01__tok-sel">.site-header</span> {
+  <span class="cl-newsletter01__tok-prop">position</span>: sticky;
+  <span class="cl-newsletter01__tok-prop">isolation</span>: isolate;
+}</code></pre>
+            <div class="cl-newsletter01__mail-foot">
+              <span class="cl-newsletter01__tag">CSS</span>
+              <span class="cl-newsletter01__tag">Layout</span>
+              <span class="cl-newsletter01__support">Supported in all current browsers</span>
+            </div>
+          </div>
+          <p class="cl-newsletter01__quote">&ldquo;The only newsletter I read the same day it arrives.&rdquo; <span>— Mira R., front-end lead</span></p>
+        </aside>
+      </div>
+      <p class="cl-newsletter01__sr" role="status" aria-live="polite" data-live></p>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-newsletter-tips/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

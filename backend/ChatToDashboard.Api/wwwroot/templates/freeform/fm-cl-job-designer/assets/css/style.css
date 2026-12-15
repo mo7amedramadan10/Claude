@@ -1,0 +1,571 @@
+/* job-application-form-02 - Colorlib
+ * Every style this snippet uses, and nothing else. No framework, no build step.
+ */
+
+/* Keeps a host page's framework base styles (Bootstrap's reboot) off this
+   snippet: every element starts from the browser default, then this sheet
+   styles it. On its own page it changes nothing. */
+:where(html) :is(html,body,div,span,p,a,h1,h2,h3,h4,h5,h6,label,input,select,option,optgroup,textarea,button,form,fieldset,legend,ul,ol,li,dl,dt,dd,figure,figcaption,section,article,header,footer,nav,main,aside,strong,b,em,i,small,sub,sup,blockquote,pre,code,picture,progress,output,summary,details,address,abbr,mark), :is(html, body) {
+  all: revert;
+}
+:where(html) input::-webkit-datetime-edit,
+:where(html) input::-webkit-datetime-edit-fields-wrapper,
+:where(html) input::-webkit-datetime-edit-text,
+:where(html) input::-webkit-datetime-edit-month-field,
+:where(html) input::-webkit-datetime-edit-day-field,
+:where(html) input::-webkit-datetime-edit-year-field {
+  all: revert;
+}
+/* Chrome maps the hidden attribute to display:none below author styles, so the
+   revert above would show every hidden element. Put it back at the weight of
+   one class: the snippet's own class rules can still override it, as they
+   could the browser default. */
+:where(html) [hidden]:where(:not([hidden="until-found" i])) {
+  display: none;
+}
+:where(html) :is(img, svg) {
+  vertical-align: revert;
+}
+:where(html) :is(img, table, thead, tbody, tfoot, tr, th, td, caption, hr, iframe, video) {
+  box-sizing: revert;
+}
+:where(html) img {
+  border-style: revert;
+}
+:where(html) table {
+  border-collapse: revert;
+  caption-side: revert;
+}
+:where(html) caption {
+  padding-top: revert;
+  padding-bottom: revert;
+  color: revert;
+  text-align: revert;
+}
+:where(html) th {
+  text-align: revert;
+}
+:where(html) :is(thead, tbody, tfoot, tr, td, th) {
+  border-color: revert;
+  border-style: revert;
+  border-width: revert;
+}
+:where(html) hr {
+  margin: revert;
+  color: revert;
+  background-color: revert;
+  border: revert;
+  opacity: revert;
+  height: revert;
+  overflow: revert;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/instrument-sans-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.cl-icon {
+  height: 1em;
+  width: auto;
+  fill: currentColor;
+  display: inline-block;
+}
+
+body {
+  margin: 0;
+  background: #f6f2ec;
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.cl-jobapp02-demo {
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 64px) 16px;
+}
+
+.cl-jobapp02 {
+  --cl-jobapp02-ink: #1c1917;
+  --cl-jobapp02-muted: #57534e;
+  --cl-jobapp02-line: #e2dbd1;
+  --cl-jobapp02-accent: #9a3412;
+  --cl-jobapp02-paper: #fffdf9;
+  --cl-jobapp02-error: #b91c1c;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+  max-width: 1120px;
+  margin: 0 auto;
+  color: var(--cl-jobapp02-ink);
+  line-height: 1.55;
+}
+
+.cl-jobapp02 *,
+.cl-jobapp02 *::before,
+.cl-jobapp02 *::after {
+  box-sizing: border-box;
+}
+
+.cl-jobapp02__vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cl-jobapp02__crumb {
+  margin: 0 0 14px;
+  color: var(--cl-jobapp02-muted);
+  font-size: 14px;
+}
+
+.cl-jobapp02__link {
+  color: var(--cl-jobapp02-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cl-jobapp02__link:hover {
+  text-decoration: underline;
+}
+
+.cl-jobapp02__link:focus-visible {
+  outline: 2px solid var(--cl-jobapp02-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.cl-jobapp02__title {
+  margin: 0 0 6px;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.03em;
+}
+
+.cl-jobapp02__company {
+  margin: 0 0 22px;
+  color: var(--cl-jobapp02-muted);
+  font-size: 17px;
+}
+
+.cl-jobapp02__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--cl-jobapp02-line);
+  border-radius: 14px;
+  background: var(--cl-jobapp02-line);
+}
+
+.cl-jobapp02__facts div {
+  padding: 12px 14px;
+  background: var(--cl-jobapp02-paper);
+}
+
+.cl-jobapp02__facts dt {
+  color: var(--cl-jobapp02-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cl-jobapp02__facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.cl-jobapp02__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: 18px;
+}
+
+.cl-jobapp02__h2 {
+  margin: 30px 0 10px;
+  font-size: 21px;
+  letter-spacing: -.01em;
+}
+
+.cl-jobapp02__p {
+  max-width: 640px;
+  margin: 0;
+  color: #44403c;
+  font-size: 17px;
+}
+
+.cl-jobapp02__list {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #44403c;
+  font-size: 17px;
+}
+
+.cl-jobapp02__list li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.cl-jobapp02__list li::before {
+  content: "";
+  position: absolute;
+  top: .62em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cl-jobapp02-accent);
+  transform: rotate(45deg);
+}
+
+.cl-jobapp02__perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cl-jobapp02__perks li {
+  padding: 8px 14px;
+  border: 1px solid var(--cl-jobapp02-line);
+  border-radius: 999px;
+  background: var(--cl-jobapp02-paper);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cl-jobapp02__jump {
+  display: none;
+}
+
+.cl-jobapp02__side {
+  position: sticky;
+  top: 24px;
+}
+
+.cl-jobapp02__card {
+  padding: 26px;
+  border: 1px solid var(--cl-jobapp02-line);
+  border-radius: 20px;
+  background: var(--cl-jobapp02-paper);
+  box-shadow: 0 24px 48px -32px rgba(68, 40, 20, .45);
+}
+
+.cl-jobapp02__card-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  letter-spacing: -.01em;
+}
+
+.cl-jobapp02__card-sub {
+  margin: 0 0 18px;
+  color: var(--cl-jobapp02-muted);
+  font-size: 15px;
+}
+
+.cl-jobapp02__field {
+  margin-bottom: 14px;
+}
+
+.cl-jobapp02__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cl-jobapp02__muted {
+  color: var(--cl-jobapp02-muted);
+  font-weight: 400;
+}
+
+.cl-jobapp02__hint {
+  margin: 6px 0 0;
+  color: var(--cl-jobapp02-muted);
+  font-size: 13px;
+}
+
+.cl-jobapp02__input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cfc6ba;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cl-jobapp02-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.cl-jobapp02__input--area {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.cl-jobapp02__input::placeholder {
+  color: #78716c;
+}
+
+.cl-jobapp02__input:focus-visible {
+  outline: 3px solid #f0b99c;
+  outline-offset: 0;
+  border-color: var(--cl-jobapp02-accent);
+}
+
+.cl-jobapp02__fileinput {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  border: 1px dashed #cfc6ba;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cl-jobapp02-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cl-jobapp02__fileinput::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #f1e7dc;
+  color: var(--cl-jobapp02-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-jobapp02__fileinput:hover::file-selector-button {
+  background: #e9d9c8;
+}
+
+.cl-jobapp02__fileinput:focus-visible {
+  outline: 3px solid #f0b99c;
+  outline-offset: 0;
+  border-color: var(--cl-jobapp02-accent);
+}
+
+.cl-jobapp02__field.is-error .cl-jobapp02__input,
+.cl-jobapp02__field.is-error .cl-jobapp02__fileinput {
+  border-color: var(--cl-jobapp02-error);
+}
+
+.cl-jobapp02__error {
+  margin: 6px 0 0;
+  color: var(--cl-jobapp02-error);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cl-jobapp02__error:empty {
+  display: none;
+}
+
+.cl-jobapp02__submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cl-jobapp02-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.cl-jobapp02__submit:hover {
+  background: var(--cl-jobapp02-accent);
+}
+
+.cl-jobapp02__submit:focus-visible {
+  outline: 3px solid var(--cl-jobapp02-accent);
+  outline-offset: 3px;
+}
+
+.cl-jobapp02__fine {
+  margin: 10px 0 0;
+  color: var(--cl-jobapp02-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.cl-jobapp02__share {
+  margin: 14px 4px 0;
+  color: var(--cl-jobapp02-muted);
+  font-size: 14px;
+}
+
+.cl-jobapp02__done:focus {
+  outline: none;
+}
+
+.cl-jobapp02__done:focus-visible {
+  outline: 3px solid var(--cl-jobapp02-accent);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.cl-jobapp02__stamp {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border: 2px solid var(--cl-jobapp02-accent);
+  border-radius: 6px;
+  color: var(--cl-jobapp02-accent);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+@media (max-width: 900px) {
+  .cl-jobapp02 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cl-jobapp02__side {
+    position: static;
+  }
+
+  .cl-jobapp02__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cl-jobapp02__jump {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin: -8px 0 20px;
+    border-radius: 12px;
+    background: var(--cl-jobapp02-ink);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cl-jobapp02__jump:focus-visible {
+    outline: 3px solid var(--cl-jobapp02-accent);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cl-jobapp02__card {
+    padding: 20px;
+  }
+
+  .cl-jobapp02__p,
+  .cl-jobapp02__list {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-jobapp02 *,
+  .cl-jobapp02 *::before,
+  .cl-jobapp02 *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

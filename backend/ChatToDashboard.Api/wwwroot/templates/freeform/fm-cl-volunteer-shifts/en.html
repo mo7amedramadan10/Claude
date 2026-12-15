@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volunteer Shifts Sign-up</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-volunteer-shifts/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-jobapp08-demo">
+    <section class="cl-jobapp08" aria-labelledby="cl-jobapp08-title">
+      <header class="cl-jobapp08__head">
+        <svg class="cl-jobapp08__mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2f6b3f"/><path d="M24 36c-7-4-11-8.5-11-13a6 6 0 0 1 11-3.3A6 6 0 0 1 35 23c0 4.5-4 9-11 13Z" fill="#f6c453"/></svg>
+        <div>
+          <p class="cl-jobapp08__org">Riverside Community Pantry &middot; Volunteers</p>
+          <h1 class="cl-jobapp08__title" id="cl-jobapp08-title">Give a few hours, feed a neighbourhood</h1>
+          <p class="cl-jobapp08__lead">We pack and deliver 600 food parcels a week. Tell us when you are free and we will match you to a shift &mdash; no experience needed.</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="volunteer_shifts" data-jeem-mode="observe" class="cl-jobapp08__form" data-form novalidate>
+        <div class="cl-jobapp08__cols">
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-name">Your name</label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-name" name="name" type="text" autocomplete="name" required data-msg="Please tell us your name." aria-describedby="cl-jobapp08-name-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-email">Email</label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-email" name="email" type="email" autocomplete="email" required data-msg="We need an email to send your rota." aria-describedby="cl-jobapp08-email-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-email-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-phone">Mobile <span class="cl-jobapp08__muted">Optional, for shift reminders</span></label>
+            <input class="cl-jobapp08__input" id="cl-jobapp08-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="cl-jobapp08-phone-err">
+            <p class="cl-jobapp08__error" id="cl-jobapp08-phone-err" data-error></p>
+          </div>
+          <div class="cl-jobapp08__field" data-field>
+            <label class="cl-jobapp08__label" for="cl-jobapp08-age">Age group</label>
+            <select class="cl-jobapp08__input" id="cl-jobapp08-age" name="age" required data-msg="Choose your age group." aria-describedby="cl-jobapp08-age-hint cl-jobapp08-age-err">
+              <option value="">Choose</option>
+              <option>16&ndash;17 (with a parent&rsquo;s consent)</option>
+              <option>18&ndash;24</option>
+              <option>25&ndash;64</option>
+              <option>65 or over</option>
+            </select>
+            <p class="cl-jobapp08__muted cl-jobapp08__small" id="cl-jobapp08-age-hint">Drivers must be 21 or over.</p>
+            <p class="cl-jobapp08__error" id="cl-jobapp08-age-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp08__field cl-jobapp08__set" data-field data-group data-msg="Pick at least one way you would like to help.">
+          <legend class="cl-jobapp08__label">How would you like to help?</legend>
+          <div class="cl-jobapp08__roles">
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Sorting and packing" aria-describedby="cl-jobapp08-roles-err"><span>Sorting &amp; packing<small>Warehouse, on your feet</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Delivery driver" aria-describedby="cl-jobapp08-roles-err"><span>Delivery driver<small>Own car, full licence</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Welcome desk" aria-describedby="cl-jobapp08-roles-err"><span>Welcome desk<small>Greeting and sign-in</small></span></label>
+            <label class="cl-jobapp08__role"><input type="checkbox" name="roles" value="Events and collections" aria-describedby="cl-jobapp08-roles-err"><span>Events &amp; collections<small>Supermarket drives</small></span></label>
+          </div>
+          <p class="cl-jobapp08__error" id="cl-jobapp08-roles-err" data-error></p>
+        </fieldset>
+
+        <fieldset class="cl-jobapp08__field cl-jobapp08__set" data-field data-slots data-msg="Tick at least one morning or afternoon you could do.">
+          <legend class="cl-jobapp08__label">When are you usually free?</legend>
+          <div class="cl-jobapp08__avail">
+            <table class="cl-jobapp08__grid" aria-describedby="cl-jobapp08-slots-err">
+              <caption class="cl-jobapp08__vh">Weekly availability, tick each slot you can do</caption>
+              <thead>
+                <tr><td></td><th scope="col">Morning<span>9:00&ndash;12:30</span></th><th scope="col">Afternoon<span>13:30&ndash;17:00</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Monday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="mon-am" aria-label="Monday morning" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="mon-pm" aria-label="Monday afternoon" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Tuesday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="tue-am" aria-label="Tuesday morning" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="tue-pm" aria-label="Tuesday afternoon" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Wednesday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="wed-am" aria-label="Wednesday morning" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="wed-pm" aria-label="Wednesday afternoon" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Thursday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="thu-am" aria-label="Thursday morning" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="thu-pm" aria-label="Thursday afternoon" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Friday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="fri-am" aria-label="Friday morning" data-part="am"><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="fri-pm" aria-label="Friday afternoon" data-part="pm"><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Saturday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sat-am" aria-label="Saturday morning" data-part="am" data-weekend><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sat-pm" aria-label="Saturday afternoon" data-part="pm" data-weekend><span aria-hidden="true"></span></label></td></tr>
+                <tr><th scope="row">Sunday</th><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sun-am" aria-label="Sunday morning" data-part="am" data-weekend><span aria-hidden="true"></span></label></td><td><label class="cl-jobapp08__slot"><input type="checkbox" name="slots" value="sun-pm" aria-label="Sunday afternoon" data-part="pm" data-weekend><span aria-hidden="true"></span></label></td></tr>
+              </tbody>
+            </table>
+            <div class="cl-jobapp08__side">
+              <p class="cl-jobapp08__tally" data-tally>No slots yet</p>
+              <p class="cl-jobapp08__muted cl-jobapp08__small">Quick picks</p>
+              <div class="cl-jobapp08__quick">
+                <button class="cl-jobapp08__pick" type="button" data-pick="weekday-am">Weekday mornings</button>
+                <button class="cl-jobapp08__pick" type="button" data-pick="weekend">Weekends</button>
+                <button class="cl-jobapp08__pick" type="button" data-pick="clear">Clear all</button>
+              </div>
+            </div>
+          </div>
+          <p class="cl-jobapp08__error" id="cl-jobapp08-slots-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp08__foot">
+          <button class="cl-jobapp08__submit" type="submit">Sign me up</button>
+          <p class="cl-jobapp08__muted">We&rsquo;ll email a welcome pack and your first shift. Your submission is saved securely.</p>
+        </div>
+        <p class="cl-jobapp08__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp08__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-jobapp08__title">Thank you for signing up!</h2>
+        <p class="cl-jobapp08__lead" data-done-text>Our volunteer coordinator will be in touch within three days.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-volunteer-shifts/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

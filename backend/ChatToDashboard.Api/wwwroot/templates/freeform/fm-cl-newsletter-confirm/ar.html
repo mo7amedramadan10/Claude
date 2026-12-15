@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اشتراك مع تأكيد البريد</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-newsletter-confirm/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-newsletter06-demo">
+    <section class="cl-newsletter06" data-cooldown="30" aria-labelledby="cl-newsletter06-brand">
+      <header class="cl-newsletter06__brand">
+        <span class="cl-newsletter06__logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M9 11h14M9 16h14M9 21h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="21" r="2" fill="#fff"/></svg>
+        </span>
+        <div>
+          <h1 class="cl-newsletter06__name" id="cl-newsletter06-brand">The Quiet Ledger</h1>
+          <p class="cl-newsletter06__tag">رسالة جمعة هادئة عن المال والعادات والنَّفَس الطويل.</p>
+        </div>
+      </header>
+
+      <div class="cl-newsletter06__card">
+        <ol class="cl-newsletter06__steps" aria-label="تقدّم التسجيل">
+          <li class="cl-newsletter06__step is-current" data-step="1" aria-current="step"><span class="cl-newsletter06__step-num" aria-hidden="true">1</span>اشترك</li>
+          <li class="cl-newsletter06__step" data-step="2"><span class="cl-newsletter06__step-num" aria-hidden="true">2</span>تأكيد البريد الإلكتروني</li>
+          <li class="cl-newsletter06__step" data-step="3"><span class="cl-newsletter06__step-num" aria-hidden="true">3</span>اقرأ يوم الجمعة</li>
+        </ol>
+
+        <div class="cl-newsletter06__view" data-view="form">
+          <h2 class="cl-newsletter06__title">احصل على رسالة الجمعة</h2>
+          <p class="cl-newsletter06__lede">رسالة هادئة واحدة في الأسبوع: فكرة مالية تستحق الاحتفاظ بها، وعادة ثبتت، ورسم بياني يشرح أكثر مما ينبغي. نحو ست دقائق للقراءة.</p>
+
+          <form data-jeem-form="مشتركو_نشرة_بتأكيد" data-jeem-mode="observe" class="cl-newsletter06__form" novalidate data-form>
+            <div class="cl-newsletter06__field">
+              <label class="cl-newsletter06__label" for="cl-newsletter06-name">الاسم الأول <span class="cl-newsletter06__opt">(اختياري)</span></label>
+              <input class="cl-newsletter06__input" id="cl-newsletter06-name" name="first_name" type="text" autocomplete="given-name" maxlength="40" placeholder="Mara">
+            </div>
+            <div class="cl-newsletter06__field">
+              <label class="cl-newsletter06__label" for="cl-newsletter06-email">عنوان البريد الإلكتروني</label>
+              <input class="cl-newsletter06__input" id="cl-newsletter06-email" name="email" type="email" required autocomplete="email" maxlength="120" placeholder="you@example.com" aria-describedby="cl-newsletter06-email-error">
+              <p class="cl-newsletter06__error" id="cl-newsletter06-email-error" data-error hidden></p>
+            </div>
+            <button class="cl-newsletter06__submit" type="submit" data-submit>
+              <span data-submit-label>اشترك</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="cl-newsletter06__fine">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 2.5 4v3.6c0 3.2 2.3 5.9 5.5 6.9 3.2-1 5.5-3.7 5.5-6.9V4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              تأكيد مزدوج: لا يصلك شيء حتى تؤكد. ألغِ الاشتراك بنقرة واحدة.
+            </p>
+          </form>
+        </div>
+
+        <div class="cl-newsletter06__view cl-newsletter06__check" data-view="check" hidden>
+          <div class="cl-newsletter06__envelope" aria-hidden="true">
+            <svg viewBox="0 0 120 96" width="120" height="96">
+              <rect x="10" y="22" width="100" height="66" rx="10" fill="#fff" stroke="#5b3fd6" stroke-width="3"/>
+              <path d="M12 28l48 34 48-34" fill="none" stroke="#5b3fd6" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M12 84l36-28M108 84 72 56" fill="none" stroke="#c9bff5" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="96" cy="24" r="16" fill="#5b3fd6"/>
+              <path d="M89 24.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="cl-newsletter06__title" tabindex="-1" data-check-heading>تفقّد بريدك الوارد</h2>
+          <p class="cl-newsletter06__sent">أرسلنا رابط تأكيد إلى <strong class="cl-newsletter06__echo" data-echo-email></strong>.</p>
+          <ol class="cl-newsletter06__howto">
+            <li>افتح الرسالة من <strong>مارا من The Quiet Ledger</strong> بعنوان &ldquo;أكّد اشتراكك&rdquo;.</li>
+            <li>انقر <strong>تأكيد</strong> داخلها. الرابط صالح 48 ساعة.</li>
+            <li>هذا كل شيء. تصل رسالتك الأولى صباح الجمعة.</li>
+          </ol>
+          <div class="cl-newsletter06__actions">
+            <button class="cl-newsletter06__resend is-waiting" type="button" aria-disabled="true" data-resend>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-resend-label>إعادة الإرسال خلال 0:30</span>
+            </button>
+            <button class="cl-newsletter06__change" type="button" data-change>عنوان خاطئ؟ غيّر البريد</button>
+          </div>
+          <p class="cl-newsletter06__fine cl-newsletter06__fine--center">لا تجدها؟ تفقّد مجلد العروض أو الرسائل المزعجة. يُحفظ إرسالك بأمان.</p>
+        </div>
+
+        <p class="cl-newsletter06__sr" role="status" aria-live="polite" data-live></p>
+      </div>
+
+      <p class="cl-newsletter06__foot">يقرؤها 9,200 شخص يحبون أن تكون أموالهم مملّة وأيام جمعتهم هادئة.</p>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-newsletter-confirm/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

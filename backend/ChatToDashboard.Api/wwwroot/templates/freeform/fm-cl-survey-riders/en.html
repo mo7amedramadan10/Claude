@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rider Survey</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-riders/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey03-demo">
+    <section class="cl-survey03" aria-labelledby="cl-survey03-title">
+      <aside class="cl-survey03__side">
+        <p class="cl-survey03__org">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4M8.5 14h.01M15.5 14h.01"/></svg>
+          Greenway Transit
+        </p>
+        <h1 class="cl-survey03__title" id="cl-survey03-title">Rider survey 2026</h1>
+        <p class="cl-survey03__intro">Help us plan next year&rsquo;s timetable. Four short pages, about three minutes. Everyone who finishes can enter the draw for a free annual pass.</p>
+        <ol class="cl-survey03__steps" aria-label="Survey pages">
+          <li class="cl-survey03__step" data-step-item aria-current="step"><span class="cl-survey03__dot" aria-hidden="true">1</span>Your trips</li>
+          <li class="cl-survey03__step" data-step-item><span class="cl-survey03__dot" aria-hidden="true">2</span>Your experience</li>
+          <li class="cl-survey03__step" data-step-item><span class="cl-survey03__dot" aria-hidden="true">3</span>About you</li>
+          <li class="cl-survey03__step" data-step-item><span class="cl-survey03__dot" aria-hidden="true">4</span>Review</li>
+        </ol>
+      </aside>
+
+      <div class="cl-survey03__main">
+        <div class="cl-survey03__meter" role="progressbar" aria-label="Survey progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Page 1 of 4: Your trips" data-progress>
+          <span class="cl-survey03__meter-fill" data-fill></span>
+        </div>
+        <p class="cl-survey03__count" data-count aria-hidden="true">Page 1 of 4</p>
+
+        <form data-jeem-form="rider_survey_responses" data-jeem-mode="observe" class="cl-survey03__form" data-form novalidate>
+          <!-- Page 1 -->
+          <div class="cl-survey03__page" data-page="1">
+            <h2 class="cl-survey03__h" tabindex="-1">Your trips</h2>
+            <fieldset class="cl-survey03__field" data-field data-label="How often you ride">
+              <legend class="cl-survey03__label">How often do you ride with us?</legend>
+              <div class="cl-survey03__choices">
+                <label class="cl-survey03__choice"><input type="radio" name="often" value="Every weekday" required aria-describedby="cl-survey03-often-err"><span>Every weekday</span></label>
+                <label class="cl-survey03__choice"><input type="radio" name="often" value="A few times a week" aria-describedby="cl-survey03-often-err"><span>A few times a week</span></label>
+                <label class="cl-survey03__choice"><input type="radio" name="often" value="About once a week" aria-describedby="cl-survey03-often-err"><span>About once a week</span></label>
+                <label class="cl-survey03__choice"><input type="radio" name="often" value="Less than monthly" aria-describedby="cl-survey03-often-err"><span>Less than monthly</span></label>
+              </div>
+              <p class="cl-survey03__error" id="cl-survey03-often-err" data-error></p>
+            </fieldset>
+            <fieldset class="cl-survey03__field" data-field data-group="lines" data-label="Lines you use">
+              <legend class="cl-survey03__label">Which lines do you use? <span class="cl-survey03__hint">Pick all that apply</span></legend>
+              <div class="cl-survey03__choices">
+                <label class="cl-survey03__choice"><input type="checkbox" name="lines" value="1 Harbourside" aria-describedby="cl-survey03-lines-err"><span><b class="cl-survey03__line" style="--cl-survey03-line:#0f766e">1</b> Harbourside</span></label>
+                <label class="cl-survey03__choice"><input type="checkbox" name="lines" value="4 Crosstown" aria-describedby="cl-survey03-lines-err"><span><b class="cl-survey03__line" style="--cl-survey03-line:#b45309">4</b> Crosstown</span></label>
+                <label class="cl-survey03__choice"><input type="checkbox" name="lines" value="X9 Airport Express" aria-describedby="cl-survey03-lines-err"><span><b class="cl-survey03__line" style="--cl-survey03-line:#4338ca">X9</b> Airport Express</span></label>
+                <label class="cl-survey03__choice"><input type="checkbox" name="lines" value="N2 Night Owl" aria-describedby="cl-survey03-lines-err"><span><b class="cl-survey03__line" style="--cl-survey03-line:#1e293b">N2</b> Night Owl</span></label>
+              </div>
+              <p class="cl-survey03__error" id="cl-survey03-lines-err" data-error></p>
+            </fieldset>
+          </div>
+
+          <!-- Page 2 -->
+          <div class="cl-survey03__page" data-page="2" hidden>
+            <h2 class="cl-survey03__h" tabindex="-1">Your experience</h2>
+            <fieldset class="cl-survey03__field" data-field data-label="Punctuality">
+              <legend class="cl-survey03__label">How do you rate punctuality?</legend>
+              <div class="cl-survey03__seg">
+                <label><input type="radio" name="punctual" value="Very poor" required aria-describedby="cl-survey03-punctual-err"><span>Very poor</span></label>
+                <label><input type="radio" name="punctual" value="Poor" aria-describedby="cl-survey03-punctual-err"><span>Poor</span></label>
+                <label><input type="radio" name="punctual" value="OK" aria-describedby="cl-survey03-punctual-err"><span>OK</span></label>
+                <label><input type="radio" name="punctual" value="Good" aria-describedby="cl-survey03-punctual-err"><span>Good</span></label>
+                <label><input type="radio" name="punctual" value="Very good" aria-describedby="cl-survey03-punctual-err"><span>Very good</span></label>
+              </div>
+              <p class="cl-survey03__error" id="cl-survey03-punctual-err" data-error></p>
+            </fieldset>
+            <div class="cl-survey03__field" data-field data-label="Crowding">
+              <label class="cl-survey03__label" for="cl-survey03-crowd">At your usual time, how crowded is it?</label>
+              <select class="cl-survey03__input" id="cl-survey03-crowd" name="crowd" required aria-describedby="cl-survey03-crowd-err">
+                <option value="">Choose one</option>
+                <option>I always get a seat</option>
+                <option>I usually get a seat</option>
+                <option>I often stand</option>
+                <option>Sometimes too full to board</option>
+              </select>
+              <p class="cl-survey03__error" id="cl-survey03-crowd-err" data-error></p>
+            </div>
+            <div class="cl-survey03__field" data-field data-label="One improvement">
+              <label class="cl-survey03__label" for="cl-survey03-improve">One thing we should improve <span class="cl-survey03__hint">Optional</span></label>
+              <textarea class="cl-survey03__input" id="cl-survey03-improve" name="improve" rows="3" placeholder="e.g. later trains on Line 4 at weekends"></textarea>
+            </div>
+          </div>
+
+          <!-- Page 3 -->
+          <div class="cl-survey03__page" data-page="3" hidden>
+            <h2 class="cl-survey03__h" tabindex="-1">About you</h2>
+            <div class="cl-survey03__pair">
+              <div class="cl-survey03__field" data-field data-label="Age range">
+                <label class="cl-survey03__label" for="cl-survey03-age">Age range</label>
+                <select class="cl-survey03__input" id="cl-survey03-age" name="age" required aria-describedby="cl-survey03-age-err">
+                  <option value="">Choose one</option>
+                  <option>Under 18</option>
+                  <option>18&ndash;24</option>
+                  <option>25&ndash;44</option>
+                  <option>45&ndash;64</option>
+                  <option>65 or over</option>
+                  <option>Prefer not to say</option>
+                </select>
+                <p class="cl-survey03__error" id="cl-survey03-age-err" data-error></p>
+              </div>
+              <div class="cl-survey03__field" data-field data-label="Postcode area">
+                <label class="cl-survey03__label" for="cl-survey03-zip">Home postcode area <span class="cl-survey03__hint">Optional</span></label>
+                <input class="cl-survey03__input" id="cl-survey03-zip" name="zip" autocomplete="postal-code" maxlength="8" placeholder="e.g. GW4" pattern="[A-Za-z]{1,2}[0-9]{1,2}[A-Za-z]?" aria-describedby="cl-survey03-zip-err">
+                <p class="cl-survey03__error" id="cl-survey03-zip-err" data-error></p>
+              </div>
+            </div>
+            <div class="cl-survey03__field" data-field data-label="Prize draw email">
+              <label class="cl-survey03__label" for="cl-survey03-email">Email for the prize draw <span class="cl-survey03__hint">Optional</span></label>
+              <input class="cl-survey03__input" id="cl-survey03-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="cl-survey03-email-note cl-survey03-email-err">
+              <p class="cl-survey03__note" id="cl-survey03-email-note">Used only to contact the winner, then deleted.</p>
+              <p class="cl-survey03__error" id="cl-survey03-email-err" data-error></p>
+            </div>
+          </div>
+
+          <!-- Page 4 -->
+          <div class="cl-survey03__page" data-page="4" hidden>
+            <h2 class="cl-survey03__h" tabindex="-1">Review your answers</h2>
+            <dl class="cl-survey03__review" data-review></dl>
+          </div>
+
+          <div class="cl-survey03__nav">
+            <button class="cl-survey03__back" type="button" data-back hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              Back
+            </button>
+            <button class="cl-survey03__next" type="button" data-next>
+              Next
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button class="cl-survey03__next" type="submit" data-submit hidden>Submit survey</button>
+          </div>
+          <p class="cl-survey03__live" role="status" aria-live="polite" data-live></p>
+        </form>
+
+        <div class="cl-survey03__done" data-success tabindex="-1" hidden>
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c6f36b"/><path d="m20 33 8 8 16-17" fill="none" stroke="#0f3d2e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h2 class="cl-survey03__h">Survey complete</h2>
+          <p>Thank you for riding with Greenway. Results go to the planning board on 14 November, and the pass winner is drawn the same week.</p>
+          <p class="cl-survey03__note">Your submission is saved securely.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-riders/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

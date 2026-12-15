@@ -1,0 +1,21 @@
+{
+  "key": "fm-cl-newsletter-topics",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📰",
+  "name": "اختيار مواضيع النشرة",
+  "nameEn": "Newsletter Topic Preferences",
+  "description": "نموذج اشتراك جاهز (3 حقول)؛ كل إرسال يُحفظ سجلًا في «تفضيلات النشرة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 3 fields; every submission is saved as a record in “newsletter_preferences” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "المواضيع (اختر واحدًا على الأقل)",
+      "titleEn": "Topics (pick at least one)"
+    },
+    {
+      "title": "عنوان البريد الإلكتروني",
+      "titleEn": "Email address"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط. هذا النموذج له سكربته الخاص في التحقق وشاشة النجاح (data-jeem-mode=\"observe\"): أبقِ السمة data-jeem-mode وعنصر data-success وسكربت assets/js، والحفظ يتم تلقائيًا حين تظهر شاشة النجاح."
+}

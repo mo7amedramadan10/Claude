@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلب عمل في مطعم</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-job-restaurant/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-jobapp09-demo">
+    <section class="cl-jobapp09" aria-labelledby="cl-jobapp09-title">
+      <header class="cl-jobapp09__hero">
+        <img class="cl-jobapp09__photo" src="/templates/freeform/fm-cl-job-restaurant/assets/images/kitchen.jpg" alt="قاعة طعام بطاولات خشبية وحواجز نحاسية، مجهّزة لخدمة العشاء" width="1200" height="520">
+        <div class="cl-jobapp09__hero-text">
+          <p class="cl-jobapp09__sticker">نوظّف الآن</p>
+          <h1 class="cl-jobapp09__title" id="cl-jobapp09-title">انضم إلى فريق Salt &amp; Ember</h1>
+          <p class="cl-jobapp09__sub">مطبخ على الحطب &middot; 214 Harbor Street &middot; من 75 ر.س/الساعة مع الإكراميات، ووجبة مجانية في كل مناوبة</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="طلبات_عمل_المطعم" data-jeem-mode="observe" class="cl-jobapp09__form" data-form novalidate>
+        <div class="cl-jobapp09__cols">
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-name">الاسم الكامل</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-name" name="name" type="text" autocomplete="name" required data-msg="Enter your name." aria-describedby="cl-jobapp09-name-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-phone">الهاتف</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(555) 014-2280" data-msg="Enter a phone number. We call or text to book a trial shift." aria-describedby="cl-jobapp09-phone-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-phone-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-email">البريد الإلكتروني <span class="cl-jobapp09__opt">اختياري</span></label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-email" name="email" type="email" autocomplete="email" aria-describedby="cl-jobapp09-email-err">
+            <p class="cl-jobapp09__error" id="cl-jobapp09-email-err" data-error></p>
+          </div>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-position">الوظيفة</label>
+            <select class="cl-jobapp09__input" id="cl-jobapp09-position" name="position" required data-msg="Pick the job you are applying for." aria-describedby="cl-jobapp09-position-err">
+              <option value="">اختر وظيفة</option>
+              <option>نادل</option>
+              <option>المضيف</option>
+              <option>طاهٍ في خط الإنتاج</option>
+              <option>غاسل أطباق</option>
+              <option>مساعد ساقي</option>
+            </select>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-position-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp09__field cl-jobapp09__set" data-field data-group data-msg="Pick at least one shift you could work.">
+          <legend class="cl-jobapp09__label">ما المناوبات التي تناسبك؟ <span class="cl-jobapp09__opt">اختر كل ما ينطبق</span></legend>
+          <div class="cl-jobapp09__shifts">
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Brunch" aria-describedby="cl-jobapp09-shifts-err"><span><b>فطور متأخر</b>السبت&ndash;الأحد 8&ndash;3</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Lunch" aria-describedby="cl-jobapp09-shifts-err"><span><b>غداء</b>الثلاثاء&ndash;الجمعة 11&ndash;4</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Dinner" aria-describedby="cl-jobapp09-shifts-err"><span><b>عشاء</b>الثلاثاء&ndash;الأحد 4&ndash;11</span></label>
+            <label class="cl-jobapp09__shift"><input type="checkbox" name="shifts" value="Late close" aria-describedby="cl-jobapp09-shifts-err"><span><b>إغلاق متأخر</b>الجمعة–السبت حتى 1 صباحًا</span></label>
+          </div>
+          <p class="cl-jobapp09__error" id="cl-jobapp09-shifts-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp09__cols">
+          <fieldset class="cl-jobapp09__field cl-jobapp09__set" data-field data-group data-msg="Choose how many hours you want.">
+            <legend class="cl-jobapp09__label">ساعات في الأسبوع</legend>
+            <div class="cl-jobapp09__seg">
+              <label><input type="radio" name="hours" value="Under 15" aria-describedby="cl-jobapp09-hours-err"><span>أقل من 15</span></label>
+              <label><input type="radio" name="hours" value="15-25" aria-describedby="cl-jobapp09-hours-err"><span>15–25</span></label>
+              <label><input type="radio" name="hours" value="25-35" aria-describedby="cl-jobapp09-hours-err"><span>25–35</span></label>
+              <label><input type="radio" name="hours" value="35+" aria-describedby="cl-jobapp09-hours-err"><span>35+</span></label>
+            </div>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-hours-err" data-error></p>
+          </fieldset>
+          <div class="cl-jobapp09__field" data-field>
+            <label class="cl-jobapp09__label" for="cl-jobapp09-start">أقرب تاريخ للبدء</label>
+            <input class="cl-jobapp09__input" id="cl-jobapp09-start" name="start" type="date" required data-msg="Pick the first day you could start." aria-describedby="cl-jobapp09-start-err" data-date>
+            <p class="cl-jobapp09__error" id="cl-jobapp09-start-err" data-error></p>
+          </div>
+        </div>
+
+        <fieldset class="cl-jobapp09__field cl-jobapp09__set cl-jobapp09__rtw" data-field data-group data-msg="Please answer the right-to-work question.">
+          <legend class="cl-jobapp09__label">هل يحق لك قانونيًا العمل في الولايات المتحدة؟</legend>
+          <div class="cl-jobapp09__yn">
+            <label><input type="radio" name="rtw" value="Yes" aria-describedby="cl-jobapp09-rtw-err cl-jobapp09-rtw-note"><span>نعم</span></label>
+            <label><input type="radio" name="rtw" value="No" aria-describedby="cl-jobapp09-rtw-err cl-jobapp09-rtw-note"><span>لا</span></label>
+          </div>
+          <p class="cl-jobapp09__note" id="cl-jobapp09-rtw-note" data-rtw-note hidden>شكرًا لصراحتك. لا يمكننا رعاية تأشيرات العمل للوظائف بالساعة، لكن يمكنك إرسال طلبك وسنحتفظ به إن تغيّر ذلك.</p>
+          <p class="cl-jobapp09__error" id="cl-jobapp09-rtw-err" data-error></p>
+        </fieldset>
+
+        <div class="cl-jobapp09__foot">
+          <button class="cl-jobapp09__submit" type="submit">قدّم على وردية تجريبية</button>
+          <p class="cl-jobapp09__opt">يستغرق دقيقتين. لا حاجة لسيرة ذاتية. حُفظ إرسالك بأمان.</p>
+        </div>
+        <p class="cl-jobapp09__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp09__done" data-success tabindex="-1" hidden>
+        <p class="cl-jobapp09__sticker">الطلب جاهز!</p>
+        <h2 class="cl-jobapp09__title">استلمنا طلبك</h2>
+        <p class="cl-jobapp09__sub" data-done-text>يتصل بك مدير الصالة خلال يومين.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-job-restaurant/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

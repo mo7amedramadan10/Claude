@@ -1,0 +1,21 @@
+{
+  "key": "fm-cl-survey-exit",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📊",
+  "name": "سبب عدم إتمام الطلب",
+  "nameEn": "Checkout Exit Survey",
+  "description": "نموذج استبيان جاهز (حقلان)؛ كل إرسال يُحفظ سجلًا في «ردود ترك السلة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 2 fields; every submission is saved as a record in “checkout_exit_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الأسباب، اختر ما شئت",
+      "titleEn": "Reasons, choose any"
+    },
+    {
+      "title": "شيء آخر؟",
+      "titleEn": "Anything else?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط. هذا النموذج له سكربته الخاص في التحقق وشاشة النجاح (data-jeem-mode=\"observe\"): أبقِ السمة data-jeem-mode وعنصر data-success وسكربت assets/js، والحفظ يتم تلقائيًا حين تظهر شاشة النجاح."
+}

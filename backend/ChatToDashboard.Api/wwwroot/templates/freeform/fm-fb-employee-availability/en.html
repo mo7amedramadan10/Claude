@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employee Availability</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Employee Availability</h1>
+
+  <form data-jeem-form="employee_availability"
+      class="flex flex-col gap-8"
+    >
+      <div class="flex flex-col gap-4">
+        <!-- Full Name -->
+        <div class="flex flex-col gap-2">
+          <label for="fullname" class="text-sm font-medium text-gray-700">
+            Full Name<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="fullname"
+            id="fullname"
+            placeholder="Enter your full name"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Employee ID -->
+        <div class="flex flex-col gap-2">
+          <label for="employee-id" class="text-sm font-medium text-gray-700">
+            Employee ID
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            name="employee-id"
+            id="employee-id"
+            placeholder="Enter your employee ID"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Department -->
+        <div class="flex flex-col gap-2">
+          <label for="department" class="text-sm font-medium text-gray-700">
+            Department / Team<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+          <input
+            type="text"
+            name="department"
+            id="department"
+            placeholder="Enter your department or team"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Email -->
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Contact Email<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Phone -->
+        <div class="flex flex-col gap-2">
+          <label for="phone" class="text-sm font-medium text-gray-700">
+            Phone Number<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="Enter your phone number"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Availability Days -->
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">
+            Days of Availability<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+
+          <div class="flex flex-wrap gap-3">
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="mon"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Mon
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="tue"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Tue
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="wed"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Wed
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="thu"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Thu
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="fri"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Fri
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="sat"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Sat
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="checkbox"
+                name="availability-days"
+                value="sun"
+                class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Sun
+            </label>
+          </div>
+        </div>
+
+        <!-- Available Time -->
+        <div class="flex flex-col gap-2">
+          <label
+            for="available-times"
+            class="text-sm font-medium text-gray-700"
+          >
+            Available Time Slots<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+          <input
+            type="text"
+            name="available-times"
+            id="available-times"
+            placeholder="e.g. 9 AM – 5 PM"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Preferred Shift -->
+        <div class="flex flex-col gap-2">
+          <label
+            for="preferred-shift"
+            class="text-sm font-medium text-gray-700"
+          >
+            Preferred Shift
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <select
+            name="preferred-shift"
+            id="preferred-shift"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          >
+            <option value="morning">Morning</option>
+            <option value="evening">Evening</option>
+            <option value="night">Night</option>
+            <option value="flexible">Flexible</option>
+          </select>
+        </div>
+
+        <!-- Start Date -->
+        <div class="flex flex-col gap-2">
+          <label for="start-date" class="text-sm font-medium text-gray-700">
+            Start Date of Availability<span
+              class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+          <input
+            type="date"
+            name="start-date"
+            id="start-date"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- End Date -->
+        <div class="flex flex-col gap-2">
+          <label for="end-date" class="text-sm font-medium text-gray-700">
+            End Date (if temporary)
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="date"
+            name="end-date"
+            id="end-date"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Recurring -->
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">
+            Is Availability Recurring?<span
+              class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+
+          <div class="flex flex-wrap gap-3">
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="radio"
+                name="is-recurring"
+                value="yes"
+                required
+                class="size-4 cursor-pointer border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Yes
+            </label>
+
+            <label
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="radio"
+                name="is-recurring"
+                value="no"
+                class="size-4 cursor-pointer border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              No
+            </label>
+          </div>
+        </div>
+
+        <!-- Weekly Hours -->
+        <div class="flex flex-col gap-2">
+          <label for="weekly-hours" class="text-sm font-medium text-gray-700">
+            Total Weekly Hours Preferred
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="number"
+            name="weekly-hours"
+            id="weekly-hours"
+            placeholder="e.g. 40"
+            min="1"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Notes -->
+        <div class="flex flex-col gap-2">
+          <label for="notes" class="text-sm font-medium text-gray-700">
+            Notes or Constraints
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <textarea
+            name="notes"
+            id="notes"
+            rows="4"
+            placeholder="Add any scheduling notes or constraints..."
+            class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Flexibility -->
+        <div class="flex flex-col gap-2">
+          <label for="flexibility" class="text-sm font-medium text-gray-700">
+            Flexibility Comment
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <textarea
+            name="flexibility"
+            id="flexibility"
+            rows="3"
+            placeholder="Describe any flexibility with your availability..."
+            class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Consent -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="consent"
+            id="consent"
+            required
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+          />
+          <label
+            for="consent"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            I confirm the above availability is accurate to the best of my
+            knowledge.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        Submit Availability
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

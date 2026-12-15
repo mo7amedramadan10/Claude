@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travel Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">Travel Request</h1>
+
+  <form data-jeem-form="travel_requests"
+      class="flex flex-col gap-8"
+    >
+      <!-- Employee / Requester Information -->
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="fullname" class="text-sm font-medium text-gray-700">
+            Full Name <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="fullname"
+            id="fullname"
+            placeholder="Enter your full name"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Email Address <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="you@example.com"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="department" class="text-sm font-medium text-gray-700">
+            Department / Team
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="department"
+            id="department"
+            placeholder="Enter your department or team"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="employee-id" class="text-sm font-medium text-gray-700">
+            Employee ID
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            name="employee-id"
+            id="employee-id"
+            placeholder="Enter your employee ID"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Travel Details -->
+        <div class="flex flex-col gap-2">
+          <label for="purpose" class="text-sm font-medium text-gray-700">
+            Purpose of Travel
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="purpose"
+            id="purpose"
+            placeholder="e.g. Business meeting, conference, client visit"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="travel-type" class="text-sm font-medium text-gray-700">
+            Travel Type <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <select
+            name="travel-type"
+            id="travel-type"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          >
+            <option value="domestic">Domestic</option>
+            <option value="international">International</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="destination" class="text-sm font-medium text-gray-700">
+            Destination City / Country
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="destination"
+            id="destination"
+            placeholder="Enter destination city or country"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="departure-date" class="text-sm font-medium text-gray-700">
+            Departure Date
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            name="departure-date"
+            id="departure-date"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="return-date" class="text-sm font-medium text-gray-700">
+            Return Date <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            name="return-date"
+            id="return-date"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Accommodation & Transport -->
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">
+            Hotel Required?
+          </label>
+
+          <div class="flex gap-3">
+            <label
+              for="hotel-required-yes"
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="radio"
+                name="hotel-required"
+                id="hotel-required-yes"
+                value="yes"
+                class="size-4 cursor-pointer border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              Yes
+            </label>
+
+            <label
+              for="hotel-required-no"
+              class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <input
+                type="radio"
+                name="hotel-required"
+                id="hotel-required-no"
+                value="no"
+                class="size-4 cursor-pointer border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+              />
+              No
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="mode-of-travel" class="text-sm font-medium text-gray-700">
+            Mode of Travel
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <select
+            name="mode-of-travel"
+            id="mode-of-travel"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          >
+            <option value="flight">Flight</option>
+            <option value="train">Train</option>
+            <option value="bus">Bus</option>
+            <option value="personal-vehicle">Personal Vehicle</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="travel-budget" class="text-sm font-medium text-gray-700">
+            Travel Budget Estimate
+            <span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="number"
+            name="travel-budget"
+            id="travel-budget"
+            min="0"
+            step="0.01"
+            placeholder="Enter estimated travel budget"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+            required
+          />
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="flex flex-col gap-2">
+          <label for="notes" class="text-sm font-medium text-gray-700">
+            Justification or Notes
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <textarea
+            name="notes"
+            id="notes"
+            rows="5"
+            placeholder="Provide any additional context or justification..."
+            class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label
+            for="special-requirements"
+            class="text-sm font-medium text-gray-700"
+          >
+            Special Requirements
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <textarea
+            name="special-requirements"
+            id="special-requirements"
+            rows="3"
+            placeholder="e.g. Visa requirements, stopovers, accessibility needs..."
+            class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Attachment -->
+        <div class="flex flex-col gap-2">
+          <label for="attachment" class="text-sm font-medium text-gray-700">
+            Upload Supporting Documents
+            <span class="font-normal text-gray-500">(Optional)</span>
+          </label>
+          <input
+            type="file"
+            name="attachment"
+            id="attachment"
+            accept=".jpg,.jpeg,.png,.pdf,.docx"
+            class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Approval Confirmation -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="approval-confirmation"
+            id="approval-checkbox"
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+            required
+          />
+          <label
+            for="approval-checkbox"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            I confirm the above travel details and agree to company policy.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        Request Travel Approval
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

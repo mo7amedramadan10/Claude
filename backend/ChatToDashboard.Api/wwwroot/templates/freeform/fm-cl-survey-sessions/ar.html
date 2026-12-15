@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تقييم الجلسات</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-sessions/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey05-demo">
+    <section class="cl-survey05" aria-labelledby="cl-survey05-title">
+      <header class="cl-survey05__hero">
+        <img class="cl-survey05__photo" src="/templates/freeform/fm-cl-survey-sessions/assets/images/venue.jpg" alt="جمهور جالس في قاعة مؤتمرات معتمة" width="1200" height="500">
+        <div class="cl-survey05__hero-text">
+          <p class="cl-survey05__kicker">Lakeshore Web Summit &middot; 18–19 سبتمبر 2026</p>
+          <h1 class="cl-survey05__title" id="cl-survey05-title">قيّم الجلسات التي حضرتها</h1>
+        </div>
+      </header>
+
+      <form data-jeem-form="تقييمات_الجلسات" data-jeem-mode="observe" class="cl-survey05__form" data-form novalidate>
+        <p class="cl-survey05__intro">قيّم كل جلسة من اليوم الأول. اختر <strong>لم أحضر</strong> للجلسات التي تخطّيتها &mdash; لا يرى المتحدثون إلا تقييمات من حضروا.</p>
+
+        <div class="cl-survey05__matrix" data-matrix>
+          <div class="cl-survey05__heads" aria-hidden="true">
+            <span></span><span>ضعيف</span><span>مقبول</span><span>جيد</span><span>رائع</span><span>لم أحضر</span>
+          </div>
+          <fieldset class="cl-survey05__row" data-field data-row="Opening keynote">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">الكلمة الافتتاحية</span> <span class="cl-survey05__q-sub">«الويب الهادئ» &middot; القاعة الرئيسية، 09:30</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="1" required aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="2" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="3" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="keynote" value="4" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="keynote" value="0" aria-describedby="cl-survey05-keynote-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-keynote-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Design systems workshop">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">ورشة أنظمة التصميم</span> <span class="cl-survey05__q-sub">القاعة B &middot; 11:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="1" required aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="2" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="3" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="systems" value="4" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="systems" value="0" aria-describedby="cl-survey05-systems-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-systems-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Performance panel">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">لوحة الأداء</span> <span class="cl-survey05__q-sub">القاعة الرئيسية &middot; 13:30</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="1" required aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="2" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="3" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="perf" value="4" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="perf" value="0" aria-describedby="cl-survey05-perf-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-perf-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Accessibility clinic">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">عيادة سهولة الوصول</span> <span class="cl-survey05__q-sub">القاعة C &middot; 14:45</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="1" required aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="2" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="3" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="a11y" value="4" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="a11y" value="0" aria-describedby="cl-survey05-a11y-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-a11y-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Lightning talks">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">محاضرات خاطفة</span> <span class="cl-survey05__q-sub">القاعة الرئيسية &middot; 16:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="1" required aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="2" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="3" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="lightning" value="4" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="lightning" value="0" aria-describedby="cl-survey05-lightning-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-lightning-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey05__row" data-field data-row="Evening social">
+            <legend class="cl-survey05__q"><span class="cl-survey05__q-title">لقاء مسائي</span> <span class="cl-survey05__q-sub">Harbour Terrace &middot; 19:00</span></legend>
+            <div class="cl-survey05__opts">
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="1" required aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">ضعيف</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="2" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">مقبول</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="3" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">جيد</span></label>
+              <label class="cl-survey05__opt"><input type="radio" name="social" value="4" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">رائع</span></label>
+              <label class="cl-survey05__opt cl-survey05__opt--na"><input type="radio" name="social" value="0" aria-describedby="cl-survey05-social-err"><span class="cl-survey05__dotbox" aria-hidden="true"></span><span class="cl-survey05__opt-text">لم أحضر</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-social-err" data-error></p>
+          </fieldset>
+        </div>
+        <p class="cl-survey05__tally" data-tally aria-hidden="true">تم تقييم 0 من 6</p>
+
+        <div class="cl-survey05__grid2">
+          <fieldset class="cl-survey05__block" data-field>
+            <legend class="cl-survey05__label">هل ستعود في 2027؟</legend>
+            <div class="cl-survey05__pills">
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="Yes" required aria-describedby="cl-survey05-return-err"><span>نعم</span></label>
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="Maybe" aria-describedby="cl-survey05-return-err"><span>ربما</span></label>
+              <label class="cl-survey05__pill"><input type="radio" name="return" value="No" aria-describedby="cl-survey05-return-err"><span>لا</span></label>
+            </div>
+            <p class="cl-survey05__error" id="cl-survey05-return-err" data-error></p>
+          </fieldset>
+          <div class="cl-survey05__block">
+            <label class="cl-survey05__label" for="cl-survey05-best">أجمل لحظة في اليوم <span class="cl-survey05__muted">اختياري</span></label>
+            <input class="cl-survey05__input" id="cl-survey05-best" name="best" type="text" maxlength="120" autocomplete="off" placeholder="مثال: تصحيح CSS المباشر في اللوحة">
+          </div>
+        </div>
+
+        <div class="cl-survey05__foot">
+          <button class="cl-survey05__submit" type="submit">أرسل التقييمات
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="cl-survey05__muted">مجهول الهوية &middot; يُحفظ إرسالك بأمان.</p>
+        </div>
+        <p class="cl-survey05__live" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey05__done" data-success tabindex="-1" hidden>
+        <p class="cl-survey05__kicker">حُفظت التقييمات</p>
+        <h2 class="cl-survey05__done-title" data-done-title>شكرًا على تقييماتك</h2>
+        <p>تصل الشرائح والتسجيلات إلى بريدك في 26 سبتمبر. نلقاك في اليوم الثاني &mdash; تُفتح الأبواب الساعة 08:30.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-sessions/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

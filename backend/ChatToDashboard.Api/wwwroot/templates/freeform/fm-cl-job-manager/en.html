@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Application: Product Manager</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-job-manager/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-jobapp10-demo">
+    <section class="cl-jobapp10" aria-labelledby="cl-jobapp10-title">
+      <header class="cl-jobapp10__head">
+        <div>
+          <p class="cl-jobapp10__org">Veridian Analytics &middot; Req. PM-0418</p>
+          <h1 class="cl-jobapp10__title" id="cl-jobapp10-title">Senior Product Manager</h1>
+          <p class="cl-jobapp10__meta">Amsterdam, hybrid &middot; Step 3 of 3: screening questions</p>
+        </div>
+        <p class="cl-jobapp10__status" data-status aria-live="polite">
+          <span class="cl-jobapp10__status-dot" aria-hidden="true"></span><span data-status-text>Not saved yet</span>
+        </p>
+      </header>
+
+      <div class="cl-jobapp10__restored" data-restored tabindex="-1" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        <p><strong>Draft restored.</strong> <span data-restored-text>Your answers from earlier are back.</span></p>
+        <button class="cl-jobapp10__link" type="button" data-discard>Discard draft</button>
+      </div>
+
+      <form data-jeem-form="pm_job_applications" data-jeem-mode="observe" class="cl-jobapp10__form" data-form novalidate>
+        <h2 class="cl-jobapp10__h2">Contact</h2>
+        <div class="cl-jobapp10__grid">
+          <div class="cl-jobapp10__field" data-field>
+            <label class="cl-jobapp10__label" for="cl-jobapp10-name">Full name</label>
+            <input class="cl-jobapp10__input" id="cl-jobapp10-name" name="name" type="text" autocomplete="name" required data-msg="Enter your full name." aria-describedby="cl-jobapp10-name-err">
+            <p class="cl-jobapp10__error" id="cl-jobapp10-name-err" data-error></p>
+          </div>
+          <div class="cl-jobapp10__field" data-field>
+            <label class="cl-jobapp10__label" for="cl-jobapp10-email">Email</label>
+            <input class="cl-jobapp10__input" id="cl-jobapp10-email" name="email" type="email" autocomplete="email" required data-msg="Enter your email address." aria-describedby="cl-jobapp10-email-err">
+            <p class="cl-jobapp10__error" id="cl-jobapp10-email-err" data-error></p>
+          </div>
+        </div>
+
+        <h2 class="cl-jobapp10__h2">Screening questions</h2>
+        <div class="cl-jobapp10__qs">
+          <fieldset class="cl-jobapp10__q" data-field data-group data-msg="Answer Yes or No.">
+            <legend class="cl-jobapp10__qtext"><span aria-hidden="true">1</span>Do you have 5 or more years of product management experience?</legend>
+            <div class="cl-jobapp10__yn">
+              <label><input type="radio" name="years5" value="Yes" aria-describedby="cl-jobapp10-years5-err"><span>Yes</span></label>
+              <label><input type="radio" name="years5" value="No" aria-describedby="cl-jobapp10-years5-err cl-jobapp10-years5-note"><span>No</span></label>
+            </div>
+            <p class="cl-jobapp10__note" id="cl-jobapp10-years5-note" data-note="years5" hidden>This role asks for 5 years, but strong candidates with less are still read. Mention your closest experience below.</p>
+            <p class="cl-jobapp10__error" id="cl-jobapp10-years5-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-jobapp10__q" data-field data-group data-msg="Answer Yes or No.">
+            <legend class="cl-jobapp10__qtext"><span aria-hidden="true">2</span>Have you owned a B2B SaaS product end to end?</legend>
+            <div class="cl-jobapp10__yn">
+              <label><input type="radio" name="b2b" value="Yes" aria-describedby="cl-jobapp10-b2b-err"><span>Yes</span></label>
+              <label><input type="radio" name="b2b" value="No" aria-describedby="cl-jobapp10-b2b-err"><span>No</span></label>
+            </div>
+            <p class="cl-jobapp10__error" id="cl-jobapp10-b2b-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-jobapp10__q" data-field data-group data-msg="Answer Yes or No.">
+            <legend class="cl-jobapp10__qtext"><span aria-hidden="true">3</span>Will you need visa sponsorship to work in the Netherlands?</legend>
+            <div class="cl-jobapp10__yn">
+              <label><input type="radio" name="visa" value="Yes" aria-describedby="cl-jobapp10-visa-err"><span>Yes</span></label>
+              <label><input type="radio" name="visa" value="No" aria-describedby="cl-jobapp10-visa-err"><span>No</span></label>
+            </div>
+            <p class="cl-jobapp10__error" id="cl-jobapp10-visa-err" data-error></p>
+          </fieldset>
+        </div>
+
+        <div class="cl-jobapp10__grid">
+          <fieldset class="cl-jobapp10__field cl-jobapp10__money" data-field data-salary data-msg="Enter your expected yearly salary.">
+            <legend class="cl-jobapp10__label">Salary expectation <span class="cl-jobapp10__muted">gross, per year</span></legend>
+            <div class="cl-jobapp10__money-row">
+              <label class="cl-jobapp10__vh" for="cl-jobapp10-currency">Currency</label>
+              <select class="cl-jobapp10__input cl-jobapp10__currency" id="cl-jobapp10-currency" name="currency" data-currency>
+                <option value="EUR">EUR &euro;</option>
+                <option value="GBP">GBP &pound;</option>
+                <option value="USD">USD $</option>
+                <option value="CHF">CHF</option>
+              </select>
+              <label class="cl-jobapp10__vh" for="cl-jobapp10-salary">Amount per year</label>
+              <input class="cl-jobapp10__input" id="cl-jobapp10-salary" name="salary" type="text" inputmode="numeric" autocomplete="off" placeholder="95,000" aria-describedby="cl-jobapp10-salary-hint cl-jobapp10-salary-err" data-amount>
+            </div>
+            <p class="cl-jobapp10__hint" id="cl-jobapp10-salary-hint" data-salary-hint>The advertised range is &euro;92,000&ndash;&euro;110,000.</p>
+            <p class="cl-jobapp10__error" id="cl-jobapp10-salary-err" data-error></p>
+          </fieldset>
+          <div class="cl-jobapp10__field" data-field>
+            <label class="cl-jobapp10__label" for="cl-jobapp10-notice">Notice period</label>
+            <select class="cl-jobapp10__input" id="cl-jobapp10-notice" name="notice" required data-msg="Choose your notice period." aria-describedby="cl-jobapp10-notice-err">
+              <option value="">Choose</option>
+              <option>Available now</option>
+              <option>2 weeks</option>
+              <option>1 month</option>
+              <option>2 months</option>
+              <option>3 months or more</option>
+            </select>
+            <p class="cl-jobapp10__error" id="cl-jobapp10-notice-err" data-error></p>
+          </div>
+        </div>
+
+        <div class="cl-jobapp10__field">
+          <label class="cl-jobapp10__label" for="cl-jobapp10-extra">Anything we should know? <span class="cl-jobapp10__muted">Optional</span></label>
+          <textarea class="cl-jobapp10__input cl-jobapp10__input--area" id="cl-jobapp10-extra" name="extra" rows="3" maxlength="800"></textarea>
+        </div>
+
+        <div class="cl-jobapp10__foot">
+          <button class="cl-jobapp10__save" type="button" data-save>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>
+            Save draft
+          </button>
+          <button class="cl-jobapp10__submit" type="submit">Submit application</button>
+        </div>
+        <p class="cl-jobapp10__fine">Drafts stay in this browser only. Your submission is saved securely.</p>
+        <p class="cl-jobapp10__alert" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-jobapp10__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-jobapp10__title">Application submitted</h2>
+        <p class="cl-jobapp10__meta" data-done-text>Your saved draft has been cleared.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-job-manager/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

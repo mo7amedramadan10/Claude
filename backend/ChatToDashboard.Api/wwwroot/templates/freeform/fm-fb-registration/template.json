@@ -1,0 +1,53 @@
+{
+  "key": "fm-fb-registration",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🪪",
+  "name": "إنشاء حساب",
+  "nameEn": "Registration Form",
+  "description": "نموذج تسجيل جاهز (11 حقلًا)؛ كل إرسال يُحفظ سجلًا في «التسجيلات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 11 fields; every submission is saved as a record in “registrations” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الأول",
+      "titleEn": "First Name"
+    },
+    {
+      "title": "اسم العائلة",
+      "titleEn": "Last Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email Address"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone Number"
+    },
+    {
+      "title": "عنوان الشارع",
+      "titleEn": "Street Address"
+    },
+    {
+      "title": "عنوان الشارع، السطر 2",
+      "titleEn": "Street Address Line 2"
+    },
+    {
+      "title": "الولاية / المقاطعة",
+      "titleEn": "State / Province"
+    },
+    {
+      "title": "الدولة",
+      "titleEn": "Country"
+    },
+    {
+      "title": "الرمز البريدي",
+      "titleEn": "Post / ZIP Code"
+    },
+    {
+      "title": "رمز المنطقة",
+      "titleEn": "Area Code"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

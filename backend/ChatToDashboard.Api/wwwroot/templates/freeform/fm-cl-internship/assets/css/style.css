@@ -1,0 +1,520 @@
+/* job-application-form-05 - Colorlib
+ * Every style this snippet uses, and nothing else. No framework, no build step.
+ */
+
+/* Keeps a host page's framework base styles (Bootstrap's reboot) off this
+   snippet: every element starts from the browser default, then this sheet
+   styles it. On its own page it changes nothing. */
+:where(html) :is(html,body,div,span,p,a,h1,h2,h3,h4,h5,h6,label,input,select,option,optgroup,textarea,button,form,fieldset,legend,ul,ol,li,dl,dt,dd,figure,figcaption,section,article,header,footer,nav,main,aside,strong,b,em,i,small,sub,sup,blockquote,pre,code,picture,progress,output,summary,details,address,abbr,mark), :is(html, body) {
+  all: revert;
+}
+:where(html) input::-webkit-datetime-edit,
+:where(html) input::-webkit-datetime-edit-fields-wrapper,
+:where(html) input::-webkit-datetime-edit-text,
+:where(html) input::-webkit-datetime-edit-month-field,
+:where(html) input::-webkit-datetime-edit-day-field,
+:where(html) input::-webkit-datetime-edit-year-field {
+  all: revert;
+}
+/* Chrome maps the hidden attribute to display:none below author styles, so the
+   revert above would show every hidden element. Put it back at the weight of
+   one class: the snippet's own class rules can still override it, as they
+   could the browser default. */
+:where(html) [hidden]:where(:not([hidden="until-found" i])) {
+  display: none;
+}
+:where(html) :is(img, svg) {
+  vertical-align: revert;
+}
+:where(html) :is(img, table, thead, tbody, tfoot, tr, th, td, caption, hr, iframe, video) {
+  box-sizing: revert;
+}
+:where(html) img {
+  border-style: revert;
+}
+:where(html) table {
+  border-collapse: revert;
+  caption-side: revert;
+}
+:where(html) caption {
+  padding-top: revert;
+  padding-bottom: revert;
+  color: revert;
+  text-align: revert;
+}
+:where(html) th {
+  text-align: revert;
+}
+:where(html) :is(thead, tbody, tfoot, tr, td, th) {
+  border-color: revert;
+  border-style: revert;
+  border-width: revert;
+}
+:where(html) hr {
+  margin: revert;
+  color: revert;
+  background-color: revert;
+  border: revert;
+  opacity: revert;
+  height: revert;
+  overflow: revert;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/lexend-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/lexend-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/lexend-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/lexend-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/lexend-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/lexend-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/lexend-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/lexend-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.cl-icon {
+  height: 1em;
+  width: auto;
+  fill: currentColor;
+  display: inline-block;
+}
+
+body {
+  margin: 0;
+  background: #fff7f2;
+  font-family: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.cl-jobapp05-demo {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 64px) 16px;
+}
+
+.cl-jobapp05 {
+  --cl-jobapp05-ink: #1f2240;
+  --cl-jobapp05-muted: #595c78;
+  --cl-jobapp05-coral: #ff6b4a;
+  --cl-jobapp05-coral-dark: #c2410c;
+  --cl-jobapp05-line: #ece4de;
+  --cl-jobapp05-error: #b42318;
+  width: 100%;
+  max-width: 840px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 60px -36px rgba(194, 65, 12, .35);
+  color: var(--cl-jobapp05-ink);
+  line-height: 1.55;
+}
+
+.cl-jobapp05 *,
+.cl-jobapp05 *::before,
+.cl-jobapp05 *::after {
+  box-sizing: border-box;
+}
+
+.cl-jobapp05__hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 5vw, 48px);
+  background: var(--cl-jobapp05-ink);
+  color: #fff;
+}
+
+.cl-jobapp05__shapes span {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.cl-jobapp05__shapes span:nth-child(1) {
+  top: -40px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
+  background: var(--cl-jobapp05-coral);
+}
+
+.cl-jobapp05__shapes span:nth-child(2) {
+  right: 120px;
+  bottom: -50px;
+  width: 110px;
+  height: 110px;
+  background: #7ee0b8;
+}
+
+.cl-jobapp05__shapes span:nth-child(3) {
+  top: 40px;
+  right: 170px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffd43b;
+  transform: rotate(18deg);
+}
+
+.cl-jobapp05__tag {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cl-jobapp05__title {
+  position: relative;
+  max-width: 520px;
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.025em;
+}
+
+.cl-jobapp05__lead {
+  position: relative;
+  max-width: 500px;
+  margin: 0;
+  color: #d3d5ea;
+}
+
+.cl-jobapp05__form {
+  padding: 30px clamp(20px, 5vw, 48px) 36px;
+}
+
+.cl-jobapp05__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.cl-jobapp05__field {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.cl-jobapp05__label {
+  display: block;
+  float: left;
+  width: 100%;
+  margin: 0 0 7px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cl-jobapp05__label + * {
+  clear: both;
+}
+
+.cl-jobapp05__hint {
+  margin: 6px 0 0;
+  color: var(--cl-jobapp05-muted);
+  font-size: 13px;
+}
+
+.cl-jobapp05__hint.is-ok {
+  color: #047857;
+  font-weight: 500;
+}
+
+.cl-jobapp05__input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 2px solid var(--cl-jobapp05-line);
+  border-radius: 14px;
+  background: #fffdfb;
+  color: var(--cl-jobapp05-ink);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color .15s ease;
+}
+
+.cl-jobapp05__input--area {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.cl-jobapp05__input::placeholder {
+  color: #85879c;
+}
+
+.cl-jobapp05__input:hover {
+  border-color: #e2d3c8;
+}
+
+.cl-jobapp05__input:focus-visible {
+  outline: 3px solid #ffc4b5;
+  outline-offset: 0;
+  border-color: var(--cl-jobapp05-coral);
+}
+
+.cl-jobapp05__field.is-error .cl-jobapp05__input {
+  border-color: var(--cl-jobapp05-error);
+}
+
+.cl-jobapp05__teams {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cl-jobapp05__team {
+  position: relative;
+  cursor: pointer;
+}
+
+.cl-jobapp05__team input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.cl-jobapp05__team-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 14px;
+  border: 2px solid var(--cl-jobapp05-line);
+  border-radius: 16px;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+
+.cl-jobapp05__team-box svg {
+  margin-bottom: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--cl-jobapp05-t);
+  width: 38px;
+  height: 38px;
+}
+
+.cl-jobapp05__team-box strong {
+  font-size: 15px;
+}
+
+.cl-jobapp05__team-box small {
+  color: var(--cl-jobapp05-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.cl-jobapp05__team:hover .cl-jobapp05__team-box {
+  border-color: #f5b5a4;
+  transform: translateY(-2px);
+}
+
+.cl-jobapp05__team input:checked + .cl-jobapp05__team-box {
+  border-color: var(--cl-jobapp05-coral);
+  background: var(--cl-jobapp05-t);
+  box-shadow: 0 6px 0 -2px var(--cl-jobapp05-coral);
+}
+
+.cl-jobapp05__team input:focus-visible + .cl-jobapp05__team-box {
+  outline: 3px solid var(--cl-jobapp05-ink);
+  outline-offset: 3px;
+}
+
+.cl-jobapp05__set.is-error .cl-jobapp05__team-box {
+  border-color: #f3a39a;
+}
+
+.cl-jobapp05__error {
+  margin: 6px 0 0;
+  color: var(--cl-jobapp05-error);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cl-jobapp05__error:empty {
+  display: none;
+}
+
+.cl-jobapp05__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.cl-jobapp05__foot .cl-jobapp05__hint {
+  margin: 0;
+}
+
+.cl-jobapp05__submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cl-jobapp05-coral-dark);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.cl-jobapp05__submit:hover {
+  background: #9a3412;
+  transform: translateY(-1px);
+}
+
+.cl-jobapp05__submit:focus-visible {
+  outline: 3px solid var(--cl-jobapp05-ink);
+  outline-offset: 3px;
+}
+
+.cl-jobapp05__alert {
+  margin: 12px 0 0;
+  color: var(--cl-jobapp05-error);
+  font-weight: 500;
+}
+
+.cl-jobapp05__alert:empty {
+  display: none;
+}
+
+.cl-jobapp05__done {
+  padding: 40px clamp(20px, 5vw, 48px) 48px;
+  text-align: center;
+}
+
+.cl-jobapp05__done:focus {
+  outline: none;
+}
+
+.cl-jobapp05__done:focus-visible {
+  outline: 3px solid var(--cl-jobapp05-coral);
+  outline-offset: -8px;
+  border-radius: 20px;
+}
+
+.cl-jobapp05__done .cl-jobapp05__title {
+  max-width: none;
+}
+
+.cl-jobapp05__done .cl-jobapp05__lead {
+  max-width: 480px;
+  margin: 0 auto;
+  color: var(--cl-jobapp05-muted);
+}
+
+.cl-jobapp05__big {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+@media (max-width: 720px) {
+  .cl-jobapp05__teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .cl-jobapp05__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cl-jobapp05__shapes span:nth-child(2),
+  .cl-jobapp05__shapes span:nth-child(3) {
+    display: none;
+  }
+
+  .cl-jobapp05__shapes span:nth-child(1) {
+    width: 110px;
+    height: 110px;
+    top: -50px;
+    right: -40px;
+  }
+
+  .cl-jobapp05__submit {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-jobapp05 *,
+  .cl-jobapp05 *::before,
+  .cl-jobapp05 *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

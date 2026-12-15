@@ -1,0 +1,37 @@
+{
+  "key": "fm-fb-simple-contact",
+  "kind": "design",
+  "category": "forms",
+  "icon": "✉️",
+  "name": "تواصل معنا (مختصر)",
+  "nameEn": "Simple Contact Form",
+  "description": "نموذج تواصل جاهز (6 حقول)؛ كل إرسال يُحفظ سجلًا في «رسائل تواصل مختصر» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 6 fields; every submission is saved as a record in “simple_contact_messages” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الأول",
+      "titleEn": "First name"
+    },
+    {
+      "title": "اسم العائلة",
+      "titleEn": "Last name"
+    },
+    {
+      "title": "البريد",
+      "titleEn": "Mail"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "عمّ تبحث؟",
+      "titleEn": "What are you looking for?"
+    },
+    {
+      "title": "الرسالة",
+      "titleEn": "Message"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

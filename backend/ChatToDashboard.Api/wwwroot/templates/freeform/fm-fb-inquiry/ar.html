@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inquiry Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">استفسار</h1>
+
+  <form data-jeem-form="الاستفسارات"
+      class="flex flex-col gap-8"
+    >
+      <div class="flex flex-col gap-4">
+        <!-- Basic Information -->
+        <div class="flex flex-col gap-2">
+          <label for="fullname" class="text-sm font-medium text-gray-700">
+            الاسم الكامل<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="fullname"
+            id="fullname"
+            placeholder="أدخل اسمك الكامل"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            البريد الإلكتروني<span class="ms-0.5 font-medium text-red-500">*</span>
+          </label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="أدخل عنوان بريدك الإلكتروني"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="phone" class="text-sm font-medium text-gray-700">
+            رقم الهاتف
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <input
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="أدخل رقم هاتفك"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="company" class="text-sm font-medium text-gray-700">
+            الشركة / المؤسسة
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <input
+            type="text"
+            name="company"
+            id="company"
+            placeholder="أدخل شركتك أو مؤسستك"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Inquiry Details -->
+        <div class="flex flex-col gap-2">
+          <label for="subject" class="text-sm font-medium text-gray-700">
+            الموضوع<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+          <input
+            type="text"
+            name="subject"
+            id="subject"
+            placeholder="أدخل الموضوع"
+            required
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="message" class="text-sm font-medium text-gray-700">
+            الرسالة / السؤال<span class="ms-0.5 font-medium text-red-500"
+              >*</span
+            >
+          </label>
+          <textarea
+            name="message"
+            id="message"
+            rows="5"
+            placeholder="اكتب رسالتك أو سؤالك..."
+            required
+            class="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Inquiry Type -->
+        <div class="flex flex-col gap-2">
+          <label for="inquiry-type" class="text-sm font-medium text-gray-700">
+            نوع الاستفسار
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <select
+            name="inquiry-type"
+            id="inquiry-type"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          >
+            <option value="general-question">سؤال عام</option>
+            <option value="product-service">استفسار عن منتج / خدمة</option>
+            <option value="support-request">طلب دعم</option>
+            <option value="admission-enrollment">القبول / التسجيل</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+
+        <!-- Preferred Contact Date/Time -->
+        <div class="flex flex-col gap-2">
+          <label
+            for="preferred-contact"
+            class="text-sm font-medium text-gray-700"
+          >
+            التاريخ / الوقت المفضّل للتواصل
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <input
+            type="datetime-local"
+            name="preferred-contact"
+            id="preferred-contact"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Attachment -->
+        <div class="flex flex-col gap-2">
+          <label for="attachment" class="text-sm font-medium text-gray-700">
+            مرفق
+            <span class="font-normal text-gray-500">(اختياري)</span>
+          </label>
+          <input
+            type="file"
+            name="attachment"
+            id="attachment"
+            accept=".jpg,.jpeg,.png,.pdf,.docx"
+            class="w-full h-11 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-base text-gray-900 transition-all file:me-4 file:rounded-lg file:border-0 file:bg-gray-100 file:px-2 file:py-0.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+          <p class="text-xs text-gray-500">
+            الملفات المدعومة: JPG وPNG وPDF وDOCX.
+          </p>
+        </div>
+
+        <!-- Consent -->
+        <div class="flex items-center gap-3">
+          <input
+            type="checkbox"
+            name="consent"
+            id="consent"
+            required
+            class="size-4 shrink-0 cursor-pointer rounded border-gray-300 text-[#5750f1] accent-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10"
+          />
+          <label
+            for="consent"
+            class="text-sm font-medium leading-5 text-gray-700"
+          >
+            أوافق على التواصل معي بشأن استفساري.
+          </label>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99] disabled:opacity-50"
+      >
+        أرسل الاستفسار
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

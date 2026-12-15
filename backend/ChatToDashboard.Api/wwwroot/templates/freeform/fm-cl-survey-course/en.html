@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course Evaluation Survey</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-course/assets/css/style.css">
+</head>
+<body>
+  <main class="cl-survey09-demo">
+    <section class="cl-survey09" aria-labelledby="cl-survey09-title">
+      <header class="cl-survey09__head">
+        <div class="cl-survey09__crest" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 35 9v10c0 9-6 15-15 18C11 34 5 28 5 19V9l15-6Z" fill="#d4a53c"/><path d="M13 16h14M13 21h14M13 26h9" stroke="#13254a" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <p class="cl-survey09__code">HIST 214 &middot; Autumn term 2026 &middot; Week 11 of 12</p>
+          <h1 class="cl-survey09__title" id="cl-survey09-title">Course evaluation: Cities of the Medieval Mediterranean</h1>
+          <p class="cl-survey09__by">Taught by Dr. Ilse Marchetti &middot; Ashbourne College, Department of History</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="course_evaluation_responses" data-jeem-mode="observe" class="cl-survey09__form" data-form novalidate>
+        <h2 class="cl-survey09__section"><span>Part A</span> Quick ratings</h2>
+        <p class="cl-survey09__note">Drag a slider or use the arrow keys. Every slider starts at the class average from last year.</p>
+        <div class="cl-survey09__sliders">
+          <div class="cl-survey09__slider" data-slider data-kind="score">
+            <div class="cl-survey09__slider-top">
+              <label class="cl-survey09__label" for="cl-survey09-overall">Overall, how would you rate this course?</label>
+              <output class="cl-survey09__out" for="cl-survey09-overall" data-out>7</output>
+            </div>
+            <input class="cl-survey09__range" id="cl-survey09-overall" name="overall" type="range" min="0" max="10" step="1" value="7" aria-describedby="cl-survey09-overall-ends">
+            <p class="cl-survey09__ends" id="cl-survey09-overall-ends"><span>0 &middot; Poor</span><span>10 &middot; Outstanding</span></p>
+          </div>
+          <div class="cl-survey09__slider" data-slider data-kind="hours">
+            <div class="cl-survey09__slider-top">
+              <label class="cl-survey09__label" for="cl-survey09-hours">Hours per week spent outside class</label>
+              <output class="cl-survey09__out" for="cl-survey09-hours" data-out>6</output>
+            </div>
+            <input class="cl-survey09__range" id="cl-survey09-hours" name="hours" type="range" min="0" max="20" step="1" value="6" aria-describedby="cl-survey09-hours-ends">
+            <p class="cl-survey09__ends" id="cl-survey09-hours-ends"><span>0 h</span><span>20 h</span></p>
+          </div>
+          <div class="cl-survey09__slider" data-slider data-kind="pace">
+            <div class="cl-survey09__slider-top">
+              <label class="cl-survey09__label" for="cl-survey09-pace">How was the pace of lectures?</label>
+              <output class="cl-survey09__out" for="cl-survey09-pace" data-out>3</output>
+            </div>
+            <input class="cl-survey09__range" id="cl-survey09-pace" name="pace" type="range" min="1" max="5" step="1" value="3" aria-describedby="cl-survey09-pace-ends">
+            <p class="cl-survey09__ends" id="cl-survey09-pace-ends"><span>Much too slow</span><span>Much too fast</span></p>
+          </div>
+          <div class="cl-survey09__slider" data-slider data-kind="pct">
+            <div class="cl-survey09__slider-top">
+              <label class="cl-survey09__label" for="cl-survey09-feedback">How useful was feedback on your essays?</label>
+              <output class="cl-survey09__out" for="cl-survey09-feedback" data-out>70</output>
+            </div>
+            <input class="cl-survey09__range" id="cl-survey09-feedback" name="feedback" type="range" min="0" max="100" step="5" value="70" aria-describedby="cl-survey09-feedback-ends">
+            <p class="cl-survey09__ends" id="cl-survey09-feedback-ends"><span>Not useful</span><span>Very useful</span></p>
+          </div>
+        </div>
+
+        <h2 class="cl-survey09__section"><span>Part B</span> In your own words</h2>
+        <div class="cl-survey09__field" data-field>
+          <label class="cl-survey09__label" for="cl-survey09-helped">What helped your learning most?</label>
+          <p class="cl-survey09__note" id="cl-survey09-helped-hint">A sentence or two is plenty. At least 20 characters.</p>
+          <textarea class="cl-survey09__input" id="cl-survey09-helped" name="helped" rows="3" required minlength="20" maxlength="800" aria-describedby="cl-survey09-helped-hint cl-survey09-helped-err"></textarea>
+          <p class="cl-survey09__error" id="cl-survey09-helped-err" data-error></p>
+        </div>
+        <div class="cl-survey09__field" data-field>
+          <label class="cl-survey09__label" for="cl-survey09-change">What should change next term? <span class="cl-survey09__opt">Optional</span></label>
+          <textarea class="cl-survey09__input" id="cl-survey09-change" name="change" rows="3" maxlength="800"></textarea>
+        </div>
+
+        <div class="cl-survey09__foot">
+          <p class="cl-survey09__note">Responses are anonymous and released to the tutor after grades are published. Your submission is saved securely.</p>
+          <button class="cl-survey09__submit" type="submit">Submit evaluation</button>
+        </div>
+        <p class="cl-survey09__vh" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey09__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-survey09__title">Evaluation submitted</h2>
+        <p>Thank you. Here is what you sent:</p>
+        <dl class="cl-survey09__recap" data-recap></dl>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-course/assets/js/snippet.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

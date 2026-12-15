@@ -1,0 +1,33 @@
+{
+  "key": "fm-fb-feedback",
+  "kind": "design",
+  "category": "forms",
+  "icon": "💬",
+  "name": "إبداء الرأي",
+  "nameEn": "Feedback Form",
+  "description": "نموذج آراء جاهز (5 حقول)؛ كل إرسال يُحفظ سجلًا في «الآراء» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 5 fields; every submission is saved as a record in “feedback” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "كيف تقيّم تجربتك العامة مع موقعنا؟",
+      "titleEn": "How would you rate your overall experience with our website?"
+    },
+    {
+      "title": "ما مدى رضاك عن شمولية عرضنا؟",
+      "titleEn": "How satisfied are you with the comprehensive of our offer?"
+    },
+    {
+      "title": "ما مدى رضاك عن دعم العملاء في موقعنا؟",
+      "titleEn": "How satisfied are you with the customer support of our website?"
+    },
+    {
+      "title": "ما الذي ينبغي أن نغيّره لنرقى إلى توقعاتك؟",
+      "titleEn": "What should we change in order to live up to your expectations?"
+    },
+    {
+      "title": "البريد الإلكتروني (فقط إن أردت أن تسمع منا المزيد)",
+      "titleEn": "Email (Only if you want to hear more from us)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

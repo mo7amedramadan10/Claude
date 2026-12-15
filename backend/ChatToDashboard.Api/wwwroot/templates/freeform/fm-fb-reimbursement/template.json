@@ -1,0 +1,61 @@
+{
+  "key": "fm-fb-reimbursement",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🗂️",
+  "name": "طلب استرداد مصروفات",
+  "nameEn": "Reimbursement Request",
+  "description": "نموذج موارد بشرية جاهز (13 حقلًا)؛ كل إرسال يُحفظ سجلًا في «طلبات الاسترداد» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 13 fields; every submission is saved as a record in “reimbursements” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الكامل",
+      "titleEn": "Full Name"
+    },
+    {
+      "title": "الرقم الوظيفي / الرقم الجامعي",
+      "titleEn": "Employee ID / Roll Number"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email Address"
+    },
+    {
+      "title": "القسم / الفريق",
+      "titleEn": "Department / Team"
+    },
+    {
+      "title": "نوع المصروف",
+      "titleEn": "Expense Type"
+    },
+    {
+      "title": "تاريخ المصروف",
+      "titleEn": "Expense Date"
+    },
+    {
+      "title": "المبلغ (ر.س)",
+      "titleEn": "Amount (₹ or $)"
+    },
+    {
+      "title": "طريقة الدفع المستخدمة",
+      "titleEn": "Payment Method Used"
+    },
+    {
+      "title": "اسم التاجر / المورّد",
+      "titleEn": "Merchant / Vendor Name"
+    },
+    {
+      "title": "غرض المصروف",
+      "titleEn": "Purpose of Expense"
+    },
+    {
+      "title": "ارفع الإيصال / الفاتورة",
+      "titleEn": "Upload Receipt / Invoice"
+    },
+    {
+      "title": "ملاحظات إضافية",
+      "titleEn": "Additional Notes"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,45 @@
+{
+  "key": "fm-cl-survey-sessions",
+  "kind": "design",
+  "category": "forms",
+  "icon": "📊",
+  "name": "تقييم الجلسات",
+  "nameEn": "Session Ratings",
+  "description": "نموذج استبيان جاهز (8 حقول)؛ كل إرسال يُحفظ سجلًا في «تقييمات الجلسات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 8 fields; every submission is saved as a record in “session_ratings” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الكلمة الافتتاحية «الويب الهادئ» القاعة الرئيسية، 09:30",
+      "titleEn": "Opening keynote The quiet web Main hall, 09:30"
+    },
+    {
+      "title": "ورشة أنظمة التصميم القاعة B 11:00",
+      "titleEn": "Design systems workshop Room B 11:00"
+    },
+    {
+      "title": "لوحة الأداء القاعة الرئيسية 13:30",
+      "titleEn": "Performance panel Main hall 13:30"
+    },
+    {
+      "title": "عيادة سهولة الوصول القاعة C 14:45",
+      "titleEn": "Accessibility clinic Room C 14:45"
+    },
+    {
+      "title": "محاضرات خاطفة القاعة الرئيسية 16:00",
+      "titleEn": "Lightning talks Main hall 16:00"
+    },
+    {
+      "title": "لقاء مسائي Harbour Terrace 19:00",
+      "titleEn": "Evening social Harbour Terrace 19:00"
+    },
+    {
+      "title": "هل ستعود في 2027؟",
+      "titleEn": "Will you come back in 2027?"
+    },
+    {
+      "title": "أجمل لحظة في اليوم",
+      "titleEn": "Best moment of the day"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط. هذا النموذج له سكربته الخاص في التحقق وشاشة النجاح (data-jeem-mode=\"observe\"): أبقِ السمة data-jeem-mode وعنصر data-success وسكربت assets/js، والحفظ يتم تلقائيًا حين تظهر شاشة النجاح."
+}

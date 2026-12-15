@@ -3,7 +3,7 @@
    <script src="/js/jeem-page.js"></script><script src="/js/jeem-forms.js"></script>
    عند الإرسال يمنع الإرسال العادي، يتحقق من الحقول، ثم يحفظ الإرسال سجلًا مستقلًا بـ jeem.records(<المجموعة>).add({…})
    (يصير جدولًا في «المصادر» تُبنى عليه لوحة متابعة)، والملفات تُرفع بـ jeem.files(<المجموعة>) ويُحفظ اسمها في السجل.
-   اسم كل حقل في السجل = نص تسميته الظاهر (أو السمة data-field إن وُجدت)، والقيمة = النص الظاهر للخيار المختار لا قيمته
+   اسم كل حقل في السجل = نص تسميته الظاهر (أو السمة data-jeem-field ثم data-field إن وُجدت)، والقيمة = النص الظاهر للخيار المختار لا قيمته
    الداخلية، والأرقام أرقام. سمات اختيارية على النموذج: data-success (رسالة النجاح)، data-keep (لا يُفرَّغ بعد الإرسال).
    حقل باسم يبدأ بـ «_» أو عليه data-jeem-skip لا يُحفظ.
    وضع المراقبة (data-jeem-mode="observe") لنموذج له سكربته الخاص في التحقق وشاشة النجاح: لا يُمنع الإرسال ولا يُتحقق،
@@ -32,7 +32,7 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
-  const clean = t => String(t || '').replace(/\s+/g, ' ').replace(/[\s*:：]+$/, '').trim().slice(0, 100);
+  const clean = t => String(t || '').replace(/\s+/g, ' ').replace(/[\s*:：]+$/, '').replace(/(?:\s+|\s*[(（])(optional|اختياري|اختيارية)[)）]?\s*$/i, '').replace(/[\s*:：]+$/, '').trim().slice(0, 100);
   const textOf = el => {
     if (!el) return '';
     const c = el.cloneNode(true);
@@ -44,6 +44,7 @@
 
   // تسمية حقل مفرد: data-field ← label[for] ← التسمية المحيطة ← placeholder ← الاسم
   function labelOf(form, el) {
+    if (el.dataset.jeemField) return clean(el.dataset.jeemField);
     if (el.dataset.field) return clean(el.dataset.field);
     if (el.id) { const l = form.querySelector('label[for="' + CSS.escape(el.id) + '"]'); if (l && textOf(l)) return textOf(l); }
     const wrap = el.closest('label'); if (wrap && textOf(wrap)) return textOf(wrap);
@@ -51,7 +52,7 @@
   }
   // تسمية مجموعة خيارات: data-field على الحاوية ← legend أو أول تسمية في fieldset ← أقرب تسمية سابقة ليست خيارًا
   function groupLabel(form, el) {
-    const box = el.closest('[data-field]'); if (box) return clean(box.dataset.field);
+    const box = el.closest('[data-field]:not([data-field=""])'); if (box) return clean(box.dataset.field);
     const fs = el.closest('fieldset');
     if (fs) {
       const lg = fs.querySelector(':scope > legend'); if (lg && textOf(lg)) return textOf(lg);
@@ -59,7 +60,8 @@
       if (first && textOf(first)) return textOf(first);
     }
     // نصعد من الخيار حتى أربعة مستويات ونبحث في الإخوة السابقين عن نص سؤال لا يحوي حقولًا
-    const isQ = n => !n.querySelector('input,select,textarea,button') && !n.htmlFor
+    const forOk = n => { if (!n.htmlFor) return true; const t = document.getElementById(n.htmlFor); return !t || t.type === 'radio' || t.type === 'checkbox'; };
+    const isQ = n => !n.querySelector('input,select,textarea,button') && forOk(n)
       && (/^(LABEL|LEGEND|H[2-6])$/.test(n.tagName) || (/^(P|SPAN|DIV)$/.test(n.tagName) && textOf(n).length > 1 && textOf(n).length <= 120));
     let node = el.closest('.options,.scale,.check,.rating,.stars') || el.closest('label') || el;
     for (let up = 0; node && node !== form && up < 5; up++, node = node.parentElement) {
@@ -78,12 +80,12 @@
   function collect(form) {
     const data = {}, files = [], seen = new Set();
     for (const el of form.elements) {
-      if (!el.name && !el.id || skip(el)) continue;
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || !el.name && !el.id || skip(el)) continue; // fieldset/output/button ليست حقولًا
       if (el.type === 'radio' || el.type === 'checkbox') {
         const peers = el.name ? [...form.querySelectorAll('input[type="' + el.type + '"][name="' + CSS.escape(el.name) + '"]')] : [el];
         const gid = el.type + ':' + (el.name || el.id); if (seen.has(gid)) continue; seen.add(gid);
         if (el.type === 'checkbox' && peers.length === 1) { // موافقة مفردة
-          const key = el.dataset.field ? clean(el.dataset.field) : (peers[0].closest('fieldset,[data-field]') ? groupLabel(form, el) : labelOf(form, el));
+          const key = el.dataset.jeemField ? clean(el.dataset.jeemField) : el.dataset.field ? clean(el.dataset.field) : (peers[0].closest('fieldset,[data-field]:not([data-field=""])') ? groupLabel(form, el) : labelOf(form, el));
           data[unique(data, key)] = el.checked ? T('نعم', 'Yes') : T('لا', 'No'); continue;
         }
         const picked = peers.filter(p => p.checked).map(p => optionText(form, p));

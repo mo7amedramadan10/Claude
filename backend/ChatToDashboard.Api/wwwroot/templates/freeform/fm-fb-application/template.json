@@ -1,0 +1,53 @@
+{
+  "key": "fm-fb-application",
+  "kind": "design",
+  "category": "forms",
+  "icon": "🧑‍💼",
+  "name": "طلب التحاق",
+  "nameEn": "Application Form",
+  "description": "نموذج توظيف جاهز (12 حقلًا)؛ كل إرسال يُحفظ سجلًا في «طلبات الالتحاق» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "Ready-made form with 12 fields; every submission is saved as a record in “applications” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم الأول",
+      "titleEn": "First Name"
+    },
+    {
+      "title": "اسم العائلة",
+      "titleEn": "Last Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الجنس",
+      "titleEn": "Gender"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone Number"
+    },
+    {
+      "title": "الوظيفة المتقدَّم إليها",
+      "titleEn": "Applying for Position"
+    },
+    {
+      "title": "متى يمكنك البدء؟",
+      "titleEn": "When Can You Start?"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "خطاب التقديم",
+      "titleEn": "Cover Letter"
+    },
+    {
+      "title": "ارفع السيرة الذاتية",
+      "titleEn": "Upload Resume"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

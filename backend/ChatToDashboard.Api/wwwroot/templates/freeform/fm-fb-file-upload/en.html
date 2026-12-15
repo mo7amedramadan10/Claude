@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>File Upload (Card)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+<h1 class="mb-6 text-2xl font-semibold text-gray-900">File Upload (Card)</h1>
+
+  <form data-jeem-form="uploaded_files"
+      class="flex flex-col gap-8"
+    >
+      <div class="flex flex-col gap-4">
+        <!-- Email -->
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-medium text-gray-700">
+            Send files to this email:
+          </label>
+
+          <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="example@domain.com"
+            class="max-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base text-gray-900 transition-all placeholder:text-[#9ca3af] focus:border-[#5750f1] focus:ring-4 focus:ring-[#5750f1]/10 focus:outline-none"
+          />
+        </div>
+
+        <!-- Upload File -->
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700"> Upload File </label>
+
+          <div class="flex flex-col gap-4">
+            <input type="file" name="file" data-field="File" id="file" class="sr-only" />
+
+            <label
+              for="file"
+              class="flex min-h-48 cursor-pointer items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center transition-all hover:border-[#5750f1] hover:bg-gray-50"
+            >
+              <div>
+                <span class="mb-2 block text-base font-medium text-gray-900">
+                  Drop files here
+                </span>
+
+                <span class="mb-3 block text-sm text-gray-500"> Or </span>
+
+                <span
+                  class="inline-flex rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-100"
+                >
+                  Browse
+                </span>
+              </div>
+            </label>
+          </div>
+
+          
+
+          
+        </div>
+      </div>
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111827] px-5 py-3 text-base font-medium text-white shadow-xs transition-all hover:bg-black active:scale-[0.99]"
+      >
+        Send File
+      </button>
+    </form>
+
+</div>
+</main>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>

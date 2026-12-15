@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>استبيان نبض الموظفين</title>
+  
+  	<link rel="stylesheet" href="/templates/freeform/fm-cl-survey-pulse/assets/css/style.rtl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>html[lang="ar"] body, html[lang="ar"] body *:not(svg):not(svg *) { font-family: "Tajawal", system-ui, sans-serif !important; }</style>
+</head>
+<body>
+  <main class="cl-survey06-demo">
+    <section class="cl-survey06" aria-labelledby="cl-survey06-title">
+      <header class="cl-survey06__top">
+        <div>
+          <p class="cl-survey06__meta"><span class="cl-survey06__live-dot" aria-hidden="true"></span>الاستطلاع الأسبوعي &middot; الأسبوع 39 &middot; يُغلق الجمعة 17:00</p>
+          <h1 class="cl-survey06__title" id="cl-survey06-title">كيف كان أسبوعك في Brightwell؟</h1>
+          <p class="cl-survey06__sub">خمس عبارات ومقياس واحد. تُشارَك النتائج مع المرسم كله كل اثنين، ولا تُذكر الأسماء أبدًا.</p>
+        </div>
+      </header>
+
+      <form data-jeem-form="ردود_نبض_الموظفين" data-jeem-mode="observe" class="cl-survey06__form" data-form novalidate>
+        <div class="cl-survey06__anon">
+          <div class="cl-survey06__anon-text">
+            <span class="cl-survey06__anon-title" id="cl-survey06-anon-label">أجب دون ذكر اسمك</span>
+            <span class="cl-survey06__anon-note" id="cl-survey06-anon-note" data-anon-note>لا يُسجَّل اسمك ولا فريقك.</span>
+          </div>
+          <button class="cl-survey06__switch" type="button" role="switch" aria-checked="true" aria-labelledby="cl-survey06-anon-label" aria-describedby="cl-survey06-anon-note" data-anon>
+            <span class="cl-survey06__switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="cl-survey06__who" data-who hidden>
+          <div class="cl-survey06__field" data-field>
+            <label class="cl-survey06__label" for="cl-survey06-name">اسمك</label>
+            <input class="cl-survey06__input" id="cl-survey06-name" name="name" type="text" autocomplete="name" aria-describedby="cl-survey06-name-err" data-who-input>
+            <p class="cl-survey06__error" id="cl-survey06-name-err" data-error></p>
+          </div>
+          <div class="cl-survey06__field" data-field>
+            <label class="cl-survey06__label" for="cl-survey06-team">الفريق</label>
+            <select class="cl-survey06__input" id="cl-survey06-team" name="team" autocomplete="organization-title" aria-describedby="cl-survey06-team-err" data-who-input>
+              <option value="">اختر فريقك</option>
+              <option>التصميم</option>
+              <option>الهندسة</option>
+              <option>خدمات العملاء</option>
+              <option>العمليات</option>
+            </select>
+            <p class="cl-survey06__error" id="cl-survey06-team-err" data-error></p>
+          </div>
+        </div>
+
+        <div class="cl-survey06__list">
+          <fieldset class="cl-survey06__item" data-field data-num="1">
+            <legend class="cl-survey06__stmt"><span class="cl-survey06__num" aria-hidden="true">01</span>لديّ ما أحتاجه لأؤدي عملي جيدًا.</legend>
+            <div class="cl-survey06__likert">
+                <label class="cl-survey06__pt"><input type="radio" name="tools" value="1" required aria-describedby="cl-survey06-tools-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">لا أوافق بشدة</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="tools" value="2" aria-describedby="cl-survey06-tools-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">غير موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="tools" value="3" aria-describedby="cl-survey06-tools-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">محايد</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="tools" value="4" aria-describedby="cl-survey06-tools-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="tools" value="5" aria-describedby="cl-survey06-tools-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">أوافق بشدة</span></label>
+            </div>
+            <p class="cl-survey06__error" id="cl-survey06-tools-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey06__item" data-field data-num="2">
+            <legend class="cl-survey06__stmt"><span class="cl-survey06__num" aria-hidden="true">02</span>كان عبء عملي معقولًا هذا الأسبوع.</legend>
+            <div class="cl-survey06__likert">
+                <label class="cl-survey06__pt"><input type="radio" name="workload" value="1" required aria-describedby="cl-survey06-workload-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">لا أوافق بشدة</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="workload" value="2" aria-describedby="cl-survey06-workload-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">غير موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="workload" value="3" aria-describedby="cl-survey06-workload-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">محايد</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="workload" value="4" aria-describedby="cl-survey06-workload-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="workload" value="5" aria-describedby="cl-survey06-workload-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">أوافق بشدة</span></label>
+            </div>
+            <p class="cl-survey06__error" id="cl-survey06-workload-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey06__item" data-field data-num="3">
+            <legend class="cl-survey06__stmt"><span class="cl-survey06__num" aria-hidden="true">03</span>أشعر بالتقدير حين أُحسن عملي.</legend>
+            <div class="cl-survey06__likert">
+                <label class="cl-survey06__pt"><input type="radio" name="recognition" value="1" required aria-describedby="cl-survey06-recognition-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">لا أوافق بشدة</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recognition" value="2" aria-describedby="cl-survey06-recognition-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">غير موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recognition" value="3" aria-describedby="cl-survey06-recognition-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">محايد</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recognition" value="4" aria-describedby="cl-survey06-recognition-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recognition" value="5" aria-describedby="cl-survey06-recognition-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">أوافق بشدة</span></label>
+            </div>
+            <p class="cl-survey06__error" id="cl-survey06-recognition-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey06__item" data-field data-num="4">
+            <legend class="cl-survey06__stmt"><span class="cl-survey06__num" aria-hidden="true">04</span>أفهم كيف يدعم عملي أهدافنا.</legend>
+            <div class="cl-survey06__likert">
+                <label class="cl-survey06__pt"><input type="radio" name="clarity" value="1" required aria-describedby="cl-survey06-clarity-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">لا أوافق بشدة</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="clarity" value="2" aria-describedby="cl-survey06-clarity-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">غير موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="clarity" value="3" aria-describedby="cl-survey06-clarity-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">محايد</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="clarity" value="4" aria-describedby="cl-survey06-clarity-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="clarity" value="5" aria-describedby="cl-survey06-clarity-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">أوافق بشدة</span></label>
+            </div>
+            <p class="cl-survey06__error" id="cl-survey06-clarity-err" data-error></p>
+          </fieldset>
+          <fieldset class="cl-survey06__item" data-field data-num="5">
+            <legend class="cl-survey06__stmt"><span class="cl-survey06__num" aria-hidden="true">05</span>أوصي بـ Brightwell مكانًا للعمل.</legend>
+            <div class="cl-survey06__likert">
+                <label class="cl-survey06__pt"><input type="radio" name="recommend" value="1" required aria-describedby="cl-survey06-recommend-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">لا أوافق بشدة</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recommend" value="2" aria-describedby="cl-survey06-recommend-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">غير موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recommend" value="3" aria-describedby="cl-survey06-recommend-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">محايد</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recommend" value="4" aria-describedby="cl-survey06-recommend-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">موافق</span></label>
+                <label class="cl-survey06__pt"><input type="radio" name="recommend" value="5" aria-describedby="cl-survey06-recommend-err"><span class="cl-survey06__knob" aria-hidden="true"></span><span class="cl-survey06__pt-text">أوافق بشدة</span></label>
+            </div>
+            <p class="cl-survey06__error" id="cl-survey06-recommend-err" data-error></p>
+          </fieldset>
+        </div>
+
+        <div class="cl-survey06__field cl-survey06__field--wide">
+          <label class="cl-survey06__label" for="cl-survey06-mind">ما الذي يشغل بالك؟ <span class="cl-survey06__muted">اختياري</span></label>
+          <textarea class="cl-survey06__input cl-survey06__input--area" id="cl-survey06-mind" name="mind" rows="3" placeholder="إنجاز، أو عائق، أو فكرة لغداء الجمعة&hellip;"></textarea>
+        </div>
+
+        <div class="cl-survey06__foot">
+          <p class="cl-survey06__progress" data-answered aria-hidden="true">تمت الإجابة عن 0 من 5</p>
+          <button class="cl-survey06__submit" type="submit">أرسل الاستطلاع</button>
+        </div>
+        <p class="cl-survey06__muted cl-survey06__demo">حُفظ إرسالك بأمان.</p>
+        <p class="cl-survey06__summary" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="cl-survey06__done" data-success tabindex="-1" hidden>
+        <h2 class="cl-survey06__title">أُرسل الاستطلاع</h2>
+        <p class="cl-survey06__sub" data-done-text>شكرًا. سُجّلت إجاباتك دون ذكر هويتك.</p>
+        <p class="cl-survey06__muted">تُعلن نتائج الاستوديو يوم الإثنين 28 سبتمبر.</p>
+      </div>
+    </section>
+  </main>
+	<script src="/templates/freeform/fm-cl-survey-pulse/assets/js/snippet.ar.js"></script>
+  <script src="/js/jeem-page.js"></script>
+  <script src="/js/jeem-forms.js"></script>
+</body>
+</html>
