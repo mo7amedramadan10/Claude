@@ -10521,7 +10521,7 @@ function ffDesignKit() {
     // إبراز تحرير النص (خلفية وإطار مؤقتان) لا يُقرأ كخاصية للعنصر
     var ed = sel.hasAttribute('data-ff-editing'), hv = sel.hasAttribute('data-ff-hover'); if (ed) sel.removeAttribute('data-ff-editing'); if (hv) sel.removeAttribute('data-ff-hover');
     var cs = getComputedStyle(sel);
-    var out = { type: 'd-sel', label: label(sel), tag: sel.tagName.toLowerCase(), free: sel.hasAttribute('data-jeem-free'), inSvg: !!(sel.closest && sel.closest('foreignObject[data-jeem-chart-fo]')), text: isText(sel), canParent: !!(sel.parentElement && sel.parentElement !== document.body && sel.parentElement !== document.documentElement),
+    var out = { type: 'd-sel', label: label(sel), tag: sel.tagName.toLowerCase(), free: sel.hasAttribute('data-jeem-free'), full: sel.hasAttribute('data-jeem-full'), inSlide: !!slideOf(sel), inSvg: !!(sel.closest && sel.closest('foreignObject[data-jeem-chart-fo]')), text: isText(sel), canParent: !!(sel.parentElement && sel.parentElement !== document.body && sel.parentElement !== document.documentElement),
       s: { width: sel.style.width ? px(sel.style.width) : '', height: sel.style.height ? px(sel.style.height) : '', padding: px(cs.paddingTop), margin: px(cs.marginTop), fill: hex(cs.backgroundColor), opacity: Math.round(parseFloat(cs.opacity) * 100), radius: px(cs.borderTopLeftRadius),
         borderStyle: cs.borderTopStyle === 'none' || px(cs.borderTopWidth) === 0 ? 'none' : cs.borderTopStyle, borderColor: hex(cs.borderTopColor) || '#d9dcd6', borderWidth: px(cs.borderTopWidth), color: hex(cs.color), fontSize: px(cs.fontSize), fontWeight: cs.fontWeight, textAlign: cs.textAlign },
       table: tableInfo(sel.closest('table')) };
@@ -10898,6 +10898,43 @@ function ffDesignKit() {
     document.querySelectorAll('section.slide,.slide').forEach(function (s) { if (s.closest('#jeem-strip')) return; var r = s.getBoundingClientRect(); var a = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)); if (a > area) { area = a; best = s; } });
     return best;
   }
+  // «يملأ الصفحة كاملة»: في الشريحة يُنقل العنصر إلى إطارها ويغطيه كله (مطلقًا بلا هوامش)، وفي الصفحة العادية يأخذ عرضها كله.
+  // النمط الأصلي يُحفظ في data-jeem-full-style فيعود عند إلغاء الخيار ولو بعد الحفظ؛ والتراجع يعيد المكان أيضًا.
+  function fillPage(e, on) {
+    if (!e || e === document.body || e === document.documentElement) return;
+    var p = e.parentNode, nx = e.nextSibling, oldStyle = e.getAttribute('style'), A = ['data-jeem-full', 'data-jeem-full-style', 'data-jeem-free'], oldA = A.map(function (a) { return e.getAttribute(a); });
+    var host = null, hostPos = null;
+    if (on) {
+      if (e.hasAttribute('data-jeem-full')) return;
+      var slide = slideOf(e);
+      e.setAttribute('data-jeem-full-style', oldStyle || '');
+      e.setAttribute('data-jeem-full', slide ? 'slide' : 'page');
+      if (slide) {
+        host = slide.querySelector('.frame') || slide; if (!host.contains(e) && slide.contains(e)) host = slide;
+        hostPos = host.style.position; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        if (e.parentNode !== host) host.appendChild(e);
+        e.removeAttribute('data-jeem-free');
+        e.style.cssText += ';position:absolute;inset:0;left:0;top:0;right:0;bottom:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;transform:none;z-index:5;box-sizing:border-box';
+      } else {
+        e.style.cssText += ';width:100%;max-width:none;margin-inline:0;box-sizing:border-box';
+      }
+    } else {
+      if (!e.hasAttribute('data-jeem-full')) return;
+      var prev = e.getAttribute('data-jeem-full-style');
+      if (prev) e.setAttribute('style', prev); else e.removeAttribute('style');
+      e.removeAttribute('data-jeem-full'); e.removeAttribute('data-jeem-full-style');
+      if (/position\s*:\s*absolute/.test(prev || '') && slideOf(e)) e.setAttribute('data-jeem-free', '');
+    }
+    undo.push(function () {
+      if (p && e.parentNode !== p) p.insertBefore(e, nx && nx.parentNode === p ? nx : null);
+      if (host && hostPos != null) host.style.position = hostPos;
+      if (oldStyle == null) e.removeAttribute('style'); else e.setAttribute('style', oldStyle);
+      A.forEach(function (a, k) { if (oldA[k] == null) e.removeAttribute(a); else e.setAttribute(a, oldA[k]); });
+      select(e); window.dispatchEvent(new Event('resize'));
+    });
+    window.dispatchEvent(new Event('resize'));
+    select(e); changed();
+  }
   function insert(kind, shape) {
     var pop = openPopupEl(), e = DEF[kind](shape), slide = pop ? (pop.querySelector('.frame') || pop) : (sel && slideOf(sel)) || visibleSlide();
     if (slide) {
@@ -10959,6 +10996,7 @@ function ffDesignKit() {
     if (!sel) return;
     if (m.op === 'motion-cfg') return motionCfg(m);
     if (region && sel === region.svg) { if (m.op === 'delete') deleteRegion(); if (m.op === 'delete' || m.op === 'style' || m.op === 'parent' || m.op === 'duplicate') return; } // المنطقة جزء من SVG مشترك: لا تنسيق ولا تكرار للعنصر كله
+    if (m.op === 'fill') { fillPage(sel, !!m.on); return; }
     if (m.op === 'style') { pushStyle(sel); for (var k in m.props) { var v = m.props[k]; if (v === '' || v == null) sel.style.removeProperty(k); else sel.style.setProperty(k, v); } changed(); post(info()); return; }
     if (m.op === 'parent') { if (sel.parentElement && sel.parentElement !== document.body) select(sel.parentElement); return; }
     if (m.op === 'delete') { var e = sel, p = e.parentNode, nx = e.nextSibling; p.removeChild(e); undo.push(function () { p.insertBefore(e, nx); select(e); }); select(null); changed(); return; }
@@ -13112,8 +13150,8 @@ function ffdRenderInsp() {
       ${ffdRow('صف عناوين', `<input type="checkbox" data-t="header"${t.header ? ' checked' : ''} aria-label="صف عناوين">`)}</section>`;
   }
   // بلوك داخل SVG شريحة PowerPoint: مقاسه وموضعه من إطار الرسم الأصلي (foreignObject) فلا تخطيط يُعدَّل
-  if (!i.inSvg && !(i.motion && i.motion.full)) h += `<section><h4>التخطيط</h4>${ffdRow('العرض', ffdNum('width', s.width, { u: 'px', label: 'العرض' }, 'min="0" placeholder="تلقائي"'))}${ffdRow('الارتفاع', ffdNum('height', s.height, { u: 'px', label: 'الارتفاع' }, 'min="0" placeholder="تلقائي"'))}
-    ${ffdRow('الحشوة', ffdNum('padding', s.padding, { u: 'px', label: 'الحشوة' }, 'min="0"'))}${ffdRow('الهامش', ffdNum('margin', s.margin, { u: 'px', label: 'الهامش' }))}</section>`;
+  if (!i.inSvg && !(i.motion && i.motion.full)) h += `<section><h4>التخطيط</h4>${!i.region ? `<label class="ffi-check ffi-full"><input type="checkbox" data-full${i.full ? ' checked' : ''}> ${i.inSlide ? 'يملأ الشريحة كاملة' : 'يأخذ عرض الصفحة كاملًا'}</label>` : ''}${i.full ? '' : ffdRow('العرض', ffdNum('width', s.width, { u: 'px', label: 'العرض' }, 'min="0" placeholder="تلقائي"'))}${i.full && i.inSlide ? '' : ffdRow('الارتفاع', ffdNum('height', s.height, { u: 'px', label: 'الارتفاع' }, 'min="0" placeholder="تلقائي"'))}
+    ${ffdRow('الحشوة', ffdNum('padding', s.padding, { u: 'px', label: 'الحشوة' }, 'min="0"'))}${i.full ? '' : ffdRow('الهامش', ffdNum('margin', s.margin, { u: 'px', label: 'الهامش' }))}</section>`;
   if (i.text) h += `<section><h4>النص</h4>${ffdRow('اللون', ffdColor('color', s.color, 'لون النص'))}${ffdRow('الحجم', ffdNum('font-size', s.fontSize, { u: 'px', label: 'حجم الخط' }, 'min="6" max="300"'))}
     ${ffdRow('الوزن', `<select data-p="font-weight" aria-label="وزن الخط">${[['300', 'خفيف'], ['400', 'عادي'], ['500', 'متوسط'], ['600', 'شبه عريض'], ['700', 'عريض'], ['800', 'أعرض']].map(([v, l]) => `<option value="${v}"${String(s.fontWeight) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
     ${ffdRow('المحاذاة', `<div class="ffi-seg" role="group" aria-label="محاذاة النص">${[['start', 'بداية'], ['center', 'وسط'], ['end', 'نهاية']].map(([v, l]) => `<button type="button" data-align="${v}" aria-pressed="${s.textAlign === v || (v === 'start' && (s.textAlign === 'right' || s.textAlign === 'start')) ? 'true' : 'false'}">${l}</button>`).join('')}</div>`)}</section>`;
@@ -13136,6 +13174,7 @@ function ffdRenderInsp() {
     const v = b.dataset.border; ffdPost({ op: 'style', props: v === 'none' ? { 'border-style': 'none' } : { 'border-style': v, 'border-width': `${Math.max(1, s.borderWidth || 1)}px`, 'border-color': s.borderColor || '#D9DCD6' } });
   }));
   box.querySelector('[data-plink]')?.addEventListener('change', e => { if (e.target.value) ffdPost({ op: 'popup-link', id: e.target.value }); });
+  box.querySelectorAll('[data-full]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'fill', on: inp.checked })));
   box.querySelectorAll('[data-mo]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'motion-cfg', [inp.dataset.mo]: inp.checked })));
   box.querySelectorAll('[data-t]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'table', action: inp.dataset.t, value: inp.type === 'checkbox' ? inp.checked : +inp.value })));
   box.querySelectorAll('[data-w]').forEach(inp => inp.addEventListener('change', () => ffdPost({ op: 'table', action: 'width', index: +inp.dataset.w, value: +inp.value })));

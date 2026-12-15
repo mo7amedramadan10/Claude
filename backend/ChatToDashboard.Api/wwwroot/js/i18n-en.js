@@ -2775,6 +2775,8 @@ Object.assign(window.JEEM_I18N_EN, {
   'التقييم والقياس': 'Evaluation & Assessment',
   '↗ افتح في صفحة كاملة': '↗ Open full page',
   'عرض السجلات في صفحة كاملة ببحث وترتيب وتفاصيل كل سجل': 'View the records on a full page with search, sorting and record details',
+  'يملأ الشريحة كاملة': 'Fill the whole slide',
+  'يأخذ عرض الصفحة كاملًا': 'Take the full page width',
   'الاختبارات والمسابقات': 'Quizzes & Trivia',
   'تصميم كامل من تصاميمك': 'A full design from your designs', 'إدراج تصميم كامل من تصاميمك': 'Insert a full design from your designs',
   'لوحة متابعة كاملة': 'A full tracking dashboard', 'إدراج لوحة متابعة كاملة': 'Insert a full tracking dashboard', 'إدراج تصميم كامل': 'Insert a full design',
