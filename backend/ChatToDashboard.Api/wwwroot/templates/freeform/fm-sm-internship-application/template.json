@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-internship-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج طلب تدريب تعاوني",
+  "nameEn": "Internship Application Form",
+  "description": "نموذج «نموذج طلب تدريب تعاوني» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب تدريب تعاوني» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Internship Application Form” form in the Jeem design (9 questions); every submission is saved as a record in “internship_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "اسم الكلية",
+      "titleEn": "College name"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of birth"
+    },
+    {
+      "title": "السيرة الذاتية",
+      "titleEn": "Resume/CV"
+    },
+    {
+      "title": "خطاب التقديم",
+      "titleEn": "Cover letter"
+    },
+    {
+      "title": "ما الأيام التي تكون متاحًا فيها عادةً؟ (اختر كل ما ينطبق)",
+      "titleEn": "What days are you usually available? (Select all that apply.)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

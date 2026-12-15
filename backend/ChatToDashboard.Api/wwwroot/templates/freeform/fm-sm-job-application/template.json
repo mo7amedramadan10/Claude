@@ -1,0 +1,74 @@
+{
+  "key": "fm-sm-job-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج طلب توظيف",
+  "nameEn": "Job Application Form",
+  "description": "نموذج «نموذج طلب توظيف» بتصميم جيم (15 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب توظيف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Job Application Form” form in the Jeem design (15 questions); every submission is saved as a record in “job_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما الوظيفة التي تتقدم إليها؟",
+      "titleEn": "Which position are you applying for?"
+    },
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "ما وسيلة التواصل المفضلة لديك؟",
+      "titleEn": "What is your preferred way of contact?"
+    },
+    {
+      "title": "هل يحق لك العمل نظاميًا في المملكة العربية السعودية؟",
+      "titleEn": "Are you legally authorized to work in the United States?"
+    },
+    {
+      "title": "هل أنت مستعد للانتقال إلى مدينة أخرى لهذه الوظيفة؟",
+      "titleEn": "Are you willing to relocate for this position?"
+    },
+    {
+      "title": "كيف عرفت عن هذه الوظيفة؟",
+      "titleEn": "How did you hear about this position?"
+    },
+    {
+      "title": "ارفع سيرتك الذاتية",
+      "titleEn": "Upload your resume"
+    },
+    {
+      "title": "ارفع خطاب التقديم (اختياري)",
+      "titleEn": "Upload your cover letter (Optional)"
+    },
+    {
+      "title": "رابط ملفك على لينكدإن",
+      "titleEn": "LinkedIn profile URL"
+    },
+    {
+      "title": "رابط حسابك على تويتر",
+      "titleEn": "Twitter profile URL"
+    },
+    {
+      "title": "رابط موقعك الشخصي أو مدونتك",
+      "titleEn": "Your personal website or blog URL"
+    },
+    {
+      "title": "هل هناك أي شيء آخر تود أن نعرفه عنك؟",
+      "titleEn": "Anything else you would like us to know about you?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

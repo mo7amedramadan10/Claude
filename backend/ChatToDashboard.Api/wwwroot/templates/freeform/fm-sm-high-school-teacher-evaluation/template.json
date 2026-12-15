@@ -1,0 +1,110 @@
+{
+  "key": "fm-sm-high-school-teacher-evaluation",
+  "kind": "design",
+  "category": "forms",
+  "group": "evaluation",
+  "icon": "⭐",
+  "name": "تقييم معلم المرحلة الثانوية",
+  "nameEn": "High School Teacher Evaluation",
+  "description": "نموذج «تقييم معلم المرحلة الثانوية» بتصميم جيم (24 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «تقييم معلم المرحلة الثانوية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“High School Teacher Evaluation” form in the Jeem design (24 questions); every submission is saved as a record in “high_school_teacher_evaluation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "إلى أي مدى تعتقد أن هذا المعلم مُلمّ بالمادة التي يدرّسها؟",
+      "titleEn": "How much do you think this teacher knows about the class they teach?"
+    },
+    {
+      "title": "ما مدى وضوح شرح هذا المعلم لمادة الدرس؟",
+      "titleEn": "How clearly does this teacher explain the class material?"
+    },
+    {
+      "title": "إلى أي مدى تفهم المادة التي يدرّسها هذا المعلم؟",
+      "titleEn": "How well do you understand the material that this teacher teaches?"
+    },
+    {
+      "title": "هل ترى أن هذا المعلم يشرح بسرعة كبيرة أم ببطء شديد أم بسرعة مناسبة؟",
+      "titleEn": "Do you think this teacher teaches too fast, too show, or about the right speed?"
+    },
+    {
+      "title": "ما مدى تنظيم هذا المعلم في الحصة؟",
+      "titleEn": "How organized is this teacher for class?"
+    },
+    {
+      "title": "ما مدى حماس هذا المعلم لتدريس هذه المادة في رأيك؟",
+      "titleEn": "How excited do you think this teacher is to teach this class?"
+    },
+    {
+      "title": "إلى أي مدى يهتم هذا المعلم بتعلّمك؟",
+      "titleEn": "How much does this teacher care that you are learning?"
+    },
+    {
+      "title": "ما مقدار التشجيع الذي يقدّمه هذا المعلم للطلاب؟",
+      "titleEn": "How much encouragement does this teacher offer to students?"
+    },
+    {
+      "title": "إلى أي مدى تعتقد أن هذا المعلم يهتم بك؟",
+      "titleEn": "How much do you think this teacher cares about you?"
+    },
+    {
+      "title": "إلى أي مدى تعتقد أن هذا المعلم يحترمك؟",
+      "titleEn": "How much do you think this teacher respects you?"
+    },
+    {
+      "title": "ما مقدار احترام هذا المعلم في رأيك للطلاب من خلفيات مختلفة (الأعراق والثقافات والأديان والجنس وغيرها)؟",
+      "titleEn": "How much respect do you think this teacher has for students of different backgrounds (different races, cultures, religions, genders, etc)?"
+    },
+    {
+      "title": "إلى أي مدى يشجّع هذا المعلم الطلاب على التفكير المستقل؟",
+      "titleEn": "How much does this teacher encourage students to think for themselves?"
+    },
+    {
+      "title": "ما مدى ارتياحك لطرح الأسئلة على هذا المعلم؟",
+      "titleEn": "How comfortable do you feel asking this teacher questions?"
+    },
+    {
+      "title": "ما مدى سهولة أو صعوبة الحصول على مساعدة هذا المعلم خارج الحصة؟",
+      "titleEn": "How easy or difficult is it to get help from this teacher outside of class?"
+    },
+    {
+      "title": "إلى أي مدى تساعدك الواجبات المنزلية على فهم مادة الدرس؟",
+      "titleEn": "How much do the homework assignments help you understand the class material?"
+    },
+    {
+      "title": "ما مدى عدالة هذا المعلم في تصحيح الواجبات المنزلية؟",
+      "titleEn": "How fairly does this teacher grade homework assignments?"
+    },
+    {
+      "title": "ما مدى سرعة هذا المعلم في تصحيح الواجبات المنزلية وإعادتها؟",
+      "titleEn": "How quickly does this teacher grade and return homework assignments?"
+    },
+    {
+      "title": "ما مدى سهولة أو صعوبة معرفة درجتك في مادة هذا المعلم؟",
+      "titleEn": "How easy or difficult is it for you to find out your grade in this teacher’s class?"
+    },
+    {
+      "title": "كم من الوقت تقضي في المتوسط على واجبات هذه المادة كل ليلة؟",
+      "titleEn": "On average, how much time do you spend on homework for this class each night?"
+    },
+    {
+      "title": "هل هناك جوانب أجاد فيها هذا المعلم؟ وهل هناك جوانب يمكنه تحسينها؟",
+      "titleEn": "Are there any areas where this teacher did very well? Are there any areas where this teacher could improve?"
+    },
+    {
+      "title": "ما اسمك؟ (اختياري)",
+      "titleEn": "What is your name? (Optional)"
+    },
+    {
+      "title": "في أي صف دراسي أنت؟ (اختياري)",
+      "titleEn": "What grade are you in? (Optional)"
+    },
+    {
+      "title": "عن أي معلم أجبت في هذا الاستبيان؟ (اختياري)",
+      "titleEn": "What teacher did you take this survey about? (Optional)"
+    },
+    {
+      "title": "عن أي مادة أجبت في هذا الاستبيان؟ (اختياري)",
+      "titleEn": "What class did you take this survey about? (Optional)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

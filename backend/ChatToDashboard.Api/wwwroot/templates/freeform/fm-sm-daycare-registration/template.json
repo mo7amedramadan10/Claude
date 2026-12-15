@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-daycare-registration",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج التسجيل في دار الحضانة",
+  "nameEn": "Daycare registration form",
+  "description": "نموذج «نموذج التسجيل في دار الحضانة» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في دار الحضانة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Daycare registration form” form in the Jeem design (10 questions); every submission is saved as a record in “daycare_registration_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الطفل",
+      "titleEn": "Child’s Name"
+    },
+    {
+      "title": "عمر الطفل",
+      "titleEn": "Child's age"
+    },
+    {
+      "title": "اسم ولي الأمر",
+      "titleEn": "Parent/Guardian Name"
+    },
+    {
+      "title": "البريد الإلكتروني لولي الأمر",
+      "titleEn": "Parent/Guardian Email"
+    },
+    {
+      "title": "هاتف ولي الأمر",
+      "titleEn": "Parent/Guardian Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "ساعات الرعاية المطلوبة",
+      "titleEn": "Hours of child care required"
+    },
+    {
+      "title": "أيام الأسبوع المطلوبة للرعاية (اختر كل ما ينطبق)",
+      "titleEn": "Days of the week childcare required (Select all that apply)"
+    },
+    {
+      "title": "ما أنواع الحساسية لدى طفلك، إن وُجدت؟",
+      "titleEn": "What allergies does your child have, if any?"
+    },
+    {
+      "title": "ما الأدوية التي يحتاج طفلك إلى تناولها، وفي أي وقت، إن وُجدت؟",
+      "titleEn": "What medication does your child need to take, and at what time, if any?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

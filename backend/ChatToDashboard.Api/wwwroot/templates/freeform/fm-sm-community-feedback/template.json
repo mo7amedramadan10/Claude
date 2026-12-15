@@ -1,0 +1,30 @@
+{
+  "key": "fm-sm-community-feedback",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج آراء المجتمع",
+  "nameEn": "Community Feedback Template",
+  "description": "نموذج «نموذج آراء المجتمع» بتصميم جيم (4 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج آراء المجتمع» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Community Feedback Template” form in the Jeem design (4 questions); every submission is saved as a record in “community_feedback_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "إلى أي مدى تؤيد هذا التغيير أو تعارضه؟",
+      "titleEn": "How much do you support or oppose the change?"
+    },
+    {
+      "title": "متابعةً للسؤال السابق، ما سبب رأيك هذا؟",
+      "titleEn": "Following up to the previous question, why do you feel that way?"
+    },
+    {
+      "title": "كيف سمعت بهذا التغيير أول مرة؟",
+      "titleEn": "How did you first hear about the change?"
+    },
+    {
+      "title": "منذ متى تسكن في هذا المجتمع؟",
+      "titleEn": "How long have you lived in this community?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

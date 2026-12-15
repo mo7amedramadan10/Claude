@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-high-school-sports-student-feedback",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج آراء الطلاب حول الرياضة في المرحلة الثانوية",
+  "nameEn": "High School Sports - Student Feedback Template",
+  "description": "نموذج «نموذج آراء الطلاب حول الرياضة في المرحلة الثانوية» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج آراء الطلاب حول الرياضة في المرحلة الثانوية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“High School Sports - Student Feedback Template” form in the Jeem design (12 questions); every submission is saved as a record in “high_school_sports_student_feedback_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "في أي صف دراسي أنت؟",
+      "titleEn": "What grade are you in?"
+    },
+    {
+      "title": "ما معدلك التراكمي؟",
+      "titleEn": "What is your GPA?"
+    },
+    {
+      "title": "ما الرياضة التي تمارسها؟",
+      "titleEn": "What sport do you play?"
+    },
+    {
+      "title": "ما مدى صعوبة الموازنة بين مسؤولياتك الرياضية والدراسية؟",
+      "titleEn": "How difficult is it to balance your athletic and academic responsibilities?"
+    },
+    {
+      "title": "ما مقدار الضغط الذي يمارسه أولياء الأمور على الرياضيين في هذه المدرسة؟",
+      "titleEn": "How much pressure do parents put on athletes at this school?"
+    },
+    {
+      "title": "ما مدى تفهّم مدربك لمسؤولياتك الدراسية؟",
+      "titleEn": "How understanding is your coach about your academic responsibilities?"
+    },
+    {
+      "title": "ما مدى تفهّم معلميك لمسؤولياتك الرياضية؟",
+      "titleEn": "How understanding are your teachers about your athletic responsibilities?"
+    },
+    {
+      "title": "هل تولي هذه المدرسة برامجها الرياضية اهتمامًا أكثر من اللازم، أم أقل من اللازم، أم بالقدر المناسب؟",
+      "titleEn": "Does this school give too much attention to its sports programs, too little attention, or about the right amount of attention?"
+    },
+    {
+      "title": "ما أفضل ما في كونك رياضيًا في هذه المدرسة؟",
+      "titleEn": "What is the best part about being an athlete at this school?"
+    },
+    {
+      "title": "ما أسوأ ما في كونك رياضيًا في هذه المدرسة؟",
+      "titleEn": "What is the worst part about being an athlete at this school?"
+    },
+    {
+      "title": "ما الذي يمكن فعله لتحسين التجربة الرياضية في هذه المدرسة؟",
+      "titleEn": "What could be done to improve the athletic experience at this school?"
+    },
+    {
+      "title": "بوجه عام، هل أنت راضٍ أم غير راضٍ عن تجربتك الرياضية في هذه المدرسة؟",
+      "titleEn": "Overall, are you satisfied or dissatisfied with your athletic experience at this school?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

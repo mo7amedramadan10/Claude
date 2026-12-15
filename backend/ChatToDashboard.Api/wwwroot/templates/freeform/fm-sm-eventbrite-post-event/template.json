@@ -1,0 +1,42 @@
+{
+  "key": "fm-sm-eventbrite-post-event",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "تقييم ما بعد الفعالية",
+  "nameEn": "Post-event Feedback",
+  "description": "نموذج «تقييم ما بعد الفعالية» بتصميم جيم (7 أسئلة)؛ كل إرسال يُحفظ سجلًا في «تقييم ما بعد الفعالية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Post-event Feedback” form in the Jeem design (7 questions); every submission is saved as a record in “eventbrite_post_event_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى احتمال أن توصي بالفعالية لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend the event to a friend or colleague?"
+    },
+    {
+      "title": "ما مدى تنظيم الفعالية؟",
+      "titleEn": "How organized was the event?"
+    },
+    {
+      "title": "ما مدى لطف فريق العمل في الفعالية؟",
+      "titleEn": "How friendly was the staff at the event?"
+    },
+    {
+      "title": "ما مدى تعاون فريق العمل في الفعالية؟",
+      "titleEn": "How helpful was the staff at the event?"
+    },
+    {
+      "title": "هل كانت مدة الفعالية طويلة جدًا أم قصيرة جدًا أم مناسبة؟",
+      "titleEn": "Was the event length too long, too short or about right?"
+    },
+    {
+      "title": "ما الذي أعجبك في الفعالية؟",
+      "titleEn": "What did you like about the event?"
+    },
+    {
+      "title": "ما الذي لم يعجبك في الفعالية؟",
+      "titleEn": "What did you dislike about the event?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

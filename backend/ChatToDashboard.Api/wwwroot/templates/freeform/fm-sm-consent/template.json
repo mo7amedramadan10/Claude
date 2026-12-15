@@ -1,0 +1,26 @@
+{
+  "key": "fm-sm-consent",
+  "kind": "design",
+  "category": "forms",
+  "group": "consent",
+  "icon": "✅",
+  "name": "نموذج موافقة",
+  "nameEn": "Consent Form",
+  "description": "نموذج «نموذج موافقة» بتصميم جيم (3 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج موافقة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Consent Form” form in the Jeem design (3 questions); every submission is saved as a record in “consent_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "أوافق على هذا النشاط/الإجراء.",
+      "titleEn": "I consent to this activity/procedure."
+    },
+    {
+      "title": "أدخل التاريخ",
+      "titleEn": "Enter date"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

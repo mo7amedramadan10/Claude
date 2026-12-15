@@ -1,0 +1,114 @@
+{
+  "key": "fm-sm-accident-report-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج الإبلاغ عن حادث",
+  "nameEn": "Incident Report Form",
+  "description": "نموذج «نموذج الإبلاغ عن حادث» بتصميم جيم (25 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج الإبلاغ عن حادث» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Incident Report Form” form in the Jeem design (25 questions); every submission is saved as a record in “accident_report_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "تاريخ الحادث:",
+      "titleEn": "Incident Date:"
+    },
+    {
+      "title": "مقدّم البلاغ:",
+      "titleEn": "Reported By:"
+    },
+    {
+      "title": "رقم هاتف مقدّم البلاغ:",
+      "titleEn": "Reporter Phone Number:"
+    },
+    {
+      "title": "البريد الإلكتروني لمقدّم البلاغ:",
+      "titleEn": "Reporter Email:"
+    },
+    {
+      "title": "الموقع:",
+      "titleEn": "Location:"
+    },
+    {
+      "title": "يرجى وصف الحادث:",
+      "titleEn": "Please describe the incident:"
+    },
+    {
+      "title": "هل أصيب أحد؟",
+      "titleEn": "Was anyone injured?"
+    },
+    {
+      "title": "هل تم الاتصال بالشرطة؟",
+      "titleEn": "Were the police called?"
+    },
+    {
+      "title": "هل قُدّم بلاغ للشرطة؟",
+      "titleEn": "Was a police report filed?"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "الدور في الحادث:",
+      "titleEn": "Role in incident:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email address:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "الدور في الحادث:",
+      "titleEn": "Role in incident:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email address:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "الدور في الحادث:",
+      "titleEn": "Role in incident:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email address:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "يرجى إدراج اسم أي شهود آخرين على الحادث وبيانات التواصل معهم:",
+      "titleEn": "Please include the name and contact information for any additional witnesses to the incident:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

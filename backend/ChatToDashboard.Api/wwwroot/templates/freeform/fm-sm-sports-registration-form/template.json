@@ -1,0 +1,66 @@
+{
+  "key": "fm-sm-sports-registration-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "registration",
+  "icon": "📝",
+  "name": "نموذج التسجيل الرياضي",
+  "nameEn": "Sports Registration Form",
+  "description": "نموذج «نموذج التسجيل الرياضي» بتصميم جيم (13 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل الرياضي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Sports Registration Form” form in the Jeem design (13 questions); every submission is saved as a record in “sports_registration_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم اللاعب:",
+      "titleEn": "Player name:"
+    },
+    {
+      "title": "تاريخ الميلاد:",
+      "titleEn": "Date of birth:"
+    },
+    {
+      "title": "الجنس:",
+      "titleEn": "Gender:"
+    },
+    {
+      "title": "الصف الدراسي الحالي:",
+      "titleEn": "Current grade:"
+    },
+    {
+      "title": "الرياضة:",
+      "titleEn": "Sport:"
+    },
+    {
+      "title": "سنوات الخبرة:",
+      "titleEn": "Years of experience:"
+    },
+    {
+      "title": "المركز (المراكز) الذي يلعب فيه:",
+      "titleEn": "Position(s) played:"
+    },
+    {
+      "title": "يُرجى ذكر أي إصابات أو مشكلات صحية أو قيود على النشاط:",
+      "titleEn": "Please list any injuries, health issues, or activity limitations:"
+    },
+    {
+      "title": "اسم ولي الأمر 1:",
+      "titleEn": "Parent/Guardian 1 name:"
+    },
+    {
+      "title": "اسم ولي الأمر 2:",
+      "titleEn": "Parent/Guardian 2 name:"
+    },
+    {
+      "title": "البريد الإلكتروني لجهة التواصل الأساسية:",
+      "titleEn": "Primary contact email:"
+    },
+    {
+      "title": "رقم هاتف جهة التواصل الأساسية:",
+      "titleEn": "Primary contact phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

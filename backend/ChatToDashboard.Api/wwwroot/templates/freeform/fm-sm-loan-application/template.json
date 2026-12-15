@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-loan-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج طلب قرض",
+  "nameEn": "Loan Application Form",
+  "description": "نموذج «نموذج طلب قرض» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب قرض» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Loan Application Form” form in the Jeem design (11 questions); every submission is saved as a record in “loan_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "مبلغ القرض المطلوب",
+      "titleEn": "Desired loan amount"
+    },
+    {
+      "title": "الدخل السنوي",
+      "titleEn": "Annual Income"
+    },
+    {
+      "title": "إجمالي الدخل الشهري",
+      "titleEn": "Gross monthly income"
+    },
+    {
+      "title": "فيمَ ستستخدم هذا القرض؟",
+      "titleEn": "What will this loan be used for?"
+    },
+    {
+      "title": "جهة العمل الحالية",
+      "titleEn": "Current employer"
+    },
+    {
+      "title": "المهنة",
+      "titleEn": "Occupation"
+    },
+    {
+      "title": "أوافق على الشروط والأحكام هنا",
+      "titleEn": "I agree to the Terms and Conditions here"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

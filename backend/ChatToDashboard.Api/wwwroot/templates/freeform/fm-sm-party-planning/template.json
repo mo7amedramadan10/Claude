@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-party-planning",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "نموذج التخطيط لحفلة",
+  "nameEn": "Party Planning Template",
+  "description": "نموذج «نموذج التخطيط لحفلة» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التخطيط لحفلة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Party Planning Template” form in the Jeem design (9 questions); every submission is saved as a record in “party_planning_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما اسمك؟",
+      "titleEn": "What is your name?"
+    },
+    {
+      "title": "هل ستحضر الفعالية؟",
+      "titleEn": "Will you be attending the event?"
+    },
+    {
+      "title": "إن لم تتمكن من الحضور في الموعد المحدد، ما التاريخ الأنسب لك؟",
+      "titleEn": "If you aren't able to come on the set date, what date would work best for you?"
+    },
+    {
+      "title": "هل تنوي البقاء طوال الفعالية؟",
+      "titleEn": "Are you planning to stay for the whole event?"
+    },
+    {
+      "title": "هل رتّبت وسيلة النقل من الفعالية وإليها؟",
+      "titleEn": "Have you arranged transportation to and from the event?"
+    },
+    {
+      "title": "هل تحتاج إلى إقامة ليلية بعد الفعالية؟",
+      "titleEn": "Are you in need of overnight accommodation after the event?"
+    },
+    {
+      "title": "كم عدد الضيوف الذين سيحضرون، بمن فيهم أنت؟",
+      "titleEn": "How many guests, including yourself, will be attending?"
+    },
+    {
+      "title": "هل تنوي إحضار أي من الأصناف المذكورة أدناه؟",
+      "titleEn": "Are you planning to bring any of the items listed below?"
+    },
+    {
+      "title": "هل لديك أي أفكار أو اقتراحات للفعالية؟",
+      "titleEn": "Do you have any ideas or suggestions for the event?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

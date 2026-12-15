@@ -1,0 +1,74 @@
+{
+  "key": "fm-sm-summer-camp-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج التسجيل في المخيم الصيفي",
+  "nameEn": "Summer Camp Application Form",
+  "description": "نموذج «نموذج التسجيل في المخيم الصيفي» بتصميم جيم (15 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في المخيم الصيفي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Summer Camp Application Form” form in the Jeem design (15 questions); every submission is saved as a record in “summer_camp_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما المخيم الذي تهتم به؟",
+      "titleEn": "Which camp are you interested in?"
+    },
+    {
+      "title": "ما الفترة التي تهتم بها؟",
+      "titleEn": "Which session are you interested in?"
+    },
+    {
+      "title": "اسم المشارك",
+      "titleEn": "Camper Name"
+    },
+    {
+      "title": "الفئة العمرية للمشارك",
+      "titleEn": "Camper Age Group"
+    },
+    {
+      "title": "اسم ولي الأمر",
+      "titleEn": "Parent/Guardian Name"
+    },
+    {
+      "title": "البريد الإلكتروني لولي الأمر",
+      "titleEn": "Parent/Guardian Email"
+    },
+    {
+      "title": "رقم هاتف ولي الأمر",
+      "titleEn": "Parent/Guardian Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "ما أنواع الحساسية لدى المشارك، إن وُجدت؟",
+      "titleEn": "What allergies does your camper have, if any?"
+    },
+    {
+      "title": "ما الأدوية التي يحتاج المشارك إلى تناولها، وفي أي وقت، إن وُجدت؟",
+      "titleEn": "What medication does your camper need to take, and at what time, if any?"
+    },
+    {
+      "title": "مقاس قميص المشارك",
+      "titleEn": "Camper T-Shirt Size"
+    },
+    {
+      "title": "جهة الاتصال في حالات الطوارئ",
+      "titleEn": "Emergency Contact"
+    },
+    {
+      "title": "البريد الإلكتروني لجهة الاتصال في الطوارئ",
+      "titleEn": "Emergency Contact Email"
+    },
+    {
+      "title": "رقم هاتف جهة الاتصال في الطوارئ",
+      "titleEn": "Emergency Contact Phone"
+    },
+    {
+      "title": "هل هذا الشخص مخوّل باستلام طفلك في حالات الطوارئ؟",
+      "titleEn": "Is this person authorized to pick up your child in the event of an emergency?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,86 @@
+{
+  "key": "fm-sm-travel-consent",
+  "kind": "design",
+  "category": "forms",
+  "group": "consent",
+  "icon": "✅",
+  "name": "نموذج الموافقة على سفر القاصرين",
+  "nameEn": "Travel Consent Form (For Minors)",
+  "description": "نموذج «نموذج الموافقة على سفر القاصرين» بتصميم جيم (18 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج الموافقة على سفر القاصرين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Travel Consent Form (For Minors)” form in the Jeem design (18 questions); every submission is saved as a record in “travel_consent_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "اسم الطفل:",
+      "titleEn": "Child name:"
+    },
+    {
+      "title": "تاريخ ميلاد الطفل:",
+      "titleEn": "Child date of birth:"
+    },
+    {
+      "title": "مدينة ميلاد الطفل:",
+      "titleEn": "Child city of birth:"
+    },
+    {
+      "title": "رقم جواز سفر الطفل:",
+      "titleEn": "Child passport number:"
+    },
+    {
+      "title": "دولة إصدار الجواز:",
+      "titleEn": "Passport country of issuance:"
+    },
+    {
+      "title": "تاريخ إصدار الجواز:",
+      "titleEn": "Passport date of issuance:"
+    },
+    {
+      "title": "تاريخ انتهاء الجواز:",
+      "titleEn": "Passport expiration date:"
+    },
+    {
+      "title": "الجهة المنظِّمة للسفر:",
+      "titleEn": "Travel organization:"
+    },
+    {
+      "title": "تاريخ بدء السفر:",
+      "titleEn": "Travel start date:"
+    },
+    {
+      "title": "تاريخ انتهاء السفر:",
+      "titleEn": "Travel end date:"
+    },
+    {
+      "title": "وجهة (وجهات) السفر:",
+      "titleEn": "Travel location(s):"
+    },
+    {
+      "title": "أضف هنا أي معلومات أو تفاصيل إضافية عن الرحلة.",
+      "titleEn": "Add additional information or details about the trip here."
+    },
+    {
+      "title": "تفويض السفر:",
+      "titleEn": "Travel authorization:"
+    },
+    {
+      "title": "توقيع ولي الأمر:",
+      "titleEn": "Parent signature:"
+    },
+    {
+      "title": "أقرّ بأن كتابة اسمي أعلاه تُعدّ توقيعًا رقميًا مني.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,70 @@
+{
+  "key": "fm-sm-notary",
+  "kind": "design",
+  "category": "forms",
+  "group": "consent",
+  "icon": "✅",
+  "name": "نموذج التوثيق",
+  "nameEn": "Notary Form",
+  "description": "نموذج «نموذج التوثيق» بتصميم جيم (14 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التوثيق» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Notary Form” form in the Jeem design (14 questions); every submission is saved as a record in “notary_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "المكان:",
+      "titleEn": "Location:"
+    },
+    {
+      "title": "التاريخ:",
+      "titleEn": "Date:"
+    },
+    {
+      "title": "وصف المستند:",
+      "titleEn": "Document description:"
+    },
+    {
+      "title": "اسم الموقّع:",
+      "titleEn": "Name of signer:"
+    },
+    {
+      "title": "التوقيع:",
+      "titleEn": "Signature:"
+    },
+    {
+      "title": "أُقرّ بأن إدخال اسمي أعلاه يُعدّ توقيعًا رقميًا.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    },
+    {
+      "title": "إقرارات الموثّق:",
+      "titleEn": "Notary acknowledgements:"
+    },
+    {
+      "title": "نوع الهوية:",
+      "titleEn": "Identification type:"
+    },
+    {
+      "title": "اسم الموثّق:",
+      "titleEn": "Notary name:"
+    },
+    {
+      "title": "توقيع الموثّق:",
+      "titleEn": "Notary signature:"
+    },
+    {
+      "title": "أُقرّ بأن إدخال اسمي أعلاه يُعدّ توقيعًا رقميًا.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    },
+    {
+      "title": "رقم ترخيص الموثّق:",
+      "titleEn": "Notary public commission number:"
+    },
+    {
+      "title": "تاريخ انتهاء ترخيص الموثّق:",
+      "titleEn": "Notary commission expiration date:"
+    },
+    {
+      "title": "الختم الرسمي للموثّق:",
+      "titleEn": "Notary official seal:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

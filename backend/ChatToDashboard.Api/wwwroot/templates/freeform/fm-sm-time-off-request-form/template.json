@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-time-off-request-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج طلب إجازة",
+  "nameEn": "Time Off Request Form",
+  "description": "نموذج «نموذج طلب إجازة» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب إجازة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Time Off Request Form” form in the Jeem design (12 questions); every submission is saved as a record in “time_off_request_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Employee Name:"
+    },
+    {
+      "title": "رقم هاتف الموظف:",
+      "titleEn": "Employee Phone Number:"
+    },
+    {
+      "title": "البريد الإلكتروني للموظف:",
+      "titleEn": "Employee Email:"
+    },
+    {
+      "title": "اسم المدير:",
+      "titleEn": "Manager Name:"
+    },
+    {
+      "title": "رقم هاتف المدير:",
+      "titleEn": "Manager Phone Number:"
+    },
+    {
+      "title": "البريد الإلكتروني للمدير:",
+      "titleEn": "Manager Email:"
+    },
+    {
+      "title": "الإدارة:",
+      "titleEn": "Department:"
+    },
+    {
+      "title": "تاريخ الطلب:",
+      "titleEn": "Date of Request:"
+    },
+    {
+      "title": "تاريخ بدء الإجازة المطلوبة:",
+      "titleEn": "Requested leave start date:"
+    },
+    {
+      "title": "تاريخ العودة المطلوب:",
+      "titleEn": "Requested return date:"
+    },
+    {
+      "title": "نوع الإجازة المطلوبة:",
+      "titleEn": "Type of leave requested:"
+    },
+    {
+      "title": "توضيح نوع الإجازة:",
+      "titleEn": "Type of leave explanation:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

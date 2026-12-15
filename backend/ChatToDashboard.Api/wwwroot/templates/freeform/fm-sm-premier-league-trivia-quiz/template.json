@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-premier-league-trivia-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "مسابقة الدوري الإنجليزي الممتاز",
+  "nameEn": "Premier League Quiz",
+  "description": "نموذج «مسابقة الدوري الإنجليزي الممتاز» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «مسابقة الدوري الإنجليزي الممتاز» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Premier League Quiz” form in the Jeem design (10 questions); every submission is saved as a record in “premier_league_trivia_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "كم ناديًا شارك في الموسم الافتتاحي للدوري الإنجليزي الممتاز؟",
+      "titleEn": "How many clubs competed in the inaugural Premier League season?"
+    },
+    {
+      "title": "أي هذه الفرق هبط من الدوري الإنجليزي الممتاز أكثر عدد من المرات؟",
+      "titleEn": "Which of these teams has been relegated from the Premier League the most times?"
+    },
+    {
+      "title": "أي فريق كان لديه أصغر تشكيلة سنًّا في بداية موسم 2019-2020؟",
+      "titleEn": "Which team had the youngest squad at the start of the 2019-2020 season?"
+    },
+    {
+      "title": "أي لاعب خاض أكبر عدد من المباريات في الدوري الإنجليزي الممتاز بواقع 653 مباراة؟",
+      "titleEn": "Which player, with 653 games, has made the most Premier League appearances?"
+    },
+    {
+      "title": "عُرفت نوبات غضب أليكس فيرغسون الحادة بمعاملة ________؟",
+      "titleEn": "Alex Ferguson’s intense outbursts were known as the ________ treatment?"
+    },
+    {
+      "title": "من يحمل الرقم القياسي لأكثر الأهداف المسجلة بعد الدخول بديلًا في الدوري الإنجليزي الممتاز برصيد 24 هدفًا؟",
+      "titleEn": "With 24 goals, who holds the record for most goals scored after coming on as a substitute in the Premier League?"
+    },
+    {
+      "title": "في عام 2016، في كم مباراة متتالية سجّل جيمي فاردي ليحطم الرقم القياسي للدوري الإنجليزي الممتاز؟",
+      "titleEn": "In 2016, in how many consecutive games did Jamie Vardy score to break the Premier League record?"
+    },
+    {
+      "title": "من لعب لأكبر عدد من أندية الدوري الإنجليزي الممتاز بظهوره مع 8 فرق مختلفة؟",
+      "titleEn": "Appearing for 8 different teams, who has played for the most Premier League clubs?"
+    },
+    {
+      "title": "أي فريق استقبل أكبر عدد من الأهداف في الدوري الإنجليزي الممتاز؟",
+      "titleEn": "Which team has conceded the most goals in the Premier League?"
+    },
+    {
+      "title": "في أغسطس 1997 سجّل لاعب واحد أفضل 3 أهداف في الشهر، منها هدفان في مباراة واحدة. من هو؟",
+      "titleEn": "In August 1997 one player had the top 3 goals of the month, 2 from 1 game. Who was it?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-employee-onboarding-checklist",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج قائمة تهيئة الموظف الجديد",
+  "nameEn": "New Employee Onboarding Checklist Form",
+  "description": "نموذج «نموذج قائمة تهيئة الموظف الجديد» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج قائمة تهيئة الموظف الجديد» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“New Employee Onboarding Checklist Form” form in the Jeem design (9 questions); every submission is saved as a record in “employee_onboarding_checklist_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف",
+      "titleEn": "Employee Name"
+    },
+    {
+      "title": "البريد الإلكتروني المفضل",
+      "titleEn": "Preferred Email"
+    },
+    {
+      "title": "اسم المشرف",
+      "titleEn": "Supervisor Name"
+    },
+    {
+      "title": "البريد الإلكتروني للمشرف",
+      "titleEn": "Supervisor Email"
+    },
+    {
+      "title": "تاريخ المباشرة:",
+      "titleEn": "Start Date:"
+    },
+    {
+      "title": "القسم",
+      "titleEn": "Department"
+    },
+    {
+      "title": "الأجهزة المسلَّمة",
+      "titleEn": "Hardware Distributed"
+    },
+    {
+      "title": "البرامج المثبَّتة",
+      "titleEn": "Software Installed"
+    },
+    {
+      "title": "أتمّ التهيئة",
+      "titleEn": "Onboarding Completed by"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,30 @@
+{
+  "key": "fm-sm-timesheet",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج سجل ساعات العمل",
+  "nameEn": "Timesheet Template",
+  "description": "نموذج «نموذج سجل ساعات العمل» بتصميم جيم (4 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج سجل ساعات العمل» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Timesheet Template” form in the Jeem design (4 questions); every submission is saved as a record in “timesheet_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف",
+      "titleEn": "Employee Name"
+    },
+    {
+      "title": "اسم المشروع",
+      "titleEn": "Project Name"
+    },
+    {
+      "title": "تاريخ اليوم",
+      "titleEn": "Today’s date"
+    },
+    {
+      "title": "يُرجى إدخال ساعات عملك:",
+      "titleEn": "Please enter your time at work:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

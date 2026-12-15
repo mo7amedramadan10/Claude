@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-church-membership",
+  "kind": "design",
+  "category": "forms",
+  "group": "registration",
+  "icon": "📝",
+  "name": "نموذج طلب العضوية",
+  "nameEn": "Church Membership Form",
+  "description": "نموذج «نموذج طلب العضوية» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب العضوية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Church Membership Form” form in the Jeem design (9 questions); every submission is saved as a record in “church_membership_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone number"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "الهوية الجنسية",
+      "titleEn": "Gender Identity"
+    },
+    {
+      "title": "هل سبق لك الانضمام إلى عضوية كنيسة؟",
+      "titleEn": "Have you ever been a member of a church before?"
+    },
+    {
+      "title": "هل سبق لك أن تعمّدت؟",
+      "titleEn": "Have you ever been baptized before?"
+    },
+    {
+      "title": "إن كانت الإجابة نعم، فمتى؟",
+      "titleEn": "If so, when?"
+    },
+    {
+      "title": "يرجى ذكر أي مواهب أو قدرات أو مهارات تود مشاركتها معنا.",
+      "titleEn": "Please specify any gifts, talents or skills that you'd like to share with our church."
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

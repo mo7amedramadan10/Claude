@@ -1,0 +1,42 @@
+{
+  "key": "fm-sm-employee-award-nomination-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج الترشيح لجائزة الموظفين",
+  "nameEn": "Employee Award Nomination Form",
+  "description": "نموذج «نموذج الترشيح لجائزة الموظفين» بتصميم جيم (7 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج الترشيح لجائزة الموظفين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employee Award Nomination Form” form in the Jeem design (7 questions); every submission is saved as a record in “employee_award_nomination_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "يرجى إدخال اسم الموظف الذي ترشّحه:",
+      "titleEn": "Please enter the name of the employee you are nominating:"
+    },
+    {
+      "title": "ما المسمى الوظيفي لهذا الموظف؟",
+      "titleEn": "What is this employee’s job title?"
+    },
+    {
+      "title": "في أي إدارة يعمل هذا الموظف؟",
+      "titleEn": "In which department does this employee work?"
+    },
+    {
+      "title": "يرجى اختيار فئة الجائزة التي ترشّح لها هذا الموظف.",
+      "titleEn": "Please select the award category for which you are nominating this employee."
+    },
+    {
+      "title": "يرجى توضيح سبب ترشيحك هذا الموظف لهذه الجائزة تحديدًا، مع ذكر أمثلة مفصّلة.",
+      "titleEn": "Please describe the reason you are nominating this employee for this specific award. Include detailed examples."
+    },
+    {
+      "title": "اسمك:",
+      "titleEn": "Your name:"
+    },
+    {
+      "title": "بريدك الإلكتروني:",
+      "titleEn": "Your email:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

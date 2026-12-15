@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-scholarship-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج طلب منحة دراسية",
+  "nameEn": "Scholarship Application Form",
+  "description": "نموذج «نموذج طلب منحة دراسية» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب منحة دراسية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Scholarship Application Form” form in the Jeem design (9 questions); every submission is saved as a record in “scholarship_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "بيانات الجامعة",
+      "titleEn": "School Information"
+    },
+    {
+      "title": "هل حصلت على قبول؟",
+      "titleEn": "Have you been accepted?"
+    },
+    {
+      "title": "المعلومات الأكاديمية",
+      "titleEn": "Academic Information"
+    },
+    {
+      "title": "المقال",
+      "titleEn": "Essay"
+    },
+    {
+      "title": "أؤكد أن المعلومات الواردة في هذا الطلب صحيحة على حد علمي",
+      "titleEn": "I confirm that the information in this application is accurate to the best of my knowledge"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

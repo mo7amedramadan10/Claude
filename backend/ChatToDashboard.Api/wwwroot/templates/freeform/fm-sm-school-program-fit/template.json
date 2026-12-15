@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-school-program-fit",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "استبيان ملاءمة البرنامج المدرسي",
+  "nameEn": "School Program Fit Template",
+  "description": "نموذج «استبيان ملاءمة البرنامج المدرسي» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «استبيان ملاءمة البرنامج المدرسي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“School Program Fit Template” form in the Jeem design (8 questions); every submission is saved as a record in “school_program_fit_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "إلى أي مدى تتوافق الأنشطة التي تقدمها مدرسة طفلك مع اهتماماته؟",
+      "titleEn": "How well do the activities offered at your child's school match his or her interests?"
+    },
+    {
+      "title": "إلى أي مدى تتوافق أساليب تدريس معلمي طفلك مع أسلوب تعلّمه؟",
+      "titleEn": "How well do the teaching styles of your child's teachers match your child's learning style?"
+    },
+    {
+      "title": "إلى أي مدى يناسب النهج العام للانضباط في مدرسة طفلك طفلَك؟",
+      "titleEn": "At your child's school, how well does the overall approach to discipline work for your child?"
+    },
+    {
+      "title": "ما مدى شعور طفلك بالانتماء إلى مدرسته؟",
+      "titleEn": "How much of a sense of belonging does your child feel at his or her school?"
+    },
+    {
+      "title": "ما مدى ارتياح طفلك لطلب المساعدة من الكبار في المدرسة؟",
+      "titleEn": "How comfortable is your child in asking for help from school adults?"
+    },
+    {
+      "title": "إلى أي مدى ترى أن مدرسة طفلك تهيّئه للعام الدراسي القادم؟",
+      "titleEn": "How well do you feel your child's school is preparing him or her for his or her next academic year?"
+    },
+    {
+      "title": "بالنظر إلى الخلفية الثقافية لطفلك، ما مدى ملاءمة مدرسته له؟",
+      "titleEn": "Given your child's cultural background, how good a fit is his or her school?"
+    },
+    {
+      "title": "إلى أي مدى تناسب أساليب المدرسة في تقييم التعلّم طفلَك؟",
+      "titleEn": "How well do the school's ways of evaluating learning work for your child?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

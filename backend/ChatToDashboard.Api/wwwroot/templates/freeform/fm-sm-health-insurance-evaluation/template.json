@@ -1,0 +1,66 @@
+{
+  "key": "fm-sm-health-insurance-evaluation",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج تقييم التأمين الصحي",
+  "nameEn": "Health Insurance Evaluation Template",
+  "description": "نموذج «نموذج تقييم التأمين الصحي» بتصميم جيم (13 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج تقييم التأمين الصحي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Health Insurance Evaluation Template” form in the Jeem design (13 questions); every submission is saved as a record in “health_insurance_evaluation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى سهولة العثور على طبيب في منطقتك مشمول بخطتك التأمينية؟",
+      "titleEn": "How easy is it to find a doctor in your area who participates in your health plan?"
+    },
+    {
+      "title": "ما مدى رضاك عن خيارات الأطباء المتاحة في خطتك التأمينية؟",
+      "titleEn": "How happy are you with the choice of doctors you have with your health plan?"
+    },
+    {
+      "title": "ما مدى سهولة تقديم مطالبة لدينا؟",
+      "titleEn": "How easy is it to file a claim with us?"
+    },
+    {
+      "title": "ما مدى سرعة معالجتنا لمطالباتك؟",
+      "titleEn": "How quickly are your claims resolved by us?"
+    },
+    {
+      "title": "إن سبق لك تقديم مطالبة لدينا، فما مدى رضاك عن نتيجتها؟",
+      "titleEn": "If you filed a claim with us, how happy are you with the outcome?"
+    },
+    {
+      "title": "ما مدى ودّية موظفي شركتنا؟",
+      "titleEn": "How friendly are the employees at our company?"
+    },
+    {
+      "title": "ما مدى إلمام موظفي شركتنا ومعرفتهم؟",
+      "titleEn": "How knowledgeable are the employees at our company?"
+    },
+    {
+      "title": "ما مدى احترافية موظفي شركتنا؟",
+      "titleEn": "How professional are the employees at our company?"
+    },
+    {
+      "title": "ما مدى تعاون موظفي شركتنا؟",
+      "titleEn": "How helpful are the employees at our company?"
+    },
+    {
+      "title": "ما مدى معقولية أسعار التأمين الصحي لدى شركتنا بالنسبة إليك؟",
+      "titleEn": "How reasonable are our company's rates for health insurance for you?"
+    },
+    {
+      "title": "ما مدى احتمال أن توصي بشركة التأمين الصحي هذه لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend this health insurance company to a friend or colleague?"
+    },
+    {
+      "title": "هل أنت راضٍ عن الخدمة التي تتلقاها منا، أم لا راضٍ ولا غير راضٍ، أم غير راضٍ عنها؟",
+      "titleEn": "Are you satisfied with the service you receive from us, neither satisfied nor dissatisfied with it, or dissatisfied with it?"
+    },
+    {
+      "title": "هل لديك أي ملاحظات أو أسئلة أو مخاوف أخرى؟",
+      "titleEn": "Do you have any other comments, questions, or concerns?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

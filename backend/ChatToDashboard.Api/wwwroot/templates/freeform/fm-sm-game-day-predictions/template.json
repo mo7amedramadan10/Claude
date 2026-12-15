@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-game-day-predictions",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "نموذج توقعات يوم المباراة",
+  "nameEn": "Game Day Prediction Template",
+  "description": "نموذج «نموذج توقعات يوم المباراة» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج توقعات يوم المباراة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Game Day Prediction Template” form in the Jeem design (10 questions); every submission is saved as a record in “game_day_predictions_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أي فريق تتوقع أن يفوز بالقرعة؟",
+      "titleEn": "Which team do you think will win the coin toss?"
+    },
+    {
+      "title": "أي فريق تتوقع أن يسجّل أول هدف (تاتشداون)؟",
+      "titleEn": "Which team do you think will score the first touchdown?"
+    },
+    {
+      "title": "أي فريق سيحقق ياردات اندفاع أكثر؟",
+      "titleEn": "Which team will have more rushing yards?"
+    },
+    {
+      "title": "أي فريق تتوقع أن يحقق اعتراضات أكثر؟",
+      "titleEn": "Which team do you think will have more interceptions?"
+    },
+    {
+      "title": "هل تتوقع تسجيل نقطتي أمان (سيفتي)؟",
+      "titleEn": "Do you think there will be a safety?"
+    },
+    {
+      "title": "أي فريق تتوقع أن يحاول تحويل النقطتين؟",
+      "titleEn": "Which team do you think will try for a two-point conversion?"
+    },
+    {
+      "title": "هل تتوقع أن تمتد المباراة إلى وقت إضافي؟",
+      "titleEn": "Do you think that the game will go to overtime?"
+    },
+    {
+      "title": "مَن سيُختار أفضل لاعب في المباراة؟",
+      "titleEn": "Who will be named Most Valuable Player (MVP)?"
+    },
+    {
+      "title": "أي فريق تتوقع أن يفوز بالمباراة؟",
+      "titleEn": "Which team do you think will win the game?"
+    },
+    {
+      "title": "ما النتيجة النهائية التي تتوقعها؟",
+      "titleEn": "What do you think the final score will be?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

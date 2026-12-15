@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-workshop-registration",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "نموذج التسجيل في ورشة عمل",
+  "nameEn": "Workshop Registration Form",
+  "description": "نموذج «نموذج التسجيل في ورشة عمل» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في ورشة عمل» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Workshop Registration Form” form in the Jeem design (8 questions); every submission is saved as a record in “workshop_registration_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "الشركة/الجهة",
+      "titleEn": "Company/Organization"
+    },
+    {
+      "title": "المسمى الوظيفي",
+      "titleEn": "Job title"
+    },
+    {
+      "title": "أرسل أي أسئلة لديك عن الورشة هنا",
+      "titleEn": "Submit any questions for the workshop here"
+    },
+    {
+      "title": "كيف عرفت عن ورشتنا؟",
+      "titleEn": "How did you hear about our workshop?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

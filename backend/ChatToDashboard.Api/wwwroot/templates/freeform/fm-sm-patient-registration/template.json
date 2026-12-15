@@ -1,0 +1,130 @@
+{
+  "key": "fm-sm-patient-registration",
+  "kind": "design",
+  "category": "forms",
+  "group": "intake",
+  "icon": "📋",
+  "name": "نموذج تسجيل مريض",
+  "nameEn": "Patient Registration Form",
+  "description": "نموذج «نموذج تسجيل مريض» بتصميم جيم (29 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج تسجيل مريض» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Patient Registration Form” form in the Jeem design (29 questions); every submission is saved as a record in “patient_registration_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم المريض",
+      "titleEn": "Patient name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone number"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of Birth"
+    },
+    {
+      "title": "الجنس",
+      "titleEn": "Gender Identity"
+    },
+    {
+      "title": "طبيب الرعاية الأولية",
+      "titleEn": "Primary Care Physician (PCP)"
+    },
+    {
+      "title": "رقم هاتف طبيب الرعاية الأولية",
+      "titleEn": "Primary Care Physician (PCP) phone number"
+    },
+    {
+      "title": "هل أنتِ حامل حاليًا؟",
+      "titleEn": "Are you currently pregnant?"
+    },
+    {
+      "title": "هل لديك أي حساسية معروفة؟",
+      "titleEn": "Do you have any known allergies?"
+    },
+    {
+      "title": "هل سبق أن أجريت عملية جراحية؟",
+      "titleEn": "Have you ever had surgery?"
+    },
+    {
+      "title": "يُرجى ذكر جميع الأدوية التي تتناولها حاليًا:",
+      "titleEn": "Please list all current medications:"
+    },
+    {
+      "title": "هل أُصبت بأيٍّ من الحالات المرضية التالية؟",
+      "titleEn": "Have you experienced any of the following medical conditions?"
+    },
+    {
+      "title": "سبب تسجيل المريض",
+      "titleEn": "Reason for patient registration"
+    },
+    {
+      "title": "الصيدلية المفضلة",
+      "titleEn": "Preferred Pharmacy"
+    },
+    {
+      "title": "رقم هاتف الصيدلية",
+      "titleEn": "Pharmacy Phone Number"
+    },
+    {
+      "title": "جهة الاتصال في حالات الطوارئ",
+      "titleEn": "Emergency Contact"
+    },
+    {
+      "title": "صلة القرابة",
+      "titleEn": "Relationship"
+    },
+    {
+      "title": "رقم هاتف جهة الاتصال في حالات الطوارئ",
+      "titleEn": "Emergency Contact Phone Number"
+    },
+    {
+      "title": "شركة التأمين",
+      "titleEn": "Insurance Company"
+    },
+    {
+      "title": "رقم التأمين",
+      "titleEn": "Insurance ID"
+    },
+    {
+      "title": "اسم حامل الوثيقة",
+      "titleEn": "Policy Holder's Name"
+    },
+    {
+      "title": "الإفصاح عن المعلومات إلى:",
+      "titleEn": "Release information to:"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone number"
+    },
+    {
+      "title": "الفاكس",
+      "titleEn": "Fax"
+    },
+    {
+      "title": "أوافق على الإفصاح عن معلوماتي الطبية للشخص المذكور أعلاه:",
+      "titleEn": "I consent to the release of my medical information to the individual named above:"
+    },
+    {
+      "title": "التوقيع:",
+      "titleEn": "Signature:"
+    },
+    {
+      "title": "أُقرّ بأن إدخال اسمي أعلاه يُعدّ توقيعًا رقميًا.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    },
+    {
+      "title": "يُرجى إدخال التاريخ أدناه.",
+      "titleEn": "Please enter the date below."
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

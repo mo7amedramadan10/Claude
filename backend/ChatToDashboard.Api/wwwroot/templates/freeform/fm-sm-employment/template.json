@@ -1,0 +1,22 @@
+{
+  "key": "fm-sm-employment",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج الحالة الوظيفية",
+  "nameEn": "Employment Template",
+  "description": "نموذج «نموذج الحالة الوظيفية» بتصميم جيم (سؤالان)؛ كل إرسال يُحفظ سجلًا في «نموذج الحالة الوظيفية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employment Template” form in the Jeem design (2 questions); every submission is saved as a record in “employment_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أيّ الفئات التالية تصف حالتك الوظيفية على النحو الأفضل؟",
+      "titleEn": "Which of the following categories best describes your employment status?"
+    },
+    {
+      "title": "أيّ مما يلي يصف مهنتك الحالية على النحو الأفضل؟",
+      "titleEn": "Which of the following best describes your current occupation?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

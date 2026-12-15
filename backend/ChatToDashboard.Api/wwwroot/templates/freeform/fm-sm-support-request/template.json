@@ -1,0 +1,30 @@
+{
+  "key": "fm-sm-support-request",
+  "kind": "design",
+  "category": "forms",
+  "group": "support",
+  "icon": "🛟",
+  "name": "نموذج طلب الدعم",
+  "nameEn": "Support Request Form",
+  "description": "نموذج «نموذج طلب الدعم» بتصميم جيم (4 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب الدعم» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Support Request Form” form in the Jeem design (4 questions); every submission is saved as a record in “support_request_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "ما المشكلة التي تواجهها؟",
+      "titleEn": "What issue are you having?"
+    },
+    {
+      "title": "تفاصيل إضافية",
+      "titleEn": "Additional details"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

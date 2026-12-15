@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-vendor-contact-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "contact",
+  "icon": "✉️",
+  "name": "نموذج بيانات التواصل مع المورّد",
+  "nameEn": "Vendor Contact Form",
+  "description": "نموذج «نموذج بيانات التواصل مع المورّد» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج بيانات التواصل مع المور د» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Vendor Contact Form” form in the Jeem design (8 questions); every submission is saved as a record in “vendor_contact_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "شركة المورّد:",
+      "titleEn": "Vendor company:"
+    },
+    {
+      "title": "الموقع الإلكتروني:",
+      "titleEn": "Website:"
+    },
+    {
+      "title": "وصف المورّد:",
+      "titleEn": "Vendor description:"
+    },
+    {
+      "title": "اسم جهة الاتصال:",
+      "titleEn": "Contact name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "ملاحظات إضافية:",
+      "titleEn": "Additional comments:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

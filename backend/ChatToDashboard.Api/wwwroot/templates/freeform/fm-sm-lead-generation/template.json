@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-lead-generation",
+  "kind": "design",
+  "category": "forms",
+  "group": "sales",
+  "icon": "🤝",
+  "name": "نموذج استقطاب العملاء المحتملين",
+  "nameEn": "Lead Generation Form Template",
+  "description": "نموذج «نموذج استقطاب العملاء المحتملين» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج استقطاب العملاء المحتملين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Lead Generation Form Template” form in the Jeem design (9 questions); every submission is saved as a record in “lead_generation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "الشركة",
+      "titleEn": "Company"
+    },
+    {
+      "title": "المسمى الوظيفي",
+      "titleEn": "Job title"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف (اختياري)",
+      "titleEn": "Phone (optional)"
+    },
+    {
+      "title": "أيّ مما يلي يصف مجال عملك بشكل أفضل؟",
+      "titleEn": "Which of the following best describe your job function?"
+    },
+    {
+      "title": "أيّ مما يلي يصف مستواك الوظيفي الحالي بشكل أفضل؟",
+      "titleEn": "Which of the following best describes your current job level?"
+    },
+    {
+      "title": "يرجى إخبارنا بالمزيد عمّا تحتاجه.",
+      "titleEn": "Please tell us more about what you need."
+    },
+    {
+      "title": "هل توافق على التواصل معك عبر البريد الإلكتروني أو رقم الهاتف المقدَّم؟",
+      "titleEn": "Do you consent to being contacted at the email address or phone number provided?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

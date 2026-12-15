@@ -1,0 +1,74 @@
+{
+  "key": "fm-sm-entertainment-event-feedback",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج تقييم فعالية ترفيهية",
+  "nameEn": "Entertainment Event Feedback Template",
+  "description": "نموذج «نموذج تقييم فعالية ترفيهية» بتصميم جيم (15 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج تقييم فعالية ترفيهية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Entertainment Event Feedback Template” form in the Jeem design (15 questions); every submission is saved as a record in “entertainment_event_feedback_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى احتمال أن توصي بالفعالية الترفيهية لصديق أو أحد أفراد عائلتك؟",
+      "titleEn": "How likely is it that you would recommend the entertainment event to a friend or family member?"
+    },
+    {
+      "title": "بوجه عام، كيف تقيّم الفعالية الترفيهية؟",
+      "titleEn": "Overall, how would you rate the entertainment event?"
+    },
+    {
+      "title": "كيف تقيّم قيمة الفعالية الترفيهية مقابل سعرها؟",
+      "titleEn": "How would you rate the value for the money of the entertainment event?"
+    },
+    {
+      "title": "ما مدى تميّز الفعالية؟",
+      "titleEn": "How unique was the event?"
+    },
+    {
+      "title": "هل ترى أن الفعالية الترفيهية كانت طويلة جدًا أم قصيرة جدًا أم مناسبة تقريبًا؟",
+      "titleEn": "Do you think the entertainment event was too long, too short, or about right?"
+    },
+    {
+      "title": "ما مدى تنظيم الفعالية الترفيهية؟",
+      "titleEn": "How organized was the entertainment event?"
+    },
+    {
+      "title": "ما مدى نظافة مكان الفعالية الترفيهية؟",
+      "titleEn": "How clean was the entertainment event?"
+    },
+    {
+      "title": "ما مدى ودّ فريق العمل؟",
+      "titleEn": "How friendly was the staff?"
+    },
+    {
+      "title": "ما مدى تعاون فريق العمل؟",
+      "titleEn": "How helpful was the staff?"
+    },
+    {
+      "title": "ما مدى شعورك بالأمان في الفعالية الترفيهية؟",
+      "titleEn": "How safe did you feel at the entertainment event?"
+    },
+    {
+      "title": "قبل الفعالية الترفيهية، ما مقدار المعلومات التي احتجتها وحصلت عليها؟",
+      "titleEn": "Prior to the entertainment event, how much of the information that you needed did you get?"
+    },
+    {
+      "title": "كيف تقيّم العرض/الفقرات الترفيهية في الفعالية؟",
+      "titleEn": "How would you rate the act/entertainment at event?"
+    },
+    {
+      "title": "كيف تقيّم مكان الفعالية/موقعها؟",
+      "titleEn": "How would you rate the venue/location?"
+    },
+    {
+      "title": "ما الذي أعجبك في الفعالية الترفيهية؟ وما الذي لم يعجبك فيها؟",
+      "titleEn": "What did you like about the entertainment event? What did you dislike about the entertainment event?"
+    },
+    {
+      "title": "هل هناك أي شيء آخر تود مشاركته عن الفعالية الترفيهية؟",
+      "titleEn": "Is there anything else you’d like to share about the entertainment event?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

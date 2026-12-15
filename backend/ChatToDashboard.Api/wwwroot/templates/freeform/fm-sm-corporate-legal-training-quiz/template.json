@@ -1,0 +1,38 @@
+{
+  "key": "fm-sm-corporate-legal-training-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "اختبار التدريب القانوني للشركة",
+  "nameEn": "Corporate Legal Training Quiz",
+  "description": "نموذج «اختبار التدريب القانوني للشركة» بتصميم جيم (6 أسئلة)؛ كل إرسال يُحفظ سجلًا في «اختبار التدريب القانوني للشركة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Corporate Legal Training Quiz” form in the Jeem design (6 questions); every submission is saved as a record in “corporate_legal_training_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "في أي الحالات تشترط [شركتنا] اتفاقية سرية أو عدم إفصاح؟ اختر كل ما ينطبق.",
+      "titleEn": "In which situations does [Our Company] require a confidentiality or non-disclosure agreement? Select all that apply."
+    },
+    {
+      "title": "كل ما على الإنترنت متاح لي استخدامه ونسخه كما أشاء لأنه منشور على الشبكة.",
+      "titleEn": "Everything on the Internet is free to use and copy as I please because it has been made available online."
+    },
+    {
+      "title": "يمكنني اقتباس جزء صغير من نص شخص آخر في عملي المكتوب ما دمت أنسبه إلى مؤلفه بصورة صحيحة.",
+      "titleEn": "I can quote a small portion of somebody else’s text to my own written work as long as I properly attribute the author."
+    },
+    {
+      "title": "يمكنني إعادة استخدام شعار شركة أخرى لمنتجي المشابه ما دمت أغيّر ألوان الشعار.",
+      "titleEn": "I can reuse another company’s logo for my own similar product as long as I change the colors of the logo."
+    },
+    {
+      "title": "ما التسلسل الصحيح لخطوات التفاوض على عقد مبيعات وإتمامه في [شركتنا]؟",
+      "titleEn": "Which is the correct sequence of steps to negotiate and complete a sales contract at [Our Company]?"
+    },
+    {
+      "title": "في أي الظروف يمكنك استخدام البرمجيات الحرة ومفتوحة المصدر وتوزيعها نيابة عن [شركتنا]؟",
+      "titleEn": "Under what circumstances can you use and distribute free and open source software on behalf of [Our Company]?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

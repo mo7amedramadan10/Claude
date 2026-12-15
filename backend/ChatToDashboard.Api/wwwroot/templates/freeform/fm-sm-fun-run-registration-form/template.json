@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-fun-run-registration-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "registration",
+  "icon": "📝",
+  "name": "نموذج التسجيل في سباق الجري الترفيهي",
+  "nameEn": "Fun Run Registration Form",
+  "description": "نموذج «نموذج التسجيل في سباق الجري الترفيهي» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في سباق الجري الترفيهي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Fun Run Registration Form” form in the Jeem design (8 questions); every submission is saved as a record in “fun_run_registration_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "عنوان الفوترة:",
+      "titleEn": "Billing address:"
+    },
+    {
+      "title": "اختر فئة التسجيل في السباق:",
+      "titleEn": "Select fun run registration:"
+    },
+    {
+      "title": "هل ستشارك جريًا أم مشيًا؟",
+      "titleEn": "Are you a runner or a walker?"
+    },
+    {
+      "title": "تاريخ الميلاد:",
+      "titleEn": "Date of birth:"
+    },
+    {
+      "title": "مقاس القميص:",
+      "titleEn": "T-shirt size:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

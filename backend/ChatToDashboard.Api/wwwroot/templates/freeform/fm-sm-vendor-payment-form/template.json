@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-vendor-payment-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج سداد مستحقات المورّد",
+  "nameEn": "Vendor Payment Form",
+  "description": "نموذج «نموذج سداد مستحقات المورّد» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج سداد مستحقات المور د» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Vendor Payment Form” form in the Jeem design (9 questions); every submission is saved as a record in “vendor_payment_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم المورّد:",
+      "titleEn": "Vendor name:"
+    },
+    {
+      "title": "اسم جهة الاتصال:",
+      "titleEn": "Contact name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "عنوان إرسال الدفعات:",
+      "titleEn": "Payment remittance address:"
+    },
+    {
+      "title": "التاريخ:",
+      "titleEn": "Date:"
+    },
+    {
+      "title": "التوقيع:",
+      "titleEn": "Signature:"
+    },
+    {
+      "title": "أقرّ بأن إدخال اسمي أعلاه يُعدّ توقيعًا إلكترونيًا مني.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,70 @@
+{
+  "key": "fm-sm-employee-write-up-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "نموذج إجراء تأديبي لموظف",
+  "nameEn": "Employee Disciplinary Action Form",
+  "description": "نموذج «نموذج إجراء تأديبي لموظف» بتصميم جيم (14 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج إجراء تأديبي لموظف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employee Disciplinary Action Form” form in the Jeem design (14 questions); every submission is saved as a record in “employee_write_up_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Employee Name:"
+    },
+    {
+      "title": "رقم هاتف الموظف:",
+      "titleEn": "Employee Phone Number:"
+    },
+    {
+      "title": "البريد الإلكتروني للموظف:",
+      "titleEn": "Employee Email:"
+    },
+    {
+      "title": "اسم المدير:",
+      "titleEn": "Manager Name:"
+    },
+    {
+      "title": "رقم هاتف المدير:",
+      "titleEn": "Manager Phone Number:"
+    },
+    {
+      "title": "البريد الإلكتروني للمدير:",
+      "titleEn": "Manager Email:"
+    },
+    {
+      "title": "الإدارة:",
+      "titleEn": "Department:"
+    },
+    {
+      "title": "التاريخ:",
+      "titleEn": "Date:"
+    },
+    {
+      "title": "نوع المخالفة:",
+      "titleEn": "Type of violation:"
+    },
+    {
+      "title": "يرجى وصف سبب الإجراء التأديبي:",
+      "titleEn": "Please describe the reason for the disciplinary action:"
+    },
+    {
+      "title": "إفادة الموظف:",
+      "titleEn": "Employee statement:"
+    },
+    {
+      "title": "ما الإجراء المتخذ؟ (اختر كل ما ينطبق)",
+      "titleEn": "What action was taken? (Select all that apply)"
+    },
+    {
+      "title": "خطة التحسين:",
+      "titleEn": "Plan for improvement:"
+    },
+    {
+      "title": "ملاحظات إضافية:",
+      "titleEn": "Additional comments:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

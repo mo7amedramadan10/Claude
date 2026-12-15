@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-pet-adoption",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج تبنّي حيوان أليف",
+  "nameEn": "Pet Adoption Form",
+  "description": "نموذج «نموذج تبنّي حيوان أليف» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج تبن ي حيوان أليف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Pet Adoption Form” form in the Jeem design (12 questions); every submission is saved as a record in “pet_adoption_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "اسم الحيوان الأليف الذي ترغب فيه",
+      "titleEn": "Name of pet you are interested in"
+    },
+    {
+      "title": "ما نوع المسكن الذي تقيم فيه؟",
+      "titleEn": "What type of residence do you live in?"
+    },
+    {
+      "title": "هل لديك فناء مسوَّر بالكامل؟",
+      "titleEn": "Do you have a fully fenced yard?"
+    },
+    {
+      "title": "كم عدد البالغين في أسرتك؟",
+      "titleEn": "How many adults are in your household?"
+    },
+    {
+      "title": "كم عدد الأطفال في أسرتك؟",
+      "titleEn": "How many children are in your household?"
+    },
+    {
+      "title": "ما أنواع الحيوانات الأليفة التي سبق أن امتلكتها؟ (اختر كل ما ينطبق)",
+      "titleEn": "What types of pets have you owned in the past? (Select all that apply)"
+    },
+    {
+      "title": "ما الحيوانات الأليفة الأخرى التي تعيش في المسكن، إن وُجدت؟ يُرجى ذكر أعمارها وسلالاتها.",
+      "titleEn": "What other pets, if any, live on the property? Please list their ages and breeds."
+    },
+    {
+      "title": "هل لديك أي ملاحظات أو أسئلة أخرى؟",
+      "titleEn": "Do you have any other comments or questions?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

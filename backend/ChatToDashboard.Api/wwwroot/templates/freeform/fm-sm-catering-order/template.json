@@ -1,0 +1,66 @@
+{
+  "key": "fm-sm-catering-order",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج طلب خدمات الضيافة",
+  "nameEn": "Catering Order Form",
+  "description": "نموذج «نموذج طلب خدمات الضيافة» بتصميم جيم (13 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب خدمات الضيافة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Catering Order Form” form in the Jeem design (13 questions); every submission is saved as a record in “catering_order_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "تاريخ الفعالية:",
+      "titleEn": "Event date:"
+    },
+    {
+      "title": "طريقة الاستلام:",
+      "titleEn": "Delivery method:"
+    },
+    {
+      "title": "موقع التوصيل (في حال التوصيل):",
+      "titleEn": "Delivery location (if delivery):"
+    },
+    {
+      "title": "نوع الفعالية:",
+      "titleEn": "Event type:"
+    },
+    {
+      "title": "عدد الضيوف:",
+      "titleEn": "Number of guests:"
+    },
+    {
+      "title": "نوع خدمة الضيافة المطلوبة:",
+      "titleEn": "Type of catering requested:"
+    },
+    {
+      "title": "هل تحتاج إلى ما يلي؟",
+      "titleEn": "Will you require the following?"
+    },
+    {
+      "title": "هل لديكم احتياجات غذائية خاصة؟",
+      "titleEn": "Any special dietary needs?"
+    },
+    {
+      "title": "هل لديكم طلبات محددة للطعام؟",
+      "titleEn": "Any specific food requests?"
+    },
+    {
+      "title": "هل لديكم أي معلومات إضافية؟",
+      "titleEn": "Any additional information?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

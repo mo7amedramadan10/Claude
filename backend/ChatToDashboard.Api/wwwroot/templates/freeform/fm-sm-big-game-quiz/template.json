@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-big-game-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "اختبار - المباراة الكبرى",
+  "nameEn": "Quiz - The Big Game",
+  "description": "نموذج «اختبار - المباراة الكبرى» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «اختبار - المباراة الكبرى» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Quiz - The Big Game” form in the Jeem design (8 questions); every submission is saved as a record in “big_game_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أي فريق لعب أربع مباريات كبرى دون أن يتقدّم في النتيجة ولو مرة؟",
+      "titleEn": "Which team has played in four Big Games but never held a lead?"
+    },
+    {
+      "title": "كم يزن كأس لومباردي؟",
+      "titleEn": "How much does the Lombardi Trophy weigh?"
+    },
+    {
+      "title": "أي لاعب أحدث انبعاجًا في كأس لومباردي عندما استخدمه مضربًا لضرب كرة بيسبول؟",
+      "titleEn": "Which player dented the Lombardi Trophy while using it as a bat to hit a baseball?"
+    },
+    {
+      "title": "أي فريق كان أول فريق متأهل ببطاقة استثنائية يفوز بالمباراة الكبرى؟",
+      "titleEn": "Which team was the first wildcard team to win the Big Game?"
+    },
+    {
+      "title": "أي فنانة تعرّضت لحادثة «خلل في الزي» الشهيرة خلال عرض استراحة المباراة الكبرى الثامنة والثلاثين؟",
+      "titleEn": "What performer had a now infamous \"costume malfunction\" during the halftime show of the 38th Big Game?"
+    },
+    {
+      "title": "كم مرة اختير توم برادي أفضل لاعب في المباراة الكبرى؟",
+      "titleEn": "How many times has Tom Brady been named MVP of the Big Game?"
+    },
+    {
+      "title": "أي فريق فاز بأول مباراة كبرى على الإطلاق؟",
+      "titleEn": "Which team won the very first Big Game?"
+    },
+    {
+      "title": "كم كان متوسط سعر التذكرة لأول مباراة كبرى؟",
+      "titleEn": "How much did the average ticket cost to the very first Big Game?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,42 @@
+{
+  "key": "fm-sm-event-planning",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "التخطيط لفعالية",
+  "nameEn": "Event Planning",
+  "description": "نموذج «التخطيط لفعالية» بتصميم جيم (7 أسئلة)؛ كل إرسال يُحفظ سجلًا في «التخطيط لفعالية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Event Planning” form in the Jeem design (7 questions); every submission is saved as a record in “event_planning_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "هل ستحضر الفعالية؟",
+      "titleEn": "Will you be attending the event?"
+    },
+    {
+      "title": "إن لم تكن ستحضر الفعالية، يُرجى توضيح السبب.",
+      "titleEn": "If you will not be attending the event please explain why."
+    },
+    {
+      "title": "كيف عرفت عن هذه الفعالية؟",
+      "titleEn": "How did you hear about this event?"
+    },
+    {
+      "title": "هل لديك أي قيود غذائية؟",
+      "titleEn": "Do you have any dietary restrictions?"
+    },
+    {
+      "title": "ما الموضوعات التي تود أكثر التعرف عليها أو مناقشتها في هذه الفعالية؟",
+      "titleEn": "What topics would you most like to learn about or discuss at this event?"
+    },
+    {
+      "title": "هل هناك أسئلة تود أن تُتناول في هذه الفعالية؟",
+      "titleEn": "Are there any questions you would like to be addressed at this event?"
+    },
+    {
+      "title": "كيف تود تلقي معلومات إضافية عن الفعالية؟",
+      "titleEn": "How would you like to receive additional information about the event?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

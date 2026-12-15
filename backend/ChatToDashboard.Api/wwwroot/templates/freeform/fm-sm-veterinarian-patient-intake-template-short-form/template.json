@@ -1,0 +1,26 @@
+{
+  "key": "fm-sm-veterinarian-patient-intake-template-short-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "intake",
+  "icon": "📋",
+  "name": "نموذج تقييم موظفي العيادة البيطرية",
+  "nameEn": "Veterinarian Office Staff Evaluation Template",
+  "description": "نموذج «نموذج تقييم موظفي العيادة البيطرية» بتصميم جيم (3 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج تقييم موظفي العيادة البيطرية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Veterinarian Office Staff Evaluation Template” form in the Jeem design (3 questions); every submission is saved as a record in “veterinarian_patient_intake_template_short_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى إلمام موظفي العيادة البيطرية؟",
+      "titleEn": "How knowledgeable is your veterinarian's office staff?"
+    },
+    {
+      "title": "ما مدى ودّ موظفي العيادة البيطرية؟",
+      "titleEn": "How friendly is your veterinarian's office staff?"
+    },
+    {
+      "title": "ما مدى سرعة موظفي العيادة البيطرية في مساعدتك عندما يحتاج حيوانك الأليف إلى المساعدة؟",
+      "titleEn": "How quickly does your veterinarian's office staff help you when your pet needs help?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

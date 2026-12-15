@@ -1,0 +1,30 @@
+{
+  "key": "fm-sm-real-estate-agent-evaluation",
+  "kind": "design",
+  "category": "forms",
+  "group": "evaluation",
+  "icon": "⭐",
+  "name": "نموذج تقييم الوسيط العقاري",
+  "nameEn": "Real Estate Agent Evaluation Template",
+  "description": "نموذج «نموذج تقييم الوسيط العقاري» بتصميم جيم (4 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج تقييم الوسيط العقاري» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Real Estate Agent Evaluation Template” form in the Jeem design (4 questions); every submission is saved as a record in “real_estate_agent_evaluation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مصادر المعلومات التي تعتمد عليها عند اختيار وسيط عقاري؟ (اختر كل ما ينطبق)",
+      "titleEn": "Which sources of information do you use when choosing a real estate agent? (Check all that apply)"
+    },
+    {
+      "title": "ما مصدر المعلومات الأكثر فائدة لك عند اختيار وسيط عقاري؟",
+      "titleEn": "Which source of information do you find most helpful when choosing a real estate agent?"
+    },
+    {
+      "title": "هل أنت راضٍ أم غير راضٍ عن وسيطك العقاري؟",
+      "titleEn": "Are you satisfied or dissatisfied with your real estate agent?"
+    },
+    {
+      "title": "ما مدى احتمال أن توصي بوسيطك العقاري لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend your real estate agent to a friend or colleague?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

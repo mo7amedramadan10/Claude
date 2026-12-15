@@ -1,0 +1,38 @@
+{
+  "key": "fm-sm-tv-award-show-predictions",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "نموذج توقعات حفل جوائز التلفزيون 2022",
+  "nameEn": "Television Award Show 2022 Predictions Template",
+  "description": "نموذج «نموذج توقعات حفل جوائز التلفزيون 2022» بتصميم جيم (6 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج توقعات حفل جوائز التلفزيون 2022» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Television Award Show 2022 Predictions Template” form in the Jeem design (6 questions); every submission is saved as a record in “tv_award_show_predictions_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أي مسلسل تلفزيوني ترى أنه يستحق جائزة أفضل مسلسل درامي؟",
+      "titleEn": "Which television show do you think should win the award for Outstanding Drama Series?"
+    },
+    {
+      "title": "أي مسلسل تلفزيوني ترى أنه يستحق جائزة أفضل مسلسل كوميدي؟",
+      "titleEn": "Which television show do you think should win the award for Outstanding Comedy Series?"
+    },
+    {
+      "title": "من ترى أنه يستحق جائزة أفضل ممثل في دور رئيسي في مسلسل كوميدي؟",
+      "titleEn": "Who do you think should win the award for Outstanding Lead Actor in a Comedy Series?"
+    },
+    {
+      "title": "من ترى أنها تستحق جائزة أفضل ممثلة في دور رئيسي في مسلسل كوميدي؟",
+      "titleEn": "Who do you think should win the award for Outstanding Lead Actress in a Comedy Series?"
+    },
+    {
+      "title": "من ترى أنه يستحق جائزة أفضل ممثل في دور رئيسي في مسلسل درامي؟",
+      "titleEn": "Who do you think should win the award for Outstanding Lead Actor in a Drama Series?"
+    },
+    {
+      "title": "من ترى أنها تستحق جائزة أفضل ممثلة في دور رئيسي في مسلسل درامي؟",
+      "titleEn": "Who do you think should win the award for Outstanding Lead Actress in a Drama Series?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

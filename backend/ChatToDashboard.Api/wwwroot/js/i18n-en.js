@@ -2773,6 +2773,7 @@ Object.assign(window.JEEM_I18N_EN, {
   'العقارات': 'Real Estate',
   'استمارات الاستقبال': 'Intake Forms',
   'التقييم والقياس': 'Evaluation & Assessment',
+  'الاختبارات والمسابقات': 'Quizzes & Trivia',
   'أنماط وأطر جاهزة': 'Styles & Frameworks',
   'صفحات ومواقع تفاعلية': 'Interactive Pages & Sites',
   'نماذج ثقة': 'Thiqah templates',

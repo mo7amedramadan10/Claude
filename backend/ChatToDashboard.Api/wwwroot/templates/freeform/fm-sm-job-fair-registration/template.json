@@ -1,0 +1,38 @@
+{
+  "key": "fm-sm-job-fair-registration",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "نموذج التسجيل في معرض التوظيف",
+  "nameEn": "Job Fair Registraion Form",
+  "description": "نموذج «نموذج التسجيل في معرض التوظيف» بتصميم جيم (6 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في معرض التوظيف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Job Fair Registraion Form” form in the Jeem design (6 questions); every submission is saved as a record in “job_fair_registration_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "هل أنت صاحب عمل أم باحث عن عمل؟",
+      "titleEn": "Are you an employer, or job seeker?"
+    },
+    {
+      "title": "هل أنت حديث التخرج من كلية أو معهد مهني؟",
+      "titleEn": "Are you a recent college or trade-school program graduate?"
+    },
+    {
+      "title": "ما الكلية أو المعهد المهني الذي درست أو تدرس فيه؟",
+      "titleEn": "What college or trade school did/are you attending?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

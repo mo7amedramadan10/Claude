@@ -1,0 +1,134 @@
+{
+  "key": "fm-sm-vbs-registration-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج التسجيل في المدرسة الصيفية",
+  "nameEn": "Vacation Bible School Registration Form",
+  "description": "نموذج «نموذج التسجيل في المدرسة الصيفية» بتصميم جيم (30 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في المدرسة الصيفية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Vacation Bible School Registration Form” form in the Jeem design (30 questions); every submission is saved as a record in “vbs_registration_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "تاريخ الميلاد:",
+      "titleEn": "Date of birth:"
+    },
+    {
+      "title": "آخر صف دراسي أنهاه:",
+      "titleEn": "Last grade completed:"
+    },
+    {
+      "title": "عنوان السكن:",
+      "titleEn": "Home address:"
+    },
+    {
+      "title": "الانتساب:",
+      "titleEn": "Church affiliation:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell phone number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell phone number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "صلة القرابة بالطفل:",
+      "titleEn": "Relationship to child:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell phone number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work phone number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "أسماء الأشخاص الآخرين المسموح لهم باصطحاب الطفل:",
+      "titleEn": "Names of other people authorized to pick child up:"
+    },
+    {
+      "title": "طبيب الرعاية الأولية:",
+      "titleEn": "Primary care doctor:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "شركة التأمين:",
+      "titleEn": "Insurance provider:"
+    },
+    {
+      "title": "رقم وثيقة التأمين:",
+      "titleEn": "Insurance plan number:"
+    },
+    {
+      "title": "الحساسية:",
+      "titleEn": "Allergies:"
+    },
+    {
+      "title": "معلومات طبية مهمة أخرى:",
+      "titleEn": "Other important medical information:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

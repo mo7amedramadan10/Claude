@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-movie-tv-viewing",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "نموذج مشاهدة الأفلام والتلفزيون",
+  "nameEn": "Movie and TV Viewing Template",
+  "description": "نموذج «نموذج مشاهدة الأفلام والتلفزيون» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج مشاهدة الأفلام والتلفزيون» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Movie and TV Viewing Template” form in the Jeem design (11 questions); every submission is saved as a record in “movie_tv_viewing_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "كم مرة تشاهد البرامج التلفزيونية؟",
+      "titleEn": "How often do you watch television shows?"
+    },
+    {
+      "title": "من بين كل الأفلام التي شاهدتها خلال الـ 12 شهرًا الماضية، ما الفيلم المفضل لديك؟",
+      "titleEn": "Out of all the movies you have seen in the past 12 months, which is your most favorite?"
+    },
+    {
+      "title": "من بين كل الأفلام التي شاهدتها في حياتك، ما الفيلم المفضل لديك؟",
+      "titleEn": "Out of all the movies you have ever seen, which is your most favorite?"
+    },
+    {
+      "title": "أي فيلم ترى أنه يستحق الفوز بجائزة أفضل فيلم في حفل جوائز الأوسكار هذا العام؟",
+      "titleEn": "Which film do you think should win Best Picture at this year's Academy Awards?"
+    },
+    {
+      "title": "أي برنامج تلفزيوني ترى أنه يستحق الفوز بجائزة إيمي لأفضل مسلسل درامي هذا العام؟",
+      "titleEn": "Which television show do you think should win this year's Emmy Award for Outstanding Drama Series?"
+    },
+    {
+      "title": "ما برنامج تلفزيون الواقع المفضل لديك؟",
+      "titleEn": "What is your favorite television reality show?"
+    },
+    {
+      "title": "في أي برنامج تلفزيوني تتمنى أن تكون أحد المشاركين فيه؟",
+      "titleEn": "In what television show would you most like to be a cast member?"
+    },
+    {
+      "title": "من نجم السينما المفضل لديك من الأحياء اليوم؟",
+      "titleEn": "Who is your most favorite movie celebrity living today?"
+    },
+    {
+      "title": "من برأيك أسوأ نجوم السينما الأحياء اليوم سلوكًا؟",
+      "titleEn": "Who do you think is the most badly behaved movie celebrity living today?"
+    },
+    {
+      "title": "ما نوع البرامج التلفزيونية المفضل لديك؟",
+      "titleEn": "What is your favorite kind of television show?"
+    },
+    {
+      "title": "ما نوع الأفلام المفضل لديك؟",
+      "titleEn": "What is your favorite kind of movie?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

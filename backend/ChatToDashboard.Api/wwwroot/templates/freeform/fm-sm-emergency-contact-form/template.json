@@ -1,0 +1,106 @@
+{
+  "key": "fm-sm-emergency-contact-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "contact",
+  "icon": "✉️",
+  "name": "نموذج جهات الاتصال للطوارئ",
+  "nameEn": "Emergency Contact Form",
+  "description": "نموذج «نموذج جهات الاتصال للطوارئ» بتصميم جيم (23 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج جهات الاتصال للطوارئ» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Emergency Contact Form” form in the Jeem design (23 questions); every submission is saved as a record in “emergency_contact_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell Phone Number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work Phone Number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "صلة القرابة:",
+      "titleEn": "Relationship:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell Phone Number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work Phone Number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "صلة القرابة:",
+      "titleEn": "Relationship:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الجوال:",
+      "titleEn": "Cell Phone Number:"
+    },
+    {
+      "title": "رقم هاتف العمل:",
+      "titleEn": "Work Phone Number:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "طبيب الرعاية الأولية:",
+      "titleEn": "Primary care doctor:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "شركة التأمين:",
+      "titleEn": "Insurance provider:"
+    },
+    {
+      "title": "رقم وثيقة التأمين:",
+      "titleEn": "Insurance plan number:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

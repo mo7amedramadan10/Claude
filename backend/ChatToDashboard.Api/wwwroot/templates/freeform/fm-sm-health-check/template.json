@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-health-check",
+  "kind": "design",
+  "category": "forms",
+  "group": "evaluation",
+  "icon": "⭐",
+  "name": "نموذج الاطمئنان على الصحة",
+  "nameEn": "Health Check-In Template",
+  "description": "نموذج «نموذج الاطمئنان على الصحة» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج الاطمئنان على الصحة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Health Check-In Template” form in the Jeem design (10 questions); every submission is saved as a record in “health_check_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "بوجه عام، كيف تقيّم صحتك العامة؟",
+      "titleEn": "In general, how would you rate your overall health?"
+    },
+    {
+      "title": "كم طولك بالسنتيمتر؟ مثلًا: إن كان طولك 163 سنتيمترًا فاكتب 163.",
+      "titleEn": "What is your height in feet and inches? For example, if you are 5 feet and 4 inches, write 5’4”."
+    },
+    {
+      "title": "كم وزنك الحالي بالكيلوغرام؟",
+      "titleEn": "What is your current weight in pounds?"
+    },
+    {
+      "title": "هل تدخّن السجائر حاليًا؟",
+      "titleEn": "Do you currently smoke cigarettes, or not?"
+    },
+    {
+      "title": "كم مشروبًا محلّى بالسكر تتناوله تقريبًا كل أسبوع؟",
+      "titleEn": "About how many alcoholic drinks do you have each week?"
+    },
+    {
+      "title": "كم ساعة تنام كل ليلة؟",
+      "titleEn": "How many hours do you sleep each night?"
+    },
+    {
+      "title": "كم مرة تقريبًا في الأسبوع المعتاد تمارس نشاطًا خفيفًا مدة 30 دقيقة (مثل المشي الهادئ أو البستنة أو تنظيف المنزل)؟",
+      "titleEn": "About how many times in the average week do you engage in 30 minutes of light activity (i.e. leisurely walking, gardening, cleaning around the house)?"
+    },
+    {
+      "title": "كم مرة تقريبًا في الأسبوع المعتاد تمارس نشاطًا متوسطًا مدة 30 دقيقة (مثل المشي السريع أو ركوب الدراجة الخفيف)؟",
+      "titleEn": "About how many times in the average week do you engage in 30 minutes of moderate activity (i.e. brisk walking, light bicycling)?"
+    },
+    {
+      "title": "كم مرة تقريبًا في الأسبوع المعتاد تمارس نشاطًا شاقًا مدة 30 دقيقة (مثل الجري أو الهرولة)؟",
+      "titleEn": "About how many times in the average week do you engage in 30 minutes of strenuous activity (i.e. running or jogging)?"
+    },
+    {
+      "title": "كم مرة تستخدم واقي الشمس عند التعرض للشمس؟",
+      "titleEn": "How often do you use sunscreen while out in the sun?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,90 @@
+{
+  "key": "fm-sm-private-school-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج التقديم على مدرسة خاصة",
+  "nameEn": "Private School Application Form",
+  "description": "نموذج «نموذج التقديم على مدرسة خاصة» بتصميم جيم (19 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التقديم على مدرسة خاصة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Private School Application Form” form in the Jeem design (19 questions); every submission is saved as a record in “private_school_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الطالب",
+      "titleEn": "Student name"
+    },
+    {
+      "title": "عمر الطالب",
+      "titleEn": "Student age"
+    },
+    {
+      "title": "جنس الطالب",
+      "titleEn": "Student Gender Identity"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of Birth"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "معلومات الطالب",
+      "titleEn": "Student information"
+    },
+    {
+      "title": "اسم ولي الأمر الأول",
+      "titleEn": "Primary Parent/Guardian Name"
+    },
+    {
+      "title": "هاتف ولي الأمر الأول",
+      "titleEn": "Primary Parent/Guardian Phone"
+    },
+    {
+      "title": "البريد الإلكتروني لولي الأمر الأول",
+      "titleEn": "Primary Parent/Guardian Email"
+    },
+    {
+      "title": "مهنة ولي الأمر الأول",
+      "titleEn": "Primary Parent/Guardian Occupation"
+    },
+    {
+      "title": "اسم ولي الأمر الثاني",
+      "titleEn": "Secondary Parent/Guardian Name"
+    },
+    {
+      "title": "هاتف ولي الأمر الثاني",
+      "titleEn": "Secondary Parent/Guardian Phone"
+    },
+    {
+      "title": "البريد الإلكتروني لولي الأمر الثاني",
+      "titleEn": "Secondary Parent/Guardian Email"
+    },
+    {
+      "title": "مهنة ولي الأمر الثاني",
+      "titleEn": "Secondary Parent/Guardian Occupation"
+    },
+    {
+      "title": "اسم جهة الاتصال للطوارئ",
+      "titleEn": "Emergency Contact Name"
+    },
+    {
+      "title": "هاتف جهة الاتصال للطوارئ",
+      "titleEn": "Emergency Contact Phone"
+    },
+    {
+      "title": "هل يعاني الطالب من أي حساسية؟",
+      "titleEn": "Does your student have any allergies?"
+    },
+    {
+      "title": "هل يتناول الطالب أي أدوية؟",
+      "titleEn": "Is your student taking any medications?"
+    },
+    {
+      "title": "هل لدى الطالب أي حالات صحية؟",
+      "titleEn": "Does your student have any medical conditions?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

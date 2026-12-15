@@ -1,0 +1,82 @@
+{
+  "key": "fm-sm-uniform-order-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج طلب الزي الموحد",
+  "nameEn": "Uniform Order Form",
+  "description": "نموذج «نموذج طلب الزي الموحد» بتصميم جيم (17 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب الزي الموحد» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Uniform Order Form” form in the Jeem design (17 questions); every submission is saved as a record in “uniform_order_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "موقع التسليم:",
+      "titleEn": "Delivery Location:"
+    },
+    {
+      "title": "المستوى الوظيفي:",
+      "titleEn": "Level:"
+    },
+    {
+      "title": "مقاس القميص:",
+      "titleEn": "Shirt Size:"
+    },
+    {
+      "title": "كمية قمصان الزي الحمراء بأكمام قصيرة:",
+      "titleEn": "Red Uniform Short-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان الزي السوداء بأكمام قصيرة:",
+      "titleEn": "Black Uniform Short-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان الزي الزرقاء بأكمام قصيرة:",
+      "titleEn": "Blue Uniform Short-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان الزي الحمراء بأكمام طويلة:",
+      "titleEn": "Red Uniform Long-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان الزي السوداء بأكمام طويلة:",
+      "titleEn": "Black Uniform Long-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان الزي الزرقاء بأكمام طويلة:",
+      "titleEn": "Blue Uniform Long-Sleeve T-Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان البولو الحمراء:",
+      "titleEn": "Red Uniform Polo Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان البولو السوداء:",
+      "titleEn": "Black Uniform Polo Shirt Quantity:"
+    },
+    {
+      "title": "كمية قمصان البولو الزرقاء:",
+      "titleEn": "Blue Uniform Polo Shirt Quantity:"
+    },
+    {
+      "title": "كمية قبعات الزي:",
+      "titleEn": "Uniform Hat Quantity:"
+    },
+    {
+      "title": "معلومات إضافية (اختياري):",
+      "titleEn": "Additional information (optional):"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

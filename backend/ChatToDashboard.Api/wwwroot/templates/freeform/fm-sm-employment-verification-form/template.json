@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-employment-verification-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج التحقق من التوظيف",
+  "nameEn": "Employment Verification Form",
+  "description": "نموذج «نموذج التحقق من التوظيف» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التحقق من التوظيف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employment Verification Form” form in the Jeem design (10 questions); every submission is saved as a record in “employment_verification_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Employee name:"
+    },
+    {
+      "title": "اسم جهتك:",
+      "titleEn": "Name of your organization:"
+    },
+    {
+      "title": "اسم من يعبّئ هذا النموذج:",
+      "titleEn": "Name of person completing this form:"
+    },
+    {
+      "title": "البريد الإلكتروني لمن يعبّئ هذا النموذج:",
+      "titleEn": "Email of person completing this form:"
+    },
+    {
+      "title": "رقم هاتف من يعبّئ هذا النموذج:",
+      "titleEn": "Phone number of person completing this form:"
+    },
+    {
+      "title": "هل يعمل هذا الشخص حاليًا لدى جهتكم؟",
+      "titleEn": "Is this person currently employed at your organization?"
+    },
+    {
+      "title": "تاريخ بدء العمل:",
+      "titleEn": "Employment start date:"
+    },
+    {
+      "title": "تاريخ انتهاء العمل (إن لم يكن على رأس العمل حاليًا):",
+      "titleEn": "Employment end date (if not currently employed):"
+    },
+    {
+      "title": "المسمى الوظيفي:",
+      "titleEn": "Job title:"
+    },
+    {
+      "title": "هل هذا الشخص مؤهل لإعادة التوظيف؟",
+      "titleEn": "Is this person eligible for rehire?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

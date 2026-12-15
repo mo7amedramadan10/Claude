@@ -1,0 +1,38 @@
+{
+  "key": "fm-sm-project-retrospective",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج المراجعة الختامية للمشروع",
+  "nameEn": "Project Retrospective Template",
+  "description": "نموذج «نموذج المراجعة الختامية للمشروع» بتصميم جيم (6 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج المراجعة الختامية للمشروع» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Project Retrospective Template” form in the Jeem design (6 questions); every submission is saved as a record in “project_retrospective_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "هل تمكّن فريق المشروع من إنجازه بنجاح؟",
+      "titleEn": "Was the project team able to successfully complete the project?"
+    },
+    {
+      "title": "قارن هذا المشروع بالمشاريع الأخرى التي عملت عليها. كان هذا المشروع…",
+      "titleEn": "Compare this project to other projects you have worked on. This project was…"
+    },
+    {
+      "title": "ما الذي سار على نحو جيد؟",
+      "titleEn": "What went well?"
+    },
+    {
+      "title": "ما الذي لم يسر على نحو جيد؟",
+      "titleEn": "What didn’t go well?"
+    },
+    {
+      "title": "لو أعدنا تنفيذه، ما الذي ستفعله بشكل مختلف في المرة القادمة؟",
+      "titleEn": "If we were to do this again, what would you do differently next time?"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

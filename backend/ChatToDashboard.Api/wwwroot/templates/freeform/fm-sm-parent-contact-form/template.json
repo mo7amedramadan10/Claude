@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-parent-contact-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "contact",
+  "icon": "✉️",
+  "name": "نموذج التواصل مع ولي الأمر",
+  "nameEn": "Parent Contact Form",
+  "description": "نموذج «نموذج التواصل مع ولي الأمر» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التواصل مع ولي الأمر» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Parent Contact Form” form in the Jeem design (12 questions); every submission is saved as a record in “parent_contact_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Staff member name:"
+    },
+    {
+      "title": "هاتف الموظف:",
+      "titleEn": "Staff member phone:"
+    },
+    {
+      "title": "البريد الإلكتروني للموظف:",
+      "titleEn": "Staff member email:"
+    },
+    {
+      "title": "اسم الطالب:",
+      "titleEn": "Student name:"
+    },
+    {
+      "title": "اسم ولي الأمر:",
+      "titleEn": "Parent name:"
+    },
+    {
+      "title": "هاتف ولي الأمر:",
+      "titleEn": "Parent phone:"
+    },
+    {
+      "title": "البريد الإلكتروني لولي الأمر:",
+      "titleEn": "Parent email:"
+    },
+    {
+      "title": "سبب التواصل:",
+      "titleEn": "Reason for contact:"
+    },
+    {
+      "title": "تاريخ التواصل ووقته:",
+      "titleEn": "Date/time of contact:"
+    },
+    {
+      "title": "نوع التواصل (اختر كل ما ينطبق):",
+      "titleEn": "Contact type (select all that apply):"
+    },
+    {
+      "title": "هل تمكنت من الوصول إلى ولي الأمر؟",
+      "titleEn": "Were you able to reach the parent?"
+    },
+    {
+      "title": "ملاحظات إضافية:",
+      "titleEn": "Additional comments:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

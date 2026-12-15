@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-medical-history",
+  "kind": "design",
+  "category": "forms",
+  "group": "intake",
+  "icon": "📋",
+  "name": "نموذج التاريخ الطبي",
+  "nameEn": "Medical History Form",
+  "description": "نموذج «نموذج التاريخ الطبي» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التاريخ الطبي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Medical History Form” form in the Jeem design (11 questions); every submission is saved as a record in “medical_history_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "تاريخ الميلاد:",
+      "titleEn": "Date of birth:"
+    },
+    {
+      "title": "الجنس:",
+      "titleEn": "Gender:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email address:"
+    },
+    {
+      "title": "عنوان السكن:",
+      "titleEn": "Home address:"
+    },
+    {
+      "title": "هل أنتِ حامل حاليًا؟",
+      "titleEn": "Are you currently pregnant?"
+    },
+    {
+      "title": "هل لديك أي حساسية معروفة؟",
+      "titleEn": "Do you have any known allergies?"
+    },
+    {
+      "title": "هل سبق أن أجريت عملية جراحية؟",
+      "titleEn": "Have you ever had surgery?"
+    },
+    {
+      "title": "يُرجى ذكر جميع الأدوية التي تتناولها حاليًا:",
+      "titleEn": "Please list all current medications:"
+    },
+    {
+      "title": "هل أُصبت بأيٍّ من الحالات الطبية التالية؟",
+      "titleEn": "Have you experienced any of the following medical conditions?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -23,7 +23,7 @@ public static class FreeformFolderTemplates
     public static readonly HashSet<string> FormGroups = new(StringComparer.Ordinal)
     {
         "contact", "feedback", "newsletter", "registration", "surveys", "events", "hiring", "support", "booking", "sales",
-        "orders", "file-uploads", "education", "hr", "consent", "real-estate", "intake", "evaluation", "styles", "pages",
+        "orders", "file-uploads", "education", "hr", "consent", "real-estate", "intake", "evaluation", "quizzes", "styles", "pages",
     };
 
     /// <summary>الموجز الافتراضي حين يغيب <c>brief</c> من الملف.</summary>

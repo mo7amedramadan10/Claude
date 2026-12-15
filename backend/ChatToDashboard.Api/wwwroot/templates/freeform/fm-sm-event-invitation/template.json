@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-event-invitation",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "نموذج الدعوة",
+  "nameEn": "Invitation Form",
+  "description": "نموذج «نموذج الدعوة» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج الدعوة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Invitation Form” form in the Jeem design (8 questions); every submission is saved as a record in “event_invitation_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "هل ستتمكن من الحضور؟",
+      "titleEn": "Will you be able to attend?"
+    },
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف (اختياري)",
+      "titleEn": "Phone (optional)"
+    },
+    {
+      "title": "كم عدد الضيوف الذين ستحضرهم معك؟",
+      "titleEn": "How many guests will you be bringing?"
+    },
+    {
+      "title": "ما أسماء الضيوف الذين ستحضرهم، إن وُجدوا؟",
+      "titleEn": "What are the names of the guests you will bring, if any?"
+    },
+    {
+      "title": "ما القيود الغذائية لديك أو لدى ضيوفك؟",
+      "titleEn": "What dietary restrictions do you or your guests have?"
+    },
+    {
+      "title": "ما الأطباق أو المشروبات التي ستحضرها؟ (اختياري)",
+      "titleEn": "What food dishes or beverages will you bring? (optional)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

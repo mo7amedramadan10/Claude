@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-stay-interview-questions",
+  "kind": "design",
+  "category": "forms",
+  "group": "hr",
+  "icon": "👥",
+  "name": "مقابلة البقاء",
+  "nameEn": "Stay Interview",
+  "description": "نموذج «مقابلة البقاء» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «مقابلة البقاء» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Stay Interview” form in the Jeem design (9 questions); every submission is saved as a record in “stay_interview_questions_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما أكثر ما تتطلع إليه عند قدومك إلى العمل كل يوم؟",
+      "titleEn": "What do you look forward to most when you come to work every day?"
+    },
+    {
+      "title": "ما أقل ما يعجبك في عملك؟",
+      "titleEn": "What do you like least about your job?"
+    },
+    {
+      "title": "ما الذي يبقيك في العمل لدى هذه الشركة؟",
+      "titleEn": "What keeps you working at this company?"
+    },
+    {
+      "title": "ما الذي قد يدفعك إلى ترك الشركة؟",
+      "titleEn": "What would tempt you to leave the company?"
+    },
+    {
+      "title": "لو استطعت تغيير جانب واحد من عملك، فماذا سيكون؟",
+      "titleEn": "If you could change any one part of your job, what would that be?"
+    },
+    {
+      "title": "ما المواهب التي تملكها ولا تُستثمر في دورك الحالي؟",
+      "titleEn": "What talents do you have that are not being used in your current role?"
+    },
+    {
+      "title": "ما مدى شعورك بدعم مديرك لك؟",
+      "titleEn": "How supported do you feel by your manager?"
+    },
+    {
+      "title": "ما أفكارك لتحسين طريقة عمل شركتنا أو ثقافتها؟",
+      "titleEn": "What ideas do you have to improve the way our company operates, or our culture?"
+    },
+    {
+      "title": "ما مدى احتمال أن توصي صديقًا أو زميلًا بالعمل في هذه الشركة؟",
+      "titleEn": "How likely is it that you would recommend working at this company to a friend or colleague?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

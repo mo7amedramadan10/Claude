@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-general-event-feedback",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "استبيان رأي عام حول الفعالية",
+  "nameEn": "General Event Feedback",
+  "description": "نموذج «استبيان رأي عام حول الفعالية» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «استبيان رأي عام حول الفعالية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“General Event Feedback” form in the Jeem design (10 questions); every submission is saved as a record in “general_event_feedback_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى احتمال أن توصي بهذه الفعالية لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend the event to a friend or colleague?"
+    },
+    {
+      "title": "بوجه عام، كيف تقيّم الفعالية؟",
+      "titleEn": "Overall, how would you rate the event?"
+    },
+    {
+      "title": "ما الذي أعجبك في الفعالية؟",
+      "titleEn": "What did you like about the event?"
+    },
+    {
+      "title": "ما الذي لم يعجبك في الفعالية؟",
+      "titleEn": "What did you dislike about the event?"
+    },
+    {
+      "title": "ما مدى تنظيم الفعالية؟",
+      "titleEn": "How organized was the event?"
+    },
+    {
+      "title": "ما مدى ودّ فريق العمل؟",
+      "titleEn": "How friendly was the staff?"
+    },
+    {
+      "title": "ما مدى تعاون فريق العمل؟",
+      "titleEn": "How helpful was the staff?"
+    },
+    {
+      "title": "قبل الفعالية، كم حصلت من المعلومات التي كنت تحتاجها؟",
+      "titleEn": "Prior to the event, how much of the information that you needed did you get?"
+    },
+    {
+      "title": "هل كانت مدة الفعالية طويلة أكثر من اللازم، أم قصيرة أكثر من اللازم، أم مناسبة؟",
+      "titleEn": "Was the event length too long too short or about right?"
+    },
+    {
+      "title": "هل هناك أي شيء آخر تود مشاركته حول الفعالية؟",
+      "titleEn": "Is there anything else you’d like to share about the event?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -14097,7 +14097,7 @@ const FF_FORM_GROUPS = [
   ['g:hiring', 'التوظيف والطلبات', 'briefcase'], ['g:support', 'الدعم والطلبات', 'headset'], ['g:booking', 'الحجوزات والمواعيد', 'calendar'],
   ['g:sales', 'المبيعات والعملاء المحتملون', 'target'], ['g:orders', 'الطلبات والمدفوعات', 'cart'], ['g:file-uploads', 'رفع الملفات', 'upload'],
   ['g:education', 'التعليم والمدارس', 'layers'], ['g:hr', 'الموارد البشرية والموظفون', 'users'], ['g:consent', 'الموافقات والإقرارات', 'check'],
-  ['g:real-estate', 'العقارات', 'pin'], ['g:intake', 'استمارات الاستقبال', 'notes'], ['g:evaluation', 'التقييم والقياس', 'star'],
+  ['g:real-estate', 'العقارات', 'pin'], ['g:intake', 'استمارات الاستقبال', 'notes'], ['g:evaluation', 'التقييم والقياس', 'star'], ['g:quizzes', 'الاختبارات والمسابقات', 'spark'],
   ['g:styles', 'أنماط وأطر جاهزة', 'palette'], ['g:pages', 'صفحات ومواقع تفاعلية', 'grid'],
 ];
 // تصنيف النموذج في المعرض: مجموعته في نوع «تصميم» إن وُجدت، وإلا تصنيفه العام

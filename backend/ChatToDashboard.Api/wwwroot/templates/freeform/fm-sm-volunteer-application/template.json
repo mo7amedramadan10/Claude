@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-volunteer-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "hiring",
+  "icon": "💼",
+  "name": "نموذج طلب التطوع",
+  "nameEn": "Volunteer Application Form",
+  "description": "نموذج «نموذج طلب التطوع» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب التطوع» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Volunteer Application Form” form in the Jeem design (8 questions); every submission is saved as a record in “volunteer_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "ما الأيام المتاحة لك للتطوع؟ (اختر كل ما ينطبق.)",
+      "titleEn": "Which days are you available to volunteer? (Select all that apply.)"
+    },
+    {
+      "title": "كم ساعة أسبوعيًا ترغب في التطوع؟",
+      "titleEn": "How many hours per week would you like to volunteer?"
+    },
+    {
+      "title": "ما أنواع الأعمال التطوعية التي تهمك؟",
+      "titleEn": "What kinds of volunteer jobs are you interested in?"
+    },
+    {
+      "title": "ما المهارات التي لديك؟ (اختر كل ما ينطبق.)",
+      "titleEn": "What skills do you have? (Select all that apply.)"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

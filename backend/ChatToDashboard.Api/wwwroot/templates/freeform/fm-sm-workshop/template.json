@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-workshop",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "تقييم ورشة العمل",
+  "nameEn": "Workshop Feedback",
+  "description": "نموذج «تقييم ورشة العمل» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «تقييم ورشة العمل» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Workshop Feedback” form in the Jeem design (8 questions); every submission is saved as a record in “workshop_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "ما مدى احتمال أن توصي بورشة العمل لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend the workshop to a friend or colleague?"
+    },
+    {
+      "title": "إجمالًا، كيف تقيّم ورشة العمل؟",
+      "titleEn": "Overall, how would you rate the workshop?"
+    },
+    {
+      "title": "ما الذي أعجبك في ورشة العمل؟",
+      "titleEn": "What did you like about the workshop?"
+    },
+    {
+      "title": "ما الذي لم يعجبك في ورشة العمل؟",
+      "titleEn": "What did you dislike about the workshop?"
+    },
+    {
+      "title": "ما مدى تنظيم ورشة العمل؟",
+      "titleEn": "How organized was the workshop?"
+    },
+    {
+      "title": "ما مدى وضوح أهداف ورشة العمل هذه؟",
+      "titleEn": "How clear were the objectives of this workshop?"
+    },
+    {
+      "title": "كيف تقيّم مقدّم ورشة العمل؟",
+      "titleEn": "How would you rate the workshop instructor?"
+    },
+    {
+      "title": "هل هناك أي شيء آخر تود مشاركته عن ورشة العمل؟",
+      "titleEn": "Is there anything else you’d like to share about the workshop?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

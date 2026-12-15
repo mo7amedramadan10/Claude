@@ -18,7 +18,7 @@ public class FreeformFormTemplateTests
     {
         var root = WebRoot();
         var forms = FreeformFolderTemplates.Load(root).Templates.Where(t => t.Key.StartsWith("fm-")).ToList();
-        Assert.True(forms.Count >= 147, $"عدد نماذج الإدخال {forms.Count}"); // 82 StaticForms + 35 Formbold + 30 Colorlib
+        Assert.True(forms.Count >= 323, $"عدد نماذج الإدخال {forms.Count}"); // 82 StaticForms + 35 Formbold + 30 Colorlib + 176 SurveyMonkey
         Assert.True(File.Exists(Path.Combine(root, "js", "jeem-forms.js")));
         foreach (var t in forms)
         {
@@ -32,6 +32,7 @@ public class FreeformFormTemplateTests
                 Assert.DoesNotContain("YOUR_API_KEY", html);
                 Assert.DoesNotContain("formbold.com", html, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotContain("nothing is sent", html, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("surveymonkey", html, StringComparison.OrdinalIgnoreCase);
                 // الأصول المحلية (Colorlib) موجودة فعلًا، ونموذج المراقبة له سكربته الخاص
                 foreach (Match a in Regex.Matches(html, "(?:href|src)=\"(/templates/freeform/[^\"]+)\""))
                     Assert.True(File.Exists(Path.Combine(root, a.Groups[1].Value.TrimStart('/'))), a.Groups[1].Value);
@@ -55,6 +56,6 @@ public class FreeformFormTemplateTests
         var folder = FreeformFolderTemplates.Load(WebRoot()).Templates.Where(t => t.Kind == "design").ToList();
         Assert.All(folder, t => Assert.Contains(t.Group ?? "", FreeformFolderTemplates.FormGroups));
         Assert.All(FreeformTemplates.Builtin.Where(t => t.Kind == "design"), t => Assert.Contains(t.Group ?? "", FreeformFolderTemplates.FormGroups));
-        Assert.Equal(20, FreeformFolderTemplates.FormGroups.Count);
+        Assert.Equal(21, FreeformFolderTemplates.FormGroups.Count);
     }
 }

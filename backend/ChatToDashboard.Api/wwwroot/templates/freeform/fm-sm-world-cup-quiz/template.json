@@ -1,0 +1,34 @@
+{
+  "key": "fm-sm-world-cup-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "اختبار كأس العالم",
+  "nameEn": "World Cup Quiz",
+  "description": "نموذج «اختبار كأس العالم» بتصميم جيم (5 أسئلة)؛ كل إرسال يُحفظ سجلًا في «اختبار كأس العالم» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“World Cup Quiz” form in the Jeem design (5 questions); every submission is saved as a record in “world_cup_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أي قارة تستضيف كأس العالم 2026؟",
+      "titleEn": "Which continent is hosting the 2026 World Cup?"
+    },
+    {
+      "title": "أي منتخب فاز بكأس العالم 2022؟",
+      "titleEn": "Which team won the 2022 World Cup?"
+    },
+    {
+      "title": "أي لاعب فاز بكأس العالم أكثر من غيره؟",
+      "titleEn": "Which player has won the most World Cups?"
+    },
+    {
+      "title": "أي دولة فازت بكأس العالم أكثر من غيرها؟",
+      "titleEn": "Which country has won the most World Cups?"
+    },
+    {
+      "title": "ما أفضل مركز حققته الولايات المتحدة في كأس العالم؟",
+      "titleEn": "What is the USA's best finish in a World Cup?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

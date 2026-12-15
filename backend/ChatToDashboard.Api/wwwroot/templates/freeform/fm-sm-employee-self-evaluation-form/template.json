@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-employee-self-evaluation-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "evaluation",
+  "icon": "⭐",
+  "name": "نموذج التقييم الذاتي للموظف",
+  "nameEn": "Employee Self-Evaluation Form",
+  "description": "نموذج «نموذج التقييم الذاتي للموظف» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج التقييم الذاتي للموظف» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employee Self-Evaluation Form” form in the Jeem design (10 questions); every submission is saved as a record in “employee_self_evaluation_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Employee name:"
+    },
+    {
+      "title": "المسمى الوظيفي:",
+      "titleEn": "Job title:"
+    },
+    {
+      "title": "اسم المشرف:",
+      "titleEn": "Supervisor name:"
+    },
+    {
+      "title": "التاريخ:",
+      "titleEn": "Date:"
+    },
+    {
+      "title": "ما أبرز إنجازاتك في فترة التقييم هذه؟ يُرجى ذكر أمثلة وبيانات محددة متى أمكن.",
+      "titleEn": "What were your key accomplishments this review period? Please include specific examples and data, where possible."
+    },
+    {
+      "title": "كيف أحرزت تقدمًا نحو أهدافك في فترة التقييم هذه؟",
+      "titleEn": "How did you make progress toward your goals this review period?"
+    },
+    {
+      "title": "كيف جسّدت القيم الأساسية للشركة في فترة التقييم هذه؟",
+      "titleEn": "How have you demonstrated the company core values this review period?"
+    },
+    {
+      "title": "ما مجالات التطوير التي حددتها في فترة التقييم هذه، وكيف تخطط لمعالجتها في فترة التقييم القادمة؟",
+      "titleEn": "What areas of growth have you identified this review period and how do you plan to address them in the next review period?"
+    },
+    {
+      "title": "ما أهدافك المهنية لفترة التقييم القادمة؟",
+      "titleEn": "What are your professional goals for next review period?"
+    },
+    {
+      "title": "ما الدعم الذي تحتاجه لتحقيق هذه الأهداف؟",
+      "titleEn": "What support do you need to accomplish these goals?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

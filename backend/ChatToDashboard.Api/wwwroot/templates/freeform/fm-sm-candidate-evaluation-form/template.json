@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-candidate-evaluation-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "evaluation",
+  "icon": "⭐",
+  "name": "نموذج تقييم المرشح",
+  "nameEn": "Candidate Evaluation Form",
+  "description": "نموذج «نموذج تقييم المرشح» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج تقييم المرشح» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Candidate Evaluation Form” form in the Jeem design (10 questions); every submission is saved as a record in “candidate_evaluation_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم المرشح:",
+      "titleEn": "Candidate Name:"
+    },
+    {
+      "title": "اسم المُقابِل:",
+      "titleEn": "Interviewer Name:"
+    },
+    {
+      "title": "تاريخ المقابلة",
+      "titleEn": "Interview Date"
+    },
+    {
+      "title": "المنصب:",
+      "titleEn": "Position:"
+    },
+    {
+      "title": "ما توصيتك العامة للجنة التوظيف؟",
+      "titleEn": "What is your overall recommendation to the hiring committee?"
+    },
+    {
+      "title": "هل توصي بتوظيف المرشح في منصب آخر مختلف في هذه الشركة؟",
+      "titleEn": "Would you recommend that the candidate be hired for a DIFFERENT position at this company?"
+    },
+    {
+      "title": "يُرجى تقييم المرشح وفق المعايير التالية:",
+      "titleEn": "Please rate the candidate on the following criteria:"
+    },
+    {
+      "title": "هل لاحظت أي إيجابيات أو نقاط قوة، أو مهارات أو خبرات مميزة لفتت انتباهك؟",
+      "titleEn": "Were there any pros or strengths that you observed, or unique skills or experience that stood out to you?"
+    },
+    {
+      "title": "هل لاحظت أي سلبيات أو نقاط ضعف، أو جوانب ينبغي للمقابِلين الآخرين متابعتها؟",
+      "titleEn": "Were there any cons or weaknesses, or areas other interviewers should follow up on?"
+    },
+    {
+      "title": "ما تقييمك العام للمرشح؟",
+      "titleEn": "What was your overall assessment of the candidate?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

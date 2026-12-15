@@ -1,0 +1,94 @@
+{
+  "key": "fm-sm-budget",
+  "kind": "design",
+  "category": "forms",
+  "group": "intake",
+  "icon": "📋",
+  "name": "نموذج الميزانية",
+  "nameEn": "Budget Form",
+  "description": "نموذج «نموذج الميزانية» بتصميم جيم (20 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج الميزانية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Budget Form” form in the Jeem design (20 questions); every submission is saved as a record in “budget_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم المشروع:",
+      "titleEn": "Project name:"
+    },
+    {
+      "title": "اسم مدير المشروع:",
+      "titleEn": "Project manager name:"
+    },
+    {
+      "title": "البريد الإلكتروني لمدير المشروع:",
+      "titleEn": "Project manager email:"
+    },
+    {
+      "title": "رقم هاتف مدير المشروع:",
+      "titleEn": "Project manager phone:"
+    },
+    {
+      "title": "اسم العميل:",
+      "titleEn": "Client name:"
+    },
+    {
+      "title": "البريد الإلكتروني للعميل:",
+      "titleEn": "Client email:"
+    },
+    {
+      "title": "رقم هاتف العميل:",
+      "titleEn": "Client phone:"
+    },
+    {
+      "title": "ميزانية العميل:",
+      "titleEn": "Client budget:"
+    },
+    {
+      "title": "اسم المهمة:",
+      "titleEn": "Task name:"
+    },
+    {
+      "title": "تكلفة العمالة:",
+      "titleEn": "Labor cost:"
+    },
+    {
+      "title": "تكلفة المواد:",
+      "titleEn": "Materials cost:"
+    },
+    {
+      "title": "التكلفة الثابتة:",
+      "titleEn": "Fixed cost:"
+    },
+    {
+      "title": "اسم المهمة:",
+      "titleEn": "Task name:"
+    },
+    {
+      "title": "تكلفة العمالة:",
+      "titleEn": "Labor cost:"
+    },
+    {
+      "title": "تكلفة المواد:",
+      "titleEn": "Materials cost:"
+    },
+    {
+      "title": "التكلفة الثابتة:",
+      "titleEn": "Fixed cost:"
+    },
+    {
+      "title": "اسم المهمة:",
+      "titleEn": "Task name:"
+    },
+    {
+      "title": "تكلفة العمالة:",
+      "titleEn": "Labor cost:"
+    },
+    {
+      "title": "تكلفة المواد:",
+      "titleEn": "Materials cost:"
+    },
+    {
+      "title": "التكلفة الثابتة:",
+      "titleEn": "Fixed cost:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

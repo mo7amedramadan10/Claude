@@ -1,0 +1,34 @@
+{
+  "key": "fm-sm-online-course-payment-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج دفع رسوم الدورة الإلكترونية",
+  "nameEn": "Online Course Payment Form",
+  "description": "نموذج «نموذج دفع رسوم الدورة الإلكترونية» بتصميم جيم (5 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج دفع رسوم الدورة الإلكترونية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Online Course Payment Form” form in the Jeem design (5 questions); every submission is saved as a record in “online_course_payment_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الطالب:",
+      "titleEn": "Student name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "عنوان الفوترة:",
+      "titleEn": "Billing address:"
+    },
+    {
+      "title": "الدورة (الدورات) المشتراة:",
+      "titleEn": "Course(s) purchased:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

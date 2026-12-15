@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-waiver",
+  "kind": "design",
+  "category": "forms",
+  "group": "consent",
+  "icon": "✅",
+  "name": "نموذج إخلاء المسؤولية",
+  "nameEn": "Release Form",
+  "description": "نموذج «نموذج إخلاء المسؤولية» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج إخلاء المسؤولية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Release Form” form in the Jeem design (11 questions); every submission is saved as a record in “waiver_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم المشارك:",
+      "titleEn": "Participant name:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone number:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email address:"
+    },
+    {
+      "title": "اسم جهة الاتصال للطوارئ:",
+      "titleEn": "Emergency contact name:"
+    },
+    {
+      "title": "هاتف جهة الاتصال للطوارئ:",
+      "titleEn": "Emergency contact phone:"
+    },
+    {
+      "title": "البريد الإلكتروني لجهة الاتصال للطوارئ:",
+      "titleEn": "Emergency contact email:"
+    },
+    {
+      "title": "الإقرارات:",
+      "titleEn": "Acknowledgements:"
+    },
+    {
+      "title": "أوافق على المشاركة في [النشاط] وفقًا للإقرارات أعلاه:",
+      "titleEn": "I consent to participate in [activity] given the acknowledgements above:"
+    },
+    {
+      "title": "التوقيع:",
+      "titleEn": "Signature:"
+    },
+    {
+      "title": "أقرّ بأن إدخال اسمي أعلاه يُعدّ توقيعًا رقميًا مني.",
+      "titleEn": "I acknowledge that by entering my name above I am providing a digital signature."
+    },
+    {
+      "title": "التاريخ:",
+      "titleEn": "Date:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

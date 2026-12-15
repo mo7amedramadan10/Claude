@@ -1,0 +1,38 @@
+{
+  "key": "fm-sm-tv-show-award-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "اختبار - حفل الجوائز التلفزيونية",
+  "nameEn": "Quiz - TV Award Show",
+  "description": "نموذج «اختبار - حفل الجوائز التلفزيونية» بتصميم جيم (6 أسئلة)؛ كل إرسال يُحفظ سجلًا في «اختبار - حفل الجوائز التلفزيونية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Quiz - TV Award Show” form in the Jeem design (6 questions); every submission is saved as a record in “tv_show_award_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "مَن أصغر من فاز في حفل جوائز 2020 بجائزة أفضل ممثلة رئيسية في مسلسل درامي؟",
+      "titleEn": "Who was the youngest person at the 2020 award show to win the award for Best Lead Actress in a Drama?"
+    },
+    {
+      "title": "أي ممثل من مسلسل «فريندز» كان الوحيد من الممثلين الستة الرئيسيين الذي لم يُرشَّح لأي جائزة طوال المواسم العشرة الأصلية للمسلسل الكوميدي الشهير على قناة NBC؟",
+      "titleEn": "Which “Friends” actor was the only member of the core group of six actors to never receive a nomination during the original 10-season run of the beloved NBC sitcom?"
+    },
+    {
+      "title": "أي سيدة أولى للولايات المتحدة فازت بجائزة أكاديمية التلفزيون؟",
+      "titleEn": "Which first lady of the United States has won a television academy award?"
+    },
+    {
+      "title": "ما المسلسل التلفزيوني الأكثر ترشيحًا للجوائز في التاريخ؟",
+      "titleEn": "What is the most nominated television series in history?"
+    },
+    {
+      "title": "كم كان عمر روكسانا زا، أصغر فائزة في التاريخ، حين فازت بجائزة أفضل ممثلة مساعدة في مسلسل قصير؟",
+      "titleEn": "How old was Roxana Za, the youngest winner in history, when she won the award for Outstanding Supporting Actress in a Limited Series?"
+    },
+    {
+      "title": "ما أول عمل من إنتاج منصة بث يفوز بجائزة أفضل مسلسل كوميدي؟",
+      "titleEn": "What was the first show created by a streaming platform to win the award for Outstanding Comedy Series?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

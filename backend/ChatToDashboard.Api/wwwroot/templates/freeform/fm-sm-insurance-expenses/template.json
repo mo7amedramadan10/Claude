@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-insurance-expenses",
+  "kind": "design",
+  "category": "forms",
+  "group": "feedback",
+  "icon": "💬",
+  "name": "نموذج آراء عملاء التأمين",
+  "nameEn": "Insurance Customer Feedback Template",
+  "description": "نموذج «نموذج آراء عملاء التأمين» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج آراء عملاء التأمين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Insurance Customer Feedback Template” form in the Jeem design (8 questions); every submission is saved as a record in “insurance_expenses_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "أي من أنواع التأمين التالية لديك حاليًا؟ (اختر كل ما ينطبق)",
+      "titleEn": "Which of the following types of insurance do you currently have? (Check all that apply)"
+    },
+    {
+      "title": "أي أنواع التأمين هو الأهم بالنسبة لك؟",
+      "titleEn": "Which type of insurance is most important to you?"
+    },
+    {
+      "title": "كم أنفقت، بالريال السعودي (ر.س)، الشهر الماضي على تأمين السيارات؟",
+      "titleEn": "How much did you spend, in U.S. dollars, last month on automobile insurance?"
+    },
+    {
+      "title": "ما مصادر المعلومات التي تعتمد عليها عند اختيار وكيل التأمين؟ (اختر كل ما ينطبق)",
+      "titleEn": "Which sources of information do you use when choosing an insurance agent? (Check all that apply)"
+    },
+    {
+      "title": "ما مصدر المعلومات الأكثر فائدة لك عند اختيار وكيل التأمين؟",
+      "titleEn": "Which source of information do you find most helpful when choosing an insurance agent?"
+    },
+    {
+      "title": "هل أنت راضٍ أم غير راضٍ عن وكيل تأمين سيارتك؟",
+      "titleEn": "Are you satisfied or dissatisfied with your automobile insurance agent?"
+    },
+    {
+      "title": "ما مدى احتمال استمرارك في التعامل معنا مستقبلًا؟",
+      "titleEn": "How likely are you to continue using our business in the future?"
+    },
+    {
+      "title": "ما مدى احتمال أن توصي بوكيل تأمين سيارتك لصديق أو زميل؟",
+      "titleEn": "How likely is it that you would recommend your automobile insurance agent to a friend or colleague?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,70 @@
+{
+  "key": "fm-sm-alumni-contact-information-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "contact",
+  "icon": "✉️",
+  "name": "نموذج بيانات التواصل مع الخريجين",
+  "nameEn": "Alumni Contact Information Form",
+  "description": "نموذج «نموذج بيانات التواصل مع الخريجين» بتصميم جيم (14 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج بيانات التواصل مع الخريجين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Alumni Contact Information Form” form in the Jeem design (14 questions); every submission is saved as a record in “alumni_contact_information_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "رقم الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "العنوان:",
+      "titleEn": "Address:"
+    },
+    {
+      "title": "المؤهل العلمي (اختر كل ما ينطبق):",
+      "titleEn": "Degree (select all that apply):"
+    },
+    {
+      "title": "التخصص الرئيسي:",
+      "titleEn": "Major field of study:"
+    },
+    {
+      "title": "التخصص الفرعي:",
+      "titleEn": "Minor field of study:"
+    },
+    {
+      "title": "سنة التخرج:",
+      "titleEn": "Year of graduation:"
+    },
+    {
+      "title": "هل تعمل حاليًا في مجال تخصصك؟",
+      "titleEn": "Do you currently have a job in your field of study?"
+    },
+    {
+      "title": "المسمى الوظيفي:",
+      "titleEn": "Job title:"
+    },
+    {
+      "title": "الشركة:",
+      "titleEn": "Company:"
+    },
+    {
+      "title": "مجال العمل:",
+      "titleEn": "Field of work:"
+    },
+    {
+      "title": "هل ترغب في الانضمام إلى إحدى مجموعات الخريجين التالية؟",
+      "titleEn": "Are you interested in joining one of the following alumni groups?"
+    },
+    {
+      "title": "هل ترغب في حضور لقاء الخريجين؟",
+      "titleEn": "Are you interested in attending an alumni reunion?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-family-reunion-contact-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "contact",
+  "icon": "✉️",
+  "name": "نموذج التسجيل في الملتقى العائلي",
+  "nameEn": "Family Reunion Sign-Up Form",
+  "description": "نموذج «نموذج التسجيل في الملتقى العائلي» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج التسجيل في الملتقى العائلي» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Family Reunion Sign-Up Form” form in the Jeem design (12 questions); every submission is saved as a record in “family_reunion_contact_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "البريد الإلكتروني:",
+      "titleEn": "Email:"
+    },
+    {
+      "title": "الهاتف:",
+      "titleEn": "Phone:"
+    },
+    {
+      "title": "من سيحضر؟ يُرجى ذكر اسم كل حاضر وعمره، بمن فيهم أنت.",
+      "titleEn": "Who will be attending? Please include names and ages for each attendee, including yourself."
+    },
+    {
+      "title": "في أي يوم ستصل؟",
+      "titleEn": "What day will you arrive?"
+    },
+    {
+      "title": "أين ستقيم؟",
+      "titleEn": "Where will you be staying?"
+    },
+    {
+      "title": "الفعالية أ ($$ ر.س للشخص):",
+      "titleEn": "Event A ($$ per person):"
+    },
+    {
+      "title": "الفعالية ب ($$ ر.س للشخص):",
+      "titleEn": "Event B ($$ per person):"
+    },
+    {
+      "title": "الفعالية ج ($$ ر.س للشخص):",
+      "titleEn": "Event C ($$ per person):"
+    },
+    {
+      "title": "الفعالية د ($$ ر.س للشخص):",
+      "titleEn": "Event D ($$ per person):"
+    },
+    {
+      "title": "هل لدى أي فرد في مجموعتك أيٌّ من القيود الغذائية التالية؟ (اختر كل ما ينطبق.)",
+      "titleEn": "Does anyone in your group have any of the following dietary restrictions? (Select all that apply.)"
+    },
+    {
+      "title": "هل لديك أي أسئلة أو تعليقات حول الملتقى؟",
+      "titleEn": "Do you have any questions or comments about the reunion?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,54 @@
+{
+  "key": "fm-sm-royal-family-trivia-quiz",
+  "kind": "design",
+  "category": "forms",
+  "group": "quizzes",
+  "icon": "🧠",
+  "name": "مسابقة العائلة المالكة",
+  "nameEn": "Royal Family Quiz",
+  "description": "نموذج «مسابقة العائلة المالكة» بتصميم جيم (10 أسئلة)؛ كل إرسال يُحفظ سجلًا في «مسابقة العائلة المالكة» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Royal Family Quiz” form in the Jeem design (10 questions); every submission is saved as a record in “royal_family_trivia_quiz_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "خلال حفل افتتاح دورة الألعاب الأولمبية في لندن 2012، ظهرت الملكة وكأنها تقفز بالمظلة من طائرة مروحية مع جيمس بوند. من أخرج حفل افتتاح الدورة؟",
+      "titleEn": "During the opening ceremony of the London 2012 Olympic Games, the Queen appeared to parachute out of a helicopter with James Bond. Who directed the Games’ opening ceremony?"
+    },
+    {
+      "title": "ما الطعام الجاهز المفضل لدوق ودوقة كامبريدج حين يسترخيان في المنزل؟",
+      "titleEn": "What’s the Duke and Duchess of Cambridge’s favorite takeaway food when they’re relaxing at home?"
+    },
+    {
+      "title": "لعل زواج الملكة فيكتوريا من زوجها الحبيب الأمير ألبرت أعظم قصة حب في العائلة المالكة. كم عدد الأبناء الذين أنجباهم؟",
+      "titleEn": "The marriage between Queen Victoria and her beloved consort Prince Albert is perhaps the greatest love story in the Royal family. How many children did they have?"
+    },
+    {
+      "title": "يُقال إن الملكة تستخدم إيماءات مختلفة إشاراتٍ لموظفيها حين تحتاج إلى المساعدة. ما الإشارة السرية التي يُقال إنها تستخدمها ليساعدها موظفوها على إنهاء محادثة؟",
+      "titleEn": "The Queen reportedly uses various gestures as signals to her staff when she needs help. What secret signal does she reportedly use to get her staff to help her end a conversation?"
+    },
+    {
+      "title": "شاركت الأميرة الملكية (الأميرة آن) في دورة الألعاب الأولمبية عام 1976، ولكن في أي رياضة؟",
+      "titleEn": "The Princess Royal (Princess Anne) competed in the 1976 Olympic Games, but in which event?"
+    },
+    {
+      "title": "أي ممثلة أدّت دور الأميرة مارغريت ودور الملكة إليزابيث في عملين منفصلين؟",
+      "titleEn": "Which actress has played both Princess Margaret and Queen Elizabeth in separate performances?"
+    },
+    {
+      "title": "ما وظيفة أميرة ويلز حين خُطبت للأمير تشارلز؟",
+      "titleEn": "What was the Princess of Wales’s job when she became engaged to Prince Charles?"
+    },
+    {
+      "title": "أي هؤلاء من أفراد العائلة المالكة يملك أعلى صافي ثروة؟",
+      "titleEn": "Which of these members of the royal family has the highest net worth?"
+    },
+    {
+      "title": "يُمنع أفراد العائلة المالكة من تناول أطعمة معينة. أي الأطعمة التالية ليس من هذه الأطعمة الممنوعة؟",
+      "titleEn": "The royal family is forbidden from eating certain foods. Which of the following foods is NOT one of these forbidden foods?"
+    },
+    {
+      "title": "أي مما يلي من تقاليد العائلة المالكة في عيد الميلاد؟",
+      "titleEn": "Which of the following is a royal family Christmastime tradition?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

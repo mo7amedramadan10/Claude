@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-sandwich-order",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج طلب الساندويتش",
+  "nameEn": "Sandwich Order Form",
+  "description": "نموذج «نموذج طلب الساندويتش» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب الساندويتش» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Sandwich Order Form” form in the Jeem design (11 questions); every submission is saved as a record in “sandwich_order_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "وقت الاستلام",
+      "titleEn": "Pickup time"
+    },
+    {
+      "title": "الخبز:",
+      "titleEn": "Bread:"
+    },
+    {
+      "title": "الحشوة الرئيسية:",
+      "titleEn": "Main:"
+    },
+    {
+      "title": "الجبن:",
+      "titleEn": "Cheese:"
+    },
+    {
+      "title": "الإضافات:",
+      "titleEn": "Additions:"
+    },
+    {
+      "title": "الصلصات:",
+      "titleEn": "Condiments:"
+    },
+    {
+      "title": "محمّص؟",
+      "titleEn": "Toasted?"
+    },
+    {
+      "title": "طلبات إضافية (اختياري):",
+      "titleEn": "Additional requests (optional):"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

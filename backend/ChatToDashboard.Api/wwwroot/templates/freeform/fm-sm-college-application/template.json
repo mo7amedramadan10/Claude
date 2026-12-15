@@ -1,0 +1,58 @@
+{
+  "key": "fm-sm-college-application",
+  "kind": "design",
+  "category": "forms",
+  "group": "education",
+  "icon": "🎓",
+  "name": "نموذج طلب الالتحاق بالكلية",
+  "nameEn": "College Application Form",
+  "description": "نموذج «نموذج طلب الالتحاق بالكلية» بتصميم جيم (11 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب الالتحاق بالكلية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“College Application Form” form in the Jeem design (11 questions); every submission is saved as a record in “college_application_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "العنوان",
+      "titleEn": "Address"
+    },
+    {
+      "title": "تاريخ الميلاد",
+      "titleEn": "Date of Birth"
+    },
+    {
+      "title": "اسم المدرسة الثانوية",
+      "titleEn": "Name of High School"
+    },
+    {
+      "title": "سنة التخرج من المدرسة الثانوية",
+      "titleEn": "Year Graduated High School"
+    },
+    {
+      "title": "هذا الطلب للالتحاق بصفة:",
+      "titleEn": "This application is for enrollment as:"
+    },
+    {
+      "title": "ما التخصص الذي تخطط لدراسته؟",
+      "titleEn": "What is your planned major?"
+    },
+    {
+      "title": "هل شاركت في أي منظمات أو أندية في مدرستك؟",
+      "titleEn": "Have you participated in any organization/clubs in your school?"
+    },
+    {
+      "title": "هل أنت مواطن أمريكي؟",
+      "titleEn": "Are you a United States Citizen?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

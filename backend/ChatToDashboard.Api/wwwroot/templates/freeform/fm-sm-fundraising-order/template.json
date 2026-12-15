@@ -1,0 +1,62 @@
+{
+  "key": "fm-sm-fundraising-order",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج طلب لحملة جمع تبرعات",
+  "nameEn": "Fundraising Order Form",
+  "description": "نموذج «نموذج طلب لحملة جمع تبرعات» بتصميم جيم (12 سؤالًا)؛ كل إرسال يُحفظ سجلًا في «نموذج طلب لحملة جمع تبرعات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Fundraising Order Form” form in the Jeem design (12 questions); every submission is saved as a record in “fundraising_order_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "عنوان الشحن:",
+      "titleEn": "Shipping address:"
+    },
+    {
+      "title": "عنوان الفوترة (إن كان مختلفًا عمّا سبق):",
+      "titleEn": "Billing address (if different from above):"
+    },
+    {
+      "title": "كمية المنتج 1:",
+      "titleEn": "Item 1 quantity:"
+    },
+    {
+      "title": "كمية المنتج 2:",
+      "titleEn": "Item 2 quantity:"
+    },
+    {
+      "title": "كمية المنتج 3:",
+      "titleEn": "Item 3 quantity:"
+    },
+    {
+      "title": "كمية المنتج 4:",
+      "titleEn": "Item 4 quantity:"
+    },
+    {
+      "title": "كمية المنتج 5:",
+      "titleEn": "Item 5 quantity:"
+    },
+    {
+      "title": "خيارات الشحن:",
+      "titleEn": "Shipping options:"
+    },
+    {
+      "title": "معلومات إضافية:",
+      "titleEn": "Additional information:"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-bachelorette-party-planning",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "التخطيط لحفل توديع العزوبية",
+  "nameEn": "Bachelorette Party Planning",
+  "description": "نموذج «التخطيط لحفل توديع العزوبية» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «التخطيط لحفل توديع العزوبية» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Bachelorette Party Planning” form in the Jeem design (9 questions); every submission is saved as a record in “bachelorette_party_planning_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم:",
+      "titleEn": "Name:"
+    },
+    {
+      "title": "ما التاريخ (التواريخ) المناسبة لك؟",
+      "titleEn": "Which date(s) work for you?"
+    },
+    {
+      "title": "ما المدة التي تفضّلين التفرّغ فيها للحفل؟",
+      "titleEn": "How long would you prefer to take off for the party?"
+    },
+    {
+      "title": "ما ميزانيتك (بما يشمل الطيران والإقامة والطعام والمشروبات والفعاليات)؟",
+      "titleEn": "What is your budget (including flights, accommodations, food, drinks, events)?"
+    },
+    {
+      "title": "ملابس متطابقة - نعم أم لا؟",
+      "titleEn": "Matching outfits - yes or no?"
+    },
+    {
+      "title": "ما أنواع الأنشطة التي تهمّك؟",
+      "titleEn": "What types of activities are you interested in?"
+    },
+    {
+      "title": "هل لديك اقتراحات أخرى؟",
+      "titleEn": "Any other suggestions?"
+    },
+    {
+      "title": "هل هناك أنشطة لا يمكنك المشاركة فيها؟",
+      "titleEn": "Are there any activities you can’t participate in?"
+    },
+    {
+      "title": "هل لديك أي حساسية أو قيود غذائية؟",
+      "titleEn": "Do you have any allergies or food restrictions?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

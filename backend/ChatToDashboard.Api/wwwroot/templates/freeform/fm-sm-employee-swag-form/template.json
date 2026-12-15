@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-employee-swag-form",
+  "kind": "design",
+  "category": "forms",
+  "group": "orders",
+  "icon": "🛒",
+  "name": "نموذج الهدايا الترويجية للموظفين",
+  "nameEn": "Employee Swag Form",
+  "description": "نموذج «نموذج الهدايا الترويجية للموظفين» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج الهدايا الترويجية للموظفين» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Employee Swag Form” form in the Jeem design (8 questions); every submission is saved as a record in “employee_swag_form_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "اسم الموظف:",
+      "titleEn": "Employee name:"
+    },
+    {
+      "title": "في أي إدارة تعمل؟",
+      "titleEn": "In which department do you work?"
+    },
+    {
+      "title": "ما مقاس القميص (للجنسين)؟",
+      "titleEn": "What is your t-shirt size (unisex)?"
+    },
+    {
+      "title": "ما مقاس السترة ذات القبعة (للجنسين)؟",
+      "titleEn": "What is your hoodie size (unisex)?"
+    },
+    {
+      "title": "ما مقاس الجاكيت (للجنسين)؟",
+      "titleEn": "What is your jacket size (unisex)?"
+    },
+    {
+      "title": "إلى أين نرسل هداياك؟",
+      "titleEn": "Where should we send your swag?"
+    },
+    {
+      "title": "ما أنواع الهدايا التي تفضّلها أكثر؟ يرجى ترتيبها حسب الأفضلية، حيث 1 الأكثر تفضيلًا و10 الأقل تفضيلًا.",
+      "titleEn": "What types of swag do you like best? Please rank in order of preference, where 1 is your favorite and 10 is your least favorite."
+    },
+    {
+      "title": "هل لديك طلبات لأنواع جديدة من الهدايا؟",
+      "titleEn": "Do you have any requests for new types of swag?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

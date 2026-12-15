@@ -1,0 +1,46 @@
+{
+  "key": "fm-sm-event-space-availability",
+  "kind": "design",
+  "category": "forms",
+  "group": "booking",
+  "icon": "📅",
+  "name": "نموذج الاستعلام عن توفّر قاعة الفعاليات",
+  "nameEn": "Event Space Availability Form",
+  "description": "نموذج «نموذج الاستعلام عن توفّر قاعة الفعاليات» بتصميم جيم (8 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج الاستعلام عن توف ر قاعة الفعاليات» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“Event Space Availability Form” form in the Jeem design (8 questions); every submission is saved as a record in “event_space_availability_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "التاريخ المطلوب",
+      "titleEn": "Requested date"
+    },
+    {
+      "title": "وقت الفعالية",
+      "titleEn": "Event Time"
+    },
+    {
+      "title": "نوع طلب القاعة:",
+      "titleEn": "Event space request type:"
+    },
+    {
+      "title": "العدد المتوقع للضيوف",
+      "titleEn": "Expected number of guests"
+    },
+    {
+      "title": "تفاصيل الفعالية",
+      "titleEn": "Event details"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}

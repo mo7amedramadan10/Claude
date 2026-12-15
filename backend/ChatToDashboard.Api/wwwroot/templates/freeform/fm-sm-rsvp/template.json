@@ -1,0 +1,50 @@
+{
+  "key": "fm-sm-rsvp",
+  "kind": "design",
+  "category": "forms",
+  "group": "events",
+  "icon": "🎟️",
+  "name": "نموذج تأكيد الحضور",
+  "nameEn": "RSVP Form",
+  "description": "نموذج «نموذج تأكيد الحضور» بتصميم جيم (9 أسئلة)؛ كل إرسال يُحفظ سجلًا في «نموذج تأكيد الحضور» ويصير جدولًا في «المصادر»",
+  "descriptionEn": "“RSVP Form” form in the Jeem design (9 questions); every submission is saved as a record in “rsvp_responses” and becomes a table in Sources",
+  "sections": [
+    {
+      "title": "الاسم",
+      "titleEn": "Name"
+    },
+    {
+      "title": "البريد الإلكتروني",
+      "titleEn": "Email"
+    },
+    {
+      "title": "رقم الهاتف",
+      "titleEn": "Phone"
+    },
+    {
+      "title": "هل ستتمكن من الحضور؟",
+      "titleEn": "Will you be able to attend?"
+    },
+    {
+      "title": "ما أجزاء الفعالية التي ستتمكن من حضورها؟ (اختر كل ما ينطبق.)",
+      "titleEn": "Which parts of the event will you be able to attend? (Select all that apply.)"
+    },
+    {
+      "title": "كم عدد الضيوف الذين سترافقهم؟",
+      "titleEn": "How many guests will you bring?"
+    },
+    {
+      "title": "ما أسماء الضيوف الذين سترافقهم، إن وُجدوا؟",
+      "titleEn": "What are the names of the guests you will bring, if any?"
+    },
+    {
+      "title": "ما القيود الغذائية لديك أو لدى ضيوفك؟ (يُرجى اختيار كل ما ينطبق.)",
+      "titleEn": "What dietary restrictions do you or your guests have? (Please select all that apply.)"
+    },
+    {
+      "title": "ملاحظات إضافية؟",
+      "titleEn": "Additional comments?"
+    }
+  ],
+  "brief": "نموذج إدخال جاهز بتصميم ثابت يحفظ كل إرسال في المنصة: الوسم <form data-jeem-form=\"<المجموعة>\"> والسكربتان /js/jeem-page.js و/js/jeem-forms.js هما آلية الحفظ (jeem.records، والملفات بـ jeem.files) — لا تحذفهما ولا تغيّر السمة ولا تضف action. اسم كل حقل في السجل يُؤخذ من نص تسميته الظاهر (أو السمة data-jeem-field أو data-field على المجموعة)، فاكتب التسميات واضحة وثابتة (كل تسمية تصير عمودًا في جدول المصدر). عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط، وغيّر النصوص والحقول والخيارات المطلوبة فقط."
+}
