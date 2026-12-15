@@ -2,6 +2,7 @@
   "key": "fm-scholarship-application",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "طلب منحة دراسية",
   "nameEn": "Scholarship Application",

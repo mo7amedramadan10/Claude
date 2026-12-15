@@ -2,6 +2,7 @@
   "key": "fm-feature-request",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "طلب ميزة",
   "nameEn": "Feature Request",

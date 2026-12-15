@@ -2,6 +2,7 @@
   "key": "fm-contact-tailwind",
   "kind": "design",
   "category": "forms",
+  "group": "styles",
   "icon": "✉️",
   "name": "تواصل معنا (Tailwind)",
   "nameEn": "Contact Us (Tailwind)",

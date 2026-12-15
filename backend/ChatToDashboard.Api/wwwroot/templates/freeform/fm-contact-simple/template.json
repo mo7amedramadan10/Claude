@@ -2,6 +2,7 @@
   "key": "fm-contact-simple",
   "kind": "design",
   "category": "forms",
+  "group": "contact",
   "icon": "✉️",
   "name": "تواصل معنا",
   "nameEn": "Contact Us",

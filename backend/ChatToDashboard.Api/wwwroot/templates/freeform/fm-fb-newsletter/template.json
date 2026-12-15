@@ -2,6 +2,7 @@
   "key": "fm-fb-newsletter",
   "kind": "design",
   "category": "forms",
+  "group": "newsletter",
   "icon": "📰",
   "name": "الاشتراك في النشرة البريدية",
   "nameEn": "Newsletter Subscription",

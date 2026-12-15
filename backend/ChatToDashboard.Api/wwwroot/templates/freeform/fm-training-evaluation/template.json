@@ -2,6 +2,7 @@
   "key": "fm-training-evaluation",
   "kind": "design",
   "category": "forms",
+  "group": "evaluation",
   "icon": "⭐",
   "name": "تقييم تدريب",
   "nameEn": "Training Evaluation",

@@ -2,6 +2,7 @@
   "key": "fm-fb-product-order",
   "kind": "design",
   "category": "forms",
+  "group": "orders",
   "icon": "🛒",
   "name": "طلب منتج",
   "nameEn": "Product Order",

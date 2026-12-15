@@ -2,6 +2,7 @@
   "key": "fm-job-application-simple",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "طلب توظيف مختصر",
   "nameEn": "Job Application (Short)",

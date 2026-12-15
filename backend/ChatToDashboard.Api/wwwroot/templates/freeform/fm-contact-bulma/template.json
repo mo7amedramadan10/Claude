@@ -2,6 +2,7 @@
   "key": "fm-contact-bulma",
   "kind": "design",
   "category": "forms",
+  "group": "styles",
   "icon": "✉️",
   "name": "تواصل معنا (Bulma)",
   "nameEn": "Contact Us (Bulma)",

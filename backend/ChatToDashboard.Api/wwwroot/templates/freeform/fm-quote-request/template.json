@@ -2,6 +2,7 @@
   "key": "fm-quote-request",
   "kind": "design",
   "category": "forms",
+  "group": "sales",
   "icon": "💼",
   "name": "طلب عرض سعر",
   "nameEn": "Quote Request",

@@ -2,6 +2,7 @@
   "key": "fm-data-consent",
   "kind": "design",
   "category": "forms",
+  "group": "consent",
   "icon": "✍️",
   "name": "موافقة على معالجة البيانات",
   "nameEn": "Data Processing Consent",

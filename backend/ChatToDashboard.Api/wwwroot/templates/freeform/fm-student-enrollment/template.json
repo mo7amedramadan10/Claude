@@ -2,6 +2,7 @@
   "key": "fm-student-enrollment",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "تسجيل طالب",
   "nameEn": "Student Enrollment",

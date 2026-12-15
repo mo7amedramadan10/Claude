@@ -2,6 +2,7 @@
   "key": "fm-quick-survey",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "استبيان سريع",
   "nameEn": "Quick Survey",

@@ -11283,9 +11283,12 @@ function renderFfGalCats() {
   const all = ffGalItems();
   // لنوع «لوحة» تُضاف تصنيفات كتالوج اللوحات (المشتريات، التجزئة، البنوك…) التي لا توجد في تصنيفات النماذج الثابتة
   const extraCats = ffGalKind === 'dashboard' ? DASH_GAL_CATS.filter(c => c[0] !== 'all' && !DK_CATS.some(d => d[0] === c[0])) : [];
-  const cats = ffGalKind === 'track' ? DASH_GAL_CATS : [DK_CATS[0], ...FF_EXTRA_CATS, ['uploaded', 'مرفوعة من ملف', 'file'], ...DK_CATS.slice(1), ...extraCats];
+  // نوع «تصميم»: التصنيفات = مجموعات الاستمارات (نماذج التواصل، الاستبيانات…) بدل التصنيفات العامة
+  const cats = ffGalKind === 'track' ? DASH_GAL_CATS
+    : ffGalKind === 'design' ? [DK_CATS[0], ['uploaded', 'مرفوعة من ملف', 'file'], ...FF_FORM_GROUPS, ...FF_EXTRA_CATS, ...DK_CATS.slice(1)]
+    : [DK_CATS[0], ...FF_EXTRA_CATS, ['uploaded', 'مرفوعة من ملف', 'file'], ...DK_CATS.slice(1), ...extraCats];
   el('ffgal-cats').innerHTML = cats.map(([k, name, icon]) => {
-    const count = k === 'all' ? all.length : all.filter(t => t.category === k).length;
+    const count = k === 'all' ? all.length : all.filter(t => ffGalCatOf(t) === k).length;
     if (!count && k !== 'all') return '';
     return `<button type="button" data-cat="${k}" aria-pressed="${k === ffGalCat}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-${icon}"/></svg><span>${esc(name)}</span><em>${count}</em></button>`;
   }).join('');
@@ -11293,7 +11296,7 @@ function renderFfGalCats() {
 }
 function renderFfGalGrid() {
   const q = ffGalQuery.toLowerCase();
-  const items = ffGalItems().filter(t => (ffGalCat === 'all' || t.category === ffGalCat) && (!q || (t.name + ' ' + t.description + ' ' + (t.sections || []).map(x => x.title).join(' ')).toLowerCase().includes(q)));
+  const items = ffGalItems().filter(t => (ffGalCat === 'all' || ffGalCatOf(t) === ffGalCat) && (!q || (t.name + ' ' + t.description + ' ' + (t.sections || []).map(x => x.title).join(' ')).toLowerCase().includes(q)));
   const catalogOf = t => t.dashId ? DASH_GALLERY.find(d => d.id === t.dashId) : t.dashboard ? DASH_GALLERY.find(d => 'd:' + d.id === t.key) : null;
   ffRenderFitBar(); const fitMode = ffGalFitMode();
   el('ffgal-grid').innerHTML = items.map(t => { const d = catalogOf(t); return d ? `
@@ -14087,6 +14090,18 @@ const DK_CATS = [
 // تصنيفات نماذج تصميم حر الإضافية (لا تخص منشئ العروض): «نماذج ثقة» لقوالب الهوية الرسمية، و«النماذج والاستمارات»
 // لنماذج الإدخال الجاهزة (تحفظ كل إرسال سجلًا عبر jeem-forms.js)؛ تُعرض أول التصنيفات
 const FF_EXTRA_CATS = [['thiqah', 'نماذج ثقة', 'briefcase'], ['forms', 'النماذج والاستمارات', 'sheet']];
+// مجموعات نماذج «تصميم» (المفاتيح ثابتة في template.json — FreeformFolderTemplates.FormGroups): تُعرض تصنيفاتٍ في معرض النوع
+const FF_FORM_GROUPS = [
+  ['g:contact', 'نماذج التواصل', 'mail'], ['g:feedback', 'الآراء والتقييمات', 'chat'], ['g:newsletter', 'البريد والنشرات', 'mail'],
+  ['g:registration', 'التسجيل والاشتراك', 'edit'], ['g:surveys', 'الاستبيانات والاستطلاعات', 'chart'], ['g:events', 'الفعاليات وتأكيد الحضور', 'calendar'],
+  ['g:hiring', 'التوظيف والطلبات', 'briefcase'], ['g:support', 'الدعم والطلبات', 'headset'], ['g:booking', 'الحجوزات والمواعيد', 'calendar'],
+  ['g:sales', 'المبيعات والعملاء المحتملون', 'target'], ['g:orders', 'الطلبات والمدفوعات', 'cart'], ['g:file-uploads', 'رفع الملفات', 'upload'],
+  ['g:education', 'التعليم والمدارس', 'layers'], ['g:hr', 'الموارد البشرية والموظفون', 'users'], ['g:consent', 'الموافقات والإقرارات', 'check'],
+  ['g:real-estate', 'العقارات', 'pin'], ['g:intake', 'استمارات الاستقبال', 'notes'], ['g:evaluation', 'التقييم والقياس', 'star'],
+  ['g:styles', 'أنماط وأطر جاهزة', 'palette'], ['g:pages', 'صفحات ومواقع تفاعلية', 'grid'],
+];
+// تصنيف النموذج في المعرض: مجموعته في نوع «تصميم» إن وُجدت، وإلا تصنيفه العام
+function ffGalCatOf(t) { return ffGalKind === 'design' && t.group ? 'g:' + t.group : t.category; }
 const DK_GLYPH = { title: '🏷️', section: '➖', bullets: '•', 'two-column': '⫴', kpis: '🔢', chart: '📊', table: '▦', image: '🖼️', quote: '❝', tasks: '☑' };
 let dkGalCat = 'all', dkGalQuery = '';
 function dkDemoSpec(t) { const spec = window.JEEM_DECK_DEMO ? JEEM_DECK_DEMO.build(t) : null; if (spec) { spec.brand = DK.brand || null; spec.template = DK.template || null; } return spec; }

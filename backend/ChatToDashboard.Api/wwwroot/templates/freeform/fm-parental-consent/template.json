@@ -2,6 +2,7 @@
   "key": "fm-parental-consent",
   "kind": "design",
   "category": "forms",
+  "group": "consent",
   "icon": "✍️",
   "name": "موافقة ولي الأمر",
   "nameEn": "Parental Consent",

@@ -2,6 +2,7 @@
   "key": "fm-contact-bootstrap",
   "kind": "design",
   "category": "forms",
+  "group": "styles",
   "icon": "✉️",
   "name": "تواصل معنا (Bootstrap)",
   "nameEn": "Contact Us (Bootstrap)",

@@ -2,6 +2,7 @@
   "key": "fm-fb-hiring",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "نموذج التوظيف",
   "nameEn": "Hiring Form",

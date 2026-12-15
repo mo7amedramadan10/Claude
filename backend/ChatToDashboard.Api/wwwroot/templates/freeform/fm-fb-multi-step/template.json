@@ -2,6 +2,7 @@
   "key": "fm-fb-multi-step",
   "kind": "design",
   "category": "forms",
+  "group": "intake",
   "icon": "📋",
   "name": "نموذج متعدد الخطوات",
   "nameEn": "Multi-Step Form",

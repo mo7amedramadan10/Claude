@@ -2,6 +2,7 @@
   "key": "fm-cl-newsletter-store",
   "kind": "design",
   "category": "forms",
+  "group": "newsletter",
   "icon": "📰",
   "name": "اشتراك في نشرة متجر",
   "nameEn": "Store Newsletter",

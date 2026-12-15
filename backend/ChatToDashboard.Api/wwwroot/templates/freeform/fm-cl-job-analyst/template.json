@@ -2,6 +2,7 @@
   "key": "fm-cl-job-analyst",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "طلب توظيف محلل بيانات (خطوات)",
   "nameEn": "Job Application: Data Analyst (Steps)",

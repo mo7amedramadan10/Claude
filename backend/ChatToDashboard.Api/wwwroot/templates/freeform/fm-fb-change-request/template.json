@@ -2,6 +2,7 @@
   "key": "fm-fb-change-request",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛒",
   "name": "طلب تغيير",
   "nameEn": "Change Request",

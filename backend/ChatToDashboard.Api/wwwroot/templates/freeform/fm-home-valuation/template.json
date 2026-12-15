@@ -2,6 +2,7 @@
   "key": "fm-home-valuation",
   "kind": "design",
   "category": "forms",
+  "group": "real-estate",
   "icon": "🏠",
   "name": "تقييم عقار مجاني",
   "nameEn": "Home Valuation",

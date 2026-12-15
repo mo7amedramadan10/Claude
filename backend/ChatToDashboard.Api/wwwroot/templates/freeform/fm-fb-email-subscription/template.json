@@ -2,6 +2,7 @@
   "key": "fm-fb-email-subscription",
   "kind": "design",
   "category": "forms",
+  "group": "newsletter",
   "icon": "📰",
   "name": "الاشتراك بالبريد الإلكتروني",
   "nameEn": "Email Subscription",

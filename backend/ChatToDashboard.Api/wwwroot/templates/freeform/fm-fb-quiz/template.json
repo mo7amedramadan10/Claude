@@ -2,6 +2,7 @@
   "key": "fm-fb-quiz",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "اختبار قصير",
   "nameEn": "Quiz Form",

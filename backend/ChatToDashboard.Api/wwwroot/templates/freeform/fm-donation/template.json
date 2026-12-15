@@ -2,6 +2,7 @@
   "key": "fm-donation",
   "kind": "design",
   "category": "forms",
+  "group": "orders",
   "icon": "🛒",
   "name": "تبرّع",
   "nameEn": "Donation",

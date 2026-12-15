@@ -2,6 +2,7 @@
   "key": "fm-event-registration",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "التسجيل في فعالية",
   "nameEn": "Event Registration",

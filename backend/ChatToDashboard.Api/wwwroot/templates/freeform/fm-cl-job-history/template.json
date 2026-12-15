@@ -2,6 +2,7 @@
   "key": "fm-cl-job-history",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "سجل الخبرات العملية",
   "nameEn": "Work History",

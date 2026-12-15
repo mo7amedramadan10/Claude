@@ -2,6 +2,7 @@
   "key": "fm-fb-employee-availability",
   "kind": "design",
   "category": "forms",
+  "group": "hr",
   "icon": "🗂️",
   "name": "أوقات توفّر الموظف",
   "nameEn": "Employee Availability",

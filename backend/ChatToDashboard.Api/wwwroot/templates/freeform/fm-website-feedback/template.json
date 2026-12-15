@@ -2,6 +2,7 @@
   "key": "fm-website-feedback",
   "kind": "design",
   "category": "forms",
+  "group": "feedback",
   "icon": "💬",
   "name": "ملاحظات على الموقع",
   "nameEn": "Website Feedback",

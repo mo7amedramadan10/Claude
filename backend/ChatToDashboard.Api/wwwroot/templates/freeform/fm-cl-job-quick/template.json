@@ -2,6 +2,7 @@
   "key": "fm-cl-job-quick",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "تقديم سريع على وظيفة",
   "nameEn": "Quick Job Apply",

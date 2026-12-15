@@ -2,6 +2,7 @@
   "key": "fm-support-ticket",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "فتح تذكرة دعم",
   "nameEn": "Support Ticket",

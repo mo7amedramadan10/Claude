@@ -2,6 +2,7 @@
   "key": "fm-employee-feedback",
   "kind": "design",
   "category": "forms",
+  "group": "hr",
   "icon": "🗂️",
   "name": "ملاحظات الموظفين",
   "nameEn": "Employee Feedback",

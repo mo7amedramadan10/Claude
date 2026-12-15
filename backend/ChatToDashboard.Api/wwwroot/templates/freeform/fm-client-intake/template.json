@@ -2,6 +2,7 @@
   "key": "fm-client-intake",
   "kind": "design",
   "category": "forms",
+  "group": "intake",
   "icon": "📋",
   "name": "استمارة عميل جديد",
   "nameEn": "New Client Intake",

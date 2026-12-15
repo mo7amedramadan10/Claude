@@ -2,6 +2,7 @@
   "key": "fm-membership",
   "kind": "design",
   "category": "forms",
+  "group": "registration",
   "icon": "🪪",
   "name": "طلب عضوية",
   "nameEn": "Membership",

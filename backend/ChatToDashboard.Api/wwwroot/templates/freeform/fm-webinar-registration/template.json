@@ -2,6 +2,7 @@
   "key": "fm-webinar-registration",
   "kind": "design",
   "category": "forms",
+  "group": "registration",
   "icon": "🪪",
   "name": "التسجيل في ندوة عبر الإنترنت",
   "nameEn": "Webinar Registration",

@@ -2,6 +2,7 @@
   "key": "fm-cl-job-designer",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "طلب توظيف مصمم منتجات",
   "nameEn": "Job Application: Product Designer",

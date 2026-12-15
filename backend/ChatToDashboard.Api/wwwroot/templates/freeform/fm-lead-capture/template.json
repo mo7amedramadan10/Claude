@@ -2,6 +2,7 @@
   "key": "fm-lead-capture",
   "kind": "design",
   "category": "forms",
+  "group": "sales",
   "icon": "💼",
   "name": "تنزيل الدليل المجاني",
   "nameEn": "Lead Capture",

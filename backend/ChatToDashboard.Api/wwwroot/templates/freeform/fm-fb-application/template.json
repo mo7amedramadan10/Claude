@@ -2,6 +2,7 @@
   "key": "fm-fb-application",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "طلب التحاق",
   "nameEn": "Application Form",

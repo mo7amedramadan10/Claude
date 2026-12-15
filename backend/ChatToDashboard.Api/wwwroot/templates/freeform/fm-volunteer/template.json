@@ -2,6 +2,7 @@
   "key": "fm-volunteer",
   "kind": "design",
   "category": "forms",
+  "group": "hiring",
   "icon": "🧑‍💼",
   "name": "التطوع",
   "nameEn": "Volunteer Sign-up",

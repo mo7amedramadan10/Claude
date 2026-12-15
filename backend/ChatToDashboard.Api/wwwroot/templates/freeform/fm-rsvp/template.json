@@ -2,6 +2,7 @@
   "key": "fm-rsvp",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "تأكيد حضور",
   "nameEn": "RSVP",

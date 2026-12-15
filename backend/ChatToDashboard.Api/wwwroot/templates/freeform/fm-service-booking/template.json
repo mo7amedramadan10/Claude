@@ -2,6 +2,7 @@
   "key": "fm-service-booking",
   "kind": "design",
   "category": "forms",
+  "group": "booking",
   "icon": "📅",
   "name": "حجز خدمة",
   "nameEn": "Service Booking",

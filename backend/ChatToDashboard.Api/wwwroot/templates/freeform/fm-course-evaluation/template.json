@@ -2,6 +2,7 @@
   "key": "fm-course-evaluation",
   "kind": "design",
   "category": "forms",
+  "group": "evaluation",
   "icon": "⭐",
   "name": "تقييم دورة",
   "nameEn": "Course Evaluation",

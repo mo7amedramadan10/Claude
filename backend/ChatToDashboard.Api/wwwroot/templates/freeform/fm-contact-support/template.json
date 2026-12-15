@@ -2,6 +2,7 @@
   "key": "fm-contact-support",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "تواصل مع الدعم",
   "nameEn": "Contact Support",

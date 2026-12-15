@@ -2,6 +2,7 @@
   "key": "fm-product-review",
   "kind": "design",
   "category": "forms",
+  "group": "feedback",
   "icon": "💬",
   "name": "تقييم منتج",
   "nameEn": "Product Review",

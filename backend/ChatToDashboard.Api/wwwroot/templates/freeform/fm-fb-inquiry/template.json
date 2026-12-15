@@ -2,6 +2,7 @@
   "key": "fm-fb-inquiry",
   "kind": "design",
   "category": "forms",
+  "group": "sales",
   "icon": "💼",
   "name": "استفسار",
   "nameEn": "Inquiry Form",

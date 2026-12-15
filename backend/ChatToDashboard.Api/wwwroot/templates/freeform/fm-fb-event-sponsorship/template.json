@@ -2,6 +2,7 @@
   "key": "fm-fb-event-sponsorship",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "رعاية فعالية",
   "nameEn": "Event Sponsorship",

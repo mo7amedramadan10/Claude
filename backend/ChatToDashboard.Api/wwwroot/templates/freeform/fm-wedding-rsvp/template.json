@@ -2,6 +2,7 @@
   "key": "fm-wedding-rsvp",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "تأكيد حضور حفل زفاف",
   "nameEn": "Wedding RSVP",

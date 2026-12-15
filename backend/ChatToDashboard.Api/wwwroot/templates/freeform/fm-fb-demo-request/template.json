@@ -2,6 +2,7 @@
   "key": "fm-fb-demo-request",
   "kind": "design",
   "category": "forms",
+  "group": "sales",
   "icon": "💼",
   "name": "طلب عرض توضيحي",
   "nameEn": "Demo Request",

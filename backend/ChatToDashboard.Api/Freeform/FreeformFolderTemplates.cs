@@ -18,6 +18,14 @@ public static class FreeformFolderTemplates
     private static readonly Regex KeyRx = new("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly Regex SlideRx = new("<section[^>]*class=\"[^\"]*\\bslide\\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    /// <summary>مجموعات فرعية ثابتة لنماذج «تصميم» (الاستمارات): تُعرض تصنيفاتٍ في معرض النوع بدل التصنيف العام.
+    /// المفاتيح تُحفظ في template.json — الإضافة آمنة وإعادة التسمية تكسرها؛ الأسماء في <c>FF_FORM_GROUPS</c> في app.js.</summary>
+    public static readonly HashSet<string> FormGroups = new(StringComparer.Ordinal)
+    {
+        "contact", "feedback", "newsletter", "registration", "surveys", "events", "hiring", "support", "booking", "sales",
+        "orders", "file-uploads", "education", "hr", "consent", "real-estate", "intake", "evaluation", "styles", "pages",
+    };
+
     /// <summary>الموجز الافتراضي حين يغيب <c>brief</c> من الملف.</summary>
     public const string DefaultBrief = "صفحة جاهزة بتصميم ثابت: عند أي تعديل أعد الصفحة كاملة محافظًا على البنية والأنماط والصور وغيّر النصوص والأرقام فقط؛ أرقام الرسوم في كتل JSON بالمعرّفات chart-data-*.";
 
@@ -25,6 +33,7 @@ public static class FreeformFolderTemplates
         [property: JsonPropertyName("key")] string? Key,
         [property: JsonPropertyName("kind")] string? Kind,
         [property: JsonPropertyName("category")] string? Category,
+        [property: JsonPropertyName("group")] string? Group,
         [property: JsonPropertyName("icon")] string? Icon,
         [property: JsonPropertyName("name")] string? Name,
         [property: JsonPropertyName("nameEn")] string? NameEn,
@@ -72,6 +81,7 @@ public static class FreeformFolderTemplates
         if (!KeyRx.IsMatch(folder)) return (null, "المفتاح يجب أن يكون أحرفًا لاتينية صغيرة وأرقامًا وشرطات");
         if (m.Kind is null || !Kinds.Contains(m.Kind)) return (null, $"نوع غير معروف «{m.Kind}»");
         if (m.Category is null || !Categories.Contains(m.Category)) return (null, $"تصنيف غير معروف «{m.Category}»");
+        if (m.Group is not null && !FormGroups.Contains(m.Group)) return (null, $"مجموعة غير معروفة «{m.Group}»");
         if (string.IsNullOrWhiteSpace(m.Name)) return (null, "بلا name");
         if (m.Sections is not { Count: > 0 } || m.Sections.Any(s => string.IsNullOrWhiteSpace(s.Title))) return (null, "sections فارغة أو قسم بلا عنوان");
         var arPath = Path.Combine(dir, "ar.html");
@@ -85,7 +95,7 @@ public static class FreeformFolderTemplates
         var rel = $"{RelativeRoot}/{folder}";
         return (new FreeformTemplate
         {
-            Key = folder, Kind = m.Kind, Category = m.Category,
+            Key = folder, Kind = m.Kind, Category = m.Category, Group = m.Group,
             Icon = string.IsNullOrWhiteSpace(m.Icon) ? "📄" : m.Icon.Trim(),
             Name = m.Name.Trim(), Description = (m.Description ?? "").Trim(),
             NameEn = Blank(m.NameEn), DescriptionEn = Blank(m.DescriptionEn),

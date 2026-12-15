@@ -2,6 +2,7 @@
   "key": "fm-fb-appointment",
   "kind": "design",
   "category": "forms",
+  "group": "booking",
   "icon": "📅",
   "name": "طلب موعد",
   "nameEn": "Appointment Request",

@@ -2,6 +2,7 @@
   "key": "fm-coaching-intake",
   "kind": "design",
   "category": "forms",
+  "group": "intake",
   "icon": "📋",
   "name": "استمارة إرشاد مهني",
   "nameEn": "Coaching Intake",

@@ -2,6 +2,7 @@
   "key": "fm-incident-report",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "الإبلاغ عن حادثة",
   "nameEn": "Incident Report",

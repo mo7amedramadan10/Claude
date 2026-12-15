@@ -2,6 +2,7 @@
   "key": "fm-cl-survey-sessions",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "تقييم الجلسات",
   "nameEn": "Session Ratings",

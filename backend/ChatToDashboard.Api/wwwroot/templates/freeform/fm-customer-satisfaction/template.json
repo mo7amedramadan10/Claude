@@ -2,6 +2,7 @@
   "key": "fm-customer-satisfaction",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "رضا العملاء",
   "nameEn": "Customer Satisfaction",

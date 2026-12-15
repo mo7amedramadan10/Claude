@@ -2,6 +2,7 @@
   "key": "fm-contact-sales",
   "kind": "design",
   "category": "forms",
+  "group": "sales",
   "icon": "💼",
   "name": "تواصل مع المبيعات",
   "nameEn": "Contact Sales",

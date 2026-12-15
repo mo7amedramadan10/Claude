@@ -47,4 +47,14 @@ public class FreeformFormTemplateTests
             Assert.Contains("dir=\"rtl\"", File.ReadAllText(Path.Combine(root, t.Page!)));
         }
     }
+
+    /// <summary>كل نموذج «تصميم» (استمارة أو مكتوب في الكود) له مجموعة من القائمة الثابتة فيظهر تحت تصنيفها في المعرض.</summary>
+    [Fact]
+    public void DesignTemplates_AllHaveKnownGroup()
+    {
+        var folder = FreeformFolderTemplates.Load(WebRoot()).Templates.Where(t => t.Kind == "design").ToList();
+        Assert.All(folder, t => Assert.Contains(t.Group ?? "", FreeformFolderTemplates.FormGroups));
+        Assert.All(FreeformTemplates.Builtin.Where(t => t.Kind == "design"), t => Assert.Contains(t.Group ?? "", FreeformFolderTemplates.FormGroups));
+        Assert.Equal(20, FreeformFolderTemplates.FormGroups.Count);
+    }
 }

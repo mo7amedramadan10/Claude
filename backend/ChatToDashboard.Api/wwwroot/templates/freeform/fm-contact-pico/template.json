@@ -2,6 +2,7 @@
   "key": "fm-contact-pico",
   "kind": "design",
   "category": "forms",
+  "group": "styles",
   "icon": "✉️",
   "name": "تواصل معنا (Pico)",
   "nameEn": "Contact Us (Pico)",

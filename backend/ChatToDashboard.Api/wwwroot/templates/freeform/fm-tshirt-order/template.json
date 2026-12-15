@@ -2,6 +2,7 @@
   "key": "fm-tshirt-order",
   "kind": "design",
   "category": "forms",
+  "group": "orders",
   "icon": "🛒",
   "name": "طلب قمصان",
   "nameEn": "T-Shirt Order",

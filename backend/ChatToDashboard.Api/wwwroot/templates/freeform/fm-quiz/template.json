@@ -2,6 +2,7 @@
   "key": "fm-quiz",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "اختبار قصير",
   "nameEn": "Quick Quiz",

@@ -2,6 +2,7 @@
   "key": "fm-fb-event-registration",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "التسجيل في فعالية (مختصر)",
   "nameEn": "Event Registration (Short)",

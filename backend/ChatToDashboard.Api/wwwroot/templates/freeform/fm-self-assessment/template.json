@@ -2,6 +2,7 @@
   "key": "fm-self-assessment",
   "kind": "design",
   "category": "forms",
+  "group": "evaluation",
   "icon": "⭐",
   "name": "تقييم ذاتي",
   "nameEn": "Self-Assessment",

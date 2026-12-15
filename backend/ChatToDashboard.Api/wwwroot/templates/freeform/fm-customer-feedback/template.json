@@ -2,6 +2,7 @@
   "key": "fm-customer-feedback",
   "kind": "design",
   "category": "forms",
+  "group": "feedback",
   "icon": "💬",
   "name": "آراء العملاء",
   "nameEn": "Customer Feedback",

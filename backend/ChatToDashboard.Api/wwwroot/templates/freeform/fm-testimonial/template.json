@@ -2,6 +2,7 @@
   "key": "fm-testimonial",
   "kind": "design",
   "category": "forms",
+  "group": "feedback",
   "icon": "💬",
   "name": "شهادة عميل",
   "nameEn": "Testimonial",

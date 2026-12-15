@@ -2,6 +2,7 @@
   "key": "fm-fb-volunteer",
   "kind": "design",
   "category": "forms",
+  "group": "registration",
   "icon": "🪪",
   "name": "التسجيل كمتطوع",
   "nameEn": "Volunteer Sign-up",

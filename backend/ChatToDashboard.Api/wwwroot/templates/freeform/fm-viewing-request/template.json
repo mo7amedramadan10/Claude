@@ -2,6 +2,7 @@
   "key": "fm-viewing-request",
   "kind": "design",
   "category": "forms",
+  "group": "real-estate",
   "icon": "🏠",
   "name": "طلب معاينة عقار",
   "nameEn": "Viewing Request",

@@ -2,6 +2,7 @@
   "key": "fm-employee-onboarding",
   "kind": "design",
   "category": "forms",
+  "group": "hr",
   "icon": "🗂️",
   "name": "تهيئة موظف جديد",
   "nameEn": "New Employee Onboarding",

@@ -2,6 +2,7 @@
   "key": "fm-fb-feedback",
   "kind": "design",
   "category": "forms",
+  "group": "feedback",
   "icon": "💬",
   "name": "إبداء الرأي",
   "nameEn": "Feedback Form",

@@ -2,6 +2,7 @@
   "key": "fm-fb-waitlist",
   "kind": "design",
   "category": "forms",
+  "group": "newsletter",
   "icon": "📰",
   "name": "قائمة الانتظار",
   "nameEn": "Waitlist",

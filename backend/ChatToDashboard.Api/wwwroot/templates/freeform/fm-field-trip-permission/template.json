@@ -2,6 +2,7 @@
   "key": "fm-field-trip-permission",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "إذن رحلة مدرسية",
   "nameEn": "Field Trip Permission",

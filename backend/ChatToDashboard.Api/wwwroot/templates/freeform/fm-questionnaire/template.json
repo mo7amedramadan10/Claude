@@ -2,6 +2,7 @@
   "key": "fm-questionnaire",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "استبيان",
   "nameEn": "Questionnaire",

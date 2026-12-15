@@ -2,6 +2,7 @@
   "key": "fm-liability-waiver",
   "kind": "design",
   "category": "forms",
+  "group": "consent",
   "icon": "✍️",
   "name": "إقرار إخلاء المسؤولية",
   "nameEn": "Liability Waiver",

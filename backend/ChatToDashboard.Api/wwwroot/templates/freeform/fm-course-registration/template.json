@@ -2,6 +2,7 @@
   "key": "fm-course-registration",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "التسجيل في دورة",
   "nameEn": "Course Registration",

@@ -2,6 +2,7 @@
   "key": "fm-account-registration",
   "kind": "design",
   "category": "forms",
+  "group": "registration",
   "icon": "🪪",
   "name": "إنشاء حساب",
   "nameEn": "Account Registration",

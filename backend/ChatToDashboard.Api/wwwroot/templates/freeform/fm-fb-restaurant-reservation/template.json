@@ -2,6 +2,7 @@
   "key": "fm-fb-restaurant-reservation",
   "kind": "design",
   "category": "forms",
+  "group": "booking",
   "icon": "📅",
   "name": "حجز مطعم",
   "nameEn": "Restaurant Reservation",

@@ -2,6 +2,7 @@
   "key": "fm-fb-survey",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "استبيان",
   "nameEn": "Survey Form",

@@ -2,6 +2,7 @@
   "key": "fm-document-upload",
   "kind": "design",
   "category": "forms",
+  "group": "file-uploads",
   "icon": "📎",
   "name": "رفع مستند",
   "nameEn": "Document Upload",

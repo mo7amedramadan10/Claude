@@ -22,6 +22,8 @@ public sealed class FreeformTemplate
     [JsonPropertyName("key")] public string Key { get; init; } = "";
     [JsonPropertyName("kind")] public string Kind { get; init; } = "design";
     [JsonPropertyName("category")] public string Category { get; init; } = "general";
+    /// <summary>مجموعة فرعية لنماذج «تصميم» (نماذج التواصل، الاستبيانات…) — انظر <see cref="FreeformFolderTemplates.FormGroups"/>؛ null لغيرها.</summary>
+    [JsonPropertyName("group")] public string? Group { get; init; }
     [JsonPropertyName("icon")] public string Icon { get; init; } = "📄";
     [JsonPropertyName("name")] public string Name { get; init; } = "";
     [JsonPropertyName("description")] public string Description { get; init; } = "";
@@ -61,6 +63,14 @@ public static class FreeformTemplates
         => new() { Key = key, Kind = kind, Category = cat, Icon = icon, Name = name, Description = desc, Sketch = sketch, Brief = brief, Sections = sections };
 
     /// <summary>النماذج المكتوبة في الكود.</summary>
+    /// <summary>مجموعة كل نموذج «تصميم» مكتوب في الكود ضمن مجموعات الاستمارات (<see cref="FreeformFolderTemplates.FormGroups"/>).</summary>
+    private static readonly Dictionary<string, string> BuiltinGroups = new(StringComparer.Ordinal)
+    {
+        ["ds-landing"] = "pages", ["ds-profile"] = "pages", ["ds-timeline"] = "pages", ["ds-faq"] = "pages", ["ds-catalog"] = "pages",
+        ["ds-form"] = "support", ["ds-entry-request"] = "support", ["ds-entry-survey"] = "surveys",
+        ["ds-entry-log"] = "intake", ["ds-entry-attendance"] = "events",
+    };
+
     public static readonly IReadOnlyList<FreeformTemplate> Builtin = WithEnglish(new[]
     {
         // ---------- مستند ----------
@@ -173,7 +183,7 @@ public static class FreeformTemplates
             var t = all[i];
             all[i] = new FreeformTemplate
             {
-                Key = t.Key, Kind = t.Kind, Category = t.Category, Icon = t.Icon, Name = t.Name, Description = t.Description, Sketch = t.Sketch, Brief = t.Brief,
+                Key = t.Key, Kind = t.Kind, Category = t.Category, Group = BuiltinGroups.GetValueOrDefault(t.Key), Icon = t.Icon, Name = t.Name, Description = t.Description, Sketch = t.Sketch, Brief = t.Brief,
                 Page = t.Page, PageEn = t.PageEn,
                 NameEn = FreeformTemplateI18n.NameEn(t.Key), DescriptionEn = FreeformTemplateI18n.DescriptionEn(t.Key),
                 Sections = t.Sections.Select((s, j) => s with { TitleEn = FreeformTemplateI18n.SectionEn(t.Key, j) }).ToList(),

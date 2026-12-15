@@ -2,6 +2,7 @@
   "key": "fm-photo-release",
   "kind": "design",
   "category": "forms",
+  "group": "consent",
   "icon": "✍️",
   "name": "إذن استخدام الصور والوسائط",
   "nameEn": "Photo & Media Release",

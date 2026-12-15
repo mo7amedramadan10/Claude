@@ -2,6 +2,7 @@
   "key": "fm-fb-address",
   "kind": "design",
   "category": "forms",
+  "group": "intake",
   "icon": "📋",
   "name": "نموذج العنوان",
   "nameEn": "Address Form",

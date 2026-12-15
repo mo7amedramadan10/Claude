@@ -2,6 +2,7 @@
   "key": "fm-counseling-intake",
   "kind": "design",
   "category": "forms",
+  "group": "intake",
   "icon": "📋",
   "name": "استمارة استشارة",
   "nameEn": "Counseling Intake",

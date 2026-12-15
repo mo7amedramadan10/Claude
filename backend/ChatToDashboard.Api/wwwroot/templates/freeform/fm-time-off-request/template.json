@@ -2,6 +2,7 @@
   "key": "fm-time-off-request",
   "kind": "design",
   "category": "forms",
+  "group": "hr",
   "icon": "🗂️",
   "name": "طلب إجازة",
   "nameEn": "Time-Off Request",

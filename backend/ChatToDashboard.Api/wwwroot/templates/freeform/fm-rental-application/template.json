@@ -2,6 +2,7 @@
   "key": "fm-rental-application",
   "kind": "design",
   "category": "forms",
+  "group": "real-estate",
   "icon": "🏠",
   "name": "طلب استئجار",
   "nameEn": "Rental Application",

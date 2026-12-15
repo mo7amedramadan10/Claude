@@ -2,6 +2,7 @@
   "key": "fm-resume-upload",
   "kind": "design",
   "category": "forms",
+  "group": "file-uploads",
   "icon": "📎",
   "name": "إرسال السيرة الذاتية",
   "nameEn": "Resume Upload",

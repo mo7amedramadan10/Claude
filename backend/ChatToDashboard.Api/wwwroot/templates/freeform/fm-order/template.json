@@ -2,6 +2,7 @@
   "key": "fm-order",
   "kind": "design",
   "category": "forms",
+  "group": "orders",
   "icon": "🛒",
   "name": "طلب شراء",
   "nameEn": "Order Form",

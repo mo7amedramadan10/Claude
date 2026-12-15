@@ -2,6 +2,7 @@
   "key": "fm-admission-application",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "طلب قبول",
   "nameEn": "Admission Application",

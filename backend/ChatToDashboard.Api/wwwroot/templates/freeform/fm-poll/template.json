@@ -2,6 +2,7 @@
   "key": "fm-poll",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "تصويت سريع",
   "nameEn": "Poll",

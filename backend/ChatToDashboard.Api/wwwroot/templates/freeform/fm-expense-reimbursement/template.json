@@ -2,6 +2,7 @@
   "key": "fm-expense-reimbursement",
   "kind": "design",
   "category": "forms",
+  "group": "hr",
   "icon": "🗂️",
   "name": "طلب استرداد مصروفات",
   "nameEn": "Expense Reimbursement",

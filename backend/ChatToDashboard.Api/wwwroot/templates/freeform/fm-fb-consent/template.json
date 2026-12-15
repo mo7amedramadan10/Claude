@@ -2,6 +2,7 @@
   "key": "fm-fb-consent",
   "kind": "design",
   "category": "forms",
+  "group": "consent",
   "icon": "✍️",
   "name": "نموذج موافقة",
   "nameEn": "Consent Form",

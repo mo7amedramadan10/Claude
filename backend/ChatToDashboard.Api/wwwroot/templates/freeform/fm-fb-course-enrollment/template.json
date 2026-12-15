@@ -2,6 +2,7 @@
   "key": "fm-fb-course-enrollment",
   "kind": "design",
   "category": "forms",
+  "group": "education",
   "icon": "🎓",
   "name": "التسجيل في مقرر",
   "nameEn": "Course Enrollment",

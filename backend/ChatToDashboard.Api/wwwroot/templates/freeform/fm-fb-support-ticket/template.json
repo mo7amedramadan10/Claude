@@ -2,6 +2,7 @@
   "key": "fm-fb-support-ticket",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "تذكرة دعم",
   "nameEn": "Support Ticket",

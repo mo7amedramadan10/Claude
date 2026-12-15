@@ -2,6 +2,7 @@
   "key": "fm-contact-touch",
   "kind": "design",
   "category": "forms",
+  "group": "contact",
   "icon": "✉️",
   "name": "تواصل معنا (بطاقة مع ظل)",
   "nameEn": "Get in Touch",

@@ -2,6 +2,7 @@
   "key": "fm-fb-bug-report",
   "kind": "design",
   "category": "forms",
+  "group": "support",
   "icon": "🛠️",
   "name": "الإبلاغ عن خلل",
   "nameEn": "Bug Report",

@@ -2,6 +2,7 @@
   "key": "fm-cl-survey-exit",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "سبب عدم إتمام الطلب",
   "nameEn": "Checkout Exit Survey",

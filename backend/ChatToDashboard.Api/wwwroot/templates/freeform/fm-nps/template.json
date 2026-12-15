@@ -2,6 +2,7 @@
   "key": "fm-nps",
   "kind": "design",
   "category": "forms",
+  "group": "surveys",
   "icon": "📊",
   "name": "مؤشر صافي الترويج (NPS)",
   "nameEn": "Net Promoter Score (NPS)",

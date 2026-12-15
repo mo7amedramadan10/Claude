@@ -2,6 +2,7 @@
   "key": "fm-catering-order",
   "kind": "design",
   "category": "forms",
+  "group": "orders",
   "icon": "🛒",
   "name": "طلب ضيافة",
   "nameEn": "Catering Order",

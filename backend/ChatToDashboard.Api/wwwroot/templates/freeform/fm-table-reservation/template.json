@@ -2,6 +2,7 @@
   "key": "fm-table-reservation",
   "kind": "design",
   "category": "forms",
+  "group": "booking",
   "icon": "📅",
   "name": "حجز طاولة",
   "nameEn": "Table Reservation",

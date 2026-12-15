@@ -2,6 +2,7 @@
   "key": "fm-property-inquiry",
   "kind": "design",
   "category": "forms",
+  "group": "real-estate",
   "icon": "🏠",
   "name": "استفسار عن عقار",
   "nameEn": "Property Inquiry",

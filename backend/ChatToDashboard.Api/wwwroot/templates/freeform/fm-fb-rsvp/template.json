@@ -2,6 +2,7 @@
   "key": "fm-fb-rsvp",
   "kind": "design",
   "category": "forms",
+  "group": "events",
   "icon": "🎉",
   "name": "تأكيد الحضور (مختصر)",
   "nameEn": "RSVP (Short)",
