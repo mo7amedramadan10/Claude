@@ -13698,6 +13698,11 @@ el('ffr-reload').addEventListener('click', () => ffrLoad(true));
 el('ff-rec-modal').addEventListener('click', e => { if (e.target === el('ff-rec-modal')) closeFfRecords(); });
 // على المستند لا النافذة: بعد نافذة التأكيد (confirm) يعود التركيز إلى body فلا يصل Escape إلى النافذة
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && FFR.open) { e.stopPropagation(); closeFfRecords(); } });
+el('ffr-full').addEventListener('click', () => {
+  if (!FF.design) return;
+  const u = `/records/${encodeURIComponent(FF.design.id)}?t=${encodeURIComponent(FF.design.title || '')}${FFR.col ? `&col=${encodeURIComponent(FFR.col)}` : ''}`;
+  window.open(u, '_blank', 'noopener');
+});
 el('ffr-export').addEventListener('click', () => { if (FF.design && FFR.col) window.location.href = `/api/freeform/${encodeURIComponent(FF.design.id)}/records/${encodeURIComponent(FFR.col)}/export.csv`; });
 el('ffr-policy').addEventListener('change', async () => {
   const policy = el('ffr-policy').value; ffrPolicyNote();

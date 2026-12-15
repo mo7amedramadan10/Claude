@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سجلات الإدخال</title>
+<script>
+// صفحة سجلات الإدخال الكاملة لتصميم واحد: /records/{معرّف التصميم}.
+// تُطبَّق السمة واللغة المحفوظتان في المنصة قبل أول رسم.
+(function () {
+  try { if (localStorage.getItem('chatToDashboardTheme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  try { if (localStorage.getItem('chatToDashboardLang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; } } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg, var(--surface-2)); color: var(--ink); font-family: var(--font); font-size: 14px; display: flex; flex-direction: column; overflow-x: hidden; }
+button, input, select { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header img { height: 30px; }
+:root[data-theme="dark"] header img.light { display: none; }
+:root:not([data-theme="dark"]) header img.dark { display: none; }
+.ttl { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.ttl h1 { margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.ttl small { color: var(--ink-3); font-size: 12.5px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink-2); white-space: nowrap; min-height: 36px; }
+.btn:hover, .btn:focus-visible { border-color: var(--ink-3); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.primary { background: var(--blue-600); border-color: transparent; color: #fff; }
+:focus-visible { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.cols { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
+.col { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px; cursor: pointer; min-height: 34px; }
+.col small { color: var(--ink-3); margin-inline-start: 4px; }
+.col[aria-selected="true"] { background: var(--blue-600); border-color: transparent; color: #fff; }
+.col[aria-selected="true"] small { color: inherit; opacity: .85; }
+.search { position: relative; flex: 0 1 300px; min-width: 180px; }
+.search input { width: 100%; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-height: 36px; }
+main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 12px 20px 16px; gap: 8px; }
+.meta { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; color: var(--ink-3); font-size: 12.5px; }
+.meta .warn { color: var(--warn); }
+.wrap { flex: 1 1 auto; min-height: 240px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+td { max-width: 340px; min-width: 120px; overflow-wrap: break-word; }
+td.idc, td.nw { min-width: 0; white-space: nowrap; }
+td .clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); font-weight: 700; white-space: nowrap; padding: 0; }
+th button { all: unset; display: flex; align-items: center; gap: 4px; padding: 9px 12px; cursor: pointer; width: 100%; box-sizing: border-box; }
+th button:focus-visible { outline: 2px solid var(--blue-600); outline-offset: -2px; }
+th .arr { color: var(--ink-3); font-size: 11px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td, tbody tr:focus-visible td { background: var(--blue-50); }
+tbody tr:focus-visible { outline: none; }
+td.num { font-variant-numeric: tabular-nums; }
+td.idc { color: var(--ink-3); }
+.del { border: 0; background: none; cursor: pointer; padding: 4px 6px; border-radius: 6px; font-size: 14px; }
+.del:hover, .del:focus-visible { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.state { padding: 40px 20px; text-align: center; color: var(--ink-2); }
+.state b { display: block; margin-bottom: 6px; color: var(--ink); }
+.state.err { color: var(--danger); }
+.more { display: flex; justify-content: center; gap: 8px; padding: 10px; }
+dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3); }
+dialog::backdrop { background: rgba(10, 20, 30, .45); }
+.dh { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+.dh h2 { margin: 0; font-size: 16px; flex: 1; }
+.db { padding: 6px 18px 16px; }
+.db dl { margin: 0; display: grid; grid-template-columns: minmax(110px, 34%) 1fr; }
+.db dt, .db dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.db dt { color: var(--ink-3); padding-inline-end: 12px; font-weight: 600; }
+.db dd { white-space: pre-wrap; }
+@media (max-width: 640px) {
+  header, .bar { padding: 10px 14px; }
+  main { padding: 10px 14px 14px; }
+  .search { flex: 1 1 100%; }
+  .db dl { grid-template-columns: 1fr; }
+  .db dt { border-bottom: 0; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body class="jeem-scope">
+<header>
+  <img class="light" src="/img/logo-lockup.svg" alt="جيم">
+  <img class="dark" src="/img/logo-lockup-dark.svg" alt="جيم">
+  <div class="ttl"><h1 id="title">سجلات الإدخال</h1><small id="sub"></small></div>
+  <button type="button" class="btn" id="reload">↻ <span data-t="تحديث">تحديث</span></button>
+  <label class="btn"><input type="checkbox" id="auto"> <span data-t="تحديث تلقائي">تحديث تلقائي</span></label>
+  <a class="btn" id="export" hidden>⬇ <span data-t="تنزيل CSV">تنزيل CSV</span></a>
+</header>
+<div class="bar">
+  <div class="cols" id="cols" role="tablist" aria-label="مجموعات السجلات"></div>
+  <div class="search"><label class="sr-only" for="q" data-t="ابحث في السجلات">ابحث في السجلات</label><input id="q" type="search" placeholder="ابحث في السجلات…"></div>
+</div>
+<main>
+  <div class="meta" id="meta" role="status" aria-live="polite"></div>
+  <div class="wrap" id="wrap"><div class="state" data-t="جارٍ التحميل…">جارٍ التحميل…</div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <div class="dh"><h2 id="dlg-h"></h2><button type="button" class="btn" id="dlg-close">✕ <span data-t="إغلاق">إغلاق</span></button></div>
+  <div class="db" id="dlg-b"></div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var EN = document.documentElement.lang === 'en';
+  var TX = {
+    'سجلات الإدخال': 'Entry records', 'تحديث': 'Refresh', 'تحديث تلقائي': 'Auto refresh', 'تنزيل CSV': 'Download CSV',
+    'ابحث في السجلات': 'Search records', 'ابحث في السجلات…': 'Search records…', 'جارٍ التحميل…': 'Loading…', 'إغلاق': 'Close',
+    'مجموعات السجلات': 'Record collections', 'أدخله': 'Entered by', 'التاريخ': 'Date', 'زائر': 'Visitor', 'إجراءات': 'Actions',
+    'حذف': 'Delete', 'تحميل المزيد': 'Load more', 'تحميل الكل': 'Load all', 'السجل': 'Record', 'آخر تعديل': 'Last edited',
+    'لا سجلات بعد.': 'No records yet.', 'لا سجلات في هذه المجموعة.': 'No records in this collection.',
+    'لا نتائج لهذا البحث.': 'No results for this search.', 'تعذّر تحميل السجلات': 'Could not load the records',
+    'سجّل الدخول لعرض السجلات.': 'Sign in to view the records.', 'تسجيل الدخول': 'Sign in',
+    'لا تملك صلاحية على هذا التصميم أو لم يعد موجودًا.': 'You have no access to this design, or it no longer exists.',
+    'تعرض سجلاتك أنت فقط.': 'Showing only your own records.', 'رابط غير صالح.': 'Invalid link.',
+    'حذف هذا السجل نهائيًا؟': 'Delete this record permanently?', 'تعذّر الحذف': 'Could not delete',
+    'حين تحفظ صفحة التصميم إدخالات المستخدمين تظهر هنا.': 'Entries saved by the design page appear here.'
+  };
+  function t(s) { return EN && TX[s] ? TX[s] : s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  var loc = EN ? 'en-GB' : 'ar-EG';
+  function num(n) { return Number(n || 0).toLocaleString(loc); }
+  function fmtDate(v) { var d = new Date(v); return isNaN(d) ? String(v || '') : d.toLocaleString(loc, { dateStyle: 'medium', timeStyle: 'short' }); }
+  function val(v) { if (v == null) return ''; if (typeof v === 'object') return JSON.stringify(v); return String(v); }
+
+  document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t(n.getAttribute('data-t')); });
+  $('q').placeholder = t('ابحث في السجلات…');
+  $('cols').setAttribute('aria-label', t('مجموعات السجلات'));
+
+  var m = location.pathname.match(/^\/records\/([^\/?#]+)/);
+  var id = m ? decodeURIComponent(m[1]) : '';
+  var qs = new URLSearchParams(location.search);
+  var S = { info: null, col: qs.get('col') || null, items: [], total: 0, next: null, hasMore: false, onlyOwn: false, sort: null, dir: -1, q: '', timer: null };
+  var api = '/api/freeform/' + encodeURIComponent(id) + '/records';
+  var title = qs.get('t') || '';
+  if (title) { $('title').textContent = t('سجلات الإدخال') + ' — «' + title + '»'; document.title = $('title').textContent; }
+
+  function fail(msg, login) {
+    $('wrap').innerHTML = '<div class="state err"><b>' + esc(msg) + '</b>' + (login ? '<a class="btn primary" href="/app">' + esc(t('تسجيل الدخول')) + '</a>' : '') + '</div>';
+    $('meta').textContent = '';
+  }
+  async function getJson(url) {
+    var r = await fetch(url, { headers: { Accept: 'application/json' } });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(d.error || ('(' + r.status + ')')); e.status = r.status; throw e; }
+    return d;
+  }
+  function handleErr(e) {
+    if (e.status === 401) fail(t('سجّل الدخول لعرض السجلات.'), true);
+    else if (e.status === 404 || e.status === 403) fail(t('لا تملك صلاحية على هذا التصميم أو لم يعد موجودًا.'));
+    else fail(t('تعذّر تحميل السجلات') + ': ' + e.message);
+  }
+
+  async function loadInfo(keep) {
+    if (!id) { fail(t('رابط غير صالح.')); return; }
+    try { S.info = await getJson(api); } catch (e) { handleErr(e); return; }
+    var cols = S.info.collections || [];
+    if (!keep || !cols.some(function (c) { return c.name === S.col; })) {
+      if (!cols.some(function (c) { return c.name === S.col; })) S.col = cols.length ? cols[0].name : null;
+    }
+    var total = cols.reduce(function (a, c) { return a + (c.count || 0); }, 0);
+    $('sub').textContent = cols.length ? (num(cols.length) + (EN ? ' collections · ' : ' مجموعة · ') + num(total) + (EN ? ' records' : ' سجل')) : '';
+    renderCols();
+    await loadRows(false);
+  }
+  function renderCols() {
+    var cols = (S.info && S.info.collections) || [];
+    $('cols').innerHTML = cols.map(function (c) {
+      var on = c.name === S.col;
+      return '<button type="button" role="tab" class="col" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-col="' + esc(c.name) + '">' + esc(c.name) + ' <small>' + num(c.count) + '</small></button>';
+    }).join('');
+    $('cols').querySelectorAll('[data-col]').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-col')); });
+    });
+    var ex = $('export');
+    ex.hidden = !(S.info && S.info.manager && S.col);
+    if (!ex.hidden) ex.href = api + '/' + encodeURIComponent(S.col) + '/export.csv';
+  }
+  function pick(c) {
+    S.col = c; S.sort = null; S.dir = -1;
+    var u = new URL(location.href); u.searchParams.set('col', c); history.replaceState(null, '', u);
+    renderCols(); loadRows(false);
+    var b = $('cols').querySelector('[aria-selected="true"]'); if (b) b.focus();
+  }
+  $('cols').addEventListener('keydown', function (e) {
+    var bs = Array.prototype.slice.call($('cols').querySelectorAll('[data-col]')); var i = bs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var rtl = document.documentElement.dir === 'rtl', n = null;
+    if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) n = (i + 1) % bs.length;
+    else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) n = (i - 1 + bs.length) % bs.length;
+    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = bs.length - 1;
+    if (n != null) { e.preventDefault(); pick(bs[n].getAttribute('data-col')); }
+  });
+
+  async function loadRows(more, all) {
+    if (!S.col) { render(); return; }
+    if (!more) { S.items = []; S.next = null; }
+    try {
+      do {
+        var url = api + '/' + encodeURIComponent(S.col) + '?order=desc&limit=1000' + (S.next != null ? '&after=' + S.next : '');
+        var d = await getJson(url);
+        S.items = S.items.concat(d.items || []); S.total = d.total || 0; S.hasMore = !!d.hasMore; S.next = d.next; S.onlyOwn = !!d.onlyOwn;
+      } while (all && S.hasMore && S.items.length < 50000);
+    } catch (e) { handleErr(e); return; }
+    render();
+  }
+
+  function fields() {
+    var f = [];
+    S.items.forEach(function (r) { Object.keys(r.data || {}).forEach(function (k) { if (f.indexOf(k) < 0) f.push(k); }); });
+    return f;
+  }
+  function cellOf(r, k) {
+    if (k === '#') return r.id;
+    if (k === '@by') return r.createdBy || t('زائر');
+    if (k === '@at') return r.createdAt;
+    return (r.data || {})[k];
+  }
+  function isNum(v) { return typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v.replace(/,/g, '')))); }
+  function rows() {
+    var q = S.q.trim().toLowerCase(), list = S.items;
+    if (q) list = list.filter(function (r) {
+      return (val(r.id) + ' ' + Object.keys(r.data || {}).map(function (k) { return val(r.data[k]); }).join(' ') + ' ' + (r.createdBy || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    if (S.sort) {
+      var k = S.sort, d = S.dir;
+      list = list.slice().sort(function (a, b) {
+        var x = cellOf(a, k), y = cellOf(b, k);
+        if (x == null || x === '') return 1; if (y == null || y === '') return -1;
+        if (isNum(x) && isNum(y)) return (Number(String(x).replace(/,/g, '')) - Number(String(y).replace(/,/g, ''))) * d;
+        return String(x).localeCompare(String(y), loc) * d;
+      });
+    }
+    return list;
+  }
+  function render() {
+    var cols = (S.info && S.info.collections) || [];
+    if (!cols.length) { $('wrap').innerHTML = '<div class="state"><b>' + esc(t('لا سجلات بعد.')) + '</b>' + esc(t('حين تحفظ صفحة التصميم إدخالات المستخدمين تظهر هنا.')) + '</div>'; $('meta').textContent = ''; return; }
+    var f = fields(), list = rows();
+    var meta = [EN ? (num(S.total) + ' records') : (num(S.total) + ' سجل')];
+    if (S.items.length < S.total) meta.push(EN ? ('loaded ' + num(S.items.length)) : ('المحمَّل ' + num(S.items.length)));
+    if (S.q) meta.push(EN ? (num(list.length) + ' match') : (num(list.length) + ' يطابق البحث'));
+    $('meta').innerHTML = meta.map(esc).join(' · ') + (S.onlyOwn ? ' · <span class="warn">⚠️ ' + esc(t('تعرض سجلاتك أنت فقط.')) + '</span>' : '');
+    if (!S.items.length) { $('wrap').innerHTML = '<div class="state">' + esc(t('لا سجلات في هذه المجموعة.')) + '</div>'; return; }
+    var heads = [['#', '#']].concat(f.map(function (k) { return [k, k]; })).concat([['@by', t('أدخله')], ['@at', t('التاريخ')]]);
+    var h = '<table><thead><tr>' + heads.map(function (c) {
+      var on = S.sort === c[0];
+      return '<th scope="col" aria-sort="' + (on ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + esc(c[0]) + '">' + esc(c[1]) + ' <span class="arr" aria-hidden="true">' + (on ? (S.dir > 0 ? '▲' : '▼') : '↕') + '</span></button></th>';
+    }).join('') + '<th scope="col"><span class="sr-only">' + esc(t('إجراءات')) + '</span></th></tr></thead><tbody>';
+    if (!list.length) h += '<tr><td colspan="' + (heads.length + 1) + '"><div class="state">' + esc(t('لا نتائج لهذا البحث.')) + '</div></td></tr>';
+    list.forEach(function (r) {
+      h += '<tr tabindex="0" data-id="' + r.id + '"><td class="idc num">' + r.id + '</td>' + f.map(function (k) {
+        var v = (r.data || {})[k];
+        return '<td' + (isNum(v) ? ' class="num"' : '') + '><span class="clip">' + esc(val(v)) + '</span></td>';
+      }).join('') + '<td>' + esc(r.createdBy || t('زائر')) + '</td><td class="nw" title="' + esc(r.createdAt) + '">' + esc(fmtDate(r.createdAt)) + '</td>' +
+        '<td class="nw">' + (r.canChange ? '<button type="button" class="del" data-del="' + r.id + '" aria-label="' + esc(t('حذف') + ' ' + r.id) + '" title="' + esc(t('حذف')) + '">🗑</button>' : '') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (S.hasMore) h += '<div class="more"><button type="button" class="btn" id="more">' + esc(t('تحميل المزيد')) + '</button><button type="button" class="btn" id="all">' + esc(t('تحميل الكل')) + '</button></div>';
+    var wrap = $('wrap'), st = wrap.scrollTop, sl = wrap.scrollLeft;
+    wrap.innerHTML = h; wrap.scrollTop = st; wrap.scrollLeft = sl;
+    wrap.querySelectorAll('[data-sort]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-sort');
+        if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = 1; }
+        render(); var nb = $('wrap').querySelector('[data-sort="' + CSS.escape(k) + '"]'); if (nb) nb.focus();
+      });
+    });
+    if ($('more')) $('more').addEventListener('click', function () { loadRows(true); });
+    if ($('all')) $('all').addEventListener('click', function () { loadRows(true, true); });
+  }
+  $('wrap').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del]');
+    if (del) { e.stopPropagation(); remove(Number(del.getAttribute('data-del'))); return; }
+    var tr = e.target.closest('tr[data-id]'); if (tr) show(Number(tr.getAttribute('data-id')), tr);
+  });
+  $('wrap').addEventListener('keydown', function (e) {
+    var tr = e.target.closest && e.target.closest('tr[data-id]');
+    if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(Number(tr.getAttribute('data-id')), tr); }
+  });
+  var lastRow = null;
+  function show(rid, tr) {
+    var r = S.items.find(function (x) { return x.id === rid; }); if (!r) return;
+    lastRow = tr;
+    $('dlg-h').textContent = t('السجل') + ' #' + r.id;
+    var dl = Object.keys(r.data || {}).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(val(r.data[k])) + '</dd>'; }).join('');
+    dl += '<dt>' + esc(t('أدخله')) + '</dt><dd>' + esc(r.createdBy || t('زائر')) + '</dd><dt>' + esc(t('التاريخ')) + '</dt><dd>' + esc(fmtDate(r.createdAt)) + '</dd>';
+    if (r.updatedAt) dl += '<dt>' + esc(t('آخر تعديل')) + '</dt><dd>' + esc(fmtDate(r.updatedAt)) + '</dd>';
+    $('dlg-b').innerHTML = '<dl>' + dl + '</dl>';
+    $('dlg').showModal(); $('dlg-close').focus();
+  }
+  $('dlg-close').addEventListener('click', function () { $('dlg').close(); });
+  $('dlg').addEventListener('click', function (e) { if (e.target === $('dlg')) $('dlg').close(); });
+  $('dlg').addEventListener('close', function () { if (lastRow && document.contains(lastRow)) lastRow.focus(); });
+  async function remove(rid) {
+    if (!confirm(t('حذف هذا السجل نهائيًا؟'))) return;
+    var r = await fetch(api + '/' + encodeURIComponent(S.col) + '/' + rid, { method: 'DELETE' });
+    if (!r.ok) { var x = await r.json().catch(function () { return {}; }); alert(t('تعذّر الحذف') + ': ' + (x.error || r.status)); return; }
+    loadInfo(true);
+  }
+
+  var qt = null;
+  $('q').addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { S.q = $('q').value; render(); }, 150); });
+  $('reload').addEventListener('click', function () { loadInfo(true); });
+  $('auto').addEventListener('change', function () {
+    clearInterval(S.timer); S.timer = null;
+    try { localStorage.setItem('jeemRecordsAuto', $('auto').checked ? '1' : ''); } catch (e) {}
+    if ($('auto').checked) S.timer = setInterval(function () { if (!document.hidden && !$('dlg').open) loadInfo(true); }, 30000);
+  });
+  try { if (localStorage.getItem('jeemRecordsAuto') === '1') { $('auto').checked = true; $('auto').dispatchEvent(new Event('change')); } } catch (e) {}
+  loadInfo(true);
+})();
+</script>
+</body>
+</html>

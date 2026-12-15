@@ -414,6 +414,14 @@ app.MapGet("/usage", (IWebHostEnvironment env) =>
     Results.File(Path.Combine(env.WebRootPath, "usage.html"), "text/html"))
     .RequireAuthorization(policy => policy.RequireRole(UserRoles.Admin));
 
+// صفحة سجلات الإدخال الكاملة لتصميم: تُفتح في تبويب مستقل من نافذة «📝 السجلات». الصفحة
+// نفسها بلا بيانات؛ تجلبها من /api/freeform/{id}/records بصلاحية من فتحها (بلا دخول: إرشاد للدخول).
+app.MapGet("/records/{id}", (IWebHostEnvironment env, HttpContext ctx) =>
+{
+    ctx.Response.Headers.CacheControl = "no-cache";
+    return Results.File(Path.Combine(env.WebRootPath, "records.html"), "text/html; charset=utf-8");
+}).AllowAnonymous();
+
 // صفحة مشاهدة عرض تقديمي عام (انظر PresentationsController): بلا تسجيل دخول، وتضع المحتوى في iframe معزول.
 app.MapGet("/p/{id}", (IWebHostEnvironment env) =>
     Results.File(Path.Combine(env.WebRootPath, "presentation.html"), "text/html"))
