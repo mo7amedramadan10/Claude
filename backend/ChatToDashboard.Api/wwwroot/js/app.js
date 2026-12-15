@@ -10578,6 +10578,22 @@ function ffDesignKit() {
       try { window.dispatchEvent(new Event('resize')); } catch (_) {}
     };
   }
+  // تعديل النص المباشر (عدّة النصوص) يدخل كومة التراجع والإعادة نفسها: لقطة العنصر عند بدء تحريره، وعند انتهائه (أو قبل أي تراجع/إعادة)
+  // يُدفع تغييره خطوةً واحدة. الخطوة النصية لا تُعدّ «تغيير تصميم» (عدّة النصوص تعدّها نصًّا معدَّلًا).
+  var txt = { el: null, html: null, posted: false };
+  function txtStart(e) { txtCommit(); txt.el = e; txt.html = e.innerHTML; txt.posted = false; }
+  function txtCommit() {
+    var e = txt.el; if (!e) return; var before = txt.html, after = e.innerHTML;
+    if (e.hasAttribute('data-ff-editing') && document.contains(e)) { txt.html = after; txt.posted = false; } else txt.el = null;
+    if (before === after || !document.contains(e)) return;
+    var f = function () { e.innerHTML = before; }; f.text = true; undo.push(f); redo = [];
+  }
+  function txtRebase() { if (txt.el) { txt.html = txt.el.innerHTML; txt.posted = false; } }
+  var txtWatch = new MutationObserver(function (recs) {
+    recs.forEach(function (r) { var t = r.target; if (t.closest && t.closest('#jeem-strip')) return; if (t.hasAttribute('data-ff-editing')) { if (txt.el !== t) txtStart(t); } else if (txt.el === t) txtCommit(); });
+  });
+  txtWatch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-ff-editing'] });
+  document.addEventListener('input', function (e) { if (on && txt.el && !txt.posted && txt.el.contains(e.target)) { txt.posted = true; post({ type: 'd-dirty', count: dirty, undo: undo.length + 1, redo: 0 }); } }, true);
   function afterHistory() { post({ type: 'd-dirty', count: dirty, undo: undo.length, redo: redo.length }); if (sel && !document.contains(sel)) select(null); else post(info()); }
   // ---- إضافة شريحة بعد الشريحة الظاهرة: فارغة بتصميم العرض، أو نسخة من شريحة فيه، أو شريحة مستوردة من نموذج آخر بأنماطها المعزولة ----
   function topSlides() { return [].slice.call(document.querySelectorAll('section.slide, .slide, [data-slide]')).filter(function (x) { return !x.closest('#jeem-strip') && !(x.parentElement && x.parentElement.closest('section.slide, .slide, [data-slide]')); }); }
@@ -10965,7 +10981,7 @@ function ffDesignKit() {
     var pop = openPopupEl(), e = DEF[kind](shape), slide = pop ? (pop.querySelector('.frame') || pop) : (sel && slideOf(sel)) || visibleSlide();
     if (slide) {
       if (getComputedStyle(slide).position === 'static') slide.style.position = 'relative';
-      e.setAttribute('data-jeem-free', ''); e.style.position = 'absolute'; e.style.zIndex = '5'; slide.appendChild(e);
+      e.setAttribute('data-jeem-free', ''); e.style.position = 'absolute'; e.style.zIndex = kind === 'hotspot' ? '30' : '5'; slide.appendChild(e);
       e.style.left = Math.max(0, Math.round((slide.offsetWidth - e.offsetWidth) / 2)) + 'px'; e.style.top = Math.max(0, Math.round((slide.offsetHeight - e.offsetHeight) / 2)) + 'px';
     } else {
       var anchor = sel; while (anchor && anchor.parentElement && !/^(BODY|MAIN|ARTICLE|SECTION)$/.test(anchor.parentElement.tagName)) anchor = anchor.parentElement;
@@ -11009,8 +11025,9 @@ function ffDesignKit() {
   }
   function op(m) {
     if (m.op === 'insert') return insert(m.kind, m.kind === 'shape' ? m.shape : m);
-    if (m.op === 'undo') { var f = undo.pop(); if (f) { replaying = true; try { redo.push(inverse(recorded(f))); } finally { replaying = false; } dirty = Math.max(0, dirty - 1); afterHistory(); } return; }
-    if (m.op === 'redo') { var g = redo.pop(); if (g) { replaying = true; try { undo.push(inverse(recorded(g))); } finally { replaying = false; } dirty++; afterHistory(); } return; }
+    if (m.op === 'undo' || m.op === 'redo') txtCommit();
+    if (m.op === 'undo') { var f = undo.pop(); if (f) { replaying = true; var fr; try { fr = inverse(recorded(f)); fr.text = f.text; redo.push(fr); } finally { replaying = false; } if (!f.text) dirty = Math.max(0, dirty - 1); txtRebase(); afterHistory(); } return; }
+    if (m.op === 'redo') { var g = redo.pop(); if (g) { replaying = true; var gr; try { gr = inverse(recorded(g)); gr.text = g.text; undo.push(gr); } finally { replaying = false; } if (!g.text) dirty++; txtRebase(); afterHistory(); } return; }
     if (m.op === 'palette') { var prg = m.bind === 'chart' && region && sel === region.svg, ph = !prg && m.bind === 'chart' && sel ? chartHost(sel) : null, hc = prg ? colorsFrom(region.els) : ph ? colorsOf(ph) : [];
       ensureBlocks(function () { post({ type: 'd-palette', colors: hc.length >= 2 ? hc : (window.JEEM_BLOCKS ? window.JEEM_BLOCKS.palette((sel && slideOf(sel)) || visibleSlide() || document.body) : []) }); }); return; }
     if (m.op === 'deselect') return select(null);
@@ -11074,7 +11091,7 @@ function ffDesignKit() {
   function enable() { on = true; document.head.appendChild(st); window.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, true); window.addEventListener('pointerup', onUp, true); window.addEventListener('click', onClick, true); window.addEventListener('keydown', onKey, true); window.addEventListener('resize', onResize); window.addEventListener('jeem:slide', onSlide); }
   function onResize() { if (region) { setTimeout(refreshRegion, 60); setTimeout(refreshRegion, 320); } }
   function onSlide() { if (region) select(null); }
-  function disable() { if (window.JEEM_POPUP) window.JEEM_POPUP.close(true); on = false; drag = null; nextRegion = null; window.removeEventListener('resize', onResize); window.removeEventListener('jeem:slide', onSlide); select(null); undo = []; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
+  function disable() { if (window.JEEM_POPUP) window.JEEM_POPUP.close(true); on = false; drag = null; nextRegion = null; window.removeEventListener('resize', onResize); window.removeEventListener('jeem:slide', onSlide); select(null); undo = []; redo = []; txt.el = null; dirty = 0; if (st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); window.removeEventListener('pointerup', onUp, true); window.removeEventListener('click', onClick, true); window.removeEventListener('keydown', onKey, true); }
   window.addEventListener('message', function (e) {
     var m = e.data; if (!m || m.jeemEdit !== 1 || e.source !== parent) return;
     if (m.type === 'enable') enable(); else if (m.type === 'disable') disable(); else if (m.type === 'd-op' && on) op(m);
@@ -13249,7 +13266,7 @@ el('ffd-popup').addEventListener('click', () => {
 function ffpHotspot() {
   ffdPost({ op: 'popup-close' });
   ffdPost({ op: 'insert', kind: 'hotspot' });
-  ffEditNote('أُضيفت «منطقة نقر» في منتصف الشريحة: اسحبها إلى المكان الذي تريده وغيّر مقاسها من «التخطيط». في العرض تكون شفافة وتفتح النافذة عند النقر عليها.');
+  ffEditNote('أُضيفت «منطقة نقر» في منتصف الشريحة: اسحبها إلى المكان الذي تريده وغيّر مقاسها من «التخطيط». في وضع التعديل النقر يحدّدها فقط؛ لتجربتها احفظ ثم أنهِ التعديل واضغط عليها، والرابط المنشور يحتاج «تحديث النشر».');
   ffpChoose();
 }
 // محتوى النافذة الجديدة: فارغة بتصميم الشريحة، أو أي شريحة من العرض (نسخة، أو نقلها من التسلسل). صفحة بلا شرائح: فارغة مباشرة.

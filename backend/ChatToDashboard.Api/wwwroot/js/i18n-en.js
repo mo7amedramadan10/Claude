@@ -1764,7 +1764,7 @@ window.JEEM_I18N_EN = Object.assign(window.JEEM_I18N_EN || {
   "تراجع (Ctrl+Z)": "Undo (Ctrl+Z)",
   "نافذة منبثقة: تُفتح عند النقر على العنصر المحدد، أو بلا تحديد على «منطقة نقر» تضعها أنت": "Popup: opens when the selected element is clicked, or—with nothing selected—on a click area you place",
   "نافذة منبثقة تُفتح عند النقر على العنصر المحدد أو على منطقة نقر": "Popup that opens on clicking the selected element or a click area",
-  "أُضيفت «منطقة نقر» في منتصف الشريحة: اسحبها إلى المكان الذي تريده وغيّر مقاسها من «التخطيط». في العرض تكون شفافة وتفتح النافذة عند النقر عليها.": "A click area was added in the middle of the slide: drag it where you want and resize it from Layout. In view mode it is transparent and opens the popup when clicked.",
+  "أُضيفت «منطقة نقر» في منتصف الشريحة: اسحبها إلى المكان الذي تريده وغيّر مقاسها من «التخطيط». في وضع التعديل النقر يحدّدها فقط؛ لتجربتها احفظ ثم أنهِ التعديل واضغط عليها، والرابط المنشور يحتاج «تحديث النشر».": "A click area was added in the middle of the slide: drag it where you want and resize it from Layout. In edit mode clicking only selects it; to try it, save, finish editing and click it. The published link needs Update publish.",
   "افتح التفاصيل": "Open details",
   "إعادة (Ctrl+Y)": "Redo (Ctrl+Y)",
   "↶ تراجع عن هذا التعديل": "↶ Undo this edit",
