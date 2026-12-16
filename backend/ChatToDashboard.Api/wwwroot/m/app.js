@@ -10,7 +10,7 @@
   const K_ORG = 'jeemMobileOrg';      // {slug, name} آخر منظمة دخل منها المستخدم
   const K_LANG = 'jeemMobileLang';    // ar | en
   const K_THEME = 'jeemMobileTheme';  // auto | light | dark
-  const K_ENT = 'jeemMobileEntity';   // معرّف الكيان المختار (يُتجاهل إن لم يعد مسموحًا)
+  const K_ENT = 'jeemMobileEntity';   // مفتاح قديم: كان يحفظ كيانًا محليًا، يُحذف عند التحميل (التطبيق يتبع كيان المنصة)
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -613,7 +613,11 @@
   // ---------- الكيان: اختيار ما تعرضه القائمة (لمن له أكثر من كيان) ----------
   // المنصة تحسم «الكيان الحالي» في الخادم (أول كيان للمستخدم)، فيمرّر التطبيق اختياره بمعامل entity في /api/viewing
   // ويتحقق الخادم أنه مما يحق له وإلا تجاهله. الاختيار تفضيل محلي غير سري (معرّف فقط).
-  const ENT = { list: null, types: [], current: null, choice: store.get(K_ENT) || null };
+  // الكيان صار «مساحة عمل» يبدّلها المستخدم في المنصة (PUT /api/entities/current)، فالتطبيق يتبع اختيار المنصة نفسه
+  // ويبدّله هو أيضًا — كان يحفظ اختيارًا محليًا خاصًا به فيعرض كيانًا غير الذي يعمل فيه المستخدم على الويب فتختفي لوحاته.
+  // choice لا يُستخدم إلا احتياطًا لهذه الجلسة إن رفض الخادم التبديل.
+  store.del(K_ENT);
+  const ENT = { list: null, types: [], current: null, choice: null };
   function entQuery(prefix) { return ENT.choice ? `${prefix}entity=${encodeURIComponent(ENT.choice)}` : ''; }
   function entTypeLabel(e) {
     const ty = (ENT.types || []).find((x) => x.id === (e && e.typeId));
@@ -628,7 +632,8 @@
     const r = await api('/api/entities');
     if (!r.ok || !r.data) { ENT.list = null; renderEntityChip(); return; } // حساب بلا صلاحية عليها: لا شريحة، والقائمة على الكيان الافتراضي
     ENT.list = r.data.entities || []; ENT.types = r.data.types || [];
-    if (ENT.choice && !ENT.list.some((e) => e.id === ENT.choice)) { ENT.choice = null; store.del(K_ENT); loadViewing({ quiet: true }); }
+    if (r.data.currentId && r.data.currentId !== ENT.current && !ENT.choice) { ENT.current = r.data.currentId; }
+    if (ENT.choice && !ENT.list.some((e) => e.id === ENT.choice)) { ENT.choice = null; loadViewing({ quiet: true }); }
     renderEntityChip();
   }
   function renderEntityChip() {
@@ -657,11 +662,13 @@
     $('ent-chip').setAttribute('aria-expanded', 'false');
     if (entReturn && document.contains(entReturn)) entReturn.focus();
   }
-  function pickEntity(id) {
+  async function pickEntity(id) {
     const e = (ENT.list || []).find((x) => x.id === id); if (!e) return;
     closeEntSheet();
     if (id === (ENT.choice || ENT.current)) return;
-    ENT.choice = id; store.set(K_ENT, id);
+    // التبديل في المنصة نفسها فيبقى التطبيق والويب على الكيان نفسه؛ إن رُفض نعرضه في هذه الجلسة فقط
+    const r = await api('/api/entities/current', { method: 'PUT', body: { entityId: id } });
+    if (r.ok) { ENT.choice = null; ENT.current = id; } else ENT.choice = id;
     VW.html = {}; VW.kind = ''; renderEntityChip();
     loadViewing().then(() => toast(fmt('ent.switched', { name: e.name })));
   }
