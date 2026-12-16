@@ -98,6 +98,24 @@ public class ViewingController : ControllerBase
                 renderKind = h.RenderKind, widgets = WidgetSketch(link.WidgetsJson),
             });
         }
+        // روابط نشرها المستخدم وحُذفت لوحتها من السجل (حد الاحتفاظ القديم كان يحذف اللوحات المنشورة) — الرابط ما زال يعمل
+        // بلقطته، فيظهر في «منشوراتي» حتى لا يضيع. لا كيان معروف لها فتظهر في كل كيانات منظمته.
+        var mineLinks = (await _shares.ListAsync(me.Id, ct))
+            .Where(l => l.IsLive && !string.IsNullOrWhiteSpace(l.HistoryId) && !dashboards.ContainsKey(l.HistoryId!)
+                && (l.OrganizationId is null || string.Equals(l.OrganizationId, me.OrganizationId, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        if (mineLinks.Count > 0)
+        {
+            var existing = await _history.ExistingIdsAsync(mineLinks.Select(l => l.HistoryId!).Distinct().ToList(), ct);
+            foreach (var link in mineLinks.Where(l => !existing.Contains(l.HistoryId!)).GroupBy(l => l.HistoryId!).Select(g => g.First()))
+                items.Add(new
+                {
+                    key = "d:" + link.HistoryId, source = "dashboard", id = link.HistoryId, kind = "track", title = FirstNonEmpty(link.Question, "لوحة متابعة"),
+                    url = link.PublicPath(orgSlug), ownerName = "", mine = true, sharedVia = "mine",
+                    publishedAt = link.UpdatedAt ?? link.CreatedAt, editedAfterPublish = false, live = true,
+                    renderKind = (string?)null, widgets = WidgetSketch(link.WidgetsJson),
+                });
+        }
         return Ok(new { entityId = sel.EntityId, items });
     }
 

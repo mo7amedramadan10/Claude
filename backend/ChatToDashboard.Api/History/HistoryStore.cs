@@ -103,10 +103,11 @@ public class HistoryStore
             "@FiltersJson, @ActiveFiltersJson, @CreatedAt, @EntityId, @RenderKind, @TemplateId)",
             entry);
 
-        // Retention: keep only the latest MaxPerUser rows for this user. Simplest inline
-        // approach — no background job — delete whatever falls outside that window.
+        // الاحتفاظ: أحدث MaxPerUser مسودة فقط لكل مستخدم. اللوحات المفعّلة (المنشورة/المشتركة) لا تُحذف آليًا أبدًا —
+        // كان الحد يشملها فتُحذف لوحة منشورة قديمة لمن يكثر البناء ويبقى رابطها العام يعمل بلا لوحة خلفه، فتختفي من
+        // «التصاميم المنشورة» و«لوحات المتابعة».
         var staleIds = (await connection.QueryAsync<string>(
-                $"SELECT Id FROM {Table} WHERE UserId = @UserId ORDER BY CreatedAt DESC",
+                $"SELECT Id FROM {Table} WHERE UserId = @UserId AND COALESCE(IsActive, 0) = 0 ORDER BY CreatedAt DESC",
                 new { entry.UserId }))
             .Skip(MaxPerUser)
             .ToList();
@@ -164,6 +165,19 @@ public class HistoryStore
             $"FROM {Table} t WHERE COALESCE(t.IsActive, 0) = 1 AND t.EntityId = @entityId ORDER BY t.CreatedAt DESC",
             new { entityId });
         return rows.ToList();
+    }
+
+    /// <summary>أيّ هذه المعرّفات ما زال صفه موجودًا (لتمييز روابط منشورة حُذفت لوحتها).</summary>
+    public async Task<HashSet<string>> ExistingIdsAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default)
+    {
+        var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (ids.Count == 0) return found;
+        await EnsureSchemaAsync(ct);
+        await using var connection = await _db.OpenConnectionAsync(ct);
+        foreach (var chunk in ids.Chunk(500))
+            foreach (var id in await connection.QueryAsync<string>($"SELECT Id FROM {Table} WHERE Id IN @ids", new { ids = chunk }))
+                found.Add(id);
+        return found;
     }
 
     /// <summary>Fetches one entry regardless of who owns it — callers must check the
