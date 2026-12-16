@@ -8784,9 +8784,12 @@ function screenAllowed(name) {
 // الشاشات نفسها باقية (لوحات المتابعة داخل «التصاميم» تستخدم شاشة المحادثة، وروابطها الداخلية تعمل) — الإخفاء من القائمة فقط.
 const NAV_HIDDEN_SCREENS = new Set(['chat', 'published', 'analyst', 'decks']);
 document.querySelectorAll('.proj-sub [data-screen]').forEach(b => { if (NAV_HIDDEN_SCREENS.has(b.dataset.screen)) b.closest('li').classList.add('nav-hidden'); });
+// ترتيب شاشة البداية للمستخدم المقيَّد: «التصاميم» أولًا متى كانت مسموحة، ثم «التصاميم المنشورة» (حساب «اطلاع فقط» يبدأ منها)،
+// ثم الباقي — كان «التصاميم المنشورة» أول القائمة فيبدأ منها كل من مُنحها مع غيرها
+const START_SCREEN_ORDER = ['freeform', 'viewing', 'sources', 'repo', ...RESTRICTABLE_SCREENS.filter(k => !['freeform', 'viewing', 'sources', 'repo'].includes(k))];
 function firstAllowedScreen() {
   if (typeof isPlatformMode === 'function' && isPlatformMode()) return 'organizations';
-  return RESTRICTABLE_SCREENS.find(screenAllowed) || 'chat';
+  return START_SCREEN_ORDER.find(screenAllowed) || 'chat';
 }
 function applyScreenAccess() {
   document.querySelectorAll('[data-screen]').forEach(b => b.classList.toggle('screen-denied', !screenAllowed(b.dataset.screen)));
