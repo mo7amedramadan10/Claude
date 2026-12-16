@@ -11815,8 +11815,10 @@ async function ffFilesCall(type, p, readOnly, bad) {
   let r;
   if (type === 'file-list') r = await fetch(base + (p.mine ? '?mine=true' : ''), { cache: 'no-store' });
   else if (type === 'file-upload') {
-    if (!(p.file instanceof Blob)) throw bad('لم يصل ملف', 'bad_file', 400);
-    const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
+    // الملف يصل بايتات (bytes + mime) لأن كائن الملف الصادر من الإطار المعزول لا يُقرأ هنا؛ و`file` لنسخة قديمة من jeem-page.js.
+    const blob = p.bytes instanceof ArrayBuffer ? new Blob([p.bytes], { type: p.mime || 'application/octet-stream' }) : p.file;
+    if (!(blob instanceof Blob)) throw bad('لم يصل ملف', 'bad_file', 400);
+    const fd = new FormData(); fd.append('file', blob, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
     r = await fetch(base, { method: 'POST', body: fd });
   }
   else if (type === 'file-remove') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { method: 'DELETE' });

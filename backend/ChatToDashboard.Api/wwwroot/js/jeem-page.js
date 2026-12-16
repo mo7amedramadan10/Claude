@@ -86,13 +86,15 @@
     throw Object.assign(new Error('نوع غير معروف: ' + type), { code: 'bad_type', status: 400 });
   }
   // ملفات الصفحة على واجهة المنصة مباشرة (النافذة المستقلة بأصل المنصة): نفس المسارات تحت /api/freeform/{id} و/api/presentations/{id}.
+  // الملف المرفوع يصل بايتات (bytes + mime) أو كائن ملف من نسخة قديمة من هذا الملف.
+  function uploadBlob(p) { return p && p.bytes ? new Blob([p.bytes], { type: p.mime || 'application/octet-stream' }) : p && p.file; }
   async function filesVia(base, type, p, fail) {
     const col = p && p.collection;
     if (typeof col !== 'string' || !col) throw Object.assign(new Error('اسم المجموعة مطلوب'), { code: 'bad_collection', status: 400 });
     const url = base + '/files/' + encodeURIComponent(col);
     const go = async (u, init) => { const r = await fetch(u, Object.assign({ cache: 'no-store', credentials: 'include' }, init || {})); if (!r.ok) await fail(r); return r; };
     if (type === 'file-list') return (await go(url + (p.mine ? '?mine=true' : ''))).json();
-    if (type === 'file-upload') { const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields)); return (await go(url, { method: 'POST', body: fd })).json(); }
+    if (type === 'file-upload') { const fd = new FormData(); fd.append('file', uploadBlob(p), p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields)); return (await go(url, { method: 'POST', body: fd })).json(); }
     if (type === 'file-remove') { await go(url + '/' + encodeURIComponent(p.id), { method: 'DELETE' }); return { ok: true }; }
     if (type === 'file-get' || type === 'file-download') {
       const r = await go(url + '/' + encodeURIComponent(p.id));
@@ -118,7 +120,7 @@
   function localFilesCall(type, p) {
     const all = localFiles.get(p.collection) || []; localFiles.set(p.collection, all);
     if (type === 'file-list') return { items: all.map(x => x.meta).reverse(), total: all.length, onlyOwn: false, canAdd: true, local: true };
-    if (type === 'file-upload') { const meta = { id: all.length ? all[all.length - 1].meta.id + 1 : 1, name: p.name || 'file', size: p.file.size, type: p.file.type || 'application/octet-stream', fields: p.fields || null, createdAt: new Date().toISOString(), createdBy: null, mine: true, canChange: true }; all.push({ meta, blob: p.file }); return meta; }
+    if (type === 'file-upload') { p = Object.assign({}, p, { file: uploadBlob(p) }); const meta = { id: all.length ? all[all.length - 1].meta.id + 1 : 1, name: p.name || 'file', size: p.file.size, type: p.file.type || 'application/octet-stream', fields: p.fields || null, createdAt: new Date().toISOString(), createdBy: null, mine: true, canChange: true }; all.push({ meta, blob: p.file }); return meta; }
     const x = all.find(f => String(f.meta.id) === String(p.id));
     if (!x) throw Object.assign(new Error('الملف غير موجود.'), { code: 'not_found', status: 404 });
     if (type === 'file-get') return x.blob;
@@ -245,7 +247,9 @@
         if (!file.size) return Promise.reject(Object.assign(new Error('الملف فارغ.'), { code: 'bad_file' }));
         if (file.size > MAX_FILE) return Promise.reject(Object.assign(new Error('حجم الملف يتجاوز 25 ميجابايت.'), { code: 'too_large' }));
         if (fields != null && (typeof fields !== 'object' || Array.isArray(fields))) return Promise.reject(Object.assign(new Error('الحقول المرافقة يجب أن تكون كائنًا.'), { code: 'bad_record' }));
-        return req('file-upload', { file, name: file.name || 'file', fields: fields || null });
+        // تُرسل بايتات الملف لا كائن الملف: الصفحة داخل إطار معزول (أصل معتم) وكائن الملف الصادر منه
+        // لا تستطيع الصفحة الأم قراءته فيفشل الرفع قبل أن يصل للخادم («Failed to fetch»).
+        return file.arrayBuffer().then(bytes => req('file-upload', { bytes, mime: file.type || 'application/octet-stream', name: file.name || 'file', fields: fields || null }));
       },
       list(opts) { return req('file-list', { mine: !!(opts && opts.mine) }); },
       download(id, fileName) { return req('file-download', { id, name: fileName || null }); },

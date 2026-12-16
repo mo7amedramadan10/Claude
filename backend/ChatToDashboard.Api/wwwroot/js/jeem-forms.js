@@ -94,7 +94,11 @@
         data[unique(data, groupLabel(form, el))] = v; continue;
       }
       const key = unique(data, labelOf(form, el));
-      if (el.type === 'file') { if (el.files && el.files.length) files.push({ key, list: [...el.files] }); data[key] = ''; continue; }
+      if (el.type === 'file') {
+        // بعض النماذج ذات السكربت الخاص تفرّغ الحقل فور الاختيار وتحفظ الملفات في قائمتها؛ فنأخذ ما احتفظنا به عند الاختيار
+        const list = el.files && el.files.length ? [...el.files] : (el.__jeemKept || []);
+        if (list.length) files.push({ key, list }); data[key] = ''; continue;
+      }
       if (el.tagName === 'SELECT') {
         const opts = [...el.selectedOptions].filter(o => o.value !== '');
         data[key] = opts.map(o => clean(o.textContent)).join(AR() ? '، ' : ', '); continue;
@@ -168,13 +172,34 @@
         data[f.key] = names.join(AR() ? '، ' : ', ');
       }
       await window.jeem.records(col).add(data);
+      forgetKept(form);
       const old = box.querySelector(':scope > .jeem-form-status'); if (old) old.hidden = true;
       form.dispatchEvent(new CustomEvent('jeem:submitted', { bubbles: true, detail: { collection: col, data } }));
     } catch (e) {
       show(box, 'err', (MSG[e && e.code] ? MSG[e.code]() : (e && e.message)) || T('تعذّر حفظ الإرسال، حاول مرة أخرى.', 'Could not save the submission — please try again.'));
     }
   }
+  // الملفات المختارة تُحفظ لحظة الاختيار (قبل أن يفرّغ سكربت النموذج الحقل)؛ بالحقل أو بالسحب والإفلات
+  const fileInputs = form => [...form.querySelectorAll('input[type=file]')];
+  function keep(el, incoming) {
+    if (!el || !incoming || !incoming.length) return;
+    const kept = el.__jeemKept || (el.__jeemKept = []);
+    for (const f of incoming) if (!kept.some(k => k.name === f.name && k.size === f.size)) kept.push(f);
+  }
+  function forgetKept(form) { fileInputs(form).forEach(el => { el.__jeemKept = []; }); }
+  function trackFiles(form) {
+    form.addEventListener('change', e => { const el = e.target; if (el && el.type === 'file') keep(el, el.files); }, true);
+    form.addEventListener('drop', e => {
+      const fl = e.dataTransfer && e.dataTransfer.files; if (!fl || !fl.length) return;
+      const inputs = fileInputs(form); if (!inputs.length) return;
+      // أقرب حقل ملف إلى منطقة الإفلات
+      let el = null; for (let n = e.target; n && n !== form.parentNode && !el; n = n.parentNode) el = n.querySelector && n.querySelector('input[type=file]');
+      keep(el || inputs[0], fl);
+    }, true);
+    form.addEventListener('reset', () => forgetKept(form));
+  }
   function observe(form) {
+    trackFiles(form);
     const sel = form.dataset.jeemSuccess || '[data-success]';
     const root = form.closest('section,main,body') || document.body;
     form.addEventListener('submit', () => {
