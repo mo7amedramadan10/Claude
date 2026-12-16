@@ -6,6 +6,8 @@
   <title>جيم</title>
   <meta name="description" content="استعراض اللوحات والتصاميم المنشورة والمشتركة معك على منصة جيم.">
   <meta name="theme-color" content="#127DBD">
+  <!-- يملؤه الخادم ببصمة ملفات التطبيق (MobileAppVersion) — للمقارنة مع /m/version.json وإظهار «تحديث جديد» -->
+  <meta name="jeem-m-version" content="">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="جيم">
@@ -196,6 +198,14 @@
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- تحديث جديد للتطبيق: يظهر حين تختلف نسخة الخادم عن النسخة المفتوحة (app.js: checkUpdate) -->
+  <div class="upd-bar" id="upd-bar" role="region" aria-labelledby="upd-text" hidden>
+    <svg class="ico" aria-hidden="true"><use href="#mi-retry"/></svg>
+    <p id="upd-text" data-i="upd.text">يتوفّر تحديث جديد للتطبيق</p>
+    <button type="button" class="btn btn-primary upd-go" id="upd-go"><span data-i="upd.go">حدّث الآن</span></button>
+    <button type="button" class="icon-btn upd-later" id="upd-later" data-i-aria="upd.later" aria-label="لاحقًا"><svg class="ico" aria-hidden="true"><use href="#mi-close"/></svg></button>
+  </div>
 
   <!-- أيقونات -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">

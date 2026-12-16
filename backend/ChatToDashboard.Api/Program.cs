@@ -467,7 +467,13 @@ app.MapGet("/m/{**rest}", (HttpContext ctx, IWebHostEnvironment env) =>
 {
     if (ctx.Request.Path.Value == "/m") return Results.Redirect("/m/" + ctx.Request.QueryString);
     ctx.Response.Headers.CacheControl = "no-cache";
-    return Results.File(Path.Combine(env.WebRootPath, "m", "index.html"), "text/html; charset=utf-8");
+    return Results.Content(MobileAppVersion.Html(env), "text/html; charset=utf-8", System.Text.Encoding.UTF8);
+}).AllowAnonymous();
+// نسخة غلاف التطبيق الحالية على الخادم — يقارنها التطبيق بنسخة الصفحة المفتوحة فيعرض «تحديث جديد» (لا تُخزَّن أبدًا)
+app.MapGet("/m/version.json", (HttpContext ctx, IWebHostEnvironment env) =>
+{
+    ctx.Response.Headers.CacheControl = "no-store";
+    return Results.Json(new { version = MobileAppVersion.Current(env) });
 }).AllowAnonymous();
 static IResult HomePage(HttpContext ctx, IWebHostEnvironment env)
 {
@@ -913,6 +919,36 @@ using (var scope = app.Services.CreateScope())
 app.Run();
 
 /// <summary>index.html بمراجع أصول مطلقة (css/ js/ img/ → /css/ /js/ /img/) لخدمته تحت مسارات عميقة مثل /d/{org}/{slug} و/o/{slug}.</summary>
+/// <summary>
+/// نسخة غلاف تطبيق الجوال = بصمة ملفاته (الصفحة والسكربت والأنماط وعامل الخدمة والرموز)، تُعاد حسابها فقط حين يتغيّر وقت تعديل أحدها.
+/// تُكتب في وسم &lt;meta name="jeem-m-version"&gt; في الصفحة، ويقارنها التطبيق بـ /m/version.json — فأي نشر يغيّر هذه الملفات يظهر للمستخدم
+/// شريط «تحديث جديد» بلا حاجة لتذكّر رفع رقم إصدار يدويًا.
+/// </summary>
+internal static class MobileAppVersion
+{
+    private static readonly string[] Files = { "m/index.html", "m/app.js", "m/app.css", "m/sw.js", "css/tokens.css" };
+    private static readonly object Gate = new();
+    private static string _version = ""; private static string? _html; private static DateTime _stamp;
+    private static void Refresh(IWebHostEnvironment env)
+    {
+        var paths = Files.Select(f => Path.Combine(env.WebRootPath, f)).Where(File.Exists).ToList();
+        var stamp = paths.Count == 0 ? DateTime.MinValue : paths.Max(File.GetLastWriteTimeUtc);
+        lock (Gate)
+        {
+            if (_html is not null && stamp == _stamp) return;
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            foreach (var p in paths) { var b = File.ReadAllBytes(p); sha.TransformBlock(b, 0, b.Length, null, 0); }
+            sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+            _version = Convert.ToHexString(sha.Hash!)[..12].ToLowerInvariant();
+            var html = File.ReadAllText(Path.Combine(env.WebRootPath, "m", "index.html"));
+            _html = html.Replace("<meta name=\"jeem-m-version\" content=\"\">", $"<meta name=\"jeem-m-version\" content=\"{_version}\">");
+            _stamp = stamp;
+        }
+    }
+    public static string Current(IWebHostEnvironment env) { Refresh(env); return _version; }
+    public static string Html(IWebHostEnvironment env) { Refresh(env); return _html!; }
+}
+
 internal static class SpaIndex
 {
     private static string? _cached; private static DateTime _stamp;

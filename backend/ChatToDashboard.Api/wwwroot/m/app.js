@@ -23,6 +23,7 @@
   const T = {
     ar: {
       loading: 'جارٍ التحميل…', retry: 'إعادة المحاولة', close: 'إغلاق',
+      'upd.text': 'يتوفّر تحديث جديد للتطبيق', 'upd.go': 'حدّث الآن', 'upd.going': 'جارٍ التحديث…', 'upd.later': 'لاحقًا',
       'offline.title': 'لا يوجد اتصال',
       'offline.body': 'تعذّر الوصول إلى منصة جيم. تأكد من اتصالك بالشبكة (أو بالشبكة الداخلية) ثم حاول مجددًا.',
       'login.tag': 'لوحاتك وتقاريرك المنشورة، في جيبك.', 'login.title': 'تسجيل الدخول',
@@ -64,6 +65,7 @@
     },
     en: {
       loading: 'Loading…', retry: 'Try again', close: 'Close',
+      'upd.text': 'A new version of the app is available', 'upd.go': 'Update now', 'upd.going': 'Updating…', 'upd.later': 'Later',
       'offline.title': 'No connection',
       'offline.body': "Couldn't reach the Jeem platform. Check your network (or the internal network/VPN) and try again.",
       'login.tag': 'Your published dashboards and reports, in your pocket.', 'login.title': 'Sign in',
@@ -786,6 +788,42 @@
   window.addEventListener('online', () => { if (!$('scr-offline').hidden) boot(); });
 
   // ---------- عامل الخدمة: غلاف التطبيق فقط ----------
+  // ---------- «تحديث جديد» ----------
+  // الخادم يكتب بصمة ملفات التطبيق في <meta name="jeem-m-version"> ويعيد الحالية من /m/version.json. التطبيق المثبَّت يبقى
+  // مفتوحًا في الخلفية أيامًا بنسخة قديمة، فنقارن عند الفتح وكل عودة للتطبيق وعند عودة الاتصال وكل 30 دقيقة، ونعرض الشريط إن اختلفتا.
+  // «حدّث الآن»: يحدّث عامل الخدمة ويمسح مخزن الغلاف ثم يعيد التحميل من الشبكة. «لاحقًا» يخفيه حتى نسخة أحدث (في هذه الجلسة).
+  const PAGE_VERSION = (document.querySelector('meta[name="jeem-m-version"]') || {}).content || '';
+  let updLatest = '';
+  async function checkUpdate() {
+    if (!PAGE_VERSION || document.visibilityState === 'hidden' || !navigator.onLine) return;
+    let v = '';
+    try { const r = await fetch('/m/version.json', { cache: 'no-store', credentials: 'same-origin' }); if (r.ok) v = (await r.json()).version || ''; } catch { return; }
+    if (!v || v === PAGE_VERSION) return;
+    updLatest = v;
+    let dismissed = ''; try { dismissed = sessionStorage.getItem('jeemMobileUpdLater') || ''; } catch { /* */ }
+    if (dismissed === v) return;
+    const bar = $('upd-bar'); if (!bar.hidden) return;
+    bar.hidden = false;
+  }
+  async function applyUpdate() {
+    const go = $('upd-go'); go.disabled = true; go.querySelector('span').textContent = t('upd.going');
+    try {
+      const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/m/') : null;
+      if (reg) await Promise.race([reg.update(), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
+      if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.filter((k) => k.startsWith('jeem-m-')).map((k) => caches.delete(k))); }
+    } catch { /* إعادة التحميل تكفي: الغلاف يُجلب من الشبكة أولًا */ }
+    location.reload();
+  }
+  $('upd-go').addEventListener('click', applyUpdate);
+  $('upd-later').addEventListener('click', () => {
+    try { sessionStorage.setItem('jeemMobileUpdLater', updLatest); } catch { /* */ }
+    $('upd-bar').hidden = true;
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+  window.addEventListener('online', checkUpdate);
+  setInterval(checkUpdate, 30 * 60 * 1000);
+  setTimeout(checkUpdate, 2500);
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).catch(() => { /* التطبيق يعمل بدونه */ });

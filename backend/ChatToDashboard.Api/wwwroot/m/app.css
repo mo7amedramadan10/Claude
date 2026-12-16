@@ -336,6 +336,19 @@ body.viewer-open { overflow: hidden; }
 :root[data-theme="dark"] .sk i { background: var(--surface-2); }
 :root[data-theme="dark"] .sheet-backdrop { background: rgba(0, 0, 0, .6); }
 
+/* ---- شريط «تحديث جديد» للتطبيق ---- */
+.upd-bar {
+  position: fixed; inset-inline: var(--sp-3); top: calc(var(--sp-3) + env(safe-area-inset-top)); z-index: 50;
+  max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--brand-blue); border-radius: var(--r-md); box-shadow: var(--shadow-3);
+}
+.upd-bar[hidden] { display: none; }
+.upd-bar > .ico { flex: none; color: var(--brand-blue); }
+.upd-bar p { flex: 1; min-width: 0; margin: 0; font-weight: 700; font-size: 14px; }
+.upd-bar .upd-go { flex: none; min-height: 44px; }
+.upd-bar .upd-later { flex: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
