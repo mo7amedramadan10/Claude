@@ -654,7 +654,8 @@ public partial class HistoryController : ControllerBase
         return new
         {
             entry.Id, entry.UserId, entry.Question, entry.QueryDescription, entry.Summary,
-            entry.WidgetsJson, entry.FiltersJson, entry.ActiveFiltersJson, entry.CreatedAt,
+            // لوحات بُنيت قبل وصف طريقة الحساب: الجملة الثابتة القديمة تُستبدل بالوصف عند القراءة
+            WidgetsJson = Templates.ContractFormula.UpgradeSources(entry.WidgetsJson), entry.FiltersJson, entry.ActiveFiltersJson, entry.CreatedAt,
             entry.IsActive, entry.OwnerId, entry.EntityId, entry.RenderKind, entry.TemplateId, ownerName,
             myRole = entry.IsActive ? myRole : "owner",
             disabled, disabledReason,

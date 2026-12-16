@@ -15441,14 +15441,15 @@ async function ddTplSetManual(key) {
     const r = await fetch(ddTplApi(T, `/tables/${encodeURIComponent(key)}/manual`), { method: 'PUT' });
     const d = await r.json().catch(() => ({}));
     if (DD.tpl !== T) return;
-    if (!r.ok) { ddMsg(d.error || 'تعذّر التحويل.', 'bad'); return; }
+    if (!r.ok) { ddMsg(d.error || 'تعذّر التحويل.', 'bad'); return false; }
     const link = ddTplLink(key);
     if (link) Object.assign(link, { linked: true, mode: 'manual', sourceTable: null, sourceName: null, rows: d.rows, suggested: null });
     delete T.rows[key];
     const ap = ddTplTakeApply(T, d.apply);
     ddMsg((d.rows ? `صار الجدول مكتوبًا يدويًا وبقيت صفوفه (${ddNum(d.rows)} صف) — عدّلها كما تريد.` : 'صار الجدول مكتوبًا يدويًا — اكتب أول صف بالأسفل أو ارفع ملف Excel.')
       + (ap ? ` ${ap}` : ''), 'ok');
-  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); }
+    return true;
+  } catch { ddMsg('تعذّر الاتصال بالخادم.', 'bad'); return false; }
   finally { if (DD.tpl === T) { T.busy = null; ddRenderTemplate(); } }
 }
 async function ddTplRowOp(key, method, rid, values) {
@@ -15486,7 +15487,12 @@ function ddChoice(title, text, options) {
 }
 async function ddTplUpload(key, file, mode) {
   const T = DD.tpl; if (!T?.hid || !file || T.busy) return;
-  const link = ddTplLink(key);
+  let link = ddTplLink(key);
+  if (link && link.mode !== 'manual' && link.sourceTable) {
+    if (!confirm('هذا الجدول مربوط بالملف «' + ((link.allSources || []).map(x => x.sourceName || x.sourceTable).join('، ') || link.sourceName || '') + '». رفع Excel يفصله عن الملف ويجعله مكتوبًا في اللوحة: تبقى صفوفه الحالية ولن يتحدّث من الملف بعد ذلك. متابعة؟')) return;
+    if (!(await ddTplSetManual(key)) || DD.tpl !== T) return;
+    link = ddTplLink(key);
+  }
   // الجدول فيه صفوف: يُسأل وقت الرفع هل تُضاف صفوف الملف أم تحل محلها (جدول فارغ = إضافة بلا سؤال)
   if (!mode) mode = (link?.rows || 0) > 0 ? await ddChoice(`رفع «${file.name}»`, `في الجدول ${ddNum(link.rows)} صف الآن. ماذا تريد أن يحدث لها؟`, [
     { value: 'append', label: 'أضف صفوف الملف إلى الصفوف الحالية', hint: 'لا يُحذف شيء — مثل إضافة بيانات شهر جديد', primary: true },
@@ -15646,8 +15652,12 @@ function ddRenderTemplate() {
         ${srcs.length > 1 || st.canEdit ? `<div class="dd-tpl-srcs" role="list" aria-label="مصادر الجدول">${srcs.map((x, i) => `<span class="dd-tpl-srcchip" role="listitem"><span aria-hidden="true">🗂️</span> ${esc(x.sourceName || x.sourceTable)} <small>${ddNum(x.rows || 0)} صف</small>${st.canEdit && srcs.length > 1 ? `<button type="button" class="dd-mini" data-dd-srcdel="${i}" aria-label="إزالة المصدر ${esc(x.sourceName || '')}" title="إزالة هذا المصدر" ${canEdit ? '' : 'disabled'}>✕</button>` : ''}</span>`).join('')}
           ${st.canEdit && (st.sources || []).some(s => !srcs.some(x => x.sourceTable === s.table)) ? `<select id="dd-tpl-addsrc" aria-label="إضافة ملف مصدر آخر" ${canEdit ? '' : 'disabled'}><option value="">＋ أضف مصدرًا آخر…</option>${(st.sources || []).filter(s => !srcs.some(x => x.sourceTable === s.table)).map(s => `<option value="${esc(s.table)}">${esc(s.name)}</option>`).join('')}</select>` : ''}</div>` : ''}
         ${st.canEdit ? `<button type="button" class="btn ghost small" id="dd-tpl-refill" ${canEdit ? '' : 'disabled'}><span aria-hidden="true">⟳</span> أعد الملء من المصدر</button>
-        <button type="button" class="btn ghost small" id="dd-tpl-rematch" ${canEdit ? '' : 'disabled'} title="جيم يقرأ عيّنة من قيم كل عمود في الملف ويختار له العمود المناسب من جديد"><span aria-hidden="true">🪄</span> أعد ربط الأعمدة آليًا</button>` : ''}` : ''}
-      ${st.canEnter && !st.canEdit && !manual ? `<button type="button" class="btn primary small" id="dd-tpl-tomanual" ${canEnter ? '' : 'disabled'}><span aria-hidden="true">✍️</span> ${src ? 'عدّل البيانات يدويًا' : 'اكتب البيانات بنفسك'}</button>` : ''}
+        <button type="button" class="btn ghost small" id="dd-tpl-rematch" ${canEdit ? '' : 'disabled'} title="جيم يقرأ عيّنة من قيم كل عمود في الملف ويختار له العمود المناسب من جديد"><span aria-hidden="true">🪄</span> أعد ربط الأعمدة آليًا</button>` : ''}
+        ${link.rows ? `<a class="btn ghost small" href="${esc(ddTplApi(T, `/tables/${encodeURIComponent(t.key)}/export.xlsx`))}"><span aria-hidden="true">⬇</span> Excel بالبيانات</a>` : ''}
+        <a class="btn ghost small" href="${esc(ddTplApi(T, `/tables/${encodeURIComponent(t.key)}/export.xlsx?empty=true`))}"><span aria-hidden="true">⬇</span> نموذج Excel فارغ</a>
+        ${st.canEnter ? `<button type="button" class="btn ghost small" id="dd-tpl-up" ${canEnter ? '' : 'disabled'} title="الجدول مربوط بملف: الرفع يفصله عن الملف ويجعله مكتوبًا في اللوحة"><span aria-hidden="true">⬆</span> رفع Excel</button>
+        <input type="file" id="dd-tpl-file" accept=".xlsx,.xls,.csv" hidden>` : ''}` : ''}
+      ${st.canEnter && !manual && (src || !st.canEdit) ? `<button type="button" class="btn primary small" id="dd-tpl-tomanual" ${canEnter ? '' : 'disabled'}><span aria-hidden="true">✍️</span> ${src ? 'عدّل البيانات يدويًا' : 'اكتب البيانات بنفسك'}</button>` : ''}
       ${T.busy === t.key ? '<span class="muted">جارٍ الملء…</span>' : ''}
     </div>
     ${!(st.sources || []).length && st.canEdit && !manual ? '<p class="dd-info">لا توجد ملفات بيانات في هذا الكيان بعد — ارفع ملفًا من «البيانات» ثم اربطه هنا، أو اختر «اكتب البيانات بنفسك».</p>' : ''}`;
@@ -15760,7 +15770,7 @@ function ddRenderTemplate() {
       ${ddTplApplyHtml(T)}
     </section>
     ${viewTabs}
-    ${panel('data', `<div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
+    ${panel('data', `${src && st?.canEnter ? `<p class="dd-info dd-tpl-fromfile"><span aria-hidden="true">📄</span> البيانات هنا معروضة من الملف «${esc(srcs.map(x => x.sourceName || x.sourceTable).join('، '))}» فلا تُعدَّل خلاياها مباشرة. للتعديل هنا اضغط «عدّل البيانات يدويًا» أو «رفع Excel» (يُفصل الجدول عن الملف ولا يتحدّث منه بعد ذلك)، أو عدّل الملف نفسه من «البيانات» فتتحدّث اللوحة وحدها.</p>` : ''}<div class="dd-table-wrap dd-tpl-wrap" tabindex="0" aria-label="أعمدة ${esc(t.name)}">
       <table class="dd-table dd-tpl-table">
         <thead>
           <tr>${cols.map(col => `<th scope="col" class="${!live(col) ? 'dropped' : mapOf(col) ? 'mapped' : 'nomatch'}" title="${esc(col.note || '')}">${headCell(col)}</th>`).join('')}${editRows ? '<th scope="col" class="dd-tpl-act"><span class="visually-hidden">إجراءات</span></th>' : ''}</tr>
@@ -15849,7 +15859,7 @@ function ddRenderTemplate() {
   }
   el('dd-tpl-adopt')?.addEventListener('click', ddTplAdopt);
   el('dd-tpl-tomanual')?.addEventListener('click', () => {
-    if (src && !confirm('سيُفصل هذا الجدول عن الملف «' + (link.sourceName || '') + '» ويصير مكتوبًا يدويًا: تبقى صفوفه الحالية وتعدّلها هنا، لكنه لن يتحدّث من الملف بعد ذلك. متابعة؟')) return;
+    if (src && !confirm('سيُفصل هذا الجدول عن الملف «' + (srcs.map(x => x.sourceName || x.sourceTable).join('، ') || link.sourceName || '') + '» ويصير مكتوبًا يدويًا: تبقى صفوفه الحالية وتعدّلها هنا، لكنه لن يتحدّث من الملف بعد ذلك. متابعة؟')) return;
     ddTplSetManual(t.key);
   });
   ddTplBindShare(T);

@@ -178,7 +178,8 @@ public partial class ShareController : ControllerBase
         return Ok(new
         {
             dataEdits,
-            entry.Id, entry.Question, entry.Summary, entry.WidgetsJson, entry.FiltersJson, entry.ActiveFiltersJson, entry.CreatedAt, entry.ExpiresAt,
+            entry.Id, entry.Question, entry.Summary, WidgetsJson = Templates.ContractFormula.UpgradeSources(entry.WidgetsJson),
+            entry.FiltersJson, entry.ActiveFiltersJson, entry.CreatedAt, entry.ExpiresAt,
             creatorName = by?.DisplayName ?? by?.Username, // لرأس صفحة المشاركة («من فلان») كصفحة العرض المنشور
             live, entry.Slug, url = entry.PublicPath(await OrgSlugAsync(entry.OrganizationId, ct)),
         });

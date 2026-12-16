@@ -428,9 +428,12 @@ public class DashboardContractService
             w["query"] = new JsonObject { ["table"] = displayOf[cw.Table], ["sql"] = sql };
             var mainLink = links[cw.Table];
             var mainName = contract.Tables.FirstOrDefault(t => t.Key == cw.Table)?.Name ?? cw.Table;
-            w["source"] = mainLink.IsManual
-                ? $"من صفحة بيانات النموذج: جدول «{mainName}» المكتوب يدويًا في اللوحة. محسوب بجملة النموذج نفسها بلا موديل."
-                : $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceNames}». محسوب بجملة النموذج نفسها بلا موديل.";
+            // الجملة الأولى «مصدر البيانات» والباقي «طريقة الحساب» في نافذة ⓘ: وصف مقروء للجملة نفسها (ContractFormula)
+            var method = ContractFormula.Describe(cw.Sql, cw.Type, contract.Tables.ToDictionary(t => t.Key, t => t.Name));
+            w["source"] = (mainLink.IsManual
+                ? $"من صفحة بيانات النموذج: جدول «{mainName}» المكتوب يدويًا في اللوحة."
+                : $"من صفحة بيانات النموذج: جدول «{mainName}» المملوء من «{mainLink.SourceNames}».")
+                + (string.IsNullOrEmpty(method) ? "" : " " + method);
             w["data"] = JsonSerializer.SerializeToNode(rows.Select(r => ((IDictionary<string, object?>)r)
                 .ToDictionary(kv => kv.Key, kv => kv.Value)).ToList());
             SetOrRemove(w, "xKey", cw.XKey);
