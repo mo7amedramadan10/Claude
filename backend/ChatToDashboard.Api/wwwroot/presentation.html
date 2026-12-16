@@ -402,8 +402,10 @@ function installBridge(apiBase) {
     let r;
     if (type === 'file-list') r = await fetch(base + (p.mine ? '?mine=true' : ''), { headers, cache: 'no-store' });
     else if (type === 'file-upload') {
-      if (!(p.file instanceof Blob)) throw Object.assign(new Error('لم يصل ملف'), { code: 'bad_file', status: 400 });
-      const fd = new FormData(); fd.append('file', p.file, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
+      // بايتات الملف (bytes + mime): كائن الملف الصادر من الإطار المعزول لا يُقرأ هنا؛ و`file` لنسخة قديمة من jeem-page.js.
+      const blob = p.bytes instanceof ArrayBuffer ? new Blob([p.bytes], { type: p.mime || 'application/octet-stream' }) : p.file;
+      if (!(blob instanceof Blob)) throw Object.assign(new Error('لم يصل ملف'), { code: 'bad_file', status: 400 });
+      const fd = new FormData(); fd.append('file', blob, p.name || 'file'); if (p.fields) fd.append('fields', JSON.stringify(p.fields));
       r = await fetch(base, { method: 'POST', headers, body: fd });
     }
     else if (type === 'file-remove') r = await fetch(`${base}/${encodeURIComponent(p.id)}`, { method: 'DELETE', headers });

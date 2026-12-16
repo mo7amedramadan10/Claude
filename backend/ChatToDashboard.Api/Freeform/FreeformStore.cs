@@ -139,14 +139,17 @@ public class FreeformStore
         finally { _schemaGate.Release(); }
     }
 
+    // صفحة التصميم قد تبلغ 16MB (PowerPoint مرفوع كما هو بصوره مضمّنة)؛ كتابتها مرتين قد تتجاوز مهلة الأمر الافتراضية (30 ثانية)
+    private const int HtmlWriteTimeout = 300;
+
     public async Task<FreeformDesign> CreateAsync(string? entityId, string? organizationId, string userId, string title, string html, string? prompt, string? kind = null, string? templateKey = null, CancellationToken ct = default, string? sourcesJson = null)
     {
         await EnsureSchemaAsync(ct);
         var now = DateTime.UtcNow;
         var d = new FreeformDesign { Id = Guid.NewGuid().ToString("N")[..16], EntityId = entityId, OrganizationId = organizationId, CreatedByUserId = userId, Title = title, Kind = NormalizeKind(kind), TemplateKey = string.IsNullOrWhiteSpace(templateKey) ? null : templateKey.Trim(), SourcesJson = sourcesJson, Html = html, Version = html.Length > 0 ? 1 : 0, SizeBytes = System.Text.Encoding.UTF8.GetByteCount(html), CreatedAt = now, UpdatedAt = now };
         await using var connection = await _db.OpenConnectionAsync(ct);
-        await connection.ExecuteAsync($"INSERT INTO {T} ({Cols}, Html) VALUES (@Id, @EntityId, @OrganizationId, @CreatedByUserId, @Title, @Kind, @TemplateKey, @QueryCount, @DataRefreshedAt, @DataFingerprint, @AutoRefresh, @SourcesJson, @IdentityId, @ShareScope, @ShareScopeRole, @RecordsPolicy, @RecordsAsSource, @Version, @PresentationId, @SizeBytes, @CreatedAt, @UpdatedAt, @Html)", d);
-        if (d.Version == 1) await connection.ExecuteAsync($"INSERT INTO {V} (DesignId, Version, Html, Prompt, SizeBytes, CreatedAt) VALUES (@id, 1, @html, @prompt, @size, @now)", new { id = d.Id, html, prompt = Trim(prompt), size = d.SizeBytes, now });
+        await connection.ExecuteAsync($"INSERT INTO {T} ({Cols}, Html) VALUES (@Id, @EntityId, @OrganizationId, @CreatedByUserId, @Title, @Kind, @TemplateKey, @QueryCount, @DataRefreshedAt, @DataFingerprint, @AutoRefresh, @SourcesJson, @IdentityId, @ShareScope, @ShareScopeRole, @RecordsPolicy, @RecordsAsSource, @Version, @PresentationId, @SizeBytes, @CreatedAt, @UpdatedAt, @Html)", d, commandTimeout: HtmlWriteTimeout);
+        if (d.Version == 1) await connection.ExecuteAsync($"INSERT INTO {V} (DesignId, Version, Html, Prompt, SizeBytes, CreatedAt) VALUES (@id, 1, @html, @prompt, @size, @now)", new { id = d.Id, html, prompt = Trim(prompt), size = d.SizeBytes, now }, commandTimeout: HtmlWriteTimeout);
         return d;
     }
 
@@ -243,9 +246,9 @@ public class FreeformStore
         await EnsureSchemaAsync(ct);
         await using var connection = await _db.OpenConnectionAsync(ct);
         var now = DateTime.UtcNow; var size = System.Text.Encoding.UTF8.GetByteCount(html);
-        var v = await connection.ExecuteScalarAsync<int>($"UPDATE {T} SET Version = Version + 1, Html = @html, SizeBytes = @size, UpdatedAt = @now, Title = COALESCE(@title, Title) OUTPUT INSERTED.Version WHERE Id = @id", new { id, html, size, now, title = Trim(title) });
-        await connection.ExecuteAsync($"INSERT INTO {V} (DesignId, Version, Html, Prompt, SizeBytes, CreatedAt) VALUES (@id, @v, @html, @prompt, @size, @now)", new { id, v, html, prompt = Trim(prompt), size, now });
-        await connection.ExecuteAsync($"DELETE FROM {V} WHERE DesignId = @id AND Version <= @v - @max", new { id, v, max = MaxVersions });
+        var v = await connection.ExecuteScalarAsync<int>($"UPDATE {T} SET Version = Version + 1, Html = @html, SizeBytes = @size, UpdatedAt = @now, Title = COALESCE(@title, Title) OUTPUT INSERTED.Version WHERE Id = @id", new { id, html, size, now, title = Trim(title) }, commandTimeout: HtmlWriteTimeout);
+        await connection.ExecuteAsync($"INSERT INTO {V} (DesignId, Version, Html, Prompt, SizeBytes, CreatedAt) VALUES (@id, @v, @html, @prompt, @size, @now)", new { id, v, html, prompt = Trim(prompt), size, now }, commandTimeout: HtmlWriteTimeout);
+        await connection.ExecuteAsync($"DELETE FROM {V} WHERE DesignId = @id AND Version <= @v - @max", new { id, v, max = MaxVersions }, commandTimeout: HtmlWriteTimeout);
         return v;
     }
 
