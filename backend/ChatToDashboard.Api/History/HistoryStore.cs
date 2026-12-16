@@ -149,6 +149,23 @@ public class HistoryStore
         return rows.ToList();
     }
 
+    /// <summary>
+    /// كل اللوحات المفعّلة في كيان واحد أيًّا كان مالكها — لمسؤول المنظمة في «التصاميم المنشورة» (يرى كل ما نُشر في الكيان
+    /// كما يرى كل تصاميمه). المتصل يتحقق أن المستخدم مسؤول وأن الكيان في منظمته.
+    /// </summary>
+    public async Task<IReadOnlyList<DashboardHistoryEntry>> ListActiveInEntityAsync(string entityId, CancellationToken ct = default)
+    {
+        await EnsureSchemaAsync(ct);
+        await using var connection = await _db.OpenConnectionAsync(ct);
+        var rows = await connection.QueryAsync<DashboardHistoryEntry>(
+            "SELECT t.Id, t.UserId, t.Question, t.QueryDescription, t.Summary, t.WidgetsJson, " +
+            "COALESCE(t.FiltersJson, '[]') AS FiltersJson, COALESCE(t.ActiveFiltersJson, '{}') AS ActiveFiltersJson, " +
+            "COALESCE(t.IsActive, 0) AS IsActive, t.OwnerId, t.CreatedAt, t.EntityId, t.RenderKind, t.TemplateId " +
+            $"FROM {Table} t WHERE COALESCE(t.IsActive, 0) = 1 AND t.EntityId = @entityId ORDER BY t.CreatedAt DESC",
+            new { entityId });
+        return rows.ToList();
+    }
+
     /// <summary>Fetches one entry regardless of who owns it — callers must check the
     /// requester's role themselves (see DashboardAccessService).</summary>
     public async Task<DashboardHistoryEntry?> GetByIdAsync(string id, CancellationToken ct = default)

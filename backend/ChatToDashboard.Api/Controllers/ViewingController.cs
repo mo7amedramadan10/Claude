@@ -77,9 +77,13 @@ public class ViewingController : ControllerBase
         }
 
         // لوحات المتابعة في المشروع الحالي: المفعّلة التي يملكها المستخدم أو له دور فيها، ولها رابط /d/ حيّ — بأحدث رابط لكل لوحة
-        var dashboards = (await _history.ListAsync(me.Id, entityId: sel.EntityId, ct: ct))
-            .Where(h => h.IsActive && InEntity(h.EntityId, sel.EntityId))
-            .ToDictionary(h => h.Id, h => h);
+        // ومسؤول المنظمة يرى كل لوحات الكيان المنشورة ولو لم يكن له دور فيها (كما يرى كل تصاميم الكيان)
+        var dashList = (await _history.ListAsync(me.Id, entityId: sel.EntityId, ct: ct))
+            .Where(h => h.IsActive && InEntity(h.EntityId, sel.EntityId)).ToList();
+        var roleIds = dashList.Select(h => h.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (isAdmin && !string.IsNullOrEmpty(sel.EntityId))
+            dashList.AddRange((await _history.ListActiveInEntityAsync(sel.EntityId, ct)).Where(h => !roleIds.Contains(h.Id)));
+        var dashboards = dashList.GroupBy(h => h.Id).ToDictionary(g => g.Key, g => g.First());
         var links = await _shares.ListByHistoryIdsAsync(me.OrganizationId, dashboards.Keys.ToList(), ct);
         foreach (var g in links.Where(l => l.IsLive && l.HistoryId is not null).GroupBy(l => l.HistoryId!))
         {
@@ -89,7 +93,7 @@ public class ViewingController : ControllerBase
             items.Add(new
             {
                 key = "d:" + h.Id, source = "dashboard", id = h.Id, kind = "track", title = FirstNonEmpty(link.Question, h.Question, "لوحة متابعة"),
-                url = link.PublicPath(orgSlug), ownerName = mine ? "" : await NameOf(h.OwnerId ?? h.UserId), mine, sharedVia = mine ? "mine" : "user",
+                url = link.PublicPath(orgSlug), ownerName = mine ? "" : await NameOf(h.OwnerId ?? h.UserId), mine, sharedVia = mine ? "mine" : roleIds.Contains(h.Id) ? "user" : "project",
                 publishedAt = link.UpdatedAt ?? link.CreatedAt, editedAfterPublish = false, live = true,
                 renderKind = h.RenderKind, widgets = WidgetSketch(link.WidgetsJson),
             });
